@@ -1,0 +1,56 @@
+{
+ "id": "B167-ADAPTIVE-SEARCH-AND-RECOVERABLE-STORAGE",
+ "title": "Два разных результата: адаптивный поиск и восстанавливаемое хранилище",
+ "cycle": 167,
+ "date": "2026-11-22",
+ "dedup": "Exact-title rg по evidence без совпадений; не мировая новизна. ANN/Faiss/ACORN146 и recovery известны. Не продолжение166.",
+ "cards": [
+  {
+   "id": "M167-QUAKE",
+   "title": "Quake: Adaptive Indexing for Vector Search",
+   "source": "https://www.usenix.org/system/files/osdi25-mohoney.pdf",
+   "date_status": "OSDI, 7–9 июля 2025; опубликованная статья.",
+   "actor_job": "Обслужить изменяющийся векторный корпус с быстрыми approximate top-k и заданным recall.",
+   "input_action_output": "Векторы, обновления, частоты доступа и recall target → модель цены, split/merge/refinement разделов и адаптивное завершение поиска → изменяемый ANN-индекс и результаты поиска.",
+   "mechanism": "Стоимость раздела зависит от размера и частоты сканирования. Maintenance оценивает изменение, проверяет и принимает либо отклоняет его. Это уже полноценное workload-aware изменение индекса, не совет перестроить всё.",
+   "actual_evidence": "§7: Wikipedia-derived/OpenImages workloads, генератор и microbenchmarks; k=100, средний recall90%, последовательные запросы/batch updates, отдельный maintenance. Авторский выигрыш над индексами не воспроизводился.",
+   "limits": "Recall estimate не гарантия каждого ответа; семантическая релевантность и filtered retrieval не следуют автоматически. Крупная NUMA-машина ограничивает перенос чисел.",
+   "whole_same_info": "Полный Quake либо настроенные Faiss/DiskANN/SVS с обновлениями, обычным сохранением и экспертом, имеющим те же данные и целевую точность. Existing native может полностью хватить.",
+   "read_scope": "§4.1–4.2 начало (367–472), §7.1–7.2 (776–836), введение и maintenance ablation excerpt1124–1129. Не полный анализ APS или кода.",
+   "artifact": "GitHub/Python API advertised; build/license не проверены."
+  },
+  {
+   "id": "M167-POWER",
+   "title": "PoWER Never Corrupts: Tool-Agnostic Verification of Crash Consistency and Corruption Detection",
+   "source": "https://www.usenix.org/system/files/osdi25-leblanc.pdf",
+   "date_status": "OSDI, 7–9 июля 2025; опубликованная статья.",
+   "actor_job": "Разработчик выпускает хранилище, для которого обоснована корректность восстановления после обрыва записи.",
+   "input_action_output": "Спецификация допустимого восстановления и модель устройства → precondition каждого durable write охватывает все новые частичные crash states → проверенная реализация.",
+   "mechanism": "Recoverability переносится в условия storage API, выражаемые обычной Hoare logic и ghost permissions. Tool-agnostic не означает автоматическое доказательство чужого кода.",
+   "actual_evidence": "§6: CAPYBARAKV/Verus и CAPYBARANS/Dafny; proof effort/time и KV performance на Optane. Около1.5 лет командной работы для KV: повторный proof time не стоимость разработки.",
+   "limits": "Зависит от спецификации, trusted компонентов, verifier/compiler и storage model. Corruption detection не автоматическое исправление; не переносить PM-модель на любой диск.",
+   "whole_same_info": "Полный PoWER и verification expert; либо штатное WAL/COW/journal хранилище с recovery и требуемым уровнем assurance. Формальные и тестовые гарантии не объявлять одинаковыми.",
+   "read_scope": "§3.1 (285–339), §6.1–начало6.2 (949–1005), storage-model caveats909–948. Corruption model §4 и полные доказательства не изучены.",
+   "artifact": "Artifact advertised; readiness не проверена."
+  }
+ ],
+ "authored_hypothesis": {
+  "id": "H167-RECOVERY-AWARE-ADAPTIVE-SEARCH",
+  "title": "Адаптировать поисковый индекс с учётом цены безопасного опубликования изменений",
+  "job": "Поддерживать обновляемый поиск с известным восстановлением корпуса и времени доступности после сбоя.",
+  "input": "Maintenance-кандидаты, workload, durable corpus/version, допустимое восстановление, цены записей/flush/replay и требования recall. Требования supplied, не inferred.",
+  "changed_action_output": "Выбирать для split/merge recoverable последовательность записей/публикации. Её цена влияет на выбор самого maintenance, а не добавляется после. Результат — адаптивный индекс с определённым восстановлением и полной ценой.",
+  "interaction": "Edit может требовать большого COW-поколения или малого journal update. Допустимые crash states ограничивают реализацию, её цена меняет выбор edits. Выбор edits обратно меняет доказательные обязательства. Это изменение решения, не две панели.",
+  "known_vs_unknown": "Adaptive indexing, WAL/COW и verified storage известны; recovery-aware indexing может уже существовать. Дельта совместного выбора edit и recovery-safe реализации — гипотеза, не установленный пробел.",
+  "full_same_info_baseline": "Полный Quake с native persistence либо экспертными WAL/COW, durable corpus и rebuild/replay; эксперт вправе применять PoWER и те же edits. Persistence Quake здесь не проверена, отсутствие функции не утверждается. Готовый эквивалентный процесс означает reuse.",
+  "independent_outcome": "Раздельно: восстановление заданного корпуса/версии; recall против точного поиска на том же корпусе; полная цена. ANN не обязан сохранять идентичный список соседей после физического изменения.",
+  "falsifier_fullcost": "Гипотеза: связанный выбор снизит поиск+maintenance+durability+recovery расходы при тех же требованиях против адаптивного native+эксперта. Считать profiling, proofs, RAM/storage, write amplification, flush/replay/rebuild и настройку. Отсутствие выигрыша после всех затрат опровергает полезность; слабый baseline её не подтверждает.",
+  "native_enough_nontransfer": "Дешёвый rebuild производного индекса из durable corpus может быть достаточен. PoWER guarantees требуют нового proof реализации. Существенная systems/storage смена темы относительно SQL."
+ },
+ "actual_read_urls": [
+  "https://www.usenix.org/system/files/osdi25-mohoney.pdf",
+  "https://www.usenix.org/system/files/osdi25-leblanc.pdf"
+ ],
+ "discovery_only": "Остальные snippets/session/repository links не открывались и не используются как установленное покрытие.",
+ "execution": "Без runtime/install/fixtures/artifact audit/shared edits. Собственный выигрыш не измерялся."
+}

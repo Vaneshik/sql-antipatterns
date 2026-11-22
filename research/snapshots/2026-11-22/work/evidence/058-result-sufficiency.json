@@ -1,0 +1,41 @@
+{
+  "id": "058-RESULT-SUFFICIENCY",
+  "date_utc": "2026-11-22T04:01:39.868243+00:00",
+  "scope": "One different analyst task, one materially read primary paper; no code/SQL/fixtures/runtime/winner. PDF rendering was source reading only.",
+  "prior_search": "rg approximate query/progressive query/online aggregation/confidence interval/BlinkDB/VerdictDB/Wander Join across evidence/reports returned no hits; no novelty inference. Semantic overlap056decision objective and047resource budget remains.",
+  "task": "Decide whether a partial aggregate is informative enough for a stated analytical conclusion, or whether to continue execution. This is not representative-example ranking or an exact equivalence proof.",
+  "primary": {
+    "title": "Online Aggregation, Hellerstein/Haas/Wang, SIGMOD1997",
+    "url": "https://www.cs.cmu.edu/~natassa/courses/15-721/papers/hellerstein97online.pdf",
+    "sha256": "9549bf30069fd1bfaf3c86fd7136e2b0a2fb3ef5e527d400294c416b381fbc65",
+    "actual_read_scope": "Search-rendered abstract/introduction/example; PDF printed pp6–7 visually read: §§3.2.6 Aggregate Functions,3.2.7 API,4 Running Confidence Intervals. Text extraction was corrupted; no claim of reading other full sections.",
+    "mechanism": "Return running aggregate estimates with confidence/precision information; allow group-specific stop/speed controls through backend APIs. Random retrieval order supports treating seen tuples as uniform sampling without replacement. Distinguishes conservative, large-sample and deterministic intervals.",
+    "source_example": "SELECT AVG(price * quantity) FROM inventory is used to derive interval choices. Conservative Hoeffding interval requires a priori bounds; large-sample approximation has conditions and can undercover when invalid.",
+    "existing_solution": "The online estimate/precision/control loop is already the core method, not an unmet idea. It requires execution-engine support, not simply a standard SQL cursor."
+  },
+  "authored_transfer": {
+    "status": "Hypothesis, global novelty UNKNOWN",
+    "scenario": "An analyst asks whether average order amount exceeds a declared threshold. A supported approximation backend supplies estimate, interval method and sampling metadata; analyst chooses continue, stop provisionally or request exact result. No actual user incident or dataset is claimed.",
+    "input_to_action": "Backend-reported estimate/bounds, their statistical contract, query/snapshot/population identity and user decision threshold → distinguish interval on one side, crossing threshold or missing/invalid readiness metadata → explain the remaining uncertainty and offer native continuation/exact execution.",
+    "different_possible_contribution": "Decision-specific explanation of insufficiency and missing assumptions, evaluated against native confidence displays. No new estimator or stopping theorem proposed; may only be a UI integration.",
+    "baseline": "Native online/AQP estimate+interval interface with the same threshold and method documentation; manual interval-versus-threshold checklist and exact completion when feasible.",
+    "cheap_falsifier": "If ordinary native interval display plus the threshold already yields every same decision with equal clarity, no new mechanism remains. A mere red/green threshold marker is engineering, not an algorithmic contribution.",
+    "missing_independent_data": [
+      "Actual analyst decision tasks with fixed loss/tolerance",
+      "Supported backend estimate and sampling contracts",
+      "Independent expected decisions and repeated-run evaluation design",
+      "Current backend-native interface capability for the chosen environment"
+    ],
+    "distance": "Large from current SELECTAnalyzer: static AST/Rel cannot produce valid confidence bounds; needs actual approximation backend/state and statistical contract."
+  },
+  "critical_limits": [
+    "A prefix of ordered rows, client fetch cap or LIMIT is not automatically a random sample.",
+    "Interval width does not certify representativeness if sampling/estimator assumptions fail.",
+    "Pointwise confidence at one sample size does not automatically justify arbitrary repeated looks or adaptive stopping; a suitable sequential contract would be required for any such guarantee. The inspected pages do not establish a blanket guarantee for proposed stopping rules.",
+    "Group/ratio/join/rare-event behavior needs the actual estimator contract; no universal accuracy claim.",
+    "Statistical confidence concerns a fixed population/estimator, not business validity, data freshness or causal interpretation."
+  ],
+  "overlap": "047asks resource safeguards; here the stopping reason is adequacy for an analytical conclusion.054MMR selects diverse examples; here estimators/bounds concern aggregate uncertainty.056decision-aware review asks which labels to request; here the control is continue aggregation versus accept current approximation.",
+  "read_failures": "A second VerdictDB paper URL timed out and was not used for mechanism claims. No firsthand request added or searched indefinitely.",
+  "conclusion": "A distinct user task with established online-aggregation machinery. Only an unproven decision-explanation adaptation remains; no verified missing algorithm, data readiness or statistical guarantee."
+}

@@ -1,0 +1,37 @@
+{
+  "id": "D124-RESULT-SUBDATABASE",
+  "title": "Возвращать из запроса связанные сокращённые таблицы вместо одной развёрнутой",
+  "cycle": "124",
+  "primary": {
+    "title": "Extending SQL to Return a Subdatabase",
+    "authors": "Joris Nix, Jens Dittrich",
+    "url": "https://bigdata.uni-saarland.de/publications/Nix,%20Dittrich%20-%20Extending%20SQL%20to%20Return%20a%20Subdatabase.pdf",
+    "publication": "PACMMOD3(3),Article154,SIGMOD2025; publisher18June2025; DOI10.1145/3725291.",
+    "metadata_url": "https://doi.org/10.1145/3725291",
+    "kind": "Первичная исследовательская статья; не firsthand demand и не наша реализация.",
+    "read_date": "2026-11-22",
+    "actual_read_scope": "§1examplePDFpp2–4;§2.2–2.3definitionsPDFp6;§3.1–3.2rewriteexamplePDFpp7–8;§6setup/datasetPDFpp16–17 и§6.4openingPDFp21. Не полный algorithm/proofs/evaluation/artifactaudit."
+  },
+  "dedup": "Exact title/DOI/RESULTDB/NixDittrich searched whole workJSON/Markdown: прежнего содержательного hitнет.121/122/123иAnyBlox/Rechunker/PBEknown. Localfirstreadнеglobalnovelty.",
+  "source_method_example_eval": "RESULTDB возвращает сокращённые projected inputrelations; relationship-preserving вариант добавляет joinattributes. Пример customers/orders/products показывает повтор имён в обычном joinoutput. RM1использует несколькоSELECTDISTINCT,RM2материализует общий результат. Авторы оцениваютJOB/IMDb и реализациюmutable/rewritesPostgreSQL16.2;§6.4задаётtransfer100Mbpsиpostjoin. Этоauthorbenchmark,ненашrun.",
+  "input_action_output": {
+    "input": "Поддержанный select/project/join запрос, согласованное состояние relations и выбранная семантика результата/проекций.",
+    "action": "Получить отдельные reducedrelations для участвующих projectedtables; при необходимости включить связи для последующего join. Это изменение формы результата и процесса retrieval, не безусловноэквивалентная замена пользовательского однотабличного API.",
+    "output": "Набор связанных уменьшенных relations; если потребителю нужна исходная flatтаблица, отдельный postjoin с соответствующими данными/условиями."
+  },
+  "materially_different": "AnyBlox переноситdecoderкданным; Rechunkerпереписываетфизическуюнарезкупри техжезначениях; PBEстроитпрограмму изпримера;123проверяетпригодностьготовойвыгрузки. RESULTDBменяет resultmodel одногоSQLretrieval: возвращаетнесколькоreducedrelations. Это инойартефакт, не универсальныйexportchecker.",
+  "assumptions_nontransfer": [
+    "Прочитанные определенияSPJ/setsemantics; статья обсуждаетbags,но arbitrarySQL/aggregation/LIMIT/errorsсовместимость здесь не доказана.",
+    "Joinattributes/keys иsnapshotconsistency необходимо обеспечить явно. BEGINTRANSACTION впримере не универсальная гарантия одинаковогоsnapshot при любыхDBisolationdefaults.",
+    "Проецирование без identity может схлопнутьразличимыеобъекты; semantics/dedup не должны выводиться из displaynames.",
+    "Reducedrelationsнеprivacyguarantee/полныйреферентнозамкнутыйbackup. Не переносить sourceprovenance илиbusinessmeaning автоматически."
+  ],
+  "source_vs_own_example": "Sourceexample — customers/productsиauthorJOBstudy. Авторскаянеисполненнаяиллюстрация: получателюнужныустройстваиихсобытиядлянесколькихопераций, поэтому связанныетаблицымогутбытьудобнее повторяющегосяflatфайла. Самапотребностьнеустановлена122MetabaseARRAYreport.",
+  "whole_same_info_comparator": "ReadyRESULTDB/rewriteapproachсэкспертомлибообычныйSQL/transaction+несколькосогласованныхexports/CTE/materialization иnativeflatquery. Одинаковыеrelations,projections,keys,snapshot,consumeroperations,формат/сжатие,каналиресурсы; включитьpostjoin/reader. Не baselineтольконаивныйширокийCSV.",
+  "native_enough": "ПотребителюужеудобныотдельныеSQLexportsлибоflatрезультатмал: дополнительнаяподдержкаRESULTDBнепомогает. Relationshipkeysмогутувеличитьвыход; подготовка/postjoinможетперекрытьэкономию.",
+  "possible_transfer": "SQL/dataВКР может реализоватьинженерный retrieval/exportworkflow наготовыхrewritesилиэмпирическисравнитьформырезультатадляразныхconsumerjobs. Новыйqueryoptimizer/языкнеобязателен; coreRESULTDBужеавторскийготовыйметод. CurrentDBeaverpluginпоказываетSQL/plan,нонеявляетсяготовымmultiresultconsumer.",
+  "independent_outcome": "Независимозадатьrelationsиconsumeroperations, проверитькаждыйreducedrelation ипри заявленииflatвосстановления—результатpostjoin сявнойbag/set/NULLполитикой. Отдельноизмерятьquery/материализацию/сериализацию/реальныетрансферы/postjoin/человеческиезатраты. Меньшедублирующихсябайтовнесчитаетсяполнымускорениемилисохранениемсмысла.",
+  "artifact_access": "PDFреальнопрочитан;статьяописываетреализацию, ноrepo/license/build/currentinstallabilityнеаудированы. PaperCCBYнеcodepermissions. Никакихданных/кода/benchmarkнеустановлено.",
+  "access_limits": "ПервыйкандидатNestedParquetIsFlat2025имелтриauthorhosttimeouts,поэтомунеиспользованкакпрочитанныйметод. Выбрандругойдоступныйprimarypaper;searchsnippetsнеоснованиеегоалгоритмическихclaims.",
+  "claim_boundary": "Материальнодругаяоперацияотизвестныхdonors, но ни новаядлямираидея,нивыигрышбудущейВКРнеустановлены. Готовыйfullworkflowможетполностьюпокрытьзадачу. Безprototype/runtime/sharedstate/winner."
+}

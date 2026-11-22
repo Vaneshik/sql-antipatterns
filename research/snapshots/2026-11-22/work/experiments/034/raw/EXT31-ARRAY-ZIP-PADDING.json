@@ -1,0 +1,146 @@
+{
+  "input" : {
+    "id" : "EXT31-ARRAY-ZIP-PADDING",
+    "kind" : "EXACT_SOURCE_EXAMPLE",
+    "source033" : "experiments/033/sql/EXT31-ARRAY-ZIP-PADDING.sql",
+    "sql" : "select * from unnest(ARRAY[1,2], ARRAY['foo','bar','baz']) as x(a,b)",
+    "source" : {
+      "url" : "https://www.postgresql.org/docs/18/functions-array.html",
+      "version" : "PostgreSQL18",
+      "read_scope" : "9.19 Table9.57 multiargumentunnest, page lines69-75",
+      "repo_commit_or_blob" : "NOT_APPLICABLE_versioneddocumentationpage"
+    }
+  },
+  "java" : "21.0.12.1",
+  "calcite" : "1.42.0",
+  "PATH" : "/nix/store/vx6v2gs8a35vwcp86syxrr4sqp2wx523-python3-3.13.15-env/bin:/usr/bin:/bin:/opt/java/openjdk/bin",
+  "parser_config" : {
+    "quotedCasing" : "UNCHANGED",
+    "unquotedCasing" : "TO_LOWER",
+    "caseSensitive" : true,
+    "quoting" : "DOUBLE_QUOTE"
+  },
+  "schema" : "stock DemoSchema.create(); no functions or tables added",
+  "worker_policy" : "Normal cached Python/Z3 dependency allowed only through stock Analyzer calls; no stub or new direct solver task.",
+  "parse_status" : "SUCCESS",
+  "parsed_kind" : "SELECT",
+  "validate_status" : "SUCCESS",
+  "validated_sql" : "SELECT `x`.`a`, `x`.`b`\nFROM UNNEST(ARRAY[1, 2], ARRAY['foo', 'bar', 'baz']) AS `x` (`a`, `b`)",
+  "convert_status" : "SUCCESS",
+  "plan" : "LogicalProject(a=[$0], b=[$1])\n  Uncollect\n    LogicalProject(EXPR$0=[ARRAY(1, 2)], EXPR$1=[ARRAY('foo', 'bar', 'baz')])\n      LogicalValues(tuples=[[{ 0 }]])\n",
+  "row_type" : "RecordType(INTEGER NOT NULL a, CHAR(3) NOT NULL b) NOT NULL",
+  "initial_named_rules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "NOT_FOUND",
+    "explanation" : "",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "named_rules_status" : "SUCCESS",
+  "instrumented_frontend_status" : "COMPLETE_THROUGH_NAMED_RULES",
+  "actual_analyzer_status" : "COMPLETE",
+  "actual_analyzer_result" : {
+    "plan" : "LogicalProject(a=[$0], b=[$1])\n  Uncollect\n    LogicalProject(EXPR$0=[ARRAY(1, 2)], EXPR$1=[ARRAY('foo', 'bar', 'baz')])\n      LogicalValues(tuples=[[{ 0 }]])\n",
+    "tree" : {
+      "id" : 23,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "a" : "$0",
+        "b" : "$1"
+      },
+      "fields" : [ "a: INTEGER NOT NULL", "b: CHAR(3) NOT NULL" ],
+      "inputs" : [ {
+        "id" : 22,
+        "type" : "Uncollect",
+        "attributes" : { },
+        "fields" : [ "EXPR$0: INTEGER NOT NULL", "EXPR$1: CHAR(3) NOT NULL" ],
+        "inputs" : [ {
+          "id" : 21,
+          "type" : "LogicalProject",
+          "attributes" : {
+            "EXPR$0" : "ARRAY(1, 2)",
+            "EXPR$1" : "ARRAY('foo', 'bar', 'baz')"
+          },
+          "fields" : [ "EXPR$0: INTEGER NOT NULL ARRAY NOT NULL", "EXPR$1: CHAR(3) NOT NULL ARRAY NOT NULL" ],
+          "inputs" : [ {
+            "id" : 20,
+            "type" : "LogicalValues",
+            "attributes" : {
+              "tuples" : "[{ 0 }]"
+            },
+            "fields" : [ "ZERO: INTEGER NOT NULL" ],
+            "inputs" : [ ],
+            "subqueries" : [ ]
+          } ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    },
+    "rules" : [ {
+      "ruleId" : "distinct-join",
+      "title" : "DISTINCT после JOIN",
+      "pattern" : "Aggregate → Project → [Filter] → Join",
+      "status" : "NOT_FOUND",
+      "explanation" : "",
+      "recommendation" : "",
+      "matchedNodeIds" : [ ]
+    } ],
+    "properties" : [ ],
+    "optimized" : {
+      "sql" : "select * from unnest(ARRAY[1,2], ARRAY['foo','bar','baz']) as x(a,b)",
+      "plan" : "LogicalProject(a=[$0], b=[$1])\n  Uncollect\n    LogicalProject(EXPR$0=[ARRAY(1, 2)], EXPR$1=[ARRAY('foo', 'bar', 'baz')])\n      LogicalValues(tuples=[[{ 0 }]])\n",
+      "tree" : {
+        "id" : 23,
+        "type" : "LogicalProject",
+        "attributes" : {
+          "a" : "$0",
+          "b" : "$1"
+        },
+        "fields" : [ "a: INTEGER NOT NULL", "b: CHAR(3) NOT NULL" ],
+        "inputs" : [ {
+          "id" : 22,
+          "type" : "Uncollect",
+          "attributes" : { },
+          "fields" : [ "EXPR$0: INTEGER NOT NULL", "EXPR$1: CHAR(3) NOT NULL" ],
+          "inputs" : [ {
+            "id" : 21,
+            "type" : "LogicalProject",
+            "attributes" : {
+              "EXPR$0" : "ARRAY(1, 2)",
+              "EXPR$1" : "ARRAY('foo', 'bar', 'baz')"
+            },
+            "fields" : [ "EXPR$0: INTEGER NOT NULL ARRAY NOT NULL", "EXPR$1: CHAR(3) NOT NULL ARRAY NOT NULL" ],
+            "inputs" : [ {
+              "id" : 20,
+              "type" : "LogicalValues",
+              "attributes" : {
+                "tuples" : "[{ 0 }]"
+              },
+              "fields" : [ "ZERO: INTEGER NOT NULL" ],
+              "inputs" : [ ],
+              "subqueries" : [ ]
+            } ],
+            "subqueries" : [ ]
+          } ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      },
+      "rules" : [ {
+        "ruleId" : "distinct-join",
+        "title" : "DISTINCT после JOIN",
+        "pattern" : "Aggregate → Project → [Filter] → Join",
+        "status" : "NOT_FOUND",
+        "explanation" : "",
+        "recommendation" : "",
+        "matchedNodeIds" : [ ]
+      } ],
+      "properties" : [ ],
+      "changed" : false
+    }
+  }
+}

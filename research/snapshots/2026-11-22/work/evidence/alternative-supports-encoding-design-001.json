@@ -1,0 +1,125 @@
+{
+  "id": "ALTERNATIVE-SUPPORTS-ENCODING-DESIGN-001",
+  "at": "2026-11-22T00:29:26.453173+00:00",
+  "status": "static_design_only_no_runtime_no_patch",
+  "purpose": "Input to main Sol stage0 protocol, not replacement or choice of022. Stop after this design.",
+  "critical_example_correction": "For a fixed filtered query whose semantics already exclude NULL, global NN is not an alternative inclusion-minimal catalog support to nullable UNIQUE: with common uniqueness fact U, query predicate is hard background and {U} suffices. {U,NN} is nonminimal. Treating query predicate as removable manufactures alternatives by changing the query. Stage0 must allow singleton/no-alternative outcome and reject claimed support diversity in this example.",
+  "actual_code": [
+    {
+      "pointer": "experiments/013/stock/src/main/resources/analysis/symbolic.py:102-112,324-338",
+      "role": "fresh_cell bakes nonnull into False; TableScan materialize passes field nullable, and stores base row/cells/spec/active positions."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/resources/analysis/symbolic.py:490-521",
+      "role": "consistency imposes same-rid=>same-values background then iterates strict/nullable_unique keys with SAME nonnull-key equality=>same-rid implication. Category is not an independent semantic premise."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/resources/analysis/symbolic.py:556-597",
+      "role": "obligations selects engine by alternative_bound, constructs every collision branch formula, and returns formula plus bases. Need ensure extraction operates on all formulas, not first successful check."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/resources/analysis/worker.py:86-107",
+      "role": "current solver loop has no labeled assumptions/core/model protocol, stops after first non-UNSAT; preserve UNKNOWN/TIMEOUT as unproved."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/resources/analysis/symbolic_mux.py:173-216",
+      "role": "Mux requires per-base presence guards on row identity/key implications. Initial stage0 must reject alternative_bound>4 instead of pretending enumeration patch covers mux."
+    }
+  ],
+  "scope": {
+    "allowed": "One explicitly qualified base relation, fixed frozen initial typed plan/SQL, single DISTINCT target, integer total expressions, enumeration engine alternative_bound<=4, no outer joins/unions/CTEs; no actual DDL or JDBC. Saved exported request plus separately authored fact manifest with provenance labels.",
+    "hard_background": [
+      "SQL expression/filter/project semantics including query-local nonnull predicates",
+      "type/domain semantics and existing SQL error contract",
+      "same-rid consistency and provenance rules",
+      "binding to frozen single relation and fixed target identity"
+    ],
+    "selectable_universe": "Only explicitly listed catalog-derived semantic facts, e.g U_k,U_x,NN_k,NN_x. m<=4 for first pilot. Hiding a premise must never leave its derived strict-key/nullability consequence hard-coded elsewhere.",
+    "important_limit": "Saved profile demonstrates imported assumptions only; manually supplied absent facts remain hypothetical and must not be labeled actual catalog facts. Stage0 assesses encoding/support mechanics, not external validity or product invalidation correctness."
+  },
+  "fact_identity": {
+    "key": "Canonical fact ID is hash of canonical JSON semantic descriptor plus scope ID; do not use Calcite nodeID or strict/nullable category as fact identity.",
+    "ordinary_unique": "U = {scope,database_identity,relation_qualified_tuple,relation_local_oid,index_local_oid,key_attnums_in_order,kind:ordinary_unique_nonnull_injectivity,eligibility_contract_version}. Include index eligibility fingerprint/provenance separately; no distinct U_strict/U_nullable aliases.",
+    "nonnull": "NN = {scope,database_identity,relation_local_oid,attribute_attnum,kind:global_not_null,validated_eligibility_contract_version}. Record attnum-to-exported-position map and input fingerprint.",
+    "query_predicate": "Fixed query-local predicate has stable expression/path provenance for explanation but is hard background, not a selectable catalog fact.",
+    "lifetime": "Scope includes frozen request/source/encoding hash and chosen owner/transaction provenance if present. Local OIDs are local identifiers, not portable keys. No support may survive scope mismatch solely by matching fact strings.",
+    "derivation": "Strict-key import decomposes into underlying U plus required NN facts. Eligibility gates are preconditions for admitting U to universe, not independent unconstrained Boolean evidence. Ordinary unique implication applies only to nonnull values and does not need NN; NN separately constrains row null flags."
+  },
+  "variant_A_explicit_fact_guards": {
+    "minimal_isolated_changes": [
+      "Add optional experimental fact manifest to cloned worker request and distinct stage0 driver; leave production/pinned source untouched. Require exact version/request hash and narrow scope before using normalized mode.",
+      "Do NOT globally change fresh_cell: null_cell uses fresh_cell(False), literals and derived cells have distinct semantics. Change only TableScan materialize path to produce symbolic null flags for potentially selectable base NN fields, retaining intrinsic null/type behavior elsewhere.",
+      "Extend consistency once per unique base occurrence to add Implies(g_NN,Not(cell.null)) for each active column carrying selectable NN. For enumeration rows inactive occurrence constraints may be stronger than necessary on unobserved fields; only materialize active ones and document unused fields irrelevant. Preserve existing same-rid background.",
+      "Replace category loop with canonical U descriptors and Implies(g_U,Implies(nonnull_equal_key, rid_equal)); remove unguarded duplicate strict/nullable implications. For future mux add both-present to antecedent of NN/key constraints; reject mux in first pilot.",
+      "Return all target obligations with stable canonical branch keys and base/fact mappings to stage0 driver. Use explicit guard literals per canonical fact. Freeze all unsupported/error paths; no rewrite execution in this mode."
+    ],
+    "subset_check": "For S subset F, solve EACH collision formula under assumptions g_f for f in S and Not(g_f) for every f not in S. Never leave disabled guards unconstrained in diagnostic model/core. UNSAT all obligations means sufficient; any SAT => insufficient; UNKNOWN/TIMEOUT => unproved, not sufficient.",
+    "semantic_preservation": "Under all actual admitted facts enabled, normalized formulas should be equisatisfiable with original worker formulas branch-by-branch modulo fresh-null variables. Projection-away null variables constrained false reproduces original nonnull cells. Need solver replay comparison, not string equality. Fact removal models weaker premises for same relational query, not automatic current Calcite typed-plan validity after real DDL.",
+    "risks": [
+      "Calcite may have folded expressions based on nonnull metadata before export; introducing symbolic flags cannot undo earlier simplifications. Stage0 must exclude such cases or re-export from conservative nullable plan. Existing .withSimplify(false) is not proof that no other metadata-dependent conversion occurred.",
+      "Guarding merely NN while retaining strict keys gives hidden premise leakage; conversely separate duplicate U aliases can manufacture alternative supports.",
+      "Assumption-core extraction yields sufficient core only for one branch/check, not a complete rewrite support; every candidate support must replay all branches."
+    ]
+  },
+  "variant_B_term_regeneration": {
+    "minimal_isolated_changes": [
+      "Driver enumerates S and deep-copies frozen initial analysis/profile for every check. Clear unselected NN from base scan field nullable flags (set nullable=true); retained NN permits original false flag. Preserve types/precision and SQL operators.",
+      "Rebuild profile keys from canonical selected U facts. Avoid keeping strict list from original when U removed; place selected ordinary U into nullable_unique under same nonnull implication regardless of selected NN. This reuses existing consistency semantics instead of adding guards.",
+      "Invoke original obligations on regenerated analysis/profile with a fresh engine/deadline for each S; never reuse mutated node dictionaries between subsets (UNION temporarily changes nodes). Reject target/branch cardinality drift; initial scope excludes such shapes anyway.",
+      "Record regeneration cost, formula generation cost and all solver calls. No core needed; exhaustive tiny universe simpler and auditable."
+    ],
+    "semantic_preservation": "Reuses original fresh_cell and consistency logic and makes removal explicit, making it the preferred independent cross-check. Still cannot reverse Calcite transformations already baked into exported plan. Restrict to metadata-insensitive plan fixture or compare export regenerated from conservative nullable metadata before accepting semantics.",
+    "risks": [
+      "Subsets cause fresh term construction each time, so expensive and unsuitable as claimed online optimization. Cost must include rebuild, Python process if per-subset strategy, and all failed checks.",
+      "Node IDs/SMT symbol spelling need not be semantic identity. Stable target descriptor and branch structure required to align replay outcomes.",
+      "Regeneration is hypothetical assumption ablation; no claim that a production DROP NOT NULL preserves old typed plan without metadata reload."
+    ]
+  },
+  "enumeration": {
+    "algorithm": "m<=4 => all 2^m subsets, deterministic cardinality-then-lexicographic order. Cache only exact subset/encoding/request hash results. sufficient(S)=all obligations UNSAT. After complete evaluation, output every sufficient S such that no strict subset T is sufficient. This is inclusion minimal within frozen universe, not minimum cardinality, globally minimal premises, or exhaustive SQL explanations.",
+    "unknown_policy": "If any proper subset needed to establish minimality is UNKNOWN/TIMEOUT, mark S sufficient but minimality unresolved; do not call it inclusion-minimal. Empty-set and full-set checks mandatory. A SAT counterexample on any branch rejects that support but is not SQL wrong-result evidence.",
+    "optional_core": "Guarded solver unsat_core may seed candidate S, but replay all obligations and deletion checks still necessary. Union of per-obligation cores is sufficient if all respective checks verified; minimality requires replay. Enumerating tiny universe preferred over new MUS engine.",
+    "check_count": "At most16 subsets times K collision obligations per encoding variant before early-exit optimization; preserve exact attempts/skips/unknowns. Compare on same fixed budget or report unfinished enumeration. Total enumeration cost not hidden as offline zero.",
+    "support_cardinality": "Different minimal supports may have different sizes. Do not rank by cardinality as proof cost or expected validity lifetime without measurement."
+  },
+  "minimal_stage0_cases": [
+    {
+      "id": "S0-singleton-disconfirmer",
+      "fixture": "Fixed one-column nullable UNIQUE(k) + null-rejecting sign filter DISTINCT ABS(k), modeled onA07/A08; F={U_k,NN_k} only if NN separately hypothetical/actual labeled.",
+      "expected": "If fixed filter already rules out NULL and U_k proves injectivity, {U_k} only minimal support; NN removal should not manufacture second support. Test baseline no-U and empty set fail proof. This exposes misleading globalNN-vs-localpredicate alternative claim."
+    },
+    {
+      "id": "S1-real-alternatives",
+      "fixture": "Author dedicated formula/request with DISTINCT k,x over one relation, local k IS NOT NULL AND x IS NOT NULL, and two independent actual-or-hypothetical ordinary unique facts U_k,U_x. F={U_k,U_x}; both columns projected.",
+      "expected": "Each U alone can exclude duplicate row provenance; expected two singleton sufficient supports, empty set SAT. This is unexecuted logical design, verify actual supported export and every branch before claiming. Does not reproduceA07/08 or establish catalog eligibility."
+    },
+    {
+      "id": "S2-NN-materialization-control",
+      "fixture": "Unfiltered projection with nullable key, both NULL allowed; compare F without NN and with U+NN.",
+      "expected": "U alone insufficient for dedup due multiple NULL; U+NN sufficient for projected key, provided no remaining collisions. Guarded/regenerated/original all-enabled outcomes must agree."
+    },
+    {
+      "id": "S3-no-fact-control",
+      "fixture": "Same SQL/type request but manifest has no admitted UNIQUE; no key injected.",
+      "expected": "No sufficient support for duplicate-bearing unconstrained base rows; stage0 cannot infer actual key from stock request."
+    }
+  ],
+  "acceptance_and_stop": [
+    "First freeze source/encoding/manifest/request hashes; compare variantA vsB all-subset outcomes and original all-enabled outcome for each branch. Any mismatch blocks support conclusions.",
+    "Verify no hypothetical fact acquires actual provenance and no subset proof triggers SQLrewrite/application. Record total firstpass/normalization/regeneration/solver costs and all unknowns.",
+    "If S0 yields only singleton support, report disconfirmation of proposed alternative-catalog-support example; do not expand universe until alternatives appear. If S1 synthetic succeeds, label mechanism demonstration only.",
+    "Prefer variantB for smallest independent correctness oracle; variantA for future labeled supports only after cross-check. No implementation or runtime performed in this task; stop after delivering design."
+  ],
+  "nonclaims": [
+    "No global novelty in assumption guards, subset enumeration, unsat cores or support replay.",
+    "No production invalidation/API/PG callback integration or combined source arm established.",
+    "No measured performance/safety result; this file is design only."
+  ],
+  "formula_partition_and_nonvacuity": {
+    "partition": "Refactor obligations construction into B=hard source/query validity and same-row consistency, A_f=canonical selectable catalog premise axioms, C=observed-output equality AND distinct provenance collision goal. Check B AND conjunction(selected A_f) AND C for UNSAT. Never guard entire already-conjoined collision formula: that toggles source/query goal rather than one premise. Same-rid implications remain B; ordinary-key implications map to shared U fact.",
+    "all_obligations": "Partition EACH branch formula before conjunction; preserve branch source validity and computed output terms. For explicit guards use B AND each Implies(g_f,A_f) AND C with exact positive/negative guard assignments. Term-regeneration oracle must expose equivalent B/A/C partition for diagnostics or independently reconstruct named components, not guess AST fragments.",
+    "nonvacuity": "Separately solve B AND conjunction(selected A_f) with collision predicate C removed. Record SAT witness/UNSAT/UNKNOWN. For selected fixed nonempty fixtures require SAT before interpreting supports as excluding collisions rather than inconsistent premises. If full background is legitimately empty-query UNSAT, report valid empty-source/vacuous dedup reasoning separately; do not present it as alternative uniqueness support. Per-branch unreachable paths can be marked vacuous; require at least one reachable source branch for nonvacuous target demonstration.",
+    "duplicate_axioms": "strict and nullable_unique loops instantiate identical nonnull implication, hence duplicate encodings are deduplicated by canonical U semantic identity. Differing category tags never count as alternative supports. NN is independently modeled, not smuggled into U label.",
+    "limits": "Nonvacuity witnesses are symbolic-model witnesses, not actual PG rows or proof of satisfiable catalog DDL. They diagnose inconsistent assumption construction within frozen encoding."
+  }
+}

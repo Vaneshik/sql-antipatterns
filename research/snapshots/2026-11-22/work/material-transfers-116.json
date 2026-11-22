@@ -1,0 +1,227 @@
+{
+  "cycle": 116,
+  "selected": false,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "H116-SQL-EDIT-INTERFERENCE",
+      "title": "Получить тест на взаимодействие двух независимых изменений SQL",
+      "status": "Условный предметный перенос готового semantic-merge метода; engineering/empirical hypothesis, не новый conflict algorithm.",
+      "recipient_old_operation": "C110-SQL-CHANGE-TEST-AUTHORING проверяет исходный и один изменённый запрос по явно заданному требованию; T90rulecontracts проверяют правила. K114-DATA-PROGRAM строит программу из примеров — это другая операция.",
+      "borrowed": "P115-SEMANTIC-MERGE-TESTS из115-program-research-sol.json: сравнение partial behaviors base/parents/merge, runnable witness.",
+      "changed_input_action_output": {
+        "input": "Четыре явно соответствующие версии одного SQL: база, правкаA, правкаB, объединённая версия; схема и допустимые небольшие состояния данных.",
+        "action": "Искать тестовые данные, на которых база и обе отдельные правки удовлетворяют одному явно проверяемому наблюдению, а совмещённый запрос его нарушает; сохранить такой тест и показать четыре результата. Это новый источник условия проверки относительно110, но сам comparative method заимствован.",
+        "output": "Обычный запускаемый regression test со свидетелем взаимодействия двух правок; не автоматически исправленный SQL и не вердикт о намерениях авторов.",
+        "assumption_change": "Вместо заранее единственного expected result появляется отношение поведения нескольких revisions. Чтобы назвать отклонение дефектом, всё равно нужно независимое требование или подтверждение разработчика."
+      },
+      "extra_facts_required": [
+        "Реальная lineage base/A/B/combined и сопоставимость окружений, а не четыре случайных запроса.",
+        "Точный режим сравнения: bag/set, порядок, ошибки, типы/NULL и достаточная наблюдаемая часть результата.",
+        "Допустимая схема/данные и поддержанная генерация fixtures, reset/изолированное исполнение; текущий single-query analyzer всего этого автоматически не даёт.",
+        "Ожидание о сохранении поведения отдельно от наблюдённых результатов: SAM-style тест не восстанавливает бизнес-замысел."
+      ],
+      "authored_example_unexecuted": "Один разработчик удаляет повторную нормализацию текста во внутреннем представлении отчёта, другой — во внешнем. По отдельности нормализация остаётся, совместно может исчезнуть. Это абстрактный сценарий, вдохновлённый115, не утверждение об эквивалентности конкретного SQL и не готовый fixture.",
+      "strong_same_info_baseline": "Эксперт с теми же четырьмя SQL/схемой/требованием/генератором данных и штатным DB test runner, плюс обычные tests/review; допускается тот же differential search и SAM-inspired метод. Не сравнение с одиночным EXPLAIN или необученным reviewer.",
+      "native_fully_sufficient": "Существующий тест отчёта уже ловит совмещённую правку; либо разработчик быстро пишет тест вручную. Тогда новый интерфейс не нужен. Если совмещённое изменение намеренно меняет результат, свидетель не означает ошибку.",
+      "simple_independent_check": "На независимо заданных парах правок, включая намеренно допустимые совмещения, проверить пригодность сохранённого теста, подтверждённые дефекты/ложные конфликты и весь труд fixture generation/execution/review. Отсутствие найденного свидетеля не доказательство совместимости.",
+      "explicit_nontransfer": "NONTRANSFER arbitraryJavaSAM→SQL: unit-test tools, revisions и Java semantics не переносятся сами. Без четырёх версий задача остаётся обычным110regression testing. D109review и113FP не являются спросом на этот механизм.",
+      "local_refs": [
+        "112-broad-reconciliation-sol.json#S107-TESTING-FUZZING",
+        "112-broad-reconciliation-sol.json#S107-AI-REVIEW",
+        "110-code-ideas-sol.json#C110-SQL-CHANGE-TEST-AUTHORING",
+        "115-program-research-sol.json#P115-SEMANTIC-MERGE-TESTS"
+      ],
+      "distance": "SQL/data-adjacent, но существенный новый testing layer. Не переименование114dataauthoring; новый алгоритмический delta не установлен.",
+      "source_card_file": "evidence/116-program-transfers-sol.json"
+    },
+    {
+      "id": "H116-TOOL-DEPLOYMENT-SPECIALIZATION",
+      "title": "Собрать уменьшенный вариант инструмента под ограниченный способ использования",
+      "status": "REUSE115CutTool для поддержанного стека; перенос на текущий DBeaver-плагин пока NONTRANSFER, а не придуманная новая debloating идея.",
+      "recipient_old_operation": "S108-SUPPLY-CHAIN/N113-RELEASE-VERIFICATION-WORKFLOW принимают готовый release и проверяют происхождение. D108INFRA рассматривает рабочее окружение;110migration меняет совместимость зависимостей. Здесь до приёмки строится другой состав поставки.",
+      "borrowed": "P115-CUT-DEBLOATING из115-program-research-sol.json: небольшой cut→транзитивно недостижимый код→модификация/пересборка в рамках явного usage.",
+      "changed_input_action_output": {
+        "input": "Поддержанное приложение и его анализ достижимости, ожидаемые команды/форматы/entrypoints, обязательные динамические возможности, сборочная среда и ограничения поставки.",
+        "action": "Эксперт выбирает допустимые исключения возможностей, готовым cut-анализом видит транзитивное сокращение, меняет программу и создаёт специализированную сборку. Затем штатно проверяет требуемые операции и provenance именно нового артефакта.",
+        "output": "Реальный вариант сборки для ограниченного применения с проверенными обязательными функциями; не только предложение удалить dependency или список маленьких методов.",
+        "assumption_change": "Ограниченный usage становится явным условием эксплуатации. Это не сохранение всей функциональности исходного продукта и не extractfunction."
+      },
+      "extra_facts_required": [
+        "Полная поддержанная анализом программа/build и конфигурация динамической загрузки, reflection, plugins, resources.",
+        "Авторитетное решение, какие функции допустимо исключить, и независимые требования оставшихся операций.",
+        "Стоимость анализа/изменения/сборки/тестирования и сопровождения вариантов; параметры подписи/provenance нового release отдельно."
+      ],
+      "authored_example_unexecuted": "Команда использует инструмент обработки документов только в пакетном режиме и с явно ограниченными форматами. Можно построить специализированный вариант без интерактивного пути, если его зависимости и обязательные форматы действительно отделимы. Это авторская цель, не факт о DBeaver или конкретной библиотеке.",
+      "strong_same_info_baseline": "NativeCutTool/GraalVM+эксперт, а также существующие buildprofiles/modular packaging с тем же usage, исходниками, конфигурацией и тестами; приёмка через ready attestations. Эксперт может отказаться от отдельной сборки. Не baseline весьпродуктdefault без разрешения настройки.",
+      "native_fully_sufficient": "Штатный buildprofile уже исключает ненужные модули; либо CutTool полностью выполняет подготовку. Новая комбинация с releaseverification — обычная инженерная последовательность. Если варианты дороги в поддержке или обязательна динамическая функциональность, полноценная сборка лучше.",
+      "simple_independent_check": "Проверить независимо заданные обязательные операции на новом артефакте и отдельно размер/полную цену подготовки и поддержки. Подлинная сборка может быть неправильно специализирована; уменьшение размера не доказательство безопасности.",
+      "explicit_nontransfer": "Текущий RelNode/proofgraph не граф достижимости Java-приложения. NativeImage closed-world assumptions не применимы автоматически к Eclipse/OSGi/DBeaver. Нельзя удалять функцию только потому, что она не попала в coverage. Это не114physicalcopy: здесь допускается исключение функциональности.",
+      "source_request_fit": "113releasecase хочет удобнее проверять происхождение при установке, не уменьшать сборку. Следовательно связь с demand PARTIAL/adjacent; этот эпизод не подтверждает спрос на specialization.",
+      "local_refs": [
+        "112-broad-reconciliation-sol.json#S108-SUPPLY-CHAIN",
+        "113-security-release-tasks-sol.json#N113-RELEASE-VERIFICATION-WORKFLOW",
+        "115-program-research-sol.json#P115-CUT-DEBLOATING",
+        "114-construction-ideas-sol.json#K114-PHYSICAL-DATA-COPY"
+      ],
+      "contribution_distance": "Standalone program/build engineering или эмпирика применимости готового метода; substantial reframe. Дополнительный новый механический вклад не выделен — reuse это основной результат.",
+      "source_card_file": "evidence/116-program-transfers-sol.json"
+    },
+    {
+      "id": "X116-BOUNDED-INTERMEDIATE-CACHE",
+      "title": "Повторные вычисления с ограниченным кешем промежуточных результатов",
+      "donor115_id": "R115-CACHE-EVICTION",
+      "donor_local_ref": "evidence/115-data-systems-research-sol.json#R115-CACHE-EVICTION",
+      "recipient_origin": [
+        "CONTEXT-ANALYSIS-RESUMPTION",
+        "H85-EDIT-TO-IDENTITY",
+        "C100-REORDER-COMPUTATION",
+        "S107-PERFORMANCE-RESOURCE-MANAGEMENT"
+      ],
+      "old_recipient_operation": "Редактировать/дублировать ветку вычислительного документа, затем продолжать выполнение с корректной идентичностью узлов и reset/recompute.085/086/101 уже дают сильный native+named-runtime workflow.",
+      "changed_operation": {
+        "input": "Тот же граф плюс явно версионированные неизменяемые входы, чистые детерминированные шаги, бюджет именно cache residency и возможность безопасно пересчитать удалённое значение.",
+        "action": "Готовый runtime определяет, какие значения вообще допустимо reuse. Отдельный cache layer удерживает либо освобождает допустимые промежуточные результаты по готовому SIEVE; при следующем demand отсутствие значения запускает штатный recompute. Зависимости/версии не определяются visited bit.",
+        "output": "Тот же логический результат ветки при другом наборе резидентных промежуточных значений и измеримой цене повторного выполнения. Не новая программа ветвления и не evidence card."
+      },
+      "actual_authored_delta_and_classification": "ADJACENT_ENGINEERING_REUSE. Меняется управление residency, а не identity/change propagation. Связка editor/runtime с готовой eviction policy — возможный инженерный компонент; performance benefit не установлен. В сравнении с115общим cache-применением уточнён recipient artifact/контракт recompute, не придуман новый eviction algorithm.",
+      "borrowed_whole_methods_and_refs": [
+        {
+          "method": "SIEVE внутри полного cache/service workflow; eviction отдельно от admission/expiration/invalidation",
+          "refs": [
+            "evidence/115-data-systems-research-sol.json"
+          ]
+        },
+        {
+          "method": "Native graph editing/reset/reexecution плюс корректная identity/dependency модель named runtime",
+          "refs": [
+            "evidence/085-computation-document-hypothesis.json",
+            "evidence/086-document-ready-comparison.json",
+            "evidence/101-collaboration-authoring-ready-challenge-sol.json"
+          ]
+        }
+      ],
+      "extra_facts_and_assumptions": [
+        "Надёжные node/input versions и корректная dependency invalidation уже обеспечены независимо от SIEVE.",
+        "Входы и код доступны для recompute; шаги без скрытого времени, random, внешнего чтения/записи.",
+        "Реальный размер cached values, lifetime/pinning и стоимость recompute; лимит кеша не обещает ограничить всю память процесса.",
+        "Native runtime допускает безопасное освобождение cached values; это interface prerequisite, не доказанная возможность любой системы."
+      ],
+      "authored_thought_example_unexecuted": "Аналитик пробует недельную и месячную агрегацию одного неизменяемого набора, многократно возвращаясь к общему очищенному префиксу. При ограниченном кеше разные готовые policies сохраняют разные промежуточные значения. Возможна разница в повторной работе, но победитель заранее не известен.",
+      "native_fully_sufficient_negative": "Все промежуточные значения помещаются в памяти либо штатный cache/explicit persistence уже даёт тот же результат дешевле — дополнительная policy не нужна. При скрытых эффектах/недоступных входах предложение не применяется, а не решается обещанием безопасного replay.",
+      "strong_same_info_whole_baseline": "Полный native workflow/runtime+эксперт, те же правильные identities, dependencies, sizes, recompute contracts, demand sequence и бюджет. Разрешены SIEVE, LRU/CLOCK/другие готовые cache policies и настройка persistence. Не baseline, который держит всё или каждый раз слепо пересчитывает.",
+      "source_fit_and_nontransfer": "115SIEVE исследовал web-cache traces, не вычислительные документы.113late/corrected updates дополнительно показывают, почему посещённость не определяет validity: приход нового события требует правильной update/invalidation модели, которую SIEVE не даёт. Исходный streaming-update job этим не закрывается.",
+      "simple_independent_check": "Сравнить результат с independently specified/from-scratch вычислением, затем resident cache size, полные recompute/I/O/latency costs и overhead. Контракт результатов фиксируется до выбора policy. Нового исполнения или замеров здесь нет.",
+      "distance_overlap_limits": "Standalone computational-workbench/performance extension, не direct RelNode rule. Старые085/100/110computation/resource идеи явно reused. Не возврат к узкой proof-cache lifetime ветке; цели learning/DBwait/legacypurpose из112 не подменяются экономией кеша.",
+      "source_card_file": "evidence/116-systems-transfers-sol.json"
+    },
+    {
+      "id": "X116-PORTABLE-DATA-ATTACHMENT",
+      "title": "Читаемый data attachment при передаче аналитической работы",
+      "donor115_id": "R115-SELF-DECODING-DATA",
+      "donor_local_ref": "evidence/115-data-systems-research-sol.json#R115-SELF-DECODING-DATA",
+      "recipient_origin": [
+        "BREADTH-HANDOFF",
+        "S107-COLLABORATION",
+        "S107-DATA-2",
+        "S107-DATA-3"
+      ],
+      "old_recipient_operation": "Передать коллеге SQL/notebook, данные и контекст так, чтобы он мог продолжить анализ. Исходные цели/допущения/открытые вопросы и пригодность recipient environment остаются отдельными обязательствами.",
+      "changed_operation": {
+        "input": "Разрешённый encoded dataset, проверенные decoder/schema и независимые expected logical values; получатель имеет AnyBlox-compatible host/runtime. Смысл и разрешение использования задаются отдельно.",
+        "action": "По готовому AnyBlox workflow подготовить data+decoder bundle либо явно связанную пару объектов. Передать именно этот data artifact; принимающий host декодирует требуемые batches в свой analysis pipeline. Проверить logical output против заданного контракта.",
+        "output": "Читаемые в совместимом host данные для дальнейшей работы вместо отдельного reader для данного encoding. Ни полный runnable notebook environment, ни автоматически переданное понимание задачи."
+      },
+      "actual_authored_delta_and_classification": "ADJACENT_DATA_INTEROPERABILITY_REUSE; NONTRANSFER_AS_COMPLETE_HANDOFF. Bundle/decoder/Arrow — уже центральная native операция AnyBlox. Авторская привязка к handoff уточняет место готового компонента, но механического delta сверх115/готового метода нет. Рекомендация — reuse/ограниченная инженерная интеграция, а не узкая новая гипотеза.",
+      "borrowed_whole_methods_and_refs": [
+        {
+          "method": "AnyBlox packaging, совместимый host, sandboxed decoder и logical-data checks; готовая альтернатива — native reader/конвертация",
+          "refs": [
+            "evidence/115-data-systems-research-sol.json"
+          ]
+        },
+        {
+          "method": "Native совместный notebook/history/docs и explicit handoff; original why/owner/intent не выводятся из data binding",
+          "refs": [
+            "evidence/105-broader-work-reconciliation-sol.json",
+            "evidence/112-original-reconciliation-sol.json",
+            "evidence/107-ai-human-landscape-sol.json"
+          ]
+        }
+      ],
+      "extra_facts_and_assumptions": [
+        "Право передачи dataset и decoder, доверенный provenance и отдельная disclosure policy.",
+        "Корректная реализация encoding/schema и независимо ожидаемые logical values; sandbox isolation не доказывает их истинность.",
+        "Совместимый host/runtime и понятный путь включения данных; decoder не поставляет все dependencies/credentials/user context.",
+        "Purpose, units, population, meaning и authority должны быть переданы явно; metadata не создаёт их автоматически."
+      ],
+      "authored_thought_example_unexecuted": "Команда передаёт закодированный научный dataset двум уже совместимым hosts. Bundle позволяет обоим прочитать одни и те же логические значения; коллега всё ещё отдельно получает цель и ограничения анализа. Здесь предполагается подготовленный decoder, не его автоматическое изобретение.",
+      "native_fully_sufficient_negative": "Данные уже в обычном формате с готовыми readers или native AnyBlox полностью решает перенос. Тогда новый importer лишний. Если проблема только в том, зачем существовал SQL или как трактовать события, decoder не помогает — это честный nontransfer.",
+      "strong_same_info_whole_baseline": "Полный native AnyBlox/подходящий reader или конвертация+эксперт с теми же данными, schema, decoder, expected values, hosts и полным бюджетом. Для полного handoff дополнительно обычные инструкции/окружение/документы, одинаковые у всех; не сравнение с заведомо нечитаемым файлом.",
+      "source_fit_and_nontransfer": "115описывает реализованную авторами архитектуру и их evaluation, не спрос коллег на такой attachment.113mitmproxy6322 требует связать derived diff с flow и уже получил достаточный metadata путь: self-decoding dataset не отвечает этому запросу автоматически.113Pinot late-update semantics тоже не решаются декодированием.",
+      "simple_independent_check": "Для data-subtask проверить batches/schema/значения в двух совместимых hosts по заранее заданной specification и полную цену упаковки/старта/чтения. Для исходного handoff отдельно проверить самостоятельное продолжение коллегой; успех декодирования не засчитывать за понимание, privacy или воспроизводимость всего окружения.",
+      "distance_overlap_limits": "SQL-adjacent ingestion/data sharing либо standalone interoperability. В отличие от114Rechunker значения не перекладываются ради нового chunk layout: decoder переносится к данным.100entity identity/meaning,103private repro иoriginal112legacywhy/handoff не закрыты. Новизна/собственный эффект не установлены.",
+      "source_card_file": "evidence/116-systems-transfers-sol.json"
+    },
+    {
+      "id": "X116-AUTHOR-RESEARCH-INSTRUMENT",
+      "title": "Из описания исследования получить редактируемое задание для участников",
+      "donor115_id": "H115-COMMAND-TO-CONTROL",
+      "recipient": "111D111-DISTRIBUTED-RESEARCH-TASKS: исследователь готовит Zooniverseподобный сбор annotations, а участники выполняют ограниченные tasks.",
+      "old_recipient_operation": "Автор вручную определяет tasks/options/workflow, связывает с subjects, проверяет preview и организует сбор.",
+      "new_input_action_output": {
+        "input": "Разрешённые subjects, черновое описание наблюдаемого признака и желаемого ответа, явно заданные units/recordidentity, типы ответов и примеры с независимо указанными expectations.",
+        "action": "Преобразовать описание в редактируемый participantinstrument: конкретные controls с привязкой к subjectfields и schema экспортируемого ответа. Автор не только принимает форму, а меняет options/requiredfields и проверяет, какие ответы она сохраняет; затем передаёт проверенную specification в готовый collectionworkflow.",
+        "output": "Повторно используемое задание/форма и exportedschemaspecification, пригодные для сбора данных готовой платформой. Не описание исследования и не ещё evidenceledger.",
+        "changed_assumption": "В chartediting пользователь оценивает вид собственного artifact; здесь control производит observations для другого человека. Поэтому нужен явный responsecontract и проверка сохранённой единицы ответа, а не visualplausibility."
+      },
+      "local_borrowed_whole_methods": [
+        "evidence/115-human-interaction-research-sol.json#H115-COMMAND-TO-CONTROL:request→persistentcontrol+callback",
+        "evidence/111-human-donors-sol.json#D111-DISTRIBUTED-RESEARCH-TASKS:nativebuilder→preview/review→participantworkflow→exports",
+        "evidence/112-evidence-reconciliation-sol.json:taskoracle/material/effect separation"
+      ],
+      "extra_inputs": "Subjectbinding, допустимые ответы/skip/неопределённость, semantics экспортируемой записи, права на материалы, независимые sampleanswers. DynaVis chartspec не содержит этих contracts автоматически.",
+      "authored_unexecuted_example": "Исторические инвентарные карточки: автор просит отметить дату и число предметов, но не считать нечитаемое поле нулём. Получает редактируемые date/count/unknowncontrols, проверяет export на заранее заданных примерах и меняет задачу перед сбором. Это не sourceobservedcase и не созданныйinterface.",
+      "structural_delta_or_reuse": "Изменён объект и адресат операции: usercommand создаёт reusableinstrument, который записывает данные других участников, а не меняет один chart. Это инженерный contract/bindingadapter к известным generator+formbuilder, не новыйsynthesisalgorithm. Если nativebuilder уже делает то же с теми же затратами — REUSE_ONLY.",
+      "strong_same_info_whole_baseline": "NativeZooniverse/другой подходящий formbuilder+эксперт: те же subjects, description, schemas, examples и права; можно вручную сделать ровно те же controls, preview и exportchecks. Не сравнивать с отсутствием интерфейса или одним текстовымprompt.",
+      "native_fully_sufficient": "Готовый tasktype с несколькими obviousoptions и существующей exportсхемой: настроить в nativebuilder быстрее и надёжнее; динамическое порождение не требуется.",
+      "independent_outcome_check": "На заранее заданных taskcontracts проверить, что участник может выразить предусмотренные ответы и exports сохраняют правильные bindings/units/unknown. Отдельно authoring/revieweffort; сам сбор/quality/benefit не измерены. Согласие формы с несколькими примерами не доказательство универсальной корректности.",
+      "nontransfer_boundaries": "Chartcallback не collectionbackend, права и participantidentity не выводятся из generatedUI. ВалидныйHTML/JSON не правильное измерение; majorityanswer не truth; нельзя переносить arbitrarygeneratedcodeexecution без отдельного решения.",
+      "distance_overlap": "Standalone research/dataauthoring.107science/111crowd/074downstreamquality известны;110reviewcontinuation иной outcome. SQL может анализировать export, но не обязателен.",
+      "source_card_file": "evidence/116-human-workflow-transfers-sol.json"
+    },
+    {
+      "id": "X116-REHEARSE-CONSUMER-MIGRATION",
+      "title": "Отрепетировать взаимодействие команд при переходе потребителей на новую версию",
+      "donor115_id": "H115-REHEARSE-INTERACTION",
+      "recipient": "109D109-MIGRATION/108largecodebaseevolution: сопровождающие должны завершить согласованное изменение зависимостей/потребителей.",
+      "old_recipient_operation": "Migrationguide/codemod, dependencyresolution, changes, review/tests проверяют технические изменения; команды вручную согласуют последовательность перехода.",
+      "new_input_action_output": {
+        "input": "Существующий technicalmigrationplan, реальные ownerdeclaredroles/consumerdependencies, выбранный сценарий неожиданной реакции и явно заданные условия технической готовности.",
+        "action": "Представить координационный проход как сцены и role-specificactions, провести human/AI-supported tabletoprehearsal с заданным отклонением, затем изменить сам migrationrunbook: порядок контактов/действий, ответственную операцию или fallback. Отделить simulateconversation от любых реальных systemwrites.",
+        "output": "Изменённая исполнимая людьми последовательность миграционных действий и набор rehearsalсценариев. Это не одобрение/история разговора и не formalcorrectnesscertificate.",
+        "changed_assumption": "DialogLab испытывает conversationalprototype; здесь conversation является способом проверить понятность/выполнимость координационной части уже заданного technicalplan. Техническая совместимость устанавливается своим обычным workflow."
+      },
+      "local_borrowed_whole_methods": [
+        "evidence/115-human-interaction-research-sol.json#H115-REHEARSE-INTERACTION:author roles/scenes→controlleddeviation→reviseddesign",
+        "evidence/109-developer-needs-sol.json#D109-MIGRATION:actual coordinateddependencyupgrade task",
+        "evidence/108-dev-infra-sol.json#LARGE-CODEBASE-API-EVOLUTION:nativewholemigration",
+        "evidence/112-evidence-reconciliation-sol.json:reportedcompletion≠verifiedpatch"
+      ],
+      "extra_inputs": "Актуальные dependencies/owneravailability/allowedrollback, факты готовности и осмысленные сценарии. Agentpersona не их источник, а assignedrole не право принимать решения за реальную команду.",
+      "authored_unexecuted_example": "Команда планирует переключить два consumerсервиса на новый API. В репетиции один участник сообщает, что второй consumer остаётся на старой библиотеке; автор меняет порядок rollout и добавляет реальную проверку совместимости до отключения старого endpoint. Нет actualпроектногоинцидента, runbook или исполнения.",
+      "structural_delta_or_reuse": "Меняется результат: вместо улучшения беседы выпускается пересмотренная человеческая migrationprocedure. Но это известная tabletop/roleplayоперация с authoringtool; самостоятельный новый метод НЕ установлен. Возможны REUSE_PLUS_EMPIRICAL либо простой adapter, не rescueчерез ещё approvalrecord.",
+      "strong_same_info_whole_baseline": "Полноценная человеческая tabletopрепетиция/экспертный walkthrough с тем же plan, ролями, сценариями и technicalfacts; nativeDialogLab допускается как readytool. Technicalmigrationbaseline включает те же guides/codemods/tests/review. Не сравнивать с молчаливым checklist без обсуждения.",
+      "native_fully_sufficient": "Небольшая команда с понятным rollout и обычным совместным dryrun уже обнаруживает те же coordinationпроблемы. Для чисто технической incompatibility compiler/tests полезнее симуляции разговора.",
+      "independent_outcome_check": "Заранее задать scenariofacts и проверяемую достижимость требуемых человеческих действий в runbook; оценить правильность внесённых изменений и fullpreparation/rehearsal/reviewcost. Позднейшая realrolloutэффективность отдельна; сейчас ничего не измерено.",
+      "nontransfer_boundaries": "Rehearsal не formalverification, не learnergain и не oracle поведения реальных людей. Plausiblegeneratedobjection не факт несовместимости. Tests/pass не authority/consent; полученные в репетиции действия не исполняются автоматически.",
+      "distance_overlap": "Standalone teamcoordination/softwareevolution.105collaboration/100consumer/110migrationcorpus пересекаются, но не114rulefeedbackcycle. SQLasset может быть предметом миграции, не обязательным host.",
+      "source_card_file": "evidence/116-human-workflow-transfers-sol.json"
+    }
+  ],
+  "root_review": "evidence/116-transfer-review-root.json",
+  "full_landscape": "thesis-landscape-112.json",
+  "new_primary_sources": 0,
+  "new_runtime": false,
+  "novelty_or_user_benefit_established": false
+}

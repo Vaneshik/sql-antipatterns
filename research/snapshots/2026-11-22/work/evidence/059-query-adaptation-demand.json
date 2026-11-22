@@ -1,0 +1,38 @@
+{
+  "cycle": 59,
+  "date": "2026-11-22",
+  "status": "one_bounded_demand_anchor",
+  "task": "Повторно использовать SQL snippet в нескольких questions, не настраивая одинаковое определение параметра заново, сохранив возможность локального различия.",
+  "selection_and_read_policy": {
+    "overlap_check": "Тематический rg по прошлым evidence/reports; точный URL https://github.com/metabase/metabase/issues/65612 не найден перед отдельным чтением issue/comments. 058 и053 уже знают snippets; новый здесь demand anchor, а не новая reuse-техника.",
+    "search": "Connected GitHub search: два запроса repo:metabase/metabase is:issue с snippet/parameters и saved question/variables, topn8 каждый. Search возвращает также body snippets; для итоговой карточки выбран один прямо подходящий request. Остальные issues не исследовались дальше.",
+    "acquisition": "Connected github_fetch_issue и github_fetch_issue_comments успешно; комментариев0. Второй используемый источник — официальная документация snippets, v65. Никаких переходов к PR/commit/code, fixture и runtime."
+  },
+  "firsthand_request": {
+    "url": "https://github.com/metabase/metabase/issues/65612",
+    "title": "Support default variable definition for SQL parameters in snippets",
+    "author_login": "Tony-metabase",
+    "created_at": "2025-11-07T16:48:29Z",
+    "fetched_state": "open",
+    "updated_at": "2026-11-04T19:44:10Z",
+    "comments_fetched": 0,
+    "read_scope": "Полное текстовое тело запроса; comments endpoint вернул пустой список. Screenshot attachment не открывался; конкретное содержимое его UI не приписывается источнику.",
+    "direct_claim": "Автор пишет от первого лица: при использовании одного snippet в10questions приходится10раз определять одну и ту же variable definition. Просит задавать defaults у snippet, чтобы не повторять настройку при каждом использовании; альтернативой называет ручную повторную настройку.",
+    "claim_status": "Это заявленная usability-потребность, не измеренная трудоёмкость и не подтверждённый дефект исполнения. По имени аккаунта нельзя устанавливать независимость автора от продукта; affiliation отдельно не проверялась. Это не десять независимых случаев.",
+    "installed_version": "В теле не указана. Open issue — fetched status, не доказательство отсутствия решения во всех текущих версиях."
+  },
+  "existing_official_solution": {
+    "url": "https://www.metabase.com/docs/latest/questions/native-editor/snippets",
+    "version": "Официальные docs v65, прочитаны2026-11-22. Не запуск продукта.",
+    "read_scope": "SQL parameters in snippets / Values ... defined by the question / Sharing parameters, web lines234–268; expanded preview и shared-edit effects уже сохранены058, здесь не расширялись дополнительными источниками.",
+    "actual_mechanism": "Параметры snippet появляются в использующей question, где задаются type, column binding и default. Настройки разных questions не разделяются: одинаковый snippet может быть связан с разными колонками. Одинаковое имя параметра внутри одной question объединяется. Это даёт reuse SQL и local ownership настройки, но не документирует наследование общей variable definition из snippet.",
+    "not_to_conflate": "Общий текст snippet, определение параметра и выбранное runtime-значение — разные вещи. Sharing parameters между questions не означает автоматически общее хранение всей metadata/default definition."
+  },
+  "relation_to_058": "В058 Gizmo2019→2020 был AUTHOREDпример изменения inherited filter. Найденный request не подтверждает именно эту ситуацию и не доказывает потребность в автоматическом semantic adaptation. Он прямо поддерживает более узкую задачу: цена повторной конфигурации при reuse и разделение common defaults/local overrides.",
+  "ready_baseline": "Native snippets + Variables sidebar каждой question и тот же ручной checklist: type/field/default, допустимые локальные отличия. Обычное копирование готового определения при создании новой question также надо проверить как baseline, если актуальный продукт его поддерживает; здесь наличие такой кнопки не установлено.",
+  "remaining_hypothesis": "Опциональный перенос явно выбранного определения как начальных defaults с видимыми локальными overrides может уменьшить повторную работу без неверного field binding. Это инженерная feature-гипотеза, не новая parameterization/reuse методика. При одинаковом имени намеренно разные bindings допустимы, поэтому глобально синхронизировать их автоматически нельзя.",
+  "strong_same_information_comparison": "Обе стороны получают тот же snippet, existing question settings, целевую schema/database и явно заданные нужные совпадения/различия. Сравнивать стоимость настройки вместе с ошибками binding/override; не давать новой надстройке неизвестную baseline-у цель и не считать меньше кликов достаточным при неверной привязке.",
+  "data_gaps": "Нет реальной коллекции10questions, их настроек/схем, independently intended mappings и наблюдённых затрат. Request не предоставляет ready benchmark и не доказывает, чтоdefaults должны совпасть в конкретных новых проектах.",
+  "current_project_fit": "Это отдельная authoring-adaptation задача рядом с SQL editor. Текущий RelNode-анализ одного SQL не имеет snippet/question settings, источников defaults и override history. Для reuse готовых возможностей не нужен новый optimizer/proof/repair engine.",
+  "disposition": "Core reuse покрыт; firsthand demand выявляет конкретное неудобство definition reuse. Исследовательский gap и преимущество собственной надстройки не установлены: reuse либо небольшая инженерная функция пока честнее обещания нового метода. Победитель и последующий эксперимент не выбраны."
+}

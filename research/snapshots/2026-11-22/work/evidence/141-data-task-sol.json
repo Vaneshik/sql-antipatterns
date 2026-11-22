@@ -1,0 +1,49 @@
+{
+  "id": "D141-IDENTIFIER-TO-AUTHORITY-LINK",
+  "title": "Связать строки с внешним справочником по идентификатору, а не по имени",
+  "cycle": 141,
+  "firsthand_task": {
+    "url": "https://github.com/OpenRefine/OpenRefine/issues/6044",
+    "title": "Reconciliation against external identifiers, without names",
+    "created_at": "2023-09-06T11:41:37Z",
+    "updated_at": "2026-10-13T04:11:51Z",
+    "state_at_fetch": "open,2026-11-22",
+    "source_kind": "Публичный developer/user discussion. Body lozanaross формулирует затруднение; первый участник прямо сообщает, что сталкивался с ним; последующий комментарий даёт конкретную желаемую работу. Не наше интервью или наблюдение исполнения.",
+    "actual_read_scope": "Body/metadata; первые4 из13 комментариев:1710260533,1712753602,1715615457,1715827499. Только plain text. Ссылки на forum/старые issues/protocolPR и изображения wireframes не открывались. Остальные9 комментариев не использованы.",
+    "actual_ask": "Имея колонку Geonames IDs без названий, получить Wikidata QIDs сущностей, у которых эти значения находятся в нужном external-ID property. Нужен выбор роли входного поля: label либо заданное свойство.",
+    "source_example": "Комментарий1712753602 задаёт geonames_id1650535/4544379/3469034 и желаемые QIDs, но не перечисляет проверенные соответствия. Это конкретная постановка источника, не наш ожидаемый oracle.",
+    "additional_firsthand_context": "Автор1715615457 пишет, что ему трудно объяснять новым пользователям сопоставление колонок со свойствами на tutorials. Это конкретный педагогический опыт участника, не доказанная распространённость или learning study.",
+    "status_limit": "Исторический запрос и нынешний open status не подтверждают текущую отсутствующую функцию или неисправность. Source proposal не реализованное нами исправление."
+  },
+  "ready_workflow": {
+    "url": "https://openrefine.org/docs/manual/reconciling",
+    "date_scope": "Official current manual, last updated28Jan2026; прочитан22Nov2026. Release/commit не закреплён.",
+    "actual_read_scope": "Overview/getting started/facets/actions lines24–110; unique identifiers111–119; additional columns133–139; entity-ID extraction149–151; expression/copy/export sections188–204.",
+    "whole_native_operation": "OpenRefine позволяет выбрать сервис/тип, итеративно работать с batches/facets, задавать дополнительные свойства, просматривать/принимать candidates и извлекать matched entity IDs в колонку. Можно хранить original values и reconciliation objects вместе. Требуется подходящий service и human review.",
+    "critical_scope": "Use values as identifiers относится к уже известным IDs выбранного сервиса и не выполняет lookup. Geonames ID нельзя автоматически объявить Wikidata QID. Additional-property workflow описан, но точный name-free external-property mapping6044 текущим чтением не установлен.",
+    "coverage_unknown": "Полный экспертный native процесс может решить работу поддержанным service/явным mapping и обычным lookup; конкретная currentUI/API поддержка target property, полнота справочника и actual results не проверены. Unknown не отсутствие."
+  },
+  "operation": {
+    "actor_job": "Куратор/аналитик обогащает dataset ссылками на authority entities, чтобы далее связать данные без ложной подмены namespace.",
+    "input": "Исходная колонка, явно объявленный namespace идентификатора, target authority и property mapping, scope/version справочника и правила для отсутствующих/нескольких совпадений.",
+    "action": "Настроить готовый reconciliation/lookup по правильному property, сохранить исходные значения, рассмотреть unmatched/ambiguous cases, получить новую колонку target IDs. При отсутствии mapping не переходить к name search только из-за внешнего вида строки.",
+    "usable_output": "Таблица с проверенными ссылками на целевые сущности и явно неразрешёнными строками, пригодная для объявленного downstream join/enrichment; не просто confirmed синяя ссылка.",
+    "independent_outcome": "Проверять соответствие target entity нужному namespace/property по независимо заданному authority snapshot/ручной разметке и правилам missing/ambiguous. Generated score/первый candidate не oracle. Не выводить уникальность только из имени external-ID property.",
+    "full_same_info_baseline": "Полный OpenRefine/service + data curator/expert с теми же namespace/property definitions, authority snapshot, исходными rows и правом обычного exact lookup/query/script. Разрешены batches/re-reconciliation/manual review/отказ отmatch. Не сравнивать только с fuzzyname search.",
+    "full_cost": "Уточнение namespace/property, настройка/доступность сервиса, normalisation без потери семантики ID, requests/rate limits, review ambiguous/missing, snapshot freshness и downstream join checks, последующее сопровождение. Никакие запросы authority здесь не отправлялись."
+  },
+  "borrow_hypothesis": {
+    "authored_not_source_ask": "Возможная инженерная/эмпирическая ВКР: подготовка пригодных authority links при смешанных идентификаторах и явно заданных mappings. Это расширение источника, который просит конкретный mapping UI, не универсальный semantic discovery assistant.",
+    "what_to_borrow": "Разделение значения, его роли/namespace, кандидатов и подтверждённого targetlink; полный iterative reconciliation workflow уже готов.",
+    "native_enough_falsifier": "Если штатный service+expert и обычный lookup дают те же корректные target links дешевле, отдельный инструмент не нужен. Если дополнительный слой только хранит mapping/рисует labels, нового механического delta не установлено. Инженерная интеграция, эмпирика или reuse-only допустимы.",
+    "material_readiness": "Есть публичная конкретная колонка и постановка, official workflow docs. Нет независимо проверенных targetQIDs, authority snapshot, готового testproject/workinginstall и измеренного userbenefit. Controlledauthorfixedtasks допустимы, сейчас не созданы/не исполнены."
+  },
+  "overlap": "DIRECT task anchor для original BREADTH-ENTITY; field-role clarification соседствует с BREADTH-FIELD-IDENTITY, но история field meaning/drift/owner не восстановлена. OpenRefine уже известен как fullbaseline130/138 и issue7761 другой прежний anchor;6044 новый source/task constraint, не новая entity-resolution family/алгоритм. Отличается от122exportcomplete,131physical preparation и139–140security. Близко к data/analyst tooling, но single-query RelNode/schema не знает namespace/property authority; возможен самостоятельный data tool без forcedSQL.",
+  "actual_read_urls": [
+    "https://github.com/OpenRefine/OpenRefine/issues/6044",
+    "https://openrefine.org/docs/manual/reconciling"
+  ],
+  "discovery_only": "GitHub search также показал3144preview placement и3139candidate features; они не выбраны/не открыты отдельно. Связанные2083/forum/specsPR/images иsourceauthority API не читались.",
+  "dedup": "Exact6044URL rg по всемуlocalJSON/MD не нашёл; sources.json содержит ранее7761.138canonicalmap сохранена как lineage, не evidence текущего решения6044.",
+  "execution": "Только publictext чтение2primaryURLs иlocalrg. Без установки, lookup/authorityAPItraffic/runtime/private/main/shared/externalwrites. Записан только этот JSON."
+}

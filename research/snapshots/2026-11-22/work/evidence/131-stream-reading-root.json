@@ -1,0 +1,13 @@
+{
+  "cycle": 131,
+  "kind": "independent_primary_task_and_native_workflow_read",
+  "task_url": "https://github.com/risingwavelabs/risingwave/issues/28094",
+  "actual_task_read_scope": "Full issue body and metadata via GitHub connector. Open, created2026-11-19, zero comments. No linked code, parent issue or patch audit.",
+  "task_finding": "Reporter describes an upstream CDC column drop on an incoming-sink target: ingestion continues while values for the dropped column disappear. Reporter proposes either rejection or a named warning/event; the policy remains undecided. Source logs, reproduction and code-path explanation are reported evidence, not a root reproduction or verified root cause.",
+  "docs_url": "https://github.com/risingwavelabs/risingwave-docs/blob/d97b128e4103aa98b2f02887beb03d9ef3ba499f/ingestion/sources/mysql/mysql-cdc.mdx",
+  "actual_docs_read_scope": "Selected shared-source/table creation, Auto schema change and Monitor progress of direct CDC sections. Entire connector response was available, but type-mapping/security/dbt details were not separately audited.",
+  "docs_finding": "Native workflow creates source and CDC table, enables automatic schema change, applies upstream ALTER and inspects resulting schema; offsets/backfill state support progress inspection. Auto schema change is explicitly marked premium. These examples do not verify the incoming-sink edge or current fix.",
+  "evaluation_boundary": "Future evaluation must independently choose reject versus apply-with-warning and its required outcome before execution. Schema/offset agreement is not sufficient evidence that sink values or intended consumer behavior are preserved. Access to premium behavior is unknown, not assumed from current Codex login.",
+  "new_primary_urls_note": "Same task/docs already read by assigned Sol agent; registry should not count root reread as two further sources.",
+  "domain_runtime": false
+}

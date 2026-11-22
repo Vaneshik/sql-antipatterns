@@ -1,0 +1,77 @@
+--- pinned/src/main/resources/analysis/symbolic.py
++++ patched/src/main/resources/analysis/symbolic.py
+@@ -305,6 +305,57 @@
+     raise Unsupported("provenance")
+ 
+ 
++def validate_relation_identity(nodes, root, profile):
++    seen = set()
++    by_binding, by_name = {}, {}
++    def reject(reason):
++        raise Unsupported("EXP017 identity: " + reason)
++    def visit(node_id):
++        if node_id in seen:
++            return
++        seen.add(node_id)
++        node = nodes[str(node_id)]
++        if node["kind"].endswith("TableScan"):
++            relation = node.get("relation_id")
++            if not isinstance(relation, str) or relation not in profile:
++                reject("missing registered relation_id")
++            spec = profile[relation]
++            identity = spec.get("identity")
++            if not isinstance(identity, dict) or identity.get("relation_id") != relation:
++                reject("missing/conflicting registry entry")
++            scope, database = identity.get("binding_scope"), identity.get("database")
++            oid, name = identity.get("relation_oid"), identity.get("resolved_name")
++            if not isinstance(scope, str) or not scope or not isinstance(database, str) or not database or type(oid) is not int or oid <= 0:
++                reject("invalid local binding context")
++            if not isinstance(name, list) or len(name) != 2 or not all(isinstance(x, str) for x in name):
++                reject("invalid resolved component tuple")
++            if (node.get("binding_scope"), node.get("database"), node.get("relation_oid"), node.get("resolved_table")) != (scope, database, oid, name):
++                reject("scan/registry binding conflict")
++            fields, columns = identity.get("fields"), identity.get("columns")
++            if fields != node.get("fields") or not isinstance(columns, list) or len(columns) != len(fields):
++                reject("scan/registry column shape conflict")
++            for i, column in enumerate(columns):
++                if column.get("name") != fields[i]["name"] or column.get("notNull") != (not fields[i]["nullable"]):
++                    reject("catalog/field shape conflict")
++            for category in ["strict", "nullable_unique"]:
++                if not isinstance(spec.get(category), list):
++                    reject("key profile shape")
++                for key in spec[category]:
++                    if not isinstance(key, list) or not key or any(type(i) is not int or i < 0 or i >= len(fields) for i in key):
++                        reject("key column shape")
++            binding_key = (scope, database, oid)
++            name_key = (scope, database, tuple(name))
++            if binding_key in by_binding and by_binding[binding_key] != relation:
++                reject("split actual binding identity")
++            if name_key in by_name and by_name[name_key] != (oid, relation):
++                reject("conflicting resolved tuple identity")
++            by_binding[binding_key] = relation
++            by_name[name_key] = (oid, relation)
++        for child in node["inputs"]:
++            visit(child)
++    visit(root)
++
++
+ class Symbolic:
+     def __init__(self, analysis, profile, deadline):
+         self.nodes = analysis["nodes"]
+@@ -313,6 +364,7 @@
+         self.deadline = deadline
+         self.max_variants = 256
+         validate_fragment(self.nodes, self.root)
++        validate_relation_identity(self.nodes, self.root, self.profile)
+ 
+     def build(self, node_id, prefix="q", path=(), needed=None):
+         if time.perf_counter_ns() > self.deadline:
+@@ -322,7 +374,7 @@
+         role = tuple(path)
+         needed = set(range(len(node["fields"]))) if needed is None else set(needed)
+         if kind.endswith("TableScan"):
+-            table = node["table"][-1]
++            table = node["relation_id"]
+             spec = self.profile[table]
+ 
+             def materialize(i):

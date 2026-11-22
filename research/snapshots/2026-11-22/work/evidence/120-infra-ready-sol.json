@@ -1,0 +1,82 @@
+{
+  "cycle": 120,
+  "date": "2026-11-22",
+  "concept_id": "C119-NETWORK-CONSTRAINED-PLACEMENT",
+  "local_origin": "evidence/119-infra-concept-sol.json",
+  "question": "Насколько готовый network-aware placement уже выполняет предложенную в119 операцию выбора допустимого размещения?",
+  "answer": "Kubernetes SIG Scheduling scheduler-plugins — сильная готовая альтернатива: сетевые зависимости участвуют в очереди, фильтрации и оценке размещений. Общая операция119 уже существенно покрыта. Рекомендуется reuse и, при полезной конкретной задаче, инженерная интеграция или эмпирическая оценка полного процесса; новый placement algorithm не заявлен. Это не подтверждение working install и не доказательство покрытия всех ограничений119.",
+  "selected_workflow": {
+    "name": "Scheduler Plugins: Network-Aware Scheduling (Diktyo lineage)",
+    "repository": "https://github.com/kubernetes-sigs/scheduler-plugins",
+    "public": true,
+    "snapshot": "a15fe31becaa56446bc295e257fef0a9f6d9fedc",
+    "pin_basis": "GitHub git/ref/heads/master и recursive tree получены read-only через официальный API; tree truncated=false. Blob hashes двух прочитанных файлов совпали с этим tree. Branch сам изменяемый; вывод привязан к snapshot, не ко всем будущим версиям.",
+    "source_kind": "Официальный README готового проекта + один исторический KEP с design/usage examples; не новый paper evaluation audit.",
+    "read_sources": [
+      {
+        "url": "https://github.com/kubernetes-sigs/scheduler-plugins/blob/a15fe31becaa56446bc295e257fef0a9f6d9fedc/README.md",
+        "path": "README.md",
+        "git_blob_sha": "dca28966733a9e0fda58bec64ccad6f2c71c00df",
+        "read_scope": "Весь README,128 строк; Install, Plugins, Compatibility Matrix, links to build/install. Получен GitHub connector.",
+        "facts": "Документирует SDK, готовые scheduler/controller images и Helm route. Network-Aware Scheduling перечислен среди plugins. Таблица v0.35.7 соответствует Kubernetes dependencies v1.35.7; также v0.34.7/v1.34.7 и v0.33.5/v1.33.5. Это сведения README, не результаты установки.",
+        "license_scope": "README содержит badge Apache2.0 и ссылку LICENSE; сам LICENSE не читался, отдельная юридическая проверка не проводилась."
+      },
+      {
+        "url": "https://github.com/kubernetes-sigs/scheduler-plugins/blob/a15fe31becaa56446bc295e257fef0a9f6d9fedc/kep/260-network-aware-scheduling/README.md",
+        "rendered_url": "https://scheduler-plugins.sigs.k8s.io/docs/kep/260-network-aware-scheduling/readme/",
+        "path": "kep/260-network-aware-scheduling/README.md",
+        "git_blob_sha": "f3ace203b766b430023648013363d7722529a11a",
+        "read_scope": "Получен весь файл1511строк; содержательно прочитаны Summary/Goals/Non-Goals41–89, overview127–149, AppGroup YAML355–404, OnlineBoutique example563–595, NetworkTopology overview597–615 и YAML example765–835, bandwidth936–1026, plugins1029–1401, limits/testplans1403–1433, implementationhistory1502–1511. CRD Go/schema internals не аудировались. Рисунки не просматривались.",
+        "date_boundary": "История документа2021–2022, initialPR merge указан2022-12-08. В тексте остались initialdesign/plan/laterstage и незавершённые graduation checklist. Нельзя читать его как верифицированную спецификацию текущего release implementation.",
+        "facts": "AppGroup задаёт зависимости; NetworkTopology — стоимости регионов/зон. TopologicalSort упорядочивает workloads; NetworkOverhead фильтрует и ранжирует узлы. KEP исключает descheduling, не исследует конфликты plugins и требует CRDs. Это description/proposal, не наш запуск."
+      }
+    ]
+  },
+  "input_action_output": {
+    "input_formats": [
+      "Kubernetes YAML: AppGroup с workload identities/dependencies и полями minBandwidth/maxNetworkCost; NetworkTopology с costs и topology keys.",
+      "KubeSchedulerConfiguration с plugin selection, weightsName, networkTopologyName, namespaces и kubeconfig; KEP example использует исторический API v1beta3, не гарантированно подходящий указанному в текущем README v1.35.7.",
+      "Pods/Deployments, их AppGroup affiliation, доступные узлы с region/zone labels и уже размещённые зависимости. Источник сетевых весов должен быть задан/измерен; он не появляется из одного CPU profile."
+    ],
+    "documented_action": "Подготовить CRDs/объекты/контроллеры и scheduler profile; передать workloads scheduler. Dependency order влияет на очередь, network requirements/costs — на фильтрацию и оценку узлов; Kubernetes scheduler выбирает placement. Это полноценное использование scheduling workflow, а не только диаграмма сетевого риска.",
+    "output": "Решение о размещении Pods в Kubernetes и промежуточные filter/score решения в модели scheduler; конкретный machine-readable export всех кандидатов/отказов или формат evaluation logs по выбранным чтениям UNKNOWN. Существование таких интерфейсов не отрицается.",
+    "prerequisites": "Совместимый Kubernetes cluster/API, scheduler и controller images или сборка, доступ к API/kubeconfig, CRD installation и необходимые контроллеры, labels/dependency definitions/topology costs. В bandwidth design отдельно названы extended resources и CNI. Точный build toolchain и установка не читались/не выполнялись.",
+    "availability_status": "PUBLIC_SOURCE_AND_DOCUMENTED_DEPLOYMENT_ROUTE; WORKING_INSTALL_NOT_TESTED"
+  },
+  "contract_guards": [
+    "В KEP initial filter rejects when numNotOK > numOK: наличие некоторых неудовлетворённых зависимостей не обязательно запрещает узел. Это прочитанное свойство design pseudocode, не установленный bug текущей реализации.",
+    "Поле minBandwidth в YAML не подтверждает действующую end-to-end bandwidth reservation: KEP прямо относит его к laterstage в NetworkOverhead. Текущая реализация не аудирована.",
+    "Cost/region/zone abstraction не равна проверке worst-link load under failure, физическому latency SLO или модели очередей. Нельзя переименовать этот workflow в доказанную Velo гарантию.",
+    "Initial pod scheduling не равен Quicksand proclet migration/split/merge. Velo BGP egress и placement microservices не отождествляются.",
+    "Эти границы не используются для изобретения узкой rescue feature. Целостный native процесс остаётся сильным baseline, даже если разные контракты требуют разной модели."
+  ],
+  "concrete_evaluation_material_route": {
+    "route": "Тот же pinned repository → KEP OnlineBoutique AppGroup example → manifests/appgroup и manifests/networktopology → существующие networkaware test files. Это один публичный маршрут, не скачанный benchmark и не готовое замкнутое end-to-end окружение.",
+    "actually_read_example": "KEP563–595 содержит11workloads OnlineBoutique и source-author preferred Kahn ordering P1,P10,P9,P8,P7,P6,P5,P4,P3,P2,P11. Это явное внешнее ожидаемое поведение для illustrative ordering, не бизнес-oracle и не независимо выполненный тест.",
+    "input_inventory_only": [
+      {"path": "manifests/appgroup/onlineBoutique-appGroup-example.yaml", "git_blob_sha": "f8504bf9e373b0180cf4288d2c84d2e425541ad2", "size_bytes": 9321},
+      {"path": "manifests/appgroup/deploy-onlineBoutique-with-networkAware-scheduler.yaml", "git_blob_sha": "dd787038cc8ae7a2e317abb75d7b3adc0943d83c", "size_bytes": 20840},
+      {"path": "manifests/networktopology/networkTopology-example.yaml", "git_blob_sha": "da148d2e9719ee858392f6a6be761172e59961ee", "size_bytes": 1704},
+      {"path": "manifests/appgroup/scheduler-config.yaml", "git_blob_sha": "bcbe815de0b42a31cf81792d9b6e3adc5740e7da", "size_bytes": 884}
+    ],
+    "tests_inventory_only": [
+      {"path": "pkg/networkaware/networkoverhead/networkoverhead_test.go", "git_blob_sha": "25713eb45be7df22705995b436d1e2dc565f88f6", "size_bytes": 66961},
+      {"path": "pkg/networkaware/topologicalsort/topologicalsort_test.go", "git_blob_sha": "c8c206b1c10e3292005263b6fb8449a88706dda7", "size_bytes": 25799}
+    ],
+    "inventory_read_boundary": "Проверены только tree paths,blob IDs и размеры этих YAML/Go файлов. Содержимое, assertion tables, expected fixtures и команды запуска НЕ читались. Наличие *_test.go не означает passing/complete tests. Никакой сторонний код не запускался.",
+    "expected_output_caution": "KEP filter YAML указывает P1→P2 maxNetworkCost30, а prose того же примера1257 говорит15; score prose1397 говорит four remaining candidates. Поэтому этот пример нельзя без уточнения объявить однозначным filter oracle; рисунки не просмотрены. Это несогласованность документа, не диагноз implementation. В этом цикле closure не углублялась.",
+    "control_availability": "Doc-level controls: без relevant CRs предусмотрены fallback queue/scoring; no already-running dependencies → equal score. Конкретные executable control assertions в найденных тестах UNKNOWN. Controlled author-fixed topology/tasks допустимы для будущей оценки, но здесь не создавались.",
+    "still_missing": "Подтверждённые версиями cluster/manifests/controller dependencies, runnable task closure, независимые workload functional expectations и точный contract networking, representative traffic/failure data, actual captured placements/load/latency. Это границы готовности, не запрет на ВКР."
+  },
+  "revised_119_contribution": {
+    "covered": "Само включение сетевых требований/стоимости в допустимость и предпочтительность placement уже готово и должно переиспользоваться. Название нового planner или отдельная панель не создаёт методический вклад.",
+    "retained_possible_work": "Инженерная ВКР может завершить конкретный полный workflow для выбранного класса распределённых работ; эмпирическая — сопоставить законченные jobs, корректность и все затраты нескольких готовых workflows при независимо заданных CPU/memory/network контрактах. Такая полезность пока гипотеза. Не требуется алгоритмическая новизна.",
+    "strongest_same_information_comparator": "Полностью настроенный native network-aware scheduler + эксперт, тот же workload/dependency graph, топология/веса, traffic/failure/functional contracts и бюджеты. Эксперт может использовать готовые placement/search/checkers, выбирать другую native конфигурацию, измерять трафик и отвергать кандидатов. Все setup/model/port/measurement/review/migration costs считаются; не сравнивать с resource-only default.",
+    "native_fully_sufficient": "Если Pod-level зависимости и cost model соответствуют задаче и native+expert уже получают нужные размещения/результаты за не большие полные затраты, рекомендуем прямое reuse. Не вырезаем после этого новую микрофичу ради сохранения novelty claim.",
+    "falsifier": "Предлагаемая инженерная композиция не улучшает независимо заданный complete-job outcome/стоимость против полного same-info native workflow либо её network model не соответствует принятому task contract. Бумажная точность или успешный unit test сами не доказывают операционную пользу.",
+    "scope": "Самостоятельная systems/empiricalSE ВКР, существенная дистанция от текущего SQL/DBeaver. Дополнительный API bridge к Quicksand не проверен. Никакая SQL-привязка не навязывается.",
+    "novelty": "UNESTABLISHED; READY_REUSE_OR_ENGINEERING_EMPIRICAL"
+  },
+  "actions_performed": "Read-only primary docs/connector, официальный GitHub ref/tree metadata, локальный JSON. No install, build, runtime, cluster, full code audit, private data, contacts or shared state/maps edits.",
+  "stop": "Один workflow и один evaluation-material route; дальнейшая цепочка не начата."
+}

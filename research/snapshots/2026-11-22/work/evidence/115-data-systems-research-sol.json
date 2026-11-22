@@ -1,0 +1,64 @@
+{
+  "cycle": 115,
+  "date": "2026-11-22",
+  "status": "two_recent_primary_mechanism_families_read_bounded",
+  "scope": "Две разные systems/data операции с реальным чтением метода, не повтор114lineages и не полный prior-art review.",
+  "dedup": "Before reading: exact titles/URLs and operation phrases SIEVE eviction / AnyBlox self-decoding checked with local rg over sources.json,evidence,reports; no matching prior source found. This is local no-hit, not global novelty. Distinct96Sieve recovery donor explicitly preserved.",
+  "cards": [
+    {
+      "id": "R115-CACHE-EVICTION",
+      "family": "Управление содержимым кеша при повторном обращении к данным",
+      "primary": {
+        "title": "SIEVE is Simpler than LRU: an Efficient Turn-Key Eviction Algorithm for Web Caches",
+        "paper_url": "https://www.cs.cmu.edu/~rvinayak/papers/sieve-nsdi24-simpler-than-lru.pdf",
+        "publisher_url": "https://www.usenix.org/conference/nsdi24/presentation/zhang-yazhuo",
+        "publication": "Published NSDI2024, April16–18, pp.1229–1246; date/status verified on publisher and PDF cover. Not a2026 method.",
+        "source_kind": "Первичная research paper; не новый firsthand task account",
+        "read_scope": "PDF §3.1/Fig.2 pp.4–5; §4.1 opening p.6; Fig.5 discussion p.7. Не full audit; соседний Algorithm1 виден."
+      },
+      "method_facts": {
+        "input": "Поток обращений к объектам и ограниченная ёмкость кеша.",
+        "action": "FIFO-очередь сохраняет порядок вставки. Hit ставит visited bit, не переставляя объект. При вытеснении moving hand снимает visited у посещённых кандидатов и сохраняет их на месте; первый непосещённый удаляется. Новый объект вставляется в голову.",
+        "output": "Обновлённое содержимое кеша и hit/miss решения; цель — совместить miss ratio с низкой ценой обслуживания hits.",
+        "actual_evaluation_scope": "1559web traces/7sources,2proprietaryCDN datasets; closed replay/instant fill. Miss ratio/system performance; нет универсального победителя.",
+        "assumptions_limits": "Web-cache evaluation не доказывает пользу для любого storage/workload. Корректность устаревания/инвалидации и бизнес-ценность cached result не следуют из eviction policy."
+      },
+      "difference_from_known_operations": "Это выбор удаляемого объекта во время работы, а не111Rechunker physical rewrite, ANN search,110allocation CPU/памяти или новое имя orchestration. Sieve96дляcontroller-recovery — другой одноимённый метод, не этот cachealgorithm.",
+      "native_whole_workflow": "Полный native cache/service с той же eviction policy, admission/expiration/invalidation и backend. Считать всю загрузку и повторное вычисление; не один miss ratio.",
+      "possible_broad_thesis_transfer": "Systems/performance ВКР о кешировании повторно используемых data artifacts: встроить готовую eviction policy и сравнить её с полноценными существующими cache workflows на разных профилях использования. Это инженерное применение/эмпирика, не наше изобретение SIEVE.",
+      "authored_thought_example_unexecuted": "Сервис хранит неизменяемые результаты дорогих преобразований; поток разовых запросов перемежается повторными. Можно исследовать, как готовые eviction policies влияют на стоимость обслуживания, не предполагая заранее победу SIEVE.",
+      "strong_same_info_and_native_sufficient": "Готовый кеш с SIEVE/LRU/CLOCK/ARC или иным подходящим методом и экспертной настройкой получает те же объекты, capacity, costs, lifetime semantics и ресурсы. Если один native workflow уже даёт нужный результат не хуже, достаточно reuse; новый selector не требуется.",
+      "independent_check": "Отдельно фиксировать корректность выдачи/допустимое устаревание и нагрузку; затем сравнивать полную latency/throughput, память и backend costs. Меньше misses не автоматически меньше end-to-end затрат.",
+      "distance_and_overlap": "Самостоятельная systems/data-serving ВКР. Связь с SQL необязательна; это не возвращение proof-cache lifetime старой узкой ветки.107resource management/108storage — macro overlap, новый local method read не новая family.",
+      "artifact_visibility": "Реализации и материалы заявлены авторами; не открывались/не запускались. Current availability/собственный выигрыш UNKNOWN."
+    },
+    {
+      "id": "R115-SELF-DECODING-DATA",
+      "family": "Переносимая интерпретация нестандартно закодированных данных",
+      "primary": {
+        "title": "AnyBlox: A Framework for Self-Decoding Datasets",
+        "paper_url": "https://www.cs.cit.tum.de/fileadmin/w00cfj/dis/papers/anyblox.pdf",
+        "publication": "Published PVLDB18(11):4017–4031,2025; DOI10.14778/3749646.3749672 printed in primary PDF. Month/day not asserted.",
+        "source_kind": "Первичная research paper с реализованным framework и author benchmarks; не интервью/пользовательский запрос",
+        "read_scope": "PDF reference; §3overview/3.1–3.3 pp.4–5; §3.4 run-end example pp.5–6; §4.5/§5 opening p.9. Не full audit."
+      },
+      "method_facts": {
+        "input": "Encoded data, WebAssembly decoder и metadata; host интегрирован с libanyblox.",
+        "action": "Decoder поставляется вместе с данными либо связывается metadata. Host открывает decode job и запрашивает диапазоны tuples; sandboxed decoder возвращает Arrow Record Batches. В run-end example decoder находит нужный run и разворачивает запрошенный диапазон.",
+        "output": "Читаемые принимающей системой batches без отдельного native reader для каждого нового encoding.",
+        "actual_evaluation_scope": "Host integrations, decoders/OLAP/microbenchmarks. Основные замеры после2warmups; startup отдельно. Не наш run.",
+        "assumptions_limits": "Isolation зависит от implementation, не доказывает значения. Paper: нет standalone predicate pushdown; remote projection ограничен полным dataset mapping."
+      },
+      "difference_from_known_operations": "Меняется граница между форматом и reader: исполнимый decoder путешествует с encoded data. Это не очередная chunk layout copy, не ANN indexing и не преобразование логического смысла100/110. Native AnyBlox уже реализует саму центральную операцию.",
+      "native_whole_workflow": "Готовый AnyBlox bundle/decoder/metadata и совместимый host плюс проверка logical contract. Альтернатива — полный native reader/конвертация и экспертная интеграция.",
+      "possible_broad_thesis_transfer": "Data-systems ВКР о выпуске и использовании специализированных datasets в нескольких аналитических системах: готовый self-decoding workflow, decoder для выбранного формата и эмпирическое сравнение с native reader/конвертацией. Это integration/engineering/empirical задача; переносимость как принцип уже занята AnyBlox.",
+      "authored_thought_example_unexecuted": "Научная группа меняет специальное encoding своего массива и хочет использовать данные в двух поддержанных hosts. Она поставляет decoder вместе с данными; сравнивает труд и полную стоимость с поддержкой двух readers или предварительной конвертацией. Смысл измерений не выводится из decoder автоматически.",
+      "strong_same_info_and_native_sufficient": "Полный AnyBlox и эксперт с теми же encoding/schema, expected values, hosts и ограничениями; native reader/конвертация получают те же факты и бюджет. Если поддержка уже достаточна, reuse; не изобретать узкий missing-type gap.",
+      "independent_check": "Заранее заданные logical values/schema и потребительские операции проверять независимо от decoder. Отдельно считать разработку, публикацию, cold/warm startup, декодирование и выполнение потребителя. Memory isolation не заменяет data correctness/authority.",
+      "distance_and_overlap": "Самостоятельная storage/data interoperability ВКР либо SQL-adjacent host integration.108DSL/storage и112mapping-versus-meaning пересекаются; исходные field-history, privacy и business-meaning задачи этой упаковкой не закрыты.",
+      "artifact_visibility": "Заявлен https://github.com/AnyBlox/vldb-2025; не открывался/не запускался. Publication verified; current runtime UNKNOWN."
+    }
+  ],
+  "evidence_guard": "Source operation/evaluation claims не переносятся на нашу эффективность. Возможные ВКР — авторские, неисполненные применения/сравнения готовых whole methods. Новизна не заявлена, native-sufficient исход допустим.",
+  "stop": "No full algorithm/code/artifact audit, source chains, install, runtime, prototype, private data, shared-file edits or winner."
+}

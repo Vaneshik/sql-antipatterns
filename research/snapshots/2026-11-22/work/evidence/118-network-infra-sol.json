@@ -1,0 +1,68 @@
+{
+  "cycle": 118,
+  "date": "2026-11-22",
+  "status": "two_published2025_primary_methods_bounded_read",
+  "scope": "Сети/распределённая инфраструктура: проверка будущих loads и фактическая ресурсная декомпозиция приложения — две разные операции, не два orchestration бренда.",
+  "dedup": "Before selected full-text reads, exact titles/PDF/publisher URLs checked with local rg against sources.json,evidence,reports; no matching prior source. Initial112/115name/operation probes also no-hit. This is local dedup, not global novelty verification.",
+  "cards": [
+    {
+      "id": "N118-VELO",
+      "title": "Проверить худшие нагрузки сети при изменении маршрутов и отказах",
+      "primary": {
+        "paper_title": "Verifying maximum link loads in a changing world",
+        "system": "Velo",
+        "paper_url": "https://www.usenix.org/system/files/nsdi25-schneider.pdf",
+        "publisher_url": "https://www.usenix.org/conference/nsdi25/presentation/schneider",
+        "publication": "Published NSDI2025, April28–30; pp.1269–1287. Year/date verified on proceedings cover/publisher.",
+        "source_kind": "Первичная research paper; operational task сформулирована авторами, не новый firsthand issue.",
+        "actual_read_scope": "Cover/reference; §2.1 pp.3–4; §4.1opening/strict-isotone intuition and exception-path example pp.5–6; §6opening pp.7–8/Fig.5. Не полный proof/algorithm/evaluation audit."
+      },
+      "source_operation": {
+        "input": "Топология/router configurations, BGP routes, traffic matrix, допустимые route changes и failures.",
+        "action": "Представить изменения через egress routers, сократить множество проверяемых routing states; для допустимых сценариев определить максимальную load каждого link. Прикладной example показывает, зачем учитывать изменения routes, а не только failures.",
+        "output": "Per-link worst-case loads и вызывающие их scenarios в заданной модели.",
+        "evaluation_scope": "Авторский prototype: scalability/accuracy, сравнение с QARC при неизменных external routes. Это bounded model evaluation, не наши измерения.",
+        "conditions_limits": "Traffic/route/failure model задаётся оператором. Strict-isotone shortcut не универсален: exception paths требуют дополнительных states. Traffic approximation/модель ограничивают interpretation; доказательства не проверялись нами."
+      },
+      "operational_job": "Оператор проверяет, не создадут ли разрешённые сбои и изменения внешних маршрутов опасную нагрузку, перед изменением конфигурации или управленческим решением.",
+      "complete_native_or_expert_workflow": "Полный Velo/modeling workflow+специалист: собрать/проверить configs/routes/traffic, задать сценарии, получить bounds/witnesses, сопоставить допустимым loads и проверить решение в рамках той же модели. Текущая сборка/доступность deployment не проверялись.",
+      "strong_same_info_baseline": "Готовый Velo и эксперт получают ту же модель/ограничения и данные. Для ограниченного случая допустим exact enumeration/simulation; QARC — comparator только там, где поддерживает ту же задачу. Нельзя дать baseline только link failures, а новому решению ещё route changes.",
+      "possible_transfer_authored": "Standalone network-infrastructure ВКР: из нескольких явно заданных вариантов topology/routing получить проверенные модели риск/нагрузка и применимый вариант конфигурации. Можно сделать инженерную интеграцию или эмпирическое сравнение решений; новый verifier/трафик-прогноз не заявлен.",
+      "authored_thought_example_unexecuted": "Провайдер сравнивает два варианта egress preference для критичного направления. Один выглядит хорошим на текущем traffic snapshot, но выбранные route-change/failure scenarios повышают link load. Проверка касается объявленной модели, не вероятности реального будущего.",
+      "native_fully_sufficient_or_negative": "Полный Velo+штатные средства оператора уже позволяют подготовить и проверить решение. Тогда reuse достаточно. Per-link maxima могут соответствовать разным сценариям; не объявлять их одной одновременно достижимой картиной или причиной наблюдаемого инцидента.",
+      "independent_check_boundary": "Независимо задать модель/цель; на конечных контролируемых сетях сравнить с exact reference, а практическую пользу/затраты решения оценивать отдельно. Paper benchmark speedup не обещает ускорение operator task.",
+      "difference_overlap_distance": "Отличается от113posthoc flow analysis и108Wireshark: анализ допустимых будущих состояний, а не выбранного capture.107reliability/resources пересекаются по outcome;115SIEVE/AnyBlox — другие операции. Существенная самостоятельная systems ВКР; SQL не требуется.",
+      "availability": "Прочитаны paper/publisher только. Код, configs, artifact, installability и лицензия software не инспектировались."
+    },
+    {
+      "id": "N118-QUICKSAND",
+      "title": "Использовать свободные CPU и память на разных машинах",
+      "primary": {
+        "paper_title": "Quicksand: Harnessing Stranded Datacenter Resources with Granular Computing",
+        "paper_url": "https://www.usenix.org/system/files/nsdi25-ruan.pdf",
+        "publisher_url": "https://www.usenix.org/conference/nsdi25/presentation/ruan",
+        "publication": "Published NSDI2025, April28–30; pp.147–165. Year/date verified on proceedings cover/publisher.",
+        "source_kind": "Первичная research paper с runtime prototype и авторскими applications; не опрос пользователей/подтверждение demand for our tool.",
+        "actual_read_scope": "Cover/introduction; §4.1/Fig.3 pp.4–5; ML application §6 pp.7–8; §7opening/setup p.9; §8.1 p.13. Не полный runtime/code/evaluation audit."
+      },
+      "source_operation": {
+        "input": "Приложение через sharded structures/batch/services и меняющаяся доступность ресурсов.",
+        "action": "Разделить compute и memory на resource proclets; runtime дробит/объединяет/перемещает их. В ML example preprocessing читает sharded vector, пишет queue и масштабируется по потреблению следующей стадии.",
+        "output": "Исполняемое распределённое приложение с независимо размещаемыми частями ресурсов.",
+        "evaluation_scope": "Авторские4applications,8machines/100GbE. ML training consumption simulated: GPU на testbed нет. Не наша deployment/performance проверка.",
+        "conditions_limits": "Нужен перенос на abstractions/runtime; network locality costs существенны. §8.1 предупреждает о low-latency/HPC/hardware-specific и monolithic applications. Произвольное legacy-приложение не становится подходящим автоматически."
+      },
+      "operational_job": "Разработчик/оператор хочет задействовать CPU на одних машинах и память на других, когда совместное размещение приложения оставляет ресурсы простаивать.",
+      "complete_native_or_expert_workflow": "Полный Quicksand application port+runtime, sharding/policies, сетевое окружение и проверки результата. Сравнивать не с голым scheduler: обычный приложение-aware partitioning и соответствующие native frameworks тоже получают экспертную настройку.",
+      "strong_same_info_baseline": "Готовый Quicksand+эксперт с тем же приложением, resource availability, данными, сетью и полным budget. Для иного стека — подходящий granular/disaggregated runtime и качественный port, не заведомо монолитная плохо настроенная программа.",
+      "possible_transfer_authored": "Standalone distributed-runtime ВКР: перенести выбранный класс pipeline/service на раздельно размещаемые state/compute units и исследовать, когда цена port/network/migration окупается. Это конкретное изменение исполнения, не VPA-policy wrapper; core method уже готов.",
+      "authored_thought_example_unexecuted": "В кластере остаются memory-rich машины и CPU-rich машины. Pipeline сохраняет данные в одних units, обработку выполняет в других; сопоставляет корректность и полные затраты с обычным размещением. Без предположения о выигрыше на нашей сети.",
+      "native_fully_sufficient_or_negative": "Готовые abstractions Quicksand покрывают приложение — reuse. Если данные и compute выгодно локальны, network overhead/port слишком дорог либо нужна специфическая аппаратная возможность, перенос может не дать пользы или не подходить.",
+      "independent_check_boundary": "Независимо фиксировать корректный результат и требования приложения, затем измерять end-to-end performance, ресурсы, transfer/migration и полный труд port. Utilization сама по себе не пользовательский успех; simulated GPU consumer не доказательство полного GPU-training gain.",
+      "difference_overlap_distance": "107resource management/110controller — широкий overlap, но здесь меняется программная декомпозиция и размещение state/compute, не только budgets/requests.108streaming может быть приложением, не автоматическая guarantee. Не Rechunker physicalcopy, SIEVE eviction или SQL rule; существенная standalone systems тема.",
+      "availability": "Прочитаны paper/publisher только. Repo, dependencies, hardware installability, software license и runnable artifact не инспектировались."
+    }
+  ],
+  "claim_policy": "Материалы авторов показывают исследовательские методы/оценки в их условиях. Все переносы/мыслительные примеры авторские и не исполнялись; own benefit/новизна не установлены. Полный ready+expert workflow может быть достаточным.",
+  "stop": "No runtime/install, full proof/algorithm/code/artifact audit, private inputs, forced SQL fit, source/shared-state edits, winner or automatic deepening."
+}

@@ -1,0 +1,45 @@
+{
+  "cycle": "061",
+  "target": "060 policy-scoped upstream T-1 readiness explanation",
+  "dedup": "Before fetching, rg assetcheck/asset check/freshnesscheck/ExternalTaskSensor/Airflow sensor URL/Dagster automation across evidence JSON found only058 general freshness text.059 already mentions Airflow checker tasks and060 explicitly treats native orchestration as baseline; these are concrete follow-ups, not new problem families.",
+  "sources": [
+    {
+      "tool": "Apache Airflow standard provider1.21.0",
+      "url": "https://airflow.apache.org/docs/apache-airflow-providers-standard/stable/_api/airflow/providers/standard/sensors/external_task/index.html",
+      "read_scope": "ExternalDagLink and ExternalTaskSensor documentation lines17–88; no implementation inspected",
+      "documented_mechanism": "ExternalTaskSensor waits for an external DAG/task/group at a logical date. Success normally releases it; target failure normally continues waiting until timeout. Configured failed_states can fail earlier; skipped_states and soft_fail alter skip/timeout behavior. execution_delta or execution_date_fn maps dates; check_existence can stop waiting for absent DAG/task. ExternalDagLink links to the upstream DAG.",
+      "native_scope": "Declared run/date dependency, configurable state handling and navigation already exist. A successful task is not automatically proof of business completeness.",
+      "missing_policy": "A nonexistent external target is an existence condition, not060 missing-completion-policy UNKNOWN. Default waiting is not an explicit declaration that data is incomplete."
+    },
+    {
+      "tool": "Dagster latest1.13.31 asset-check API",
+      "url": "https://dagster.io/docs/api/dagster/asset-checks",
+      "read_scope": "AssetCheck/Result/Spec lines48–123; freshness helpers216–295. Current page labels those freshness helpers superseded in favor of FreshnessPolicy; replacement API behavior not independently read.",
+      "documented_mechanism": "Checks support descriptions, partition definitions, boolean result, metadata and result descriptions. Blocking ERROR failures prevent dependent assets; AssetCheckSpec documents that no emitted result permits downstream execution with a warning. Documented superseded time-partition freshness helper tests the expected completed partition against cron/timezone deadlines and emits timing metadata. Last-update freshness instead uses record age.",
+      "native_scope": "Period-aware freshness, named check explanations, metadata and execution gating are already documented capabilities. Partition materialization/observation establishes the configured condition, not all business events.",
+      "missing_policy": "Boolean AssetCheckResult is not060 three-valued contract. Missing result is explicitly not automatically fail-closed; absence of a completion policy is a separate application assumption."
+    }
+  ],
+  "comparison_to060": [
+    {
+      "aspect": "Recent versus completed-period evidence",
+      "assessment": "Already expressible as distinct native checks/dependencies; native partition freshness directly challenges any claim that adding period scope itself is new."
+    },
+    {
+      "aspect": "Pending versus failed",
+      "assessment": "Airflow explicitly configures their operational mapping.060 must preserve the native status and configuration rather than flatten target failure into universally WAIT or conflate timeout with missing policy."
+    },
+    {
+      "aspect": "Missing policy / UNKNOWN",
+      "assessment": "060 adds a declared interpretation for absent business criteria; not a discovered native-tool gap or new three-valued logic. A configured custom check/manual checklist can make the same distinction."
+    },
+    {
+      "aspect": "Explanation",
+      "assessment": "Descriptions, metadata and upstream navigation already cover much of rendering. A separate summary needs a demonstrated task benefit over those same facts and native links."
+    }
+  ],
+  "bounded_residual_hypothesis": "Whether users misread a successful recent-data check as authorization for a specific T-1 run, and whether explicitly juxtaposing target-period policy coverage and native status improves decisions. This is a presentation/integration hypothesis pending demand and evaluation, not a new readiness engine.",
+  "same_information_baseline": "Configured native sensor/checks with date/partition mapping, check definitions/descriptions/metadata and run links, plus the same explicit completion-policy checklist. Both arms receive identical signals, missing values and configuration. Count setup effort. Independently specify expected operational decisions before presenting either interface.",
+  "falsifier": "Native descriptions/checklist already prevent the confusion, missing policy is the actual organizational blocker, or the summary changes native operational semantics. Then reuse native functionality without a claimed method delta.",
+  "limits": "Only these two current official API pages read; no exhaustive UI audit, replacement FreshnessPolicy evaluation, deployment, source code, fixtures or runtime. Search misses do not establish absence. No global novelty or winner claim."
+}

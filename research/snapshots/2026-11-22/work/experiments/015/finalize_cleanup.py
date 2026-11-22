@@ -1,0 +1,3 @@
+from pathlib import Path
+import socket,json,subprocess,sys
+p=Path(sys.argv[1]);c=json.loads((p/'cleanup.json').read_text());s=socket.socket();c['port_connect_ex']=s.connect_ex(('127.0.0.1',c['port']));s.close();r=subprocess.run(['docker','inspect',(p/'container.id').read_text().strip()],capture_output=True,text=True);(p/'container-final-inspect.stderr').write_text(r.stderr);c.update(container_inspect_exit=r.returncode,container_absent=r.returncode==1 and ('no such object' in r.stderr.lower() or 'no such container' in r.stderr.lower()));assert c['container_absent'] and c['port_connect_ex']==111 and c['pg_ctl_after_stop_exit']==3 and not c['scratch_exists'];(p/'cleanup.json').write_text(json.dumps(c,indent=2)+'\n');print(c)

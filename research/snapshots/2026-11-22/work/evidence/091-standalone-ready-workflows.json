@@ -1,0 +1,63 @@
+{
+  "id": "091-STANDALONE-READY-WORKFLOWS",
+  "date_utc": "2026-11-22T06:30:15.442967+00:00",
+  "scope": "Целые задачи090 против сильных готовых процессов. Максимум один новый actualprimaryread на карточку; второй использует089. No new algorithm required, no winner.",
+  "cards": [
+    {
+      "origin_id": "S90-EXPERIMENT-PLANNING",
+      "origin_ref": "090-standalone-contributions.json#S90-EXPERIMENT-PLANNING",
+      "whole_job_artifact": "Выбрать последовательность разрешённых проб при объявленных objective/cost/budget и сохранить experiment state/results. Не только получить одну acquisition recommendation.",
+      "sources": [
+        {
+          "url": "https://ax.dev/docs/experiment/",
+          "status": "Official docs displayed1.3.1; page lastupdated June9,2026; read2026-11-22, no installation/API execution.",
+          "read_scope": "Actual38–89,95–118: full data model, ask/tell/orchestration, statuses, constraints.",
+          "ready_mechanism": "Ax уже хранит Experiment/Trials/Data, SearchSpace и OptimizationConfig; GenerationStrategy выбирает arms; Client поддерживает ask/tell, Orchestrator — deployment/fetch. Есть failed/abandoned/early-stopped states. Параметрические ограничения и outcome constraints различаются; предсказание outcome feasibility может ошибаться. Эти docs не устанавливают default cost-aware acquisition."
+        },
+        {
+          "url": "https://botorch.org/docs/tutorials/cost_aware_bayesian_optimization",
+          "read_scope": "Reused078/090 EIpu tutorial; objective/cost models, acquisition per predicted cost. Не новый read этого цикла."
+        }
+      ],
+      "native_operation_mapping": [
+        "Specify candidate domain/objective/constraints → native Ax SearchSpace/OptimizationConfig.",
+        "Ask next trial, evaluate, record observed outcome, update → native Client ask/tell loop.",
+        "Keep lifecycle/failures and optionally run/deploy/fetch → native Experiment+Orchestrator.",
+        "Use chosen cost-aware acquisition → ready BoTorch mechanism; compatibility/configuration with a particular Ax stack not executed or verified."
+      ],
+      "actual_bridge_unknown": "Связать evaluator конкретной разрешённой инженерной задачи с Runner/Metric/Client и явным cost observation. Не обещать, что090dependency-dependent feasibility автоматически выражается любой линейной constraint; task grammar и выбранный backend нужны. Интеграция existing cost-aware strategy — работа адаптера, а не установившаяся missing feature.",
+      "contribution_revised": "Core planner/state orchestration уже готов. Возможна предметная engineering adapter + fair empirical comparison policy/setup costs; новый scheduler/acquisition algorithm не предложен. Standalone новое приложение лишь по наличию журнала не оправдано.",
+      "strong_same_info_workflow": "Прямой Ax Client/Orchestrator и BoTorch выбранной стратегии с теми же domains, constraints, evaluator, observations, budget и настройкой; экспертная политика/grid лишь дополнительныеcomparators. Все получают те же candidate feasibility сведения.",
+      "empirical_question": "В конкретной задаче даёт ли reusable adapter меньше полной цены настройки/исполнения при том же качестве выбранного варианта, чем native workflow? Экспериментальные controlled objectives с независимым optimum/cost допустимы. Benefit vs grid не равен benefit vs Ax.",
+      "reuse_only_falsifier": "Если native ask/tell notebook уже выполняет всю задачу с сопоставимыми усилиями, использовать его; cost-aware method может быть полезен без нового продукта. Если bridge слишком дорог/предположения о cost неверны, negative outcome.",
+      "scope_distance": "Standalone experimentation engineering; SQL необязателен. Новые inputs objective/evaluator/constraints/costs указаны в090; не доступны автоматически из JDBC."
+    },
+    {
+      "origin_id": "S90-PROBLEM-REFRAMING",
+      "origin_ref": "090-standalone-contributions.json#S90-PROBLEM-REFRAMING",
+      "whole_job_artifact": "Из опыта разных участников обнаружить незаданные потребности и пересмотреть problem boundary. Артефакт — обоснованные need/activity relations, альтернативные постановки и план дальнейшего inquiry, не список approved feature requests.",
+      "sources": [
+        {
+          "url": "https://www.sei.cmu.edu/blog/eliciting-and-analyzing-unstated-requirements/",
+          "status": "Primary SEI researcher account September15,2014, actualread08963–109 reused. Historical method; current maintained software/tool availability unverified.",
+          "ready_mechanism": "KJ/KJ+ уже связывает existing knowledge, открытые вопросы/интервью, context/need/activity statements, affinity grouping, candidate needs/solutions и Kano. Распределённый длительный inquiry и missing stakeholder/externalities входят в мотивацию. В том отчёте comparativepilots future; нынешняя efficacy не проверена."
+        }
+      ],
+      "native_operation_mapping": [
+        "Собрать existing knowledge и пробелы → обычный KJ facilitator inquiry.",
+        "Открытые вопросы и интервью разных ролей → native elicitation, не наш новый channel.",
+        "Сформировать context/need/activity statements, affinity groups и candidate solutions → существующий KJ pipeline.",
+        "Пересмотреть перспективы/побочные затраты и выбрать дальнейшие интервью → facilitator уже вправе делать это; отсутствие кнопки в статье не gap."
+      ],
+      "actual_bridge_unknown": "Engineering bridge может сохранять trace statements→сформулированная need→кто действительно представлен, позволяя возвращаться к исходным свидетельствам. Обычная доска/таблица уже может это выразить. Не требуется AI и не доказано, что ещё один workspace улучшает elicitation.",
+      "contribution_revised": "Возможна сравнимая методика фасилитации/эмпирическая оценка либо небольшой reusable aid. Новая requirements discovery theory или stakeholder completeness algorithm не установлены.090viewpoint-change остается variation known process, не новая подтверждённая операция.",
+      "strong_same_info_workflow": "Опытный KJ facilitator со stakeholder mapping, affinity board, Kano и теми же interview statements/участниками/временем. Если используется LLooM или поиск, дать это и comparator. Не сравнивать с молчаливым template или отсутствующим facilitator.",
+      "empirical_question": "Помогает ли explicit evidence-linked facilitation находить независимо признанные missing needs/альтернативные problem definitions с меньшим числом домыслов и приемлемыми усилиями против того же полноценного workshop? Constructed role scenarios допустимы; реальные tasks нужны для переноса, не как условие права предложить идею.",
+      "reuse_only_falsifier": "Если штатная KJ board+facilitator даёт те же поддержанные findings дешевле, reuse method, без собственной платформы. Новые sticky notes/больше текста не benefit; missing participant perspective не исправляется модельным вымыслом.",
+      "scope_distance": "Standalone requirements/HCI; SQLassets почти необязательны. Нужны публичные/разрешённые role scenarios и свидетельства, не автоматическое извлечение намерений изSQL."
+    }
+  ],
+  "conclusion": "Обе whole-task основы уже готовы: Ax/BoTorch и KJfacilitation. Потенциальный вклад — проверяемая domain engineering/эмпирическая работа, без требования изобрести алгоритм и без спасения темы всё более узкой missing-button гипотезой.",
+  "retrieval_limit": "Initial obsolete Ax gpei_hartmann_service route failed; replaced by actual accessible /docs/experiment/. Failure is not absence evidence. Only this one new substantive primary page; no extra KJ search.",
+  "boundary": "No runtime/install/code audit/fixtures/prototype/participants/data acquisition/depthchain/sharedmaps/report/state edits/globalnovelty or selection."
+}

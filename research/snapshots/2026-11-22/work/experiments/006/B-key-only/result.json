@@ -1,0 +1,361 @@
+{
+  "probe" : "EXP-006-PG18-VALIDITY-ABLATION",
+  "server" : [ {
+    "data_directory" : "/tmp/vkr006-pg.O0gB7j/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "33029",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+  } ],
+  "jdbcDriverVersion" : "42.7.8",
+  "notValidSetup" : "supported",
+  "cases" : [ {
+    "case" : "valid_positive",
+    "query" : "SELECT DISTINCT k FROM validation_probe.valid_positive",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "k",
+      "attnotnull" : true
+    } ],
+    "constraints" : [ {
+      "oid" : 16406,
+      "conname" : "valid_positive_k_not_null",
+      "contype" : "n",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    }, {
+      "oid" : 16408,
+      "conname" : "valid_positive_k_key",
+      "contype" : "u",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    } ],
+    "indexes" : [ {
+      "indexrelid" : 16407,
+      "indrelid" : 16403,
+      "indisunique" : true,
+      "indisvalid" : true,
+      "indisready" : true,
+      "indimmediate" : true,
+      "indnullsnotdistinct" : false,
+      "indnkeyatts" : 1,
+      "indkey" : "1"
+    } ],
+    "loadedFields" : [ {
+      "type" : "INTEGER NOT NULL",
+      "nullable" : false,
+      "name" : "k"
+    } ],
+    "loadedKeys" : [ [ 0 ] ],
+    "loadedFirstColumnIsKey" : true,
+    "rules" : [ {
+      "ruleId" : "distinct-join",
+      "title" : "DISTINCT после JOIN",
+      "pattern" : "Aggregate → Project → [Filter] → Join",
+      "status" : "UNSUPPORTED",
+      "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+      "recommendation" : "",
+      "matchedNodeIds" : [ ]
+    }, {
+      "ruleId" : "redundant-distinct",
+      "title" : "Избыточный DISTINCT / GROUP BY",
+      "pattern" : "Aggregate → уникальный вход",
+      "status" : "FOUND",
+      "explanation" : "Вход уже уникален по выводимым колонкам. Повторное устранение дубликатов ничего не меняет.",
+      "recommendation" : "Удалите избыточный DISTINCT или GROUP BY без агрегатных функций.",
+      "matchedNodeIds" : [ 8, 7 ]
+    } ],
+    "properties" : [ {
+      "kind" : "distinct",
+      "nodeId" : 8,
+      "scopeId" : 8,
+      "status" : "PROVED",
+      "reason" : "",
+      "obligations" : 1,
+      "representation" : "enumeration",
+      "elapsedMillis" : 11.716215
+    } ],
+    "beforePlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(k=[$0])\n    LogicalTableScan(table=[[validation_probe, valid_positive]])\n",
+    "changed" : true,
+    "optimizedSql" : "SELECT k\nFROM validation_probe.valid_positive",
+    "afterPlan" : "LogicalProject(k=[$0])\n  LogicalTableScan(table=[[validation_probe, valid_positive]])\n",
+    "finalRules" : [ {
+      "ruleId" : "distinct-join",
+      "title" : "DISTINCT после JOIN",
+      "pattern" : "Aggregate → Project → [Filter] → Join",
+      "status" : "NOT_FOUND",
+      "explanation" : "",
+      "recommendation" : "",
+      "matchedNodeIds" : [ ]
+    } ],
+    "finalProperties" : [ ],
+    "original" : {
+      "rows" : [ [ 2 ], [ 1 ] ],
+      "nullCount" : 0,
+      "metadata" : [ {
+        "label" : "k",
+        "jdbcType" : 4,
+        "typeName" : "int4",
+        "precision" : 10,
+        "scale" : 0,
+        "nullable" : 0
+      } ],
+      "rowCount" : 2
+    },
+    "optimized" : {
+      "rows" : [ [ 1 ], [ 2 ] ],
+      "nullCount" : 0,
+      "metadata" : [ {
+        "label" : "k",
+        "jdbcType" : 4,
+        "typeName" : "int4",
+        "precision" : 10,
+        "scale" : 0,
+        "nullable" : 0
+      } ],
+      "rowCount" : 2
+    },
+    "originalExplain" : [ "HashAggregate", "  Group Key: k", "  ->  Seq Scan on valid_positive" ],
+    "optimizedExplain" : [ "Seq Scan on valid_positive" ],
+    "bagDifference" : [ {
+      "differences" : 0
+    } ],
+    "runtimeStatus" : "executed"
+  }, {
+    "case" : "nullable_negative",
+    "query" : "SELECT DISTINCT k FROM validation_probe.nullable_negative",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "k",
+      "attnotnull" : false
+    } ],
+    "constraints" : [ {
+      "oid" : 16413,
+      "conname" : "nullable_negative_k_key",
+      "contype" : "u",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    } ],
+    "indexes" : [ {
+      "indexrelid" : 16412,
+      "indrelid" : 16409,
+      "indisunique" : true,
+      "indisvalid" : true,
+      "indisready" : true,
+      "indimmediate" : true,
+      "indnullsnotdistinct" : false,
+      "indnkeyatts" : 1,
+      "indkey" : "1"
+    } ],
+    "loadedFields" : [ {
+      "type" : "INTEGER",
+      "nullable" : true,
+      "name" : "k"
+    } ],
+    "loadedKeys" : [ ],
+    "loadedFirstColumnIsKey" : false,
+    "rules" : [ {
+      "ruleId" : "distinct-join",
+      "title" : "DISTINCT после JOIN",
+      "pattern" : "Aggregate → Project → [Filter] → Join",
+      "status" : "UNSUPPORTED",
+      "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+      "recommendation" : "",
+      "matchedNodeIds" : [ ]
+    } ],
+    "properties" : [ {
+      "kind" : "distinct",
+      "nodeId" : 23,
+      "scopeId" : 23,
+      "status" : "UNKNOWN",
+      "reason" : "Collision not excluded by the model",
+      "obligations" : 1,
+      "representation" : "enumeration",
+      "elapsedMillis" : 10.508067
+    } ],
+    "beforePlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(k=[$0])\n    LogicalTableScan(table=[[validation_probe, nullable_negative]])\n",
+    "changed" : false,
+    "optimizedSql" : "SELECT DISTINCT k FROM validation_probe.nullable_negative",
+    "afterPlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(k=[$0])\n    LogicalTableScan(table=[[validation_probe, nullable_negative]])\n",
+    "finalRules" : [ {
+      "ruleId" : "distinct-join",
+      "title" : "DISTINCT после JOIN",
+      "pattern" : "Aggregate → Project → [Filter] → Join",
+      "status" : "UNSUPPORTED",
+      "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+      "recommendation" : "",
+      "matchedNodeIds" : [ ]
+    } ],
+    "finalProperties" : [ {
+      "kind" : "distinct",
+      "nodeId" : 23,
+      "scopeId" : 23,
+      "status" : "UNKNOWN",
+      "reason" : "Collision not excluded by the model",
+      "obligations" : 1,
+      "representation" : "enumeration",
+      "elapsedMillis" : 10.508067
+    } ],
+    "original" : {
+      "rows" : [ [ null ] ],
+      "nullCount" : 1,
+      "metadata" : [ {
+        "label" : "k",
+        "jdbcType" : 4,
+        "typeName" : "int4",
+        "precision" : 10,
+        "scale" : 0,
+        "nullable" : 1
+      } ],
+      "rowCount" : 1
+    },
+    "optimized" : {
+      "rows" : [ [ null ] ],
+      "nullCount" : 1,
+      "metadata" : [ {
+        "label" : "k",
+        "jdbcType" : 4,
+        "typeName" : "int4",
+        "precision" : 10,
+        "scale" : 0,
+        "nullable" : 1
+      } ],
+      "rowCount" : 1
+    },
+    "originalExplain" : [ "HashAggregate", "  Group Key: k", "  ->  Seq Scan on nullable_negative" ],
+    "optimizedExplain" : [ "HashAggregate", "  Group Key: k", "  ->  Seq Scan on nullable_negative" ],
+    "bagDifference" : [ {
+      "differences" : 0
+    } ],
+    "runtimeStatus" : "executed"
+  }, {
+    "case" : "not_valid_target",
+    "query" : "SELECT DISTINCT k FROM validation_probe.not_valid_target",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "k",
+      "attnotnull" : true
+    } ],
+    "constraints" : [ {
+      "oid" : 16418,
+      "conname" : "not_valid_target_k_key",
+      "contype" : "u",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    }, {
+      "oid" : 16419,
+      "conname" : "k_nn",
+      "contype" : "n",
+      "conkey" : "{1}",
+      "convalidated" : false,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    } ],
+    "indexes" : [ {
+      "indexrelid" : 16417,
+      "indrelid" : 16414,
+      "indisunique" : true,
+      "indisvalid" : true,
+      "indisready" : true,
+      "indimmediate" : true,
+      "indnullsnotdistinct" : false,
+      "indnkeyatts" : 1,
+      "indkey" : "1"
+    } ],
+    "loadedFields" : [ {
+      "type" : "INTEGER NOT NULL",
+      "nullable" : false,
+      "name" : "k"
+    } ],
+    "loadedKeys" : [ ],
+    "loadedFirstColumnIsKey" : false,
+    "rules" : [ {
+      "ruleId" : "distinct-join",
+      "title" : "DISTINCT после JOIN",
+      "pattern" : "Aggregate → Project → [Filter] → Join",
+      "status" : "UNSUPPORTED",
+      "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+      "recommendation" : "",
+      "matchedNodeIds" : [ ]
+    } ],
+    "properties" : [ {
+      "kind" : "distinct",
+      "nodeId" : 32,
+      "scopeId" : 32,
+      "status" : "UNKNOWN",
+      "reason" : "Collision not excluded by the model",
+      "obligations" : 1,
+      "representation" : "enumeration",
+      "elapsedMillis" : 10.990567
+    } ],
+    "beforePlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(k=[$0])\n    LogicalTableScan(table=[[validation_probe, not_valid_target]])\n",
+    "changed" : false,
+    "optimizedSql" : "SELECT DISTINCT k FROM validation_probe.not_valid_target",
+    "afterPlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(k=[$0])\n    LogicalTableScan(table=[[validation_probe, not_valid_target]])\n",
+    "finalRules" : [ {
+      "ruleId" : "distinct-join",
+      "title" : "DISTINCT после JOIN",
+      "pattern" : "Aggregate → Project → [Filter] → Join",
+      "status" : "UNSUPPORTED",
+      "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+      "recommendation" : "",
+      "matchedNodeIds" : [ ]
+    } ],
+    "finalProperties" : [ {
+      "kind" : "distinct",
+      "nodeId" : 32,
+      "scopeId" : 32,
+      "status" : "UNKNOWN",
+      "reason" : "Collision not excluded by the model",
+      "obligations" : 1,
+      "representation" : "enumeration",
+      "elapsedMillis" : 10.990567
+    } ],
+    "original" : {
+      "rows" : [ [ null ] ],
+      "nullCount" : 1,
+      "metadata" : [ {
+        "label" : "k",
+        "jdbcType" : 4,
+        "typeName" : "int4",
+        "precision" : 10,
+        "scale" : 0,
+        "nullable" : 0
+      } ],
+      "rowCount" : 1
+    },
+    "optimized" : {
+      "rows" : [ [ null ] ],
+      "nullCount" : 1,
+      "metadata" : [ {
+        "label" : "k",
+        "jdbcType" : 4,
+        "typeName" : "int4",
+        "precision" : 10,
+        "scale" : 0,
+        "nullable" : 0
+      } ],
+      "rowCount" : 1
+    },
+    "originalExplain" : [ "HashAggregate", "  Group Key: k", "  ->  Seq Scan on not_valid_target" ],
+    "optimizedExplain" : [ "HashAggregate", "  Group Key: k", "  ->  Seq Scan on not_valid_target" ],
+    "bagDifference" : [ {
+      "differences" : 0
+    } ],
+    "runtimeStatus" : "executed"
+  } ],
+  "runtimeCompleted" : true,
+  "transactionRolledBack" : true
+}

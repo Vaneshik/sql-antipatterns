@@ -1,0 +1,91 @@
+{
+  "id": "ACTIVE-UTILITY-SCOUT-001",
+  "at": "2026-11-22T00:25:43.010093+00:00",
+  "status": "primary_source_read_and_local_hypotheses_only_no_runtime",
+  "scope": "Three implemented mechanisms in two primary projects; not systematic novelty search. Mutable upstream branches were read live; pin exact commits before reproduction.",
+  "sources": [
+    {
+      "id": "PG-selection",
+      "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/backend/utils/cache/plancache.c",
+      "sections": "choose_custom_plan1083-1132; cached_plan_cost1134-1182; GetCachedPlan1216-1277",
+      "observed": "After five custom plans, compares average custom cost including planning charge against generic cost. Planning charge is heuristic, not measured milliseconds.",
+      "mechanism": "Amortization-aware choice already exists; adding optimization overhead to execution cost is not novelty."
+    },
+    {
+      "id": "PG-invalidation",
+      "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_STABLE/src/backend/utils/cache/plancache.c",
+      "sections": "header5-41; InitPlanCache141-154; GetCachedPlan1216-1219",
+      "observed": "Dependency invalidation marks cached plans invalid; demand triggers reanalysis. Tracks relation/function/domain dependencies and context including search_path/RLS. Revalidation precedes policy choice.",
+      "mechanism": "Separate reuse validity from utility. PostgreSQL internal callbacks are not exposed as a ready external Analyzer proof cache."
+    },
+    {
+      "id": "PG-doc",
+      "url": "https://www.postgresql.org/docs/18/sql-prepare.html",
+      "sections": "Notes, generic/custom choice and reanalysis paragraphs",
+      "observed": "Documents repeated-use benefit, DDL/statistics/search_path reanalysis, and caveat for a new earlier same-name relation.",
+      "mechanism": "Qualified bindings and explicit external cache scope still necessary."
+    },
+    {
+      "id": "WT-selection",
+      "url": "https://raw.githubusercontent.com/WeTune/WeTune-code/main/superopt/src/main/java/wtune/superopt/runner/PickMinCost.java",
+      "sections": "pickMin157-178; profile211-227",
+      "observed": "Builds baseline and candidates; profiles them and picks minCostIndex; negative index gives no better-than-baseline outcome. Exceptions are reported as profiling failures.",
+      "mechanism": "Baseline-aware cost selection of rewritten SQL is implemented; cost gating alone cannot be claimed novel."
+    },
+    {
+      "id": "WT-entry",
+      "url": "https://raw.githubusercontent.com/WeTune/WeTune-code/main/click-to-run/estimate-cost.sh",
+      "sections": "line31",
+      "observed": "Invokes PickMinCost on previously generated rewrite results.",
+      "mechanism": "Concrete reproducibility entrypoint; no execution performed here."
+    }
+  ],
+  "local_gap": {
+    "pointers": [
+      "experiments/013/stock/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:95-114",
+      "experiments/013/stock/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java:37-61",
+      "experiments/013/stock/src/main/resources/analysis/worker.py:61-118",
+      "reports/013.md",
+      "reports/020.md"
+    ],
+    "observation": "Local Analyzer eagerly analyzes initial plan then each rewritten plan; worker discovers targets and spends one shared budget in discovery order. No measured utility, expected reuse, conditional fact price, or bounded lifetime enters selection. 013 JOIN control proves structural rewrite may leave PG plan unchanged;020 outer transaction boundary limits reuse. Neither establishes cost of those choices."
+  },
+  "hypotheses": [
+    {
+      "id": "H-U1",
+      "name": "Validity-horizon utility admission",
+      "own_proposal": "Condition expected reuse count on remaining admissible proof lifetime; admit analysis/rewrite only when predicted cumulative client savings exceed measured analysis plus repeated admission/revalidation costs. Keep validity hard fail-closed; utility cannot override it.",
+      "closest_read": "PG-selection and PG-invalidation; WT-selection",
+      "potential_distinction": "Joint external semantic-proof validity horizon and benefit admission, rather than cheapest candidate execution plan alone. This distinction is a research candidate requiring broader literature review, not novelty established.",
+      "bounded_experiment": "One frozen stock PK ABS fixture and planner-redundant JOIN control; prespecified stable transaction lengths N and frequent outer-boundary schedule. Compare always-analyze, execution-cost-only selection, and horizon-aware admission. Use separately measured actual client totals and identical semantic gate. If guard integration needed freeze a separate arm; never silently combine020 and013.",
+      "prediction": "Short admissible horizons reject analysis even where executor improves; longer stable scopes retain ABS opportunity and suppress JOIN overhead. Horizon-aware selection lowers total elapsed regret versus always-analyze on declared mixture.",
+      "falsifier": "Measured overhead dominates every horizon, or simple execution-cost-only policy matches/bests total cost across held-out lengths, or admission overhead erases savings. Unsafe reuse is failure regardless of latency."
+    },
+    {
+      "id": "H-U2",
+      "name": "Demand-driven conditional fact acquisition",
+      "own_proposal": "First use ordinary metadata/proof; only acquire and export narrowly scoped nullable-UNIQUE sidecar facts when a diagnostic residual collision obligation identifies nonnull-key injectivity as missing and predicted reuse benefit covers extra catalog/proof round. A negative/timeout result alone is insufficient diagnosis.",
+      "closest_read": "WT profiles already-generated candidates; PG revalidates dependencies on demand. Neither read mechanism establishes this targeted fact acquisition. Search dedicated lazy SMT/CEGAR/materialization literature before novelty claim.",
+      "potential_distinction": "Acquire a particular database semantic premise based on residual proof obligation and measured utility, preserving strict nullable typing rather than promoting all nullable keys.",
+      "bounded_experiment": "Reuse012 A06/A07/A08 plus D09-D11; compare eager012 sidecar, stock-only and targeted acquisition in separate frozen copies. Predeclare trigger using actual formula/trace identifiers, hold-out controls and catalog roundtrip counters. Measure request provenance, PROVED coverage, negative controls, total analysis cost and complete strategy latency.",
+      "prediction": "Preserves eager012 A07/A08 gains and rejects negative controls while avoiding sidecar catalog work where no relevant proof target exists.",
+      "falsifier": "Trigger requires already doing equivalent sidecar work, additional first pass costs exceed saved metadata, A07/A08 coverage drops, or any negative control gets false certificate. This may be overengineering given small eager catalog cost; measure before implementation."
+    },
+    {
+      "id": "H-U3",
+      "name": "Utility-weighted proof target budget",
+      "own_proposal": "Within worker shared deadline, schedule independent candidate obligations by anticipated executable-plan effect and proof cost rather than discovery order. No candidate SQL may execute before semantic proof and existing guards; use utility signals only for scheduling.",
+      "closest_read": "PG amortizes planning cost; WT ranks candidates after profiling. Local worker.py67-68 instead iterates discovered targets under one deadline. No proof-sharing capability was established in this scout.",
+      "potential_distinction": "Allocate bounded semantic proof effort according to backend opportunity, not merely rank completed rewritten SQL. Could overlap prior resource-bounded theorem proving/value-of-information work; novelty unresolved.",
+      "bounded_experiment": "First construct a frozen supported query family with multiple actual reachable independent targets, confirm current Analyzer can rewrite each target and define dependency conflicts. Compare discovery order, estimated-proof-cost order and backend-utility order under identical budget. Train estimates on disjoint fixtures; include estimator/EXPLAIN overhead.",
+      "prediction": "At equal full cost budget, utility ordering produces higher verified cumulative client savings than discovery order when expensive low-benefit and cheap high-benefit targets compete.",
+      "falsifier": "No supported multi-target family exists, rewrite dependencies invalidate independence, planner estimates fail ranking, or ranking overhead outweighs all benefit. Avoid claiming solver speed improvement from fewer attempted obligations."
+    }
+  ],
+  "priority_input": "U1 has strongest grounding in already observed013/020 tension but needs matched costs first. U2/U3 are higher-risk mechanism candidates requiring feasibility/closest-work study. This does not choose022; synthesis should compare against wider-workload and applicability gaps.",
+  "constraints": [
+    "Read-only remote primary-source retrieval; no runtime, new containers, SQL dispatch or publication.",
+    "No memory-derived technical claim used.",
+    "Created only this scout and assigned cost feasibility evidence; no shared state/reports/source edits."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "status": "prefrozen019 design independently reviewed; implementation/runtime pending",
+  "checks": {
+    "case_ids": true,
+    "G01_unprotected": true,
+    "G02_only_retry": true,
+    "G03_mutation_before_guard": true,
+    "G02_retry_same_declared_mutation": true,
+    "corpus_sha256_matches": true,
+    "contract_sha256_matches": true
+  },
+  "required_distinctions": [
+    "G01 shape/key admission does not imply lifetime protection.",
+    "G02 must show target lock across every savepoint rollback, B error/rollback, then release before one declared retry.",
+    "G03 missing-key rewrite rejection can allow original unchanged SQL; this is not acceptance of stale rewrite.",
+    "Certificate record is descriptive evidence, not a portable verified API."
+  ],
+  "limits": "Narrow scheduled DROP PRIMARY KEY protection only; no all-DDL/UI policy claim."
+}

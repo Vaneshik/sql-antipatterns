@@ -1,0 +1,100 @@
+{
+  "id": "043-DONOR-CORPUS-POPULATION",
+  "status": "CURRENT_CORPUS_METADATA_CLASSIFICATION_NOT_MODEL_EVALUATION",
+  "episodes": [
+    {
+      "id": "FIX32-PAGE",
+      "source": "corpus/032/developer-fixes.json",
+      "repo": "twentyhq/twenty",
+      "layer": "application_query_builder",
+      "label_origin": "Existingexplicitcollectorclassification; not newindependenthumanannotation",
+      "manual_SQL_misuse_positive": false
+    },
+    {
+      "id": "FIX32-WINDOW",
+      "source": "corpus/032/developer-fixes.json",
+      "repo": "django/django",
+      "layer": "ORM_compiler",
+      "label_origin": "Existingexplicitcollectorclassification; not newindependenthumanannotation",
+      "manual_SQL_misuse_positive": false
+    },
+    {
+      "id": "FIX32-TEMPORAL",
+      "source": "corpus/032/developer-fixes.json",
+      "repo": "django/django",
+      "layer": "ORM_compiler",
+      "label_origin": "Existingexplicitcollectorclassification; not newindependenthumanannotation",
+      "manual_SQL_misuse_positive": false
+    },
+    {
+      "id": "FIX32-SQLALCHEMY-JSONB-FUNCTION-SUBSCRIPT",
+      "source": "corpus/032/developer-fixes.json",
+      "repo": "sqlalchemy/sqlalchemy",
+      "layer": "ORM_compiler",
+      "label_origin": "Existingexplicitcollectorclassification; not newindependenthumanannotation",
+      "manual_SQL_misuse_positive": false
+    },
+    {
+      "id": "FIX32-DUCKDB-JSON-PATH-ROUNDTRIP",
+      "source": "corpus/032/developer-fixes.json",
+      "repo": "duckdb/duckdb",
+      "layer": "DBMS_engine",
+      "label_origin": "Existingexplicitcollectorclassification; not newindependenthumanannotation",
+      "manual_SQL_misuse_positive": false
+    },
+    {
+      "id": "MIGRATION39-PGROLL583",
+      "source": "corpus/039/migration-case.json",
+      "repo": "xataio/pgroll",
+      "layer": "migration_engine",
+      "label_origin": "Existingexplicitcollectorclassification; not newindependenthumanannotation",
+      "manual_SQL_misuse_positive": false
+    },
+    {
+      "id": "PG-BUG-17540",
+      "source": "corpus/039/workload-case.json",
+      "repo": "postgres/postgres",
+      "layer": "DBMS_engine",
+      "label_origin": "Existingexplicitcollectorclassification; not newindependenthumanannotation",
+      "manual_SQL_misuse_positive": false
+    },
+    {
+      "id": "ACCESS39-ROLE-CASE",
+      "source": "corpus/039/access-case.json",
+      "repo": "PostgREST/postgrest",
+      "layer": "API_identity_lookup",
+      "label_origin": "Existingexplicitcollectorclassification; not newindependenthumanannotation",
+      "manual_SQL_misuse_positive": false
+    },
+    {
+      "id": "039-TRANSACTION-DJANGO-29499",
+      "source": "corpus/039/transaction-case.json",
+      "repo": "django/django",
+      "layer": "ORM_compiler",
+      "label_origin": "Existingexplicitcollectorclassification; not newindependenthumanannotation",
+      "manual_SQL_misuse_positive": false
+    }
+  ],
+  "episode_count": 9,
+  "repository_count": 7,
+  "layer_counts": {
+    "application_query_builder": 1,
+    "ORM_compiler": 4,
+    "DBMS_engine": 2,
+    "migration_engine": 1,
+    "API_identity_lookup": 1
+  },
+  "manual_SQL_misuse_positive_labels_in_this_curated_inventory": 0,
+  "count_boundary": "One accepted/reported episode counted once, not each changedline/testassertion/patchsite. ThreeCURRENT_USERpatchsitesinonePostgRESTfix are correlatedexamples, notthreeindependentincidents. Thisisacuratedsmallinventory,notrepresentativeprevalenceestimate.",
+  "why_this_changes_next_action": [
+    "Mining these fixes can propose compiler/serialization/engine patterns; training a classifier of manuallyauthoredSQLmisuse would change the target label.",
+    "Accepted resolution can be explicit refusal rather than successful desiredqueryrepair (Django34368). Before/after textualchange is not necessarily reusableSQLrewrite.",
+    "Different languages and representations need explicit admission: ORMpatch,SQLliteral,JSONpathstring andSQLAST are different donors. Lostparenthesesorchangesinsideembeddedlanguages may be invisible to one normalizedSQLAST.",
+    "A sourcecanonicalizer can erase the edit; parseracceptance is not backendacceptance. Retainexactbytes+context alongside structuralfeatures.",
+    "One exemplar per mechanism supports candidate discovery, not learnedrecurrence or holdoutgeneralization. Moredata cannotmean splittingthesamepatchsitesacrosstrainandtest."
+  ],
+  "fair_baseline": "Ordinary source diff and expert checklist on the sameissue/patch/context; genericASTdiff/rankingpatternmining are existingmethods. AnyLLMproposal needsindependentvalidation and can remainUNKNOWN.",
+  "possible_falsifiable_research_question": "Can a context-preserving fix-admission/extraction workflow produce actionable diagnostic candidates with fewer false generalizations than ordinarydiff+expertreview at equal evidence? This is an authoredquestion, not proven novelty or a measuredresult.",
+  "no_progress_boundary": "No claim current data are useless or goalblocked. Concrete nextinputs are additional independentlyreported same-mechanism cases and legitimate controls, rather than silentlyrelabellingtheseepisodes.",
+  "scope": "Only currentlocalcorpus read+computedcounts. No modeltraining, crossvalidation, SQLexecution, productchanges or externalsharing."
+}

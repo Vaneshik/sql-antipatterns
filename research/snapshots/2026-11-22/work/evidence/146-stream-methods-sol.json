@@ -1,0 +1,138 @@
+{
+  "id": "146-STREAM-METHODS-SOL",
+  "title": "Два результата потоковой обработки: обновляемые отношения и распознанные эпизоды",
+  "cycle": 146,
+  "kind": "bounded_primary_method_breadth",
+  "date_of_read": "2026-11-22",
+  "selection": "Две разные операции внутри широкого L108-STREAM-INCREMENTAL. Не новые макросемейства, не выбор победителя.",
+  "local_dedup": {
+    "actual_scope": [
+      "evidence/145-macro-reconciliation-sol.json: строки L108-STREAM-INCREMENTAL, L108-STORAGE-INDEX-LAYOUT, S107-DISTRIBUTED-CONSISTENCY-RECOVERY",
+      "evidence/108-language-storage-sol.json",
+      "evidence/084-incremental-dependency-method.json",
+      "evidence/113-network-stream-tasks-sol.json",
+      "evidence/131-stream-task-sol.json",
+      "evidence/132-stream-method-sol.json",
+      "sources.json; поиск точных названий/URL и терминов DBSP, Feldera, SASE, FlinkCEP в локальных evidence"
+    ],
+    "known_overlap": "108 уже ставит непрерывное обновление результата и политику исправлений; 084 — сохранение идентичности вычислений; 113 — late/partial upsert; 131 — CDC/schema consumer; 132–134 Falcon — физическое перемещение состояния. 143–144 — преобразование и доставка телеметрии.",
+    "difference": "Первая новая локальная method-reading карточка рассматривает вычисление изменений результата из запроса. Вторая — составление эпизодов из нескольких событий. Ни одна не переименовывает relocation, protocol testing или telemetry parsing. Отсутствие точного совпадения в поиске не доказывает научную новизну."
+  },
+  "cards": [
+    {
+      "id": "S146-INCREMENTAL-RELATIONAL-DATA-PRODUCT",
+      "title": "Поддерживать результат сложного запроса при вставках и удалениях данных",
+      "actor_and_finished_job": "Инженер данных переводит периодический расчёт производных отношений в непрерывно обновляемый data product. Результат — работающая программа поддержания отношений и поток их изменений, а не совет переписать запрос.",
+      "primary": {
+        "title": "DBSP: Automatic Incremental View Maintenance for Rich Query Languages",
+        "url": "https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf",
+        "publication": "PVLDB 16(7), 1601–1614, 2023; DOI 10.14778/3587136.3587137. Прочитана именно версия 2023, не журнальное расширение 2025.",
+        "actual_read_scope": "PDF pp.1–2, определение потоков и времени; §4.2–4.3 / Algorithm 4.6 pp.5–6; §4.4–4.5 pp.6–8, ограничения плана и пример join/distinct; §8 pp.11–12, implementation/evaluation scope. Не полный аудит всех доказательств или реализации.",
+        "mechanism": "План запроса переводится в circuit над Z-sets. Устраняются лишние distinct, circuit поднимается на потоки, окружается интегрированием входных изменений и дифференцированием результата, затем chain rule заменяет компоненты их инкрементальными версиями. Выход — изменения представления.",
+        "evaluation_scope": "Это прежде всего теория с Lean-формализацией. §8 сообщает об implementation и SQL Logic Tests, а полную системную performance evaluation откладывает. Численного выигрыша своей ВКР из этого не выводим.",
+        "assumptions": "Разности требуют подходящей групповой структуры; время модели считает транзакции, не event time. State может хранить полные отношения; join зависит и от размера базы. Перестройка плана может требовать восстановления state. Теоремы не гарантируют оптимальный план или правильное бизнес-значение входа."
+      },
+      "ready_workflow": {
+        "url": "https://docs.feldera.com/tutorials/basics/part1/",
+        "title": "Feldera: Part 1, Writing and testing your first SQL pipeline",
+        "version_boundary": "Живая документация прочитана 2026-11-22, номер релиза на выбранной странице не закреплён. Не предполагается полное совпадение современной реализации со статьёй 2023.",
+        "actual_read_scope": "Основной tutorial: schema/views lines57–120, ввод данных и наблюдение state/changes lines121–197, заключение. Связанные install, connectors, testing и DR guides не открывались.",
+        "documented_operation": "Создать pipeline с таблицами и views, запустить, подать записи через интерфейс, увидеть materialized snapshot и changes. Пример выбирает минимальную цену детали и поставщиков; более низкая цена меняет результат через удаления и вставки. Нематериализованное view нельзя просматривать ad-hoc SELECT в этом tutorial. Stop забывает накопленный state.",
+        "readiness": "Содержательный native пример есть. Нужен уже запущенный Feldera; локальная установка, конкретные connectors, recovery и пригодность всех целевых SQL конструкций не проверялись. Documentation wording о пропорциональности изменений не принимается как универсальный process-wide cost bound."
+      },
+      "input_action_output": {
+        "input": "Заданный relational query, исходный snapshot, упорядоченные допустимые изменения с явной multiplicity/delete семантикой и требования потребителя к результату.",
+        "action": "Готовый compiler строит поддерживающую программу; инженер настраивает ввод и наблюдаемый результат, прогоняет независимо заданные последовательности и проверяет snapshot/changelog.",
+        "output": "Обновляемые отношения плюс применимые изменения результата и проверенный способ их потребления."
+      },
+      "authored_transfer_or_reframe": {
+        "status": "AUTHORED, UNEXECUTED; known-core reuse, возможная инженерная или эмпирическая ВКР, не новый IVM алгоритм.",
+        "possibility": "Исследовать законченный перенос пакетного data product на исправляемое непрерывное обновление: сохранить исходный расчёт как независимый пересчёт, построить native incremental вариант и довести оба до одного контракта потребителя. Сравнивать весь жизненный цикл, а не только скорость одного delta.",
+        "thought_example": "Авторский пример: обновляемый каталог подходящих предложений должен убирать потерявшего актуальность участника после исправления исходной записи. Нужны итоговое отношение и корректно применяемые retract/insert, а не только новый scalar. Ничего здесь не выполнялось.",
+        "native_fully_sufficient": "Если native Feldera с обычными connectors, materialized views и экспертной проверкой уже выполняет весь контракт, дополнительный инструмент не требуется; полезен reuse либо честное эмпирическое исследование границ стоимости."
+      },
+      "strongest_same_info_whole_baseline": "Полный Feldera/другой готовый IVM workflow с экспертом: те же SQL, schemas, snapshots, update stream, consumer, ресурсы, checkpoints и oracle; допускаются настройка плана и обычные native тесты. Дополнительный comparator — хорошо настроенный полный пересчёт по тем же состояниям. Слабый baseline «каждый раз вручную всё переписать» не используется.",
+      "independent_outcome_and_falsifier": {
+        "oracle": "Заранее фиксированные допустимые входные состояния и независимый batch evaluator/spec; для каждого согласованного среза сравнивать bags/keys/nulls, а восстановленный changelog должен давать тот же результат. Наблюдённый output не становится expected автоматически. Controlled author tasks допустимы.",
+        "costs": "Исходная загрузка, compile, state и хранение, ingestion, обновления/удаления, consumer применение, проверка, восстановление и смена плана; отдельно freshness и время завершения. Поведение отказа — отдельная спецификация, не следствие IVM.",
+        "falsifier": "Если native workflow с теми же фактами уже даёт такой же результат и меньшую или равную полную стоимость подготовки/эксплуатации, авторская инженерная надстройка не улучшает задачу. Если независимый пересчёт расходится, результат не принят независимо от скорости."
+      },
+      "fit_and_nontransfer": "Прямое развитие L108-STREAM-INCREMENTAL и возможная самостоятельная data-systems ВКР. RelNode/SQL plan проекта может дать знакомое представление, но не готовый streaming runtime, connector/state/recovery или consumer contract. Метод не решает автоматически policy поздних событий, meaning/schema evolution, causality либо privacy.",
+      "material_unknowns": "Публичный compiler/runtime объявлен статьёй; repo/benchmark bundle в этом цикле не открывались. Tutorial содержит SQL и небольшой сценарий изменений, но это авторский пример источника, не наш benchmark или настоящий production incident."
+    },
+    {
+      "id": "S146-COMPOSITE-EVENT-RECOGNITION",
+      "title": "Выделять завершённые эпизоды и участвовавшие события из временного потока",
+      "actor_and_finished_job": "Разработчик мониторинга процесса задаёт, какие связанные события составляют интересующий эпизод, и получает найденные эпизоды с участниками для дальнейшего действия. Это распознавание последовательностей, а не поддержание текущей relational snapshot или генерация protocol tests.",
+      "primary": {
+        "title": "High-Performance Complex Event Processing over Streams",
+        "url": "https://cs.brown.edu/courses/cs295-11/2007/complex.pdf",
+        "publication": "Eugene Wu, Yanlei Diao, Shariq Rizvi; SIGMOD 2006, June27–29,2006. Это исторический SASE research paper, не CIDR2007 demo и не современная Flink evaluation.",
+        "actual_read_scope": "§2.1–2.2 pp.2–3: event model и retail example; §3.1–3.3 pp.5–6: query plan, NFA/sequence construction, negation interval; §5.1 pp.9–10: performance experiment setup/parameters. Оптимизации §4 и весь набор результатов не аудировались.",
+        "mechanism": "Шаблон задаёт порядок, predicates, отсутствие события и окно. NFA scan хранит активные продолжения; construction извлекает последовательности по predecessor связям. Затем применяются условия, окно, negation и формирование composite event. Пример источника связывает shelf и exit без checkout.",
+        "evaluation_scope": "Java prototype, синтетические события и запросы, performance study на старом workstation; прочитанные параметры включают длины последовательностей 2–6 и окна 10K–100K событий. Это не исследование пользы оператору и не измерение современного Flink.",
+        "assumptions": "Источник предполагает заранее заданные timestamps, отражающие истинный полностью упорядоченный ход событий; concurrency вынесена за этот scope. Конечная negation может требовать ожидания окна. Потерянный sensor event не превращается автоматически в доказанное отсутствие реального действия."
+      },
+      "ready_workflow": {
+        "url": "https://nightlies.apache.org/flink/flink-docs-release-2.1/docs/libs/cep/",
+        "title": "Apache FlinkCEP — Event Processing",
+        "version_boundary": "Версионная документация release2.1, страница отображает v2.1.1. Это проверенная версия docs, не утверждение о последнем release. Не заявляется тождество SASE и Flink semantics.",
+        "actual_read_scope": "Getting Started lines452–497; within/After Match Skip Strategy lines880–915; detecting/timeout interfaces around970–1022; time/lateness lines1024–1039.",
+        "documented_operation": "Добавить flink-cep dependency, связать DataStream с Pattern API и PatternProcessFunction, выдать Alert с найденными участниками. within ограничивает длительность, skip strategy управляет перекрытием matches. В event time буфер сортируется до watermark; более поздно пришедшие старые элементы не обрабатываются и могут уйти в side output.",
+        "readiness": "Есть actual API example и правило обработки времени. Требуются Flink application, подходящие event equality/hash и источники/выходы. Локальный build, кластер, replay и доступность конкретных adapters не проверены. Политику watermarks должен задать владелец задачи."
+      },
+      "input_action_output": {
+        "input": "Схема событий, ключ корреляции, временная шкала, формально выбранный pattern, окно, semantics overlap/negation и допустимое опоздание.",
+        "action": "Построить и запустить native pattern job; сохранять участников найденного эпизода, отдельно обрабатывать незавершённые и поздние случаи; проверять результат по заранее определённой семантике.",
+        "output": "Поток распознанных эпизодов с event identities, плюс явно отделённые timeout/late случаи и пригодный получателю следующий action."
+      },
+      "authored_transfer_or_reframe": {
+        "status": "AUTHORED, UNEXECUTED; известный CEP core, возможны инженерная ВКР или эмпирическое сравнение полного процесса authoring/эксплуатации.",
+        "possibility": "Построить сопровождаемый монитор бизнес-процесса, где изменение определения эпизода приводит к изменённому исполняемому pattern job и выходному dataset участников, а не только объяснению правила. В качестве исследования сравнить native экспертную настройку и предметный способ authoring при одинаковом semantic contract.",
+        "thought_example": "Авторский широкий сценарий — движение заказов через несколько сервисов: владелец хочет различать completed episode и незавершённую передачу, сохранив реальные события-участники. Повторная попытка может входить в несколько допустимых matches либо только один — выбор должен быть явным. Это не внешний demand account или выполненный тест.",
+        "native_fully_sufficient": "Если инженер уже выражает definition в FlinkCEP, настраивает время/skip policy и получает нужные эпизоды native process function, новый authoring инструмент может не понадобиться."
+      },
+      "strongest_same_info_whole_baseline": "Полный FlinkCEP workflow плюс одинаково информированный эксперт: те же определения эпизода, события/ключи, watermark, overlap/late/reset/recovery policy, sink, independent expectations и бюджет. Эксперт может использовать native Pattern API, timeout/side outputs, replay и обычные тесты; comparator не ограничен строковым фильтром или одним timestamp threshold.",
+      "independent_outcome_and_falsifier": {
+        "oracle": "До исполнения фиксируются intended event-time semantics и допустимые matches с идентичностями событий. Независимый offline enumerator/spec проверяет эпизоды, multiplicity, отсутствие запрещённых participants и трактовку timeout/late cases. Правильный match не доказывает истинность физического/бизнес-факта при неполных источниках.",
+        "costs": "Получение и очистка событий, настройка ключей/времени, authoring/review, размер частичных matches, ожидание watermark/окна, replay/state, sink и разбор false alarms/missed episodes. Польза оператору измеряется отдельно от throughput.",
+        "falsifier": "Авторский способ не улучшает задачу, если полный native+expert при той же семантике не хуже по корректно завершённым задачам и полной стоимости. Если требуемая поздняя коррекция несовместима с выбранной policy, нельзя принять быстрый результат как корректный; нужен другой готовый процесс либо nontransfer."
+      },
+      "fit_and_nontransfer": "Самостоятельная stream/monitoring ВКР, рядом с L108-STREAM-INCREMENTAL и incident tasks, но не protocol conformance, packet capture или telemetry remap. Из текущего SQL/DBeaver проекта нет готового event runtime. Передача arbitrary исправлений ранее выданных matches и восстановление всей реальной истории этим чтением не установлены.",
+      "material_unknowns": "В статье есть схемы, примеры и генераторы workload как описание; их код/данные не получались. Flink page даёт API route, но не проверенный здесь end-to-end deployment. Нового firsthand user request не искали: задачи обоснованы авторскими research/use-case примерами."
+    }
+  ],
+  "actual_read_urls": [
+    "https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf",
+    "https://docs.feldera.com/tutorials/basics/part1/",
+    "https://cs.brown.edu/courses/cs295-11/2007/complex.pdf",
+    "https://nightlies.apache.org/flink/flink-docs-release-2.1/docs/libs/cep/"
+  ],
+  "discovery_only": [
+    {
+      "url": "https://doi.org/10.1007/s00778-025-00922-y",
+      "scope": "Search result only: journal extension metadata reports May8,2025. Full method not opened/read, not used as a recent-method substitute."
+    },
+    {
+      "url": "https://www.lix.polytechnique.fr/~yanlei.diao/publications/sase-demo-cidr2007.pdf",
+      "scope": "Search result only; a different CIDR2007 demo. Selected full method is SIGMOD2006."
+    }
+  ],
+  "failed_routes": [
+    {
+      "url": "https://docs.feldera.com/get-started/quickstart/",
+      "observation": "web open returned Internal Error/inaccessible. Replaced with actual tutorial URL among the four substantive readings; no claim that docs or tool are absent."
+    }
+  ],
+  "evidence_boundary": "Primary method descriptions and official documented examples read. Source correctness/performance claims are not our measurements. No new external user demand established; authored transfer and evaluation ideas are unexecuted. Ready whole alternatives may be fully sufficient; global novelty and own utility unknown.",
+  "execution": {
+    "domain_runtime": false,
+    "install": false,
+    "traffic_or_external_mutation": false,
+    "model_or_user_study": false,
+    "private_data": false,
+    "shared_maps_or_product_edits": false,
+    "written_file": "evidence/146-stream-methods-sol.json",
+    "winner_selected": false
+  }
+}

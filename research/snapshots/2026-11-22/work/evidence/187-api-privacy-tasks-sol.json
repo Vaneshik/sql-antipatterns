@@ -1,0 +1,130 @@
+{
+  "cycle": 187,
+  "id": "TASK187-API-TRANSITION-PROTECTED-RELEASE",
+  "title": "Два разных публичных контекста: переход потребителя платформы и полезный выпуск защищённых данных",
+  "status": "FINAL_FROZEN",
+  "basis": {
+    "retained_reader": "evidence/186-reader-review-root.json: S107-DATA-1 whole alternative/cost boundary; evidence/186-original-goals-sol.json retains original19.",
+    "local_dedup": "Точные выбранные URLs не найдены в evidence/sources перед чтением. API migration уже известна099/101 Coccinelle,109/169 PyNest,135/168/OpenRewrite; protected release уже известен107/159/OpenDP/DataSHIELD/Anonymizer. Это новые episode anchors, не новые семьи.",
+    "failed_local_route": "Предположенный evidence/186-macro-reconciliation-sol.json отсутствует; использованы существующие186-reader-review-root.json и prior135/169/107.",
+    "source_count": "4 canonical primary URLs; replies считаются частью одного issue thread. Поисковые body previews не превращены в дополнительные selected cases."
+  },
+  "cards": [
+    {
+      "id": "CTX187-API-CONSUMER-TRANSITION",
+      "canonical_macro_id": "D108-INFRA-2",
+      "title": "Сохранить работу приложения и его API-документации при смене платформы/библиотеки",
+      "person_finished_job": "Разработчик переводит приложение на новую платформу и поддерживаемую библиотеку OpenAPI. Результат — запускающееся приложение с корректно опубликованными нужными endpoint descriptions/groups, а не переименованные annotations или один успешный compile.",
+      "firsthand_task": {
+        "url": "https://github.com/springfox/springfox/issues/3462",
+        "title": "Spring 5.3/Spring Boot 2.4 support",
+        "kind": "Прямой пользовательский issue MiniDigger и личный опыт участников; historical.",
+        "created_at": "2020-07-29T18:39:40Z",
+        "updated_at": "2025-10-06T09:13:25Z",
+        "state_at_read": "open",
+        "comments_reported": 101,
+        "actual_body_scope": "Полное тело, stack trace и edit автора. Включение нового PathPatternParser приводит к bootstrap failure; автор попробовал локальную замену вызова, но не завершил изменение и позднее направляет к Springdoc. Linked source/commit/patch не читались.",
+        "bounded_replies": [
+          {
+            "anchor": "issuecomment-795609386",
+            "scope": "Полный короткий ответ: тот же сбой и вопрос о support."
+          },
+          {
+            "anchor": "issuecomment-942907818",
+            "scope": "Полный ответ о наблюдавшейся границе версий Boot/Framework; это утверждение пользователя, не воспроизведение."
+          },
+          {
+            "anchor": "issuecomment-1294626461",
+            "scope": "Полный ответ с рекомендацией перехода на Springdoc; оценка maintenance принадлежит участнику."
+          },
+          {
+            "anchor": "issuecomment-1483779887",
+            "scope": "Полный ответ: участник сообщает выполненный переход в 20+ microservices, значительная часть замен автоматизирована Perl; нет переданного corpus/tests или независимого аудита результата."
+          }
+        ],
+        "retrieval_boundary": "Connector получил101comment; первый вывод оказался усечён, затем выбранные4ответа показаны отдельно. Все101не заявляются прочитанными; ранние попавшие в вывод workaround-реплики не использованы как доказательство whole fix. Comment timestamps connector вернул null, даты по ID не восстанавливались.",
+        "observed_not_inferred": "Реальный запрос совместимости и самостоятельный отчёт о repository-wide transition есть. Исторический open не current missing feature; чужое слово «works» не независимая гарантия поведения всех consumers."
+      },
+      "ready_whole_workflow": {
+        "url": "https://springdoc.org/migrating-from-springfox.html",
+        "kind": "Live official migration guide; whole configured process + equally informed adaptive expert, не один codemod.",
+        "document_date": "Last updated2026-08-29; на странице dependency example3.2.1. Это текущая moving guide, не рекомендация этого artifact для Spring Boot2.4 из2020. Exact compatibility matrix этим чтением не проверена.",
+        "read_scope": "Строки7–98: dependency replacement, annotations, Docket→GroupedOpenApi, scan/path settings и OpenAPI bean;99–109 только ссылки на proxy/UI/hiding, без переходов.",
+        "ready_operation": "Эксперт выбирает совместимую версию, выполняет документированный переход dependencies/annotations/group configuration, сохраняет нужный public/admin scope и проверяет actual application/API docs вместе с существующими tests/review. Native IDE/OpenRewrite/скрипты допустимы с теми же требованиями.",
+        "source_coverage_boundary": "Guide даёт структурную миграцию и примеры групп; это не independently specified эквивалентность произвольного приложения. Не делается вывод об отсутствии tests или иных возможностей у полного продукта."
+      },
+      "authored_thesis_possibility": {
+        "attributed_borrowing": "Полностью заимствуются native migration recipes, configurable endpoint grouping и обычный build/test/review/deploy. Из известных135/171/176 сохраняется цель whole consumer outcome.",
+        "input_action_output": "Команда задаёт версии, набор consumers и независимые обязательства API/docs. Применяет готовый engine/guide ко всем consumers, затем завершает project-specific ручные случаи и проверки; выпускает согласованный consumer patch и воспроизводимые regression checks для разрешённых public/admin operations.",
+        "conditional_contribution": "Возможна инженерная работа по конкретному многосервисному переходу либо эмпирическая ВКР о том, какая доля усилий приходится на сохранение потребительского поведения/документации сверх массовых замен. Это уточнение известной whole migration, не новый универсальный метод и не demand именно нашей UI.",
+        "consequential_choice": "Нельзя считать переход завершённым только потому, что приложение стартовало: изменённые path/group filters могут изменить доступный потребителю description set. Но migration guide уже содержит эти настройки; добавление их в checklist не novelty."
+      },
+      "independent_outcome_materials_cost_negative": {
+        "criteria": "Заранее заданные required/forbidden endpoint descriptions и реальные разрешённые API operations, выбранная target version, существующие независимые project tests. Проверяются whole consumer task и отсутствие непредусмотренных изменений, а не совпадение names.",
+        "materials_readiness": "Issue содержит версионный контекст/trace, guide содержит реальные конфигурационные примеры. 20+ сервисов участника, их independent contracts и outcomes недоступны в прочитанном; runnable benchmark не получен. Допустимы отдельные author-fixed tasks, это не требование production-only corpus.",
+        "full_costs": "Инвентаризация consumers, выбор версий, recipe authoring, ручные exceptions, review, tests, rollout/rollback и сопровождение. В187 эти затраты не измерялись.",
+        "native_enough_or_falsifier": "Если полный Springdoc workflow+адаптивный эксперт с теми же contracts завершает переход с сопоставимыми ошибками/усилиями, дополнительный продукт не имеет показанного преимущества. Source-level replacements alone не доказывают entire job."
+      },
+      "overlap_distance": "Самостоятельная API/platform migration область; не SQL parameter import QUERY-ADAPTATION и не новый набор SQL rules. Новое свидетельство личного перехода, а не новая идея codemod."
+    },
+    {
+      "id": "CTX187-USEFUL-PROTECTED-DATA-RELEASE",
+      "canonical_macro_id": "S107-DATA-1",
+      "title": "Подготовить защищённую версию данных, пригодную для заявленного использования получателем",
+      "person_finished_job": "Команда статистического ведомства сравнивает способы выпуска микроданных, чтобы получатель мог выполнить нужный анализ при принятом ограничении раскрытия. Конечный результат — выбранный допустимый release/режим доступа и пригодный downstream analysis, а не synthetic label или набор красивых global scores.",
+      "primary_practitioner_account": {
+        "url": "https://github.com/SteffenMoritz/Synthetic_Data_Challenge",
+        "kind": "Прямой first-person отчёт команды DESTATIS о выполненной challenge work; не spontaneous product issue и не маркетинговая мотивация инструмента.",
+        "source_date": "Описанная работа — UNECE HLG-MOS Synthetic Data Challenge2022. Страница moving main; точный created/updated commit timestamp не проверялся.",
+        "status": "Public repository; README говорит «This was our repository». Issue open/closed неприменимы. Pin/maintenance/current installability не проверены.",
+        "actual_read_scope": "README строки223–289: цель, use cases, команда, выполненные synthesis methods, названия/размеры входов, deliverables, ограничения repo и итоговый вывод. Tree151–214 виден, это inventory, не чтение code/reports/data.",
+        "actual_facts": "Команда сообщает о созданных synthetic versions и evaluation reports для публичного release/testing/education. Один из её выводов: хороший pMSE мог сочетаться с плохими histogram results, поэтому потребовались несколько метрик. Это реальная выполненная оценочная работа; score/качество методов не воспроизводились.",
+        "materials_advertised": "README указывает SATGPA6features/1000observations и ACS33features/1035201observations; reports/Rmd/scripts/output datasets присутствуют как ссылки. Часть файлов>100MB не связана. Ничего не скачивалось, не запускалось и не проверялось на privacy.",
+        "not_established": "Не подтверждены реально разрешённая публикация исходных protected records, release decision ведомства, точный threat model, legal basis или удовлетворение privacy guarantee. Challenge synthesis не объявляется безопасным deployed release."
+      },
+      "ready_whole_workflow": {
+        "url": "https://arx.deidentifier.org/anonymization-tool/",
+        "kind": "Live official whole-workflow docs, REVISIT класса native anonymization; версия current installation неизвестна.",
+        "read_scope": "Полные строки0–49 overview: configure/import, candidate exploration, utility/risk analysis, reconfiguration и CSV export. Linked perspective pages не открывались.",
+        "ready_operation": "ARX+privacy/domain expert задают privacy/utility models и transformations, исследуют candidates, проверяют expected use и риск, меняют параметры и экспортируют выбранный результат. Native risk/utility assessment уже часть полного решения.",
+        "boundary": "Models/attack assumptions определяются задачей; автоматическое предложение и risk scores не универсальное privacy proof. ARX transformation workflow не отождествлён с перечисленными DESTATIS synthesizers. Синтез и ARX — разные допустимые approaches внутри полного expert workflow."
+      },
+      "authored_thesis_possibility": {
+        "attributed_borrowing": "Заимствуются whole generator/anonymizer, native multi-metric utility/risk analysis и expert release process. DataSHIELD/OpenDP остаются известными альтернативами по типу доступа/формальной цели из186, не были заново прочитаны.",
+        "changed_action_and_artifact": "Вместо выбора synthetic candidate по общему score команда задаёт несколько реальных downstream jobs и сравнивает, какие законченные ответы/модели получаются на release candidates при одинаковых disclosure constraints. Итог — task-indexed evaluation material и обоснованный candidate/режим выпуска либо отказ выпуска, не только average similarity ranking.",
+        "conditional_contribution": "Содержательная эмпирическая/корпусная ВКР: когда ранжирование candidates по global similarity расходится с пригодностью для разных конечных работ, а когда полный native utility analysis уже достаточно хорошо выбирает. Можно подготовить domain-specific release integration, но application-specific utility уже native ARX capability, не наш новый core.",
+        "authored_vs_observed": "Этот вопрос и material design авторские. DESTATIS установили конфликт отдельных метрик в своей работе, но не исследовали наш новый набор downstream tasks и не показали преимущество новой системы."
+      },
+      "independent_outcome_materials_cost_negative": {
+        "criteria": "Независимо фиксируются recipient tasks/допустимая error или training outcome, threat/adversary model, privacy unit и выбранный release criterion. Проверка utility отдельна от проверки раскрытия; формальная DP требует корректного mechanism/accounting/assumptions, empirical attack failure её не доказывает.",
+        "material_fit": "Есть first-person report и advertised public materials; exact labels/analysis expectations/risk evaluation пока не прочитаны. Контролируемые заранее заданные данные/requirements допустимы для механики; generalization и реальная release authorization отдельны.",
+        "full_costs": "Подготовка metadata и privacy assumptions, генерация/поиск transforms, domain analysis, privacy review, вычисления, recipient effort, поддержка/повторные выпуски и cumulative disclosure. В187 затрат/эффектов не измеряли.",
+        "native_enough_or_falsifier": "Если полный ARX/generator+эксперт с теми же use cases, models и ресурсами выбирает столь же пригодный допустимый release, дополнительный интерфейс не получает показанной пользы. Если требованиям нельзя удовлетворить вместе, корректный результат — иной access regime или отказ, не объявление всех synthetic rows безопасными."
+      },
+      "overlap_distance": "Возврат S107-DATA-1 protected useful release, не SANITIZED-REPRO symptom preservation, не SBOM/signature acceptance182 и не произвольная data cleaning. Может быть standalone data/privacy ВКР; связь с текущим SQL — лишь один downstream analysis context."
+    }
+  ],
+  "actual_read_urls": [
+    "https://github.com/springfox/springfox/issues/3462",
+    "https://springdoc.org/migrating-from-springfox.html",
+    "https://github.com/SteffenMoritz/Synthetic_Data_Challenge",
+    "https://arx.deidentifier.org/anonymization-tool/"
+  ],
+  "discovery_only": {
+    "github_search": "Кандидаты Spring Boot/JHipster, SDV779/2230/2752/2376/2307/2241 и arx issues; поисковые тела видимы, но не selected primary cases и не результаты отдельной follow-up проверки.",
+    "web_search": "Результаты SyntheticData/dataganger/другие repos не открывались как источники. Linked source/commits/fixes, reports, papers и download routes выбранных источников не читались.",
+    "failures": "API/doc/comment fetches выбранных источников успешны; первый общий comment вывод был усечён, scope восстановлен ограниченной проекцией сохранённого ответа. Никаких TLS/credential обходов."
+  },
+  "execution": {
+    "domain_runtime": false,
+    "install": false,
+    "prototype": false,
+    "provider_calls": 0,
+    "private_data": false,
+    "external_writes": false,
+    "main_or_shared_edits": false,
+    "own_human_study": false,
+    "only_output": "evidence/187-api-privacy-tasks-sol.json"
+  },
+  "interpretation": "Два concrete public task contexts укрепляют мотивацию разных больших jobs. Ни historical open, ни новый локальный URL не доказывают global gap, prevalence, novelty или пользу нашего решения. Full ready workflows и равно осведомлённый адаптивный эксперт сохранены."
+}

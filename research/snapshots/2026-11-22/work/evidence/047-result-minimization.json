@@ -1,0 +1,60 @@
+{
+  "cycle": "047",
+  "scope": "Projection/column exposure for analyst SQL, distinct from tenant predicates and RLS query filtering. Public primary sources only; no security testing, audit, user data or deployment.",
+  "public_need": {
+    "source": "https://github.com/metabase/metabase/issues/1689",
+    "classification": "Historical feature request with concrete user needs and follow-up, not a newly established vulnerability or fixed application case.",
+    "body": "User wanted sensitive-column metadata to affect native SQL results as well as GUI questions.",
+    "concrete_tasks": [
+      {
+        "source": "https://github.com/metabase/metabase/issues/1689#issuecomment-209545400",
+        "task": "Give trainees basic analytic access without exposing a whole user export; role-based intended access must be stated, not inferred from query text."
+      },
+      {
+        "source": "https://github.com/metabase/metabase/issues/1689#issuecomment-341870674",
+        "task": "Understand that hidden/do-not-include metadata does not itself constrain native queries; asks for clearer UI wording."
+      }
+    ],
+    "existing_resolution": "Reporter says column privileges on the database account met their immediate needs; maintainers discuss views/data separation and limiting raw SQL access.",
+    "status_limit": "No accepted patch or independently observed leak claimed; historical UI text is not asserted current."
+  },
+  "current_primary_capabilities": [
+    {
+      "source": "https://www.metabase.com/docs/latest/permissions/row-and-column-security",
+      "version_scope": "Page labels v65; current retrieved documentation, not pinned implementation audit.",
+      "mechanism": "A restricted saved SQL question can project selected columns instead of raw table columns. Example removes Email from an Accounts projection. Paid Pro/Enterprise feature.",
+      "important_boundary": "Documented row/column security applies to query builder, not arbitrary native SQL questions. Native editor access is restricted for secured groups; saved SQL questions require separate collection permissions. This is existing scope management, not evidence that an editor warning enforces data security."
+    },
+    {
+      "source": "https://www.postgresql.org/docs/18/ddl-priv.html",
+      "version_scope": "ExplicitPG18 documentation.",
+      "mechanism": "SELECT privileges can be granted at table or column scope. Native permissions/views provide a strong enforcement alternative to a client warning.",
+      "boundary": "A role permitted to read a column may still have a task-specific reason not to export it; authorization is not the same as purpose-based minimization."
+    }
+  ],
+  "task_input_action": {
+    "user": "Analyst authoring or reviewing an SQL result before sharing/exporting it.",
+    "input": "Explicit result-use policy: which source fields or derived values are allowed for the intended recipient/purpose, plus typed schema and resolved output lineage.",
+    "action": "Explain which result outputs depend on policy-marked fields and let the author choose a permitted projection/view or seek policy clarification. No automatic removal or deployment.",
+    "required_policy": "Sensitivity classification alone does not decide legitimate recipients, approved masking/aggregation, consent or allowed purpose. These must be provided. Names such as email or SELECT-star alone cannot establish a violation.",
+    "separate_questions": [
+      "Does the result project a marked source field?",
+      "Is that projection prohibited for this recipient/purpose?",
+      "Can changing the projection preserve the task and query behavior? These are different questions."
+    ]
+  },
+  "already_covered_vs_residual": {
+    "already_covered": "Database column privileges/views; existing BI restricted projections and native-access controls; ordinary explicit-column review.",
+    "residual_product_question": "Can a purpose-aware editor explanation catch unintended result inclusion or clarify metadata-versus-enforcement scope before export, using the same explicit policy as a manual review?",
+    "not_new_method": "Lineage and sensitivity propagation are established mechanisms; no novelty or competitive advantage claimed.",
+    "limitations": "Projection pruning may alter DISTINCT grouping, set operations or downstream output contracts. Derived expressions/aggregates can still convey information; no general privacy guarantee follows from hiding direct columns."
+  },
+  "strong_baseline": "Approved restricted view or DB column privileges for enforcement; same-policy manual output-column/lineage checklist for task-specific minimization. Do not use blanket SELECT-star lint as the strongest comparator.",
+  "data_readiness": {
+    "available": "Public user need, reporter workaround and official product/native mechanisms. Documentation supplies Accounts projection example.",
+    "missing": "No shareable production query/schema/recipient-policy bundle or independently labeled allowed/prohibited derived outputs. Need a consented or openly authored task corpus; source docs are not a benchmark.",
+    "lowest_cost_first_screen": "Check whether an explicit purpose/recipient policy exists and whether restricted views or native privileges already solve the task before proposing editor analysis."
+  },
+  "falsifier": "If the existing restricted view or same-policy manual projection review identifies the same actionable issue with similar effort, editor-specific utility is unestablished. Without explicit policy, refuse violation labeling rather than infer a leak.",
+  "search_bounds": "Three search queries; read Metabase issue/body and relevant comments, current Metabase documentation and PG18 privileges. At most two source families. No runtime."
+}

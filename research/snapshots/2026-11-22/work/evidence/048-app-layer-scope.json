@@ -1,0 +1,592 @@
+{
+  "cycle": "048",
+  "source": "https://arxiv.org/html/2405.15008v1",
+  "read_scope": "Table4 category labels and sections4.2 API/Configuration/SQLQueryResult; labels adopted as author taxonomy, mappings below are this review’s feasibility reasoning.",
+  "taxonomy_boundary": "Author-curated application bug categories are not SQL-antipattern labels, independent root-cause verification, or a ready query-only benchmark. No category prevalence is projected onto this project.",
+  "project_source": {
+    "path": "sql-antipatterns-source/demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java",
+    "lines": "60–130",
+    "actual_interface": "analyze(sql, SchemaPlus): readonly query parse/validate, relational conversion, rules/properties and iterative rewrite. No application API trace, object mapping/state, driver config, transaction timeline or cache workload is an input.",
+    "fit_boundary": "SQL/schema types can supply partial evidence for some faults, but are not enough to assign application-layer cause or action."
+  },
+  "mapping": [
+    {
+      "layer": "API",
+      "author_category": "Incomplete/invalid object values",
+      "required_inputs": "Entity field values, mappings and persistence constraints at save/update",
+      "developer_action": "Validate/populate entity fields or revise mapping; not rewrite a standalone SELECT",
+      "current_single_query_fit": "No object input; schema is at most a partial constraint source",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E339",
+          "E342",
+          "E356",
+          "E378",
+          "E382",
+          "E387",
+          "E396",
+          "E397",
+          "E398",
+          "E399",
+          "E400",
+          "E402",
+          "E404",
+          "E405",
+          "E407",
+          "E412",
+          "E414",
+          "E415",
+          "E417",
+          "E418",
+          "E424"
+        ],
+        "category_cells": [
+          "D339",
+          "D342",
+          "D356",
+          "D378",
+          "D382",
+          "D387",
+          "D396",
+          "D397",
+          "D398",
+          "D399",
+          "D400",
+          "D402",
+          "D404",
+          "D405",
+          "D407",
+          "D412",
+          "D414",
+          "D415",
+          "D417",
+          "D418",
+          "D424"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 21
+      }
+    },
+    {
+      "layer": "API",
+      "author_category": "Incorrect flow of calling APIs",
+      "required_inputs": "Application control flow, calls that execute and documented persistence protocol",
+      "developer_action": "Add/reorder required lifecycle operation",
+      "current_single_query_fit": "SQL that was issued cannot reveal an omitted call",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [],
+        "category_cells": [],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 0
+      }
+    },
+    {
+      "layer": "API",
+      "author_category": "Inconsistent entity object state",
+      "required_inputs": "Session membership and transient/detached/persistent state timeline",
+      "developer_action": "Correct attachment/merge/session lifecycle",
+      "current_single_query_fit": "RelNode has no object-state model",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E373",
+          "E374",
+          "E376",
+          "E377",
+          "E379",
+          "E383",
+          "E384",
+          "E385",
+          "E388",
+          "E389",
+          "E390",
+          "E391",
+          "E392",
+          "E393",
+          "E394",
+          "E406"
+        ],
+        "category_cells": [
+          "D373",
+          "D374",
+          "D376",
+          "D377",
+          "D379",
+          "D383",
+          "D384",
+          "D385",
+          "D388",
+          "D389",
+          "D390",
+          "D391",
+          "D392",
+          "D393",
+          "D394",
+          "D406"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 16
+      }
+    },
+    {
+      "layer": "API",
+      "author_category": "Bugs in database access APIs",
+      "required_inputs": "Driver/framework version, reproducible API contract and stack trace",
+      "developer_action": "Upgrade/report/work around library defect",
+      "current_single_query_fit": "Query validation cannot attribute a framework defect",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E333",
+          "E335",
+          "E336",
+          "E337",
+          "E359",
+          "E361",
+          "E367",
+          "E368",
+          "E369"
+        ],
+        "category_cells": [
+          "D333",
+          "D335",
+          "D336",
+          "D337",
+          "D359",
+          "D361",
+          "D367",
+          "D368",
+          "D369"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 9
+      }
+    },
+    {
+      "layer": "API",
+      "author_category": "Missing exception handling",
+      "required_inputs": "Call-site control flow and exception contract",
+      "developer_action": "Handle or propagate exception at correct boundary",
+      "current_single_query_fit": "No application handler input",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E340",
+          "E343",
+          "E349",
+          "E355",
+          "E410",
+          "E416",
+          "E421",
+          "E422"
+        ],
+        "category_cells": [
+          "D340",
+          "D343",
+          "D349",
+          "D355",
+          "D410",
+          "D416",
+          "D421",
+          "D422"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 8
+      }
+    },
+    {
+      "layer": "API",
+      "author_category": "Incorrect parameter",
+      "required_inputs": "API signature, argument binding values/types and operation",
+      "developer_action": "Correct API arguments or bind positions",
+      "current_single_query_fit": "SQL parameter type may be checked; missing/wrong API argument is not established",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E334",
+          "E341",
+          "E360",
+          "E364",
+          "E366",
+          "E419",
+          "E423"
+        ],
+        "category_cells": [
+          "D334",
+          "D341",
+          "D360",
+          "D364",
+          "D366",
+          "D419",
+          "D423"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 7
+      }
+    },
+    {
+      "layer": "API",
+      "author_category": "Hibernate proxy misuse",
+      "required_inputs": "Proxy initialization/access mode, session lifetime and entity access",
+      "developer_action": "Use supported accessor/loading/session strategy",
+      "current_single_query_fit": "Single-query plan cannot observe lazy-proxy access",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E345",
+          "E350",
+          "E370",
+          "E395",
+          "E403",
+          "E408"
+        ],
+        "category_cells": [
+          "D345",
+          "D350",
+          "D370",
+          "D395",
+          "D403",
+          "D408"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 6
+      }
+    },
+    {
+      "layer": "API",
+      "author_category": "Transaction misuse",
+      "required_inputs": "Transaction boundaries, annotations, connection/session ownership",
+      "developer_action": "Correct transaction demarcation",
+      "current_single_query_fit": "No transaction-lifecycle input",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E338",
+          "E372",
+          "E375",
+          "E409"
+        ],
+        "category_cells": [
+          "D338",
+          "D372",
+          "D375",
+          "D409"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 4
+      }
+    },
+    {
+      "layer": "API",
+      "author_category": "Inefficient API call",
+      "required_inputs": "Generated SQL plus actual application field use and access workload",
+      "developer_action": "Choose projection/fetch strategy consistent with consumer",
+      "current_single_query_fit": "Plan shows projection, but cannot infer unused application fields",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E344",
+          "E354",
+          "E420"
+        ],
+        "category_cells": [
+          "D344",
+          "D354",
+          "D420"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 3
+      }
+    },
+    {
+      "layer": "Configuration",
+      "author_category": "Incorrect database connection",
+      "required_inputs": "Sanitized connection configuration and intended target",
+      "developer_action": "Correct connection/target configuration",
+      "current_single_query_fit": "SchemaPlus is not proof connection config matches intended target",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E297",
+          "E298",
+          "E299",
+          "E302",
+          "E303",
+          "E305",
+          "E306",
+          "E308",
+          "E309",
+          "E320",
+          "E321",
+          "E324",
+          "E325",
+          "E327",
+          "E328",
+          "E329"
+        ],
+        "category_cells": [
+          "D297",
+          "D298",
+          "D299",
+          "D302",
+          "D303",
+          "D305",
+          "D306",
+          "D308",
+          "D309",
+          "D320",
+          "D321",
+          "D324",
+          "D325",
+          "D327",
+          "D328",
+          "D329"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 16
+      }
+    },
+    {
+      "layer": "Configuration",
+      "author_category": "Incompatible database driver version",
+      "required_inputs": "Driver/server versions, feature/type compatibility",
+      "developer_action": "Choose supported driver/server pairing",
+      "current_single_query_fit": "No driver-version compatibility interface",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E295",
+          "E296",
+          "E300",
+          "E301",
+          "E304",
+          "E307",
+          "E310",
+          "E311",
+          "E319",
+          "E326",
+          "E331",
+          "E332"
+        ],
+        "category_cells": [
+          "D295",
+          "D296",
+          "D300",
+          "D301",
+          "D304",
+          "D307",
+          "D310",
+          "D311",
+          "D319",
+          "D326",
+          "D331",
+          "D332"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 12
+      }
+    },
+    {
+      "layer": "Configuration",
+      "author_category": "Incorrect ORM configuration",
+      "required_inputs": "Entity annotations/mapping and schema",
+      "developer_action": "Correct mapping/annotation",
+      "current_single_query_fit": "Schema+SQL alone does not locate mapping cause",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E312",
+          "E313",
+          "E314",
+          "E315",
+          "E316",
+          "E317",
+          "E318",
+          "E322",
+          "E323",
+          "E330"
+        ],
+        "category_cells": [
+          "D312",
+          "D313",
+          "D314",
+          "D315",
+          "D316",
+          "D317",
+          "D318",
+          "D322",
+          "D323",
+          "D330"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 10
+      }
+    },
+    {
+      "layer": "SQL Query Result",
+      "author_category": "Incorrect entity object conversion",
+      "required_inputs": "Result metadata, decoder/mapping code and intended object field types",
+      "developer_action": "Correct decoding/field assignment",
+      "current_single_query_fit": "RelNode output types are useful input but consumer mapping is absent",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E266",
+          "E267",
+          "E268",
+          "E269",
+          "E270",
+          "E273",
+          "E275",
+          "E276",
+          "E277",
+          "E278",
+          "E283",
+          "E285",
+          "E289",
+          "E290",
+          "E291"
+        ],
+        "category_cells": [
+          "D266",
+          "D267",
+          "D268",
+          "D269",
+          "D270",
+          "D273",
+          "D275",
+          "D276",
+          "D277",
+          "D278",
+          "D283",
+          "D285",
+          "D289",
+          "D290",
+          "D291"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 15
+      }
+    },
+    {
+      "layer": "SQL Query Result",
+      "author_category": "Cache misuse",
+      "required_inputs": "Application cache keys, invalidation events and usage lifecycle",
+      "developer_action": "Correct cache scope or invalidation",
+      "current_single_query_fit": "No app-cache event model; logical query proof does not establish cache policy",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E271",
+          "E272",
+          "E274",
+          "E279",
+          "E280",
+          "E284",
+          "E286",
+          "E287",
+          "E288",
+          "E294"
+        ],
+        "category_cells": [
+          "D271",
+          "D272",
+          "D274",
+          "D279",
+          "D280",
+          "D284",
+          "D286",
+          "D287",
+          "D288",
+          "D294"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 10
+      }
+    },
+    {
+      "layer": "SQL Query Result",
+      "author_category": "Missing cache",
+      "required_inputs": "Repeated accesses and freshness/consistency requirement",
+      "developer_action": "Consider cache only after cost/freshness tradeoff",
+      "current_single_query_fit": "No workload or freshness contract; no automatic add-cache recommendation",
+      "sheet_row_coordinates": {
+        "sheet": "Sheet1",
+        "root_cause_cells": [
+          "E281",
+          "E282",
+          "E292",
+          "E293"
+        ],
+        "category_cells": [
+          "D281",
+          "D282",
+          "D292",
+          "D293"
+        ],
+        "match": "Literal E-column equality; no issue/fix content inspected",
+        "matched_rows": 4
+      }
+    }
+  ],
+  "what_to_reuse_now": "Preserve SQL/schema analysis as a bounded component. When the observed symptom concerns connection, persistence lifecycle, result decoding or cache behavior, route to the corresponding application evidence rather than inventing a query rewrite. This is practical scope classification, not a new cross-layer framework.",
+  "strong_simple_baseline": "Existing JDBC/Hibernate/driver diagnostics, ordinary application unit/integration tests and a manual issue-triage checklist supplied with the same source/context. Query-only lint should not be evaluated as if it received those missing inputs.",
+  "dataset_status": {
+    "export": "evidence/048-dataset/taxonomy-of-database-access-bugs-cells.json",
+    "sha256": "9ff95f5ff3ecb0ceb3f1ae2f8c598c1a8e98d02741565b63af804d0570da5182",
+    "sheet": "Sheet1",
+    "header": "A1:E1 = App/Issue/ID/Category/Root cause",
+    "data_rows": "2–424",
+    "scope": "Read only category/root-cause cells to enrich mapping, not bug reports, commits or runtime fixtures. Unmatched label spellings remain explicit."
+  },
+  "runtime": "None",
+  "dataset_label_discrepancy": {
+    "paper_label": "Incorrect flow of calling APIs",
+    "paper_label_literal_matches": 0,
+    "dataset_API_label": "Business logic error",
+    "dataset_cells": [
+      "E346",
+      "E347",
+      "E348",
+      "E351",
+      "E352",
+      "E353",
+      "E357",
+      "E358",
+      "E362",
+      "E363",
+      "E365",
+      "E371",
+      "E380",
+      "E381",
+      "E386",
+      "E401",
+      "E411",
+      "E413"
+    ],
+    "category_cells": [
+      "D346",
+      "D347",
+      "D348",
+      "D351",
+      "D352",
+      "D353",
+      "D357",
+      "D358",
+      "D362",
+      "D363",
+      "D365",
+      "D371",
+      "D380",
+      "D381",
+      "D386",
+      "D401",
+      "D411",
+      "D413"
+    ],
+    "meaning": "Dataset has18 API rows with Business logic error instead of the paper wording. Equal counts do not independently establish per-row equivalence. Do not silently relabel as flow errors or SQL logic errors; main should preserve this discrepancy.",
+    "mapping_limit": "Current flow-of-API input/action mapping is tied to paper description; dataset Business logic error rows require author coding explanation or source inspection before that finer attribution."
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "id": "T134-CONTROLLED-STATEFUL-RECONFIGURATION",
+  "title": "Проверяемое изменение размещения работающего потокового процесса",
+  "date": "2026-11-22",
+  "status": "Одна инженерная или эмпирическая постановка; не реализована и не исполнена.",
+  "user_job": "Инженер переносит часть ключей работающего stateful процесса на другой узел и должен закончить переход с правильным состоянием и выдачей результатов, учитывая допустимую остановку и полную стоимость.",
+  "result_artifact": "Воспроизводимый пакет управляемых migration tasks с независимо заданными входами/ожидаемыми outputs и отчёт сравнения полных native workflows; возможен небольшой адаптер запуска. Не новый stream engine и не toy simulator вместо реального перехода.",
+  "local_basis": [
+    "131-stream-task-sol.json и131-stream-reading-root.json: изменение схемы с неопределённым reject/warn target — отдельная задача",
+    "132-stream-method-sol.json и132-primary-reading-root.json/132-operation-review-root.json: physical migration одного logical computation",
+    "133-falcon-artifact-sol.json и133-artifact-review-root.json/133-artifact-reading-root.json: actual pinned source/setup, migration interface closure UNKNOWN",
+    "130-macro-reconciliation-sol.json: L108-STREAM-INCREMENTAL и systems spaces сохранены",
+    "123-lineage-review-root.json: unchanged повтор не новый вклад"
+  ],
+  "borrowed_whole_method": "Falcon Migrate(K,S,D): native dual routing, markers, transfer/catch-up, output filtering и source termination acknowledgment. Эксперт валидирует plans/resources и independently fixed application contract. Иные native checkpoint/stop-resume workflows допустимы при той же task policy.",
+  "old_new": {
+    "old": "Настроить готовый migration mechanism, выполнить переход и смотреть его operational metrics. Это иллюстративный контраст, не наблюдение поведения всех пользователей.",
+    "new_input": "Тот же работающий процесс и physical plan change плюс заранее фиксированные ordered inputs, initial state, expected emissions, допустимая interruption policy и ресурсные ограничения.",
+    "new_action": "Подготовить совместимый реальный native запуск, провести переход, проверить application outputs/state независимо от migration mechanism, затем сопоставить затраты и interruption outcomes целиком.",
+    "new_output": "Завершённый переход и воспроизводимые evidence о соответствии заданному computation; при невозможности setup — явно незавершённый run, не положительная оценка метода.",
+    "delta": "Инженерная связка application-correctness tasks и full-cost comparison. Это известная regression/benchmark composition; нового migration или verification algorithm не установлено. Может оказаться честным reuse/эмпирикой. Missing command/docs133 не создаёт новизны."
+  },
+  "independently_fixed_unexecuted_taskcontract": {
+    "provenance": "Полностью AUTHORED, фиксируется до outputs; не Falcon benchmark или результат запуска.",
+    "computation": "Deterministic per-key sum. Каждое событие (id,key,value) ровно один раз увеличивает sum(key) и выдаёт (id,key,new_sum). Никаких clock/window/late-data/external irreversible effects.",
+    "initial_state": {
+      "A": 0,
+      "B": 0
+    },
+    "ordered_inputs": [
+      [
+        "e1",
+        "A",
+        2
+      ],
+      [
+        "e2",
+        "B",
+        5
+      ],
+      [
+        "e3",
+        "A",
+        3
+      ],
+      [
+        "e4",
+        "A",
+        -1
+      ],
+      [
+        "e5",
+        "B",
+        4
+      ]
+    ],
+    "placement": "Изначально A и B на S. После подтверждённой выдачи e2 запрашивается перенос A на D; поток e3–e5 продолжается. B остаётся на S. Реальные моменты markers не предписаны заранее.",
+    "expected_emissions": [
+      [
+        "e1",
+        "A",
+        2
+      ],
+      [
+        "e2",
+        "B",
+        5
+      ],
+      [
+        "e3",
+        "A",
+        5
+      ],
+      [
+        "e4",
+        "A",
+        4
+      ],
+      [
+        "e5",
+        "B",
+        9
+      ]
+    ],
+    "emission_comparison": "Ровно один output на каждый id; строгий порядок e1<e3<e4 для A и e2<e5 для B. Между разными ключами global output order не требуется. Список выше — reference associations, не требование одного interleaving.",
+    "final_state": {
+      "A": 4,
+      "B": 9
+    },
+    "terminal_condition": "Все пять outputs получены, migration объявлена завершённой native механизмом, последующее состояние относится к требуемому placement A→D/B→S. Если timeout нужен harness, он заранее задаётся как operational observation limit, не выдуманный latency guarantee.",
+    "interruption_policy": "Остановка/очередь в переходе разрешена; drop/duplicate/reordering внутри key запрещены. Никакого invented numeric latency bound. Это позволяет честный checkpoint/stop-resume comparator.",
+    "independence": "Expected sums/order вычисляются непосредственно из фиксированного contract, не из Falcon output или automatically accepted snapshot. Ручная арифметика не является исполнением миграции."
+  },
+  "strong_full_same_info_native_baseline": "Эксперт с полным Falcon/source/framework tooling, теми же keys/inputs/state/oracle/resources и правом tune/review; также complete checkpoint/stop-resume migration, поскольку policy разрешает остановку. Все получают те же independently fixed expectations и оплачивают одинаково учитываемые setup/validation steps. Нельзя сравнивать новый harness с экспертным run без correctness checks.",
+  "native_fully_sufficient": "Эксперт уже имеет regression harness и корректно мигрирует эти keys через native checkpoint/restore. Дополнительный интерфейс/пакет ничего не улучшает. Тогда результат — reuse или эмпирическая граница полезности, не forced rescue feature.",
+  "outcome_cost_falsifier": "Независимо проверять emissions, final state и placement отдельно от interruption duration/resource cost. Полная цена: compatible infrastructure/build, migration command integration, broker/state store, initial data/setup, temporary duplicate traffic/buffers/replay, measurements, verification и maintenance. Не засчитывать toy model test как Falcon migration. Если полный native workflow столь же корректен и не дороже либо tasks не различают meaningful trade-off, преимущества дополнительного artifact не установлены.",
+  "material_readiness": "133 pin a193001e1e087ac26c560544420d19871e824b4d: README, config schema и root Apache2.0 прочитаны; несколько машин/Java11/Maven/Docker/Artemis/Pathstore документированы. Populated migration command/key encoding/current build/независимый output fixture не закрыты. Нужна будущая engineering work, а не новая research claim; сейчас ничего не исполнено.",
+  "boundaries": [
+    "Physical placement сохраняет тот же logical computation; схема/значение operator не меняются.131 drop policy остаётся отдельно и этой ВКР не решена.",
+    "Determinism, broker replay/ack guarantees, recoverable failures и destination catch-up capacity — prerequisites, не доказанные свойства нашей среды.",
+    "Faults могут остановить процесс. No universal exactly-once для внешних действий, latency bound, оптимальное placement или production guarantee."
+  ],
+  "lineage_distance": "L108-STREAM-INCREMENTAL, physical reconfiguration132 и material readiness133. Тестовые expected-output contracts известны; корпус/инженерная интеграция/эмпирика допустимы без нового алгоритма. Самостоятельная systems/testing ВКР; SQL plugin plan/diff опыт лишь частичный asset, stream runtime и distributed harness нужны отдельно. Не новый macro-space.",
+  "own_execution": "Нет новых sources, runtime/traffic/install, private access, participants, prototype или shared edits. Только этот JSON; no winner."
+}

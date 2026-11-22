@@ -1,0 +1,67 @@
+{
+  "id": "CYCLE025-OUTPUT-COVERAGE-BASELINE-CHALLENGE",
+  "at": "2026-11-22T01:10:49.516841+00:00",
+  "status": "read_only_logical_challenge_no_PG_or_solver",
+  "scope": "Parent-supplied abstract Solidus79 shape only: SELECT DISTINCT p projection from p JOIN op JOIN o versus p JOIN op; exact projection/predicates/binding must be frozen separately before any claim. No selected files changed.",
+  "logical_fact_not_novel": {
+    "original": "R = DISTINCT projection_p(p JOIN op ON op.promotion_id=p.id JOIN o ON o.id=op.order_id)",
+    "candidate": "C = DISTINCT projection_p(p JOIN op ON op.promotion_id=p.id)",
+    "containment": "For identical join predicates and projection, R is contained in C under set output semantics. Equivalence requires C\\R empty. Ordinary existential coverage/semijoin containment, not a new theorem.",
+    "weaker_premise": "For every projected p output class reached by some op, at least one matching op has some matching order. Does not require each op to have an order, FK existence, or globally nonnull order_id.",
+    "promotion_vs_outputclass": "If projected columns include a validated nonnull unique promotion identifier (e.g full p.* with true PK), per-p-row coverage is equivalent to output-class coverage. Without injective projection, per-p-row coverage is stronger than necessary: two distinct p rows may collapse under DISTINCT, and one covered p can supply the same output class for an uncovered p. Do not conflate class with row."
+  },
+  "strongest_cheap_baselines": [
+    {
+      "id": "handderived_correlated_existence",
+      "sql_template": "SELECT EXISTS (SELECT 1 FROM promotions p WHERE EXISTS (SELECT 1 FROM orders_promotions op WHERE op.promotion_id = p.id) AND NOT EXISTS (SELECT 1 FROM orders_promotions op JOIN orders o ON o.id = op.order_id WHERE op.promotion_id = p.id)) AS has_uncovered_p;",
+      "meaning": "false establishes current-instance per-p coverage for exact shown conditions; true gives an uncovered promotion witness. Under injective projected p identity it is necessary and sufficient, otherwise only sufficient. SQL template is analytical, not executed and not asserted byte-identical actualSolidusSQL.",
+      "advantage": "No SMT or general proof framework; EXISTS can stop at first violating p and inner EXISTS can stop at first order-backed op; matching indexes may aid lookup. PostgreSQL optimizer may implement efficient semi/anti joins. Actual cheapness unmeasured; all-valid case can scan/probe extensively.",
+      "warning": "Apply every original ON/WHERE predicate in the correct scope; projection-dependent predicates/order/limit/aggregates/volatile/erroring expressions break this abstract reduction. Do not silently use NULL-safe IS NOT DISTINCT FROM for original = joins."
+    },
+    {
+      "id": "output_class_anti_containment",
+      "sql_template": "SELECT EXISTS ((SELECT DISTINCT <p_projection> FROM <p_join_op>) EXCEPT (SELECT DISTINCT <p_projection> FROM <p_join_op_join_o>)) AS has_missing_output_class;",
+      "meaning": "Direct C\\R emptiness handles duplicate projected classes and SQL DISTINCT NULL equality. It is exact for the frozen set-output shape. Reverse direction unnecessary because containment is structural; bidirectional EXCEPT ALL remains independent correctness oracle if desired.",
+      "advantage": "Cheapest conceptual implementation/admission baseline: ordinary query comparison already tests precisely the claimed current-state condition. May recompute expensive joins/dedup and exceed execution savings; no assumed runtime advantage."
+    },
+    {
+      "id": "FK_plus_NN_metadata",
+      "policy": "Inspect trusted/enforced/validated/immediate relevant FK and required nonnull join key with equality/type/domain eligibility. Must account for deferred constraints, orphan state and visibility. For ordinary equality join, globalFK+NN ensures all relevant op rows match and implies coverage.",
+      "meaning": "Raw nullable order_id/noFK does not establish it; metadata checker correctly abstains, not a false negative under its stronger contract. Global orphan rejection is stronger than output coverage.",
+      "advantage": "Once available/catalog-valid, metadata-only check is independent of table size and general over eligible states; livecoverage scans instance data and can become stale. Candidate must beat exact EXISTS baseline rather than merely improve acceptance versus stronger FK+NN."
+    }
+  ],
+  "what_could_actually_win": [
+    "Coverage can admit a correct rewrite on a current instance that violates row-level FK/NN conditions, while avoiding analysis of a general logical implication. This is a larger applicability domain under a weaker, data-dependent premise, not a new logical result.",
+    "Any own contribution would need a concrete economical way to derive/select/check this condition from actual rewrite and keep it valid for the execution. Handderived EXISTS and direct setdifference are mandatory baselines; automating their derivation may overlap standard containment/query-difference techniques.",
+    "No current evidence shows coverage verification cheaper than original join execution, or pays back on one-shot use. If check repeats for every query, original join work may simply be moved into admission. Repeated-use amortization requires declared snapshot/lifetime and counted validation cost."
+  ],
+  "minimal_contract": {
+    "bag": "DISTINCT is essential: semijoin existential coverage is insufficient for a bag query without DISTINCT because op/order multiplicities can change. Both sides retain identical DISTINCT and projected columns; order not part of contract unless explicitly preserved.",
+    "type_metadata": "Dropping order join preserves p value expressions, but JDBC nullability/type metadata and error behavior must still be checked on actual emitted SQL. A finite coverage check proves output-set inclusion for its snapshot, not all SQL client-observable metadata or errors.",
+    "NULL": "Use original SQL = semantics for p-op and op-o correlations: NULL order_id does not match any order but is harmless if another op witnesses same output class. Nullable p join fields follow actual join truth; use DISTINCT/EXCEPT null-equality for class comparison rather than inventing key assumptions.",
+    "relation_integrity": "No FK needed to op.promotion_id if p is driving relation; op rows without matching p do not affect either output. No unique order id needed for set existential equivalence, though multiplicity/performance can differ. Any assumed unique p identifier must be verified if used to simplify class coverage into per-row coverage.",
+    "errors": "Restrict to ordinary tables and total deterministic pure projection/equality predicates; no volatile functions, RLS/session changes, security-barrier differences or unmodelled evaluation errors. Additional predicates must be faithfully retained.",
+    "snapshot": "Coverage is data-dependent. READ COMMITTED check then later SELECT can see different data; existing019/020 AccessShare guard alone does not block ordinary DML and therefore does not preserve coverage. Fresh token/generation does not solve that gap.",
+    "bounded_options": "For a minimal data-dependent demonstration use the same stable snapshot under declared REPEATABLE READ transaction for read-only check and execution, with owner serialization and fixed source/schema/context; exclude concurrent DDL/context changes and acquire necessary relation protection before metadata. Alternatively check+conditional result inside one ordinary SQL statement shares statement snapshot, but charges check and candidate execution and is a different query strategy. Stronger data locks are another policy with blocking cost, not a free extension of019.",
+    "expiry": "After outer boundary or snapshot/context change recheck coverage; no portable proof of future instances. Do not claim retaining catalog-evidence artifact can reuse a stale data-coverage premise."
+  },
+  "at_most_two_thought_fixtures": [
+    {
+      "id": "F1-covered-despite-orphan",
+      "rows": "One promotion p1; two op rows for p1: order_id=10 and order_id=NULL (or nonexistent99); order10 exists.",
+      "predictions": "Original and candidate DISTINCT p outputs both{p1}; FK+NN admission absent/rejected; per-row antiEXISTS has no violation; classdifference empty. This establishes weaker-premise applicability only, not cost superiority."
+    },
+    {
+      "id": "F2-uncovered",
+      "rows": "Same p1 and an op with order_id=NULL/nonexistent99, with no op having matching existing order.",
+      "predictions": "Original empty; candidate{p1}; antiEXISTS detects p1, classdifference nonempty. A check in F1 snapshot followed by execution after valid witness deletion under READ COMMITTED can produce F2: explicit check-use disconfirmer, not permitted safe workflow."
+    }
+  ],
+  "cheap_disconfirmation_plan": "Before building solver/certificate machinery, freeze exact SQL/projection and compare handderived EXISTS versus direct class EXCEPT on these two logical fixtures. If both give same decisions as proposed mechanism, mechanism has no extra logical applicability here. Next minimal actual measurement, only separately authorized, times full check+candidate+admission/fullfetch versus original and direct comparison on a fixed snapshot; retain metadata/error oracle. If proposed policy cannot outperform handderived checker after all costs, reject utility claim. If only FK+NN baseline is beaten, report premise-domain distinction rather than general optimizer superiority.",
+  "limits": [
+    "No claim existential coverage, semijoin containment or querydifference is novel.",
+    "NoPG/solver/Analyzer/container executions; templates and fixture predictions are reasoning only.",
+    "No additional fixture catalogue or general guard design introduced."
+  ]
+}

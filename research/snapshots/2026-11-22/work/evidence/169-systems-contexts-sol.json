@@ -1,0 +1,138 @@
+{
+ "id": "B169-THREE-SYSTEMS-TASK-CONTEXTS",
+ "title": "Три разных результата: восстановить систему, построить разрешённый поиск, внедрить проверки",
+ "cycle": 169,
+ "map_read": "breadth-directions-168.json: все17 card IDs/goals иroot review. Две задачи вне17, одна прямой fit17; это не три новые мировые темы.",
+ "cards": [
+  {
+   "id": "T169-RESTORE-USABLE-SYSTEM",
+   "title": "Восстановить пригодную систему, а не только дерево файлов",
+   "who_result": "Администратор хочет после потери диска вернуть систему с нужной структурой Btrfs, чтобы она загружалась и сохраняла свойства subvolumes.",
+   "episode": {
+    "url": "https://github.com/restic/restic/issues/3560",
+    "actor": "kakra",
+    "created": "2021-10-29T10:45:15Z",
+    "updated": "2024-07-07T08:52:12Z",
+    "status_at_fetch": "open, comments=0",
+    "scope": "Полное тело и metadata через GitHub connector; комментариев нет. Linked tools/code не читались.",
+    "directly_supported": "Автор перехода Borg→Restic сообщает потерю Btrfs subvolume structure при file restore. Хранит отдельные списки/атрибуты и вручную готовит subvolumes; хочет вернуть bootable окружение.",
+    "not_supported": "Мы не проверяли boot failure или нынешнюю поддержку Restic/Borg. Исторические замечания о compression не текущие факты; open не доказательство отсутствия решения."
+   },
+   "competing_whole_approaches": [
+    {
+     "approach": "Файловый backup + явная подготовка целевой системы",
+     "whole_flow": "Restic/Borg + topology/attributes → вручную создать subvolumes → восстановить файлы → проверить загрузку/службы.",
+     "sufficiency": "Это текущий авторский workaround; может быть достаточен. Полнота его инструкции не проверена. Не называть это ещё одной новой backup engine."
+    },
+    {
+     "approach": "Filesystem-native перенос состояния",
+     "whole_flow": "Btrfs snapshots → full/incremental send/receive → эксперт готовит mounts/boot и независимую копию.",
+     "sufficiency": "Документировано восстановление эквивалентного subvolume, не bootable машины. UUID/inode могут отличаться; не универсальная замена file backup."
+    }
+   ],
+   "ready_primary": {
+    "url": "https://btrfs.readthedocs.io/en/latest/Send-receive.html",
+    "scope": "Полная короткая страница5–10: full/incremental stream, receive, metadata и отличия идентификаторов. Без linked manpages."
+   },
+   "possible_theses": [
+    "Разработать recovery workflow: из требований системы и копий вернуть пригодное окружение и службы с готовыми backup средствами.",
+    "Сравнить file-oriented и filesystem-native восстановление разных систем по результату, труду и переносимости, не только скорости."
+   ],
+   "comparison_boundary": "Native+администратору те же requirements и копии. Проверять загрузку/службы и весь труд/storage; файлы не равны согласованности приложения.",
+   "overlap": "Вне17строк168: disaster recovery. Сосед reliability/storage; recovery методы и167PoWER не восстанавливают автоматически машину.",
+   "next_broad_question": "Как меняется выбор целого способа backup/recovery между переносимостью файлов, точностью окружения и трудом возвращения служб?"
+  },
+  {
+   "id": "T169-AUTHORIZED-SEARCH",
+   "title": "Давать пользователю полный поиск только по разрешённым объектам",
+   "who_result": "Backend-команда многоарендного портала хочет пригодный поиск по разным типам сущностей с учётом вычисляемых прав.",
+   "episode": {
+    "url": "https://github.com/openfga/openfga/issues/3076",
+    "actor": "sammachauer88",
+    "created": "2026-04-20T09:58:20Z",
+    "updated": "2026-04-20T09:58:20Z",
+    "status_at_fetch": "open, comments=0",
+    "scope": "Полное тело и metadata через connector; комментариев нет. Linked2059 не читался.",
+    "directly_supported": "Автор портала описывает Search engine, resource/row permissions, 100–200 типов и параллельных ListObjects,5minTTL. Просит multi-type/list-all или иной способ. Текущие timings reported; будущие50–200ms лишь ожидание.",
+    "not_supported": "Предлагаемый single call не доказанно уменьшает вычисления; масштаб и текущий server API нами не проверены. Нельзя приписывать порталу утечку или считать TTL достаточной гарантией актуальности."
+   },
+   "competing_whole_approaches": [
+    {
+     "approach": "Сначала поиск, затем Batch Check",
+     "whole_flow": "Search/filter/sort → Batch Check → разрешённые результаты с обработкой страниц.",
+     "sufficiency": "Official native option; при небольшом числе candidates может полностью хватить. Наивное удаление запрещённых из одной страницы не гарантирует полную итоговую выдачу."
+    },
+    {
+     "approach": "Сначала права, затем поиск",
+     "whole_flow": "ListObjects → полный набор разрешённых IDs → search/filter/sort.",
+     "sufficiency": "Документированный готовый путь; подходит при ограниченной cardinality. Частичный ID-list нельзя считать полной отсортированной выдачей."
+    },
+    {
+     "approach": "Локальный authorization index плюс окончательная проверка",
+     "whole_flow": "Changes+модель → локальный индекс → пересечение → окончательная проверка перед ответом.",
+     "sufficiency": "Native documented architecture; существенные расходы поддержания и актуальности. Не копия raw tuples вместо computed relations."
+    }
+   ],
+   "ready_primary": {
+    "url": "https://openfga.dev/docs/interacting/search-with-permissions",
+    "scope": "144–203: три целых стратегии и критерии выбора; last modified2026-09-28. Не API/consistency audit."
+   },
+   "possible_theses": [
+    "Разработать законченную интеграцию поиска и прав разных object types с пригодной выдачей и объявленными правилами обновления доступа.",
+    "Сравнить архитектуры authorized search по полноте выдачи, задержкам и поддержке при разной структуре прав; не новый endpoint ради одного call."
+   ],
+   "comparison_boundary": "Одинаковые policy/model/data/search требования у native+эксперта. Независимо проверять allow/deny и полноту выдачи; считать indexing, страницы, revocation и труд. Counts/pagination не объявлены решёнными.",
+   "overlap": "Вне17строк168: authorization, не DP/sandbox. Access143 иaudit070 соседние; attribution≠authorization. ANN не требуется.",
+   "next_broad_question": "Когда выгоднее переносить права к поиску, а когда поисковые candidates к проверке прав, если важна законченная пользовательская выдача?"
+  },
+  {
+   "id": "T169-GRADUAL-TOOL-ADOPTION",
+   "title": "Внедрить проверки в большой репозиторий без остановки разработки",
+   "who_result": "Инженер инструментов хочет постепенно улучшать legacy Protobuf в monorepo, одновременно не допуская новых нарушений.",
+   "episode": {
+    "url": "https://github.com/bufbuild/buf/issues/63",
+    "actor": "Monnoroch",
+    "created": "2020-05-21T23:52:36Z",
+    "updated": "2020-05-31T15:30:49Z",
+    "status_at_fetch": "closed/completed2020-05-31,26comments",
+    "scope": "Body/metadata и первые5полных comments:632404693/632406822/632407831/632409007/632410163. Следующий частичный и остальные не использованы.",
+    "directly_supported": "Автор внедряет Buf в monorepo: хочет local ignores старых нарушений, сообщает цену большого YAML/merge/rebuild. Ограничен protoc-plugin. Maintainer предлагает generated central config, возражая против ослабления контроля.",
+    "not_supported": "Ни опасения о CI времени, ни встречный maintainer timing нами не проверены. Closed/completed не конкретное доказательство финального исправления; это историческая потребность, не нынешний gap."
+   },
+   "competing_whole_approaches": [
+    {
+     "approach": "Централизованный baseline исключений и постепенное ужесточение",
+     "whole_flow": "Native linter/config/CI → baseline старого долга → запрет новых нарушений → исправление и сокращение исключений.",
+     "sufficiency": "Maintainer предложил native generated config для такого rollout. Точная современная команда и совместимость с build setup автора не проверены."
+    },
+    {
+     "approach": "Локальные исключения и распределённое устранение долга",
+     "whole_flow": "Linter+local ignores, ownership/review/CI → команды устраняют свои нарушения без общего файла.",
+     "sufficiency": "Конкурирующий подход. Buf overview ссылается на comment ignores, guide не открыт; controls неизвестны. Нужны правила против подавления новых ошибок."
+    }
+   ],
+   "ready_primary": {
+    "url": "https://buf.build/docs/lint/",
+    "scope": "411–463: configurable categories, editor/CI/registry, plugins и ссылка configuration/comment ignores. Linked guide не читался."
+   },
+   "possible_theses": [
+    "Разработать законченный CI/build rollout проверок с поэтапным исправлением долга native средствами.",
+    "Сравнить central/local rollout по новым нарушениям, исправленному долгу и полному труду команд при независимо заданных правилах."
+   ],
+   "comparison_boundary": "Те же rules, долг и build constraints у native+эксперта. Считать merge/CI/review/config effort и полезные изменения. Lint finding не автоматически дефект; запрос не спрос на autorepair.",
+   "overlap": "Прямой anchor SPACE168-17. Сосед API evolution04, но не переход потребителей на новый интерфейс и не спрос на новый linter.",
+   "next_broad_question": "Как способы распределения ответственности за исключения влияют на фактическое внедрение инструмента и сохранение его пользы?"
+  }
+ ],
+ "actual_selected_urls": [
+  "https://github.com/restic/restic/issues/3560",
+  "https://btrfs.readthedocs.io/en/latest/Send-receive.html",
+  "https://github.com/openfga/openfga/issues/3076",
+  "https://openfga.dev/docs/interacting/search-with-permissions",
+  "https://github.com/bufbuild/buf/issues/63",
+  "https://buf.build/docs/lint/"
+ ],
+ "discovery_only": "Другие search hits не отобраны; linked issues/docs не читались.",
+ "dedup": "rg выбранных issue URLs в evidence без совпадений; не полный аудит.",
+ "execution": "Только этот JSON; без runtime/install/fixtures/protocol/shared edits. Status не доказательство массового спроса/current gap."
+}

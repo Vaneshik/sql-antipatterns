@@ -1,0 +1,53 @@
+{
+  "id": "S132-ONLINE-LAYOUT-REORGANIZATION",
+  "title": "Решать, когда перестраивать размещение данных под изменяющиеся чтения",
+  "cycle": 132,
+  "read_on": "2026-11-22",
+  "primary": {
+    "title": "Dynamic Data Layout Optimization with Worst-case Guarantees",
+    "authors": [
+      "Kexin Rong",
+      "Paul Liu",
+      "Sarah Ashok Sonje",
+      "Moses Charikar"
+    ],
+    "date": "arXiv v1:8 мая2024; metadata Comments:ICDE2024",
+    "url": "https://cs.stanford.edu/people/paulliu/files/icde-2024.pdf",
+    "metadata_url": "https://arxiv.org/abs/2405.04984",
+    "actual_read_scope": "PDF introduction/Figure1; §III-A–C lines235–382; §IV-A/B lines383–499 и Algorithm4 lines538–555 (proof не аудирован); §V-B lines701–754; §VI-A lines766–865; §VI-B lines934–963. Metadata lines8–28.",
+    "source_summary": "OReO получает статический dataset и поток запросов. Layout manager строит кандидаты по недавним запросам; reorganizer решает, оставаться ли в текущем размещении. Стоимость чтения оценивается долей прочитанных данных; перестройка имеет общий параметр α. Счётчики накапливают стоимость; заполнение приводит к смене состояния/фазы. Новые состояния доступны со следующей фазы. Пример Qd-tree маршрутизирует записи в блоки по предикатам; metadata определяет пропускаемые блоки. Предполагаются фоновая копия/переключение, медленное изменение workload и независимая локальная перестройка. Sharding-key changes вне области. Spark-прототип добавляет BID, переписывает Parquet и добавляет фильтры блоков. Оценка использует TPC-H/TPC-DS и внутреннюю telemetry, сравнивает Static/Greedy/Regret, различает runtime и simulation. Время построения layouts исключено; runtime оценивается по2000 запросам. Выигрыш не универсален: compression может изменить предпочтение layout. Теоретическая гарантия относится к модели затрат и её предпосылкам, не любому storage deployment.",
+    "ready_availability": "Описан исследовательский Python/Spark workflow; репозиторий, лицензия, установка и работоспособность здесь не проверялись."
+  },
+  "dedup": {
+    "checked": "Exact title,2405.04984 и OReO по локальным JSON/MD; релевантного прежнего источника не обнаружено. Общий поиск OReO давал нерелевантные substring hits; это не global novelty proof.",
+    "difference": "Rechunker меняет chunk layout, SIEVE управляет eviction, PageFlex paging, RESULTDB выбирает связанные отношения.131native compaction уменьшает фрагментацию. Здесь отличающийся законченный шаг — выбрать время и вариант дорогой физической перестройки при меняющемся спросе. Framework online planning не наш новый алгоритм.",
+    "fullmap_refs": [
+      "130-original-reconciliation-sol.json",
+      "131-storage-task-sol.json"
+    ]
+  },
+  "changed_user_operation": {
+    "actor": "Сопровождающий аналитический dataset, который читают повторяющимися, но меняющимися запросами.",
+    "input": "Фиксированные логические данные, текущие физические файлы, поток чтений, допустимые варианты размещения и сопоставимая стоимость их получения.",
+    "action": "Не автоматически перестраивать после каждого нового предпочтения: использовать готовое online правило для решения keep/reorganize, затем штатный механизм физической перестройки.",
+    "output": "Реорганизованный dataset и последовательность решений о размещении; данные продолжают обслуживать тот же объявленный logical workload. Это не переписывание смысла пользовательского запроса."
+  },
+  "logical_contract_authored_not_paper_proof": {
+    "status": "Независимое требование будущей интеграции, не утверждение, что paper formal proof проверяет SQL equivalence. UNEXECUTED.",
+    "contract": "До/после каждой завершённой перестройки reader видит тот же bag логических строк и схему. Вспомогательный BID не становится пользовательским полем. Пропуск блоков не должен терять подходящие строки; неизвестный/неподдержанный предикат читает консервативно нужный объём вплоть до полного scan. Удаление/добавление строк и изменение значений не разрешены.",
+    "limits": "Порядок без явного требования не сохраняется; order-sensitive consumer требует собственного контракта. Concurrent writes, атомарное переключение snapshots и recovery надо отдельно обеспечить готовым storage механизмом. OReO не решение131custom commit API и не доказательство такого механизма."
+  },
+  "borrow_or_nontransfer": "ВКР может инженерно применить готовый scheduler либо эмпирически исследовать границы окупаемости физической подготовки разных datasets/workloads. Исследовательский алгоритм уже дан; дополнительного механического delta пока нет. Нельзя перенести гарантию на непрерывный ingestion131, произвольные неодинаковые rewrite costs или деньги без явной новой модели и проверки.",
+  "strong_full_same_info_native_expert": "Полный OReO/native layout generator и штатный writer плюс эксперт с теми же прошлыми запросами, кандидатами, metadata, ресурсами и оценками. Дополнительно сильный обычный процесс: экспертный adaptive tuning/готовые clustering rules с тем же доступом. Нельзя дать нашему инструменту будущий workload, а baseline только прошлый; offline oracle показывается отдельно. Baseline может оставить dataset неизменным и учитывать полную стоимость.",
+  "independent_outcome_and_full_cost": "Для независимо фиксированных задач сначала проверить logical contract и результаты чтений против неизменяемого исходного dataset; ожидаемые ответы не берутся из нового layout. Затем отдельно измерять общий труд/ресурс: metadata collection, sampling, generation кандидатов, planning, чтение/запись/сжатие, временная копия, переключение, retries/recovery, reader runtime и обслуживание. Учитывать стабильные, меняющиеся и короткие workload; не выбирать только удобный drift. Наших измерений нет.",
+  "native_fully_sufficient": "При стабильных чтениях существующий хороший layout и готовый writer достаточны. Если OReO или штатный tuning уже полностью решает задачу, вклад может быть воспроизводимой интеграцией/эмпирикой; нового UI ради названия не требуется.",
+  "falsifier": "Полная стоимость не улучшается относительно полного same-info native процесса либо сложность интеграции перекрывает пользу. Любое нарушение logical contract дисквалифицирует подготовленный dataset независимо от ускорения. Равный/отрицательный результат содержателен; не rescue microfeature.",
+  "distance": "Смежная data/storage-engineering либо standalone systems ВКР. Текущий single-query analyzer не даёт workload controller или file layout engine; Analyzer.Result не результатная таблица. Исходные privacy/meaning/owner/DBwait/scanbudget130 не закрываются.",
+  "actually_opened_new_urls": [
+    "https://cs.stanford.edu/people/paulliu/files/icde-2024.pdf",
+    "https://arxiv.org/abs/2405.04984"
+  ],
+  "discovery_only": "Два web search: data layout2024/2025 и Qd-tree; survey, Redshift MDDL, Qd-tree, PAC-Tree, Relational Fabric увидены в результатах, не открывались и не используются для method claims.",
+  "execution": "Никаких новых datasets, установки, benchmark, model/DB runtime или shared edits. Записан только этот JSON.",
+  "theory_guard": "Дополнительная граница прочитанного §III-A: oblivious adversary задаёт последовательность заранее, имеет те же доступные динамические состояния и не видит random bits. Uniform α>1 — модель, не гарантия реальных неодинаковых rewrite costs. Полное доказательство не проверялось."
+}

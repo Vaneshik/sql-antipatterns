@@ -1,0 +1,97 @@
+{
+  "cycle": 117,
+  "date": "2026-11-22",
+  "status": "bounded_artifact_documentation_screen_complete",
+  "basis": [
+    "evidence/115-data-systems-research-sol.json",
+    "evidence/116-systems-transfers-sol.json"
+  ],
+  "acquisition": "GitHub connector get_repo/fetch_file; SIEVE paper Availability paragraph read only to confirm author route. No scripts, installs or external artifact execution.",
+  "budget": "Per tool: root README plus at most one usage/build/API document. AnyBlox .gitmodules is routing metadata only. No further API or host documentation chain.",
+  "cards": [
+    {
+      "id": "A117-SIEVE",
+      "donor115_id": "R115-CACHE-EVICTION",
+      "repository": "https://github.com/cacheMon/NSDI24-SIEVE",
+      "author_route": "Primary paper Availability, PDFp.13 lines1472–1478 explicitly links this simulator/prototypes repository. This is distinct from Sieve096 recovery work.",
+      "repo_metadata": "GitHub connector: public, non-archived, default branch main. No checkout/build or whole-tree inspection.",
+      "documents_read": [
+        {
+          "url": "https://github.com/cacheMon/NSDI24-SIEVE/blob/main/README.md",
+          "scope": "Complete root README,78captured lines",
+          "reported_full_file_blob_sha": "702d8bc39e2560d3d4fab7ff575caf9a1b588780"
+        },
+        {
+          "url": "https://github.com/cacheMon/NSDI24-SIEVE/blob/main/libCacheSim/README.md",
+          "scope": "Only lines1–210 of bundled simulator usage/build README; trailing sections/license body not read",
+          "reported_full_file_blob_sha": "1af7c560f66a822328e08c2de0c5a8006495fbc0"
+        }
+      ],
+      "documented_input_action_output": {
+        "input": "Trace path and format, eviction algorithm(s), cache size(s), optional trace columns and object-size handling.",
+        "action": "After installing documented dependencies/building libCacheSim, invoke cachesim. Root example compares fifo,lru,clock,sieve; another script plots miss ratios using an advertised Zipfian sample.",
+        "output": "Simulation results under result/TRACE_NAME and optional plots. README also describes library/API use for simulations; the partial C example was viewed, not analyzed/executed."
+      },
+      "documented_prerequisites": "CMake build; glib, tcmalloc, zstd explicitly listed. Build example uses make. Quick path calls install_dependency.sh/install_libcachesim.sh; scripts and their effects were not read/run. Python3 appears in plotting/data-generation examples; full Python dependency closure and exact compiler/library versions UNKNOWN.",
+      "data_and_host_boundary": "Root README advertises small mydata/zipf example and links larger trace collections; neither files nor remote datasets acquired. Simulator trace IO is not an integrated computation-document cache, live service or correctness oracle for invalidation.",
+      "license": {
+        "status": "UNKNOWN_IN_READ_SCOPE",
+        "reason": "Root README has no explicit license statement. Supplement contains a License TOC link, but the actual license body/file was not read. No license inferred from public visibility/open-source wording."
+      },
+      "version_boundary": "Files read from default main on2026-11-22; returned Git blob SHAs recorded. No commit/release pin obtained. Full-file blobSHA on the210-line supplement is not a hash of just captured range; no pinned dependency/runtime claim.",
+      "readiness_assessment": {
+        "available": "Author-advertised public repo and concrete usage/build instructions are verified accessible. A route to simulator input/output exists.",
+        "not_established": "Working build, included sample contents, remote dataset availability, prototype dependency closure, live cache integration or performance on our workloads.",
+        "implication_for116": "Strengthens ready baseline: full simulator already supports competing algorithms, sizes and byte/object controls. Does not supply dependency-aware safe recompute/invalidation for X116-BOUNDED-INTERMEDIATE-CACHE."
+      }
+    },
+    {
+      "id": "A117-ANYBLOX",
+      "donor115_id": "R115-SELF-DECODING-DATA",
+      "repository": "https://github.com/AnyBlox/vldb-2025",
+      "author_route": "Primary AnyBlox paper PVLDB Artifact Availability advertises this URL;117 begins with that exact public artifact repo.",
+      "repo_metadata": "GitHub connector: public, non-archived, default main. Root README requires recursive submodules; .gitmodules identifies anyblox,duckdb-anyblox,spark-anyblox,umbra-anyblox repos.",
+      "documents_read": [
+        {
+          "url": "https://github.com/AnyBlox/vldb-2025/blob/main/README.md",
+          "scope": "Complete root artifact README,19captured lines",
+          "reported_full_file_blob_sha": "8f7423d9b2252b5721b1994ff02157d454775d94"
+        },
+        {
+          "url": "https://github.com/AnyBlox/vldb-2025/blob/main/.gitmodules",
+          "scope": "Only submodule routing metadata, not another usage/API document",
+          "reported_full_file_blob_sha": "735e1d975ae067ce2a56375b71dd8fbaedb96aed"
+        },
+        {
+          "url": "https://github.com/AnyBlox/anyblox/blob/main/README.md",
+          "scope": "One supplemental usage/build document, complete74captured lines from current library default main",
+          "reported_full_file_blob_sha": "55f4a3cc138c31eeb27a007e4eee5730a011da25"
+        }
+      ],
+      "documented_input_action_output": {
+        "input": "Metadata file, Wasm decoder and optional encoded data; README describes first compressing CSV through dataset utilities.",
+        "action": "bundler constructs a .anyblox bundle; viewer reads/checks metadata. anyblox2csv runs decoding to CSV for comparison with original data. anyblox-cli/anyblox-bench can execute a bundle/workload.",
+        "output": "Bundle, inspected metadata, decoded CSV or benchmark metrics. README paths/tool descriptions are documented capabilities, not our verified binaries or result values."
+      },
+      "documented_prerequisites": {
+        "artifact_assembly": "Recursive submodule checkout/init; dataset-download script mentioned but unread/unexecuted.",
+        "rust_tools": "Rust and mold linker; just assists build automation. Root just command builds library/CLI/Wasm decoders/benchmarks; cargo example targets bundler.",
+        "cpp_host": "C++ Arrow installation discoverable by CMake; Rust static library→C++ wrapper.",
+        "jvm_host": "README lists sbt,maven,JDK for Spark, recommends11.0.25-tem and Scala2.12. These are document requirements, not installed/compatible versions verified here."
+      },
+      "host_and_data_boundary": "Artifact root delegates integration details to subdirectories; these host READMEs were not read. Current library README mentions DataFusion source, C++/JNI integration, runtime and benchmark tools. Required CSV/data downloads and example TOML contents were not inspected; no complete input/expected-output fixture closure.",
+      "license": {
+        "status": "UNKNOWN_IN_READ_SCOPE",
+        "reason": "Selected artifact and library READMEs/.gitmodules contain no explicit license statement; LICENSE files not read. Paper license is not assumed to cover software/dependencies."
+      },
+      "version_boundary": "Artifact root and supplementary library doc both default main as fetched2026-11-22. The library README revision was NOT verified against artifact repo gitlink SHA. Its .anyblox naming and tools are current documented route, not guaranteed identical to historical paper .any/API. BlobSHA identifies file contents, not whole working environment.",
+      "readiness_assessment": {
+        "available": "Advertised repo and current library documentation accessible; concrete native bundle→metadata/decoded-CSV path exists in README. This already covers central proposed packaging/check operations.",
+        "not_established": "Historical submodule checkout closure, exact artifact API/build compatibility, valid decoder/metadata/data triple, successful host loading, license terms or working runtime.",
+        "implication_for116": "X116-PORTABLE-DATA-ATTACHMENT should reuse native bundler/viewer/anyblox2csv if suitable. Decoding output can be checked against independently fixed original data; this is not automatic meaning/privacy/full environment or complete human handoff."
+      }
+    }
+  ],
+  "common_evidence_boundary": "Accessible public repo/documented workflow ≠ working installation, dependency closure, verified dataset or our measured result. All commands merely read. Current default-branch file evidence and historical advertised artifact relation explicitly separated.",
+  "stop": "No runtime/install/build, full code/tree/algorithm audit, dataset download, private inputs, shared-state/maps edits or winner."
+}

@@ -1,0 +1,85 @@
+{
+  "id": "034-COMPETITOR-BASELINES",
+  "at": "2026-11-22T02:06:57.933329+00:00",
+  "status": "BOUNDED_PRIMARY_RULE_AND_SOURCE_REALITY_CHECK_NO_RUNTIME",
+  "reading_budget": {
+    "targeted_searches": 4,
+    "small_source_inspections": 3,
+    "read_files": [
+      "SQLFluff3.5.0 AM09.py2116bytes",
+      "SQLFluff3.5.0 AM09.yml917bytes",
+      "SQLGlotv30.12.0 canonicalize.py8554bytes"
+    ],
+    "additional_primary_reference": "CurrentstableSQLFluffambiguousrulesdocumentation; SQLGlottransformsAPIsearchresultforcoverageleadnotcountedimplementationproof.",
+    "no_clone_runtime": "No clone,parser,lint,transpiler,DBorotherexecution."
+  },
+  "capabilities": [
+    {
+      "id": "COMP34-TOPN-AM09",
+      "option033": "CheckstableTopNseparatelyfromcursorprecision",
+      "status": "IMPLEMENTATION_AND_TESTS_READ",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/sqlfluff/sqlfluff/3.5.0/src/sqlfluff/rules/ambiguous/AM09.py",
+          "ref": "3.5.0release-tag",
+          "sha256": "542350996984570ea6cc056e9871541c1e79623045a63456d37488562af21a0c",
+          "bytes": 2116
+        },
+        {
+          "url": "https://raw.githubusercontent.com/sqlfluff/sqlfluff/3.5.0/test/fixtures/rules/std_rule_cases/AM09.yml",
+          "ref": "3.5.0release-tag",
+          "sha256": "1ffbebec56ee6e67459bdd441eb686fc703f3004a9c42da6266bd18dfbb4e06f",
+          "bytes": 917
+        },
+        {
+          "url": "https://docs.sqlfluff.com/en/stable/reference/rules/ambiguous.html",
+          "scope": "AM09documentedcurrentstableasambiguous.order_by_limit, notautofixable"
+        }
+      ],
+      "implemented_behavior": "Rulecrawlsselect_statement; checksdirectlimit_clause/offset_clauseandmissingorderby_clause; returnswarninganchoredatlimit/offset. TestscoverLIMITmissingorder,limit+offsetANSI,ORDERpasses,postgresorder+offsetpasses,nolimitpasses,andnestedselectmissing/presentorder.",
+      "exact_limits_of_read_code": "TheinspectedpredicateaskswhetherORDERBYexists; itdoesnotreadschemauniqueconstraints,provethatsortkeysuniquelyorderrows,lookatcursorcodecprecisionorinspectcrosspagesnapshot. ThoseconclusionsfollowfromspecificcompleteAM09rulebody, notfromREADMEabsence.",
+      "semantic_context_needed": "Stabletiesrequiretrustedkeysandintent;cursorconsistencyrequirescodec/comparator/types;crosspageconsistencyrequiressnapshotassumptions. PresenceofORDERBYaloneisnotproofofdeterministicchoice.",
+      "fair_baseline_change": "NoSQLanalyzercontributioninmerelywarningLIMITwithoutORDERBY: useactualAM09behaviorastheminimumsyntaxbaseline. Astrongsemanticbaselineaddsschemaunique-ordercheckandfullkeysetchecklist. Compareextraadmissiblefacts/actioncorrectness, notjustwhetherwarningfires.",
+      "not_claimed": "NoSQLFluffrun,currentmaincodeparityorallotherrulescoverageproved; lateststablepageandpinned3.5.0implementationareseparateevidence."
+    },
+    {
+      "id": "COMP34-TEMPORAL-CANONICALIZE",
+      "option033": "Explaintimestamp/dateandtimezone-sensitivefiltering",
+      "status": "PINNED_IMPLEMENTATION_READ_TESTS_NOT_READ",
+      "source": {
+        "url": "https://raw.githubusercontent.com/tobymao/sqlglot/v30.12.0/sqlglot/optimizer/canonicalize.py",
+        "ref": "v30.12.0release-tag",
+        "sha256": "25085977304df1783cfddf859f9854209e0f7fa48c1dd4717e56aea770cbfa1d",
+        "bytes": 8554
+      },
+      "implemented_behavior": "canonicalizeusesinferredtypes/dialect: replace_date_funcs canonicalizesdate/timestampforms; coerce_type handlesdatecomparisons, BETWEEN, EXTRACT, datearithmetic/truncation/difference; redundantcastsremovedwhentypesmatch. replace_date_funcs avoidszone-bearingDate/Timestampformsinitsrelevantbranches.",
+      "actual_interface_distinction": "ThisisASTnormalization/transformation, notanequivalentdocumentedSQLwarningorbusinesscalendar-intentdetector. Typedinferenceanddialectconversionareexistingcapabilities; theycannotbeclaimedasnewmerelybecauseourMVPdoesnotusethem.",
+      "semantic_context_needed": "Suppliedschema/typeannotationanddialectarenecessaryforsomechanges. Specificdesiredcivilzone/dayboundariesandlostORMsourceoptionsarenotencodedasdeveloperintentbythiscanonicalizefunction. SessionzoneandPGoperatorsemanticsstillneedexactcontext.",
+      "fair_baseline_change": "TemporaloptionmustcomparewithordinarytypedAST/datecanonicalizationandnativeSQLGlottransformbehaviorundertheSAMEprovidedtypes/dialect, plusexplicittimezonechecklist. NeitherassumecanonicalizersemanticbugnorclaimnewnessinrecognizingCAST/datefunctions.",
+      "not_claimed": "Nooptimizer/transpilerrun,testassertionsorcrossdialectequivalenceverified. ThisonefiledoesnotproveabsenceofwarningsinotherSQLGlotmodulesorwrappers. Pinnedtagisconcreteref, notassertedcurrentlatestrelease."
+    },
+    {
+      "id": "COMP34-WINDOW-JSON-COVERAGE",
+      "options033": [
+        "Explainwindowframe/evaluationlevel",
+        "DescribeJSON/arrayexpansionandversionhazards"
+      ],
+      "status": "UNVERIFIED_COVERAGE_NO_ABSENCE_CLAIM",
+      "scope": "Fourtargetedsearchesdidnotproduceaspecificinspectedwindow-intent/JSONdiagnosticrule/testwithinthethree-filebudget. SQLGlottransformsdocumentationadvertisesUNNEST/EXPLODE-relatedtransforms, butimplementation/testsnotinspectedhere.",
+      "what_cannot_be_said": [
+        "CannotclaimSQLFluffhasnowindowframe/JSONrules.",
+        "CannotclaimSQLGlotlacksframe/type/JSONhandlingorsemantictransforms.",
+        "SearchmissorunrelatedREADMEisnotcompetitorabsenceevidence."
+      ],
+      "fair_baseline_change": "Retainplainframe/functionsignature/typedASTchecklistandnativeenginecontractsasbaseline. Anyfuturefeaturecomparisonneedsexactrule/transformtestinspectionforchosenoperationbeforegap/noveltyclaim. Noextrascoutnow.",
+      "semantic_context_needed": "Windowdefaultframecanbelegitimate; desiredrunningversuspartitionmeaningunknown. JSONshape/paddingmaybedesired; generator/engineversionsrequiredforhistoricalbugadvice. Genericparser/transpilercoveragealonecannotsettleintent."
+    }
+  ],
+  "impact_on033": "AtleastoneproposednearMVPfeaturehasadirectimplementedcompetitorbaseline(AM09). Typedtemporalnormalizationisalsoexistingfunctionalitybutnotthesameasuserintentdiagnosis. Window/JSONdiagnosticcoverageunresolved, notempty. Productcatalogextensionmaystillbeuseful; noalgorithmic/globalnoveltyestablished.",
+  "boundaries": [
+    "Noadditionalcaseexecutionorbenchmark.",
+    "Hashescomputedfromsmallofficialrawsources, notcopiedwholeintoevidence.",
+    "Onlyevidence/034-competitor-baselines.jsoncreated; main/state/source/reportuntouched.",
+    "No winner/scores ornewframework."
+  ]
+}

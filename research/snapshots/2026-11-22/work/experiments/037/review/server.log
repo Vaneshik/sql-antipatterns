@@ -1,0 +1,27 @@
+2026-11-22 05:24:10.553 MSK [1127795] LOG:  starting PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit
+2026-11-22 05:24:10.554 MSK [1127795] LOG:  listening on Unix socket "/tmp/vkr037-review-jax4oxnk/socket/.s.PGSQL.56337"
+2026-11-22 05:24:10.561 MSK [1127801] LOG:  database system was shut down at 2026-11-22 05:24:10 MSK
+2026-11-22 05:24:10.564 MSK [1127795] LOG:  database system is ready to accept connections
+2026-11-22 05:24:10.720 MSK [1127810] ERROR:  syntax error at or near "FROM" at character 185
+2026-11-22 05:24:10.720 MSK [1127810] STATEMENT:  WITH filtered_orders_cte AS (
+	  SELECT
+	    id,
+	    item_id
+	  FROM
+	    sqlmesh_example.incremental_model
+	  WHERE
+	    item_id = 1
+	)
+	SELECT
+	  item_id,
+	  COUNT(DISTINCT id) AS num_orders,
+	FROM
+	  filtered_orders_cte
+	GROUP BY item_id;
+2026-11-22 05:24:10.921 MSK [1127795] LOG:  received fast shutdown request
+2026-11-22 05:24:10.923 MSK [1127795] LOG:  aborting any active transactions
+2026-11-22 05:24:10.925 MSK [1127795] LOG:  background worker "logical replication launcher" (PID 1127804) exited with exit code 1
+2026-11-22 05:24:10.925 MSK [1127799] LOG:  shutting down
+2026-11-22 05:24:10.926 MSK [1127799] LOG:  checkpoint starting: shutdown immediate
+2026-11-22 05:24:10.938 MSK [1127799] LOG:  checkpoint complete: wrote 27 buffers (0.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.003 s, sync=0.005 s, total=0.013 s; sync files=25, longest=0.002 s, average=0.001 s; distance=139 kB, estimate=139 kB; lsn=0/17845E0, redo lsn=0/17845E0
+2026-11-22 05:24:10.947 MSK [1127795] LOG:  database system is shut down

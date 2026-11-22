@@ -1,0 +1,34 @@
+{
+  "status": "static follow-up map; no017prototype or runtime",
+  "source_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "sites": [
+    {
+      "file": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java",
+      "line": 136,
+      "observation": "Profile key reduces qualified table name to basename."
+    },
+    {
+      "file": "demo/src/main/resources/analysis/symbolic.py",
+      "line": 325,
+      "observation": "TableScan independently reduces node table tuple to last component before profile lookup and base table identity."
+    },
+    {
+      "file": "demo/src/main/resources/analysis/symbolic.py",
+      "line": 500,
+      "observation": "Enumeration consistency skips different base table identities."
+    },
+    {
+      "file": "demo/src/main/resources/analysis/symbolic_mux.py",
+      "line": 189,
+      "observation": "Mux consistency also compares base table identity; base scan construction delegates to Symbolic.build."
+    }
+  ],
+  "requirements": [
+    "Change producer and consumer identity together; qualified-name-only exporter edit is insufficient.",
+    "Preserve separate row occurrence/path/rid identity for self joins.",
+    "Audit both enumeration and mux paths; shared base construction does not itself prove all consistency behavior equivalent.",
+    "Normalize qualified/unqualified spelling against actual resolved binding or explicitly fail closed.",
+    "Use component tuples or opaque registered IDs, not ambiguous dot concatenation."
+  ],
+  "pending": "Concrete minimal contract and experimental corpus after016 completion"
+}

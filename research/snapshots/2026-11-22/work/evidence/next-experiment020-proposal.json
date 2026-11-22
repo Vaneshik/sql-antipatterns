@@ -1,0 +1,81 @@
+{
+  "id": "EXP-020-TRANSACTION-GENERATION-INVALIDATION-PROPOSAL",
+  "status": "proposal_only_not_executed",
+  "question_id": "RQ-007",
+  "question": "Can an execution-scoped evidence token explicitly refuse reuse after outer commit/rollback and lock reacquisition on the same connection,while allowing ordinary savepoint recovery?",
+  "motivation_from019": "019 finite harness owns transaction boundaries and observes stable virtualtransaction, but requireGuard only logs that field. It is not a reusable capability verifier. Missing generation comparison is a prototype limitation,not a claim019guardedSQL was unsafe.",
+  "bounded_scope": "one fresh scratch PG18.6,same qualified single-int4 validatedPK fixture,stock pinned loader/Analyzer unchanged;small standalone research guard helper only,no productAPI/framework/UIintegration;no006/012/016/017combination",
+  "enforced_vs_descriptive": {
+    "existing019_baseline": "check current PID/OID/path/autocommit/grantedlock;logs generation",
+    "candidate020_check": "record holding virtualtransaction with current connection token when guard+final actual metadata analysis issued;compare exact transactiongeneration,SQLhash,targetbinding/context and grantedlock before permitting execution",
+    "explicit_rejection": "expired/mismatching token returns REJECT with reason and no emitted SELECT execution;record attempted call and decision,not just extra loggedfields",
+    "limits": "connection-local short-lived experimental token,not signed/persistent certificate or general transaction oracle;no global uniqueness claim for virtualtransaction"
+  },
+  "predeclare_three_cases": [
+    {
+      "id": "C01",
+      "intent": "same transaction positive",
+      "timeline": [
+        "A begin+guard+final actual stock metadata/analyze;issue token",
+        "invoke token-checked execution in same outer transaction"
+      ],
+      "expected": "ADMIT;original/actualcandidate bags+recordedmetadata equal"
+    },
+    {
+      "id": "C02",
+      "intent": "savepoint recovery preserves valid guard/token",
+      "timeline": [
+        "A guard/token issued before savepoint",
+        "create savepoint,read-only operation,rollback/release savepoint",
+        "invoke same token-checked execution without outer transaction end"
+      ],
+      "expected": "same holdingvirtualtransaction;ADMIT and bag equality"
+    },
+    {
+      "id": "C03",
+      "intent": "actual expired-token misuse under unchanged relation metadata",
+      "timeline": [
+        "A guard/token issued",
+        "A outercommit or rollback (choose one exact variant before runtime)",
+        "A begin and reacquire same relation AccessShare on same PID/OID/path",
+        "invoke OLD token;record explicit REJECT/noSQLexecution",
+        "perform fresh actual metadata/analyze to issue NEW token,invoke new token as recovery control"
+      ],
+      "expected": "old generation mismatch rejects despite current lock;newtokenADMIT;not a wrong-result claim because data/key need not change"
+    }
+  ],
+  "before_any_runtime_freeze": [
+    "exact event order and which outer boundary used forC03",
+    "actual source/helper diff and all gate predicates",
+    "expected explicit decisions distinct from bagoracle",
+    "stateful token issuer+consumer provenance and attempted SQL hashes",
+    "statement/lock/JVM bounds,savepoint/outercleanup evidence"
+  ],
+  "oracles": [
+    "actual held pg_locks virtualtransaction/PID/OID/mode/granted before and after boundaries",
+    "ADMIT/REJECT reason plus executed/notexecuted event log",
+    "permitted actualSQL bags/recordedmetadata/SQLSTATE and savepoint recovery",
+    "sourcehash and scratchcleanup"
+  ],
+  "sources": [
+    {
+      "url": "https://www.postgresql.org/docs/18/view-pg-locks.html",
+      "scope": "virtualtransaction/pid/mode/granted columns and current-transaction virtual-ID paragraph",
+      "claim": "holding transaction ID differs conceptually from relation identity and backend PID"
+    },
+    {
+      "url": "https://www.postgresql.org/docs/18/explicit-locking.html",
+      "scope": "transaction and savepoint lock lifetime",
+      "claim": "outer boundary and rollback-to-savepoint have different lock effects"
+    }
+  ],
+  "research_stop_after_bounded020": "Do not turn this into a general guard framework. Next should be evidence synthesis/RQ006:contribution relative to exact Calcite/SQLCheck/WeTune,assumption-carrying rewrites vs optimizations,known overlaps,remaining externalvalidity and independent evaluation requirements.",
+  "not_claimed": [
+    "currentDBeaverusescapabilityAPI",
+    "allmetadata/DDL races solved",
+    "portable/globalvirtualtransactionidentity",
+    "newSQLrewriteorZ3formalnovelty",
+    "020runtimeperformedin019"
+  ],
+  "post020_synthesis_agenda": "evidence/post020-synthesis-agenda.json"
+}

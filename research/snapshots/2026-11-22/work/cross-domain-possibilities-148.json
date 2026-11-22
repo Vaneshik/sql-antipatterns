@@ -1,0 +1,265 @@
+{
+  "cycle": 148,
+  "kind": "three_complete_job_possibilities_after_nearest_whole_challenge",
+  "cards": [
+    {
+      "id": "T148-CONSUMER-READY-PHYSICAL-DATASET",
+      "title": "Подготовка физического набора данных под несколько операций потребителя",
+      "cycle": 148,
+      "date": "2026-11-22",
+      "conclusion": "Возможна инженерная или эмпирическая ВКР о полном процессе подготовки пригодного dataset. Native DuckDB/PyArrow с экспертом уже выполняют основные операции; нового метода выбора формата не установлено. Постановка продолжает134, а не объявляет новую family.",
+      "actor_job": "Инженер данных передаёт аналитической команде совместимый Parquet-набор для повторных фильтраций, агрегаций и соединений. Нужно закончить подготовку данных, сохранив заданные значения и требования потребителя, а не просто минимизировать размер файла.",
+      "source_vs_proposal": "D147-CONSUMABLE-COMPACT-PARQUET — реальный запрос про encoding+Zstd и конфликт сортировок. Расширение до нескольких consumer operations и готового проекта подготовки — авторская постановка, не приписанный пользователю18984 спрос на autotuner.",
+      "operation": {
+        "input": [
+          "Dataset snapshot со schema и independently specified значениями/дубликатами/nulls.",
+          "Реальные для задачи запросы и частота их повторения, reader versions, нужные типы и ограничения по диску/памяти/времени.",
+          "Явное требование порядка, если оно существует: business order должен быть выражен ключом и consumer ORDER BY, а физический writer order сам по себе не обещает SQL result order."
+        ],
+        "old": "Эксперт выбирает native writer settings, выполняет COPY/write_dataset и проверяет результат. Это уже полный применимый workflow.",
+        "changed_actions": [
+          "Создать исполняемый проект подготовки с ограниченным набором допустимых native вариантов, включая вариант оставить данные как есть. Не считать сортировку каждой колонки одновременно допустимой.",
+          "Отсеять варианты, нарушающие schema/value/reader requirements; на разрешённых вариантах выполнить подготовку и consumer operations, учитывая полную стоимость. Если доступен native database load, сохранить его как альтернативу для повторных join-heavy запросов, а не заставлять всех читать Parquet.",
+          "Получить и передать выбранный dataset вместе с рабочим reader/consumer example и воспроизводимым скриптом подготовки. Компромиссы показать пользователю; оптимальный вариант не обещать."
+        ],
+        "finished_artifact": "Полезный физический dataset и исполняемые скрипты подготовки/чтения с проверенными consumer operations. Таблица измерений сопровождает результат, но не заменяет его.",
+        "borrowed": "146ALP даёт принцип exact recovery и учёта encode/decode;134 — полный rewrite+query lifetime cost;147 — реальные ограничения сортировки и сочетания encoding+codec. Это known operations, не новый scheduling algorithm.",
+        "authored_delta": "Инженерный результат — доведение этих операций до конкретного consumer-ready проекта и оценка всего job. Алгоритмический delta не заявлен. Если ближайший готовый процесс уже обеспечивает то же, результат reuse или эмпирическое сравнение."
+      },
+      "nearest_whole_comparison": {
+        "native_expert": "Полный DuckDB COPY/metadata/direct Parquet queries/native DB load плюс PyArrow write_dataset и эксперт с теми же snapshot, workload, reader requirements и бюджетом настройки. Разрешены codecs, row groups, partitioning, допустимая сортировка и ручные проверки. Не сравнивать только default export против собственного tuned варианта.",
+        "ready_coverage": "DuckDB уже документирует выбор Parquet vs native storage, repeated-query/load tradeoff, row groups/files/partition pruning. PyArrow уже задаёт schema, partitioning, file/row-group sizes, writer order и file metadata callback. Само связывание настроек и metadata не новый механизм.",
+        "known_limits": "write_dataset preserve_order относится к writer dataset order; это не автоматический порядок glob scan другого reader. Настройка existing_data_behavior не означает transactionally safe publication. Эта работа рассматривает immutable snapshot и отдельный output directory; live ingestion/atomic replacement требуют другой модели.",
+        "native_fully_sufficient": "Если штатные настройки и эксперт сразу дают совместимый dataset и приемлемую полную стоимость, дополнительное средство не нужно. ALP уже интегрирован в ряд систем по README146; нельзя продавать повторную интеграцию как отсутствующую функцию."
+      },
+      "unexecuted_independent_evaluation": {
+        "task_design": "До запуска независимо создать несколько наборов и consumer tasks: повторяющиеся integers, decimal-origin doubles, high-precision doubles, timestamps и несколько конфликтующих filter keys. Задать ожидаемые schema/bag/null behavior и результаты consumer queries, отдельно reader versions и допустимые изменения физического порядка. Контролируемые авторские задачи допустимы. Это broad task set, не один удобный amount файл.",
+        "outcome": "Получатель выполняет заданные операции на переданном artifact без скрытых преобразований/потерь. Проверять correctness отдельно от подготовки/space/RAM/read latency и трудозатрат. Для floating-point special values отдельно задать bit-pattern или numeric contract; SUM ordering может менять округление даже при exact storage.",
+        "full_cost": "Data/schema clarification, настройка/поиск вариантов, их writeCPU/RAM/temp/storage и чтение, transfer, validation, integration/reader maintenance и число повторных запросов. Считать также отклонённые варианты; выбор по подмножеству не бесплатен. Не использовать paper throughput как наши timings.",
+        "falsifier": "На небольшой совокупности independently fixed tasks native эксперт может дать столь же пригодный результат с меньшими общими усилиями/ресурсами. Это опровергает пользу добавочного слоя. Неподдержанный reader type, потерянный duplicate/null либо недопустимая смена порядка — failure независимо от размера файла.",
+        "material_readiness": "Официальные interfaces доступны; attachment18984 не скачан, никаких собственных измерений нет. Учебные данные и независимые query oracles можно создать отдельно; working environments, версии и external consumer compatibility пока не проверены."
+      },
+      "fit_nontransfer": {
+        "distance": "Data/backend engineering standalone или расширение рядом с SQL. Текущий Analyzer.Result не содержит data tables; подготовка файлов не готовая функция существующего analyzer.",
+        "nontransfer": [
+          "ALP не прямой fix INT64 Parquet18984 и не гарантия доступа из любого reader.",
+          "ACORN и Qdrant147 replica consistency не включаются ради комбинации.",
+          "OREO static layout guarantees не переносятся на произвольный pipeline или continuous ingestion."
+        ],
+        "lineage": [
+          "evidence/134-data-preparation-option-sol.json: REVISIT полного consumer cost, новый anchor147 уточняет ограничения, не новая идея по имени.",
+          "evidence/123-export-design-sol.json: соседство пригодной передачи, но здесь физическая организация и повторные запросы, не только формат выгрузки.",
+          "evidence/145-original-reconciliation-sol.json: исходные privacy/meaning/owner/learning цели не закрыты.",
+          "evidence/146-storage-methods-sol.json",
+          "evidence/147-storage-tasks-sol.json"
+        ]
+      },
+      "actual_read_urls": [
+        {
+          "url": "https://duckdb.org/docs/2.0/guides/performance/file_formats",
+          "read_scope": "Официальные2.0 LTS docs24–75: direct Parquet vs load, declared microbench scope, row groups/files/partitioning. DuckLake95–104 виден, но не используется как новый исследованный workflow.",
+          "source_fact": "Документированы native альтернативы и tradeoffs; benchmark значения авторов не переносятся на нашу систему."
+        },
+        {
+          "url": "https://arrow.apache.org/docs/python/generated/pyarrow.dataset.write_dataset.html",
+          "read_scope": "Официальныеv26.0.1 API990–1081: inputs, schema/partitioning, threading/order, files/groups, visitor и existing-data behavior. Source link не открывался.",
+          "source_fact": "Native writer поддерживает нужные controls; preserve_order может замедлять запись; file visitor предоставляет metadata. Это документация API, не сравнительная оценка нового проекта."
+        }
+      ],
+      "discovery_only": [],
+      "route_notes": "DuckDB stable URL перенаправил к2.0 canonical; два substantive primary documents, без новых source chains.",
+      "execution": {
+        "runtime": false,
+        "installation": false,
+        "dataset_download": false,
+        "private_data": false,
+        "shared_project_changes": false,
+        "own_benefit_measured": false,
+        "new_algorithm_claim": false
+      },
+      "source_card_file": "evidence/148-data-preparation-synthesis-sol.json"
+    },
+    {
+      "id": "T148-APPLICATION-READABLE-CHANGE-DELIVERY",
+      "title": "Поддержание читаемой копии данных для приложения: готовый CDC workflow и проверка конечной работы",
+      "cycle": 148,
+      "kind": "authored_complete_job_thesis_possibility_after_nearest_workflow_challenge",
+      "status": "KNOWN_CORE_REUSE; возможная инженерная и/или эмпирическая ВКР. Собственный новый алгоритм и преимущество не установлены.",
+      "selected_outcome": "End-to-end change delivery. Не объединяется с final-session delivery и не формулируется как исправление Feldera7750.",
+      "actor_and_job": "Инженеру данных нужно дать приложению читаемую копию выбранных данных, которая действительно отражает вставки, изменения и удаления после начальной загрузки и допустимого повторного чтения лога. Завершённая работа — приложение получает требуемый ответ из копии, а не только видит валидное сообщение в Kafka.",
+      "origins_and_fit": [
+        {
+          "local_ref": "evidence/145-macro-reconciliation-sol.json: L108-STREAM-INCREMENTAL",
+          "use": "Сохраняется исходная большая цель непрерывно обновляемого полезного результата. Не подменяется relocation или telemetry parsing."
+        },
+        {
+          "local_ref": "evidence/146-stream-methods-sol.json: S146-INCREMENTAL-RELATIONAL-DATA-PRODUCT",
+          "use": "DBSP/Feldera — известный путь поддержания производных отношений. В этой концепции вычисление необязательно: копия может быть простой. IVM не гарантирует применение изменений получателем."
+        },
+        {
+          "local_ref": "evidence/147-stream-tasks-sol.json: T147-CONSUMER-READABLE-CHANGE-EVENTS",
+          "use": "Прямой practitioner task подтверждает важность представления изменения для конкретного consumer. Body сам отделяет key-based JDBC от value-before consumers. Это не доказательство спроса на предлагаемую целую систему."
+        },
+        {
+          "local_ref": "evidence/147-stream-tasks-sol.json: T147-FINAL-SESSION-DELIVERY",
+          "use": "Другой исход оставлен отдельным. Данная ВКР не выбирает session deadline, не превращает stream-time в wall-clock и не обещает финальность event history."
+        }
+      ],
+      "operation": {
+        "input": "Доступные snapshot/лог изменений в выбранном поддерживаемом формате, source/target schemas и keys, правила отображения полей, независимые требования приложения к читаемым отношениям и допустимой свежести. Если snapshot отсутствует, одной неполной истории недостаточно для обещания полной копии.",
+        "old_action": "Инженер вручную собирает native source/transport/sink/reader, выбирает ключи и способы записи, проверяет отдельные сообщения и затем проверяет приложение. Это сильный реальный процесс, а не заведомо плохой baseline.",
+        "changed_action_authored": "Сделать воспроизводимый прикладной проект, в котором native delivery configuration и reader queries собираются и принимаются как один конечный результат. Инженер задаёт требуемое целевое состояние/чтения; проект применяет snapshot и изменения готовыми connectors, запускает reader и даёт сопоставить его ответы с независимым ожидаемым состоянием на согласованных срезах. Повторная доставка и восстановление проверяются как часть работы приложения, а не заменяются счётчиком прочитанных сообщений.",
+        "finished_artifacts": [
+          "Рабочий native pipeline и целевая читаемая БД с прикладным reader/обычными запросами.",
+          "Сопровождаемый исполнимый проект с необходимой конфигурацией, правилами отображения и независимыми end-to-end проверками.",
+          "Для эмпирической ВКР — результаты сравнения полных способов поддержания копии, включая подготовку, текущую обработку и восстановление."
+        ],
+        "structural_boundary": "Само соединение native connectors, reader и тестов — известная инженерная композиция. Новое имя, декларация контракта или набор тестов не превращают её в новый метод. При наличии подходящего готового проекта допустим только reuse/эмпирический результат."
+      },
+      "borrowed_operations": [
+        {
+          "component": "Native CDC envelope, типизированное преобразование, consumer-specific delete handling",
+          "source": "147 Debezium SMT reading и practitioner report",
+          "boundary": "Flattening — выбор представления. Он не восстанавливает уже потерянные поля и не доказывает правильность target state."
+        },
+        {
+          "component": "Native JDBC consumption, key-based writes и connector lifecycle",
+          "source": "Новая primary JDBC connector documentation reading ниже",
+          "boundary": "Используется готовый engine; не предполагается самостоятельная реализация CDC, exactly-once delivery или distributed commit."
+        },
+        {
+          "component": "При необходимости — готовое инкрементальное вычисление производных отношений",
+          "source": "146 DBSP/Feldera",
+          "boundary": "Это необязательный этап. CEP не добавляется без требования temporal episode; вычисленный delta не доказательство успешной доставки."
+        }
+      ],
+      "nearest_comparisons": [
+        {
+          "id": "N148-NATIVE-DEBEZIUM-JDBC-WHOLE-WORKFLOW",
+          "url": "https://raw.githubusercontent.com/debezium/debezium/main/documentation/modules/ROOT/pages/connectors/jdbc.adoc",
+          "source_kind": "Официальный исходный текст документации Debezium, mutable main; прочитан 2026-11-22.",
+          "actual_read_scope": "Overview/how it works, complex-event consumption, at-least-once, key/delete/upsert и schema evolution; ordering/secondary constraints предупреждения; community JSON configuration и регистрация Kafka Connect. Полученные representations имели1799 и1935lines, поэтому line numbers не считаются pinned coordinates. Не полный API/options/code audit.",
+          "actual_complete_operation": "Документ даёт topic→JDBC database workflow: Kafka Connect runtime, configuration registration, consume/write. Native sink понимает Debezium envelope без обязательного SMT. Для удаления payload не используется; нужны подходящий key mapping и включённый delete mode. Upsert даёт идемпотентные row writes при at-least-once.",
+          "closest_overlap": "Основное построение обновляемой копии уже готово, включая deletes/replay-oriented writes и настройку schema handling. Это ближайшая целая альтернатива, а не одиночный serializer, с которым удобно сравнивать слабую надстройку.",
+          "guarantee_boundaries": "Идемпотентная запись не равна end-to-end exactly-once или transaction-atomic чтению нескольких отношений. Документ ограничивает автоматические schema changes; ordering зависит от ключей/partitioning/constraints. Applicability к конкретной версии/диалекту требует проверки, не предположения по mutable main.",
+          "version_and_availability": "Не закреплён commit/tag и не установлена совместимость с deployed stable. Получена документация с actual JSON example, но connector/runtime/build не устанавливались. Source recipe не доказывает working installation.",
+          "conclusion": "Known core substantially covered. По прочитанному нет основания заявлять новый delivery mechanism. Полный native deployment с экспертом может быть достаточен для всей задачи."
+        }
+      ],
+      "strongest_same_info_baseline": "Полностью настроенный Debezium/Kafka Connect/JDBC sink и приложение получателя с экспертом. Baseline получает те же schemas, keys, types, source log/snapshot, mapping, допустимые нарушения/повторы, reader queries, независимый oracle, ресурсы и временные требования. Он может создавать target tables заранее, использовать native upsert/delete/schema options, обычные test projects, offsets/metrics и ручную end-to-end проверку. Нельзя запрещать baseline тот же reader или oracle и приписывать полученную разницу интерфейсу.",
+      "authored_illustration_unexecuted": {
+        "possible_use": "Команда выносит чтение каталога из операционной БД. После изменения записи и удаления другого объекта приложение не должно продолжать показывать устаревшие данные. Проект доводит delivery до проверяемого reader result после initial load и допустимого restart/replay. Это вымышленный сценарий, не новый внешний demand и не выполненный тест.",
+        "native_fully_sufficient": "Стабильные поддерживаемые keys/types, обычное source-to-target mapping и уже работающий JDBC sink с native tests/reader удовлетворяют всем требованиям. Здесь новый planner или adapter не нужен; возможен reuse готового проекта.",
+        "nontransfer": "Если требуется полная история действий либо внешние необратимые side effects, current-state upsert copy не заменяет event log. Если приложение требует атомарных source transactions между таблицами, нельзя считать поэлементный row-state результат достаточным без соответствующего готового механизма и отдельной спецификации."
+      },
+      "contribution": {
+        "engineering": "Законченное приложение/интеграционный проект для конкретного класса source и receiver — допустимая ВКР. Его полезный результат состоит в рабочей читаемой копии и сопровождении, а не в предположительно отсутствующей опции connector.",
+        "empirical": "Более самостоятельная исследовательская постановка — сравнить whole workflows на заранее фиксированных изменениях, resource limits и требованиях чтения: где native defaults/экспертная настройка достаточны, какова полная цена разных решений. Это не обязательное изобретение алгоритма.",
+        "algorithmic": "Не установлено. Обычная композиция native pipeline, mapping и end-to-end evaluator не заявляется новым синтезатором или формальным доказательством.",
+        "no_gap_outcome": "Если готовый workflow вместе с экспертом полностью выполняет требования с не большей ценой, рекомендовать reuse. Не искать узкую отсутствующую кнопку для спасения новизны."
+      },
+      "independent_evaluation": {
+        "goal": "Проверить завершённую работу читателя по требуемому состоянию данных, а не только schema parse, успешный connector status или число отправленных events.",
+        "unit": "Полный подготовленный data-delivery task: initial state, последовательность допустимых source changes, явно допустимые recovery/replay actions, target mapping, согласованные срезы и reader operations. Это не один7750пример и не требование естественного production dataset.",
+        "oracle": "Требования и expected состояния/reader answers фиксируются независимо до запуска. Допустим авторский controlled corpus и отдельный простой batch reconstruction/spec. Нужен явно выбранный способ связать проверяемый срез источника и target; замер в произвольный момент может смешать законный lag с ошибкой. Зафиксированный actual output не становится expected автоматически.",
+        "outcomes": [
+          "Доля завершённых tasks с правильными target relations и reader answers при выбранной consistency/freshness спецификации.",
+          "Полная стоимость доведения до принятого результата и его поддержания; отдельно latency/freshness, state/storage/network/compute и recovery time."
+        ],
+        "costs": "Подготовка и очистка snapshots/logs; конфигурация и review mappings; начальная загрузка; broker/connector/target resources; штатные обновления; восстановление; независимые проверки; диагностика ошибок, повторная настройка и дальнейшая поддержка. Дополнительное получение информации учитывается отдельно от её представления.",
+        "falsifier": "Если предложенный проект не повышает correct completed-task outcome или не уменьшает оговорённую полную стоимость против native+expert с теми же фактами, заявленный практический вклад не подтверждён. Любое неразрешённое расхождение target/reader не оправдывается более высокой скоростью. Нельзя обещать измеренный эффект до исполнения."
+      },
+      "materials_and_missing": {
+        "available": "147 practitioner body с конфигурацией и source-reported consumer distinctions; 146 query-maintenance examples; новая native JDBC documentation с configuration example. Этого достаточно для design framing и планирования independently fixed controlled tasks.",
+        "unknown": "Полный совместимый executable stack, версии producer/converter/sink/driver, источник snapshot и полнота лога, набор reader requirements, реальные recovery semantics и выбранный согласованный срез. Наличие этих данных не объявляется обязательным production-only барьером; их можно явно сконструировать для ограниченной задачи.",
+        "not_claimed": "Не выполнены7750reproduction, accepted fix audit, connector installation, свой benchmark или пользовательское исследование. Доступ к source/doc не означает проверенный install."
+      },
+      "scope_and_lineage": "Самостоятельная data/systems integration или empirical ВКР; SQL/DBeaver — лишь возможная исходная компетенция, а не обязательная оболочка. Пересечение с050/051consumer contracts,100/101entity/event units и146IVM признаётся; это не новая family и не новый microbug detector. Legacy purpose, privacy, session finality и business meaning не выводятся из доставки копии.",
+      "actual_read_urls": [
+        "https://raw.githubusercontent.com/debezium/debezium/main/documentation/modules/ROOT/pages/connectors/jdbc.adoc"
+      ],
+      "discovery_only": [],
+      "failed_routes": [
+        {
+          "url": "https://raw.githubusercontent.com/debezium/debezium/main/documentation/modules/ROOT/pages/tutorial.adoc",
+          "observation": "404 при одном прямом чтении. Дальнейшая цепочка поиска tutorial не продолжалась; это не отсутствие tutorial/продукта."
+        }
+      ],
+      "execution": {
+        "authored_design_executed": false,
+        "runtime": false,
+        "install": false,
+        "private_data": false,
+        "traffic_or_external_mutation": false,
+        "main_or_shared_edits": false,
+        "new_fixture_or_corpus": false,
+        "winner_selected": false,
+        "written_file": "evidence/148-result-delivery-synthesis-sol.json"
+      },
+      "source_card_file": "evidence/148-result-delivery-synthesis-sol.json"
+    },
+    {
+      "id": "148-CROSS-SERVICE-REQUIREMENTS-REVISION",
+      "title": "Пересмотр межсервисного изменения через проигрывание обязанностей потребителей",
+      "date": "2026-11-22",
+      "actor_job": "Команда обновления сервиса и представители зависимых служб должны выбрать реализуемый объём изменения, сохранив нужные результаты для пользователей разных служб. Результат ВКР — методическая интеграция и корпус задач либо эмпирическое сравнение discovery; новая система не обязательна.",
+      "grounding": {
+        "source": "evidence/147-requirements-tasks-sol.json / Q147-CROSS-SERVICE-OBLIGATIONS",
+        "fit": "Исторический practitioner account James Stewart описывает необходимость учитывать другие службы и legacy ограничения. Пример ненужного локально компонента — иллюстрация автора, не наблюдённый закрытый проект. Источник не просит предлагаемый метод.",
+        "donors": [
+          "evidence/146-requirements-methods-sol.json / R146-GOAL-OBSTACLE-REVISION: supplied goals, assumptions, responsibilities → obstacles → пересмотр требований",
+          "evidence/146-requirements-methods-sol.json / R146-EXAMPLE-DISCOVERY: concrete examples → rules, вопросы и разделение scope",
+          "evidence/147-requirements-tasks-sol.json: полноценное multidisciplinary discovery"
+        ]
+      },
+      "operation": {
+        "old": "Получить локальное пожелание заменить компонент → провести discovery и подготовить варианты для alpha. Это уже сильный известный процесс.",
+        "input": "Предложенное изменение, подтверждённые задачи пользователей, представители потребителей, фактические интерфейсы и организационные ограничения. Неизвестную обязанность надо выяснить у людей; вызовы и журналы не доказывают назначение.",
+        "changed_action": [
+          "Команда с потребителями задаёт сквозные примеры завершённой работы и явно выбирает, какие результаты должны сохраниться, а какие намеренно меняются.",
+          "Для нескольких вариантов изменения проходит эти примеры по ролям и каналам; обнаруженное препятствие превращает в изменение ответственности, границы варианта или предмет alpha-проверки. Это обсуждение сценариев, не запуск или доказательство модели.",
+          "Повторно согласует сами требования и выбирает следующий проверяемый вариант либо остановку. Получатель brief должен суметь подготовить alpha без повторного угадывания чужих обязательств."
+        ],
+        "output": "Переработанный problem/options brief и небольшой комплект сквозных сценариев для alpha: выбранный объём, изменённые обязанности, отвергнутые варианты с причинами и конкретная проверка рискованного предположения. Это рабочее задание следующей фазе, не каталог зависимостей или журнал одобрений.",
+        "authored_delta": "Предлагаемая композиция делает единицей работы законченную межсервисную операцию потребителя и использует её для изменения scope/ответственности, а не только проверки уже выбранной архитектуры. Все составляющие известны. Отдельная методическая новизна не установлена; готовый эксперт может делать ровно это."
+      },
+      "unexecuted_authored_contrast": {
+        "possible_value": "Служба A хочет убрать ручной этап регистрации. Независимо задано: служба B обязана принять обращение и при отсутствии цифровой записи, а закон разрешает отложенную сверку. Вариант «только онлайн» нарушает первую обязанность; после совместного проигрывания команда выбирает альтернативный канал с последующей сверкой и меняет alpha scope. Это полностью авторская задача, не реальный кейс GDS и не выполненный эксперимент.",
+        "native_fully_sufficient": "Все потребители уже участвуют в обычном discovery, их обязанности ясны, а опытный фасилитатор проверяет варианты сквозными сценариями. Дополнительный метод не меняет решение и лишь дублирует работу."
+      },
+      "nearest_comparisons": [
+        {
+          "url": "https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works",
+          "read_scope": "Перечитаны строки 72–175 и даты 184–207: постановка проблемы, wider context, constraints, варианты и решение alpha/stop. Published 2016-08-04; updated 2021-06-21.",
+          "covered": "Native процесс уже требует понимать другие службы, исследовать ограничения и выбирать продолжение. Это whole ready workflow, а не слабый шаблон."
+        },
+        {
+          "url": "https://www.gov.uk/service-manual/agile-delivery/how-the-alpha-phase-works",
+          "read_scope": "Строки 71–94, 98–144, 158–170 и даты 190–207: альтернативы, рискованные предположения, другие службы, каналы, ограничения и beta/stop/repeat. Published 2016-08-04; updated 2019-05-08.",
+          "covered": "Native alpha уже проверяет возможность менять другие службы и допускает возврат к discovery. Предлагаемый конечный результат в основном покрыт известным процессом; отсутствие специальной нотации не доказывает пробел."
+        }
+      ],
+      "whole_same_info_baseline": "Полная опытная multidisciplinary discovery/alpha команда с architect, operations и теми же потребителями, документами, доступом к уточнениям и временем. Разрешены goal/obstacle analysis, Example Mapping, journey maps и любые обычные workshop-инструменты. Нельзя скрывать от baseline сквозные сценарии или ответы владельцев.",
+      "contribution": "Наиболее честная постановка — эмпирическое сравнение либо адаптация известного процесса к классу межсервисных изменений и открытый корпус независимо заданных задач. Не заявляется новый obstacle analysis, новое согласование или обязательность программного инструмента. Null/reuse результат допустим.",
+      "independent_outcome": "До работы команд независимо задать обязательные результаты потребителей, допустимые изменения и ограничения в controlled задачах. Другой участник по итоговому brief планирует alpha; проверить нарушения фиксированных обязательств, существенные повторные уточнения и пригодность выбранных проверок. Несколько решений могут быть допустимы; согласие участников отдельно от удовлетворения условий. Подсчёт карточек не качество.",
+      "costs_falsifier": "Учитывать подготовку сценариев, поиск потребителей, интервью, фасилитацию, formalization при её использовании, исправление brief и работу получателя. Если полный native процесс при тех же фактах даёт столь же пригодный brief дешевле либо дополнительные сценарии закрепляют ложные обязанности, польза композиции опровергнута. Потеря допустимых вариантов также отрицательный исход.",
+      "materials_unknowns": "Доступны practitioner account и руководства, но нет опубликованного полного комплекта исходных межсервисных задач с независимыми условиями и результатами команд. Авторские фиксированные задачи допустимы; реальные пользователи и production данные не являются обязательным входным порогом. Исследование с людьми здесь не проводилось.",
+      "overlap_distance": "Продолжение G16 requirements и G09 legacy/cross-service context из полной 145 карты; пересекается с 129 пересмотром target, но не требует model checker. Не новая macrofamily. До SQL-плагина дистанция большая: можно использовать опыт объяснений/сравнения вариантов, но понадобятся роли, задачи и организационные условия, которых selected SQL и JDBC schema сами не дают.",
+      "actual_read_urls": [
+        "https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works",
+        "https://www.gov.uk/service-manual/agile-delivery/how-the-alpha-phase-works"
+      ],
+      "discovery_only": [],
+      "execution": "Только чтение местных 146/147 и двух primary страниц, запись этого JSON. Нет runtime, участников, prototype, install, private/outreach/main/shared/external writes. Все контрасты UNEXECUTED.",
+      "source_card_file": "evidence/148-requirements-synthesis-sol.json"
+    }
+  ],
+  "root_review": "evidence/148-synthesis-review-root.json",
+  "root_primary_reading": "evidence/148-primary-reading-root.json",
+  "local_readiness": "evidence/148-local-readiness-root.json",
+  "full_landscape": "thesis-landscape-145.json",
+  "task_contexts": "task-led-breadth-147.json",
+  "selected": false,
+  "ranked": false,
+  "new_domain_runtime": false
+}

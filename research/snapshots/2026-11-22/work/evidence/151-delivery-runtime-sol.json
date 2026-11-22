@@ -1,0 +1,152 @@
+{
+  "id": "151-DELIVERY-NATIVE-CLOSURE-ATTEMPT",
+  "title": "Повторная native CDC попытка: неизменный oracle, проверенный source адаптера и незагруженные server images",
+  "cycle": 151,
+  "status": "NATIVE_RUN_NOT_STARTED_SERVER_IMAGE_ACQUISITION_INCOMPLETE",
+  "conclusion": "Native CDC не запускался. Оба новых image pulls фактически завершились ошибками TLS handshake timeout; observation timeout не выдавался за terminal failure. Материалы и подготовленный driver есть, но image/package/startup/output closure остаётся незамкнутым.",
+  "historical_retention": {
+    "parent": "evidence/149-delivery-material-sol.json",
+    "copied_from": "experiments/149/result-delivery/",
+    "new_directory": "experiments/151/result-delivery/",
+    "oracle_sha256": "9a10478c0c60ea156b91c2e810f6ca2a2caa2a7e2b5ce81964040461208ab118",
+    "byte_for_byte_oracle_copy": true,
+    "historical149_manifest_files_reverified": 30,
+    "historical149_files_unchanged": true,
+    "driver_delta": "Только собственный prefix/labels149→151 и имя generated configuration file. Ни phase SQL, ни independently expected rows/reader IDs не менялись."
+  },
+  "actual_start_state": {
+    "docker_client_server": "29.8.0 / 29.8.0",
+    "source_and_target_cache": {
+      "quay.io/debezium/example-postgres:3.6": {
+        "id": "sha256:dbd8fdb35fcc442315d1d8ee7495f144259a5c3089074800a865de89778b7975",
+        "repo_digests": [
+          "quay.io/debezium/example-postgres@sha256:dbd8fdb35fcc442315d1d8ee7495f144259a5c3089074800a865de89778b7975"
+        ],
+        "created": "2026-11-18T09:19:47.358099079Z"
+      },
+      "mysql:9.1": {
+        "id": "sha256:0255b469f0135a0236d672d60e3154ae2f4538b146744966d96440318cc822c6",
+        "repo_digests": [
+          "mysql@sha256:0255b469f0135a0236d672d60e3154ae2f4538b146744966d96440318cc822c6"
+        ],
+        "created": "2024-10-14T22:24:51Z"
+      }
+    },
+    "required_server_image": "nightly отсутствовал;151 pull предпринят на существующем cache. Source/target image IDs/digests совпали с 149. Debezium example tag3.6 не PostgreSQL server version.",
+    "prior_resources": "При начальной проверке 149owned containers отсутствовали;151resources ещё не создавались. Исторические 149pull sessions уже были terminal."
+  },
+  "attempts": [
+    {
+      "kind": "required original recipe image",
+      "argv": [
+        "docker",
+        "pull",
+        "quay.io/debezium/server:nightly"
+      ],
+      "exec_session_id": 42111,
+      "terminal_exit": 1,
+      "actual_failure": "TLS handshake timeout при чтении публичного Quay CDN слоя e6014955ef5a994b995dadb940d38f1864eb5c26d23049e6bdf12ee761d167fe",
+      "records": [
+        "experiments/151/result-delivery/pull-nightly.json",
+        "experiments/151/result-delivery/raw/pull-server-nightly.log"
+      ],
+      "result": "Нет complete local server image; no digest/packaged runtime admission."
+    },
+    {
+      "kind": "source-supported stable candidate",
+      "argv": [
+        "docker",
+        "pull",
+        "quay.io/debezium/server:3.6"
+      ],
+      "exec_session_id": 71929,
+      "terminal_exit": 1,
+      "actual_failure": "TLS handshake timeout при чтении публичного Quay CDN слоя 4c803bdc02e3cd2100c21524da7e6a72fb08ab1f5c61a45c12bb10ae70389ea7",
+      "records": [
+        "experiments/151/result-delivery/pull-stable.json",
+        "experiments/151/result-delivery/raw/pull-server-stable.log"
+      ],
+      "result": "Нет complete local stable image; не выбран вместо nightly и не объявлен verified equivalent."
+    }
+  ],
+  "stable_compatibility_reading": {
+    "reason": "Смена tag была рассмотрена только после actual versioned source evidence JDBC adapter/config path; не по сходству имени образа.",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/debezium/debezium-server/v3.6.0.Final/debezium-server-jdbc/pom.xml",
+        "file": "compatibility/pom.xml",
+        "bytes": 4885,
+        "sha256": "6d09c0318e2b479d6d57513a8071c24ac1ab4acd719ac4e116c3675f518093fc"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/debezium/debezium-server/v3.6.0.Final/debezium-server-jdbc/src/main/java/io/debezium/server/jdbc/JdbcChangeConsumer.java",
+        "file": "compatibility/JdbcChangeConsumer.java",
+        "bytes": 8516,
+        "sha256": "be297e89de5817d0aff507144f8bbd03581b8e31e0e0fa488f9f9d789e434bc1"
+      }
+    ],
+    "actual_read_scope": "v3.6.0.Final module pom: version/artifact/dependency; JdbcChangeConsumer.java: class/@Named, prefix extraction, underlying config validation, sink creation, batch execution/commit marking и cleanup. Selected source files, не полный release/image/code audit.",
+    "supported_facts": "Релиз 3.6.0.Final содержит source модуль JDBC sink adapter с dependency на Debezium JDBC connector. Consumer именован jdbc и принимает debezium.sink.jdbc.*. Это разумная candidate compatibility для исходного application.properties, но не проверка всех runtime dependencies.",
+    "unverified": "Tag в registry не immutable source-to-image proof. Внутренние JDBC/MySQL jars, actual module/version, config startup, host-to-target connection и semantic output не проверены, поскольку образ не получен. Никакого exactly-once вывода из порядка execute/markBatchFinished нет."
+  },
+  "planned_native_task_retained": {
+    "phases": [
+      "snapshot",
+      "insert",
+      "update",
+      "delete",
+      "restart_then_insert"
+    ],
+    "independent_expected": "Ожидания 149 были заранее авторски фиксированы и отдельно проверены root reference consistency. В 151 они только скопированы/rehash. Ни наблюдённого target output, ни новых expectation amendments нет.",
+    "recipient_check": "Полное ordered отношение и reader IDs при quantity>=10, с quiescent source между фазами и bounded convergence polling. В 151 эти запросы не выполнялись.",
+    "native_boundary": "Это альтернативный Debezium Server JDBC path PostgreSQL→MySQL без Kafka; не Kafka Connect/Feldera7750 reproduction. Graceful same-container restart сохраняет offsets и не равен crash recovery/ровно-однократному применению.",
+    "resource_plan": "Unique151 container/network labels/names, internal network, no host ports, 1 GiB/2 CPU per container; immutable local image IDs и actual SQL versions должны записываться при запуске. Plan не выполненный ресурс."
+  },
+  "actual_execution": {
+    "driver_launched": false,
+    "database_or_probe_containers_created": false,
+    "native_cdc_execution": false,
+    "actual_rows": null,
+    "phase_results": [],
+    "native_pass": false,
+    "actual_postgresql_version": null,
+    "actual_mysql_version": null,
+    "actual_java_or_debezium_server_version": null,
+    "simulation_substitute": false,
+    "performance_or_human_benefit": false
+  },
+  "cleanup": {
+    "created_owned_resources": false,
+    "remaining_owned_containers": [],
+    "remaining_owned_networks": [],
+    "image_cache": "Имеющиеся source/target images и incomplete layer cache явно retained; no global prune/GC, no shared tag/image deletion. Дваservertag всё ещё отсутствуют по image inspect.",
+    "machine_settings": "Никаких global network/proxy/TLS/security/system settings не менялось; unrelated containers не трогались.",
+    "files": "Все новые файлы только experiments/151/result-delivery/ и этот evidence JSON.149history/raw/oracle не изменены.",
+    "record": "experiments/151/result-delivery/cleanup.json"
+  },
+  "evidence_and_goal_boundary": "Прогресс 151 — actual retry outcomes, versioned JDBC source compatibility, точное сохранение independent oracle и повторная проверка cache/absence. Это не завершение native CDC цели и не глобальный blocker/запрет. Working install/source output остаются неизвестны; отсутствие image acquisition не доказывает отсутствие продукта или невозможность метода.",
+  "next_feasible_boundary": "Когда complete поддерживаемый server image станет доступен, сначала проверить actual packaged JDBC/driver/version и config compatibility, затем согласовать выбранный tag/immutableID во всех image inspect/run lookups и только после этого выполнить сохранённые 5 native phases. Без новых oracle изменений. Никакого автоматического требования пользователя менять machine TLS/network или давать provider API.",
+  "actual_read_urls": [
+    "https://raw.githubusercontent.com/debezium/debezium-server/v3.6.0.Final/debezium-server-jdbc/pom.xml",
+    "https://raw.githubusercontent.com/debezium/debezium-server/v3.6.0.Final/debezium-server-jdbc/src/main/java/io/debezium/server/jdbc/JdbcChangeConsumer.java"
+  ],
+  "discovery_only": [],
+  "records": [
+    "experiments/151/result-delivery/continuation.json",
+    "experiments/151/result-delivery/source-acquisition149.json",
+    "experiments/151/result-delivery/compatibility/source-scope.json",
+    "experiments/151/result-delivery/expected.json",
+    "experiments/151/result-delivery/run.py",
+    "experiments/151/result-delivery/results.json",
+    "experiments/151/result-delivery/commands.json",
+    "experiments/151/result-delivery/cleanup.json"
+  ],
+  "log_boundary": "Full151 pull process output captured during acquisition. Ephemeral public signed URL query strings subsequently omitted explicitly; public CDN host, layer hash and exact terminal error category retained. Redaction hashes/scopes recorded in commands.json.",
+  "execution_scope": {
+    "actual_commands": "Docker image acquisition/inspection, version and own-resource queries; source material copies/downloads/hashes. No native DB/pipeline run.",
+    "private_data": false,
+    "public_or_external_writes": false,
+    "main_or_shared_state_edits": false,
+    "runtime_goal_marked_achieved": false
+  }
+}

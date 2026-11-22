@@ -1,0 +1,37 @@
+{
+  "id": "132-STREAM-METHOD-SOL",
+  "title": "Перенести состояние работающего оператора, сохранив семантику текущего потока",
+  "date": "2026-11-22",
+  "source": {
+    "title": "Falcon: Live Reconfiguration for Stateful Stream Processing on the Edge",
+    "url": "https://aveith.github.io/files/sec2024.pdf",
+    "kind": "Primary implemented research paper, не firsthand user request.",
+    "publication": "SEC2024, Rome,4–7December2024; DOI10.1109/SEC62691.2024.00026. Metadata подтверждена institutional publication record.",
+    "metadata_url": "https://cris.technion.ac.il/en/publications/falcon-live-reconfiguration-for-stateful-stream-processing-on-the/",
+    "actual_read_scope": "PDF header/introduction;§II logical/physical distinction146–172 и correctness208–220;§III assumptions284–293/350–423;§III-D/E546–660 и738–777;§III-G/H915–951;§IV definitions/setup952–1016 и workloads1132–1152. Не весь paper/proofs/результатные графики, не repo audit.",
+    "metadata_read_scope": "Institutional record7–35: authors, proceedings, DOI,2024status/eventdates."
+  },
+  "source_method_summary": "Вход — valid physical reconfiguration одного logical plan и keyset K. Migrate(K,S,D) переносит ключи между instances. Dual routing сохраняет обработку на S; markers отделяют checkpoint/restore и catch-up на D без emission. После termination markers маршрут S удаляется; D ждёт acknowledgment S перед выдачей новых outputs. Так изменяется размещение, не logical operator. Нужны deterministic operators, valid hierarchical placement, spare catch-up capacity, recoverable failures и broker replay/ack guarantees. При отказах возможна остановка. Source benchmark использует AWS hierarchy, авторский traffic workload и adapted Nexmark/LinearRoad; сравнивает disruption, jitter и duration с Flink/Trisk/Meces/hot-backup variants. Это не наша проверка и не общий latency bound.",
+  "completed_operation": {
+    "input": "Работающий keyed stateful dataflow, согласованные старый/новый physical plans, keyset и transport/state assumptions.",
+    "action": "Исполнить migration protocol с однозначной границей output ownership, включая buffered in-flight tuples и открытое состояние окон.",
+    "output": "Новая физическая раскладка продолжающегося процесса при сохранении заданного logical behavior. Реализованная авторами операция; не authored new migration algorithm."
+  },
+  "dedup_lineage": "Quick rg Megaphone/Falcon/state migration по sources и130 не дал прежнего primary Falcon чтения. Known Flink/streaming macro L108-STREAM-INCREMENTAL сохранён. Отличие от131: physical relocation того же вычисления, не DROP column/изменение значения или sink contract. Не cache freshness/Ply automation/MARTE experiment replay.",
+  "possible_borrowing": {
+    "status": "REUSE / engineering / empirical framing; no new algorithm claim.",
+    "authored_operation": "Подготовить и выполнить допустимый план перемещения работающего stateful процесса, сопоставляя outputs с независимо заданным unchanged logical computation, а не считать отсутствие crash достаточным завершением. Это whole native workflow может уже полностью выполнять.",
+    "authored_unexecuted_example": "Нейтральный счётчик событий по устройству: заранее фиксируется ordered input с event IDs и ожидаемые per-key counts; placement меняется посередине. Проверяется отсутствие пропуска/дублирования и правильный порядок output, не выдумывается фактический Falcon output. Окна/late-data semantics требуют отдельного независимого контракта, если включены.",
+    "nontransfer": "Не переносить механизм на изменение operator logic/state schema, внешние irreversible effects или131 reject/warn policy без отдельного метода/контракта. Один logical plan — существенная граница."
+  },
+  "whole_same_info_native_expert_baseline": "Полный native Falcon migration workflow и эксперт с теми же physical plans/key mapping, stream, state, transport, resources и independently fixed logical oracle; также правильно настроенный native framework migration для соответствующих assumptions. Разрешены checkpoint/stop-and-resume и tuning, если задача допускает их стоимость. Не сравнивать с naive restart, лишённым корректных recovery controls.",
+  "independent_outcome_full_costs": "До outputs зафиксировать reference logical computation, order/window/duplicate contract и допустимую interruption policy. Сравнить фактические outputs/state и полные затраты: installation/integration, plan validation, broker/state-store infrastructure, temporary duplicate routing/buffering/replay CPU/network, recovery и operational review. Совпадение outputs не доказывает optimal placement; paper performance не наша benefit. Если native expert уже полностью завершает переход с приемлемыми затратами, честный результат — reuse/empirical comparison.",
+  "availability_limits": "Paper объявляет author repo github.com/delara/falcon; repo не открывался, current compatibility/setup/license/installed readiness неизвестны. Paper read не готовая локальная система. Никакого runtime/инсталляции/источников проекта не выполнялось.",
+  "new_urls_actually_read": [
+    "https://aveith.github.io/files/sec2024.pdf",
+    "https://cris.technion.ac.il/en/publications/falcon-live-reconfiguration-for-stateful-stream-processing-on-the/"
+  ],
+  "discovery_only": "Один broad web search state migration2024–2026: Spacker/DRRS/Styx/Fugue/Koala и historical Megaphone видны как candidates/snippets, методы не прочитаны и не посчитаны отдельными donors. Выбран один доступный Falcon2024, не объявлен newest.",
+  "project_distance": "Standalone systems/reconfiguration или empirical ВКР; текущий SQL editor/static Analyzer не обретает stream runtime автоматически. Logical plan vocabulary — возможная понятийная связь, не готовая integration.",
+  "stop": "Только этот evidence JSON; no runtime/install/private/shared edits/novelty claim/winner."
+}

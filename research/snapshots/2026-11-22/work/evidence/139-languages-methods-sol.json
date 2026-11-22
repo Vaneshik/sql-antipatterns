@@ -1,0 +1,150 @@
+{
+  "id": "139-LANGUAGES-METHODS-SOL",
+  "title": "Две разные языковые операции: выполнение незавершённой программы и построение специализирующегося интерпретатора",
+  "cycle": 139,
+  "date_read": "2026-11-22",
+  "scope": "Два bounded primary method readings и два официальных маршрута готового workflow. Это широкий обзор возможных ВКР, без выбора победителя и без утверждения новой научной методики.",
+  "dedup": {
+    "read_local": [
+      "evidence/138-macro-reconciliation-sol.json: строки L108-COMPILERS-LANGUAGES-DSL и S107-DATA-4, их исходные цели и overlays",
+      "evidence/108-language-storage-sol.json: MLIR macro-card",
+      "evidence/138-original-reconciliation-sol.json: структура retained original goals",
+      "sources.json и evidence/*.json, reports/*.md: поиск точных названий, URL/DOI и Hazel/Hazelnut/Truffle/GraalVM"
+    ],
+    "result": "Exact Hazel POPL 2019 и Truffle DSL GPCE 2014 не найдены в проверенных registry/evidence верхнего уровня. GraalVM уже встречался как backend CutTool 115/116; MLIR 108, Rosette 111, Coccinelle 101, Quint/Daikon 127, Pail/Ply 127 и live authoring известны. Это локальная граница повторов, не доказательство новизны в поле.",
+    "different_jobs": "Первая задача меняет доступный ход работы во время незавершённого редактирования. Вторая даёт разработчику исполняемый runtime языка с автоматически построенной логикой специализаций; это не два варианта миграции API."
+  },
+  "cards": [
+    {
+      "id": "L139-INCOMPLETE-PROGRAM-EXECUTION",
+      "title": "Продолжать разработку и проверять готовые части программы до завершения всех её частей",
+      "user_job": "Разработчик вычислительной программы хочет поэтапно дописать несколько функций и получить правильную завершённую программу, сохраняя полезную обратную связь во время промежуточных правок.",
+      "task_provenance": "Задача и пример преподавателя с расчётом оценок принадлежат авторам исследовательской системы. Это не вновь найденный firsthand issue и не наша пользовательская оценка.",
+      "source": {
+        "title": "Live Functional Programming with Typed Holes",
+        "authors": "Cyrus Omar, Ian Voysey, Ravi Chugh, Matthew A. Hammer",
+        "publication": "PACMPL / POPL 2019; DOI 10.1145/3290327. Прочитан extended preprint arXiv:1805.00155v4, датированный 20 ноября 2018, а не новая работа 2026.",
+        "url": "https://arxiv.org/pdf/1805.00155",
+        "actual_read_scope": "Введение с границей UI claims, PDF pp3–4 / lines109–168; §2.1, pp5–6 / lines188–238; §3.4–3.5, pp20–21 / lines1170–1238; §4, pp21–22 / lines1239–1368. Доказательства приложения и весь calculus не аудировались.",
+        "method_input_action_output": {
+          "input": "Незавершённое функциональное выражение с типизированными holes.",
+          "action": "Вычислять доступные части вокруг holes, сохранять окружение каждого экземпляра hole и показывать его в live context inspector. Заполнение hole использует сохранённые подстановки для fill-and-resume.",
+          "output": "Частично вычисленный результат с явно неопределёнными частями; после заполнения — дальнейшее вычисление."
+        },
+        "concrete_source_example": "В незавершённом weighted_average, отображаемом на три student records, готовая арифметика вычисляется для каждого экземпляра hole; выбирая экземпляр, автор видит соответствующие bindings.",
+        "evaluation_scope_and_limits": "Основное подтверждение — механизированная метатеория ядра и proof-of-concept. UI показан на иллюстративных задачах, без сильного usability claim. В paper screenshots добавлен Elm sugar; full language не имеет полной формальной спецификации. Коммутирование fill-and-resume ограничено порядково-независимыми вычислениями: не переносится автоматически на non-commutative effects."
+      },
+      "ready_whole_workflow": {
+        "url": "https://hazel.org/",
+        "read_scope": "Текущая author homepage: lines0–22 описание whole environment; lines111–134 POPL 2019 и ссылки Play/Source. Новые работы из news не читались как новые методы.",
+        "covered": "Native Hazel уже объединяет редактирование, типы, выполнение незавершённых программ и просмотр контекста. Не нужно выдавать эти операции за наш новый метод.",
+        "availability": "Официальная страница и маршруты Play/Source доступны. Play, репозиторий, artifact, установка и current feature parity с preprint не проверялись."
+      },
+      "authored_transfer_hypothesis": {
+        "classification": "Инженерная ВКР или эмпирическое исследование; known method reuse. Научная новизна не установлена.",
+        "possible_artifact": "Среда поэтапного построения чистых программ преобразования данных: пользователь оставляет явно типизированные незавершённые функции, исследует их реальные контексты и затем завершает исполняемое преобразование. Возможная адаптация — предметные операции и представление частичных табличных значений, если они действительно нужны выбранной работе.",
+        "input_action_output": "Вход: исходные данные, незавершённая программа и независимое требование к конечному преобразованию. Действие: пользователь редактирует, выбирает runtime instances незавершённой части, заполняет её. Выход: завершённая программа и проверенный конечный результат, а не только explanation card.",
+        "authored_unexecuted_contrast": "Потенциально полезно, когда несколько функций ещё не дописаны, а контексты их вызовов помогают выбрать реализацию. Готовый REPL/IDE и обычные tests достаточны, когда изменения локальны и промежуточные программы быстро приводятся к исполнимому виду.",
+        "strong_same_info_baseline": "Полный native Hazel с теми же данными, типами, требованиями и возможностью экспертно организовать программу; дополнительно обычный IDE/REPL/debugger с теми же тестами и правом делать временные реализации. Сравнение с одним синтаксическим error message было бы слабым.",
+        "cheap_falsifier": "На независимо заданных задачах завершения преобразования сравнить долю корректных завершённых программ и полное время/труд, включая освоение среды. Если предметная адаптация не улучшает исход относительно настроенного Hazel или обычного workflow, результат — reuse либо полезное отрицательное эмпирическое исследование.",
+        "oracle_and_costs": "Конечные результаты и ограничения фиксируются независимо от показанных частичных результатов; допустимы controlled author tasks. Учесть создание программы/типов, подготовку данных, обучение интерфейсу, все запуски и исправления. Доступ к частичному значению не доказывает понимание или перенос навыка.",
+        "distance_and_overlap": "Самостоятельная language-tool ВКР или substantial reframe. Текущий SQL/RelNode analyzer не задаёт семантику incomplete SQL; перенос на реальные SQL side effects здесь НЕ обоснован. Overlap: S107-DATA-4, L108-COMPILERS-LANGUAGES-DSL, learning092/100 и authoring106; новая локальная операция — выполнение вокруг holes, а не ещё одна подсказка."
+      }
+    },
+    {
+      "id": "L139-DECLARATIVE-SPECIALIZING-INTERPRETER",
+      "title": "Построить и сопровождать runtime предметного языка без ручного написания всех переходов специализации",
+      "user_job": "Разработчик языка хочет получить работающий интерпретатор, добавлять операции и представления значений, сохраняя семантику и приемлемые расходы выполнения.",
+      "task_provenance": "Практика авторов language runtime и исследовательское сравнение реализаций. Это не отдельный публичный запрос о нашем продукте.",
+      "source": {
+        "title": "A Domain-Specific Language for Building Self-Optimizing AST Interpreters",
+        "authors": "Christian Humer, Christian Wimmer, Christian Wirth, Andreas Wöß, Thomas Würthinger",
+        "publication": "GPCE 2014, 15–16 сентября 2014; DOI 10.1145/2658761.2658776. Историческая работа, не 2025–2026 метод.",
+        "url": "https://lafo.ssw.uni-linz.ac.at/pub/papers/2014_GPCE_TruffleDSL.pdf",
+        "actual_read_scope": "§2 и Fig1, pp1–3 / lines75–258; §3–3.1 и Figures3–4, pp3–4 / lines259–427; §5.1/Fig8 и §6.1–6.2, pp7–8 / lines714–854. Не весь алгоритм annotation processor и не source audit.",
+        "method_input_action_output": {
+          "input": "Java AST interpreter, объявления типов, методов-specializations и guards.",
+          "action": "Annotation processor генерирует Java-код специализаций, переходов и chaining. Во время исполнения узлы приспосабливаются к operands; стабильный AST используется для partial evaluation, нарушение предположений ведёт к deoptimization.",
+          "output": "Исполняемый runtime языка с автоматически построенной служебной логикой специализаций."
+        },
+        "concrete_source_example": "Для сложения предусмотрены integer/double/string specializations; отношения типов/implicit casts позволяют избегать лишних сочетаний состояний.",
+        "evaluation_scope_and_limits": "Авторы перевели29 операций JavaScript с сохранением исходных специализаций; programmer-written LoC 3667→986, сравнили Octane на историческом JDK/Windows. Это не наше измерение, не гарантия ускорения нового DSL и не оценка труда независимых разработчиков. Guards должны соответствовать заявленной семантике, fallback покрывать остальные случаи; DSL допускает ручные узлы."
+      },
+      "ready_whole_workflow": {
+        "url": "https://www.graalvm.org/jdk25/graalvm-as-a-platform/language-implementation-framework/LanguageTutorial/",
+        "read_scope": "Официальная versioned GraalVM JDK25 page, lines29–35 version selector и67–75 whole startup route; ссылки API/другие документы/репозиторий не открывались.",
+        "covered": "Официальный маршрут: subclass TruffleLanguage, взять SimpleLanguage как основу и использовать Polyglot API для Java embedding. Это существующий language implementation workflow, а не только абстрактная статья.",
+        "availability": "Документация доступна. Конкретный source revision, поддержанный JDK/build, license, выполнение и соответствие всех historical annotations current API не проверялись. Пример SimpleLanguage — маршрут к материалам, не прочитанный готовый benchmark."
+      },
+      "authored_transfer_hypothesis": {
+        "classification": "Готовая методика; возможны самостоятельный language/runtime artifact и эмпирическое исследование сопровождения. Новый JIT или specialization algorithm здесь не предложен.",
+        "possible_artifact": "Исполняемый DSL обработки данных или правил со строгой исходной семантикой и несколькими представлениями значений. Авторская идея — совместно проектировать предметные операции и их runtime representations, затем исследовать затраты изменения языка при разных workload phases.",
+        "input_action_output": "Вход: спецификация операций, реальные программы и распределения типов/значений. Действие: реализовать reference interpreter, перенести операции в готовый Truffle DSL, сравнить и сопровождать варианты. Выход: работающий runtime и измеренная карта компромиссов correctness/startup/steady-state/memory/стоимость изменения.",
+        "authored_unexecuted_contrast": "Потенциально интересно, когда повторяющиеся программы долго работают на устойчивых типах, но требуют корректного fallback при смене данных. Готовая библиотека или простой интерпретатор достаточны для коротких одноразовых скриптов либо когда стоимость VM/warmup перекрывает пользу.",
+        "strong_same_info_baseline": "Полный современный Truffle/SimpleLanguage workflow плюс эксперт с теми же semantics, workloads и profiling/test budget; также полноценный обычный interpreter или MLIR/library implementation, если они подходят задаче. Эксперт может выбрать готовую runtime architecture и отказаться от новой прослойки.",
+        "cheap_falsifier": "Независимые conformance tests и заранее заданные изменения операций проверяют корректность и сопровождение; representative программы проверяют полный runtime cost. Если готовая реализация уже даёт тот же результат/труд либо адаптация проигрывает по полным расходам, вывод — reuse/отрицательное сравнение, не поиск недостающей микрофичи.",
+        "oracle_and_costs": "Oracle берётся из независимой спецификации языка/reference implementation, не из вывода оптимизированного runtime. Учесть parser/interop/toolchain, compilation/warmup, deoptimization, память, tests и инженерный труд. Компиляция и speedup не доказывают нужность предметного языка.",
+        "distance_and_overlap": "Standalone compiler/runtime ВКР; SQL необязателен. RelNode/AST experience — навык, но текущий analyzer не готовый runtime. L108-COMPILERS-LANGUAGES-DSL/MLIR 108 — та же большая family с другим конкретным методом; CutTool/GraalVM 115 — другой job. Не codemod 135, не Coccinelle migration, не Quint specification и не Rosette synthesis."
+      }
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://arxiv.org/pdf/1805.00155",
+      "role": "Hazel substantive primary method and evidence boundary",
+      "version": "arXiv v4,2018-11-20; published POPL 2019"
+    },
+    {
+      "url": "https://hazel.org/",
+      "role": "Current official whole environment description and advertised Play/Source routes",
+      "version": "Moving page observed 2026-11-22; runtime/version not pinned"
+    },
+    {
+      "url": "https://lafo.ssw.uni-linz.ac.at/pub/papers/2014_GPCE_TruffleDSL.pdf",
+      "role": "Truffle DSL substantive primary method and evaluation scope",
+      "version": "GPCE 2014 author PDF"
+    },
+    {
+      "url": "https://www.graalvm.org/jdk25/graalvm-as-a-platform/language-implementation-framework/LanguageTutorial/",
+      "role": "Official full starting workflow",
+      "version": "Versioned JDK25 docs; no installed version checked"
+    }
+  ],
+  "discovery_only": [
+    {
+      "url": "https://popl19.sigplan.org/details/POPL-2019-Research-Papers/13/Live-Functional-Programming-with-Typed-Holes",
+      "scope": "Search-result metadata corroborates publication/DOI; not separately opened or counted as method reading."
+    },
+    {
+      "url": "https://lafo.ssw.uni-linz.ac.at/pub/papers/2012_SPLASH_Truffle.pdf",
+      "scope": "Search-result precursor; not selected or substantively read."
+    },
+    {
+      "url": "https://github.com/graalvm/simplelanguage",
+      "scope": "Search result and link from official guide only; no repository files inspected."
+    },
+    {
+      "url": "https://doi.org/10.1145/3689728",
+      "scope": "Search-result newer Hazel AI-completion work; not selected/read as third method."
+    }
+  ],
+  "failed_route": [
+    {
+      "url": "https://www.graalvm.org/latest/graalvm-as-a-platform/language-implementation-framework/Truffle/",
+      "observation": "Web open returned internal/access error; not evidence that current tool is absent. Versioned official LanguageTutorial route then read successfully."
+    }
+  ],
+  "execution": {
+    "domain_runtime": false,
+    "install": false,
+    "prototype": false,
+    "repository_audit": false,
+    "participants": false,
+    "private_data": false,
+    "source_project_edits": false,
+    "shared_maps_state_edits": false,
+    "external_writes": false,
+    "local_action": "Read local evidence, web primary readings; wrote only this assigned JSON and parsed it for structural validation. No benefit/working-install claim."
+  },
+  "stop": "Два разных job и четыре прочитанных primary URLs достаточны. Без дальнейшей artifact chain, winner или автоматического прототипа."
+}

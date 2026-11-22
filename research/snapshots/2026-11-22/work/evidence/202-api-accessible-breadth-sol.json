@@ -1,0 +1,112 @@
+{
+  "cycle": 202,
+  "id": "B202-API-ACCESSIBLE-WHOLE-JOBS",
+  "title": "Две разные работы: переход потребителей API и доступное структурное соавторство",
+  "kind": "Широкий исследовательский обзор; условные инженерные и эмпирические возможности, не выбор темы",
+  "local_read_scope": [
+    "200-wide-portfolio-sol.json: полностью прочитаны выбранные строки D108-INFRA-2 и S107-DATA-4 с прежними baseline и overlays; остальные 19 строк заново не оценивались.",
+    "197-breadth-policy-root.json: все правила широты.",
+    "166-collaboration-nearest-sol.json: прежнее authoring/reading различие и discovery-only Co11ab; выбранные retained ссылки 192/194 и 198 найдены локально. Сами прежние первоисточники в этом цикле не перечитаны."
+  ],
+  "cards": [
+    {
+      "id": "B202-CONSUMER-OUTCOME-MIGRATION",
+      "title": "Довести изменение API до работающих сценариев разных потребителей",
+      "retained_goal_exact": {
+        "id": "D108-INFRA-2",
+        "title": "Управляемое изменение множества потребителей API",
+        "finished_job": "Изменить API/платформу и сохранить нужные consumer outcomes.",
+        "whole_alternative": "Полный подходящий OpenRewrite/codemod/semantic patch workflow, consumer build/tests/review и эксперт. Равно информированный эксперт может адаптировать весь процесс."
+      },
+      "person_and_whole_result": "Сопровождающий библиотеку или платформу вместе с владельцами потребителей переводит реальные приложения на новую API-версию. Результат — пригодные consumer patches и проходящие независимо заданные пользовательские операции, включая отличающиеся способы использования API. Успешный build или прежний wire format не заменяют этот результат.",
+      "fresh_primary_evidence": {
+        "source_kind": "Авторское описание исследовательского метода и публичный replication-package README; не перволичный запрос пользователя.",
+        "identity": "CodePlan: Repository-level Coding using LLMs and Planning; FSE / PACM Software Engineering, июль 2024. Текущий GitHub repository помечен archived 15 июня 2026.",
+        "known_operation": "По авторской странице CodePlan связывает зависимые repository edits через incremental dependency analysis, change-impact analysis и adaptive planning; примеры включают package migration. Это уже готовое ядро планирования изменений, не наша идея.",
+        "evaluation_boundary": "Авторская страница сообщает validity checks для 5 из 7 репозиториев. Полная статья и независимые consumer outcomes здесь не прочитаны; этот результат не означает сохранение нужного поведения всех потребителей.",
+        "artifact_boundary": "README описывает source/target/pred и metric scripts, включая diff и block/text metrics. Прочитан именно этот workflow просмотра и оценки сохранённых результатов. Полный генератор миграций, конкретные consumer requirements и воспроизводимая установка не установлены этим чтением."
+      },
+      "ready_whole_process_and_same_information_expert": "Подходящий полный OpenRewrite/Konveyor/semantic-patch workflow, реальные consumer projects, штатные builds, integration/acceptance tests, staging и review владельцами. Равно информированный adaptive expert получает те же исходники, guides, независимые требования, бюджет и инструменты; может вручную уточнять expectations, менять порядок работы и выбирать семантические patches. CodePlan — дополнительный известный донор, а не доказанная замена всего этого процесса.",
+      "conditional_operation": {
+        "input": "Старая/новая API, проекты реальных потребителей, независимо заданные операции и ограничения, несколько допустимых способов адаптации вызова. Неизвестное требование остаётся неизвестным.",
+        "trigger_and_changed_action": "Когда варианты адаптации компилируются, но различаются на нужной consumer operation, система использует dependency/impact propagation для переноса вариантов на соответствующие callers и заимствует из TiCoder различающий тест с ответом владельца Pass/Fail/Undefined. После ответа создаёт согласованный настоящий patch в consumer project и закрепляет одобренный тест; зависимые вызовы перерабатываются с этим ограничением. Если ответ Undefined, не объявляет поведение сохранённым.",
+        "output": "Связанный набор consumer patches и independently justified regression/acceptance tests, с явными ещё не завершёнными потребителями. Это созданный код и работающий пользовательский путь, а не список рекомендаций.",
+        "authored_delta_and_question": "Условный перенос function-level test disambiguation в межпотребительскую миграцию: помогает ли выбор различающего сценария в affected consumer уменьшить ошибочные завершения миграции при разных допустимых адаптациях? CodePlan planning и TiCoder interrogation по отдельности известны; новая эффективность их взаимодействия не установлена. Native expert может выполнить тот же цикл.",
+        "hard_choice": "Один shared compatibility adapter или разные правки потребителей. Общий adapter допустим лишь при независимо совместимых requirements; одинаковое имя вызова не доказывает одинаковую нужную семантику."
+      },
+      "authored_example_and_negative": "Невыполненный пример: API меняет правила пагинации; batch exporter должен сохранить полный набор записей, интерактивный клиент — порядок и продолжение страницы. Оба клиента собираются при нескольких patches. Различающие acceptance examples помогают выбрать разные корректные адаптации. Если штатный codemod и имеющиеся полноценные тесты уже однозначно покрывают оба сценария, дополнительное уточнение избыточно: reuse native workflow.",
+      "materials_independent_outcome_and_scale": "Публичный CodePlan пакет документирован, но файлы отдельных benchmark cases здесь не приобретались и не выполнялись. Для проверки нужны несколько реальных или явно author-fixed consumers, старый/новый API и заданные до outputs expected operations. Source target edit — reference patch, не автоматически единственное корректное решение. Оценивать завершённые consumer operations и неверные заявления о завершении, а не похожесть patch или один compile rate.",
+      "one_person_cost_and_falsifier": "Один человек может сделать ограниченную интеграцию и сравнение на доступном ecosystem subset; независимое подтверждение требований и подготовка consumers — существенная работа. Учитываются настройка, генерация/ручные правки, ожидание владельца, review, tests, failures и поддержка. Текущий Codex/Sol допускает ручной вариант; отдельный model endpoint CodePlan не предполагается. Если столь же информированный штатный процесс завершает не меньше операций при меньших затратах, полезность дополнительного interaction не подтверждена.",
+      "overlap_and_distance": [
+        "D108-INFRA-2 — исходная целая задача; это не конфигурационная совместимость и не cross-platform release.",
+        "187-api-privacy-tasks-sol.json и 188-api-privacy-alternatives-sol.json — прежние consumer transition и native migration guides.",
+        "198-human-data-paper-ideas-sol.json#P198-INTENDED-BEHAVIOR-TESTS — TiCoder уже задаёт вопросы о различающих тестах; заимствование, не новый наш метод.",
+        "От DBeaver — смежная самостоятельная SE-тема. Применение к изменению plugin/platform API возможно, но текущие SQL rewrite assets не дают consumer requirements автоматически."
+      ],
+      "status": "Условная интеграционная/эмпирическая тема; generic migration planning уже известен, algorithmic novelty не установлена."
+    },
+    {
+      "id": "B202-ACCESSIBLE-STRUCTURAL-COAUTHORING",
+      "title": "Незрячий и зрячий соавторы вместе изменяют редактируемую структуру",
+      "retained_goal_exact": {
+        "id": "S107-DATA-4",
+        "title": "INTERACTIVE-PROGRAMMING-ACCESSIBILITY",
+        "finished_job": "Самостоятельно создать или изменить структуру.",
+        "whole_alternative": "Для authoring — полные Umwelt/A11yBoard; для change review — Diffscriber; Arboretum для structural understanding, с AT expert. Равно информированный эксперт может адаптировать весь процесс."
+      },
+      "person_and_whole_result": "Незрячий автор самостоятельно создаёт и меняет элементы и отношения общей цифровой структуры, пока коллега редактирует связанные части. Итог — пригодный редактируемый документ/схема и возможность каждого продолжить собственную содержательную правку. Прослушивание чужих изменений и согласие пары сами по себе этого не доказывают.",
+      "fresh_primary_evidence": {
+        "identity": "Co11ab: Augmenting Accessibility in Synchronous Collaborative Writing for People with Vision Impairments; CHI 2022, DOI 10.1145/3491102.3501918.",
+        "source_kind_and_activity": "Первичное исследование: formative работа с 8 screen-reader users; exploratory evaluation с 15 и naturalistic sessions трёх знакомых mixed-ability пар. В последних пары дописывали, переставляли пункты и редактировали общий blog post. Это наблюдаемое цифровое создание текста, не запрос на наш будущий редактор.",
+        "known_operation": "Chrome extension сохраняет Google Docs editing и добавляет location query, follow без потери собственного курсора, jump к соавтору, proximity cues и audio overview. Эти actions уже известны.",
+        "evaluation_and_fit_limit": "Авторы изучали качественную координацию; успех/неуспех завершения заданий не измеряли. Текстовое соавторство напрямую релевантно взаимодействию, но доказательство самостоятельного редактирования произвольного графа отсюда не следует. Текущая совместимость extension не проверена."
+      },
+      "ready_whole_process_and_same_information_expert": "Для структурного authoring — полный подходящий A11yBoard/Umwelt или доступный редактор структуры; native object/group/connect commands, история/Undo, change review Diffscriber, coauthor communication, собственные AT настройки и macros. Для текста Google Docs + Co11ab уже предоставляет значительную часть работы. Равно информированные AT user и adaptive expert могут сами организовать joint focus, групповые правки и проверку, имея те же объекты, relations и требования.",
+      "conditional_operation": {
+        "input": "Редактируемая структура с настоящими объектами/отношениями, доступные commands, задача авторов, их отдельные позиции и выбранная совместная область. Произвольную картинку не считаем уже распознанной структурой.",
+        "trigger_and_changed_action": "При изменении связанной группы система использует native group/relationship edit как одну содержательную операцию: изменить размещение/вложенность/связи выбранной группы, сохранив явно указанные внешние отношения. Из Co11ab переносится независимость собственного focus и follow; уведомления связываются с затронутой relation neighbourhood, а соавтор может перейти к реальным endpoints и продолжить правку штатной командой. Совместная область не захватывает личный курсор и не блокирует другого автора.",
+        "output": "Изменённая цифровая структура, пригодная дальнейшим правкам обоих авторов, с доступным переходом к затронутым объектам и отношениям. Нужная операция меняет artifact, а не только объясняет его.",
+        "authored_delta_and_question": "Это содержательное уточнение прежних C192/P194, а не новая линия: помогает ли relation-scoped coordination вместе с native structural edits довести смешанное соавторство до корректного изменения при nonlocal relations лучше, чем полный native authoring + Co11ab-style location/follow + expert macros? Группы, relation edits и private/follow focus уже известны; полезность выбранной связи между ними — гипотеза.",
+        "hard_choice": "Граница уведомлений по геометрической близости либо по явно затронутым отношениям. Второе может помочь с дальними endpoints, но в плотной структуре перегрузить пользователя; автору нужна возможность выбрать область, а не принудительное follow."
+      },
+      "authored_example_and_negative": "Невыполненный пример: один автор переносит группу шагов процесса, другой меняет её вход/выход; надо сохранить конкретные внешние связи и затем каждому самостоятельно добавить нужное изменение. Relation-scoped переход может сократить повторный поиск endpoints. Если схема проста, native grouping и согласованная устная работа уже дают правильный результат, дополнительный слой лишний. На изображении без надёжной object/relation model перенос не готов; на тексте Co11ab уже может быть достаточен.",
+      "materials_independent_outcome_and_scale": "Есть реально прочитанные Co11ab method/study tasks и прежние A11yBoard/Diffscriber anchors; актуальные runnable stack и совместимость не установлены. Нужны редактируемые структуры, заранее независимо заданные требуемые/сохраняемые relations и последующие задачи каждого автора. Сравнивать правильность целой структуры и самостоятельное продолжение, время/ошибки, распределение труда. Синтаксическая валидность, совпадение мнений и assisted success не являются learning transfer или semantic-intent oracle.",
+      "one_person_cost_and_falsifier": "Ограниченный authoring adapter и эмпирическая постановка возможны для одного разработчика при доступном native editor. Проверка AT реальными пользователями, accessible recruitment/consent, совместимость, обучение shortcuts, настройка и обслуживание требуют отдельных ресурсов; их наличие не предполагается. Учитываются обе стороны пары, verbal coordination, setup, ошибочные правки и восстановление. Если полный equally informed native workflow столь же надёжен и требует меньше усилий, достаточно reuse; не спасать идею отсутствующей микрофункцией.",
+      "overlap_and_distance": [
+        "166-collaboration-nearest-sol.json: Co11ab тогда только discovery; теперь фактическое method/study чтение. Это не глобально новое семейство.",
+        "192-review-accessible-authoring-concepts-sol.json#C192-RELATIONAL-STRUCTURE-AUTHORING и 194-human-thesis-pitches-sol.json#P194-ACCESSIBLE-COAUTHORING-REVISION — ближайшие собственные retained concepts; broad authoring/review combination уже сохранена.",
+        "195 mixed-ability tactile workflow — partial source fit, не доказательство цифрового coauthoring; Co11ab добавляет иной настоящий input/action context.",
+        "Standalone HCI/devtool reframe. DBeaver/SQL не обязателен; редактор query diagram не получает доступность автоматически из существующего plan tree."
+      ],
+      "status": "Известное authoring/coauthoring ядро; условная инженерная и эмпирическая доработка, не доказанная новизна и не собственная user study."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://www.microsoft.com/en-us/research/publication/codeplan-repository-level-coding-using-llms-and-planning-2/",
+      "scope": "Publication body/abstract and bibliographic lines; author mechanism/evaluation summary only, full paper not read. July 2024 publication."
+    },
+    {
+      "url": "https://github.com/microsoft/codeplan",
+      "scope": "Archive notice and README lines190–273: contents, source/target/pred structure, quick-start, metric scripts; not selected code/data or full license text. Mutable default branch, no commit pin acquired."
+    },
+    {
+      "url": "https://maitraye.github.io/files/papers/BVI_CW_CHI22.pdf",
+      "scope": "Title/intro, formative task/procedure §3, system §5 selected lines576–648, evaluation §6 lines751–868, findings selected §7.2 and discussion/conclusion excerpts. Full 18-page PDF accessible, not every paragraph read. CHI2022; naturalistic task success not measured."
+    }
+  ],
+  "discovery_only": [
+    "https://openreview.net/pdf?id=d0A2pc2kFp",
+    "https://vis.mit.edu/pubs/pointing-at-data-together/",
+    "https://guoanhong.com/papers/CHI22-CollabAlly.pdf",
+    "https://dgergle.soc.northwestern.edu/resources/Das-BVI_CW_TOCHI22.pdf"
+  ],
+  "execution": {
+    "domain_runs": false,
+    "install": false,
+    "provider_calls": false,
+    "human_study": false,
+    "changes": "Только этот новый JSON. Старые материалы и shared map не менялись. Проверена структура собственного JSON; это не запуск предметных систем."
+  },
+  "breadth_note": "Две разные целые работы сохранены отдельно: consumer transition и самостоятельное структурное соавторство. Нет winner, новой обязательной API-учётной записи или автоматического продолжения в fixture."
+}

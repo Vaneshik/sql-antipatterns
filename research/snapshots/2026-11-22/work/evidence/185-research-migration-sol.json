@@ -1,0 +1,203 @@
+{
+  "id": "M185-RESEARCH-ARTIFACT-NATIVE-MIGRATION",
+  "title": "Версии codebook, ответов разметчиков и расчёта: допустимое объединение и незавершённое разделение",
+  "status": "FROZEN_FINITE_NATIVE_RESULT_V2_COMPLETE_V3_NEEDS_RELABELING",
+  "parent_concept": {
+    "file": "evidence/184-developer-transfers-sol.json",
+    "id": "X184-RESEARCH-ARTIFACT-EVOLUTION",
+    "relation": "Один выполненный контролируемый случай исходной операции, не подтверждение пользы для реальной исследовательской команды."
+  },
+  "actual_read_scope": [
+    "184-developer-transfers-sol.json: первая карточка целиком до выполнения; её перенос versioned migration на codebook/annotations/analysis.",
+    "Все созданные исходные данные, декларации и SQL этого эксперимента; затем фактические CSV/JSON и логи. Новых первичных веб-источников в 185 нет."
+  ],
+  "provenance": {
+    "kind": "AUTHOR_CONSTRUCTED_CONTROLLED_BUNDLE",
+    "real_research_corpus": false,
+    "human_participants": 0,
+    "description": "4 синтетических объекта, 2 разметчика, 8 отдельных ответов. Содержание конкретных инцидентов не моделировалось; значения категорий — объявленные ответы, а не истинные причины.",
+    "originals": "experiments/185/migration/source-v1/",
+    "meanings_and_expected": "experiments/185/migration/declared/"
+  },
+  "independent_precommit": {
+    "created_utc": "2026-11-22T15:22:40.625804+00:00",
+    "contract_sha256": "977a4b26b5d55f542169da0282985db5c7ef161f29f8d0dd7f8ee3a77dfde94e",
+    "expected_sha256": "424d68e9b7f85227014be3c32cfdbe469c144b6ac0cb49be2767d8b944cd2a69",
+    "raw_answers_sha256": "4cfeb09a4413aed4780d549168cdc947fa6369c1427aa1410ea883fe593d5b46",
+    "timing": "Ручные ожидаемые значения зафиксированы перед выполнением SQL. Transform не читает expected-before-transform.json; отдельный verify читает его после записи результатов.",
+    "independence_boundary": "Это внешний для transform заранее заданный task specification, а не полученная из его ответа истина. Один автор составил маленькую задачу и скрипт; нет независимой человеческой экспертизы или рандомизированного исследования."
+  },
+  "units": {
+    "annotation": "Один ответ одного разметчика по объекту; все 8 идентичностей сохраняются.",
+    "item": "Один из четырёх объектов; два ответа по нему не считаются двумя объектами.",
+    "category_counts": "votes — число ответов; items — DISTINCT item_id внутри категории. Один спорный объект входит в несколько категорий, поэтому суммы items по категориям не обязаны давать 4.",
+    "rater": "Расчёт по rA/rB остаётся отдельным; ответы не сливаются в одну коллективную метку."
+  },
+  "operation": {
+    "input": [
+      "v1 codebook: network/disk/application",
+      "CSV исходных per-rater ответов и v1 analysis.sql",
+      "Заранее заданные v2/v3 смыслы, mapping CSV, обновлённый v2 SQL"
+    ],
+    "native_actions": [
+      "Python csv импортирует ответы и map в SQLite 3.51.2.",
+      "SQL CREATE TABLE AS SELECT с JOIN materializes v2; annotation_id/item_id/rater_id, исходная категория и instruction_version сохраняются.",
+      "Выполняются GROUP BY, COUNT(DISTINCT), расчёт расхождений и выбор затронутых объектов по v1 и v2 SQL.",
+      "Для v3 SQL переносит только application в resolved, остальные ответы — в pending-relabeling с требуемым новым фактом. Hardware/configuration не назначаются.",
+      "Отдельный verify сравнивает результаты с frozen expected, проверяет полные идентичности и неизменность исходных байтов."
+    ],
+    "output": [
+      "version-v2/: новый codebook, CSV ответов с provenance, SQL анализа, фактический расчёт и ограниченный статус завершения",
+      "version-v3-pending/: codebook, resolved CSV, pending-relabeling CSV, частичный расчёт и явный запрет считать весь dataset готовым",
+      "native.sqlite, transforms.sql, скрипты и точные логи"
+    ],
+    "authored_not_borrowed_algorithm": "Конкретные смыслы категорий, mapping и критерии задачи авторские. Join/filter/group/export — обычные готовые операции, не новый migration framework."
+  },
+  "results": {
+    "v1": {
+      "answers": 8,
+      "items": 4,
+      "application_votes_items": [
+        3,
+        2
+      ],
+      "disk_votes_items": [
+        3,
+        2
+      ],
+      "network_votes_items": [
+        2,
+        2
+      ],
+      "disagreement_items": [
+        "item01",
+        "item03"
+      ]
+    },
+    "v2": {
+      "status": "COMPLETE_UNDER_DECLARED_UNION",
+      "answers": 8,
+      "items": 4,
+      "application_votes_items": [
+        3,
+        2
+      ],
+      "infrastructure_votes_items": [
+        5,
+        3
+      ],
+      "per_rater": {
+        "rA": {
+          "application": 1,
+          "infrastructure": 3
+        },
+        "rB": {
+          "application": 2,
+          "infrastructure": 2
+        }
+      },
+      "disagreement_items": [
+        "item01"
+      ],
+      "caution": "Укрупнение network+disk уменьшило расхождения; это не измерение роста accuracy/качества разметчиков."
+    },
+    "v3": {
+      "status": "NEEDS_RELABELING",
+      "complete": false,
+      "resolved_answers": [
+        "a02",
+        "a07",
+        "a08"
+      ],
+      "pending_answers": [
+        "a01",
+        "a03",
+        "a04",
+        "a05",
+        "a06"
+      ],
+      "pending_items": [
+        "item01",
+        "item02",
+        "item03"
+      ],
+      "fully_resolved_items": [
+        "item04"
+      ],
+      "hardware_votes": null,
+      "configuration_votes": null,
+      "why": "Новая ось hardware/configuration отсутствует и в сохранённых v1 network/disk. Это не обратное разделение по известным старым меткам: нужны новые факты и повторная разметка. Null означает неизвестность, не ноль."
+    },
+    "verification": {
+      "all_8_checks_passed": true,
+      "file": "experiments/185/migration/logs/verification.json",
+      "scope": "Точные конечные данные/расчёты, сохранение исходных единиц и ожидаемый отказ полного v3; не общий proof корректности любых семантических миграций."
+    }
+  },
+  "execution": {
+    "actual_domain_run": true,
+    "native_stack": {
+      "python": "3.12.14 (main, Aug 12 2026, 13:57:54) [GCC 15.3.0]",
+      "sqlite": "3.51.2"
+    },
+    "started_utc": "2026-11-22T15:25:07.649268+00:00",
+    "ended_utc": "2026-11-22T15:25:07.683957+00:00",
+    "commands": [
+      {
+        "command": [
+          "/run/current-system/sw/bin/python3",
+          "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/185/migration/run_native.py"
+        ],
+        "cwd": "/home/vnshk/Documents/Codex/2026-11-22/new-chat",
+        "started_utc": "2026-11-22T15:25:07.606201+00:00",
+        "exit_code": 0,
+        "elapsed_seconds": 0.08452754799509421
+      },
+      {
+        "command": [
+          "/run/current-system/sw/bin/python3",
+          "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/185/migration/verify.py"
+        ],
+        "cwd": "/home/vnshk/Documents/Codex/2026-11-22/new-chat",
+        "started_utc": "2026-11-22T15:25:07.690739+00:00",
+        "exit_code": 0,
+        "elapsed_seconds": 0.045808134018443525
+      }
+    ],
+    "script_internal_elapsed_seconds": 0.034705220023170114,
+    "logs": "experiments/185/migration/logs/",
+    "failure_boundary": "DuckDB CLI не найден; установка не предпринималась. Два фактических вызова Python завершились exit 0, stderr пуст. Неполный v3 — ожидаемый результат task, а не авария инструмента.",
+    "network_or_provider_calls": 0,
+    "services_or_containers": 0,
+    "cleanup": "Созданы только собственные retained files; процессы завершены. Ничего удалять/останавливать вне эксперимента не требуется."
+  },
+  "whole_comparator_and_contribution": {
+    "ready_process": "Равноосведомлённый эксперт с теми же codebook, исходными ответами, mapping и missing-fact policy выполняет готовые CSV/SQL/Python операции и обновляет анализ. Полный процесс native tools уже достаточен; Label Studio/MPS в 185 не запускались.",
+    "borrowed_scope": "184 заимствовал versioned migration/dependency discipline из language tooling и сохранение annotations/анализа из готовых research workflows. Здесь реализован конкретный data-operation, не проверена работа исходных workbench/UI.",
+    "supported": "Механическая выполнимость одного заранее определённого merge с несколькими связанными артефактами и отдельный корректно незавершённый split.",
+    "not_supported": "Человеческая польза, ускорение сопровождения, construct validity, истинность причин, автоматическое восстановление нового смысла, общий новый алгоритм, полнота любых реальных данных."
+  },
+  "independent_outcome_cost_and_negative": {
+    "outcome": "Совпадение с predeclared counts и expected refusal, сохранение каждой исходной аннотации и линков, изменённый SQL действительно считает новую категорию.",
+    "full_costs": "Нужны автор смысла/решения об объединении, составление mappings, raw per-rater данные, обновление расчётов и ручной review. Их время не измерялось. Для v3 нужны сбор новых фактов и relabeling; эти действия не выполнены.",
+    "runtime_cost_scope": "Около 0.085 s native invocation и 0.046 s verify на 8 строках, включая startup; не benchmark, не cached performance и не довод о выгоде.",
+    "native_enough_negative": "Ручной native процесс уже получил весь допустимый v2 результат. Если сопровождение эксперта столь же надёжно и дешево, отдельный migration product не получает преимущества; v3 остаётся pending независимо от интерфейса.",
+    "next_scope": "Реальная польза требует иной отдельной оценки на содержательно более широких связанных изменениях. Временная граница одного controlled run не запрещает будущие domain executions."
+  },
+  "materials": {
+    "root": "experiments/185/migration/",
+    "manifest": "experiments/185/migration/manifest.json",
+    "manifest_sha256": "716bb96b692b9eedc730a4009291719b212fab39fb88db430f81a67edb4cab51",
+    "retained_files": 34,
+    "all_frozen_inputs_unchanged": true,
+    "expected_not_edited_after_output": true
+  },
+  "actual_read_urls": [],
+  "execution_claims_excluded": [
+    "no human study",
+    "no provider/model invocation",
+    "no source MPS/LabelStudio runtime",
+    "no general semantic preservation proof",
+    "no complete v3 dataset"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "cycle": "062",
+  "task": "Admin chooses and communicates differentiated per-group query scan caps for self-service rollout",
+  "overlap": "053 already covered BigQuery dry-run/maximum bytes billed. New evidence is demand for role-dependent application policy and readable refusal, not a new byte-limit mechanism. Exact selected issue URL rg across evidence JSON returned no match; an initial glob check failed and was replaced with a successful all-evidence search.",
+  "case": {
+    "url": "https://github.com/metabase/metabase/issues/83701",
+    "title": "Per-group BigQuery query cost limit (maximum bytes billed)",
+    "read_scope": "Issue body and its one comment via GitHub connector; comment only links internal tracking, not followed. No linked issue/patch read.",
+    "created_at": "2026-10-05T22:09:37Z",
+    "fetched_status": "open",
+    "updated_at": "2026-11-04T19:38:29Z",
+    "attribution": "Maintainer-relayed customer request, not a directly interviewed user or independently verified billing incident.",
+    "actual_report": "One expensive query reportedly consumed most of a day's spend and affected other users. Customer wants confidence to expand self-service access.",
+    "requested_action": "Apply lower per-question byte caps for nontechnical groups, higher/unlimited caps for admins, most permissive cap for multi-group members, and readable rejection messages. These are requested policy choices, not accepted implementation or universally safe defaults.",
+    "closure": "No substantive response or implemented resolution established by body plus one tracking comment. Requested connection-level feature is linked but not inspected.",
+    "absent": "Actual SQL, pricing configuration, billed job data, budget amounts, group mappings and observed failure behavior."
+  },
+  "official_mechanism": {
+    "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs",
+    "read_scope": "Pricing models387–408, quota419–425, estimate429–434, query cap701–734, cancellation790–792 and budgets798–802. Current documentation, no cloud execution.",
+    "verified": "On-demand bills data volume; capacity pricing uses slots. Native maximum bytes billed rejects an over-limit pre-execution estimate without query charge. Clustered-table estimates can exceed eventual billed bytes. Daily project/user quotas cap processed volume. Budget alerts notify. Nonclustered LIMIT does not reduce scanned bytes; clustered LIMIT can. Cancellation is described as freeing capacity, not a no-charge guarantee.",
+    "distinctions": "Estimate is information; configured per-query cap is enforcement for its pricing scope; daily quota is cumulative control; alert is notification. A per-query bound alone is not a whole-day budget. No rates or spending prediction inferred."
+  },
+  "possible_contribution": "A bounded policy preview explaining which configured group/connection cap applies to a pending query, its origin and a refusal reason, without silently raising it. Straightforward application configuration/integration may fully satisfy the need; no new optimization or policy-combination theory established.",
+  "strong_same_information_baseline": "Native per-query settings/API plus administrator-maintained explicit group-cap table and the same estimate/error information. For an existing application, a simple configured dispatch rule and readable native error are stronger than an advisory-only warning. Do not claim broader Metabase absence from this issue.",
+  "required_inputs": "Authoritative group memberships and explicit precedence/default policy, effective connection/job settings, pricing mode, estimate validity and refusal text. Missing mode or policy means unresolved explanation, not guessed cap.",
+  "testable_residual": "Against that same-information baseline, can users/admins identify the effective cap and appropriate action (reduce scan, choose permitted workflow, or ask owner) with fewer policy mistakes? Oracle must be independently declared organization policy, not the preview output.",
+  "falsifier": "Simple settings plus documentation/error already yield the same decisions, or the request is resolved by native/application configuration alone; then reuse is sufficient. This case supplies demand but no evaluation task dataset or measured benefit.",
+  "scope": "No spend, paid query, database/runtime, code, security test, fixtures, deployment or financial advice; one case and one official mechanism source, no winner/global novelty claim."
+}

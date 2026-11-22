@@ -1,0 +1,101 @@
+{
+  "id": "042-DBEAVER",
+  "date": "2026-11-22",
+  "status": "Officialdocs+actualopensourcecode/testreading; noinstalledapp/runtime",
+  "version_scope": {
+    "repo": "dbeaver/dbeaver",
+    "branch": "devel",
+    "pin": "8079e14839b3eac80b9f60044a9751bd66a5b07e",
+    "version": "Exactdevelopmentcommit, not a verifiedreleasedproductversion oruserinstalledversion. Currentdocsread2026-11-22 maycovernewercommercialfeatures.",
+    "edition": "Native semanticmodel/completion code existsinpublicCommunityrepository; commercialAIerrorfix availability takenfromofficialdocsonly. No claimallfeatures identicalacrosseditions."
+  },
+  "files": [
+    {
+      "path": "plugins/org.jkiss.dbeaver.model.sql/src/org/jkiss/dbeaver/model/sql/semantics/model/select/SQLQueryRowsTableDataModel.java",
+      "url": "https://github.com/dbeaver/dbeaver/blob/8079e14839b3eac80b9f60044a9751bd66a5b07e/plugins/org.jkiss.dbeaver.model.sql/src/org/jkiss/dbeaver/model/sql/semantics/model/select/SQLQueryRowsTableDataModel.java",
+      "sha256": "df2b439432f5b2917caa4d7e7993ca516729444b9c4cebeac02d512dc4337f2b"
+    },
+    {
+      "path": "plugins/org.jkiss.dbeaver.model.sql/src/org/jkiss/dbeaver/model/sql/semantics/model/expressions/SQLQueryValueReferenceExpression.java",
+      "url": "https://github.com/dbeaver/dbeaver/blob/8079e14839b3eac80b9f60044a9751bd66a5b07e/plugins/org.jkiss.dbeaver.model.sql/src/org/jkiss/dbeaver/model/sql/semantics/model/expressions/SQLQueryValueReferenceExpression.java",
+      "sha256": "6b822326bd6e29cd2306774611a857824398b904f4472d70145e2d8599c66ee6"
+    },
+    {
+      "path": "plugins/org.jkiss.dbeaver.model.sql/src/org/jkiss/dbeaver/model/sql/semantics/completion/SQLQueryCompletionAnalyzer.java",
+      "url": "https://github.com/dbeaver/dbeaver/blob/8079e14839b3eac80b9f60044a9751bd66a5b07e/plugins/org.jkiss.dbeaver.model.sql/src/org/jkiss/dbeaver/model/sql/semantics/completion/SQLQueryCompletionAnalyzer.java",
+      "sha256": "e60d6fbe1f4f91a6513d7df8548eb5135787bbb0ca50e49b89e8ec6d4c0f2466"
+    },
+    {
+      "path": "test/org.jkiss.dbeaver.test.platform/src/org/jkiss/dbeaver/model/sql/analyzer/SQLQueryCompletionAnalyzerTest.java",
+      "url": "https://github.com/dbeaver/dbeaver/blob/8079e14839b3eac80b9f60044a9751bd66a5b07e/test/org.jkiss.dbeaver.test.platform/src/org/jkiss/dbeaver/model/sql/analyzer/SQLQueryCompletionAnalyzerTest.java",
+      "sha256": "a1e65dc67dcbf9caa2403d8bf8473baa76293966f524a5a7051e7b6645a816f0"
+    }
+  ],
+  "three_developer_actions": [
+    {
+      "id": "DB42-TABLE",
+      "action": "Resolve orcorrecta referencedtable/schema/alias before execution",
+      "mechanism": "SQLQueryRowsTableDataModel resolvescandidateobjects, expandAliases, acceptsDBSEntitytable/view, appendsrecognizedsource tocontext. Failureusespartialresolution andappendsTable-not-foundproblem underobservedcandidateconditions.",
+      "code_scope": "SQLQueryRowsTableDataModel.java:160-194; resolveRowDataImpl204-251errorpaths read",
+      "context": "Liveconnectionmetadata/activecatalog/schema andlocalrow-sourcecontext; dummy/unresolvedmetadata andtreat-errors-as-warnings are separatemodes. Nameerror isnotSQLresultsemantics.",
+      "verified_quickfix": "Not verified; marker/contextresolution only, do notclaimautomaticSQLrepair.",
+      "example": "OfficialSQLCodeEditordocs sayunknownBiographycolumn/nonexistentobject highlighted; tablecode supplies correspondingmissingrelationproblem. Example documentation, not localexecution.",
+      "test_scope": "No isolatedtable-error test auditedhere."
+    },
+    {
+      "id": "DB42-COLUMN",
+      "action": "Correctanillegal/unboundqualifiedcolumnreference usingFROM/localcontext",
+      "mechanism": "SQLQueryValueReferenceExpression resolvescolumn/pseudocolumn/localvariable andqualifiedsource, propagatesdefinition/type/origin. Observedmissingtargetpath appendsInvalidcolumnreference andUNKNOWN; illegal/incomplete paths haveownmessages.",
+      "code_scope": "SQLQueryValueReferenceExpression.java:111-147,345-386,405-414",
+      "context": "Queryrow-sources/aliases, connectionpseudo-columns andmetadata-drivenresultcolumns. Doesnotinferbusinessintent.",
+      "verified_quickfix": "No concrete quickfiximplementationtested/read; doesnotestablishambiguous-joinrepair.",
+      "example": "Officialdocs b.id absentfromFROM ishighlighted. Sourcehasresolution/diagnosticmechanism, not apromisefullPostgreSQLvalidation.",
+      "test_scope": "No exactb.idassertion run orread; generalcompletiontestseparatelyinspected."
+    },
+    {
+      "id": "DB42-COMPLETE",
+      "action": "Insertacontextualcolumnproposal atcaret, includingqualifiedaliascompletion",
+      "mechanism": "SQLQueryCompletionAnalyzer.prepareContextfulCompletion consumescompletionSets, buildsreplacementtext/position/length andde-duplicatesproposaltext. TestColumnNamesCompletion constructsTable1Col1/2/3 andassertsthoseproposalsforSELECT|FROMTable1,WHERE|,Table1.|,alias t.|.",
+      "code_scope": "SQLQueryCompletionAnalyzer.java:117-150; SQLQueryCompletionAnalyzerTest.java:269-328",
+      "context": "Caretposition+recognizedsemanticquerycontext+catalogfixtures. These aremockconfiguredtables, notactualdatabasequerytests.",
+      "verified_quickfix": "Replacementproposal construction verifiedinstaticsource; not a provensemanticerrorquickfix or executedUIedit.",
+      "test_scope": "Concretefixture/assertionsread; noJUnit/UIexecution."
+    }
+  ],
+  "official_docs": [
+    {
+      "url": "https://dbeaver.com/docs/dbeaver/SQL-Code-Editor/",
+      "scope": "Queryanalysissettings584-598",
+      "facts": "Enablesalias/table/nameanalysis; ReadDatabaseTables/Columns enablesrealobjectvalidation andmaybecostly. Generalgrammar/editorcontext doesnotimplyallDBMSsemanticvalidation."
+    },
+    {
+      "url": "https://dbeaver.com/docs/dbeaver/AI-error-explanation/",
+      "scope": "554-571",
+      "facts": "Docs explicitlyrestrictAIerrorfix toLite/Enterprise/Ultimate; afterqueryerrorExplainandFixopensAIChatwithsuggestion, Executeappliesquery. Not Communitynative deterministicquickfix; commercialimplementationnotaudited."
+    },
+    {
+      "url": "https://dbeaver.com/docs/dbeaver/SQL-Assist-and-Auto-Complete/",
+      "scope": "Search/readsummary ofsemanticcompletionrequirements; concretecode/testaboveprimaryforexecutionmechanism",
+      "facts": "Semanticcompletionusesgrammarandrequiressemanticanalysis/metadataoptions; thisisnotanewcapabilitycreatedbyourplugin."
+    }
+  ],
+  "comparison_with_project": {
+    "already_native_overlap": [
+      "Editorsemanticnames/scope/schemaresolution",
+      "Context-awareproposals andtokenreplacementlocations",
+      "Explanations/fixsuggestionsavailablecommerciallyviaAI; genericIDEassistantnoveltyclaimunsupported"
+    ],
+    "project_distinct_observed_artifacts": [
+      "CurrentAnalyzerconsumesCalcitetypedRelNode+catalogmetadata forparticularrelationalrules;035window/arrayhelpers extractframe/Uncollectfacts withbackendcontractseparate.",
+      "041optionaldeclaredmetricbinding comparesSQLASTagainstexplicitexternalmeasurecontract; unboundUNKNOWN. Theseareisolatedresearchartifacts, not deliveredDBeaverfeatures."
+    ],
+    "not_established": [
+      "NativeDBeavermissingallwindow/array/metricreasoning—noexhaustivecodeauditperformed",
+      "Ourdiagnosticsmoreaccurate/useful than nativeorAI",
+      "Liveintegration/runtime/UXparity",
+      "FullPostgreSQLgrammar/semanticsupport fromclasspresence"
+    ]
+  },
+  "adaptable_next_step": "If productintegrationislaterscoped, reuse nativeeditorlocations/connectioncontext/completion infrastructure and present narrowlysource-backeddiagnosticfacts. Comparewithnativeproblemmarkers/manualchecklist+AI whenavailable; no genericIDEendtoend novelty.",
+  "scope": "Noappinstall/browser/userdata/SQL/parser/JVM/tests/runtime/APIAIcalls, no product/main/statechanges. Source/tmpreads andthisevidenceartifactonly."
+}

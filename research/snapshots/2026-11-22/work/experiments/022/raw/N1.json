@@ -1,0 +1,418 @@
+{
+  "experiment" : "EXP-022-STAGE0",
+  "case" : "N1",
+  "query" : "SELECT DISTINCT a,b FROM vkr022_n1.samples",
+  "arm" : "stock",
+  "server" : [ {
+    "data_directory" : "/tmp/vkr022-pg.JiWiIO/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "38617",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+  } ],
+  "jdbcDriverVersion" : "42.7.8",
+  "setupStatus" : "success",
+  "loadedMetadata" : [ {
+    "schema" : "vkr022_n1",
+    "table" : "samples",
+    "binding" : [ {
+      "oid" : 16402,
+      "database" : "postgres",
+      "search_path" : "\"$user\", public"
+    } ],
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "a",
+      "attnotnull" : true,
+      "type_oid" : 23
+    }, {
+      "attnum" : 2,
+      "attname" : "b",
+      "attnotnull" : true,
+      "type_oid" : 23
+    } ],
+    "constraints" : [ {
+      "oid" : 16405,
+      "conname" : "samples_a_not_null",
+      "contype" : "n",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    }, {
+      "oid" : 16406,
+      "conname" : "samples_b_not_null",
+      "contype" : "n",
+      "conkey" : "{2}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    } ],
+    "indexEvidence" : [ ],
+    "fields" : [ {
+      "nullable" : false,
+      "name" : "a",
+      "type" : "INTEGER NOT NULL"
+    }, {
+      "nullable" : false,
+      "name" : "b",
+      "type" : "INTEGER NOT NULL"
+    } ],
+    "keys" : [ ]
+  } ],
+  "initialRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "initialProperties" : [ {
+    "kind" : "distinct",
+    "nodeId" : 8,
+    "scopeId" : 8,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 11.640077
+  } ],
+  "initialPlan" : "LogicalAggregate(group=[{0, 1}])\n  LogicalProject(a=[$0], b=[$1])\n    LogicalTableScan(table=[[vkr022_n1, samples]])\n",
+  "initialTree" : {
+    "id" : 8,
+    "type" : "LogicalAggregate",
+    "attributes" : {
+      "group" : "{0, 1}"
+    },
+    "fields" : [ "a: INTEGER NOT NULL", "b: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 7,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "a" : "$0",
+        "b" : "$1"
+      },
+      "fields" : [ "a: INTEGER NOT NULL", "b: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 6,
+        "type" : "LogicalTableScan",
+        "attributes" : {
+          "table" : "[vkr022_n1, samples]"
+        },
+        "fields" : [ "a: INTEGER NOT NULL", "b: INTEGER NOT NULL" ],
+        "inputs" : [ ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "finalRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "finalProperties" : [ {
+    "kind" : "distinct",
+    "nodeId" : 8,
+    "scopeId" : 8,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 11.640077
+  } ],
+  "finalPlan" : "LogicalAggregate(group=[{0, 1}])\n  LogicalProject(a=[$0], b=[$1])\n    LogicalTableScan(table=[[vkr022_n1, samples]])\n",
+  "finalTree" : {
+    "id" : 8,
+    "type" : "LogicalAggregate",
+    "attributes" : {
+      "group" : "{0, 1}"
+    },
+    "fields" : [ "a: INTEGER NOT NULL", "b: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 7,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "a" : "$0",
+        "b" : "$1"
+      },
+      "fields" : [ "a: INTEGER NOT NULL", "b: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 6,
+        "type" : "LogicalTableScan",
+        "attributes" : {
+          "table" : "[vkr022_n1, samples]"
+        },
+        "fields" : [ "a: INTEGER NOT NULL", "b: INTEGER NOT NULL" ],
+        "inputs" : [ ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "changed" : false,
+  "emittedSql" : "SELECT DISTINCT a,b FROM vkr022_n1.samples",
+  "analyzerStatus" : "success",
+  "variants" : {
+    "originalExplain" : {
+      "sql" : "SELECT DISTINCT a,b FROM vkr022_n1.samples",
+      "result" : [ "HashAggregate", "  Group Key: a, b", "  ->  Seq Scan on samples" ],
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "original" : {
+      "sql" : "SELECT DISTINCT a,b FROM vkr022_n1.samples",
+      "result" : {
+        "metadata" : [ {
+          "label" : "a",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0,
+          "name" : "a",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "samples",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        }, {
+          "label" : "b",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0,
+          "name" : "b",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "samples",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        } ],
+        "rowCount" : 2,
+        "rows" : [ [ 1, 10 ], [ 2, 20 ] ],
+        "nullCountsByColumn" : [ 0, 0 ]
+      },
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualEmittedExplain" : {
+      "sql" : "SELECT DISTINCT a,b FROM vkr022_n1.samples",
+      "result" : [ "HashAggregate", "  Group Key: a, b", "  ->  Seq Scan on samples" ],
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualEmitted" : {
+      "sql" : "SELECT DISTINCT a,b FROM vkr022_n1.samples",
+      "result" : {
+        "metadata" : [ {
+          "label" : "a",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0,
+          "name" : "a",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "samples",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        }, {
+          "label" : "b",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0,
+          "name" : "b",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "samples",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        } ],
+        "rowCount" : 2,
+        "rows" : [ [ 1, 10 ], [ 2, 20 ] ],
+        "nullCountsByColumn" : [ 0, 0 ]
+      },
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "authoredMutant" : {
+      "sql" : "SELECT a,b FROM vkr022_n1.samples",
+      "result" : {
+        "metadata" : [ {
+          "label" : "a",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0,
+          "name" : "a",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "samples",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        }, {
+          "label" : "b",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0,
+          "name" : "b",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "samples",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        } ],
+        "rowCount" : 3,
+        "rows" : [ [ 1, 10 ], [ 1, 10 ], [ 2, 20 ] ],
+        "nullCountsByColumn" : [ 0, 0 ]
+      },
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "actualBagOracle" : {
+    "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT a,b FROM vkr022_n1.samples) EXCEPT ALL (SELECT DISTINCT a,b FROM vkr022_n1.samples)) UNION ALL ((SELECT DISTINCT a,b FROM vkr022_n1.samples) EXCEPT ALL (SELECT DISTINCT a,b FROM vkr022_n1.samples))) d",
+    "result" : {
+      "metadata" : [ {
+        "label" : "differences",
+        "jdbcType" : -5,
+        "typeName" : "int8",
+        "precision" : 19,
+        "scale" : 0,
+        "nullable" : 2,
+        "name" : "differences",
+        "className" : "java.lang.Long",
+        "schema" : "",
+        "table" : "",
+        "catalog" : "",
+        "displaySize" : 20,
+        "signed" : true,
+        "caseSensitive" : false,
+        "searchable" : true,
+        "currency" : false,
+        "autoIncrement" : false,
+        "readOnly" : false,
+        "writable" : true,
+        "definitelyWritable" : false
+      } ],
+      "rowCount" : 1,
+      "rows" : [ [ 0 ] ],
+      "nullCountsByColumn" : [ 0 ]
+    },
+    "status" : "success",
+    "recovery" : [ {
+      "alive" : 1
+    } ]
+  },
+  "mutantBagOracle" : {
+    "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT a,b FROM vkr022_n1.samples) EXCEPT ALL (SELECT a,b FROM vkr022_n1.samples)) UNION ALL ((SELECT a,b FROM vkr022_n1.samples) EXCEPT ALL (SELECT DISTINCT a,b FROM vkr022_n1.samples))) d",
+    "result" : {
+      "metadata" : [ {
+        "label" : "differences",
+        "jdbcType" : -5,
+        "typeName" : "int8",
+        "precision" : 19,
+        "scale" : 0,
+        "nullable" : 2,
+        "name" : "differences",
+        "className" : "java.lang.Long",
+        "schema" : "",
+        "table" : "",
+        "catalog" : "",
+        "displaySize" : 20,
+        "signed" : true,
+        "caseSensitive" : false,
+        "searchable" : true,
+        "currency" : false,
+        "autoIncrement" : false,
+        "readOnly" : false,
+        "writable" : true,
+        "definitelyWritable" : false
+      } ],
+      "rowCount" : 1,
+      "rows" : [ [ 1 ] ],
+      "nullCountsByColumn" : [ 0 ]
+    },
+    "status" : "success",
+    "recovery" : [ {
+      "alive" : 1
+    } ]
+  },
+  "captureStatus" : "completed",
+  "transactionRolledBack" : true
+}

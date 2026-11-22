@@ -1,0 +1,58 @@
+--- a/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java
++++ b/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java
+@@ -33,6 +33,7 @@
+ 
+     private static final ObjectMapper JSON = new ObjectMapper();
+     private static final Path WORKER = extractWorker();
++    private static int captureSequence = 0;
+ 
+     static List<Result> analyze(String sql, RelNode plan) {
+         Map<String, Object> nodes = new LinkedHashMap<>();
+@@ -40,6 +41,13 @@
+         export(plan, nodes, schema);
+         Map<String, Object> request = Map.of("sql", sql, "schema", schema,
+                 "analysis", Map.of("root", plan.getId(), "nodes", nodes));
++        String captureDirectory = System.getProperty("vkr022.profileDir");
++        if (captureDirectory != null) {
++            try {
++                Files.createDirectories(Path.of(captureDirectory));
++                JSON.writeValue(Path.of(captureDirectory).resolve(String.format("request-%03d.json", captureSequence++)).toFile(), request);
++            } catch (IOException e) { throw new IllegalStateException("EXP022 request capture failed", e); }
++        }
+         Process process = null;
+         Path output = null;
+         try {
+@@ -117,6 +125,23 @@
+         return result;
+     }
+ 
++    private static PostgresSchema.ConditionalMetadata conditionalMetadata(TableScan scan, List<String> name) {
++        var metadata=scan.getTable().unwrap(PostgresSchema.ConditionalMetadata.class);
++        if (metadata!=null && !metadata.qualifiedName().equals(name)) {
++            throw new IllegalArgumentException("EXP012 qualified relation identity mismatch");
++        }
++        return metadata;
++    }
++    private static List<List<Integer>> conditionalKeys(TableScan scan, List<String> name) {
++        var metadata=conditionalMetadata(scan,name);
++        return metadata==null ? List.of() : metadata.keys().stream()
++                .map(key -> List.of(key.compactPosition())).toList();
++    }
++    private static Object conditionalProvenance(TableScan scan, List<String> name) {
++        var metadata=conditionalMetadata(scan,name);
++        return metadata==null ? Map.of() : metadata;
++    }
++
+     private static void export(RelNode rel, Map<String, Object> nodes, Map<String, Object> schema) {
+         String id = Integer.toString(rel.getId());
+         if (nodes.containsKey(id)) {
+@@ -136,7 +161,8 @@
+             schema.put(name.getLast(), Map.of("strict", keys == null ? List.of() : keys.stream()
+                     .filter(key -> key.stream().allMatch(index -> !scan.getRowType().getFieldList()
+                             .get(index).getType().isNullable())).map(ImmutableBitSet::asList).toList(),
+-                    "nullable_unique", List.of()));
++                    "nullable_unique", conditionalKeys(scan, name),
++                    "experimental_provenance", conditionalProvenance(scan, name)));
+         }
+         if (rel instanceof Project project) {
+             node.put("projects", project.getProjects().stream().map(PropertyAnalysis::expression).toList());

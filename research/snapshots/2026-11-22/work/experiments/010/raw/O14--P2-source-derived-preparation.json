@@ -1,0 +1,271 @@
+{
+  "case" : "O14",
+  "program" : "P2-source-derived-preparation",
+  "programsSha256" : "f505b17c17351fd2248255dab098ba27898874d76cf68fb510c5ea43c2088c71",
+  "sql" : "SELECT bucket AS bucket FROM vkr007_14.items WHERE id<0 UNION SELECT bucket AS bucket FROM vkr007_14.items WHERE id>=0",
+  "baselineSha256" : "562b4ea03a1963b391735365fb65b14da3a4ec9efa1e9985e9e665f8c991ccf8",
+  "calciteBinaryPath" : "/root/.m2/repository/org/apache/calcite/calcite-core/1.42.0/calcite-core-1.42.0.jar",
+  "calciteBinarySha256" : "2ed5489201baab842001c95f939a0829849cf3cdaed9cdbf4b9078633c35792b",
+  "metadataParity" : [ {
+    "schema" : "vkr007_14",
+    "table" : "items",
+    "equal" : true,
+    "rowType" : "RecordType(INTEGER NOT NULL id, INTEGER bucket) NOT NULL",
+    "keys" : [ [ 0 ] ]
+  } ],
+  "beforePlan" : "LogicalUnion(all=[false])\n  LogicalProject(bucket=[$1])\n    LogicalFilter(condition=[<($0, 0)])\n      LogicalTableScan(table=[[vkr007_14, items]])\n  LogicalProject(bucket=[$1])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_14, items]])\n",
+  "initialPlanParity008" : true,
+  "beforeMetadata" : {
+    "nodes" : [ {
+      "id" : 19,
+      "type" : "LogicalUnion",
+      "rowType" : "RecordType(INTEGER bucket) NOT NULL",
+      "fields" : [ "bucket" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ],
+      "all" : false
+    }, {
+      "id" : 15,
+      "type" : "LogicalProject",
+      "rowType" : "RecordType(INTEGER bucket) NOT NULL",
+      "fields" : [ "bucket" ],
+      "allColumnsUnique" : false,
+      "uniqueKeys" : [ ],
+      "predicates" : [ ],
+      "projects" : [ "$1" ]
+    }, {
+      "id" : 14,
+      "type" : "LogicalFilter",
+      "rowType" : "RecordType(INTEGER NOT NULL id, INTEGER bucket) NOT NULL",
+      "fields" : [ "id", "bucket" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ "<($0, 0)" ]
+    }, {
+      "id" : 13,
+      "type" : "LogicalTableScan",
+      "rowType" : "RecordType(INTEGER NOT NULL id, INTEGER bucket) NOT NULL",
+      "fields" : [ "id", "bucket" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ]
+    }, {
+      "id" : 18,
+      "type" : "LogicalProject",
+      "rowType" : "RecordType(INTEGER bucket) NOT NULL",
+      "fields" : [ "bucket" ],
+      "allColumnsUnique" : false,
+      "uniqueKeys" : [ ],
+      "predicates" : [ ],
+      "projects" : [ "$1" ]
+    }, {
+      "id" : 17,
+      "type" : "LogicalFilter",
+      "rowType" : "RecordType(INTEGER NOT NULL id, INTEGER bucket) NOT NULL",
+      "fields" : [ "id", "bucket" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ">=($0, 0)" ]
+    }, {
+      "id" : 16,
+      "type" : "LogicalTableScan",
+      "rowType" : "RecordType(INTEGER NOT NULL id, INTEGER bucket) NOT NULL",
+      "fields" : [ "id", "bucket" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ]
+    } ]
+  },
+  "ruleConfigs" : [ {
+    "selectedId" : "PROJECT_FILTER_TRANSPOSE",
+    "rule" : "ProjectFilterTransposeRule",
+    "class" : "org.apache.calcite.rel.rules.ProjectFilterTransposeRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  }, {
+    "selectedId" : "PROJECT_MERGE",
+    "rule" : "ProjectMergeRule",
+    "class" : "org.apache.calcite.rel.rules.ProjectMergeRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  }, {
+    "selectedId" : "PROJECT_REMOVE",
+    "rule" : "ProjectRemoveRule",
+    "class" : "org.apache.calcite.rel.rules.ProjectRemoveRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  }, {
+    "selectedId" : "FILTER_MERGE",
+    "rule" : "FilterMergeRule",
+    "class" : "org.apache.calcite.rel.rules.FilterMergeRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  }, {
+    "selectedId" : "PROJECT_REDUCE_EXPRESSIONS",
+    "rule" : "ReduceExpressionsRule(Project)",
+    "class" : "org.apache.calcite.rel.rules.ReduceExpressionsRule$ProjectReduceExpressionsRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  }, {
+    "selectedId" : "FILTER_REDUCE_EXPRESSIONS",
+    "rule" : "ReduceExpressionsRule(Filter)",
+    "class" : "org.apache.calcite.rel.rules.ReduceExpressionsRule$FilterReduceExpressionsRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  }, {
+    "selectedId" : "UNION_FILTER_TO_FILTER",
+    "rule" : "SetOpToFilterRule",
+    "class" : "org.apache.calcite.rel.rules.SetOpToFilterRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  }, {
+    "selectedId" : "AGGREGATE_REMOVE",
+    "rule" : "AggregateRemoveRule",
+    "class" : "org.apache.calcite.rel.rules.AggregateRemoveRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  }, {
+    "selectedId" : "PROJECT_MERGE",
+    "rule" : "ProjectMergeRule",
+    "class" : "org.apache.calcite.rel.rules.ProjectMergeRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  }, {
+    "selectedId" : "PROJECT_REMOVE",
+    "rule" : "ProjectRemoveRule",
+    "class" : "org.apache.calcite.rel.rules.ProjectRemoveRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  } ],
+  "selectedProgram" : {
+    "id" : "P2-source-derived-preparation",
+    "ordered_rules" : [ "PROJECT_FILTER_TRANSPOSE", "PROJECT_MERGE", "PROJECT_REMOVE", "FILTER_MERGE", "PROJECT_REDUCE_EXPRESSIONS", "FILTER_REDUCE_EXPRESSIONS", "UNION_FILTER_TO_FILTER", "AGGREGATE_REMOVE", "PROJECT_MERGE", "PROJECT_REMOVE" ],
+    "purpose" : "bounded stock scalar preparation and official same-source UNION strategy; not exhaustive rule search"
+  },
+  "attemptEvents" : [ {
+    "rule" : "ProjectFilterTransposeRule",
+    "before" : true,
+    "matchedRootType" : "LogicalProject"
+  }, {
+    "rule" : "ProjectFilterTransposeRule",
+    "before" : false,
+    "matchedRootType" : "LogicalProject"
+  }, {
+    "rule" : "ProjectFilterTransposeRule",
+    "before" : true,
+    "matchedRootType" : "LogicalProject"
+  }, {
+    "rule" : "ProjectFilterTransposeRule",
+    "before" : false,
+    "matchedRootType" : "LogicalProject"
+  }, {
+    "rule" : "ReduceExpressionsRule(Project)",
+    "before" : true,
+    "matchedRootType" : "LogicalProject"
+  }, {
+    "rule" : "ReduceExpressionsRule(Project)",
+    "before" : false,
+    "matchedRootType" : "LogicalProject"
+  }, {
+    "rule" : "ReduceExpressionsRule(Project)",
+    "before" : true,
+    "matchedRootType" : "LogicalProject"
+  }, {
+    "rule" : "ReduceExpressionsRule(Project)",
+    "before" : false,
+    "matchedRootType" : "LogicalProject"
+  }, {
+    "rule" : "ReduceExpressionsRule(Filter)",
+    "before" : true,
+    "matchedRootType" : "LogicalFilter"
+  }, {
+    "rule" : "ReduceExpressionsRule(Filter)",
+    "before" : false,
+    "matchedRootType" : "LogicalFilter"
+  }, {
+    "rule" : "ReduceExpressionsRule(Filter)",
+    "before" : true,
+    "matchedRootType" : "LogicalFilter"
+  }, {
+    "rule" : "ReduceExpressionsRule(Filter)",
+    "before" : false,
+    "matchedRootType" : "LogicalFilter"
+  }, {
+    "rule" : "SetOpToFilterRule",
+    "before" : true,
+    "matchedRootType" : "LogicalUnion"
+  }, {
+    "rule" : "SetOpToFilterRule",
+    "before" : false,
+    "matchedRootType" : "LogicalUnion"
+  } ],
+  "productionEvents" : [ ],
+  "afterPlan" : "LogicalUnion(all=[false])\n  LogicalProject(bucket=[$1])\n    LogicalFilter(condition=[<($0, 0)])\n      LogicalTableScan(table=[[vkr007_14, items]])\n  LogicalProject(bucket=[$1])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_14, items]])\n",
+  "afterMetadata" : {
+    "nodes" : [ {
+      "id" : 29,
+      "type" : "LogicalUnion",
+      "rowType" : "RecordType(INTEGER bucket) NOT NULL",
+      "fields" : [ "bucket" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ],
+      "all" : false
+    }, {
+      "id" : 23,
+      "type" : "LogicalProject",
+      "rowType" : "RecordType(INTEGER bucket) NOT NULL",
+      "fields" : [ "bucket" ],
+      "allColumnsUnique" : false,
+      "uniqueKeys" : [ ],
+      "predicates" : [ ],
+      "projects" : [ "$1" ]
+    }, {
+      "id" : 21,
+      "type" : "LogicalFilter",
+      "rowType" : "RecordType(INTEGER NOT NULL id, INTEGER bucket) NOT NULL",
+      "fields" : [ "id", "bucket" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ "<($0, 0)" ]
+    }, {
+      "id" : 13,
+      "type" : "LogicalTableScan",
+      "rowType" : "RecordType(INTEGER NOT NULL id, INTEGER bucket) NOT NULL",
+      "fields" : [ "id", "bucket" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ]
+    }, {
+      "id" : 27,
+      "type" : "LogicalProject",
+      "rowType" : "RecordType(INTEGER bucket) NOT NULL",
+      "fields" : [ "bucket" ],
+      "allColumnsUnique" : false,
+      "uniqueKeys" : [ ],
+      "predicates" : [ ],
+      "projects" : [ "$1" ]
+    }, {
+      "id" : 25,
+      "type" : "LogicalFilter",
+      "rowType" : "RecordType(INTEGER NOT NULL id, INTEGER bucket) NOT NULL",
+      "fields" : [ "id", "bucket" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ">=($0, 0)" ]
+    } ]
+  },
+  "planTextChanged" : false,
+  "status" : "completed"
+}

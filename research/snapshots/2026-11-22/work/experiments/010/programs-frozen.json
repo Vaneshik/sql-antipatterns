@@ -1,0 +1,65 @@
+{
+  "id": "EXP-010-CALCITE142-SELECTED-PROGRAMS",
+  "cases": [
+    "O01",
+    "O03",
+    "O13",
+    "O14"
+  ],
+  "programs": [
+    {
+      "id": "P0-conversion-only",
+      "rules": [],
+      "purpose": "capture conversion effects without explicit optimization program"
+    },
+    {
+      "id": "P1-aggregate-removal",
+      "ordered_rules": [
+        "AGGREGATE_REMOVE",
+        "PROJECT_MERGE",
+        "PROJECT_REMOVE"
+      ],
+      "purpose": "direct metadata-based removal baseline"
+    },
+    {
+      "id": "P2-source-derived-preparation",
+      "ordered_rules": [
+        "PROJECT_FILTER_TRANSPOSE",
+        "PROJECT_MERGE",
+        "PROJECT_REMOVE",
+        "FILTER_MERGE",
+        "PROJECT_REDUCE_EXPRESSIONS",
+        "FILTER_REDUCE_EXPRESSIONS",
+        "UNION_FILTER_TO_FILTER",
+        "AGGREGATE_REMOVE",
+        "PROJECT_MERGE",
+        "PROJECT_REMOVE"
+      ],
+      "purpose": "bounded stock scalar preparation and official same-source UNION strategy; not exhaustive rule search"
+    }
+  ],
+  "planner_controls": {
+    "planner": "HepPlanner",
+    "match_order": "BOTTOM_UP",
+    "match_limit": 1000,
+    "per_case_program_timeout_seconds": 45,
+    "rule_instances": "Unmodified CoreRules instances; record stock rule RelBuilder factories/default config as distinct from conversion config",
+    "builder_caveat": "Stock RelBuilder defaults may elide distinct during rule production (aggregateUnique=false). Record resulting plan and generating rule; absence of separate AGGREGATE_REMOVE event does not mean no aggregate elision."
+  },
+  "conversion": {
+    "quoting": "DOUBLE_QUOTE",
+    "unquotedCasing": "TO_LOWER",
+    "quotedCasing": "UNCHANGED",
+    "caseSensitive": true,
+    "aggregateUnique": true,
+    "simplify": false,
+    "typeSystemMaxTimestampPrecision": 6
+  },
+  "metadata": "saved008 field full type/nullability and strict keys; Statistics.of(null,keys,List.of(),List.of()); no extra constraints/data",
+  "source_spec_sha256": "34808033b962965a3195535eb9742b9464a6cfca2391a7006ba231a49bed252f",
+  "corpus_sha256": "9cf718e56c1d7ce5c5539d90e5c7b189bb7ee15cc68a047aa4453ec518815f19",
+  "stock_builders": "unmodified CoreRules; record actual builder config defaults in runtime",
+  "parity": "compare rowtypes/keys AND pre-Hep RelOptUtil string to008 initialPlan before interpreting transformations",
+  "frozen_at": "2026-11-21T22:38:05.453932+00:00",
+  "posthoc_policy": "no results-dependent edits to these programs; any further chain is separately labelled exploratory"
+}

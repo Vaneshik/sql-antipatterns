@@ -1,0 +1,27 @@
+{
+  "cycle": "072",
+  "candidate": "DiagDBench: Evaluating Agentic LLMs on Interactive Database Diagnosis and Anomaly Remediation",
+  "dedup": "Exact title/arXiv2611.07339 rg across evidence JSON returned no matches. Earlier052SQL assistance,054test triage,057diagnostic donors and068/069reduction remain adjacent; this work targets stateful DBMS diagnosis/remediation, not another text-to-SQL translator.",
+  "primary": {
+    "url": "https://arxiv.org/html/2611.07339v1",
+    "metadata_url": "https://arxiv.org/abs/2611.07339",
+    "date": "v1 submitted2026-11-05",
+    "publication_status": "Verified arXiv preprint. HTML has PVLDB2027 placeholder pages/DOI; accepted/publication status not independently established.",
+    "read_scope": "Abstract; sections2.1–3;5.1–5.2;6.1–6.4.1 including evaluator/source limitations. No benchmark download or execution.",
+    "mechanism_and_evaluator": "ReAct alternates tool actions and observations in an isolated anomalous DBMS. Construction iteratively refines candidate scenarios using evaluator logs; later filtering and DBA review check symptom/injection consistency. Agents submit diagnosis/remediation and optionally changed workload. Evaluation compares baseline/post-remediation workload latency and uses an LLM judge for workload semantics and report quality.",
+    "data_status": "Paper advertises https://github.com/RUCKBReasoning/DiagDBench; artifact contents not inspected. Enterprise source records are private; reconstructed scenarios differ from original incidents. Test injections are protected against source inspection.",
+    "boundaries": "Paper explicitly limits infrastructure/platform incidents to approximated DB-visible effects. Missing or inconsistent synthesis claims are filtered/reviewed. LLM semantic judgment is not formal equivalence; performance restoration and diagnosis quality are distinct."
+  },
+  "concrete_transfer": {
+    "task": "Developer investigates why the same workload degraded and decides whether the next useful action is observe, repair a declared environmental cause, or revise the workload.",
+    "input": "Incident description, fixed workload/expected behavior, environment and time-scoped observations; no inference of these from SQL alone.",
+    "action_mechanics": "Borrow the separation of diagnostic observation history from proposed remediation and workload revision. After each user-authorized observation, update which hypothesis has supporting evidence and select the next permitted diagnostic action; keep changes to query semantics separately reviewable. No autonomous remediation or action-selection algorithm is newly supplied by this scout.",
+    "small_useful_action": "A DBeaver investigation could retain the original workload and attach new observations to the question they answer, before a developer chooses a next diagnostic or repair action. Ordinary notebook/runbook tooling may already suffice."
+  },
+  "nearest_known_baseline": "Native session/lock/query-history tools plus an expert adaptive runbook on the same workload, observations and permissions; a generic ReAct/tool agent given the same tools is another method baseline. A static SQL-only linter is an unfair sole comparator for a stateful task.",
+  "own_bounded_rq": "Does retaining an explicit original-workload/observation/remediation distinction reduce inappropriate query edits during an investigation compared with a same-information adaptive runbook? This is a workflow hypothesis, not a new benchmark, diagnosis algorithm or proven advantage.",
+  "evaluation_if_selected": "Fix task contract/oracle independently before outputs; measure correct next-action/repair choices, unsupported causal claims, complete investigation effort and side effects. Native baseline receives identical history and can adapt requests. Human-authored controlled tasks are valid; an LLM judge may supplement but cannot silently become definitive business-intent truth.",
+  "falsifier": "Expert/native runbook is equally effective with no greater total cost, or the retained project lacks needed environment/observations. Then borrow the existing workflow or report no gap.",
+  "missing_material": "No artifact-level executability/license/task inspection done; no representative DBeaver incident, user-task oracle or measured time/cost obtained. Benchmark claims are author-reported and not transferred to this project.",
+  "scope": "One new primary work materially read; no code/runtime/model calls, DB/container, benchmark download, installation, implementation, shared maps/report/state edits, performance extrapolation or winner."
+}

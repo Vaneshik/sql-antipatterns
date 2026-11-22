@@ -1,0 +1,58 @@
+{
+ "id": "B167-DOCUMENT-PLANS-AND-EXECUTABLE-TASKS",
+ "title": "Две задачи: обработка документов и создание проверяемых программных задач",
+ "date_read": "2026-11-22",
+ "dedup": "DocETL known через MOAR072/073/discovery076;2025 paper — substantive revisit. SWE-smith exacttitle/ID не найдены локально. Mutation/negative controls известны.",
+ "cards": [
+  {
+   "id": "M167-DOCUMENT-PIPELINE-REWRITES",
+   "primary": "DocETL: Agentic Query Rewriting and Evaluation for Complex Document Processing. PVLDB18(9):3035–3048,2025;DOI10.14778/3746405.3746426. Preprint впервые2024; прочитана publisher2025 paper.",
+   "job": "Довести анализ длинных документов до полезных извлечений/агрегатов. Авторский workflow, не наша user study.",
+   "input_action_output": "YAML pipeline и документы → directives разлагают данные/задачу, добавляют resolve/gather и другие операции → оптимизированный редактируемый YAML и результаты.",
+   "method": "Агенты порождают планы/критерии; sample ratings→top6→pairwise comparison→замена subplan, рекурсивно для новых операций. Directives не гарантируют семантическую эквивалентность.",
+   "actual_evidence": "Четыре tasks. CUAD:50contracts/41clause types, type+Jaccard>0.15. Steam:IDs/sentiment/order. Не все baselines поддерживают long documents/resolve; улучшения могут стоить больше calls.",
+   "limits": "LLM judge не истина; sample может пропустить длинные документы. Словарная hallucination метрика не полнота/истинность.",
+   "whole_alternative": "Полные DocETL/MOAR или подходящие LOTUS/Palimpzest + эксперт с теми же данными/labels/бюджетом. Native может хватать; current runtime неизвестен.",
+   "possible_work": "Data product или whole-job эмпирика, не новый generic optimizer."
+  },
+  {
+   "id": "M167-EXECUTION-VALIDATED-TASK-GENERATION",
+   "primary": "SWE-smith: Scaling Data for Software Engineering Agents. Прочитана arXiv2504.21798v1,30April2025; abs показывает v2,21May2025. Другой publication status этим чтением не установлен.",
+   "job": "Создать обучающие SE-задачи с исполняемыми средами. Авторская исследовательская постановка, не запрос на наш продукт.",
+   "input_action_output": "Python repository → подготовить среду, внести LM/AST changes, объединить patches или зеркально отменить PR → сохранить кандидаты, ломающие ранее проходящие tests, и issue-like descriptions.",
+   "method": "Сначала environment, затем много задач на одном образе. Test execution фильтрует patches; успешные агентные repair trajectories используются для fine-tuning. Generated issue получает patch, один F2P test и его output.",
+   "actual_evidence": "50,137tasks/128repos;32B после5,016trajectories:40.2% pass@1 Verified. Baseline suite допускает>80% passing; candidates с runtime>2min отбрасываются.",
+   "limits": "Test regression не все требования; synthetic issues не реальные обращения. Suite/runtime смещают выборку; training score не доказательство переноса.",
+   "whole_alternative": "Полный SWE-smith/SWE-agent + tests/environment/эксперт с теми же repos/compute; mutation testing/PR mining допустимы. Assets только объявлены.",
+   "possible_work": "Система подготовки задач или эмпирика переноса разных tasks, без нового генератора по имени."
+  }
+ ],
+ "authored_hypothesis": {
+  "id": "H167-VALIDATOR-CALIBRATION-BY-PLAN-FAULTS",
+  "job": "Выпустить document pipeline с пригодным результатом для следующего анализа.",
+  "input_action_output": "Pipeline, требования и независимые labels → изменённые планы, подтверждение их ошибок → калибровка validator criteria → выбор и выпуск нового pipeline.",
+  "interaction": "SWE-smith разделяет генерацию/проверку; DocETL-validator управляет rewrite search. Выявленная ошибка judge меняет критерии, затем выбранный план и конечные данные, а не только отчёт.",
+  "precise_conjecture": "При систематических omissions/группировочных ошибках такая калибровка улучшает held-out outputs при равном полном бюджете. Мутация отрицательна только после независимого подтверждения нарушения.",
+  "known_vs_ours": "Авторская гипотеза, не перенос training gain. Mutation testing/adversarial judge checks/calibration известны; whole novelty не установлена.",
+  "strong_comparison": "Полные DocETL/MOAR + эксперт с той же разметкой, негативными планами и временем; можно вручную менять критерии/отказаться от LLM. Baseline без доступных labels нечестен.",
+  "utility_falsifier": "Независимые новые документы: финальные outputs и стоимость анализа, отдельно ranking judge. Считать labels/generation/verification/search/review. Дополнительная обычная разметка/native tuning не хуже или overfitting — отрицательный вывод.",
+  "native_enough_nontransfer": "Если native criteria/tests уже достаточны, мутации лишние. Без требований/labels согласие LLM не проверка. Unit tests не автоматически oracle неоднозначных документов.",
+  "lineage": "075/074data oracle и072/073MOAR retained. Не165contracts/162export/160streamDSL; возможная standalone empirical/data-systems ВКР."
+ },
+ "actual_read_urls": [
+  {
+   "url": "https://www.vldb.org/pvldb/vol18/p3035-shankar.pdf",
+   "scope": "Web timeout; urllib получил3,010,013B PDF, pdftotext. Title/§1; selected §3/§4optimizer paragraphs; §5CUAD/Steam/declassified/Biodex method/metrics. Layout output частично truncated; не full appendix/technical report. Тот же URL перечитан selected ranges433–511,516–559,573–604,630–679,697–714."
+  },
+  {
+   "url": "https://arxiv.org/html/2504.21798v1",
+   "scope": "49–56metadata;§2collection76–127;§3/§4 128–200: validation, training, metrics, key ablations. Не full appendix или repo audit."
+  },
+  {
+   "url": "https://arxiv.org/abs/2504.21798",
+   "scope": "8–28 version history/status metadata. v1 method не объявлен byte-identical v2."
+  }
+ ],
+ "discovery_only": "Search snippets DocETL/SWE-smith, LOTUS и author pages — не дополнительные прочитанные методы. Artifact links не открывались.",
+ "execution": "Только live primary чтение, PDF text extraction и синтез; без pipeline/agent training/runtime, provider calls, fixture/protocol/shared-правок. Source benchmarks не наша польза; Codex login не compute entitlement."
+}

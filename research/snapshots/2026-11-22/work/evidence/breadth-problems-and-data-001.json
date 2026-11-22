@@ -1,0 +1,173 @@
+{
+  "id": "BREADTH-PROBLEMS-AND-DATA-001",
+  "at": "2026-11-22T01:23:13.119625+00:00",
+  "status": "breadth_selection_only_not_branch_choice",
+  "user_steering": "Explore broadly across real SQL optimization/diagnostic problems; stop narrowing around ABS/LIMIT.",
+  "sources_policy": "Primary official repositories/project pages only. Read README/source snippets and GitHub license metadata; no runtime, SQL, Analyzer or solver. No protected prior heldout contents read. Mutablemain URLs require commit pin at later selection; PostgreSQL source pinnedREL_18_6.",
+  "scenarios": [
+    {
+      "id": "B1",
+      "scenario": "N+1 and repeated workload patterns",
+      "pain": "A sequence of individually cheap queries creates request latency and database load; a single-SQL antipattern checker cannot see it.",
+      "sources": [
+        {
+          "url": "https://github.com/django/django/blob/main/tests/prefetch_related/tests.py",
+          "read": "assertNumQueries controls and Book/authors prefetch examples at91-100"
+        },
+        {
+          "url": "https://github.com/django/django/blob/main/tests/prefetch_related/models.py",
+          "read": "Explicit Django models and ForeignKey/M2M relations"
+        }
+      ],
+      "license": "Django repository BSD-3-Clause, verified GitHub repository metadata.",
+      "data_availability": "Schema via models; fixtures/object setup and expected query counts in tests. SQL is ORM-generated at test runtime, not a prepublished production trace. Public source usable without reconstructing old issue commits.",
+      "possible_project_link": "Request-scoped fingerprint/cardinality patterns plus relationship metadata could distinguish harmful N+1 from intentional repeated probes and suggest select_related/prefetch at a concrete callsite. Newness would need comparison with existing query-count/N+1 tooling.",
+      "cheapest_first_screen": "Read a bounded selection of query-count tests and identify whether inputs include the request boundary, relation cardinality and labels necessary for diagnosis. No runtime needed for this inventory.",
+      "strong_baseline_and_risk": "Existing assertNumQueries + Django prefetch recommendation is strong. Counting repeated SQL alone creates false positives for batching/caching and cannot claim novelty. Tests are authored framework cases, not natural workload prevalence.",
+      "missing": "A realistic labeled request trace dataset remains missing; these tests are reproducible source fixtures, not that dataset."
+    },
+    {
+      "id": "B2",
+      "scenario": "ORM-generated eager-loading and redundant SQL shape",
+      "pain": "Loader choices add joins/subqueries, widen result sets or require client-side uniquing; simplifying SQL can break ORM result assembly or pagination.",
+      "sources": [
+        {
+          "url": "https://github.com/sqlalchemy/sqlalchemy/blob/main/test/orm/test_eager_relations.py",
+          "read": "Declarative table models around191-199, assert_compile around209/241, joinedload usage"
+        }
+      ],
+      "license": "SQLAlchemy MIT, verified official repository metadata.",
+      "data_availability": "Models/schema setup, generated SQL assertions and expected results within one versioned official repository; some fixtures imported from test helpers. No historical schema reconstruction needed, but tests must be collected with their dependency fixtures.",
+      "possible_project_link": "Connect relational SQL advice to ORM loader intent and result identity contract; identify when DISTINCT/joins are intentional and should be explained rather than automatically removed.",
+      "cheapest_first_screen": "Catalog assert_compile examples and their associated result/loader assertions; ask whether SQL-only diagnostics would misclassify intentionally generated patterns.",
+      "strong_baseline_and_risk": "SQLAlchemy loader/compiler rules and explicit joinedload/selectinload documentation are the baseline. Merely spotting ORM DISTINCT is weak; handwritten SQL may be unfair if it discards identity-map/collection semantics.",
+      "missing": "No public production distribution or optimization benefit labels provided by these unit tests."
+    },
+    {
+      "id": "B3",
+      "scenario": "Correlated subquery and aggregation decorrelation",
+      "pain": "Repeated correlated aggregate/scalar lookups can be slow, yet naive join rewrites alter empty-group/NULL/multiple-row error behavior.",
+      "sources": [
+        {
+          "url": "https://github.com/duckdb/duckdb/blob/main/test/sql/subquery/scalar/test_complex_correlated_subquery.test",
+          "read": "CREATE TABLE integers and executable correlated SQL with expected outputs"
+        },
+        {
+          "url": "https://duckdb.org/2023/05/26/correlated-subqueries-in-sql",
+          "read": "Official explanation of correlation/decorrelation and optimizer capabilities"
+        }
+      ],
+      "license": "DuckDB repository MIT verified. Blog is an official explanatory source, not an independently licensed dataset.",
+      "data_availability": "Small SQLLogicTest fixtures include DDL/data/query/expected rows; wider subquery test directory offers candidates without external dump/history. Large benchmark claims are not reproduced.",
+      "possible_project_link": "Optimizer-aware diagnostic: detect remaining correlation and explain why engine already decorrelates or why error/empty-input semantics prevent a proposed aggregate-join rewrite.",
+      "cheapest_first_screen": "Classify a small declared sample by scalar/EXISTS/aggregate correlation and locate exact expected NULL/error contracts.",
+      "strong_baseline_and_risk": "DuckDB already decorrelates many cases; compare actual engine capability before calling syntax an antipattern. Cross-engine timing without matching versions/data is not a method benefit.",
+      "missing": "Performance relevance and PostgreSQL transport not established by DuckDB regression outputs."
+    },
+    {
+      "id": "B4",
+      "scenario": "Join types, NULL and filter placement",
+      "pain": "LEFT/FULL joins plus WHERE/ON predicates are routinely confusing; recommendations can silently drop unmatched rows or multiply duplicates.",
+      "sources": [
+        {
+          "url": "https://github.com/postgres/postgres/blob/REL_18_6/src/test/regress/sql/join.sql",
+          "read": "DDL J1_TBL/J2_TBL at6/12, LEFT/FULL joins and WHERE variants around190-208"
+        },
+        {
+          "url": "https://github.com/postgres/postgres/blob/REL_18_6/src/test/regress/expected/join.out",
+          "read": "Companion expected-output location established from regression layout; contents not fetched in this pass"
+        }
+      ],
+      "license": "PostgreSQL COPYRIGHT permission text read; PostgreSQL permissive license.",
+      "data_availability": "Official pinned DDL/data/SQL regression script and expected result companion; fixture dependencies from regression schedule should be retained. No historical app schema required.",
+      "possible_project_link": "Counterexample-backed explanation of null-rejecting filters and join-strength reductions, with duplicate/unmatched-row witnesses and clear refusal on unsupported shapes.",
+      "cheapest_first_screen": "Inventory documented ON-versus-WHERE and outer join cases before new proofs; select externally authored expected-output contracts, not examples tailored to existing rule.",
+      "strong_baseline_and_risk": "PG optimizer already performs many outer join reductions. A correctness teaching explanation differs from performance opportunity; ordinary SQL3VL evaluation is a strong baseline.",
+      "missing": "These are correctness regressions, not independent user diagnostic labels or natural query frequencies."
+    },
+    {
+      "id": "B5",
+      "scenario": "Prepared-plan regression and parameter/context sensitivity",
+      "pain": "The same query fingerprint can need different plans across parameters/statistics/context, so static one-query advice can be misleading.",
+      "sources": [
+        {
+          "url": "https://github.com/postgres/postgres/blob/REL_18_6/src/test/regress/sql/plancache.sql",
+          "read": "PREPARE/parameterized query tests at8/13/48, versioned regression script"
+        },
+        {
+          "url": "https://github.com/postgres/postgres/blob/REL_18_6/src/bin/pgbench/t/001_pgbench_with_server.pl",
+          "read": "Custom-script cases around220 and extended-mode parameter logging around293-295"
+        }
+      ],
+      "license": "PostgreSQL permissive COPYRIGHT read.",
+      "data_availability": "Plan-cache SQL tests plus pgbench workload scripting/parameter fixtures available in same pinned source. plancache depends on prior regression tables (e.g int8 fixtures), so collect dependency definitions rather than pretend each file standalone. This is a reproducible workload source, not a public production plan-regression dataset.",
+      "possible_project_link": "Context-aware advice that detects parameterized workload instability, separates generic/custom plan symptoms and asks for missing runtime evidence instead of asserting a syntactic rewrite.",
+      "cheapest_first_screen": "Read fixture dependencies and list actual observable labels: parameter values, prepared mode, expected plan/context behavior. Reject as dataset if only syntax and no performance outcomes.",
+      "strong_baseline_and_risk": "Built-in generic/custom plan selection, EXPLAIN EXECUTE and existing monitoring are strong baselines. Forcing bad plans or parameter skew solely to show improvement creates artificial wins.",
+      "missing": "No natural plan-regression performance labels identified here; candidate needs independent recorded runtime evidence before performance study."
+    },
+    {
+      "id": "B6",
+      "scenario": "Index and cost-aware advisory",
+      "pain": "A query rewrite may be less valuable than an index, but adding indexes has write/storage/maintenance costs and workload tradeoffs.",
+      "sources": [
+        {
+          "url": "https://github.com/supabase/index_advisor",
+          "read": "README API and book/author DDL/query examples at47/72, before/after cost fields"
+        }
+      ],
+      "license": "Repository PostgreSQL license, verified official repository metadata.",
+      "data_availability": "Small self-contained schema/query examples and extension tests; no real production workload dump. API provides estimated before/after planner costs, not measured executor benefit.",
+      "possible_project_link": "Compare rewrite versus index alternatives with explicit assumptions and workload/write impact; rank advice by real optimizer opportunity rather than declaring every syntactic pattern bad.",
+      "cheapest_first_screen": "Inspect sample recommendation inputs/results and test coverage to see which queries already have a known index-advisor answer; distinguish estimated costs from real timings before collecting data.",
+      "strong_baseline_and_risk": "Index_advisor itself is the essential baseline, plus PostgreSQL planner. Ignoring hypothetical index search/maintenance cost or comparing only to no-index query creates weak baselines.",
+      "missing": "Workload frequency/write penalties and actual performance data not supplied by README examples."
+    },
+    {
+      "id": "B7",
+      "scenario": "Semantic bug discovery and dialect portability",
+      "pain": "Rewrites/translations can change NULL, grouping, coercion or error behavior; sample execution equality often hides wrong results.",
+      "sources": [
+        {
+          "url": "https://github.com/sqlancer/sqlancer",
+          "read": "Official README explains generated test inputs and PQS/NoREC/TLP oracles; explicitly targets DBMS bugs rather than user-query bugs"
+        },
+        {
+          "url": "https://sqlancer.github.io/",
+          "read": "Official project describes supported testing and links discovered bug evidence"
+        }
+      ],
+      "license": "SQLancer MIT verified official repository metadata and project site.",
+      "data_availability": "Public generators/oracles/reproducers and linked bug reports; generated SQL includes schema/data creation. This is not a ready independent corpus of SQL antipattern fixes; use exact public reproducers or generated seeds with provenance.",
+      "possible_project_link": "Metamorphic adversarial validation of proposed SQL advice, or dialect-sensitive diagnostics that explain unsupported coercion/NULL contracts. A reusable robustness layer could cover many rule families rather than another one-expression proof.",
+      "cheapest_first_screen": "Inventory a bounded group of existing public minimized reproducers and classify whether failure concerns rewrite correctness, engine bugs or dialect difference; do not treat all as optimizer opportunities.",
+      "strong_baseline_and_risk": "TLP/NoREC/PQS are established oracles. New contribution cannot be simply running SQLancer, and a DBMS bug is not evidence a project rewrite is wrong without isolating the engine.",
+      "missing": "Cross-dialect semantic equivalence and expected performance labels require separate definitions; no blanket translation guarantee."
+    },
+    {
+      "id": "B8",
+      "scenario": "LLM-generated SQL robustness and repair abstention",
+      "pain": "Generated SQL may execute but answer the wrong question, rely on schema shortcuts or become expensive; execution success alone is an inadequate quality signal.",
+      "sources": [
+        {
+          "url": "https://github.com/bird-bench/mini_dev",
+          "read": "Official README license badge CC BY-SA4.0, downloadable MiniDev and V2 description with780 instances/500SELECT-only subset"
+        }
+      ],
+      "license": "Official MiniDev README declares CC BY-SA4.0 for dataset. Repository metadata has no separate code license entry; do not infer code/data licenses interchangeable. Specific downloaded release must be recorded before redistribution.",
+      "data_availability": "Official release provides NL questions, SQL, databases/schema and evaluation instructions; SQLite and newer adapted dialect variants exist, so exact version/split must be pinned. This pass read README only, no database/selected query contents downloaded.",
+      "possible_project_link": "SQL advice conditioned on schema grounding and intent uncertainty: distinguish safe syntactic cleanup, likely semantic repair, and abstention; combine query diagnostics with bounded robustness checks on alternate data rather than optimizing gold SQL blindly.",
+      "cheapest_first_screen": "Inspect release manifest/licensing and SQL/schema availability, then reserve untouched question/database splits; inventory supported dialect/features without scoring on handpicked successes.",
+      "strong_baseline_and_risk": "Gold execution match/standard evaluator and simple schema-validity checks are strong baselines; optimizing gold SQL is not demonstrating LLM repair. Benchmark contamination, dialect adaptation and multiple valid NL interpretations require explicit handling.",
+      "missing": "Actual model-output SQL/error labels may need an available official release or separately generated frozen predictions; gold SQL alone is not a model-error dataset."
+    }
+  ],
+  "cross_cutting_findings": [
+    "Most immediately reproducible sources here are public source fixtures, not real production datasets. They remove historical schema reconstruction but do not supply workload prevalence or independent human antipattern labels.",
+    "Django/SQLAlchemy provide application-level intent and generated SQL; DuckDB/PostgreSQL regressions provide precise semantic contracts; SQLancer provides adversarial oracles; MiniDev provides intent plus schema/data. These address different research questions and should not be merged into one accuracy denominator.",
+    "A broad project direction could be a diagnostic router that identifies whether a problem is workload-level, ORM-intent, optimizer-handled, schema/cost-dependent, or semantic-risk. This is only a candidate synthesis; no novelty or feasibility claim yet.",
+    "Cheap first screen should check schema+query+label availability and strongest existing baseline before building a new proof/harness. A source can be rejected for missing evidence without creating synthetic wins.",
+    "No single branch selected. Next user-facing comparison can rank practical pain, data readiness, baseline strength and project implementation gap across these eight alternatives."
+  ],
+  "changed_files": "Only evidence/breadth-problems-and-data-001.json created in this step; no main/state/corpus/report changes."
+}

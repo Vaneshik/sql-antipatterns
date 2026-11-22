@@ -1,0 +1,70 @@
+{
+  "id": "B158-BUILD-AND-FUZZING-CONTEXTS",
+  "title": "Два реальных контекста: корректное повторное использование сборки и осмысленная проверка серверной логики",
+  "cycle": 158,
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "T158-CROSS-ENVIRONMENT-BUILD-REUSE",
+      "title": "Довести CI-сборку до корректного результата при общем cache разных окружений",
+      "firsthand": {
+        "url": "https://github.com/bazelbuild/bazel/issues/16179",
+        "created_at": "2022-08-29T09:19:12Z",
+        "updated_at": "2026-11-20T01:08:53Z",
+        "state_at_fetch": "open",
+        "read_scope": "Body и оба комментария2709220631/2953376669 (stale/closure bots). Linkedreprorepository/screenshots/patches не открывались.",
+        "actual_wanted": "АвторBazel5.3.0/Linux описываетCI: ошибочная toolchainconfiguration вEnvB якобы публикуетcache перед undeclared-inclusioncheck; корректная конфигурация вEnvA затем использует тот жеactionkey и падает. Хочет корректное cache reuse и успешную правильную сборку, не только fasterbuild.",
+        "observed_vs_inferred": "Описание стадий и causalaccount принадлежат автору. Дваокружения/reprolink указаны, но нами не запускались. Текущийopenstatus и историческийbotclosure сосуществуют; ни один не свидетельствует acceptedfix/нынешнемобщемпробеле."
+      },
+      "ready": {
+        "url": "https://bazel.build/remote/caching",
+        "read_scope": "Официальныеmovingdocs93–119 actions/AC/CAS/setup/reuse; knownissues239–243 environment/concurrentinputs/externaltools.",
+        "whole_workflow": "Полный Bazeltoolchain/dependencyconfiguration, nativecache read/writecontrols и подходящая изоляция окружения+buildexpert с теми жеinputs/toolchains/environment/cachehistory. Отключениеcache может диагностировать, но не равно завершениюjobсовместногоreuse. Docs прямо признают outside-workspacetools hazard; это не наша новая находка."
+      },
+      "method_fit": "157scheduler×rebuilder помогает отделить invalidation/reusegrounds отпорядкавыполнения. Но abstractdeclaredTasks не исправляют автоматически реальные externaltoolchaininputs или момент публикацииcache. Новыйbuildengine необязателен.",
+      "authored_thesis_hypothesis": "Инженерный процесс подготовки cache-compatible CIокружений либо эмпирическое сравнение wholebuildworkflows по завершённым изменениям. Output—согласованная сборка и используемая configuration, не ещё cache-summary. Coreknown, nativeenough/reuse допустим.",
+      "independent_outcome_fullcost": "Независимо задать supportedenvironments/toolchainidentity и expectedartifacts/buildsuccess; проверять isolation/reusecorrectness отдельноотcachehitrate. Считать toolchaindeclaration, environmentsetup, cachemaintenance/rebuild/storage/network и человеческийdebug. Если fullnativeexpert решаетjobбездобавочногослоя—reuse. Currentreproclosure неизвестна.",
+      "overlap": "Прямой контекстD157-CORRECT-INCREMENTAL-BUILD, known135build/supplychain; не новыйспроснаавтоматическоелечение."
+    },
+    {
+      "id": "T158-MEANINGFUL-SERVER-FUZZING",
+      "title": "Подключить генеративную проверку к серверной логике, которую действительно нужно проверить",
+      "firsthand": {
+        "url": "https://github.com/rohanpadhye/JQF/issues/255",
+        "created_at": "2024-07-11T08:03:51Z",
+        "updated_at": "2024-07-23T13:16:34Z",
+        "state_at_fetch": "closed",
+        "read_scope": "Body и первые3из9комментариев2223484452,2233288531,2233331092; остальнаяdiscussion/linkedtutorials/source не читались.",
+        "actual_wanted": "РазработчикSpringAPI хочет fuzzcreatePerson, пишетgenerator, не понимает низкиеcoverage/отсутствиеbugs и разницу сmock. Нужен работающий meaningfultestдляцелевойserverlogic, а не высокий проценткарты.",
+        "observed_vs_inferred": "Авторские executions/coverage цифры не нашrerun. Maintainer объясняет: percent относится кcoveragemap, не долевсегокода; HTTPcall не даётинструментацииудалённогоendpoint. Советует directhandler/domainobjectcall. Позднее объясняет@From/Generatorдляarguments. Closed≠доказаннаяполезнаяcampaign, finaloutcomeвпрочитанномscope отсутствует."
+      },
+      "ready": {
+        "url": "https://github.com/rohanpadhye/JQF",
+        "read_scope": "README198–250: JUnit/generator/bytecodecoverage/Assume, propertyexample и nativefuzzentry; linkedtutorials не открывались.",
+        "whole_workflow": "Полный JQF/Zest/JUnitQuickCheck+тестировщик с темиже source/access, generators, intendedproperties и budget; разрешены directhandlerharness и обычныеSpringtests. BlackboxHTTPcampaign снедоступнымservercoverage—другаяконфигурация, не equalmeasurement."
+      },
+      "method_fit": "Прямое practicalconstraint157Zest: guidedgeneratorполезенпринаблюдаемомtarget и independentlydefinedvalidity/property. ВнешнийHTTPcall может покрыватьтолькоclientкод. Ни генерацияPerson, ни отсутствиеexception не проверяютправильностьbusinessсоздания.",
+      "authored_thesis_hypothesis": "Инженерная подготовка пригодного service-testingworkspace с правильной границей target/reset и independentlyspecifiedproperties либо эмпирика effort/ошибокподключенияготовыхfuzzers. Это неновыйZest и неповтор156offlineclientreplay: цельпроверитьреальнуюserverlogic иполучитьverifiedregressioninput.",
+      "independent_outcome_fullcost": "Заранее установить intendedcreatebehavior/validation/persistence и statecleanup. Измерять достигнутыйtargetcode и подтверждённые нарушения отдельноотbranchmapcount. Считатьharness/generator/oracle/reset/instrumentation/compute/triage. Если nativeexpert сдокументациейполучаеттотжерабочийtestпроще—reuse; молчаливыйmockнеправильнойлогикинеуспех.",
+      "overlap": "Честныйreframe broadbugdiscovery157→meaningfultestintegration. НеclaimчтообнаружендефектSpringAPI, неверныйbusinessruleилиспроснановыйfuzzer."
+    }
+  ],
+  "actual_read_urls": [
+    "https://github.com/bazelbuild/bazel/issues/16179",
+    "https://bazel.build/remote/caching",
+    "https://github.com/rohanpadhye/JQF/issues/255",
+    "https://github.com/rohanpadhye/JQF"
+  ],
+  "discovery_only": [
+    "Bazel26421vendorpath и JQF214HTTPconnection searchresults не выбраны; linkedcontent не читалось."
+  ],
+  "local_scope": "155macro/156goals/157methods retained. ExactselectedURLrgпоevidenceбезсовпадений, неglobalabsenceproof. Дваdifferentfinishedoutputs, no fixture/patchaudit.",
+  "execution": {
+    "runtime": false,
+    "installation": false,
+    "implementation": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "own_benefit_measured": false
+  }
+}

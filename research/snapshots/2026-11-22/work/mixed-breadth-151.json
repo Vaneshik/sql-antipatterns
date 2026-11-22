@@ -1,0 +1,102 @@
+{
+  "cycle": 151,
+  "cards": [
+    {
+      "id": "R151-REVERSE-EXECUTION-INVESTIGATION",
+      "title": "Вернуться к событиям, которые привели к наблюдённому сбою",
+      "actor_job": "Разработчик runtime/backend захватывает трудновоспроизводимое исполнение и локализует происхождение неверного состояния. Законченный результат — replayable trace и проверенный разбор конкретного сбоя; запись сама по себе не установление причины и не repair.",
+      "input_action_output": "Поддержанное приложение, сценарий и recording environment → rr записывает nondeterminism, разработчик повторяет исполнение и исследует его назад с debugger/watchpoints → воспроизводимое наблюдённое исполнение и локализованные события/изменения состояния. Не систематический перебор всех schedules.",
+      "primary": {
+        "url": "https://arxiv.org/html/1705.05937v1",
+        "title": "Engineering Record And Replay For Deployability: Extended Technical Report",
+        "date": "Май2017, version1 extended technical report; не новая публикация2026.",
+        "read_scope": "Design2.1/2.2 lines118–122; Results4.1–4.2 lines285–303; system-call interception retrospective281–283.",
+        "method_evaluation": "Граница записи user/kernel, syscall inputs и asynchronous timing; один исполняющийся thread устраняет parallel data races как nondeterminism, сохраняя некоторые interleaving bugs. Weak-memory bugs не наблюдаются этим способом. Оценка включает cp/make/JS/Firefox/Samba; workloads подогнаны под RAM и примерно30seconds, старая Skylake/Fedora platform. Значительный parallel make overhead виден в таблице; low overhead не универсальный вывод."
+      },
+      "whole_ready": {
+        "url": "https://github.com/rr-debugger/rr",
+        "read_scope": "README description210–211 и ссылки на technicaloverview/install; linked guides не открывались.",
+        "coverage": "Готовое recording/replay process/thread trees и reverse execution через gdb/watchpoints. Текущая complete setup matrix этим коротким README не проверена.",
+        "same_info_expert": "Полный rr+gdb и опытный разработчик с теми же исходниками/symbols/inputs и наблюдённым failure; обычные logs/tests и возможность повторно записывать. Не сравнение с forward-only printf как единственной альтернативой."
+      },
+      "possible_thesis": "Инженерный workflow захвата и разборов собственных backend test failures либо эмпирическое исследование пригодности record/replay для разных runtime jobs. Borrow — менять направление исследования уже захваченного исполнения. Простое добавление истории или reverse buttons уже готовое; отдельная методическая новизна не установлена.",
+      "independent_outcome": "Независимо задать failure symptom и проверяемое происхождение состояния в controlled tasks; отдельно оценивать trace replayability, локализацию и корректность последующего изменения. Знание автора planted bug не передавать только одному условию. Replay согласуется с recording, но не доказывает intended behavior.",
+      "cost_falsifier": "Считать hardware/kernel compatibility, recording overhead и влияние serial scheduling, storage/sensitive trace review, symbols, повторные captures и труд расследования. Если native эксперт уже завершает job дешевле/так же, reuse достаточно. Если recording устраняет нужный symptom либо workload требует неподдержанного weak-memory behavior, nontransfer.",
+      "limits_overlap": "Соседство старых repro/investigation075–077 явно; не новая family по rr brand. Отличие от RETRO — не удаление плохой истории и selective repair; от Coyote — не schedule exploration. SQL не обязателен, самостоятельная systems/debugging тема. Working build/license/currentplatform audit отсутствуют.",
+      "source_card_file": "evidence/151-concurrency-methods-sol.json"
+    },
+    {
+      "id": "R151-SELECTIVE-RACE-INSTRUMENTATION",
+      "title": "Проверить многопоточную программу на гонки при меньшей стоимости инструментирования",
+      "actor_job": "Инженер compiler/testing хочет запускать динамическую проверку гонок на существенных приложениях, сохраняя оговорённую способность детектора и пригодные reports. Результат — инструментированная сборка и результаты проверки, а не просто меньший binary или отсутствие warnings.",
+      "input_action_output": "Программа/LLVM representation, известная synchronization semantics и TSan pipeline → статические analyses убирают доказанно ненужные либо избыточные access checks → проверяемая сборка с меньшей runtime instrumentation. Обнаруженные reports затем разбирает разработчик; автоматически безопасный repair не обещается.",
+      "primary": {
+        "url": "https://arxiv.org/html/2512.05555v1",
+        "title": "Compiling Away the Overhead of Race Detection",
+        "date": "arXiv2512.05555v1,05December2025; в прочитанномscope publicationvenue не установлен.",
+        "read_scope": "Metadata50; §4.1 lines322–330; post-dominance conditions551–581; §7.1 lines601–604; evaluation683–708.",
+        "method_evaluation": "Single-threaded context исключает доступы до создания threads; дальнейшие passes используют ownership/escape и constrained redundancy reasoning. Post-dominance elimination требует конкретной общей location, ограничений на synchronization/calls/loops. Benchmarks включают Memcached/Redis/FFmpeg/MySQL/SQLite/Chromium. Dynamic profiling counts дляChromium не собраны из-за watchdog/timeouts; AllOpt не всегда улучшает отдельный pass. Это source performance, не наша экономия; формальные предпосылки не blanket guarantee произвольного compiler pipeline."
+      },
+      "whole_ready": {
+        "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+        "read_scope": "Official movingdocs supportedplatforms162–179, tiny-race usage180–197; ignorelist265–267 и limitations276–293.",
+        "coverage": "Готовый compile/link с fsanitize=thread, debug symbols и race reports. Неинструментированные modules/ignorelist могут ухудшать detection и stacks; runtime не предназначен для productionsecurity. Документированы memory/link/platform ограничения.",
+        "same_info_expert": "Полный stockTSan, подходящие supported runtime options и compiler flags, повторные тесты и эксперт с теми же кодом/workload/known race oracle. Дополнительно полный авторский optimized pipeline если доступен; не искусственное отключение всей проверки как baseline. Native ready detector уже решает основную задачу."
+      },
+      "possible_thesis": "Инженерная интеграция и эмпирическое исследование того, какие проверки реально становятся выполнимы при оптимизированной instrumentation, включая полноту/детальность reports и full build cost. Core analyses уже даны paper; алгоритм повторно не объявлять своим. Без author artifact availability нельзя обещать готовый drop-in compiler.",
+      "independent_outcome": "Независимо заданные known race sites и race-free controls при явно заданной memory/synchronization модели; одинаковые workloads/inputs для full и optimized detector. Отдельно наличие race detection и точность локализации: сохранение хотя бы одной гонки не обязательно сохранение всех source locations. Отсутствие предупреждений на конечных запусках не race freedom.",
+      "cost_falsifier": "Compile/analysis time и RAM, instrumentation/runtime overhead, tested schedule coverage, report triage, dependencies и поддержка toolchain. Если снижение checks не улучшает полный job либо теряет independently expected report capability, гипотеза пользы не подтверждается. Native stockTSan может быть полностью достаточен для небольшого сервиса.",
+      "limits_overlap": "Это instrumentation selection, не очередной fuzzer/scheduler, не automatic repair и не recovery/Coz. Соседство program analysis115/116 признаётся. Значительная compiler/testing reframe от текущего single-query SQL Analyzer; transfer SQLproof lifetime не заявлен. Artifact/build availability в данномцикле не аудитировались.",
+      "source_card_file": "evidence/151-concurrency-methods-sol.json"
+    },
+    {
+      "id": "C151-COMPETING-EXPLANATIONS",
+      "title": "Коллективно выбрать объяснение и условия его пересмотра",
+      "source": {
+        "url": "https://www.cia.gov/resources/csi/static/Pyschology-of-Intelligence-Analysis.pdf",
+        "date_kind": "Richards J. Heuer Jr., 1999, историческая авторская методическая монография, не современный software paper.",
+        "read_scope": "Header и предисловие; chapter8 PDF123–129, строки3008–3153: восемь шагов, групповая генерация, diagnosticity и ограничение примера.",
+        "actual_method": "Группа формирует альтернативы; сопоставляет каждое свидетельство со всеми объяснениями; ищет опровергающее и различающее; проверяет чувствительность к ключевым данным; сообщает альтернативы и будущие признаки пересмотра. Выход — аналитический вывод, а не голосование за предпочтение.",
+        "evaluation": "В этом scope процедура и вымышленная матрица, не контролируемая оценка эффективности ACH. Исторический пример явно fabricated; цитируемые исследования генерации гипотез не являются испытанием всей процедуры."
+      },
+      "operation": "Исследовательская/аналитическая команда приносит неоднозначные данные и конкурирующие объяснения → проводит полный ACH-разбор с проверкой интерпретаций → выпускает сравнительный вывод и конкретный запрос на различающие наблюдения.",
+      "whole_baseline": "Полный ACH с опытным аналитиком/фасилитатором, тем же набором фактов, альтернативами, временем и правом получать дополнительные данные; обычная таблица/документы достаточны. Сравнение с простым голосованием было бы слабым.",
+      "borrow_authored": "Возможная ВКР — эмпирика коллективной интерпретации технических или научных материалов: помогает ли известная процедура делать вывод, переживающий последующее раскрытие различающих данных? Корпус и адаптация рабочего процесса допустимы; новое название матрицы не вклад.",
+      "independent_outcome": "Авторские заранее фиксированные задачи могут иметь скрытое фактическое объяснение и отдельно неоднозначные случаи без единственной истины. Проверять обоснованность исключений, реакцию на новые данные и пригодность запроса наблюдения; не количество несогласий или consensus.",
+      "cost_falsifier": "Считать подготовку альтернатив, чтение, разбор достоверности, обсуждение и сбор новых фактов. Если полный native эксперт делает столь же устойчивые выводы дешевле, добавочная интеграция не полезна. Неполный набор гипотез или зависимые свидетельства могут испортить вывод.",
+      "fit_limits_materials": "Это epistemic interpretation, не нормативная правильность требований. Источник доступен; task corpus/current ACH software не проверены. SQL не требуется, перенос в анализ планов сам по себе не обоснован.",
+      "overlap": "Честный revisit101 TeamA/TeamB из того же structured-analysis семейства; ACH здесь иной workflow — cross-evidence discrimination, не просто два выступления. G13 explanation и Gcollaboration известны; не новая macrofamily.",
+      "source_card_file": "evidence/151-collaboration-methods-sol.json"
+    },
+    {
+      "id": "C151-INFORMED-COLLECTIVE-PREFERENCE",
+      "title": "Получить информированное распределение предпочтений по спорному решению",
+      "source": {
+        "url": "https://deliberation.stanford.edu/what-deliberative-pollingr",
+        "date_kind": "Текущая официальная страница авторской лаборатории, прочитана2026-11-22; метод Fishkin с1988, не новая2026работа.",
+        "read_scope": "Строки94–130: problem/process/history и selected-results framing; открытые табличные строки131–163 не используются как отдельный подтверждённый эксперимент.",
+        "actual_method": "Сначала опрос случайной представительной выборки, затем сбалансированные материалы, модерируемые малые группы и вопросы конкурирующим экспертам; повторный опрос даёт распределение мнений после обсуждения.",
+        "evaluation": "Обзор сообщает о проведённых случаях и изменениях ответов, но здесь не прочитан trial protocol/control/attrition каждого случая. Изменение мнений не правильность решения, не консенсус и не наша польза."
+      },
+      "ready": {
+        "url": "https://deliberation.stanford.edu/tools-resources/online-deliberation-platform",
+        "read_scope": "Строки84–88 и98–105. Official current platform overview, fall2026 usage claims не независимый аудит.",
+        "coverage": "Рабочий маршрут группового обсуждения с очередями выступлений, timed agenda и automated moderation; author-reported browser access. Мы не проверяли entitlement, цену, deployment, API или доступность для конкретной группы."
+      },
+      "operation": "Организатор и участники спорного публичного/организационного выбора получают варианты и trade-offs → учатся, задают свои вопросы экспертам и обсуждают в малых группах → организатор получает информированное распределение предпочтений для решения, а не автоматически обязательный winner.",
+      "whole_baseline": "Полный Deliberative Polling либо профессионально подготовленная очная deliberation с теми же balanced materials, экспертами, представительством и временем; native Stanford platform разрешена. Не сравнение с немодерируемым чатом.",
+      "borrow_authored": "Возможная standalone ВКР — инженерная организация либо эмпирическое сравнение способов обсуждения общих технических решений. Исследовать качество сформулированных участниками trade-offs и представительность услышанных позиций, не изобретать moderator/очередь. В небольшой команде нельзя автоматически заявлять репрезентативность населения.",
+      "independent_outcome": "Независимо проверить factual comprehension, возможность участника точно выразить свои основания и сохранение меньшинства в итоговом материале; normative preference остаётся за человеком. Для заявлений об эффекте нужен дизайн, отделяющий discussion от exposure/selection.",
+      "cost_falsifier": "Считать recruitment/отказы, разработку balanced briefing, экспертов, модерацию, доступность, перевод, время участников и анализ. Если обычная экспертная фасилитация с теми же материалами даёт результат не хуже и дешевле, новый слой не нужен. Сдвиг мнений сам по себе не success metric.",
+      "fit_limits_materials": "Выбор предпочтений отличается от проверки factual explanation и requirements feasibility. Raw questionnaires/data не скачаны, платформа не запускалась. Большая дистанция до SQL; возможная empiricalHCI/collective-decision ВКР.",
+      "overlap": "Known127/129 CCAI и145collaboration/collective-policy; здесь не prompt consensus и не обучение модели. Возвращается известное пространство общественного решения, не новая family по бренду.",
+      "source_card_file": "evidence/151-collaboration-methods-sol.json"
+    }
+  ],
+  "runtime_attempt": "evidence/151-delivery-runtime-sol.json",
+  "root_review": "evidence/151-breadth-review-root.json",
+  "full_landscape": "thesis-landscape-150.json",
+  "ranked": false,
+  "selected": false,
+  "new_domain_runtime": false
+}

@@ -1,0 +1,93 @@
+{
+  "id": "BREADTH-SCREEN-WORKLOAD-INPUTS-001",
+  "at": "2026-11-22T01:30:11.128156+00:00",
+  "scope": "3sourcesavailabilityonly,noORM/DBruntime",
+  "sources": [
+    {
+      "id": "E-DJANGO",
+      "source": {
+        "repo": "django/django",
+        "path": "tests/prefetch_related/tests.py",
+        "url": "https://github.com/django/django/blob/main/tests/prefetch_related/tests.py",
+        "git_blob_sha": "5be61fd3d868ac9710844ea3e6f257ee43ed8221",
+        "content_sha256": "cdb8b58de293766037e1423f5d5a52ef96a60615ba622449630dc8987276cbe4",
+        "capture": "ConnectorreportedfullfileGitblobSHA;contentSHA256pinsonlycapturedexcerpt/readrange,notfullfilebytes. Defaultbranchread2026-11-22;notrepositorycommitpin.",
+        "read_scope": "captured1-150;TestDataMixin55-82,forward/reverseprefetch91-118",
+        "cache": "evidence/breadth-screen-sources026/django_prefetch.json"
+      },
+      "request_boundary": {
+        "available": "withassertNumQueries(2)lexicaltestblock",
+        "missing": "NoHTTP/request/spanidentifierorproductiontrace;blockisasource-authoredoperationboundaryonly"
+      },
+      "generated_sql": {
+        "available": "ORMcallsandCaptureQueriesContextimport;actualSQLisgeneratedatruntime",
+        "missing": "CapturedsnippetcontainsnoliteralexpectedSQL;noORMruntimeperformed"
+      },
+      "schema_data": {
+        "available": "4books/4authors/readerssetupandM2Mlinks;modelsimported",
+        "missing": "Modeldefinition/dependencyclosurewasnotfetchedduring026;scout025describesmodelsbutnocompleteclosureclaimed"
+      },
+      "intent_or_oracle": "Resultlistscomparedprefetchvsnormal;explicit2querycountassertion.Sourceassertionsnotexecuted.",
+      "actionable_distinction": "Dataisappropriateforbatching/eagerloadexplanationandquerycountcontrol,notnaturalN+1prevalence.",
+      "strong_baseline": "Djangoprefetch_related plus assertNumQueries",
+      "minimal_next_input": "Pinnedmodelclosure+capturedsequencewithoneexplicitoperationboundaryifworkloadbranchselected."
+    },
+    {
+      "id": "E-SQLALCHEMY",
+      "source": {
+        "repo": "sqlalchemy/sqlalchemy",
+        "path": "test/orm/test_eager_relations.py",
+        "url": "https://github.com/sqlalchemy/sqlalchemy/blob/main/test/orm/test_eager_relations.py",
+        "git_blob_sha": "b2162344add97df505a2a06609e4de7f499cf3eb",
+        "content_sha256": "a7136adf003a534c89a87757952d0d4d1fd9125d1dd02f94b585db034853860e",
+        "capture": "ConnectorreportedfullfileGitblobSHA;contentSHA256pinsonlycapturedexcerpt/readrange,notfullfilebytes. Defaultbranchread2026-11-22;notrepositorycommitpin.",
+        "read_scope": "capturedoriginal170-270;columnpropertyadaptationandno_render_in_subquery",
+        "cache": "evidence/breadth-screen-sources026/sqlalchemy_eager.json"
+      },
+      "request_boundary": {
+        "available": "Testmethod/compilerinvocationboundary",
+        "missing": "Norequest/trace/timingsequence"
+      },
+      "generated_sql": {
+        "available": "assert_compile literalSELECT/LEFTJOINandderivedsubquerySQL;ORMselect/joinedloadintent",
+        "missing": "NoexecutedSQL/plans/timingfromthisreview"
+      },
+      "schema_data": {
+        "available": "A/B/XdeclarativetableswithPK/FKinsnippet;Users/Addressesfixturesreferencedforothercase",
+        "missing": "Users/Addressesdata/dependencyclosureunread"
+      },
+      "intent_or_oracle": "Compilerexpectsjoinedloadcolumns/joinsforobjectloading,butsubqueryselectsuppressesloaderjoin;staticcompilerassertionnotruntimeequivalence.",
+      "actionable_distinction": "ARelNode-onlyjoinremovalwarningmaymissORMresultassemblypurpose;herecontextcanexplainlegitimatejoinshape.",
+      "strong_baseline": "NativeSQLAlchemyloader/compilercontracts;joinedload/selectinloadchoices",
+      "minimal_next_input": "ExactcompiledSQL+loader/resultidentitycontract,notSQLshapealone."
+    },
+    {
+      "id": "E-PGSTATS18",
+      "source": {
+        "url": "https://www.postgresql.org/docs/18/pgstatstatements.html",
+        "read_scope": "F.32.1viewcolumns/userdbquerytop-levelgrouping;normalization/stabilitynotes;F.32.4planningtoggle",
+        "review": "Freshprimarywebread2026-11-22,notextensioninstallation/query"
+      },
+      "request_boundary": {
+        "available": "toplevelbooleanandaggregateentrykey(dbid,userid,queryid,toplevel)",
+        "missing": "NorequestID/orderedperexecutionevents/parametersequenceinthisview"
+      },
+      "generated_sql": {
+        "available": "Representativestatementtextandnormalizedqueryid",
+        "missing": "Notallactualparameterizedexecutions;normalization/collisions/contextcanseparateormergeentries;queryidnotsemanticidentity"
+      },
+      "schema_data": {
+        "available": "NoSQL/schema/dataaccesstaken;documentedexportfieldsonly",
+        "missing": "DBrelationconstraints/ORMrelationshipsnotprovidedbyview"
+      },
+      "intent_or_oracle": "calls,total_exec_time,rows/bufferssupportexposure/prioritization;theydoNOTlabelN+1orintendedresults.",
+      "actionable_distinction": "Aggregateworkloadtriagepossible;N+1inferencewithoutoperation/sequenceevidenceunsupported.",
+      "strong_baseline": "Orderbytotal_exec_time/calls×mean_exec_time",
+      "minimal_next_input": "Anonymizedopt-inexportwithwindow/contextforranking;request-spansneededseparatelyforN+1.",
+      "operational_limit": "Noextensionenabled,serverrestarted,settingschangedoruserdatabasequeried."
+    }
+  ],
+  "conclusion": "ORMsourcefixturescanexposeintentandoperationboundaries;PGaggregatestatscanrankexposurebutcannotrecoverrequestsequence. Do notmergeintoonetruthdataset.",
+  "own_candidate_delta": "Potentialrootcausegroupingmustshowactionablegainoverfingerprints/querycountswithsameintentinputs;notestablished.",
+  "source_license_note": "DjangoBSD/SQLAlchemyMIT/PostgreSQLpermissivepreviousofficialmetadatareview;onlylocalread/sourceinventory,noredistributionorlicenseaudit."
+}

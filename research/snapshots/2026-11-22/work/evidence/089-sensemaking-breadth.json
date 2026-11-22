@@ -1,0 +1,130 @@
+{
+  "cycle": 89,
+  "date": "2026-11-22",
+  "status": "TWO_DISTINCT_VISUAL_EXPLORATION_CARDS",
+  "breadth_intent": "Не очередной review/acceptance record: пользователь непосредственно строит область пересечения или меняет геометрическое представление данных.",
+  "dedup": {
+    "checked": "087original landscape;088coordination cards; targeted rg all evidence/reports for UpSet, InterAxis, Andromeda, semantic interaction and set-intersection terms.",
+    "result": "No prior selected UpSet/InterAxis reading found. Andromeda appears only as an unrelated reference in a program-analysis PDF. Bounded local dedup, not novelty evidence.",
+    "known_overlaps": [
+      "RESULT-EXPLORATION/MMR/facets",
+      "QueryVis structural SQL reading",
+      "078LLooM/DataFormulator visual authoring",
+      "070population comparison and068saved exploration branches"
+    ],
+    "source_budget": "One selected method/tool family per card, at most two materially used primary source records; no code/data/runtime audit."
+  },
+  "cards": [
+    {
+      "id": "S89-INTERSECTION-EXPLORATION",
+      "title": "Исследовать пересечения нескольких групп и сразу переходить к составляющим объектам",
+      "job_outcome": "Аналитик выясняет, какие объекты входят в несколько интересующих групп, какие сочетания встречаются и чем отличаются их свойства; получает выбранную область и её элементы, а не только набор примеров.",
+      "grounding_kind": "Official author/tool workflows and examples; no firsthand issue or measured user need is claimed.",
+      "sources": [
+        {
+          "url": "https://vdl.sci.utah.edu/upset2/docs/upset2-features/query-by-sets/",
+          "kind": "Official UpSet2 feature documentation",
+          "read_scope": "Full Query By Sets mechanism22–65, especially constraint semantics36–41 and Drama/War example60–65.",
+          "version_boundary": "UpSet2 docs as fetched2026-11-22; application not opened/run.",
+          "facts": "Пользователь задаёт membership constraints No/May/Yes, видит размер и описание, добавляет именованный query. Матрица показывает подходящие и неподходящие intersections; пример — сочетания жанров Drama и War. May означает разрешённое наличие или отсутствие множества, не неизвестность данных."
+        },
+        {
+          "url": "https://upset.app/advanced/",
+          "kind": "Official author-maintained mechanism/explanation page",
+          "read_scope": "Attributes11–24, deviations25–30, aggregation31–52, query interfaces53–68 and data formats69–105.",
+          "version_boundary": "Page states updated2026-04-29. Features differ by implementation; page explicitly warns item-based querying is broken in cited web versions, so it is not claimed delivered in every UpSet tool.",
+          "facts": "Размеры пересечений можно сопоставлять с атрибутами и группировать. Большое пересечение не само по себе неожиданность: влияет размер исходных множеств. Tabular input хранит объекты+membership, тогда как counts-only expressions не сохраняют элементы."
+        }
+      ],
+      "representation_and_actions": {
+        "input": "Entities with explicit set memberships and optional numeric/categorical attributes; entity unit and missing-membership semantics must be supplied.",
+        "representation": "Intersection membership matrix plus intersection-size bars, optional attribute plots and linked item table.",
+        "actions": [
+          "Include/exclude/leave unconstrained selected sets.",
+          "Brush one or several intersection regions and inspect underlying entities/attribute distribution.",
+          "Refine the constraint composition rather than request another static summary."
+        ],
+        "resulting_artifact": "An explicit set-selection expression and selected entities; exact executable export depends on the implementation/adapter, not guaranteed by the docs."
+      },
+      "ready_reuse": "Use an existing UpSet implementation for the matrix/selection operation. For query data, a notebook membership table and ordinary GROUP BY/filters already provide a strong baseline.",
+      "authored_combination_hypothesis": {
+        "operation": "Сопоставить результаты нескольких сохранённых analyst queries по явно указанному entity key, связать brushing пересечения с независимыми исходными query definitions и сформировать воспроизводимый selection recipe.",
+        "what_changes": "Не показывать очередные разнообразные rows: пользователь непосредственно собирает «в A и B, вне C», видит общий размер и открывает соответствующие объекты; изменение set-selection обновляет linked views.",
+        "illustration": "AUTHORED: несколько независимо заданных когорт клиентов; выбрать пересечение без третьей когорты и сравнить распределение суммы заказов. Это не source dataset/test и не утверждение о real business intent.",
+        "rq": "Helps a linked query-result intersection workflow recover the intended multi-cohort subset with less effort than ordinary facets/membership tables using identical keys, queries and attributes?",
+        "novelty_boundary": "UpSet already supplies core interaction; query/provenance adapter and empirical task fit are hypotheses. Stable IDs/recipes are known components, not a new set-visualisation algorithm."
+      },
+      "same_information_baseline": "Best configured native UpSet + manually prepared membership table and native SQL/notebook Boolean filters, receiving the same complete snapshots, entity grain, attributes, query definitions and display budget.",
+      "outcome_falsifier": "Correct selected entity set and total task effort under independently fixed selection contracts. If native UpSet/notebook already performs equally well, recommend reuse; visual appeal or more observed intersections is not utility.",
+      "limits_and_overlap": "Directly related to087RESULT-EXPLORATION, but set relationships and linked subset construction differ from MMR row selection or generic facet sampling. Missing membership must not become May; duplicate rows require a declared entity/count unit. No overlap is causal evidence or representativeness guarantee.",
+      "distance": "ADJACENT result-exploration extension: requires actual multi-query result snapshots and membership keys beyond current single RelNode. Could remain a standalone analyst tool."
+    },
+    {
+      "id": "S89-EXEMPLAR-STEERED-PROJECTION",
+      "title": "Построить понятную ось исследования из объектов-примеров и проверить её устойчивость при смене выборки",
+      "job_outcome": "Пользователь знает несколько различающихся объектов, но не подходящие коэффициенты многих признаков; исследует, какие характеристики создают различие и какие другие объекты похожи по этой выбранной оси.",
+      "grounding_kind": "Substantive primary research method with author-constructed usage scenarios on real datasets; not a firsthand request or a controlled user-study result.",
+      "sources": [
+        {
+          "url": "https://faculty.cc.gatech.edu/~hpark/papers/inter15.pdf",
+          "title": "InterAxis: Steering Scatterplot Axes via Observation-Level Interaction",
+          "authors": [
+            "Hannah Kim",
+            "Jaegul Choo",
+            "Haesun Park",
+            "Alex Endert"
+          ],
+          "kind": "Author-hosted full paper",
+          "read_scope": "§3.1–3.4 workflow, observation/attribute interactions and equations1–2; §3.5 availability claim; §4car scenario; §5linear/sparse-data limitations and proposed future improvements. Read extracted method paragraphs, not code.",
+          "version_boundary": "Author manuscript received2015-03-31, accepted2015-08-01, current-version header2015-10-25; not a2026 method or verified currently runnable app.",
+          "facts": "Объекты перетаскиваются к концам оси. После dummy encoding и feature scaling ось строится по разности средних high/low примеров и нормируется; точки проецируются на неё. Веса видимы и редактируемы, ось сохраняется. Car shopping — авторский сценарий; paper показывает proof-of-concept и сценарии, не controlled user-study. Линейность и sparse features ограничивают перенос."
+        },
+        {
+          "url": "https://pure.kaist.ac.kr/en/publications/interaxis-steering-scatterplot-axes-via-observation-level-interac/",
+          "kind": "Author institution publication metadata",
+          "read_scope": "Bibliographic identity only.",
+          "publication": "IEEE TVCG22(1):131–140,2016; DOI10.1109/TVCG.2015.2467615. Distinguish issue year from2015 manuscript/conference context."
+        }
+      ],
+      "representation_and_actions": {
+        "input": "Multidimensional observations and declared preprocessing; user-supplied high/low exemplars.",
+        "representation": "Scatterplot axes are explicit weighted combinations of original features, with contribution bars and item details.",
+        "actions": [
+          "Drag actual observations to the positive/negative end of an axis.",
+          "Inspect the changed layout and feature contributions.",
+          "Adjust exemplars or coefficient bars; save/recover an axis."
+        ],
+        "resulting_artifact": "A user-steered projection/axis, not an asserted discovered causal factor, real physical unit or business metric."
+      },
+      "ready_reuse": "The observation-level interaction and visible linear model are established InterAxis operations. Ordinary scatterplot matrix/PCA with loadings, direct feature-weight controls and saved views are strong ready alternatives. Historical app URL is advertised in the paper; current availability not checked.",
+      "authored_combination_hypothesis": {
+        "operation": "При смене исследуемой когорты сохранить исходные feature transformations и ось как frozen view; рядом дать явно отдельное refit-на-current-cohort представление. Brushing объекта связывает его координаты в обеих видах и исходные значения.",
+        "what_changes": "Пользователь исследует не только новую картинку: может непосредственно увидеть разницу между изменением объектов и изменением шкалы/проекции. Пересчёт не заменяет сохранённую геометрию молча.",
+        "illustration_native_enough": "AUTHORED: одна неизменная таблица и фиксированный axis; existing InterAxis/save-view достаточно.",
+        "illustration_potential_value": "AUTHORED: после фильтрации extreme-valued observations меняются normalization ranges. Frozen и refit layouts отвечают разным exploratory вопросам; предоставляется linked comparison, не automatic choice истинного вида.",
+        "rq": "Does linked frozen/refitted projection exploration improve identification of data-driven versus representation-driven visual changes compared with equally informed saved plots/loadings/manual notebook views?",
+        "novelty_boundary": "Known semantic interaction, linked views and comparison recipes are combined; no novel dimensionality-reduction, metric learning or causal method is established."
+      },
+      "same_information_baseline": "Ready projection/axis tools or notebook: identical preprocessing parameters, exemplars, feature values, saved coefficients and both frozen/refitted views; expert manual comparison and linked selection where available. All setup and interpretation costs included.",
+      "outcome_falsifier": "Correct attribution of which displayed changes arise from a specified projection transform versus changed observations, and total effort on independently fixed visual tasks. If native saved plots/loadings already suffice or the extra comparison confuses users, reuse is appropriate.",
+      "limits_and_overlap": "Not QueryVis SQL syntax understanding, LLooM concept naming, DataFormulator chart authoring or an acceptance card. Related to070cohort comparison and087RESULT-EXPLORATION; separate visual representation task rather than a newly discovered family. Human examples do not certify latent concepts; axis weights are not causality. Numeric conditioning, missingness and sparse features can make the view unhelpful.",
+      "distance": "STANDALONE visual-analytics/HCI thesis reframe, or substantial result-browser extension. Current SQL analyzer can supply data/query context but not observed exemplars, learned axes or empirical task utility."
+    }
+  ],
+  "cross_card_comparison": {
+    "task_difference": "Composing exact set-membership regions versus steering a feature projection from examples. Both change the representation/interactions directly.",
+    "ready_reuse_valid": true,
+    "selected": null,
+    "ranked": false,
+    "new_families_claimed": false
+  },
+  "stage_boundary": {
+    "new_implementations": false,
+    "runtime": false,
+    "user_study": false,
+    "artifact_or_code_audit": false,
+    "private_data": false,
+    "shared_maps_state_reports_edited": false,
+    "automatic_followup": false
+  }
+}

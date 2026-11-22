@@ -1,0 +1,93 @@
+{
+  "id": "198-HUMAN-DATA-PAPER-IDEAS-SOL",
+  "title": "Две paper-led возможности: исследование результата и тесты предполагаемого поведения",
+  "date": "2026-11-22",
+  "status": "FINAL_FROZEN",
+  "cards": [
+    {
+      "id": "P198-INTERACTION-TO-ANALYSIS",
+      "title": "От интерактивного исследования таблицы к пригодному повторному сравнению",
+      "finished_job": "Аналитик находит содержательный ответ в полученной таблице, выбирая подмножества и вычисляя нужные величины, затем переносит найденный способ сравнения на другой допустимый срез. Не просто получить график.",
+      "paper": {
+        "title": "B2: Bridging Code and Interactive Visualization in Computational Notebooks",
+        "date_status": "UIST2020, DOI10.1145/3379337.3415851; known retained baseline REVISIT, не новая семья.",
+        "url": "https://vis.csail.mit.edu/pubs/b2.pdf",
+        "actual_read_scope": "Live author PDF: header0–54; method489–538, reified/reactive cells647–682; first-use setup683–711 и selected results/observations712–802.",
+        "attributed_mechanism": "Dataframe query lineage связывает code и interactive selections; selection превращается в predicate/code, reactive cells пересчитываются. Native copy/replay уже есть.",
+        "source_evidence_limits": "7first-use participants:6students+1industry analyst, tutorial и задачи на calls dataset; наблюдались code↔visual transitions. Это не наше исследование, не общий causal benefit и не доказательство правильности любых аналитических выводов."
+      },
+      "plausible_artifact": "Scoped notebook/SQL result workspace либо corpus аналитических задач с сохраняемыми сравнениями: результат — проверенный ответ и повторно исполнимое сравнение, а не ещё dashboard.",
+      "creative_conditional_combination": "Заимствовать B2representation interaction-as-query и190readiness явный policy/period selection: аналитик может зафиксировать выбранный способ сравнения и явно выбрать, какие scope/denominator должны сохраниться при новом периоде, а какие изменяются. Система выполняет выбранную comparison recipe и оставляет неизвестные mappings уточнением. Это авторская гипотеза, не автоматический вывод semantic intent из lineage.",
+      "whole_existing_alternative": "Полный B2/notebook+Tableau/Mosaic linkedviews в подходящем домене и равно информированный адаптивный аналитик, который копирует predicate, меняет inputs, вычисляет показатели и проверяет знаменатели. Native B2 уже выполняет перенос code на другой dataset; generic selection history не вклад.",
+      "meaningful_choice_and_negative": "Выбор сохраняемого аналитического scope делает перенос явным, но может быть лишним, когда same-schema native predicate уже полностью корректен. При меняющемся определении метрики система не должна выдавать технический replay за сравнимый ответ. Ошибочная уверенность или больший труд — отрицательный исход.",
+      "evaluation_and_obtainable_data": "Доступны публичные tabular datasets;190actual flights2000 уже acquired, но независимого analytic question там нет. Нужны отдельно заданные задачи/допустимые answers и scope constraints, включая случаи native-enough. Проверять законченный ответ и общую цену подготовки/сравнения, не количество brushes. Controlled author-fixed tasks допустимы; human effect требует людей.",
+      "one_person_feasibility": "Реалистичен один класс таблиц/сравнений на готовом notebook/visualization stack, corpus или эмпирика; не универсальная semantic mapping система. Учитывать adapters, definitions, data checks, обучение и сопровождение. Current source/runtime compatibility B2 не проверена.",
+      "overlap": [
+        "CONTEXT-TRANSFER и RESULT-EXPLORATION known179/190/191.",
+        "176reusableanalysis и183preparation соседние; здесь законченная exploration→comparison work, не новый metric compiler.",
+        "193Galaxy whole workflow reuse — сильный смежный ready process, не automatic semantic scope."
+      ]
+    },
+    {
+      "id": "P198-INTENDED-BEHAVIOR-TESTS",
+      "title": "Превратить предполагаемое поведение программы в полезный проверяемый набор тестов",
+      "finished_job": "Разработчик уточняет неоднозначное требование и получает code/test artifact, который проверяет независимо заданное поведение. Это не review warning и не погоня за linecoverage.",
+      "paper": {
+        "title": "LLM-based Test-driven Interactive Code Generation: User Study and Empirical Evaluation",
+        "date_status": "Прочитан arxiv2404.10100v1,15Apr2024; другие версии/численные claims не смешиваются.",
+        "url": "https://arxiv.org/html/2404.10100v1",
+        "actual_read_scope": "Example91–128; IVworkflow156–198; controlled study232–280; selected results348–385; benchmark386–397.",
+        "attributed_mechanism": "TiCoder генерирует code/tests, выполняет test×candidate, спрашивает Pass/Undefined/Fail или output и pruning/ranking согласует кандидаты с ответами; итог — approvedtests+code.",
+        "source_evidence_limits": "15person controlled evaluation с3tasks, ограниченными candidate edits и survey logic; benchmarks используют idealized reference feedback/hidden tests. Approved user response — partial specification, не автоматически правильный oracle. Source outcomes не наша польза."
+      },
+      "secondary_paper": {
+        "title": "CoverUp: Coverage-Guided LLM-Based Test Generation",
+        "url": "https://arxiv.org/html/2403.16218v3",
+        "date_status": "arxiv2403.16218v3,10Feb2025; этот конкретный preprint read, не latest installed artifact.",
+        "read_scope": "Introduction54–58 и relatedwork83–85; method113–177 ASTsegments/coverage-drivenprompt.",
+        "attributed_contrast": "Coverage-guided regression generation использует implementation как предполагаемо правильную основу. Это useful ready donor для покрытия путей, но не независимое установление intended behavior."
+      },
+      "plausible_artifact": "Ограниченная среда/corpus для построения тестов по неоднозначным requirements, либо эмпирическое сравнение intent-driven и regression-driven полных процессов. Готовые generators заимствуются, а не переименовываются.",
+      "creative_conditional_combination": "Соединить TiCoder различающие candidate tests с coverage-guided поиском ещё не представленных путей: разделить два действия — уточнить expected behavior для независимого требования и найти inputs, которые проверяют его на неохваченных путях. При противоречии с текущим code не переписывать expected ради зелёного теста. Возможная ценность — обнаруживать неверные regression assertions, но сочетание само по себе не новая наука.",
+      "whole_existing_alternative": "Полный TiCoder+IDE/test runner и adaptive developer с теми же requirements, документацией и budget; CoverUp/Pynguin/property-based tests/native ручное TDD как уместные полные конкуренты. Эксперт может сам предложить различающие examples и coverage checks. Baseline не один plain prompt.",
+      "meaningful_choice_and_negative": "Expected определяется независимо от implementation outputs; пользователь может оставить Undefined/неизвестное вместо forced answer. Если native TiCoder+обычные coverage tools уже решают это не хуже, достаточно reuse. Если спросить человека о сложном oracle труднее ручного теста, interaction ухудшит работу.",
+      "evaluation_and_obtainable_data": "MBPP/HumanEval с reference/hiddentests описаны источником как доступные benchmark routes, здесь не скачаны; задания singlefunction не wholeapplication. Можно независимо фиксировать controlled tasks с несколькими валидными implementations и неверными candidates. Критерии — обнаруженные реальные requirement violations, false assertions, конечная правильность и полные усилия; passing/generatedcoverage/mutation score не равны intenttruth.",
+      "one_person_feasibility": "Посильны corpus/эмпирическое исследование или scoped integration для Python функций на готовых средствах; не trainingLLM и не universal spec discovery. При runtime реализации нужен отдельный modelendpoint/стоимость или заранее записанные кандидаты; currentCodex не автоматическиAPI. Цена includes oracle preparation, вопросы, execution, repair и поддержка.",
+      "overlap": [
+        "Known PBE/085086constrainedsynthesis и146ExampleMapping, не новая family.",
+        "197review принимаетPR; эта задача создаёт executable behavioral tests/code.",
+        "196sourceSQLtask не используется как следующий fixture/run; этот цикл paper-only."
+      ]
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://vis.csail.mit.edu/pubs/b2.pdf",
+      "scope": "Primary author paper method+selectedfirstuseevaluation as listed."
+    },
+    {
+      "url": "https://arxiv.org/html/2404.10100v1",
+      "scope": "Primary versioned paper workflow+selectedcontrolledstudy/benchmark sections."
+    },
+    {
+      "url": "https://arxiv.org/html/2403.16218v3",
+      "scope": "Second primarybody for testingfamily, method/assumption only; no own evaluation."
+    }
+  ],
+  "metadata_and_failed_routes": [
+    {
+      "url": "https://dspace.mit.edu/entities/publication/10c9b846-2ebb-4d26-bd17-44b6b46bf235",
+      "scope": "Metadata/license/abstract only; download429, not method evidence. Successful authorPDF is separate read."
+    },
+    "Search results/publisher versions/newer-test-generator snippets not used as substantive methods or current-performance comparison."
+  ],
+  "execution": {
+    "runtime": 0,
+    "installs": 0,
+    "new_corpus": 0,
+    "own_benefit_or_novelty_established": false,
+    "scope": "Live primary reading and onlynewJSON. Нет participants/providercalls/prototype/shared edits."
+  },
+  "selected": false,
+  "ranked": false
+}

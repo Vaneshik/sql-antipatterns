@@ -1,0 +1,423 @@
+{
+  "id": "028-METRIC-DEMONSTRATOR",
+  "date": "2026-11-22",
+  "test": "T27-METRIC",
+  "status": "COMPLETED_PAPER_DEMONSTRATOR",
+  "fixed_selection": [
+    "A01",
+    "A02",
+    "A04",
+    "A07"
+  ],
+  "inputs": {
+    "portfolio_sha256": "1cbd99b6d702ac4f11a5506ea2195a6d2e7efa5736e3109452eb3f389a3c9377",
+    "analytics_sha256": "ec8afed55fbb8fc6796c108895b9bd67226ef76792f77fd99d68dafb5514e05e",
+    "read_scope": "Only frozen026 analytics source caches re-read: Django219-252/420-466/510-579; DuckDB1-14/126-134. No new sources."
+  },
+  "status_legend": {
+    "source_asserted": "Source author statement/query/output, not locally executed or independent truth",
+    "inferred": "Paper inference from supplied source facts, not runtime result",
+    "user_supplied": "Actual developer-provided specification; none supplied here",
+    "UNKNOWN": "Missing fact deliberately not filled"
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "measures": [
+        {
+          "name": "authors__count",
+          "slots": {
+            "output_grain": {
+              "value": "one annotated Book",
+              "status": "source_asserted",
+              "basis": "Guide ORM example"
+            },
+            "contribution_grain": {
+              "value": "author occurrences in author×store join",
+              "status": "inferred",
+              "basis": "Guide says joins combine aggregates; 2×3=>6"
+            },
+            "contribution_predicate": {
+              "value": "related to this Book",
+              "status": "source_asserted",
+              "basis": "Count(authors) example"
+            },
+            "multiplicity_unit": {
+              "value": "observed contract counts6; desired distinct-author unit would count2",
+              "status": "source_asserted",
+              "basis": "Guide example output6; distinct variant2"
+            },
+            "empty_policy": {
+              "value": null,
+              "status": "UNKNOWN",
+              "basis": "No empty-book example or exact generated SQL in frozen scope"
+            },
+            "application_intent": {
+              "value": null,
+              "status": "UNKNOWN",
+              "basis": "No developer answer/application specification supplied."
+            }
+          }
+        },
+        {
+          "name": "store__count",
+          "slots": {
+            "output_grain": {
+              "value": "one annotated Book",
+              "status": "source_asserted",
+              "basis": "Guide example"
+            },
+            "contribution_grain": {
+              "value": "store occurrences in author×store join",
+              "status": "inferred",
+              "basis": "Same multiplicity reasoning"
+            },
+            "contribution_predicate": {
+              "value": "related to this Book",
+              "status": "source_asserted",
+              "basis": "Count(store) example"
+            },
+            "multiplicity_unit": {
+              "value": "observed6 versus distinct-store3",
+              "status": "source_asserted",
+              "basis": "Guide outputs"
+            },
+            "empty_policy": {
+              "value": null,
+              "status": "UNKNOWN",
+              "basis": "Empty case not present"
+            },
+            "application_intent": {
+              "value": null,
+              "status": "UNKNOWN",
+              "basis": "No developer answer/application specification supplied."
+            }
+          }
+        }
+      ],
+      "contrast_action_matrix": [
+        {
+          "contrast": "Frozen guide: one Book with2 authors and3 stores",
+          "hypothesis": "Distinct related entities per Book",
+          "prediction": {
+            "authors": 2,
+            "stores": 3
+          },
+          "prediction_status": "source_asserted",
+          "action_if_confirmed": "For these Count measures consider Count(...,distinct=True), as offered by guide; validate exact compiled query before edits."
+        },
+        {
+          "contrast": "Same guide facts",
+          "hypothesis": "Association pairs involving each author/store",
+          "prediction": {
+            "authors": 6,
+            "stores": 6
+          },
+          "prediction_status": "inferred legitimate alternative; not guide intent",
+          "action_if_confirmed": "Retain pair multiplicity and label metric accordingly; do not issue automatic distinct repair."
+        }
+      ],
+      "chosen_question": "For this Book, should the report show 2 authors and3 stores, or6 author–store combinations?",
+      "answer_received": false,
+      "decision_now": "Advisory: source authors describe independent counts, but user intent remains UNKNOWN; show contrast without applying repair.",
+      "manual_checklist": "Identify output Book grain, two independent many-valued paths, Count input multiplicity and entity-versus-pair unit; asks the same2/3 versus6/6 question and offers the same conditional advice.",
+      "source": {
+        "repo": "django/django",
+        "path": "docs/topics/db/aggregation.txt",
+        "url": "https://github.com/django/django/blob/main/docs/topics/db/aggregation.txt",
+        "git_blob_sha": "be6234f4e0251e4b3c97e743856f295f0bfa2ee7",
+        "content_sha256": "cde353287eaf48dc2a19fba38c7401169ca269fadbc2a7cd8804865d4ad68bc0",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "modeldefinitions20-46;combining219-252;annotate/filter420-491;values510-579;ordering583-638;empty657-692",
+        "cache": "evidence/breadth-screen-sources026/django_aggregation.json"
+      },
+      "source_lines": [
+        219,
+        252
+      ],
+      "generated_sql_read": false,
+      "user_supplied_slots": [],
+      "same_input_baseline_result": {
+        "actions_equal": true,
+        "question_or_refusal_equal": true,
+        "additional_mechanism_distinction": false,
+        "note": "Equality is the result of this authored paper comparison, not a measured practitioner-performance claim."
+      }
+    },
+    {
+      "id": "A02",
+      "measures": [
+        {
+          "name": "num_books",
+          "slots": {
+            "output_grain": {
+              "value": "one qualifying Publisher",
+              "status": "source_asserted",
+              "basis": "Both guide queries exclude C"
+            },
+            "contribution_grain": {
+              "value": "all publisher books if annotation first; qualifying books if filter first",
+              "status": "source_asserted",
+              "basis": "Guide explanation"
+            },
+            "contribution_predicate": {
+              "value": "publisher has a book rating>3; measure predicate depends on operation order",
+              "status": "source_asserted",
+              "basis": "Lines442-465"
+            },
+            "multiplicity_unit": {
+              "value": "distinct book identity in annotation-first query; filtered book count in filter-first query",
+              "status": "source_asserted",
+              "basis": "Explicit Count distinct flag and outputs"
+            },
+            "empty_policy": {
+              "value": null,
+              "status": "UNKNOWN",
+              "basis": "No empty exported group in example; do not import unprovided policy"
+            },
+            "application_intent": {
+              "value": null,
+              "status": "UNKNOWN",
+              "basis": "No developer answer/application specification supplied."
+            }
+          }
+        }
+      ],
+      "contrast_action_matrix": [
+        {
+          "contrast": "Frozen publisher B ratings[1,4]",
+          "hypothesis": "All books of publishers having a qualifying book",
+          "prediction": 2,
+          "prediction_status": "source_asserted",
+          "action_if_confirmed": "Keep annotate-before-filter shape with guide distinctCount protection."
+        },
+        {
+          "contrast": "Same B ratings",
+          "hypothesis": "Only books rating>3",
+          "prediction": 1,
+          "prediction_status": "source_asserted",
+          "action_if_confirmed": "Use filter-before-annotation shape; this changes metric meaning, not an equivalence rewrite."
+        }
+      ],
+      "chosen_question": "For publisher B with book ratings1 and4, should num_books be2 or1?",
+      "answer_received": false,
+      "decision_now": "Two lawful metric definitions; no unconditional filter-motion advice.",
+      "manual_checklist": "Check row-selection stage versus group qualification; computes B2/1, asks same question, chooses same ORM order.",
+      "source": {
+        "repo": "django/django",
+        "path": "docs/topics/db/aggregation.txt",
+        "url": "https://github.com/django/django/blob/main/docs/topics/db/aggregation.txt",
+        "git_blob_sha": "be6234f4e0251e4b3c97e743856f295f0bfa2ee7",
+        "content_sha256": "cde353287eaf48dc2a19fba38c7401169ca269fadbc2a7cd8804865d4ad68bc0",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "modeldefinitions20-46;combining219-252;annotate/filter420-491;values510-579;ordering583-638;empty657-692",
+        "cache": "evidence/breadth-screen-sources026/django_aggregation.json"
+      },
+      "source_lines": [
+        420,
+        466
+      ],
+      "generated_sql_read": false,
+      "user_supplied_slots": [],
+      "same_input_baseline_result": {
+        "actions_equal": true,
+        "question_or_refusal_equal": true,
+        "additional_mechanism_distinction": false,
+        "note": "Equality is the result of this authored paper comparison, not a measured practitioner-performance claim."
+      }
+    },
+    {
+      "id": "A04",
+      "measures": [
+        {
+          "name": "average_rating",
+          "slots": {
+            "output_grain": {
+              "value": "Author identity for annotate-first; unique name for values(name)-first",
+              "status": "source_asserted",
+              "basis": "Guide explicitly describes both outputs"
+            },
+            "contribution_grain": {
+              "value": "book-rating occurrences associated with each selected author/name group",
+              "status": "source_asserted",
+              "basis": "Guide averages books across same-name authors"
+            },
+            "contribution_predicate": {
+              "value": "books associated with the group; no rating filter shown",
+              "status": "source_asserted",
+              "basis": "Example expressions"
+            },
+            "multiplicity_unit": {
+              "value": "book contributions, not unweighted mean of author averages",
+              "status": "inferred",
+              "basis": "Guide says average over books written by both authors; overlapping-book edge cases not evaluated"
+            },
+            "empty_policy": {
+              "value": null,
+              "status": "UNKNOWN",
+              "basis": "No no-book/null-rating example used"
+            },
+            "application_intent": {
+              "value": null,
+              "status": "UNKNOWN",
+              "basis": "No developer answer/application specification supplied."
+            }
+          }
+        }
+      ],
+      "contrast_action_matrix": [
+        {
+          "contrast": "Authored mental extension, NOT source fixture: authors id1/nameAlex has one book rating2; id2/nameAlex has a different book rating4; no other books",
+          "hypothesis": "One metric per author identity",
+          "prediction": [
+            {
+              "author_id": 1,
+              "average": 2
+            },
+            {
+              "author_id": 2,
+              "average": 4
+            }
+          ],
+          "prediction_status": "inferred mental illustration; not executed",
+          "action_if_confirmed": "Retain identity in aggregation grain / annotate before name projection; do not merge authors solely by name."
+        },
+        {
+          "contrast": "Same authored extension",
+          "hypothesis": "One metric per distinct name",
+          "prediction": [
+            {
+              "name": "Alex",
+              "average": 3
+            }
+          ],
+          "prediction_status": "inferred mental illustration; not executed",
+          "action_if_confirmed": "Keep values(name)-before-annotation grouping; name merging is intended, not a bug."
+        }
+      ],
+      "chosen_question": "If two different authors share a name, should the report keep two author rows or merge them into one name row?",
+      "answer_received": false,
+      "decision_now": "Only merge possibility is established; actual duplicate authors and user intent are unknown. Do not assert a real bug.",
+      "manual_checklist": "Check group key uniqueness and whether projection loses entity identity; same duplicate-name contrast and conditional actions.",
+      "source": {
+        "repo": "django/django",
+        "path": "docs/topics/db/aggregation.txt",
+        "url": "https://github.com/django/django/blob/main/docs/topics/db/aggregation.txt",
+        "git_blob_sha": "be6234f4e0251e4b3c97e743856f295f0bfa2ee7",
+        "content_sha256": "cde353287eaf48dc2a19fba38c7401169ca269fadbc2a7cd8804865d4ad68bc0",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "modeldefinitions20-46;combining219-252;annotate/filter420-491;values510-579;ordering583-638;empty657-692",
+        "cache": "evidence/breadth-screen-sources026/django_aggregation.json"
+      },
+      "source_lines": [
+        510,
+        579
+      ],
+      "generated_sql_read": false,
+      "user_supplied_slots": [],
+      "same_input_baseline_result": {
+        "actions_equal": true,
+        "question_or_refusal_equal": true,
+        "additional_mechanism_distinction": false,
+        "note": "Equality is the result of this authored paper comparison, not a measured practitioner-performance claim."
+      }
+    },
+    {
+      "id": "A07",
+      "measures": [
+        {
+          "name": "j=correlated_SUM(s1.i)",
+          "slots": {
+            "output_grain": {
+              "value": "one result per outer integers row; scalar aggregate subquery per outer binding",
+              "status": "source_asserted",
+              "basis": "Exact source SQL"
+            },
+            "contribution_grain": {
+              "value": "s1 rows repeated by matching s2 rows in correlated LEFT JOIN",
+              "status": "inferred",
+              "basis": "Exact FROM/ON expression"
+            },
+            "contribution_predicate": {
+              "value": "s1.i=s2.i OR s1.i=outer.i-1; unmatched left rows retained",
+              "status": "source_asserted",
+              "basis": "Exact source SQL"
+            },
+            "multiplicity_unit": {
+              "value": "joined-row multiplicity, including repeated s1 amount",
+              "status": "source_asserted",
+              "basis": "Source expectedj: outerNULL6,1→6,2→9,3→12"
+            },
+            "empty_policy": {
+              "value": "not tested for an entirely empty s1 input; nullable s1 row exists",
+              "status": "UNKNOWN",
+              "basis": "Do not substitute generic empty aggregate policy for missing source case"
+            },
+            "application_intent": {
+              "value": "Preserve regression expected output as source contract; application business intent unavailable",
+              "status": "source_asserted",
+              "basis": "Regression is a legal control, not a bug label"
+            }
+          }
+        }
+      ],
+      "contrast_action_matrix": [
+        {
+          "contrast": "Frozen source integers[1,2,3,NULL], outeri=2",
+          "hypothesis": "Preserve joined-bag correlated SUM",
+          "prediction": 9,
+          "prediction_status": "source_asserted",
+          "action_if_confirmed": "Retain correlated LEFT JOIN multiplicity; no fanout bug label."
+        },
+        {
+          "contrast": "Same source inputs, hypothetical DIFFERENT metric: each s1 contribution once",
+          "hypothesis": "Independent sum of s1 values",
+          "prediction": 6,
+          "prediction_status": "inferred mental alternative, not source expected behavior and not a proposed SQL rewrite",
+          "action_if_confirmed": "Would require a new explicit metric requirement and separate query design; cannot infer or recommend it from present source."
+        }
+      ],
+      "chosen_question": null,
+      "refusal_reason": "No missing author regression contract to elicit: expected9 is explicit. Refuse to turn legal multiplicity into a repair task merely because a different metric could produce6. No developer answer invented.",
+      "answer_received": false,
+      "decision_now": "LEGAL_CONTROL / retain source semantics. General application intent unknown does not invalidate an explicit regression contract.",
+      "manual_checklist": "Trace outer binding and join multiplicity; respects source expected9 and likewise refuses a generic fanout repair.",
+      "source": {
+        "repo": "duckdb/duckdb",
+        "path": "test/sql/subquery/scalar/test_complex_correlated_subquery.test",
+        "url": "https://github.com/duckdb/duckdb/blob/main/test/sql/subquery/scalar/test_complex_correlated_subquery.test",
+        "git_blob_sha": "c4b8d7e0fc3a47624f8e843f628af551d789d6ea",
+        "content_sha256": "019453e8a0c0ba34e105c78a94b293cd75e6b31f69e4b85c329d1ac0592b4e62",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "whole228linefile;particularlyDDL/data6-12,correlatedSUM126-134,window146-155",
+        "cache": "evidence/breadth-screen-sources026/duckdb_correlation.json"
+      },
+      "source_lines": [
+        126,
+        134
+      ],
+      "generated_sql_read": true,
+      "user_supplied_slots": [],
+      "same_input_baseline_result": {
+        "actions_equal": true,
+        "question_or_refusal_equal": true,
+        "additional_mechanism_distinction": false,
+        "note": "Equality is the result of this authored paper comparison, not a measured practitioner-performance claim."
+      }
+    }
+  ],
+  "evaluation": {
+    "cases_completed": 4,
+    "measures_recorded": 5,
+    "questions": 3,
+    "refusals": 1,
+    "actual_user_answers": 0,
+    "unconditional_repairs": 0,
+    "legal_control_mislabeled": false,
+    "action_separation": "A01 units→distinct counts versus pair retention; A02 selectionstage→operation order; A04 entity/name→group grain; A07 sourcecontract→refusal.",
+    "baseline": "Optimized manual checklist with identical facts reaches the same action/question/refusal in4/4. No extra action distinction demonstrated.",
+    "representation_value": "Contract slots make unknowns and author-versus-user evidence explicit and provide a reusable paper format. This is an engineering/documentation benefit hypothesis, not measured utility or an algorithmic novelty result.",
+    "kill_or_revise": "Do not build an automatic inference engine on these outcomes. If useful, use plain metric-contract/checklist representation; richer mechanism needs independent intent/examples and a demonstrated distinction beyond this baseline."
+  },
+  "boundaries": "No SQL/ORM/Analyzer/solver/container/UI/LLM runtime; no generated DjangoSQL invented, no developer answer invented, no new source/scouting/heldout or main/state edits. Mental A04 extension and A07 alternative explicitly labeled."
+}

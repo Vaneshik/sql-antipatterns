@@ -1,0 +1,87 @@
+{
+  "id": "IDEA-FEASIBILITY-CHALLENGE-001",
+  "at": "2026-11-22T00:27:34.774816+00:00",
+  "status": "adversarial_static_review_only_no_runtime",
+  "coordination": "Read vkr_research_sol message: H1 replay-checked alternative sufficient supports; H2 SAT collision witness guiding exact nullable uniqueness probe. PG REL_18_6 pin owned by main Sol; not duplicated.",
+  "upstream_pin": {
+    "project": "WeTune/WeTune-code",
+    "commit": "f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4",
+    "commit_committer_date": "2023-09-15T12:50:51Z",
+    "resolution": "Read GitHub commits/main API with urllib; fetched each main raw and commit raw and compared bytes equal. No repo checkout or code execution.",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/WeTune/WeTune-code/f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4/superopt/src/main/java/wtune/superopt/runner/PickMinCost.java",
+        "sha256": "81633050ad452453aef2885678b182ba7f510dc5f18470737b2a8c923dd9c04a"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/WeTune/WeTune-code/f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4/click-to-run/estimate-cost.sh",
+        "sha256": "71fe0b55ec5f32d62d9a300272cb41464fb5f5636bc0396eb548504e99a4dfae"
+      }
+    ]
+  },
+  "verdict": {
+    "U2_current_interface": "Not implementable by reading existing worker results: formula/model/cores are not exported. Need a new diagnostic protocol and intervention in worker plus catalog/import path.",
+    "identifiability": "Before additional catalog reads the actual existence/validity of nullable UNIQUE cannot be inferred from a stock formula. Same nullable fields, strictkeys[], SQL and schema profile can describe a UNIQUE and a no-UNIQUE database. A SAT witness may suggest a useful hypothetical premise; it cannot certify that the database supplies it.",
+    "cost_risk": "Naive full Analyzer first pass plus full reanalysis is a poor default against eager012, which adds one catalog query. Existing stock loader already reads nullable UNIQUE index rows then discards them as strict=false; a catalog-lite targeted extension may dominate any extra solver pass. Benefit must beat eager012 with total cost, not simply reduce sidecar query count."
+  },
+  "code_evidence": [
+    {
+      "pointer": "experiments/013/stock/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java:31-32,132-139",
+      "finding": "Result has no diagnostic model/formula fields. Export includes fields and strict keys but always empty nullable_unique; nullable strict keys filtered out."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/resources/analysis/worker.py:86-107",
+      "finding": "obligations returns (formula,bases); worker loop ignores bases as _. SAT sets UNKNOWN collision reason and stops without retaining solver.model(). TIMEOUT/UNSUPPORTED do not imply missing key."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/resources/analysis/symbolic.py:556-597",
+      "finding": "Distinct collision formulas retain a.bases+b.bases internally. They assert both rows valid, equal observed values, distinct provenance, and consistency. These internal bases could support a narrow witness diagnostic but are not a certificate."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/resources/analysis/symbolic.py:490-521; symbolic_mux.py:173-216",
+      "finding": "Key fact becomes an implication from both nonnull equal key values to equal row IDs; guarded-DAG engine additionally guards presence. New diagnostic must handle active columns/presence, not assume enumeration trace generalizes."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/resources/analysis/symbolic.py:102-112,324-338",
+      "finding": "NOT NULL is baked into fresh_cell as BoolVal(False), and scan table identity is basename. Existing formula/core cannot recover untagged assumptions or fix source identity. Restrict pilot to one explicitly qualified base relation as012."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java:104-147",
+      "finding": "Existing stock UNIQUE catalog query reads nullable key rows, but strict &= result.getBoolean(3) prevents retaining them. This affords a cheap candidate hint without a first solver pass; hint still lacks all012 eligibility checks."
+    },
+    {
+      "pointer": "experiments/012/demo-copy/src/main/java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java:165,211-284",
+      "finding": "Eager conditional sidecar is one prepared catalog statement including eligibility/provenance hydration and checks; its gates must remain authoritative. Changing only key-position WHERE may not save meaningful work on single-index fixtures."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:96,103-112; PropertyAnalysis.java:47-61",
+      "finding": "Full first pass already launches Python and may rewrite/reanalyze. Subsequent sidecar retry launches another Python with startup/import/export. Reusing diagnostic formula would require persistent worker or combined-request redesign, not available free."
+    }
+  ],
+  "minimum_required_mechanism": [
+    "For single-base DISTINCT only, retain first SAT model and bases in a bounded diagnostic result: target identity, relation qualified binding/local OID supplied by trusted importer, active key candidate position, both rid values, null flags, key values, and presence where applicable. Do not return full unconstrained model as truth.",
+    "Use same-nonnull-value/different-rid witness only as a candidate premise request. Enumerate bounded candidate columns from observed/active projection provenance or catalog-lite hints; test hypothetical key implication against ALL target obligations, not just block one selected witness. A single witness excluded does not establish UNSAT.",
+    "Fetch exact012 eligibility for requested candidate and verify catalog/proof scope. Rebuild/replay full proof with acquired actual fact; only then permit rewrite. Never inject hypothetical key into certificate before catalog confirmation. Negative/no-index/partial/deferred controls must remain no-rewrite.",
+    "For diagnostic-first cost feasibility, stop after static one-target probe/first worker result rather than executing complete Analyzer rewrite loop; otherwise extra downstream reanalysis confounds acquisition decision. Even this requires new instrumented arm and all first-pass cost counted."
+  ],
+  "alternative_support_H1": {
+    "candidate": "A rewrite may have several separately replay-checked sufficient premise supports, e.g strict UNIQUE + global NN versus ordinary nullable UNIQUE + query-local nonnull condition. On premise change choose a still-valid support rather than blindly invalidate everything.",
+    "objections": [
+      "Current nullable=false fixes null flags in term construction, so dropping a tagged NN axiom cannot simulate NN removal. Normalize null variables and guard global NN as an explicit assumption before support extraction. Also preserve query-local predicate source separately.",
+      "Exporter strict keys and nullable_unique must reference common underlying constraint fact identities; otherwise support extraction confuses a logical alternative with duplicate encoding of same catalog premise.",
+      "One UNSAT core gives a sufficient support only for its exact formula/solver encoding, not all alternatives or minimum support. Each replay must cover every collision obligation and actual rewrite applicability. Conditional fact changes can require fresh metadata/plan generation.",
+      "If DROP NOT NULL invalidates UNIQUE eligibility/context or changes converted Calcite plan, retained support cannot reuse old typed plan blindly. Need exact frozen scope and replay against current normalized input.",
+      "Query-local nonnull without any actual uniqueness does not prove injectivity for base rows. GlobalNN alone also cannot substitute uniqueness. Alternative sufficient support sets must include shared uniqueness fact explicitly."
+    ],
+    "minimal_disconfirmer": "Static/solver-only dedicated normalized-formula pilot first: compare all-premises proof with two explicitly separated supports on one eligible qualified nullable UNIQUE + local nonnull query; remove unused global NN, regenerate current metadata/terms and replay remaining support. Falsify if second support absent, normalized encoding diverges, or replay costs as much as full proof. No need to build general cache/API or run concurrent DDL to discover these failures.",
+    "novelty_status": "Need compare main Sol WeTune SearchRelaxed and PG dependency cache; generic subset relaxation/support enumeration is not proposed as novelty."
+  },
+  "minimal_disconfirming_pilot_if_selected": {
+    "stage0": "No SQL runtime required initially: instrument isolated worker diagnostics and replay saved actual011/012 request fixtures for A06/A07/A08 plus D09-D11 and paired no-UNIQUE counterworld request. Confirm which witnesses exist and whether hypothetical premise makes all obligations UNSAT. Do not claim changed request profiles are actual catalog evidence. Stop if diagnostic cannot distinguish candidate need or requires unbounded enumeration.",
+    "stage1": "Only if stage0 passes and new runtime authorized: one selected source arm with fixed fresh fixtures, compare eager012; stock-index-hint plus exact sidecar; witness-first diagnostic plus exact sidecar/reproof. Include a catalog-noise/irrelevant-target control where eager work might be avoided. Same correctness and metadata oracle; retain failures.",
+    "costs": "Record full metadata loader, first diagnostic/Analyzer wall, process count/startup, witness generation+transport, hypothetical checks, catalog fetch/hydration, final proof/rewrite, and total client strategy elapsed. No subtraction of diagnostics or costs of rejected attempts. Extra actual emitted-plan worker calls counted. Eager source freezing and logging overhead matched.",
+    "predeclared_failure": "Reject cost-benefit claim if witness-first fails eager coverage/safety, diagnostic triggers on no-UNIQUE/negative witnesses without savings, catalog-lite hint matches outcomes at lower total cost, or eager012 wins paired complete analysis latency. Report optimization rejection as useful research result rather than expanding scope.",
+    "nonclaim": "Stage0/stage1 are proposals only; no solver or SQLruntime executed by this review."
+  },
+  "changed_files": "Only evidence/idea-feasibility-challenge-001.json created in this step. Prior evidence not rewritten; PG pin left to main Sol."
+}

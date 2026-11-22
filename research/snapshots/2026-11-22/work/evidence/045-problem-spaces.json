@@ -1,0 +1,161 @@
+{
+  "id": "045-PROBLEM-SPACES",
+  "at": "2026-11-22T03:06:19.049104+00:00",
+  "steering": "Пользователь повторно просит широту. Четыре постановки различаются пользователем, входным артефактом и результатом; это не четыре семейства SQL ошибок. Никакая не выбрана для автоматического углубления.",
+  "project_scope_read": {
+    "files": [
+      "README.md",
+      "research/summary.md",
+      "evidence/breadth-project-opportunities-001.json",
+      "evidence/030-breadth-lifecycle.json",
+      "evidence/045-tools-landscape.json"
+    ],
+    "current": "DBeaver extension for one PostgreSQL SQL query: Calcite RelNode diagnostics, recommendations, preview and Undo.",
+    "stale_note": "Последняя фраза research/summary.md про отсутствие rewrite/DBeaver устарела; README/current source capabilities не подменены старым статусом.",
+    "distinction": "Новые постановки ниже — варианты смены или расширения задачи ВКР. Они не притворяются четырьмя новыми RelNode правилами."
+  },
+  "problem_spaces": [
+    {
+      "id": "P45-TEAM-REVIEW",
+      "title": "Согласованное SQL review от рабочего редактора до командного выпуска",
+      "user": "Разработчик + reviewer/DBA, отвечающие за выпуск изменения в конкретное окружение.",
+      "input_artifact": "SQL changeset/PR, versioned team policy, target engine/environment и результаты проверок.",
+      "output_artifact": "Понятный review result: нарушенные требования, skipped/unknown checks, различия local/CI решения и требуемое действие. Не оптимизированный SQL.",
+      "candidate_thesis_question": "Можно ли уменьшить расхождение локального SQL feedback и командного review без превращения неизвестного или пропущенного анализа в pass?",
+      "one_ready_mechanism": {
+        "tool": "Bytebase SQL Review Policy",
+        "url": "https://docs.bytebase.com/sql-review/review-policy",
+        "read_scope": "Current official page2026-11-22:25-34,54-62,76-86,117-119",
+        "source_fact": "Политика задаёт rules/parameters/severity и привязывается к environment/project. Environment policy выбирается перед project fallback, не merge. Превышение SQL size limit пропускает parsing checks и даёт finding, не successful review.",
+        "limit": "Документированный workflow, не локальный запуск или доказательство semantic correctness; deployment blocking зависит от настроенных gates."
+      },
+      "own_adaptation": "Показывать происхождение решения и несовпадение editor/CI contract: какая policy/engine/context применены и что не проверено. Маленький editor adapter к готовому review result, не свой change-management server.",
+      "strong_simple_baseline": "Готовый Bytebase/обычный CI reviewer с той же policy плюс ручной checklist; сам перенос warnings в DBeaver не считается преимуществом.",
+      "evaluation_unit": "Независимый SQL changeset в известном окружении; измерять согласованность action/pass/skip и усилия review, не количество найденных синтаксических constructs.",
+      "smallest_serious_screen": "На небольшом наборе уже существующих team policies/PRs проверить, есть ли реальные contradictory or skipped-as-pass decisions; если нет, integration gap не подтверждён.",
+      "needed_data": "Реальные policies и paired editor/CI findings; сейчас отсутствуют. Public docs дают workflow examples, не corpus эффективности.",
+      "reuse_vs_research_vs_simplify": {
+        "reuse_existing": "Policy/check engine и выпуск брать готовыми.",
+        "possible_research": "Когда объяснение расхождений меняет решение reviewer при равных входах.",
+        "simpler_current_thesis": "Экспорт ограниченных текущих диагностик с явным UNSUPPORTED, без нового orchestrator."
+      },
+      "prior_overlap": "Повтор/переформулировка030 review и038 lifecycle на уровне team decision; не новая категория и не новая theory.",
+      "project_boundary_cost": "Средний/высокий: changesets, policies, CI API и команды вместо одного editor query.",
+      "falsifier": "При тех же inputs готовый CI report/checklist приводит к тем же решениям и затратам; дополнительный adapter не нужен как исследовательский механизм."
+    },
+    {
+      "id": "P45-DATA-CONTRACT",
+      "title": "Долговременная проверка смысла результатов, а не разовое SQL warning",
+      "user": "Analytics/data engineer — владелец набора данных или отчёта.",
+      "input_artifact": "SQL model, явно выбранный invariant/grain, recurring snapshots и test history.",
+      "output_artifact": "Обычный исполняемый result test и понятные failing records, по которым владелец решает менять данные, запрос или контракт.",
+      "candidate_thesis_question": "Как превращать подтверждённое владельцем ожидание результата в поддерживаемую regression check, не выдавая наблюдённый after-output за бизнес-истину?",
+      "one_ready_mechanism": {
+        "tool": "dbt data tests",
+        "url": "https://docs.getdbt.com/docs/build/data-tests",
+        "read_scope": "Current official overview129-139; singular example144-167; failure storage335-339 and context415-431.",
+        "source_fact": "SELECT test возвращает violating records. Singular payment-total example проверяет отрицательный grouped total; generic tests параметризуются. Можно сохранять failures и выбирать дополнительные contextual columns.",
+        "limit": "Проверяется заявленное свойство на данных, не полная корректность модели навсегда. Численный пример/runner в045 не исполнялись."
+      },
+      "own_adaptation": "После принятого решения разработчик сохраняет именно выбранный invariant с source keys/context как существующий SQL test. Связь review decision→maintained expectation, не генерация truth по итоговому SQL.",
+      "strong_simple_baseline": "Handwritten singular dbt test и обычный CI с тем же invariant; существующий test generator, если доступен, тоже baseline.",
+      "evaluation_unit": "Жизненный цикл одного утверждения: задать→сохранить→получить meaningful failure→исправить/пересмотреть. Не отдельный operator в плане.",
+      "smallest_serious_screen": "Проверить несколько существующих models с уже согласованными business assertions: удаётся ли сделать failure actionable без дополнительной ручной реконструкции grain?",
+      "needed_data": "Версионированные модели, реальные assertions/owners и bug-fix history. Public dbt examples доступны; независимые пользовательские labels и task effort ещё нет.",
+      "reuse_vs_research_vs_simplify": {
+        "reuse_existing": "Хранение/runner/CI и формат tests брать dbt, не строить новый monitoring framework.",
+        "possible_research": "Уменьшение ошибок постановки/поддержания проверок и стоимости разбирательства failures.",
+        "simpler_current_thesis": "Экспорт нескольких явно выбранных assertions из имеющегося UI вместо нового solver или semantic-layer языка."
+      },
+      "prior_overlap": "Связано с030 CI adequacy/037 fixtures и045tools; новая здесь верхнеуровневая формулировка ownership/maintenance, не впервые предложенные data tests.",
+      "project_boundary_cost": "Средний: отдельный test artifact, periodic execution существующим runner, owner-defined contract.",
+      "falsifier": "Прямой handwritten test с тем же context настолько же понятен и поддерживаем; автоматизация не экономит effort и добавляет ошибочные assertions."
+    },
+    {
+      "id": "P45-USAGE-UNDERSTANDING",
+      "title": "Понимание незнакомой БД через карту реального использования SQL",
+      "user": "Новый backend developer или аналитик, разбирающийся в legacy системе.",
+      "input_artifact": "Catalog/schema snapshot + repository queries/query history и, при наличии, callsite/owner bindings.",
+      "output_artifact": "Карта: где поле создаётся/используется, какие запросы показывают типичные связи и какие зависимости подтверждены source evidence. Результат — навигация и понимание, не bug verdict.",
+      "candidate_thesis_question": "Помогают ли evidence-linked SQL usage paths быстрее и правильнее находить нужные данные/место изменения, чем ERD, grep и готовая lineage?",
+      "one_ready_mechanism": {
+        "tool": "DataHub schema-aware SQL parsing",
+        "url": "https://github.com/datahub-project/datahub/blob/master/docs/lineage/sql_parsing.md",
+        "read_scope": "Current master docs2026-11-22:SDK186-191,capabilities192-220. Not pinned implementation or runtime accuracy evaluation.",
+        "source_fact": "SQL/query-log parsing даёт table/column lineage и usage. Schema разрешает references/SELECT*. Есть confidence и ограничения; output-lineage не включает обычные filter/organizational-only columns.",
+        "limit": "Неполные/устаревшие schemas и dynamic references ограничивают карту; отсутствие edge не доказывает отсутствие использования. Собственный accuracy claim поставщика не перенесён."
+      },
+      "own_adaptation": "В DBeaver показывать небольшой рабочий маршрут от выбранной колонки к source-linked query examples/условиям использования; различать observed relationship и declared FK, явную и неизвестную связь. Не создавать новый enterprise catalog.",
+      "strong_simple_baseline": "DataHub lineage/usage на тех же metadata/queries, обычные ERD+repository search и SQL references; условные зависимости не объявляются отсутствующей feature DataHub без сравнения.",
+      "evaluation_unit": "Задача onboarding/impact discovery: найти источник поля или релевантный участок приложения и обосновать ответ source query.",
+      "smallest_serious_screen": "В одном открытом приложении с известными schema/query/callsite задать несколько concrete navigation questions; сравнить evidence correctness и время с grep/ERD/native catalog.",
+      "needed_data": "Repository queries и schema доступны потенциально, но representative onboarding tasks/answers и query-history coverage сейчас не собраны.",
+      "reuse_vs_research_vs_simplify": {
+        "reuse_existing": "Parser/lineage/catalog не переизобретать; проверить интеграцию с готовыми API.",
+        "possible_research": "Выбор ограниченного, объяснимого evidence path для developer question и явная неполнота карты.",
+        "simpler_current_thesis": "Одна read-only source navigation action вокруг текущего SQL без всех enterprise owners/pipelines."
+      },
+      "prior_overlap": "Общие provenance/explanation темы были, но040/041отвечали про actual tuples одного результата. Здесь объект — корпус использования/источник знания для нового человека, без сравнения count/query correctness.",
+      "project_boundary_cost": "Высокий относительно текущего single-query scope: query corpus и source mappings. Может быть другой ВКР, а не ещё одна rule family.",
+      "falsifier": "ERD/grep/готовая lineage решают те же tasks с теми же effort/error; нет обоснованного собственного улучшения либо source coverage слишком неполно."
+    },
+    {
+      "id": "P45-REPRODUCTION",
+      "title": "Из трудного SQL сбоя в переносимый воспроизводимый bug report",
+      "user": "Разработчик приложения, support engineer и maintainer, принимающий отчёт.",
+      "input_artifact": "Failing SQL/script, DBMS/version/session/parameter context, known symptom/error predicate и доступная test fixture.",
+      "output_artifact": "Меньший воспроизводимый пакет с командами, требуемым context и явно сохранённым симптомом. Не исправленный или эквивалентный запрос.",
+      "candidate_thesis_question": "Можно ли сократить усилия передачи SQL-проблемы между автором и maintainer, сохраняя именно исследуемый симптом и обязательный контекст?",
+      "one_ready_mechanism": {
+        "tool": "SQLreduce",
+        "url": "https://github.com/credativ/sqlreduce/blob/master/docs/howitworks.md",
+        "read_scope": "Official master docs220-227,239-270,279-316,323-346 read2026-11-22; README requirements/usage also read. No code/run/version-pin claim.",
+        "source_fact": "Структурно упрощает pglast parse tree, повторяя запрос и оставляя изменения, сохраняющие error. Пример откатывает удаление FROM, когда вместо нужного error получается другой. Результат не обязан сохранять исходную семантику или rows.",
+        "limit": "Error predicate не равен гарантированно той же root cause; готовый query reducer не собирает автоматически всё приложение/данные и не доказывает приватность выгрузки."
+      },
+      "own_adaptation": "Ограниченная editor action фиксирует явный symptom contract и context dependencies, экспортирует reusable reproduction recipe; готовый reducer вызывается отдельно для допустимой scope. Удалять context можно только с проверкой симптома, а не просто сохранять SQLSTATE.",
+      "strong_simple_baseline": "SQLreduce плюс ручной minimal reproducible example checklist на том же failure predicate и context. Не сравнивать с отсутствием reducer.",
+      "evaluation_unit": "Один report handoff: maintainer может воспроизвести тот же симптом и понять required context; размер/время подготовки и ложная смена симптома.",
+      "smallest_serious_screen": "Несколько уже публичных self-contained application SQL reports с проверяемым symptom; сначала availability packet и manual baseline, без нового reducer framework.",
+      "needed_data": "Нужны actual error predicates/session setup/schema/data closure. 043/044 показывают, что полные literal pairs часто отсутствуют; не конструировать их как external truth.",
+      "reuse_vs_research_vs_simplify": {
+        "reuse_existing": "Reduction engine и native parser использовать готовые.",
+        "possible_research": "Какой context обязателен для честного application-level repro и как не сменить причину при reduction.",
+        "simpler_current_thesis": "Export source/context/commands checklist без автоматического запуска и data extraction."
+      },
+      "prior_overlap": "Связано с036 failure packs, но не ещё один метод поиска SQL antipatterns/SQLedit motifs. Пользовательская цель — передача воспроизводимой проблемы, а не выбор исправления.",
+      "project_boundary_cost": "Средний/высокий: execution/fixture/context safety и новый report artifact. Не следует превращать проект в fuzzer или обещать sanitization/privacy proof.",
+      "falsifier": "Готовый reducer+manual checklist дают тот же воспроизводимый пакет и effort; контекст не удаётся закрыть либо уменьшение меняет symptom/cause."
+    }
+  ],
+  "separate_option_simplify_current_thesis": {
+    "not_counted_as_new_problem_space": true,
+    "proposal": "Сохранить исходный single-query DBeaver analyzer, выбрать небольшой честно поддержанный каталог и закончить end-to-end evaluation против native IDE/SQLFluff/Calcite.",
+    "why_still_valid": "Не вся ВКР обязана вводить новую платформу; исследовательский результат может быть качественная граница correctness/coverage/utility существующего механизма.",
+    "cost": "Наименьшая смена scope, но нельзя заменить внешнюю оценку очередной сеткой частных правил."
+  },
+  "comparison": {
+    "different_users": [
+      "Team reviewer/DBA",
+      "Dataset owner/data engineer",
+      "New developer/analyst",
+      "Reporter/support/maintainer"
+    ],
+    "different_artifacts": [
+      "SQL changeset+policy",
+      "Recurring assertion/model history",
+      "Query corpus+catalog+source usage",
+      "Failure/context/reproducer"
+    ],
+    "different_results": [
+      "Delivery/review decision",
+      "Maintained failing-row test",
+      "Evidence-backed navigation answer",
+      "Portable symptom-preserving report"
+    ],
+    "reuse_existing_not_new_system": "Каждое направление должно брать готовую инфраструктуру; тонкая интеграция сама по себе ещё не научная новизна.",
+    "no_winner": "Все четыре — варианты, не обязательные компоненты одной ВКР. Следующий prototype/benchmark не выбран автоматически."
+  },
+  "novelty_status": "Global novelty UNKNOWN; own adaptations and evaluation questions separated from documented mechanisms. Prior map repetitions explicitly retained, not renamed as discoveries.",
+  "performed": "Current project/prior breadth reading + bounded targeted primary documentation; no code/DB/model/runtime/installation/new protocol. Root owns045report/state synthesis; this artifact only."
+}

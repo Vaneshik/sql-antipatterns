@@ -1,0 +1,187 @@
+{
+  "cycle": 111,
+  "kind": "Primary short readings of known reusable operations across multiple fields",
+  "selected": false,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "D111-SKETCH-COMPLETION",
+      "area": "programming",
+      "title": "Solver-aided program synthesis / заполнение ограниченной программы",
+      "evidence": "evidence/111-program-donors-sol.json",
+      "card": {
+        "id": "D111-SKETCH-COMPLETION",
+        "family": "Solver-aided program synthesis / заполнение ограниченной программы",
+        "primary": {
+          "url": "https://docs.racket-lang.org/rosette-guide/ch_essentials.html",
+          "kind": "Официальный учебник Rosette, не firsthand user episode и не новая2026статья.",
+          "read_scope": "2.3.2 Synthesis lines226–268; вводные о symbolic values/specification. Moving guide, на странице Racket9.3; дата публикации не установлена. Rosette about page отдельно показывает lastupdated2023-07-04.",
+          "actual_operation": "Rosette принимает sketch с holes/грамматикой и specification; synthesize выбирает заполнение, удовлетворяющее свойствам на legal inputs. print-forms превращает решение в исходное выражение. Учебник иллюстрирует это машинно-целочисленным midpoint, а не arbitrary application repair."
+        },
+        "input": "Программа с явно заданными пропусками, разрешённая грамматика, типы/предпосылки входов и проверяемое свойство.",
+        "operation": "Искать заполнение в заданном пространстве, затем получить редактируемый исходник выбранного варианта.",
+        "output": "Завершённый фрагмент программы или отсутствие найденного решения/неразрешённый поиск; не просто комментарий reviewer.",
+        "whole_native_workflow": "Rosette + специалист, который строит корректную модель/спецификацию/грамматику, получает print-forms, проверяет связь модели с целевым языком и интегрирует обычным build/tests/review. Это сильный comparator, не голый SMT solver.",
+        "boundary": "Корректность относительно модели и legal inputs не равна бизнес-замыслу, производительности или безопасности интегрированной системы. Ограниченная грамматика может исключить нужную программу. Неполная спецификация допускает нежелательные решения.",
+        "authored_transfer": "Возможный самостоятельный devtool: заполнение небольшого преобразования данных по пользовательским ограничениям с экспортом обычного кода. Авторский вклад — конкретный DSL/интеграция и оценка трудозатрат, не новый synthesize и не восстановление намерения.",
+        "thought_example_unexecuted": "Разработчик задаёт ограниченную формулу преобразования числового поля, разрешённые операции и независимые свойства диапазона/соответствия. Инструмент заполняет формулу; если спецификация уже удобно выражается в Rosette, native workflow полностью достаточен.",
+        "overlap_distance": "Rosette backend ранее известен;094Sickle тоже синтез, но с частичной демонстрацией вместо этой sketch/spec операции.110регрессионный тест проверяет варианты, здесь строится сам фрагмент. SQLможет быть одним DSL, но поддержка SQL не наследуется; возможна substantial reframe."
+      }
+    },
+    {
+      "id": "D111-COMBINATORIAL-SUITE",
+      "area": "programming",
+      "title": "Combinatorial testing / сборка набора конфигураций",
+      "evidence": "evidence/111-program-donors-sol.json",
+      "card": {
+        "id": "D111-COMBINATORIAL-SUITE",
+        "family": "Combinatorial testing / сборка набора конфигураций",
+        "primary": {
+          "url": "https://csrc.nist.gov/Projects/automated-combinatorial-testing-for-software",
+          "kind": "Официальный обзор проекта NIST ACTS; не новый пользовательский case и не прочитанный полный benchmark.",
+          "read_scope": "Overview lines70–90 и accomplishment summaries114–120. Moving overview; упоминает ACTS3.3 и2013tool paper/2023award, не выдаётся за новый2026метод.",
+          "actual_operation": "ACTS обозначен как генератор covering arrays для t-way комбинаций; обзор связывает метод с input-space coverage. Приведённые NIST общие claims об экономии не переносятся на нашу задачу. Инструмент предоставляется по запросу download link; ничего не запрашивалось."
+        },
+        "input": "Явно выделенные факторы конфигурации, их значения и выбранная сила взаимодействий t; допустимые комбинации и ожидаемые результаты задаются отдельно от покрытия.",
+        "operation": "Собрать и проверить набор конфигураций, покрывающий требуемые t-way сочетания, затем использовать строки как задания штатному test runner. Это выбор тестовых входов, не генерация правильного ответа.",
+        "output": "Конкретная тестовая матрица и сведения о покрытии комбинаций; отдельные результаты тестов после исполнения, которого здесь не было.",
+        "whole_native_workflow": "ACTS или сопоставимый готовый генератор + экспертное моделирование факторов/допустимости, test runner, независимые проверки поведения и разбор сбоев. Нужен весь процесс, включая стоимость построения модели.",
+        "boundary": "Покрытые пары/тройки не означают покрытие всех дефектов, последовательностей, кода или реальных распределений. Генератор не создаёт oracle сам по себе; oracle-free отдельная ссылка обзора здесь не заимствуется. Ограничения конкретных функций ACTS глубоко не проверялись.",
+        "authored_transfer": "Возможный инструмент для сопровождения: из декларативного списка поддерживаемых окружений/режимов собрать CI-матрицу и показать непокрытые комбинации. Вклад — пригодная модель и интеграция, либо эмпирическое сравнение с экспертной CI-матрицей; не новая теория t-way.",
+        "thought_example_unexecuted": "Библиотека поддерживает несколько версий runtime, два способа хранения и разные режимы сериализации. Собирается матрица сочетаний, а независимые тесты проверяют функции. Если текущая полная матрица мала и дешева, exhaustive native CI полностью достаточна; сокращение может только ухудшить поиск дефектов.",
+        "overlap_distance": "110corpus migrations — соседнее применение, но здесь артефакт CI-матрица, не корпус задач или reviewer.105resource planning соседний cost context, без жёсткой гарантии экономии. SQLплагин может тестироваться так же, но broader developer infrastructure ВКР не обязана ему ограничиваться."
+      }
+    },
+    {
+      "id": "D111-RECHUNK-REWRITE",
+      "area": "systems",
+      "title": "Физическая переорганизация больших массивов данных",
+      "evidence": "evidence/111-systems-donors-sol.json",
+      "card": {
+        "id": "D111-RECHUNK-REWRITE",
+        "family": "Физическая переорганизация больших массивов данных",
+        "user_job": "Исследователь или data engineer меняет физическую нарезку большого массива, чтобы последующие обращения соответствовали новому способу анализа, не меняя сами значения.",
+        "source": {
+          "name": "Rechunker official documentation",
+          "url": "https://rechunker.readthedocs.io/en/latest/",
+          "kind": "Первичная документация готового инструмента, не исследование пользовательского спроса",
+          "accessed": "2026-11-22",
+          "date_version": "Страница отображает0.5.4.dev6+g2c197f4; navigation указывает release0.5.4 от2025-05-01. Moving docs, не проверенная установленная версия.",
+          "actual_read_scope": "Overview и полный quickstart, строки0–24; версия/список releases35–48. Algorithm/API/executor chapters не открывались."
+        },
+        "observed_operation": {
+          "input": "Постоянно хранимый chunked array или group, target chunk sizes, новый target store; quickstart также передаёт max_mem и temporary store.",
+          "action": "rechunk(...) строит объект плана; execute() выполняет переписывание через parallel framework.",
+          "output": "Массив с теми же данными и другой схемой chunks в новом месте. Это заявленный контракт документации, а не наша проверка сохранности."
+        },
+        "native_whole_workflow": "Задать целевую раскладку и resource parameters, построить план, исполнить его средствами Rechunker/Dask, проверить результирующий dataset и затем использовать его в анализе. Сам выбор хорошей раскладки не приписывается этому quickstart.",
+        "conditions_and_boundary": "Чтение относится к поддержанным chunked arrays, а не произвольной SQL-таблице или распределённой транзакции. max_mem — параметр инструмента; из overview не выводится hard bound всей инфраструктуры. Сохранение всей внешней metadata/atomic publication не проверялось и не объявляется отсутствующим.",
+        "authored_broad_transfer": "Storage/performance ВКР: объединить известное переписывание layout с подбором раскладки по смеси обращений и полной цене перехода. Итог — новый пригодный к работе dataset и измеренный выбор, когда переписывание вообще окупается. Не новый rechunk algorithm.",
+        "authored_thought_example_unexecuted": "Архив климатических данных чаще читали по одному моменту времени, а новая задача читает длинные временные ряды небольших областей. Можно построить другую chunk layout и сравнить последующие чтения, учитывая стоимость новой копии; заранее не утверждается, что она выгоднее.",
+        "strong_same_info_baseline": "Полный native Rechunker и эксперт, получившие те же access traces, candidate layouts, память/диск и горизонт использования. Сравнить с готовыми средствами выбора layout, если они участвуют в выбранном стеке, а не только с исходной неудобной раскладкой.",
+        "native_fully_sufficient": "Целевая раскладка уже известна: один штатный план и execute решают задачу. Если экспертный native workflow даёт тот же результат и полную стоимость, нужен reuse, а не дополнительный planner.",
+        "simple_check": "Независимо проверить значения/индексацию результата и отдельно полную цену переписывания плюс чтения новых workloads. Несколько быстрых запросов без стоимости переноса не устанавливают выигрыш.",
+        "overlap_and_distance": "Прямой возврат108L108-STORAGE-INDEX-LAYOUT и107performance; не новая family по названию библиотеки. Не110data authoring: смысл и значения сохраняются, меняется физическая организация. Возможна самостоятельная systems/data ВКР без SQL.",
+        "availability_limit": "Документация/пример доступны. Пакет не устанавливался, план/массив не создавались, текущая совместимость dependencies и benchmarks не проверялись."
+      }
+    },
+    {
+      "id": "D111-SIMILARITY-INDEX",
+      "area": "systems",
+      "title": "Приближённый поиск похожих объектов при ограниченных ресурсах",
+      "evidence": "evidence/111-systems-donors-sol.json",
+      "card": {
+        "id": "D111-SIMILARITY-INDEX",
+        "family": "Приближённый поиск похожих объектов при ограниченных ресурсах",
+        "user_job": "Разработчику поиска нужно быстро находить близкие объекты в большом векторном наборе, выбирая допустимый компромисс полноты/точности, задержки и памяти.",
+        "source": {
+          "name": "Faiss official documentation",
+          "url": "https://faiss.ai/",
+          "kind": "Первичный overview библиотеки и её операций; не firsthand request или независимая оценка",
+          "accessed": "2026-11-22",
+          "date_version": "Moving documentation, отдельный release/date на выбранной странице не зафиксирован; новизна2025–2026 не заявляется.",
+          "actual_read_scope": "Overview и What is similarity search, строки6–39; перечень research foundations53–74 просмотрен только для границы известных готовых компонентов, без чтения цитируемых papers."
+        },
+        "observed_operation": {
+          "input": "Фиксированный набор векторов, выбранная метрика/тип индекса и новые query vectors.",
+          "action": "Построить индекс, добавить векторы и выполнять nearest-neighbor/top-k/batch/range search. Документация прямо допускает tradeoff точность—скорость—память и предоставляет tuning/evaluation средства.",
+          "output": "Идентификаторы/результаты близких векторов; для approximate режима возможен пропуск истинных соседей. Геометрическая близость не доказывает предметную релевантность."
+        },
+        "native_whole_workflow": "Выбрать представление и индекс, построить его, настроить параметры/проверить качество, затем обслуживать запросы на CPU/GPU в поддержанном режиме. Полный Faiss workflow включает оценку и tuning, а не только один вызов поиска.",
+        "conditions_and_boundary": "Смысл embeddings задаётся вне выбранного overview; точный nearest neighbor и правильный для человека объект — разные oracles. Прочитанный introductory index предполагает фиксированные vectors. Полнота dynamic updates, deployment/storage guarantees не исследовалась; omission не считается отсутствием.",
+        "authored_broad_transfer": "Retrieval/systems ВКР: собрать поиск с явным требованием качества по классам запросов, используя готовый ANN, доступный exact reranking/fallback и настройку ресурсов. Изменяется реально исполняемый путь поиска и набор результатов; новый ANN algorithm не предполагается.",
+        "authored_thought_example_unexecuted": "Для просмотра похожих изображений пользователь допускает приближённую выдачу ради скорости; для независимо заданной контрольной задачи требуется exact top-k. Комбинация выбирает разрешённый путь и выдаёт результаты; это пример политики, а не доказательство её полезности или неизвестной Faiss capability.",
+        "strong_same_info_baseline": "Полный Faiss/exact search с экспертной настройкой, теми же vectors, queries, quality targets, filters, hardware и полным budget. Доступные reranking/tuning допускаются у baseline; сравнение с одним случайным индексом нечестно.",
+        "native_fully_sufficient": "Представление фиксировано и один настроенный индекс уже выдерживает требуемые recall/latency/memory. Дополнительная маршрутизация не нужна. Готовые Faiss средства могут полностью покрыть и authored combination.",
+        "simple_check": "На независимо фиксированных queries сравнить выдачу с exact geometry oracle; при заявлении предметной полезности нужны отдельно заданные relevance judgments. Учитывать indexing/tuning, память, latency и fallback costs. Не выдавать ANN recall за пользовательский успех.",
+        "overlap_and_distance": "Соседствует с108storage/index и107resource management, но выход — retrieval, а не другая chunk layout. Прошлые entity linking/data discovery не равны автоматической идентичности или подходящести данных по nearest vector. Самостоятельная retrieval/systems ВКР; связь с SQL необязательна.",
+        "availability_limit": "Официальный overview доступен; библиотека, GPU, индекс, модель embeddings и runtime не проверялись."
+      }
+    },
+    {
+      "id": "D111-DISTRIBUTED-RESEARCH-TASKS",
+      "area": "human",
+      "title": "Превратить исследовательский материал в выполнимые задания для участников",
+      "evidence": "evidence/111-human-donors-sol.json",
+      "card": {
+        "id": "D111-DISTRIBUTED-RESEARCH-TASKS",
+        "title": "Превратить исследовательский материал в выполнимые задания для участников",
+        "donor_problem": "Исследователь имеет материалы, которые нужно разметить, описать или расшифровать; добровольцу нужна понятная ограниченная операция, а исследователю — пригодные для дальнейшей работы результаты.",
+        "primary": {
+          "url": "https://help.zooniverse.org/getting-started/",
+          "source_kind": "Официальная текущая инструкция оператора Zooniverse ProjectBuilder; не firsthandissue и не userstudy.",
+          "date": "Read2026-11-22; publicationdate/releasepin не заявлены.",
+          "read_scope": "Quickguide131–144;project/workflow/subject definitions145–170; без чтения всех detailedtasktypes. Aboutpage40–77 просмотрена как общийконтекст, не evidenceэффекта.",
+          "verified_native_operation": "Автор загружает subjects, определяет workflow последовательности задач и связывает их; тестирует preview, исправляет и отправляет наreview передpubliclaunch. Участники выполняют tasks; researcher получает classification/subject exports и discussioncomments."
+        },
+        "input_action_output": {
+          "input": "Разрешённые subjects и авторское описание задания/инструкции/порядок tasks.",
+          "action": "Разделить обработку на явные participanttasks, привязать их к материалам, проверить interface и организовать выполнение.",
+          "output": "Собранные classifications/транскрипции/annotations для анализа, а не автоматически истинный dataset или researchconclusion."
+        },
+        "whole_native_workflow": "ProjectBuilder+subjectsets+workflow+fieldguide/tutorial+test/review+volunteerwork+dataexport и последующая исследовательская проверка. Это готовый полный процесс сбора, не одна annotationbutton.",
+        "condition_boundary": "Нужны права на материалы, выполнимое человеком задание и отдельная проверка качества. Несколько согласных ответов не гарантируют truth; публичный launch не разрешает раскрытие privateданных. Accuracyclaimsaboutcrowd из aboutpage не присваиваются как измеренная нами efficacy.",
+        "authored_transfer": "ВКР о подготовке воспроизводимых humanmicrotasks из исследовательского материала либо об эмпирике instructiondesign: не новый crowdsourcingengine, а проверяемый authoringworkflow/корпус задач. Может применять готовыйZooniverse целиком.",
+        "thought_example": "AUTHORED_UNEXECUTED: из разрешённых исторических инвентарных карточек автор задаёт выделение даты и количества, делает tutorial и получает записи для анализа; неоднозначные рукописные поля остаются на проверку, не угадываются по majority.",
+        "strong_native_and_negative": "NativeZooniverse с теми же instructions/materials и экспертной проверкой. Если уже позволяет завершить сбор с нужным качеством/усилиями, достаточно reuse; самостоятельная ВКР может быть empiricaltaskdesign, не новая платформа.",
+        "distance_overlap": "Standalone research/datawork.107science/dataquality;LLooMcoding и074extractionquality близки, но операция здесь — создание и проведение participantworkflow, не автоматический downstreamscorer. SQL может только анализировать экспорт."
+      }
+    },
+    {
+      "id": "D111-PEER-EXPLANATION",
+      "area": "human",
+      "title": "Использовать различие ответов как повод объяснить понятие друг другу",
+      "evidence": "evidence/111-human-donors-sol.json",
+      "card": {
+        "id": "D111-PEER-EXPLANATION",
+        "title": "Использовать различие ответов как повод объяснить понятие друг другу",
+        "donor_problem": "Преподаватель хочет, чтобы учащиеся не только выбрали вариант, но разобрались в основании ответа; один и тот же неверный взгляд у соседей может закрепляться вместо исправления.",
+        "primary": {
+          "url": "https://instructionalmoves.gse.harvard.edu/using-peer-instruction-improve-student-learning",
+          "source_kind": "Официальный Harvard teachingpractice account с профилем EricMazur и classroomconsiderations. Videoнепросмотрено; peerreviewedstudies по ссылкам не читались.",
+          "date": "Read2026-11-22; точная дата публикации страницы не дана. Метод исторический, не2026новинка.",
+          "read_scope": "45–59:описаниеpoll/discussion,60studentcourseprofile и условия.62–63лишь указатели на исследования, не присвоенный evalscope.",
+          "verified_native_operation": "Учащиеся сначала отвечают индивидуально; преподаватель организует обсуждение между людьми с разными ответами. Цель — сопоставить основания и разобрать conceptualmisconceptions; цифровой polling используется как часть classroomworkflow."
+        },
+        "input_action_output": {
+          "input": "Преподавательский conceptualquestion, индивидуальные ответы и время на обсуждение.",
+          "action": "Столкнуть альтернативные объяснения в peerdiscussion и дать возможность заново осмыслить ответ с последующим разбором.",
+          "output": "Объяснённый/пересмотренный ответ учащегося и информация преподавателю о понимании; не majorityvoteкакoracle."
+        },
+        "whole_native_workflow": "Подготовкаconceptualquestions из readingdifficulties→individualpoll→обсуждение differinganswers с достаточным временем/resources→преподавательский разбор. Использовать обычные classroomtools; никакой новыйassistant не необходим.",
+        "condition_boundary": "Нужны содержательные альтернативы и самостоятельная мыслительная работа. Совпадение после обсуждения/уверенность не доказывают перенос навыка. Числовое улучшение, процитированное overview, не наша независимая оценка и здесь не используется.",
+        "authored_transfer": "ВКР об обучении объяснению программ/аналитических вычислений через peerdiscussion: готовый learningworkflow плюс набор концептуальных заданий и исследование самостоятельного применения после обсуждения. Это иная операция, чем ещё tutorhint.",
+        "thought_example": "AUTHORED_UNEXECUTED: два учащихся по-разному предсказывают результат группировки; они объясняют свои модели друг другу, затем решают другое задание без обсуждения. Разногласие не превращается в автоматическое голосование за правильную SQLсемантику.",
+        "strong_native_and_negative": "NativePeerInstruction с подготовленным преподавателем тем же вопросом/материалом/временем. Если обычное обсуждение и polling достаточны, новыйpairing/explanationtool не нужен; эмпирическое исследование всё равно возможно.",
+        "distance_overlap": "AdjacentSQLeducation или standaloneCSlearning.109learning/100practice/Bettyknownoverlap; peerinstruction давно известна, новый anchor не новая педагогика. Independent outcome — перенос понимания, не принятие совета."
+      }
+    }
+  ],
+  "root_review": "evidence/111-transfer-review-root.json",
+  "source_scope": "One main primary anchor per operation; secondary about/context pointers not claimed as full paper readings.",
+  "novelty_note": "New local reads or revisits, not new scientific mechanisms. Exact-name dedup is bounded, not exhaustive prior art.",
+  "basis_landscape": "thesis-spaces-108.json",
+  "basis_constructive": "constructive-breadth-110.json",
+  "new_runtime": false,
+  "next": "Reconcile full landscape including106–111 and retain original options/families, task evidence and operation levels."
+}

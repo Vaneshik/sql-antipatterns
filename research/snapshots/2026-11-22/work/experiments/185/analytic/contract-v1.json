@@ -1,0 +1,154 @@
+{
+  "id": "185-ANALYTIC-CONTRACT-V1",
+  "fixed_before_outputs": true,
+  "scope": "AUTHORED finite package; native GNU Make, no human benefit/performance claim",
+  "base_rows": [
+    {
+      "region": "N",
+      "units": 2,
+      "price": 10
+    },
+    {
+      "region": "S",
+      "units": 3,
+      "price": 5
+    },
+    {
+      "region": "N",
+      "units": -1,
+      "price": 10
+    }
+  ],
+  "dependencies": {
+    "eligible": [
+      "sales.csv",
+      "policy.json",
+      "stage.py"
+    ],
+    "units": [
+      "eligible.json",
+      "stage.py"
+    ],
+    "revenue": [
+      "eligible.json",
+      "rates.json",
+      "stage.py"
+    ],
+    "figure": [
+      "units.json",
+      "stage.py"
+    ],
+    "table": [
+      "units.json",
+      "revenue.json",
+      "stage.py"
+    ],
+    "report": [
+      "table.csv",
+      "figure.svg",
+      "claim.txt",
+      "stage.py"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "base",
+      "change": "none",
+      "expected": {
+        "N": {
+          "units": 2,
+          "revenue": 20
+        },
+        "S": {
+          "units": 3,
+          "revenue": 15
+        }
+      },
+      "rebuilt": [
+        "eligible",
+        "units",
+        "revenue",
+        "figure",
+        "table",
+        "report"
+      ]
+    },
+    {
+      "id": "rates",
+      "change": "S multiplier=2",
+      "expected": {
+        "N": {
+          "units": 2,
+          "revenue": 20
+        },
+        "S": {
+          "units": 3,
+          "revenue": 30
+        }
+      },
+      "rebuilt": [
+        "revenue",
+        "table",
+        "report"
+      ],
+      "claim_N_revenue_gt_S": false
+    },
+    {
+      "id": "units",
+      "change": "S units=4",
+      "expected": {
+        "N": {
+          "units": 2,
+          "revenue": 20
+        },
+        "S": {
+          "units": 4,
+          "revenue": 20
+        }
+      },
+      "rebuilt": [
+        "eligible",
+        "units",
+        "revenue",
+        "figure",
+        "table",
+        "report"
+      ],
+      "claim_N_revenue_gt_S": false
+    },
+    {
+      "id": "policy",
+      "change": "include_returns=true",
+      "expected": {
+        "N": {
+          "units": 1,
+          "revenue": 10
+        },
+        "S": {
+          "units": 3,
+          "revenue": 15
+        }
+      },
+      "rebuilt": [
+        "eligible",
+        "units",
+        "revenue",
+        "figure",
+        "table",
+        "report"
+      ],
+      "claim_N_revenue_gt_S": false
+    }
+  ],
+  "negative_missing_dependency": {
+    "change": "S multiplier=2 but rates.json deliberately omitted from revenue prerequisite",
+    "expected_native": "No rebuild; stale S revenue15 remains",
+    "expected_independent": "S revenue30; verification must FAIL, retained as negative, no oracle correction"
+  },
+  "negative_semantic_change": {
+    "change": "Requirement changes from booked signed units to gross sold units while supplied bytes/build inputs remain unchanged",
+    "expected_native": "No rebuild; outputs remain computationally unchanged",
+    "expected_independent": "Current declared meaning cannot be inferred from old rule. Required human change/review; no automatic semantic completion claim"
+  },
+  "editorial": "Report is DRAFT and retains independently authored claim North revenue exceeds South. Base true; rates/units/policy false. Successful make never certifies this claim. Independently supplied predicate checks its truth; no LLM inference."
+}

@@ -1,0 +1,113 @@
+[
+  {
+    "argv": [
+      "/nix/store/0a26s8sylp1qki89jr2hsca2bprv68w5-wireshark-cli-4.6.9/bin/tshark",
+      "--version"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.1619739979505539,
+    "stdout": "version.stdout",
+    "stderr": "version.stderr"
+  },
+  {
+    "argv": [
+      "/nix/store/0a26s8sylp1qki89jr2hsca2bprv68w5-wireshark-cli-4.6.9/bin/tshark",
+      "-r",
+      "ipv4frags.pcap",
+      "-n",
+      "-T",
+      "fields",
+      "-E",
+      "header=y",
+      "-e",
+      "frame.number",
+      "-e",
+      "ip.src",
+      "-e",
+      "ip.dst",
+      "-e",
+      "ip.id",
+      "-e",
+      "ip.flags.mf",
+      "-e",
+      "ip.frag_offset",
+      "-e",
+      "icmp.type"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.1702382400399074,
+    "stdout": "summary.stdout",
+    "stderr": "summary.stderr"
+  },
+  {
+    "argv": [
+      "/nix/store/0a26s8sylp1qki89jr2hsca2bprv68w5-wireshark-cli-4.6.9/bin/tshark",
+      "-r",
+      "ipv4frags.pcap",
+      "-n",
+      "-q",
+      "-z",
+      "io,phs"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.16164708696305752,
+    "stdout": "protocols.stdout",
+    "stderr": "protocols.stderr"
+  },
+  {
+    "argv": [
+      "/nix/store/0a26s8sylp1qki89jr2hsca2bprv68w5-wireshark-cli-4.6.9/bin/tshark",
+      "-r",
+      "ipv4frags.pcap",
+      "-n",
+      "-Y",
+      "ip.flags.mf == 1 || ip.frag_offset > 0",
+      "-T",
+      "fields",
+      "-e",
+      "frame.number"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.15808763098903,
+    "stdout": "selected.stdout",
+    "stderr": "selected.stderr"
+  },
+  {
+    "argv": [
+      "/nix/store/0a26s8sylp1qki89jr2hsca2bprv68w5-wireshark-cli-4.6.9/bin/tshark",
+      "-r",
+      "ipv4frags.pcap",
+      "-n",
+      "-Y",
+      "ip.flags.mf == 1 || ip.frag_offset > 0",
+      "-F",
+      "pcap",
+      "-w",
+      "fragments.pcap"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.15942619898123667,
+    "stdout": "export.stdout",
+    "stderr": "export.stderr"
+  },
+  {
+    "argv": [
+      "/nix/store/0a26s8sylp1qki89jr2hsca2bprv68w5-wireshark-cli-4.6.9/bin/tshark",
+      "-r",
+      "fragments.pcap",
+      "-n",
+      "-T",
+      "fields",
+      "-e",
+      "frame.number",
+      "-e",
+      "ip.flags.mf",
+      "-e",
+      "ip.frag_offset"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.1503843340324238,
+    "stdout": "export_check.stdout",
+    "stderr": "export_check.stderr"
+  }
+]

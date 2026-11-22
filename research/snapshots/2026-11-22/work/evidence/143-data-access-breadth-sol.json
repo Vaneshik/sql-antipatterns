@@ -1,0 +1,80 @@
+{
+  "id": "B143-DATA-ACCESS-AND-COANALYSIS",
+  "title": "Две разные работы с данными: выдать человеку его данные и провести анализ без сбора исходных записей",
+  "cycle": 143,
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "D143-SUBJECT-ACCESS-FULFILLMENT",
+      "title": "Подготовить и выдать человеку согласованный пакет его данных",
+      "finished_job": "Инженер privacy-процесса и оператор запроса должны собрать данные указанного человека из подключённых систем, рассмотреть запрос и передать пригодный пакет по заранее заданным правилам. Это исполнение конкретного запроса, а не генерация обезличенного примера или выгрузка произвольного SQL результата.",
+      "sources": [
+        {
+          "url": "https://github.com/ethyca/fides/blob/main/README.md",
+          "kind": "Официальный проект и учебный whole workflow; не независимый пользовательский запрос или comparative study.",
+          "blob": "6811bfeedf6ae9bf2e14960d26a06211e4e50aa3",
+          "read_scope": "Строки1–155: overview, prerequisites, sample deployment, privacy access request, next steps. Demo credentials не используются и не сохраняются в этом артефакте.",
+          "actual_mechanism": "README предлагает sample server, Privacy Center, sample application и каталог результата. Запрос доступа из Privacy Center рассматривается администратором, после approval формируется пакет. Требуются Docker/Python/uv; демонстрация относится к вымышленному e-commerce проекту. Ничего не запускалось.",
+          "evaluation_scope": "Документированный tutorial, не эмпирическая оценка полноты данных, юридического соответствия или эффективности оператора."
+        }
+      ],
+      "input_action_output": "Вход: идентификаторы субъекта, подключённые системы и их mappings, разрешённый объём выдачи, правила проверки запроса и исключения. Действие: готовым процессом принять, проверить и обработать запрос, рассмотреть результат и сформировать пакет. Выход: доступный получателю пакет и корректно завершённая заявка с явно обозначенными пропусками; автоматическое одобрение не предполагается.",
+      "whole_native_same_info_baseline": "Полный Fides или эквивалентный готовый privacy-request процесс плюс инженер интеграций и оператор с теми же mappings, системами, правилами и данными. Разрешены ручные retrieval/review и обычные проверки; не сравнивать только с хаотичным поиском по email.",
+      "borrow_and_possible_thesis": "Заимствовать выполнение запроса через связи между системами и отделение intake/approval/result. Возможна инженерная интеграция ограниченного набора backend-систем или эмпирическая работа о полноте и трудозатратах исполнения таких запросов. Новая теория, автоматическое определение прав человека и универсальный privacy checker не требуются; готовый продукт может быть достаточен.",
+      "independent_outcome_full_cost_falsifier": "Заранее независимо задать учебные записи субъекта в нескольких системах, допустимый пакет и исключения. Проверять полноту нужных данных, отсутствие чужих записей и пригодность пакета; готовый output не oracle. Считать настройку connectors/mappings, identity review, ручные задачи, retries, проверку и передачу. Если full native процесс даёт тот же результат дешевле или новый слой ошибочно включает чужие данные/скрывает пропуски, полезность не подтверждена.",
+      "native_enough_and_unknowns": "В поддержанном наборе систем готовый Fides с оператором может полностью завершать задачу. README не устанавливает полноту поиска в неизвестных системах, безопасность identity verification, права на конкретную выдачу или работающую локальную установку. Это не юридическая рекомендация и не обещание compliance.",
+      "scope_change": "Изначально рассматривалось удаление данных, но выбранное фактически прочитанное руководство демонстрирует access request. Erasure operation не приписывается этому чтению; название/карточка изменены по содержанию источника.",
+      "distance_overlap": "Самостоятельная backend/privacy engineering ВКР. Есть соседство122export, но здесь предмет — данные конкретного субъекта и multi-system fulfillment, не сериализация query result. Не sanitized repro, не entity matching141/142, не forensic identity proof. Single-query Analyzer не даёт полный такой процесс."
+    },
+    {
+      "id": "D143-FEDERATED-STATISTICAL-COANALYSIS",
+      "title": "Выполнить общий анализ данных нескольких организаций без центрального сбора строк",
+      "finished_job": "Аналитик совместного проекта получает заранее выбранную статистическую оценку по данным нескольких владельцев, оставляя исходные individual-level записи у них. Результат — пригодный совместный анализ, а не перенос таблиц и не абстрактный запрет доступа.",
+      "sources": [
+        {
+          "url": "https://pure.rug.nl/ws/portalfiles/portal/113129145/DataSHIELD_taking_the_analysis_to_the_data_not_the_data_to_the_analysis.pdf",
+          "title": "DataSHIELD: taking the analysis to the data, not the data to the analysis",
+          "date": "International Journal of Epidemiology43(6),1929–1944,2014; DOI10.1093/ije/dyu188. Исторический метод.",
+          "read_scope": "Title/version metadata; process/functions/GLM lines269–315; iterative aggregation table selected413–445; HOP application and example boundary447–466. Не весь disclosure argument или все numerical examples.",
+          "method_eval": "Client управляет разрешёнными серверными вычислениями; между центрами передаются study-level summaries. GLM итеративно объединяет score vectors и information matrices. Описан горизонтально разделённый набор; гармонизация выполняется отдельно. HOP application включает10studies/8countries/96harmonized variables; команды из4studies — иллюстрация на реальных данных, не controlled comparative trial. Публикация не наш privacy proof или measured benefit."
+        },
+        {
+          "url": "https://opaldoc.obiba.org/en/latest/r-user-guide/datashield.html",
+          "kind": "Официальный готовый Opal/DataSHIELD workflow, moving latest.",
+          "read_scope": "Строки6–40 prerequisites/permissions/configuration;50–88 login/assignment;101–131 aggregation и server-side controls.",
+          "ready_mechanism": "Документированы R client, авторизация на nodes, согласованная конфигурация, remote table assignment и aggregation methods. Возвращаемые результаты контролируются сервером; администратор задаёт разрешённые методы и pre/postconditions. Не любой aggregate автоматически безопасен."
+        }
+      ],
+      "input_action_output": "Вход: согласованные определения переменных/популяций у владельцев, утверждённый анализ и настройки доступа/вывода. Действие: подготовить совместимые серверы и разрешённые функции, выполнить распределённые шаги, проверить итог анализа. Выход: оценка/статистический результат с объявленным охватом и ограничениями; исходные строки не превращаются в общий файл.",
+      "whole_native_same_info_baseline": "Полный DataSHIELD/Opal плюс аналитик, администраторы владельцев и эксперт по governance с теми же данными, гармонизацией, функциями и политикой вывода. Подходящие штатные federated workflows допустимы. Central pooling может быть отдельным численным reference только там, где заранее разрешён; нельзя требовать реальных закрытых данных для учебной проверки.",
+      "borrow_and_possible_thesis": "Заимствовать перенос разрешённого вычисления к данным и разделение harmonization, computation и output review. Возможная инженерная ВКР — подготовка законченного межорганизационного аналитического процесса; эмпирическая — полная стоимость и ограничения разных способов такой работы. Общий orchestration/adapter не объявляется новым алгоритмом федеративного анализа.",
+      "independent_outcome_full_cost_falsifier": "На независимо заданных учебных разделах и допустимой централизованной reference задаче проверить нужные оценки с явной numerical tolerance и заявленные правила output. Отдельно оценивать setup/гармонизацию, права, network rounds, server computation, missing sites, review и maintenance. Если полный native процесс даёт тот же результат проще, интеграция избыточна; неверная популяция или небезопасный вывод опровергают пригодность независимо от скорости.",
+      "native_enough_and_nontransfer": "Готовые функции и уже гармонизованные данные могут полностью покрывать задачу. Метод не восстанавливает смысл переменных автоматически, не решает record linkage, не гарантирует differential privacy и не разрешает произвольный SQL или новые aggregation functions. Отсутствие исходных строк в центре не доказательство невозможности любой утечки.",
+      "material_readiness_distance": "Paper и конкретные official client/server операции доступны; узлы, права, установленный стек и independently fixed task сейчас отсутствуют/не проверены. Возможны синтетические контролируемые задачи без private data. Существенный distributed data/privacy reframe; SQL plugin необязателен."
+    }
+  ],
+  "dedup": "Перед выбором проверены sources.json,138reconciliation и139–142 по DataSHIELD/vantage6/Fides/privacy-request/federated-analysis terms: релевантных совпадений нет. Это локальный dedup, не доказательство мировой новизны.",
+  "overlap": "Два разных действия: сформировать конкретному человеку пакет данных; получить общую статистику без централизации строк. Original privacy/meaning/owner/identity goals138 не закрыты автоматически. Не два новых sanitizers и не два policy dashboards. Ready reuse, engineering, empirical и отрицательные результаты допустимы.",
+  "actual_read_urls": [
+    "https://github.com/ethyca/fides/blob/main/README.md",
+    "https://pure.rug.nl/ws/portalfiles/portal/113129145/DataSHIELD_taking_the_analysis_to_the_data_not_the_data_to_the_analysis.pdf",
+    "https://opaldoc.obiba.org/en/latest/r-user-guide/datashield.html"
+  ],
+  "failed_or_non_substantive_routes": [
+    {
+      "url": "https://ethyca.com/docs/tutorials/privacy-requests",
+      "result": "Первый web open недоступен."
+    },
+    {
+      "url": "https://www.ethyca.com/docs/tutorials/privacy-requests",
+      "canonical_redirect": "https://www.ethyca.com/docs/privacy-requests",
+      "result": "Экстракция вернула почти только navigation; content workflow не подтверждён. Не считать содержательным source о erasure."
+    },
+    {
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4276062/",
+      "result": "Browser/reCAPTCHA interstitial; paper не прочитан по этому URL. Использован university copy того же article."
+    }
+  ],
+  "discovery_only": "Search snippets: другие Ethyca release notes/advisory, DataSHIELD tutorials и publisher/PubMed pages; не открывались и не используются как подтверждение. Встроенные примерные credentials не использованы; private API, services и владельцы данных не вызывались.",
+  "execution": "Только public source text и локальный поиск. Ни deployments/install, ни data requests/lookup/statistical runtime, private material, outreach/main/shared/external writes. Записан только evidence/143-data-access-breadth-sol.json."
+}

@@ -1,0 +1,11 @@
+BEGIN;
+SET LOCAL statement_timeout = '15s';
+CREATE SCHEMA vkr007_06;
+CREATE TABLE vkr007_06.left_input (id integer PRIMARY KEY);
+CREATE TABLE vkr007_06.right_input (fk integer, score integer);
+INSERT INTO vkr007_06.left_input (id) VALUES (1),(2),(3);
+INSERT INTO vkr007_06.right_input (fk,score) VALUES (1,5),(1,NULL),(2,-1);
+CREATE TEMP VIEW original_capture AS SELECT l.id AS left_id, r.score AS score FROM vkr007_06.left_input l LEFT JOIN vkr007_06.right_input r ON l.id=r.fk WHERE r.score>0;
+CREATE TEMP VIEW candidate_capture_0 AS SELECT l.id AS left_id, r.score AS score FROM vkr007_06.left_input l INNER JOIN vkr007_06.right_input r ON l.id=r.fk WHERE r.score>0;
+SELECT jsonb_build_object('case','O06','original',COALESCE((SELECT jsonb_agg(to_jsonb(z)) FROM (SELECT l.id AS left_id, r.score AS score FROM vkr007_06.left_input l LEFT JOIN vkr007_06.right_input r ON l.id=r.fk WHERE r.score>0) z), '[]'::jsonb),'originalMetadata',(SELECT jsonb_agg(jsonb_build_object('name',attname,'type',pg_catalog.format_type(atttypid,atttypmod),'notNull',attnotnull) ORDER BY attnum) FROM pg_catalog.pg_attribute WHERE attrelid='pg_temp.original_capture'::regclass AND attnum>0 AND NOT attisdropped),'candidate_0',jsonb_build_object('id','outer_to_inner','rows',COALESCE((SELECT jsonb_agg(to_jsonb(z)) FROM (SELECT l.id AS left_id, r.score AS score FROM vkr007_06.left_input l INNER JOIN vkr007_06.right_input r ON l.id=r.fk WHERE r.score>0) z), '[]'::jsonb),'metadata',(SELECT jsonb_agg(jsonb_build_object('name',attname,'type',pg_catalog.format_type(atttypid,atttypmod),'notNull',attnotnull) ORDER BY attnum) FROM pg_catalog.pg_attribute WHERE attrelid='pg_temp.candidate_capture_0'::regclass AND attnum>0 AND NOT attisdropped),'bagDifference',(SELECT count(*) FROM (((SELECT l.id AS left_id, r.score AS score FROM vkr007_06.left_input l LEFT JOIN vkr007_06.right_input r ON l.id=r.fk WHERE r.score>0) EXCEPT ALL (SELECT l.id AS left_id, r.score AS score FROM vkr007_06.left_input l INNER JOIN vkr007_06.right_input r ON l.id=r.fk WHERE r.score>0)) UNION ALL ((SELECT l.id AS left_id, r.score AS score FROM vkr007_06.left_input l INNER JOIN vkr007_06.right_input r ON l.id=r.fk WHERE r.score>0) EXCEPT ALL (SELECT l.id AS left_id, r.score AS score FROM vkr007_06.left_input l LEFT JOIN vkr007_06.right_input r ON l.id=r.fk WHERE r.score>0))) diff)));
+ROLLBACK;

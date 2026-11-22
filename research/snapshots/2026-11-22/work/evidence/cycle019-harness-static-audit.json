@@ -1,0 +1,15 @@
+{
+  "status": "static019 GuardProbe review before runtime audit",
+  "harness_sha256": "657996a98ea121b93d53bbf602bc99c78c18120808c0df0bbbc646b550ce730c",
+  "observations": [
+    "Guard acquired before eligibility and actual final analysis and outside oracle savepoints.",
+    "Per-phase requireGuard checks backend PID, autoCommit=false, search_path, target OID and granted AccessShare; repeats after rollback-to-savepoint.",
+    "Eligibility checks exact AST and catalog fields; candidate admission admits only identity or narrow DISTINCT removal with eligible premise.",
+    "G02 retry only after outer rollback and only on declared first SQLSTATE55P03 error rollback."
+  ],
+  "limits": [
+    "No runtime lock or SQL result audited yet.",
+    "Many eligibility reject branches are implemented but not exercised by three cases.",
+    "requireGuard records virtualtransaction but does not compare transaction generation; finite harness controls transaction boundaries, not a reusable API resistant to commit-and-reacquire."
+  ]
+}

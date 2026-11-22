@@ -1,0 +1,89 @@
+{
+  "id": "194-SYSTEMS-THESIS-PITCHES-SOL",
+  "status": "final/frozen",
+  "title": "Два самостоятельных результата ВКР: SQL-пакет и ресурсный выпуск backend",
+  "cards": [
+    {
+      "id": "P194-SQL-ANALYTICAL-PACKAGE",
+      "distance": "Близко к DBeaver/SQL по интерфейсу и языку, но существенно шире анализа одного RelNode. Это расстояние, не рекомендация выбрать тему.",
+      "title": "SQL-рабочая среда, в которой заканчивают связанный аналитический расчёт после изменений",
+      "person_job": "Аналитик поддерживает несколько связанных SQL-вычислений, таблиц и рисунков. После изменения данных или определения расчёта он должен получить пригодный обновлённый результат, проверить затронутые выводы и передать пакет для использования.",
+      "product_pitch": "Инженерная ВКР: исполняемый SQL analysis package в привычном клиенте. Пользователь явно задаёт конечные результаты, зависимости, параметры/источники и требования; система использует готовый dependency runner и SQL execution, пересобирает вычисления и открывает конкретные затронутые проверки. Итог — обновлённые таблицы/figures/report draft и завершённые пользователем проверки, а не ещё дерево плана или список предупреждений.",
+      "input_action_output": {
+        "input": "Набор SQL/шагов, pinned или согласованные source snapshots, зависимости и параметры, независимо заданные схемы/ответы/свойства и связи утверждений с результатами.",
+        "actions": "Автор оформляет поддержанные SQL-операции как targets; штатный runner определяет пересборку, клиент выполняет вычисления и сравнивает требуемые outputs. Пользователь проверяет именно затронутые смысловые утверждения, исправляет или подтверждает их. Package можно повторить на объявленных входах другим человеком.",
+        "output": "Потребляемый versioned расчётный пакет с обновлёнными результатами и явно незавершённым редакторским остатком; вычислительный успех не называется смысловой готовностью."
+      },
+      "attributed_mechanisms": [
+        {
+          "ref": "evidence/184-systems-transfers-sol.json#T184-ANALYTIC-RESULT-REBUILD",
+          "borrow": "Ready build dependencies, dynamic/discovered inputs и change propagation; не изобретаем scheduler."
+        },
+        {
+          "ref": "evidence/185-analytic-rebuild-sol.json",
+          "borrow": "Фактически native Make связал несколько расчётов, table/SVG/report; независимая арифметика и clean-full сравнение. Missing dependency и ложный editorial claim показывают границы."
+        },
+        {
+          "ref": "evidence/149-data-material-sol.json",
+          "borrow": "Отдельность пригодного snapshot/dataset/consumer результата и codec/performance claims; это finite authored material, не доказательство пользовательской пользы."
+        }
+      ],
+      "closest_retained_card": {
+        "ref": "evidence/184-systems-transfers-sol.json#T184-ANALYTIC-RESULT-REBUILD",
+        "delta_status": "KNOWN INTEGRATION / REVISIT",
+        "exact_delta": "По смыслу это уже184whole analytic rebuild.194 не объявляет новую концепцию: конкретизирует самостоятельный поддерживаемый продукт вокруг SQL-client execution/package вместо общего computation document. UI integration и адаптеры являются инженерным результатом, но сами по себе не новым методом."
+      },
+      "consequential_choice": "Источники должны иметь согласованный snapshot/версию либо явно принятую nonrepeatability. Dependency correctness важнее количества пропущенных запусков; связь редакторского утверждения с target задаётся явно, а не угадывается из текста. Runtime query results не появляются из Analyzer.Result.",
+      "strong_whole_equal_expert": "Полный dbt/Snakemake/Make или notebook pipeline, native SQL execution, SQL IDE, independently supplied tests и эксперт с теми же inputs/mappings, правом написать adapters и адаптивно проверить выводы. Он может уже иметь удобный whole package. Нельзя сравнить предлагаемый процесс с ручным повторением всех запросов без зависимостей.",
+      "independent_outcome": "Независимо заданные конечные schema/values/bags/nulls и задачи потребителя; проверять правильность после разных изменений и завершение смысловых проверок отдельно. Инкрементальный==full — consistency, не единственный oracle. Для эмпирики учитывать весь труд автора/получателя, а не только runtime.",
+      "material_available_missing": "Есть185executed authored branching package с disclosed timestamp harness failure и negative cases;149finite dataset task. Нет рабочего DBeaver integration, подтверждённого corpus аналитических задач/участников или общего SQL dependency extractor. Controlled authored packages допустимы. По126/174static asset reviews проект имеет SQL/editor/schema/plan/preview assets, не готовое управление dataset tables и не проверенный нынешний runtime.",
+      "full_cost_native_enough_negative": "Считать спецификацию dependencies/contracts, snapshots, driver/setup, execution/storage, adapters, editorial review и maintenance. Если готовый notebook/dbt+эксперт уже завершает пакет дешевле и надёжнее, reuse достаточно. Если manual mappings стоят дороже выигранного труда или hidden dependency даёт stale result, гипотеза пользы опровергается.",
+      "conditional_hypothesis": "Поддержанный цельный процесс в SQL-клиенте уменьшает пропущенные вычислительные/редакторские обновления и полный труд при изменениях относительно equally informed native workflow. Это проверяемый engineering/empirical вопрос, не доказанная новизна."
+    },
+    {
+      "id": "P194-BACKEND-RESOURCE-RELEASE",
+      "distance": "Далеко: самостоятельная backend/systems ВКР с service workloads и deployment, SQL-плагин необязателен. Не ранжирование по расстоянию.",
+      "title": "Довести backend-релиз до пригодной ресурсной конфигурации для разных нагрузок",
+      "person_job": "Команда выпускает новую реализацию backend и должна выбрать исполнимую конфигурацию ресурсов/масштабирования, которая сохраняет требуемые операции и ограничения при разных request mixes, bursts и соседних нагрузках, с известной полной ценой.",
+      "product_pitch": "Инженерно-эмпирическая ВКР: лаборатория ресурсного выпуска сервиса. Она получает приложение, workload classes и требования, применяет готовые нагрузочные и resource-control средства к допустимым вариантам реализации/настройки и производит deployable configuration плюс измеренные границы применимости. Это не новый autoscaler и не обещание hard SLO из обучения.",
+      "input_action_output": {
+        "input": "Проверяемые реализации/версии сервиса, его обязательное поведение, workload mixtures и traces либо независимо авторские нагрузки, capacity/SLO/resource constraints и разрешённые controllers/config knobs.",
+        "actions": "Команда сопоставляет реализации и готовые policies на целых сценариях, отделяет обучение/настройку от проверки на иных workload classes, проверяет функциональный результат и влияние на co-located работу, затем выбирает и выпускает конфигурацию или отклоняет релиз под заданными ресурсами.",
+        "output": "Версионированная реализация+deployment policy, повторяемые workload/task материалы и ограниченный испытанными режимами resource envelope; отдельный графикCPU не завершённый продукт."
+      },
+      "attributed_mechanisms": [
+        {
+          "ref": "evidence/161-systems-methods-sol.json#M161-BILEVEL-RESOURCE-CONTROL",
+          "borrow": "Autothrottle shared application goal/local CPU control целиком; начальное exploration и ограничения mix/SLO не исчезают."
+        },
+        {
+          "ref": "evidence/120-runtime-ready-sol.json",
+          "borrow": "Готовый DCPerf/Benchpress execution/results workflow по pinned author README/usage. Его documented workloads не автоматически workload данного приложения."
+        },
+        {
+          "ref": "evidence/119-runtime-concept-sol.json#OS119-COLOCATED-RUNTIME-EFFECTS",
+          "borrow": "Учитывать соседние нагрузки и цену whole configuration, а не ускорение одного компонента."
+        },
+        {
+          "ref": "evidence/175-workload-scenarios-sol.json#W175-WHOLE-WORKLOAD-IMPROVEMENT",
+          "borrow": "Целая пользовательская operation и корректность результата, не один быстрый SQL/CPU metric."
+        }
+      ],
+      "closest_retained_card": {
+        "ref": "evidence/161-systems-methods-sol.json#cards[id=M161-BILEVEL-RESOURCE-CONTROL].authored_opportunity[id=H161-SERVICE-RESOURCE-ENGINEERING]",
+        "delta_status": "KNOWN CORE; broadened engineering/empirical release job",
+        "exact_delta": "H161 уже доводит controller до работающего собственного backend.194 добавляет совместный выбор реализации приложения и resource policy с co-located/разными workload classes, но это также пересекается с119/175. Этот более полный deliverable — постановка инженерной/эмпирической работы, не заявленная новая комбинация или доказанный feature gap."
+      },
+      "consequential_choice": "Фиксировать реализацию и тюнить ресурсы либо менять архитектуру/алгоритм ради другого envelope? Сравнение должно разрешать эксперту обе поддержанные альтернативы. Learned policy может требовать exploration с нарушениями SLO; поэтому нельзя учиться на production без отдельно разрешённой постановки или переносить paper gains на другой mix.",
+      "strong_whole_equal_expert": "Полный native load testing/profiling, application tests, DCPerf/Benchpress где пригоден, правильно настроенные autoscaling/cgroups/Kubernetes controls, Autothrottle при применимости и adaptive performance engineer. Одинаковые реализации, knobs, workloads, SLO и tuning budget; эксперт вправе менять приложение, разделять ресурсы, настраивать controller и отклонять неподходящие варианты. Нельзя baseline зафиксировать на плохом default.",
+      "independent_outcome": "Функциональные ответы/операции и допустимые SLO/resource limits задаются до настройки; отдельно оценивать violations, завершённую полезную работу и полную цену. Проверка на иных request mixes/бурстах/соседях важна; не объявлять конечный набор универсальной гарантией. Authored controlled workloads допустимы без production-only gate.",
+      "material_available_missing": "В120прочитаны pinned DCPerf docs/usage, в161source methods/evaluation; это author evidence, не наш установленный stack. Нет выбранного приложения, полного workload corpus/oracle, проверенного host capacity и deployments.185Make/182PCAP не закрывают этот job; нужен отдельный systems scope.",
+      "full_cost_native_enough_negative": "Считать instrumentation, hardware/energy или cloud allocation, warmup/обучение/exploration, workload generation, tuning engineer, correctness tests, соседний ущерб и сопровождение. Если готовый performance engineer+native stack находит тот же пригодный релиз дешевле, новый инструмент не нужен; сравнительный материал остаётся возможным результатом. Потеря обязательной работы или SLO при меньшемCPU — отрицательный исход.",
+      "conditional_hypothesis": "Совместный whole-release выбор реализации и ресурсной политики выявляет непригодные конфигурации и снижает полный труд получения пригодного backend по сравнению с equally informed native process. Методические различия/польза ещё неизвестны; новый controller не требуется."
+    }
+  ],
+  "actual_read_urls": [],
+  "source_policy": "EXISTING MATERIAL ONLY: selected local donor records119/120/161/175/184/185 and191wide/original boundaries. Source methods are attributed prior reads, not current fresh web audit.",
+  "known_vs_authored": "Userjobs/donors known; pitches conditional authored and UNEXECUTED. Near/far distance is not ranking. Known integration/reuse can be complete thesis engineering/empirical result; global novelty not established.",
+  "execution": "Only local reading and own JSON; no prototype/runtime/install/provider/private/contact/shared/main edits."
+}

@@ -1,0 +1,185 @@
+{
+  "cycle": 146,
+  "kind": "six_distinct_method_operations_across_storage_stream_requirements",
+  "cards": [
+    {
+      "id": "S146-LOSSLESS-NUMERIC-STORAGE",
+      "title": "Подготовить компактное числовое хранилище с точным восстановлением значений",
+      "actor_job": "Инженер аналитического или научного backend сохраняет floating-point колонки компактно и обеспечивает их чтение потребителем без потери исходных значений. Конец работы — пригодный формат и reader с проверенным восстановлением, а не только хороший compression ratio.",
+      "input_action_output": "Колонки doubles, требования потребителя/формата и ресурсные ограничения → native ALP encode/decode и интеграция с хранением/чтением → компактные данные, необходимые metadata и совместимый reader. Самостоятельно превращать данные в округлённые decimal нельзя.",
+      "primary": {
+        "url": "https://ir.cwi.nl/pub/33334/33334.pdf",
+        "title": "ALP: Adaptive Lossless floating-Point Compression",
+        "date_scope": "Открытый author PDF подписан SIGMOD2024; библиографическая PACMMOD запись известна как2023, версии не отождествляются.",
+        "actual_read_scope": "Metadata/intro0–40; §3 lines614–671; experiment1030–1071; query experiments1226–1236.",
+        "method_eval": "Адаптивное кодирование doubles как integers с проверкой восстановления и отдельными exceptions; для высокоточных данных другой путь по старшим битам. Параметры выбираются sampling. Microbench повторяет небольшие блоки в L1; отдельно исследованы COMP/SCAN/SUM на пяти выбранных наборах и до16cores. Это оценки авторов на их конфигурации, не наша end-to-end экономия."
+      },
+      "ready": {
+        "url": "https://github.com/cwida/ALP",
+        "read_scope": "README200–295: overview, reproduction route, repository structure и reported Used By; linked guides/license/code не открывались.",
+        "coverage": "Авторский проект публикует implementation и benchmarks, объясняет decimal и high-precision paths. Бинарный формат конкретного потребителя, специальные IEEE bit patterns и working build этим чтением не проверены. README уже сообщает интеграции DuckDB/FastLanes/KuzuDB/liquid-cache; они не проверены независимо и не считаются отсутствующим готовым покрытием. Предложение интеграции в уже поддержанную систему может быть просто reuse.",
+        "full_same_info_expert": "Полный ALP/FastLanes и подходящий штатный compression codec хранилища, Zstd/несжатое хранение плюс эксперт. Все получают одинаковые данные, точность, платформу и право подобрать codec/block settings; включить преобразование формата и reader, а не сравнить только inner loops."
+      },
+      "possible_thesis": "Инженерная интеграция точного numeric storage в конкретный аналитический consumer либо эмпирическое сравнение всей цепочки запись→хранение→чтение→полезная операция на разных типах колонок. Это самостоятельная systems/data ВКР; новый codec не обязателен. Сочетание с OREO layouts возможно лишь как отдельная гипотеза совместного влияния на доступ, не установленное преимущество.",
+      "independent_outcome": "Заранее фиксировать допустимые типы и representation contract, включая порядок, null mask и специальные значения. Если нужен bit-exact roundtrip, проверять исходные биты, отдельно signed zero/NaN payload; numeric equality недостаточно и blanket гарантия для всех special patterns из этого чтения не выводится. Сохранение битов не гарантирует одинаковый SUM при изменении порядка вычисления.",
+      "full_cost_falsifier": "Считать codec selection/sampling, encoding, metadata, storage/network, decode, формат/reader integration, memory, совместимость и maintenance. Проверять полезную операцию при разных precision/distribution/access patterns. Если штатный codec уже даёт требуемую пригодность и полную стоимость не хуже, native reuse достаточно; любое нарушение заданного roundtrip отвергает интеграцию.",
+      "material_unknowns": "Paper/repo доступны; datasets только объявлены/видимы в inventory, не скачаны. Build/API/consumer closure, текущая поддержка платформ и license text не проверены.",
+      "overlap": "Не Rechunker, compaction, PageFlex или OREO switching: меняется encoding значений, не размещение/момент rewrite. Не обещание ускорить текущий SQL plugin; substantial reframe.",
+      "source_card_file": "evidence/146-storage-methods-sol.json"
+    },
+    {
+      "id": "S146-FILTERED-SIMILARITY-SEARCH",
+      "title": "Получить ближайшие объекты среди тех, которые проходят заданные фильтры",
+      "actor_job": "Разработчик search backend должен возвращать k близких по выбранной метрике объектов внутри разрешённой категории/периода/другого явно заданного множества. Конец — работающий filtered search с известным качеством и затратами, не просто построенный ANN graph.",
+      "input_action_output": "Векторы и metadata, query vectors, точный predicate, k, distance и требуемое качество → построение native ACORN и filtered traversal → ids/distances приблизительных соседей в predicate-qualified population. Embedding similarity не доказательство смысловой релевантности.",
+      "primary": {
+        "url": "https://petereliaskraft.net/res/acorn.pdf",
+        "title": "ACORN: Performant and Predicate-Agnostic Search Over Vector Embeddings and Structured Data",
+        "date_scope": "SIGMOD/PACMMOD2024; открытый author PDF, exact repository revision не установлен.",
+        "actual_read_scope": "Intro0–45; search/construction366–434; evaluation dataset/workload770–834; index-cost1021–1071. Дополнительно851–906: tuned baseline comparisons, oversampling postfilter и exact prefilter.",
+        "method_eval": "HNSW-based predicate subgraph traversal: расширенные соседства и фильтрация/двухшаговое расширение; индекс строится без специализации под конкретный predicate. Ниже minimum selectivity предусмотрен prefilter path. Оценены SIFT/Paper с синтетическими labels, TripClick с реальными query filters и LAION workloads; сравниваются throughput при фиксированном recall и затраты индекса. Эти результаты не измерение нашего приложения."
+      },
+      "ready": {
+        "url": "https://github.com/guestrin-lab/ACORN",
+        "read_scope": "README201–256: C++/Faiss, CMake example, construction и search API.",
+        "coverage": "IndexACORNFlat принимает vectors; example строит explicit boolean filter map и возвращает ids/distances. Example map nq×N может иметь существенную стоимость, её нельзя прятать. Не прочитанный SQL integration или authorization system.",
+        "full_same_info_expert": "Полный ACORN/Faiss workflow плюс эксперт, exact distance search по отфильтрованному множеству и настроенные HNSW pre/postfilter alternatives. Сохранить известную117Faiss lineage. Одинаковые embeddings, predicates, k, метрика, tuning budget и hardware; не один postfilter без возможности добрать результаты."
+      },
+      "possible_thesis": "Инженерный backend поиска по собственным данным с фильтрами либо эмпирическое исследование полной стоимости разных native стратегий при меняющихся selectivity и корреляции фильтров с vectors. Собственный selector не обязателен: native ACORN уже содержит выбор prefilter в части режимов. Связка с потребительской задачей требует независимого relevance материала, а не нового названия ANN.",
+      "independent_outcome": "Заранее задать predicate-qualified population и exact top-k reference по той же метрике, ties/случай менее k подходящих объектов. Измерять filter correctness, recall относительно этого множества и latency отдельно. Если filter отражает права, его корректность/актуальность задаёт доверенная система; recall не security guarantee. Семантическую релевантность оценивать отдельно от ANN recall.",
+      "full_cost_falsifier": "Учесть embedding preparation при включении в job, metadata/filter computation, indexing, RAM/disk, tuning, запросы, обновления/rebuild и проверку ground truth. На малом eligible set exact scan может полностью выигрывать. Если полный native+expert даёт тот же результат/стоимость, достаточно reuse; недопустимый id или нарушение заранее заданного качества отвергают вариант.",
+      "material_unknowns": "README и paper доступны, example API прочитан. Datasets/groundtruth generation не скачивались; working build, dynamic update guarantees и интеграция с прикладными permissions неизвестны.",
+      "overlap": "Новая для текущего bounded name-screen операция, но Faiss/vector-search prior уже известен. Не exact ID matching141, не Magellan entity matching142, не approximate SQL aggregate answer и не layout scheduler. SQL asset optional; standalone search/backend reframe.",
+      "source_card_file": "evidence/146-storage-methods-sol.json"
+    },
+    {
+      "id": "S146-INCREMENTAL-RELATIONAL-DATA-PRODUCT",
+      "title": "Поддерживать результат сложного запроса при вставках и удалениях данных",
+      "actor_and_finished_job": "Инженер данных переводит периодический расчёт производных отношений в непрерывно обновляемый data product. Результат — работающая программа поддержания отношений и поток их изменений, а не совет переписать запрос.",
+      "primary": {
+        "title": "DBSP: Automatic Incremental View Maintenance for Rich Query Languages",
+        "url": "https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf",
+        "publication": "PVLDB 16(7), 1601–1614, 2023; DOI 10.14778/3587136.3587137. Прочитана именно версия 2023, не журнальное расширение 2025.",
+        "actual_read_scope": "PDF pp.1–2, определение потоков и времени; §4.2–4.3 / Algorithm 4.6 pp.5–6; §4.4–4.5 pp.6–8, ограничения плана и пример join/distinct; §8 pp.11–12, implementation/evaluation scope. Не полный аудит всех доказательств или реализации.",
+        "mechanism": "План запроса переводится в circuit над Z-sets. Устраняются лишние distinct, circuit поднимается на потоки, окружается интегрированием входных изменений и дифференцированием результата, затем chain rule заменяет компоненты их инкрементальными версиями. Выход — изменения представления.",
+        "evaluation_scope": "Это прежде всего теория с Lean-формализацией. §8 сообщает об implementation и SQL Logic Tests, а полную системную performance evaluation откладывает. Численного выигрыша своей ВКР из этого не выводим.",
+        "assumptions": "Разности требуют подходящей групповой структуры; время модели считает транзакции, не event time. State может хранить полные отношения; join зависит и от размера базы. Перестройка плана может требовать восстановления state. Теоремы не гарантируют оптимальный план или правильное бизнес-значение входа."
+      },
+      "ready_workflow": {
+        "url": "https://docs.feldera.com/tutorials/basics/part1/",
+        "title": "Feldera: Part 1, Writing and testing your first SQL pipeline",
+        "version_boundary": "Живая документация прочитана 2026-11-22, номер релиза на выбранной странице не закреплён. Не предполагается полное совпадение современной реализации со статьёй 2023.",
+        "actual_read_scope": "Основной tutorial: schema/views lines57–120, ввод данных и наблюдение state/changes lines121–197, заключение. Связанные install, connectors, testing и DR guides не открывались.",
+        "documented_operation": "Создать pipeline с таблицами и views, запустить, подать записи через интерфейс, увидеть materialized snapshot и changes. Пример выбирает минимальную цену детали и поставщиков; более низкая цена меняет результат через удаления и вставки. Нематериализованное view нельзя просматривать ad-hoc SELECT в этом tutorial. Stop забывает накопленный state.",
+        "readiness": "Содержательный native пример есть. Нужен уже запущенный Feldera; локальная установка, конкретные connectors, recovery и пригодность всех целевых SQL конструкций не проверялись. Documentation wording о пропорциональности изменений не принимается как универсальный process-wide cost bound."
+      },
+      "input_action_output": {
+        "input": "Заданный relational query, исходный snapshot, упорядоченные допустимые изменения с явной multiplicity/delete семантикой и требования потребителя к результату.",
+        "action": "Готовый compiler строит поддерживающую программу; инженер настраивает ввод и наблюдаемый результат, прогоняет независимо заданные последовательности и проверяет snapshot/changelog.",
+        "output": "Обновляемые отношения плюс применимые изменения результата и проверенный способ их потребления."
+      },
+      "authored_transfer_or_reframe": {
+        "status": "AUTHORED, UNEXECUTED; known-core reuse, возможная инженерная или эмпирическая ВКР, не новый IVM алгоритм.",
+        "possibility": "Исследовать законченный перенос пакетного data product на исправляемое непрерывное обновление: сохранить исходный расчёт как независимый пересчёт, построить native incremental вариант и довести оба до одного контракта потребителя. Сравнивать весь жизненный цикл, а не только скорость одного delta.",
+        "thought_example": "Авторский пример: обновляемый каталог подходящих предложений должен убирать потерявшего актуальность участника после исправления исходной записи. Нужны итоговое отношение и корректно применяемые retract/insert, а не только новый scalar. Ничего здесь не выполнялось.",
+        "native_fully_sufficient": "Если native Feldera с обычными connectors, materialized views и экспертной проверкой уже выполняет весь контракт, дополнительный инструмент не требуется; полезен reuse либо честное эмпирическое исследование границ стоимости."
+      },
+      "strongest_same_info_whole_baseline": "Полный Feldera/другой готовый IVM workflow с экспертом: те же SQL, schemas, snapshots, update stream, consumer, ресурсы, checkpoints и oracle; допускаются настройка плана и обычные native тесты. Дополнительный comparator — хорошо настроенный полный пересчёт по тем же состояниям. Слабый baseline «каждый раз вручную всё переписать» не используется.",
+      "independent_outcome_and_falsifier": {
+        "oracle": "Заранее фиксированные допустимые входные состояния и независимый batch evaluator/spec; для каждого согласованного среза сравнивать bags/keys/nulls, а восстановленный changelog должен давать тот же результат. Наблюдённый output не становится expected автоматически. Controlled author tasks допустимы.",
+        "costs": "Исходная загрузка, compile, state и хранение, ingestion, обновления/удаления, consumer применение, проверка, восстановление и смена плана; отдельно freshness и время завершения. Поведение отказа — отдельная спецификация, не следствие IVM.",
+        "falsifier": "Если native workflow с теми же фактами уже даёт такой же результат и меньшую или равную полную стоимость подготовки/эксплуатации, авторская инженерная надстройка не улучшает задачу. Если независимый пересчёт расходится, результат не принят независимо от скорости."
+      },
+      "fit_and_nontransfer": "Прямое развитие L108-STREAM-INCREMENTAL и возможная самостоятельная data-systems ВКР. RelNode/SQL plan проекта может дать знакомое представление, но не готовый streaming runtime, connector/state/recovery или consumer contract. Метод не решает автоматически policy поздних событий, meaning/schema evolution, causality либо privacy.",
+      "material_unknowns": "Публичный compiler/runtime объявлен статьёй; repo/benchmark bundle в этом цикле не открывались. Tutorial содержит SQL и небольшой сценарий изменений, но это авторский пример источника, не наш benchmark или настоящий production incident.",
+      "source_card_file": "evidence/146-stream-methods-sol.json"
+    },
+    {
+      "id": "S146-COMPOSITE-EVENT-RECOGNITION",
+      "title": "Выделять завершённые эпизоды и участвовавшие события из временного потока",
+      "actor_and_finished_job": "Разработчик мониторинга процесса задаёт, какие связанные события составляют интересующий эпизод, и получает найденные эпизоды с участниками для дальнейшего действия. Это распознавание последовательностей, а не поддержание текущей relational snapshot или генерация protocol tests.",
+      "primary": {
+        "title": "High-Performance Complex Event Processing over Streams",
+        "url": "https://cs.brown.edu/courses/cs295-11/2007/complex.pdf",
+        "publication": "Eugene Wu, Yanlei Diao, Shariq Rizvi; SIGMOD 2006, June27–29,2006. Это исторический SASE research paper, не CIDR2007 demo и не современная Flink evaluation.",
+        "actual_read_scope": "§2.1–2.2 pp.2–3: event model и retail example; §3.1–3.3 pp.5–6: query plan, NFA/sequence construction, negation interval; §5.1 pp.9–10: performance experiment setup/parameters. Оптимизации §4 и весь набор результатов не аудировались.",
+        "mechanism": "Шаблон задаёт порядок, predicates, отсутствие события и окно. NFA scan хранит активные продолжения; construction извлекает последовательности по predecessor связям. Затем применяются условия, окно, negation и формирование composite event. Пример источника связывает shelf и exit без checkout.",
+        "evaluation_scope": "Java prototype, синтетические события и запросы, performance study на старом workstation; прочитанные параметры включают длины последовательностей 2–6 и окна 10K–100K событий. Это не исследование пользы оператору и не измерение современного Flink.",
+        "assumptions": "Источник предполагает заранее заданные timestamps, отражающие истинный полностью упорядоченный ход событий; concurrency вынесена за этот scope. Конечная negation может требовать ожидания окна. Потерянный sensor event не превращается автоматически в доказанное отсутствие реального действия."
+      },
+      "ready_workflow": {
+        "url": "https://nightlies.apache.org/flink/flink-docs-release-2.1/docs/libs/cep/",
+        "title": "Apache FlinkCEP — Event Processing",
+        "version_boundary": "Версионная документация release2.1, страница отображает v2.1.1. Это проверенная версия docs, не утверждение о последнем release. Не заявляется тождество SASE и Flink semantics.",
+        "actual_read_scope": "Getting Started lines452–497; within/After Match Skip Strategy lines880–915; detecting/timeout interfaces around970–1022; time/lateness lines1024–1039.",
+        "documented_operation": "Добавить flink-cep dependency, связать DataStream с Pattern API и PatternProcessFunction, выдать Alert с найденными участниками. within ограничивает длительность, skip strategy управляет перекрытием matches. В event time буфер сортируется до watermark; более поздно пришедшие старые элементы не обрабатываются и могут уйти в side output.",
+        "readiness": "Есть actual API example и правило обработки времени. Требуются Flink application, подходящие event equality/hash и источники/выходы. Локальный build, кластер, replay и доступность конкретных adapters не проверены. Политику watermarks должен задать владелец задачи."
+      },
+      "input_action_output": {
+        "input": "Схема событий, ключ корреляции, временная шкала, формально выбранный pattern, окно, semantics overlap/negation и допустимое опоздание.",
+        "action": "Построить и запустить native pattern job; сохранять участников найденного эпизода, отдельно обрабатывать незавершённые и поздние случаи; проверять результат по заранее определённой семантике.",
+        "output": "Поток распознанных эпизодов с event identities, плюс явно отделённые timeout/late случаи и пригодный получателю следующий action."
+      },
+      "authored_transfer_or_reframe": {
+        "status": "AUTHORED, UNEXECUTED; известный CEP core, возможны инженерная ВКР или эмпирическое сравнение полного процесса authoring/эксплуатации.",
+        "possibility": "Построить сопровождаемый монитор бизнес-процесса, где изменение определения эпизода приводит к изменённому исполняемому pattern job и выходному dataset участников, а не только объяснению правила. В качестве исследования сравнить native экспертную настройку и предметный способ authoring при одинаковом semantic contract.",
+        "thought_example": "Авторский широкий сценарий — движение заказов через несколько сервисов: владелец хочет различать completed episode и незавершённую передачу, сохранив реальные события-участники. Повторная попытка может входить в несколько допустимых matches либо только один — выбор должен быть явным. Это не внешний demand account или выполненный тест.",
+        "native_fully_sufficient": "Если инженер уже выражает definition в FlinkCEP, настраивает время/skip policy и получает нужные эпизоды native process function, новый authoring инструмент может не понадобиться."
+      },
+      "strongest_same_info_whole_baseline": "Полный FlinkCEP workflow плюс одинаково информированный эксперт: те же определения эпизода, события/ключи, watermark, overlap/late/reset/recovery policy, sink, independent expectations и бюджет. Эксперт может использовать native Pattern API, timeout/side outputs, replay и обычные тесты; comparator не ограничен строковым фильтром или одним timestamp threshold.",
+      "independent_outcome_and_falsifier": {
+        "oracle": "До исполнения фиксируются intended event-time semantics и допустимые matches с идентичностями событий. Независимый offline enumerator/spec проверяет эпизоды, multiplicity, отсутствие запрещённых participants и трактовку timeout/late cases. Правильный match не доказывает истинность физического/бизнес-факта при неполных источниках.",
+        "costs": "Получение и очистка событий, настройка ключей/времени, authoring/review, размер частичных matches, ожидание watermark/окна, replay/state, sink и разбор false alarms/missed episodes. Польза оператору измеряется отдельно от throughput.",
+        "falsifier": "Авторский способ не улучшает задачу, если полный native+expert при той же семантике не хуже по корректно завершённым задачам и полной стоимости. Если требуемая поздняя коррекция несовместима с выбранной policy, нельзя принять быстрый результат как корректный; нужен другой готовый процесс либо nontransfer."
+      },
+      "fit_and_nontransfer": "Самостоятельная stream/monitoring ВКР, рядом с L108-STREAM-INCREMENTAL и incident tasks, но не protocol conformance, packet capture или telemetry remap. Из текущего SQL/DBeaver проекта нет готового event runtime. Передача arbitrary исправлений ранее выданных matches и восстановление всей реальной истории этим чтением не установлены.",
+      "material_unknowns": "В статье есть схемы, примеры и генераторы workload как описание; их код/данные не получались. Flink page даёт API route, но не проверенный здесь end-to-end deployment. Нового firsthand user request не искали: задачи обоснованы авторскими research/use-case примерами.",
+      "source_card_file": "evidence/146-stream-methods-sol.json"
+    },
+    {
+      "id": "R146-EXAMPLE-DISCOVERY",
+      "title": "Команда обнаруживает разные трактовки задачи и отделяет неизвестное от согласованного объёма",
+      "primary": {
+        "url": "https://cucumber.io/docs/bdd/example-mapping/",
+        "kind_date": "Официальный method guide; updated2026-11-17. Не новый research algorithm или human study.",
+        "read_scope": "Полный substantive28–48 иdate59.",
+        "mechanism": "Story → совместный разбор concrete examples → rules, unresolved questions и новые/sliced stories. Группа уточняет scope до development; цветные cards — representation, не автоматический oracle.",
+        "evaluation_scope": "На странице нет comparative study или измеренного результата. Claim productive conversation — guidance, не our effect."
+      },
+      "input_action_output": "Product owner/developer/tester приносят ещё неоднозначную историю и domain facts → совместно находят отличающиеся examples, уточняют rules и выносят спорные вопросы/новые истории → пересмотренный scope и согласованные criteria для дальнейшей работы. Это завершённое discovery, не обязательно executable tests.",
+      "whole_same_info_native_expert": "Полный native Example Mapping/BDD discovery workshop с опытным фасилитатором, теми же заинтересованными людьми, фактами и временем. Не сравнение с голым user-story template без разговора.",
+      "borrow_hypothesis": "ВКР как corpus/empirical исследование подготовки неоднозначных developer tasks: сравнить известные example-driven discovery и обычный полноценный domain workshop по тому, насколько итоговая постановка позволяет независимо реализовать согласованную задачу. Не изобретать карточки, очередной acceptance ledger или LLM wrapper.",
+      "independent_outcome_falsifier": "Заранее авторские task briefs с несколькими допустимыми решениями и independently fixed различиями потребностей; независимый получатель уточняет/реализует согласованный scope. Если native workshop даёт столь же однозначный результат дешевле, новый artifact не нужен. Количество examples не полнота требований.",
+      "limits_costs_materials": "Требуется доступ к domain knowledge/stakeholders либо controlled roles; unresolved question не факт/решение. Учитывать подготовку, участие, фасилитацию, проверку результата и rework. Guide доступен, source participants/current deployed study/material corpus не прочитаны.",
+      "fit_distance": "Standalone requirements/empiricalSE. Overlap G16KJ/Phasewise и129 competing positions — honest known family. Здесь уточняется конкретный scope примерами, не brainstorming139/планирование140 и не metric choice.",
+      "source_card_file": "evidence/146-requirements-methods-sol.json"
+    },
+    {
+      "id": "R146-GOAL-OBSTACLE-REVISION",
+      "title": "Аналитик меняет цель или ответственность, обнаружив препятствия её достижению",
+      "primary": {
+        "url": "https://www.panda.sys.t.u-tokyo.ac.jp/kushiro/ReferencePaper/Requirements%20engineering/00671102.pdf",
+        "title": "Integrating Obstacles in Goal-Driven Requirements Engineering",
+        "authors": "Axel van Lamsweerde,Emmanuel Letier",
+        "kind_date": "Primary IEEE1998 method paper; исторический фундамент. Не current2026tool claim.",
+        "read_scope": "Header/introduction; extracted§2.2 goal/object/action/operationalization/responsibility,§3.1 obstacle conditions;§4.2 refinement/§4.3 heuristics;§5.1 opening;conclusion. Webfollowups timeout; samePDF read in memory via urllib/pdftotext, no artifact code run.",
+        "mechanism": "Goal/assumptions/domain → identify feasible obstructing behavior, refine obstacles и пересмотреть goals/new requirements/responsibilities. Domain inconsistency исключает мнимый obstacle.",
+        "source_example": "Meeting participants могут не получить приглашение/знать неверную дату; analyst не просто «проверяет target», а меняет ожидания и обязанности. Это source illustrative scenario, не observed incident.",
+        "evaluation_scope": "Прочитаны worked examples и conclusion; large-scale industrial experimentation заявлено как future plan. Это не completed comparative human efficacy study."
+      },
+      "input_action_output": "Requirements engineer и domain experts задают цели, assumptions и capabilities → why/how refinement и obstacle analysis показывают недостижимые ожидания → люди выбирают ослабление цели, новую обязанность/требование либо принятие риска. Выход — изменённая goal/responsibility specification до implementation.",
+      "whole_same_info_native_expert": "Полный KAOS goal/obstacle workflow с формальными/неформальными моделями и экспертной фасилитацией, теми же domain properties и правом менять цели. Готовые formal reasoning tools разрешены; current KAOS environment/readiness этим paper не установлены.",
+      "borrow_hypothesis": "Инженерная или эмпирическая ВКР о пересмотре требований к организационно-техническому процессу: сопоставить goal-obstacle method с полноценным expert risk/scenario workshop, проверяя качество реально изменённой постановки. Нового obstacle detector не требуется.",
+      "independent_outcome_falsifier": "Независимые задачи должны задавать domain feasibility и важные stakeholder objectives, но не навязывать единственный нормативный winner. Проверять consistency/реализуемость выбранной спецификации и явно учтённые последствия; owner решает acceptable risk. Если native expert workflow уже покрывает пересмотр с меньшей стоимостью, reuse/null empirical результат.",
+      "limits_costs_materials": "Formal completeness только относительно supplied goals/domain; не completeness человеческих потребностей/нормативная истина. Пространство obstacles/resolutions велико; эксперт выбирает relevant risks. Полная цена включает formalization, domain elicitation, deliberation и validation. Paper доступен, software install/current artifacts/real participants не проверены.",
+      "fit_distance": "Standalone requirements/formal modeling/empiricalSE. Содержательно revisits127Quint/129target revision, но source method прямо делает goal/assumption revision; не объявлять generic контрпример→новая норма своей новизной. SQL необязателен.",
+      "source_card_file": "evidence/146-requirements-methods-sol.json"
+    }
+  ],
+  "root_review": "evidence/146-method-review-root.json",
+  "root_primary_reading": "evidence/146-primary-reading-root.json",
+  "full_landscape": "thesis-landscape-145.json",
+  "selected": false,
+  "ranked": false,
+  "new_domain_runtime": false
+}

@@ -1,0 +1,51 @@
+{
+  "id": "090-STANDALONE-CONTRIBUTIONS",
+  "date_utc": "2026-11-22T06:26:20.776181+00:00",
+  "scope": "Две разные самостоятельные ВКР как варианты для обсуждения, не выбор смены текущего проекта. Локальный синтез087–089 и исходных карточек; новых источников/запуска нет.",
+  "cards": [
+    {
+      "id": "S90-EXPERIMENT-PLANNING",
+      "title": "Планирование последовательных инженерных экспериментов с неодинаковой стоимостью",
+      "origin_ids": [
+        "EXPERIMENT-DESIGN@078-cross-domain-breadth.json",
+        "Q87-SCIENTIFIC-CHOICE@087-donor-demand-index.json"
+      ],
+      "job_outcome": "Инженер выбирает следующий разрешённый опыт из нескольких вариантов настройки, когда измерения имеют разную цену. Результат — выполненный план последовательных измерений и выбранный вариант по объявленной цели/бюджету, не review или acceptance record.",
+      "ready_donor": {
+        "url": "https://botorch.org/docs/tutorials/cost_aware_bayesian_optimization",
+        "scope_reused": "078official tutorial displayed0.18.1, problem49–54/EIpu176–190; objective/cost models и expected improvement per predicted cost. Текущая установленная версия/эксперимент не проверены."
+      },
+      "concrete_artifact": "Небольшой standalone experiment planner: объявленный candidate space/feasibility constraints/objective/evaluation cost→рекомендованный следующий опыт→журнал фактических результатов и остатка бюджета. Ready optimizer используется как backend; никакой автоматической настройки production.",
+      "changed_operation": "Вместо равного лимита числа проб учитывать фактическую цену и явную зависимость допустимости опыта от уже полученных наблюдений; после результата пересчитать допустимые кандидаты и предложить следующий. Последняя dependency/feasibility часть — authored task-specific orchestration, не новый acquisition rule. Не объединять с вопросом scientific causality.",
+      "plausible_contribution": "Инженерный адаптер для одной честно выбранной класса задач плюс сравнительная эмпирическая работа о цене готового cost-aware policy. Методический вклад возможен в прозрачной task/cost specification и воспроизводимом сравнении; новый BO algorithm не заявлен.",
+      "strong_same_info_baseline": "Прямой BoTorch EI-per-cost с теми же candidate constraints, observations/cost model/budget; random/grid и expert sequential policy как дополнительные baselines. Нельзя ограничить nativeBoTorch лишь фиксированным количеством проб, дав proposedarm точные затраты.",
+      "independent_evaluation": "Constructed controlled objectives с независимым известным optimum/cost и predeclared constraints допустимы; отдельно реально разрешённые инженерные tasks с reference measurements. Цель — objective attained at equal total cost including planning/setup, а не число рекомендаций. Результаты симуляции и реального оборудования разделить.",
+      "reuse_only_falsifier": "Если candidate set мал/cheap или прямойBoTorch даёт тот же результат с меньшей настройкой, standalonepolicy не нужен: use library/adapter only. Положительный результат против grid не доказывает нового метода сверхBoTorch.",
+      "distance_and_new_inputs": "Большая: SQL/JDBC/RelNode необязательны. Нужны controllable candidate space, owner objective, реальные cost observations/constraints и разрешённый evaluator. ТекущийSQLasset может быть лишь одним возможным источником tuningtasks, не границей темы.",
+      "overlaps_and_limits": "078costawaremethod ready; старый utilityhorizon/SQLoptimization overlap explicit. Не runtime safetyguard, не новый экспериментальный дизайн от одного удачногоcase. Demand пока documentedjob, не firsthandrequest. Нет собственных измерений."
+    },
+    {
+      "id": "S90-PROBLEM-REFRAMING",
+      "title": "Выявление незаданных потребностей при постановке совместной цифровой задачи",
+      "origin_ids": [
+        "F89-MISSING-STAKEHOLDERS@089-formulation-breadth.json",
+        "H78-CONCEPTS@078-human-ai-breadth.json"
+      ],
+      "job_outcome": "Requirements analyst/team ещё не выбрали решение и хотят обнаружить отсутствующие роли, activities и взаимные затраты. Результат — пересмотренная граница проблемы и обоснованные направления следующего исследования, а не список approved требований.",
+      "ready_donor": {
+        "url": "https://www.sei.cmu.edu/blog/eliciting-and-analyzing-unstated-requirements/",
+        "scope_reused": "089read substantive63–109: KJ+openquestions/interviews→context/need/activity→affinity→needs→Kano; September2014 account, comparativepilots future тогда. Currentmaintainedsoftware не установлено."
+      },
+      "concrete_artifact": "Standalone facilitator workspace или lightweight notebook process: связывать elicited activity statements с указанными участниками и предлагаемыми решениями; формировать альтернативный problem boundary и план, у кого какие сведения спросить дальше. Реализация не требует LLM; LLooM лишь optional готовый помощник группировки, не oracle.",
+      "changed_operation": "После группировки переходить от темы к направленному inquiry: для candidate solution проследить, на чью работу оно влияет, какие роли представлены только чужим пересказом и какое следующее интервью различит конкурирующие формулировки. Пользователь может сменить цель/границу вместо ранжирования feature requests. Это authored процессная комбинация; полнота stakeholders не доказуема по списку.",
+      "plausible_contribution": "Возможен interaction/process design и эмпирическое исследование elicitation quality; при отсутствии отличия от facilitation — engineering reuse. Не новый clustering/LLM-elicitation algorithm и не автоматическое определение общественной пользы.",
+      "strong_same_info_baseline": "ОбычныйKJ/affinity workshop, stakeholder mapping/Kano и опытныйfacilitator с теми же interviews/role descriptions/materials/временем. Если используется LLooM, baseline тоже получает его outputs. Новые сведения, добытые только proposedarm, считать acquisitioncost, а не displaybenefit.",
+      "independent_evaluation": "Constructed role scenarios допустимы: независимый автор заранее задаёт скрытую cross-role need и доступные statements; измерять найденные обоснованные needs и ложные домыслы. Отдельно реальные consentingteamtasks для ecologicalvalidity; экспертные judgments и disagreement сохранять. Количество новых sticky notes не primaryoutcome.",
+      "reuse_only_falsifier": "Если обычнаяfacilitation выявляет те же поддержанные потребности дешевле или proposedworkflow производит лишь фантазийные risks/дубли, reuse existingmethod. Успех на constructedscenarios не даёт universal completeness или proven realteam benefit.",
+      "distance_and_new_inputs": "Очень большая: standalone requirements/HCI постановка. RelNode/JDBC не дают roles/activities/interviews; отSQLproject пригодны лишь общие навыки UI/структурированных объяснений. Нужны разрешённые task descriptions и participant perspectives, не privateprojectdata автоматически.",
+      "overlaps_and_limits": "Одна latest089 тема; LLooM078 уже покрывает categoryauthoring. Здесь job смены problem boundary, а не taxonomy по новомуназванию.088consumeracceptance ужеисходит из известного определения и не заменяет elicitation. Спрос основан на researcher method account, не namedfirsthandcase; собственная польза не измерена."
+    }
+  ],
+  "cross_card_difference": "Первая ВКР выбирает следующий измеряемый вариант и оптимизирует последовательность опытов; вторая меняет определение задачи и состав исследуемых потребностей. Разные входы, операции, артефакты и критерии. Ни одна не требует навязать SQLplugin как архитектурнуюграницу.",
+  "boundary": "No new source search, code/prototype/runtime, participants/study, fixture/corpus, sharedmaps/state/report edits, ranking/winner, globalnovelty or automaticreframe selection."
+}

@@ -1,0 +1,101 @@
+{
+ "id": "B176-TWO-WORKLOAD-CHANGE-CONCEPTS",
+ "title": "Два разных продукта: варианты доступа к данным и конструктор перехода схемы",
+ "cycle": 176,
+ "cards": [
+  {
+   "id": "C176-APPLICATION-DATA-PATH-VARIANTS",
+   "title": "Мастерская перестройки доступа к данным для целой операции приложения",
+   "pitch": "Backend-разработчик получает несколько исполняемых реализаций одной нужной операции приложения и доводит выбранную до пригодного изменения. Сравнивается вся работа от входа до результата, а не ускоренный SQL в отрыве от вызвавшего его кода.",
+   "actual_local_history": [
+    {
+     "stage": "draft",
+     "text": "Добавить workload context и ranking к SQL-рекомендациям, показывать дорогие запросы и способы ускорить их."
+    },
+    {
+     "stage": "whole_native_expert_critique",
+     "text": "Это известный monitoring/advisory workflow. pg_stat_statements, APM, profiler и эксперт уже связывают SQL с приложением. Новая панель не создаёт изменение, а aggregate ranking может пропустить параметры, roundtrips и transfer cost."
+    },
+    {
+     "stage": "revised_concept",
+     "text": "Сделать единицей преобразования путь доступа к данным внутри объявленной операции. Разработчик предоставляет допустимые альтернативы: другое разбиение запросов, batch/eager loading или иной способ получения данных. Среда формирует отдельные запускаемые ветви кода+SQL+индексов, доводимые до одного consumer результата, и помогает закончить выбор/включение варианта."
+    }
+   ],
+   "input_action_finished_artifact": {
+    "input": "Операция с точкой входа, параметрами и границами; доступный application code/schema; независимо заданный результат и допустимые эффекты; воспроизводимая нагрузка; разрешённые преобразования или подготовленные кандидаты.",
+    "changed_actions": "Вместо ручного сопоставления разрозненных SQL измерений разработчик меняет и запускает целые варианты data path, включая получение/сборку результата. Варианты материализуются в настоящие code branches/modules, а не остаются текстом advice. Не обещается автоматический синтез произвольного приложения.",
+    "output": "Включаемая реализация операции с необходимыми SQL/index changes и проверенными consumer outcomes; отклонённые варианты остаются обычными отдельными исполняемыми изменениями. Отчёт сам по себе не основной продукт."
+   },
+   "consequential_design_choice": "Граница — application operation, а не normalized query. В неё входят fetch/serialization и roundtrips, а для операций с записью также объявленные эффекты/transaction requirements. Один большой JOIN может уменьшить calls, но увеличить передачу/дубликаты; batching может изменить момент наблюдения данных. Эти варианты нельзя объявлять равноценными по совпавшему SQL sample.",
+   "own_conditional_hypothesis": "Перестройка и сравнение исполняемых data paths на общей границе операции уменьшат число локально выгодных, но бесполезных для приложения правок и сократят полный труд получения пригодного улучшения относительно полного native процесса+эксперта. Предполагаемый эффект — изменение единицы работы и готовый code artifact, не дополнительная информация у метода.",
+   "borrowed_mechanisms": [
+    {
+     "ref": "evidence/175-workload-scenarios-sol.json#W175-WHOLE-WORKLOAD-IMPROVEMENT",
+     "borrow": "Whole workload outcome, параметры и завершение; pg_stat_statements только часть наблюдений."
+    },
+    {
+     "ref": "evidence/174-systems-spaces-sol.json#SPACE174-WORKLOAD-EFFICIENCY",
+     "borrow": "USE/workload characterization и полный цикл изменения, не metric-only решение."
+    },
+    {
+     "ref": "sql-antipatterns-source/research/summary.md",
+     "borrow": "Локальные логические условия рекомендации и отдельная проверка ускорения; не proof всего app path."
+    }
+   ],
+   "complete_competitor_same_information": "Полный IDE/Git workflow, готовые ORM loading/batching средства, APM+PostgreSQL diagnostics, application tests/load tooling и опытный backend/DB-инженер. Ему те же код, требования, параметры, candidates и право создавать/переключать ветви. Он вправе заранее оформить операционный интерфейс. Сравнение с одним SQL-линтером было бы слабым.",
+   "independent_outcome_materials": "Независимые операции/смеси с разными cardinality/параметрами, expected results/effects и source/schema. Авторские приложения допустимы. Oracle не из candidate output.175 даёт обоснование, но multi-operation application corpus не проверен.",
+   "costs_negative": "Считать extraction границы, adapters/candidates, effects isolation, compile, catalog/analysis, network/fetch/assembly, ресурсы и support. Native expert не хуже по app outcome/труду — среда не нужна. Простому случаю profiler+patch достаточны.",
+   "contribution_types": "Engineering: запускаемые ветви data path и завершённое включение изменения. Corpus/empirical: разные операции и полные outcome/cost comparisons. Новый метод выбора преобразований возможен только при отдельной обоснованной дельте; здесь он не заявлен.",
+   "lineage_limits": "Развитие 175, сосед workload036/038/074 и perf174; не новый N+1 detector. Отличен от 171 search: изменение application implementation вместо runtime выбора search plan. Новизна неизвестна. SQL tool — источник кандидатов, не готовая эта система."
+  },
+  {
+   "id": "C176-CONSUMER-TRANSITION-CONSTRUCTOR",
+   "title": "Конструктор перехода схемы с работающими старыми и новыми потребителями",
+   "pitch": "Data/application-инженер получает не только предупреждения о несовместимости, а исполняемый переход между версиями: подготовленные изменения схемы, compatibility views/adapters и изменения известных consumers. Потребители могут переходить в согласованном порядке, а не все одновременно.",
+   "actual_local_history": [
+    {
+     "stage": "draft",
+     "text": "Собрать consumer contracts и сравнивать результаты до/после каждого SQL/schema изменения."
+    },
+    {
+     "stage": "whole_native_expert_critique",
+     "text": "Это уже native unit/integration testing и migration review. dbt заданные inputs/expectations и обычные application tests покрывают core. Проверки сами не создают переход и не переводят старых клиентов. Test pass не полный consumer contract."
+    },
+    {
+     "stage": "revised_concept",
+     "text": "Перейти от проверки к построению ограниченного staged transition. По явно заданным old→new mappings и потребителям создавать промежуточный compatibility слой и пакет миграции/адаптаций, который позволяет сохранять нужные старые результаты во время перехода и затем убрать старый интерфейс. Это известная expand/contract идея как основа, не новое изобретение."
+    }
+   ],
+   "input_action_finished_artifact": {
+    "input": "Old/target schema и SQL, версии известных consumers, необходимые результаты/допустимые deltas, явные mappings и ограничения rollout/совместного существования. Не выводить business intent из типов.",
+    "changed_actions": "Инженер редактирует переход как связанное изменение producer и consumers. Конструктор материализует поддержанные views/query adapters/migration steps и consumer patches; неподдержанный mapping остаётся ручной работой. Native tests сопровождают эти реальные артефакты, а не заменяют их.",
+    "output": "Применимый migration package с промежуточным совместимым состоянием, нужными адаптациями потребителей и условием завершения перехода. Итог — пригодная новая версия; не только dependency graph или approval ledger."
+   },
+   "consequential_design_choice": "Явно различать сохранение consumer результата и намеренную смену интерфейса/смысла. Compatibility view может сохранить форму, но не semantics записи/constraints или concurrency. Порядок стадий и допустимое сосуществование — supplied requirements; unknown consumers не объявляются автоматически сохранёнными.",
+   "own_conditional_hypothesis": "Построение transitional artifacts из общих mappings и consumer requirements сократит несогласованные ручные изменения и полный труд завершения миграции по сравнению с теми же native средствами+экспертом. Полезность должна проявиться в законченных переходах, а не количестве сгенерированных tests. Готовый expand/contract workflow может оказаться эквивалентным.",
+   "borrowed_mechanisms": [
+    {
+     "ref": "evidence/175-workload-scenarios-sol.json#W175-CONSUMER-PRESERVING-CHANGE",
+     "borrow": "Consumer results как отдельная цель, preservation и intended delta различаются."
+    },
+    {
+     "url": "https://docs.getdbt.com/docs/build/unit-tests",
+     "borrow": "Уже прочитанная175 given/expected проверка SQL logic; не автоматическое доказательство полного перехода."
+    },
+    {
+     "ref": "evidence/171-data-dev-concepts-sol.json#T171-APPLICATION-MIGRATION-OUTCOMES",
+     "borrow": "Полный migration outcome и независимое consumer behavior, не compile pass."
+    }
+   ],
+   "complete_competitor_same_information": "Полные штатные DB views/versioned APIs, migration tools, dbt/application tests, expand/contract scripts и команда сопровождения с теми же consumers/mappings/requirements. Эксперт вправе сам строить compatibility слой, consumer patches и порядок перехода; baseline не ограничивается warning checker. Возможности конкретного готового конструктора здесь заново не аудированы.",
+   "independent_outcome_materials": "Known consumers/source/schema и независимо заданное behavior для промежуточных/конечного состояния, нужные reads/writes/deltas. Авторские задачи допустимы.175 не даёт готового набора переходов или полной consumer inventory.",
+   "costs_negative": "Считать discovery/requirements, mappings, edits/tests, backfill/storage, coexistence, rollout/rollback/support. Output correctness отдельно от operational safety. Native team не хуже либо requirements стоят дороже экономии — reuse. Одномоментной migration compatibility стадия может не требоваться.",
+   "contribution_types": "Engineering: ограниченный генератор настоящих transition artifacts. Corpus/empirical: сравнение законченных переходов с independent requirements. Method claim о новом synthesis не требуется и не установлен.",
+   "lineage_limits": "REVISIT175/171 и interface migration099/046: сдвиг от evaluation к construction, не новая family. Не privacy sanitization/произвольная SQL equivalence. Рядом с DB tooling, шире single query."
+  }
+ ],
+ "actual_read_scope": "Прочитаны 175 обе cards, 174 IDs/goals и 171 systems assumptions. Прочие доноры ранее читались; новых primary чтений нет. file#ID проверены.",
+ "project_guard": "175 сохраняет README/summary discrepancy: fresh working runtime не предполагается.174 replication/performance/lifecycle остаются альтернативами. Нет выбора темы.",
+ "novelty_boundary": "Это две авторские UNEXECUTED концепции с разными artifacts/goals. Известные native cores и expert workflow могут покрывать всё; ни новая комбинация, ни новые названия не доказательство научной новизны.",
+ "execution": "Только этот JSON. Нет new web chain, runtime/prototype/install/fixtures/tests/shared edits. Финальный/frozen после сообщения."
+}

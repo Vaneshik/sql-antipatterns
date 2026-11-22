@@ -1,0 +1,68 @@
+{
+  "cycle": "040",
+  "scope": "Two primary systems; static reading only. Authored-SQL intent clarification, not an LLM prompt survey. No implementation or query execution.",
+  "prior_overlap": "027/028 already studied contrastive questions and 036 intent-aware review. Candidate disambiguation plus a preview is not claimed as a new composition.",
+  "systems": [
+    {
+      "name": "SCYTHE",
+      "primary": "https://scythe.cs.washington.edu/media/scythe-demo.pdf",
+      "paper": "Interactive Query Synthesis from Input-Output Examples, SIGMOD demo 2017",
+      "read_scope": "Search-accessible primary paper introduction and architecture excerpt; direct PDF retrieval failed. Do not claim full disambiguation algorithm inspection.",
+      "mechanism": "Multiple SQL candidates can agree on supplied input/output. The documented interaction constructs another input and asks the user for desired output, then uses that pair to disambiguate. Exact example-selection objective or optimality was not established by this read.",
+      "actual_example_and_artifacts": {
+        "repo": "https://github.com/Mestway/Scythe",
+        "commit": "871e64961899130419e0cb271b4d174fddffb597",
+        "fixture": "https://github.com/Mestway/Scythe/blob/871e64961899130419e0cb271b4d174fddffb597/data/demo_example/author_career_1",
+        "fixture_read": "Author/paper/year/citation table with output author, earliest year and max-citation year; constants empty and min/max aggregators allowed. This is an actual I/O fixture, not an inspected interaction transcript.",
+        "test": "https://github.com/Mestway/Scythe/blob/871e64961899130419e0cb271b4d174fddffb597/tests/main/SynthesizerTest.java",
+        "test_read": "JUnit harness invokes synthesis enumerators with a timeout on files. Source/test availability confirmed, successful execution and correspondence to interactive disambiguation module unverified."
+      },
+      "limit": "Candidate agreement on examples does not prove equivalence or capture every possible intended query."
+    },
+    {
+      "name": "DataPlay",
+      "primary": "https://vldb.org/pvldb/vol5/p1938_azzaabouzied_vldb2012.pdf",
+      "paper": "Playful Query Specification with DataPlay, PVLDB 5(12), 2012",
+      "read_scope": "Four-page primary demo paper, especially sections 2, 3 and 4.3–4.4.",
+      "mechanism": "User chooses pivot/entity universe; nested relational representation makes answers and nonanswers explicit. Local constraint moves and quantifier toggles define a finite neighborhood. User keep/drop labels constrain which query variations remain. This is user-selected feedback, not a verified information-gain question policy.",
+      "concrete_example": "School task: CS students receiving A in all Systems courses, ignoring other courses. Initial independent existential constraints can admit students with an A elsewhere. Moving course scope and universal grade quantification changes membership; marking a some-A student unwanted leads to a universal alternative.",
+      "availability": "Paper describes prototype and demonstration. Public implementation repository, automated tests and executable reproduction were not established in bounded reading; UNKNOWN, not absent.",
+      "limit": "Their well-defined complement depends on pivot and constrained data model. An arbitrary authored SQL result has no automatically justified entity universe or meaningful nonanswer set."
+    }
+  ],
+  "one_adaptation": {
+    "developer_action": "Before applying a semantic recommendation to authored SQL, let the developer classify a small distinguishing output case as wanted, unwanted or undecidable, then retain the corresponding SQL alternatives for preview. Keep the original query available.",
+    "starting_input": "Original authored SQL and an explicit finite set of proposed alternatives from a supported diagnostic; no inferred natural-language task is required.",
+    "choose_useful_example": "Prefer a valid input/result case where at least two available alternatives differ in the observable the developer is deciding. Among available cases, an ordinary candidate-split count can select a case that separates more remaining alternatives; this is a proposed simple policy, not attributed to either paper or claimed optimal. If all outputs agree or no valid case is available, do not pretend a question resolves intent.",
+    "question_shape": "Show the relevant entity/group and the differing output membership or value with source rows; ask which result should be retained. Include neither/unknown to avoid forcing intent into the candidate set.",
+    "example_boundary": "The DataPlay school example grounds quantifier/scope clarification. A new project fixture would still need explicit schema, types, NULLs, grain and expected membership; no synthetic fixture was executed here.",
+    "after_answer": "An answer selects intended behavior among shown alternatives. It neither proves global equivalence nor licenses an automatic rewrite on all data."
+  },
+  "inputs_and_feasibility": {
+    "required": [
+      "Typed original SQL and explicit candidate SQL, dialect and admissible schema constraints.",
+      "A distinguishing case valid under those constraints, with understood entity/grain and observable outputs.",
+      "User authority to state desired output; unknown or conflicting requirements remain unresolved.",
+      "Clearly distinguish observed snapshot rows from generated hypothetical examples."
+    ],
+    "actually_available": "Current project has SQL diagnostics and prior paper examples; this cycle supplies two established interaction mechanisms. It does not supply a verified candidate generator, valid distinguishing-data generator, interaction implementation or independently labeled authored-query intent dataset.",
+    "hard_gaps": [
+      "Bag multiplicities, order, NULL and errors can distinguish alternatives even when entity membership agrees.",
+      "Selecting a sample row absent from one output does not define the whole nonanswer universe.",
+      "Small examples can be cognitively difficult; a balanced candidate split is not necessarily the easiest question.",
+      "The intended result may be outside every offered alternative."
+    ]
+  },
+  "strong_baseline": {
+    "comparison": "Manual side-by-side SQL and result preview for exactly the same candidates, schema, data and differences; user directly selects or rejects candidates. Also allow ordinary hand-written expected-output fixture.",
+    "fairness": "Do not compare an informative example against a baseline denied that example. Isolate any gain from choosing or compressing the distinguishing case; count case construction and user confusion as costs."
+  },
+  "bounded_research_question": "For supported authored-SQL diagnostics with multiple legitimate semantic actions, does selecting a compact distinguishing case reduce erroneous choice or review effort over full same-input candidate preview?",
+  "falsifiers": [
+    "Manual candidate preview is equally reliable and similarly economical.",
+    "Candidate/example construction costs exceed saved review effort.",
+    "Users mislabel compact cases more often because missing context changes interpretation.",
+    "Intended alternatives frequently lie outside the offered set, or cases fail schema/type/grain validity."
+  ],
+  "claim_boundary": "Potential editor feature and testable interaction question only. No novelty, accuracy, information-gain optimality, correctness or user-study result is claimed. Strong existing interactive QBE work materially narrows any research distinction."
+}

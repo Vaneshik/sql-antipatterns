@@ -1,0 +1,97 @@
+{
+  "id": "202-REPLICA-STORAGE-BREADTH-SOL",
+  "status": "final/frozen",
+  "scope": "Два сохраненных крупных направления, REVISIT. Прочитаны исходные карточки по координатам full200 и политика197. Свежие официальные тела: два для replica, одно для storage. Без запуска, установки и полного аудита первоисточников.",
+  "cards": [
+    {
+      "id": "C202-APPLICATION-REPLICA-RECOVERY",
+      "macro_id": "S107-DISTRIBUTED-CONSISTENCY-RECOVERY",
+      "original_finished_job": "Разработчику нужно выбрать гарантии нескольких реплик и понять допустимые последствия отказов сети/узлов и последующего восстановления.",
+      "original_whole_baseline": "Готовые Jepsen workloads/checkers и специалист с теми же инвариантами, условиями и бюджетом. Поддержка любого recovery oracle в обзорной странице не установлена.",
+      "title": "Выбрать и проверить прикладные гарантии реплик вместе с восстановлением",
+      "person_job_output": "Backend инженер должен выпустить конфигурацию чтения/записи и процедуру восстановления, при которых нужные прикладные операции остаются допустимыми после отказа и возврата узлов. Итог — воспроизводимый пакет конфигурации, операций, восстановления и независимо заданных допустимых исходов, а не зеленая отметка checker.",
+      "known_ready_core": "Jepsen уже строит concurrent histories и проверяет модель при отказах. Конкретный отчет RDS17.4 описывает адаптацию PostgreSQL workload/Elle и обнаруженные нарушения на здоровом кластере: fault injection и failover там не выполнялись. Следовательно, этот отчет дает конкретный материал о replica semantics, но не готовое свидетельство восстановления. Исторический результат2025 не переносится на сегодняшнюю версию сервиса.",
+      "conditional_changed_operation": {
+        "input": "Прикладные операции и инварианты, разрешенные отказы, endpoint/routing конфигурации, границы подтверждения операций и recovery действия.",
+        "borrowed": "History checking Jepsen плюс independently specified acceptance результата из аналитических rebuild/release задач184/185: завершение процесса отдельно от пригодности результата.",
+        "action": "Одни прикладные требования связать с двумя разными наблюдениями: допустимостью истории во время отказа и допустимостью восстановленного состояния/дальнейших операций. При расхождении менять endpoint routing или recovery procedure, а не только повторять fault test.",
+        "finished_artifact": "Версионированная поддержанная конфигурация и recovery package с воспроизводимыми violating histories либо явно ограниченной областью проверенных исходов.",
+        "hypothesis": "Связь историй с требованиями последующей работы может изменить выбор конфигурации по сравнению с отдельно пройденными consistency и recovery упражнениями. Это содержательная инженерная/эмпирическая гипотеза; новый checker или универсальная гарантия не заявляются."
+      },
+      "strong_equal_expert": "Полный Jepsen workload/checker, штатные replication/failover средства выбранной системы и адаптивный distributed-systems эксперт с теми же инвариантами, failure budget и observations. Он также может написать recovery assertions и выбрать routing; такой baseline вправе полностью покрыть предложение.",
+      "independent_outcome_materials": "Независимо задаются допустимые прикладные истории, acknowledged operations и конечные состояния; проверяются потеря/повтор/недопустимые наблюдения и возможность продолжить работу. Отчет содержит конкретный исторический anomaly example и ссылки на workload/history, но связанные артефакты здесь не скачивались. Полный recovery task package и доступность его запуска не установлены. Авторские контролируемые задачи допустимы.",
+      "cost_feasibility_negative": "Один человек может ограничиться одной системой и несколькими действительно различными прикладными workflows, используя готовые checkers. Кластер, отказные испытания, поддержка harness, неоднозначные исходы и экспертная спецификация стоят отдельно. Конечные тесты не доказывают отсутствие ошибок. Если готовый экспертный процесс дает тот же выбор и результат с той же ценой, вывод reuse/эмпирика, не новый метод.",
+      "closest_overlap": [
+        "evidence/181-network-distributed-sol.json",
+        "evidence/183-systems-concepts-sol.json",
+        "evidence/184-systems-transfers-sol.json",
+        "evidence/185-analytic-rebuild-sol.json"
+      ],
+      "distance": "Существенная standalone systems постановка: текущий SQL/RelNode анализ не моделирует сеть, реплики и восстановление.",
+      "sources": [
+        {
+          "url": "https://jepsen.io/analyses",
+          "scope": "Техники51–54; каталог просмотрен для выбора отчета, не аудит всех listed систем.",
+          "kind": "official method overview, known Jepsen REUSE"
+        },
+        {
+          "url": "https://jepsen.io/analyses/amazon-rds-for-postgresql-17.4",
+          "scope": "Полное короткое тело3–38: дата, setup, workload, results и пределы; linked code/history не читались.",
+          "kind": "first-party experimental report2025-04-29/update2025-05-03; не наша репликация"
+        }
+      ]
+    },
+    {
+      "id": "C202-WORKLOAD-AWARE-PHYSICAL-MAINTENANCE",
+      "macro_id": "L108-STORAGE-INDEX-LAYOUT",
+      "original_finished_job": "Разработчику хранилища нужно обслуживать чтения и обновления при ограниченной памяти/диске, выбирая компромисс между задержкой, объёмом данных и фоновым обслуживанием.",
+      "original_whole_baseline": "Полный RocksDB с доступными штатными настройками, средствами измерения и экспертным подбором организации данных. Не сравнивать только с произвольными default settings; иной готовый storage engine также допустим, если покрывает ту же задачу.",
+      "title": "Обслуживать физическую организацию данных на протяжении меняющейся нагрузки",
+      "person_job_output": "Инженер данных обслуживает реальные чтения и обновления при ограниченных диске/ресурсах. Требуется примененная физическая организация и повторяемая политика ее обслуживания, сохраняющие нужные результаты всех потребителей, а не только ускорение удобного SELECT.",
+      "known_ready_core": "Delta Lake документирует compaction/OPTIMIZE, auto compaction, statistics/data skipping и Z-order. Для OPTIMIZE заявлены неизменность данных и snapshot readers; это scope штатной операции, не произвольной custom rewrite. Z-order зависит от statistics и выбранных колонок, повторная обработка требует ресурсов; optimized writes могут добавлять write latency. Готовые команды уже выполняют физическую работу.",
+      "conditional_changed_operation": {
+        "input": "Фазы workload, запросы и обновления нескольких потребителей, физические statistics, доступные ресурсы/окна обслуживания и independently supplied result expectations.",
+        "borrowed": "OREO132/133 — учитывать стоимость перехода при изменении workload; rebuild184/185 — зависимые потребители должны быть перепроверены по независимым требованиям, а не только успешно пересобраны.",
+        "action": "Выбирать между оставить layout, локально обслужить затронутые partitions или сменить физическую организацию, считая обслуживание и последующие чтения/записи совместно; выполнять через штатный движок и проверять соответствующие consumers.",
+        "finished_artifact": "Поддерживаемая native maintenance configuration и примененный dataset вместе с воспроизводимым сравнением полного жизненного цикла нескольких workloads.",
+        "hypothesis": "Учет цены переходов и разных consumer операций может изменить момент и область физического обслуживания по сравнению с настройкой только query speed. Это известная область workload-aware tuning; возможен инженерный инструмент или эмпирическое исследование, глобальная новизна не установлена."
+      },
+      "strong_equal_expert": "Полный Delta/Spark OPTIMIZE, native clustering/statistics/write settings, доступные engine alternatives и эксперт с теми же workload traces, requirements и ресурсами. Исходный RocksDB whole baseline сохраняется для исходного embedded-storage job; Delta здесь другой конкретный recipient, не его универсальная замена. Эксперт может заранее подобрать policy и адаптивно менять partitions/columns.",
+      "independent_outcome_materials": "Раздельно: равенство требуемых schema/bags/nulls/consumer answers на согласованных snapshots; полная цена обслуживания и reads/writes в разных фазах, latency distributions и storage footprint. Официальная страница содержит реальные команды и условия, но не whole workload corpus/oracle.149 дает только ограниченный authored snapshot→dataset→consumer результат с раскрытой oracle correction; это не доказательство выигрыша maintenance.",
+      "cost_feasibility_negative": "Реалистично одному человеку на одном движке с несколькими workload families и native операциями. Учитывать initial load, shuffle/rewrite, промежуточный диск, statistics, failures, фоновые ресурсы и регрессии записей. OREO switching assumptions не распространяются автоматически на continuous ingest. При запрете нужных ресурсов/grants допустим infeasible. Если native auto compaction или экспертная конфигурация достаточны, самостоятельный результат — reuse либо честное сравнение границ.",
+      "closest_overlap": [
+        "evidence/131-storage-task-sol.json",
+        "evidence/132-storage-method-sol.json",
+        "evidence/133-oreo-artifact-sol.json",
+        "evidence/134-data-preparation-option-sol.json",
+        "evidence/149-data-material-sol.json",
+        "evidence/187-storage-stream-tasks-sol.json",
+        "evidence/188-storage-stream-alternatives-sol.json"
+      ],
+      "distance": "От SQL plugin к отдельной data/storage maintenance работе; текущий Analyzer.Result не содержит фактические data tables или workload cost.",
+      "sources": [
+        {
+          "url": "https://docs.delta.io/optimizations-oss/",
+          "requested_url": "https://docs.delta.io/latest/optimizations-oss.html",
+          "scope": "Свежие sections77–208 и272–280, optimized writes304–325; command examples и caveats. Moving docs, установленная версия/license не проверялись.",
+          "kind": "official concrete workflow; REUSE known Delta maintenance core"
+        }
+      ]
+    }
+  ],
+  "actual_read_urls": [
+    "https://jepsen.io/analyses",
+    "https://jepsen.io/analyses/amazon-rds-for-postgresql-17.4",
+    "https://docs.delta.io/optimizations-oss/"
+  ],
+  "execution": {
+    "runtime": false,
+    "install": false,
+    "downloads": false,
+    "shared_edits": false
+  },
+  "claim_boundary": "Два направления выбора, не ranking и не две новые алгоритмические идеи. Польза для людей, собственные performance gains и текущая работоспособность artifacts не установлены.",
+  "reference_check": {
+    "missing_local_refs": []
+  }
+}

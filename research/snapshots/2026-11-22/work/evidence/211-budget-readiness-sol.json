@@ -1,0 +1,74 @@
+{
+  "cycle": 211,
+  "cards": [
+    {
+      "id": "211-BUDGET-SOL",
+      "original_id": "BREADTH-BUDGET",
+      "original_goal_exact": "Сохранён: управлять scan budget облачного запроса.",
+      "full_ready_baseline_exact": "Native maxBytes/quotas/capacity controls+явные цели/окна и same-info эксперт.",
+      "primary": {
+        "title": "Google Cloud BigQuery: Estimate and control costs; BigQuery locations",
+        "url": [
+          "https://docs.cloud.google.com/bigquery/docs/best-practices-costs",
+          "https://docs.cloud.google.com/bigquery/docs/locations"
+        ],
+        "version": "Living documentation, read 2026-11-22; cloud service release and SDK versions not pinned",
+        "actual_read_scope": "Costs: lines 383–444, 445–482, 633–675, 701–740; locations: lines 44–57. Bounded sections, not entire website."
+      },
+      "ready_core": "Готовое ядро — BigQuery on-demand: dry run оценивает bytes, maximumBytesBilled ограничивает отдельный запрос; есть дневные project/user quotas. Для clustered tables оценка бывает завышена; LIMIT на non-clustered таблице не экономит scan. Location задаёт область данных и вычисления. Это уже сильное решение исходной задачи.",
+      "conditional_operation": "Предлагается reuse-only операция: закончить точный аналитический запрос при заранее заданных регионе и scan allowance. Условный учебный контракт: один запрос в US, до 1 GiB billed bytes, точный COUNT по публичному набору usa_names для WA; менять смысл результата ради прохождения лимита нельзя. Сначала зафиксировать SQL и policy, выполнить dry run без cache, затем тот же SQL с location и maximumBytesBilled; при отказе вернуть причину, а не выдавать пустой результат. Это проект операции, не выполненный cloud job.",
+      "inputs": "Нужны независимые SQL/result acceptance, проект с разрешением billing, подтверждённая location набора, лимит bytes либо денежная сумма с действующим региональным тарифом, область учитываемых попыток и изменений данных. Все retries и подготовительные scans включаются в бюджет эксперимента; дневная квота не становится произвольным rolling ledger.",
+      "usable_output": "При реальном исполнении полезный выход: завершённая таблица name/count либо оговорённый aggregate, job identifier, region, billed bytes, итоговая стоимость и проверка результата. Один admission или dry-run estimate не закрывает работу. Отказ при невыполнимом контракте корректен как контроль, но не считается завершением полезного запроса.",
+      "strong_ready_baseline": "Сравнение: одинаково информированный эксперт получает эти native controls, policy, данные, custom helpers и право переписать SQL с сохранением результата. Учитываются подбор запроса, настройка, review, исполнение, retries, storage и сопровождение. Дополнительная прослойка оправдана только измеренным снижением полной стоимости при тех же правильных ответах; пока delta не установлена.",
+      "falsifier": "Если эксперт теми же средствами завершает все допустимые запросы с равной или меньшей полной стоимостью, собственный инженерный выигрыш опровергнут. Превышение allowance либо неверный результат опровергает пригодность операции.",
+      "data_and_one_person_cost": "Кандидат данных — публичный usa_names из прочитанного примера Google; доступность, объём и эталон сейчас не проверялись. Один человек может составить небольшую серию контрактов и измерять время подготовки/проверки; облачные расходы и получение billing проекта остаются реальными затратами. Оценка трудоёмкости требует пилота.",
+      "limits": "Нет domain runtime, установленной novelty или собственной human benefit. Не доказан общий денежный cap всех услуг. Документы подтверждают механизмы, не нашу пользу."
+    },
+    {
+      "id": "211-READINESS-SOL",
+      "original_id": "REPORT-INPUT-READINESS",
+      "original_goal_exact": "Сохранён: готовность обработки по явной политике/периоду.",
+      "full_ready_baseline_exact": "Configured Airflow/Dagster+report recipe/template и эксперт с той же политикой, bindings и evidence.",
+      "primary": {
+        "title": "Apache Airflow: Data-aware scheduling; DAG Runs",
+        "url": [
+          "https://airflow.apache.org/docs/apache-airflow/2.10.5/authoring-and-scheduling/datasets.html",
+          "https://airflow.apache.org/docs/apache-airflow/2.10.5/core-concepts/dag-run.html"
+        ],
+        "version": "Apache Airflow 2.10.5 documentation; dataset event extras introduced 2.10.0",
+        "actual_read_scope": "Datasets lines 6–38, 63–185, 186–195; DAG Runs lines 6–36. Bounded conceptual/API/example sections; no source implementation or tests read."
+      },
+      "ready_core": "Готовое ядро — configured Airflow: dataset scheduling ждёт обновлений всех перечисленных inputs; успешный producer публикует event, failed/skipped — нет. Event extras могут описывать диапазон данных; consumer читает events. Data interval отделён от времени запуска. Документация также предупреждает: DAG success по leaf tasks может скрыть промежуточный failure.",
+      "conditional_operation": "Предлагается reuse-only операция допуска T-1 обработки. Авторский пример внешней политики: за сутки UTC нужны закрывающие manifests от двух источников, одинаковый period, ожидаемые bindings и подтверждение владельца completeness; до их получения ждать. Dataset events будят проверку, затем configured gate сверяет именно period и manifests перед processing task. Обновления обоих datasets за разные дни недостаточно. При исправленном manifest решение пересчитывается по правилам владельца. Этот контракт — предложенный сценарий, а не факт реальной организации.",
+      "inputs": "Нужны owner policy, календарь/часовой пояс, перечень обязательных источников, версии bindings, manifests и их provenance, допустимые исправления, история запусков и независимые expected permit/wait. Freshness timestamp или row_count сами по себе не определяют полноту. Публикация отчёта не входит в условие допуска.",
+      "usable_output": "Практический выход будущей операции: decision record с period, policy version, manifest identifiers, permit/wait, причинами и ссылкой на запущенную обработку. Для wait указывается конкретный отсутствующий input; для permit сохраняется проверяемое основание. Внешний эталон оценивает ложные допуски, ложные ожидания и задержку полезной обработки, не красоту отчёта.",
+      "strong_ready_baseline": "Сильный comparator — настроенный Airflow/Dagster workflow с gate, рецептами и теми же evidence; эксперт может добавить helpers, дедупликацию, period checks и audit record. Такие настройки не запрещены baseline. Отдельная оболочка имеет условный смысл только при меньших полных затратах или меньшем числе ошибок; сама сериализация policy новизну не доказывает.",
+      "falsifier": "Если configured expert workflow на одинаковых histories даёт те же правильные решения дешевле, дополнительный слой не нужен. Permit при несовпадающем периоде или wait после полного разрешённого набора опровергает корректность. Dataset trigger не принимается за independent oracle.",
+      "data_and_one_person_cost": "Кандидат доступных данных — самостоятельно подготовленные manifests и adversarial event histories: пропуск, duplicate, retry, разные периоды, correction. Один человек способен сделать такой pilot, но owner policy и независимая разметка реальной полноты пока недоступны. Учитывать написание fixtures, настройку orchestration, review эталонов, запуск, расследование и maintenance; универсальная оценка часов не установлена.",
+      "limits": "Нет запуска scheduler или обработки; нет own human benefit. Прочитанные docs показывают готовые механизмы, но не доказывают бизнес-полноту и не устанавливают отсутствующий research gap."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs",
+      "scope": "Costs: lines 383–444, 445–482, 633–675, 701–740",
+      "kind": "primary official documentation body"
+    },
+    {
+      "url": "https://docs.cloud.google.com/bigquery/docs/locations",
+      "scope": "lines 44–57 location concepts",
+      "kind": "primary official documentation body"
+    },
+    {
+      "url": "https://airflow.apache.org/docs/apache-airflow/2.10.5/authoring-and-scheduling/datasets.html",
+      "scope": "lines 6–38, 63–195 dataset semantics and event examples",
+      "kind": "primary versioned official documentation body"
+    },
+    {
+      "url": "https://airflow.apache.org/docs/apache-airflow/2.10.5/core-concepts/dag-run.html",
+      "scope": "lines 6–36 run status, interval, catchup introduction",
+      "kind": "primary versioned official documentation body"
+    }
+  ],
+  "domain_runtime": false
+}

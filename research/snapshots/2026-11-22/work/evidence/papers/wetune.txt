@@ -1,0 +1,1015 @@
+                      WeTune: Automatic Discovery and Verification of
+                                  Query Rewrite Rules
+                                  Zhaoguo Wang1,2 , Zhou Zhou1,2 , Yicun Yang1,2 , Haoran Ding1,2
+                               Gansen Hu1,2 , Ding Ding3 , Chuzhe Tang1,2 , Haibo Chen1,2 , Jinyang Li3
+                                     1 Institute of Parallel and Distributed Systems, Shanghai Jiao Tong University
+                  2 Engineering Research Center for Domain-specific Operating Systems, Ministry of Education, China
+                                                     3 Department of Computer Science, New York University
+
+
+Abstract                                                                                        1   Introduction
+Query rewriting transforms a relational database query into an                                  Database-backed web applications have been the backbone of In-
+equivalent but more efficient one, which is crucial for the perfor-                             ternet applications from online shopping to banking. For many
+mance of database-backed applications. Such rewriting relies on                                 web applications, the database query latency is critical for the user
+pre-specified rewrite rules. In existing systems, these rewrite rules                           experience. For example, it has been reported that an increase of
+are discovered through manual insights and accumulate slowly                                    500ms in latency can reduce the traffic of a website by 20% [28],
+over the years.                                                                                 and users often give up a website when the loading time takes more
+   In this paper, we present WeTune, a rule generator that auto-                                than three seconds [41].
+matically discovers new rewrite rules. Inspired by compiler super-                                 Query rewriting, which transforms an original query into a se-
+optimization, WeTune enumerates all valid logical query plans up                                mantically equivalent alternative query [16–18], is an important
+to a certain size and tries to discover equivalent plans that could                             step in query optimization. Effective rewrites can accelerate the
+potentially lead to more efficient rewrites. The core challenge is to                           execution time of input queries by orders of magnitude [6]. Rewrit-
+determine which set of conditions (aka constraints) allows one to                               ing relies on rules that specify the equivalence relations between
+prove the equivalence between a pair of query plans. We address                                 queries. Existing rules are typically crafted by human experts and
+this challenge by enumerating combinations of “interesting” con-                                can take decades to accumulate [16–18, 27, 36, 37, 42, 44].
+straints that relate tables and their attributes between each pair                                 However, it is insufficient to rely on manual efforts to discover
+of queries. We also propose a new SMT-based verifier to verify                                  rewrite rules. The rich feature and subtle semantics of the query
+the equivalence of a query pair under different enumerated con-                                 language make it challenging to prove equivalence [7, 10, 20] and
+straints. To evaluate the usefulness of rewrite rules discovered by                             to craft rules. As a result, the set of hand-written rewrite rules
+WeTune, we apply them on the SQL queries collected from the 20                                  grows very slowly and misses many rewrite opportunities. The
+most popular open-source web applications on GitHub. WeTune                                     situation is made worse by the prevalent use of object-relational-
+successfully optimizes 247 queries that existing databases cannot                               mapping (ORM) frameworks in web application development. ORM
+optimize, resulting in substantial performance improvements.                                    frees programmers from explicitly constructing SQL queries but
+                                                                                                also results in non-intuitive queries whose patterns evade rules
+CCS Concepts                                                                                    crafted by humans. To understand the impact of missed rewrites,
+• Information systems → Query optimization; • Theory of                                         we studied 50 real-world queries in several popular open-source
+computation → Program verification.                                                             web applications on Github. All of these queries have been rewritten
+                                                                                                by the developers to fix their performance issues. Even the latest
+Keywords                                                                                        version of SQL Server fails to rewrite 27 of these queries (54%) to
+                                                                                                a more efficient form as fixed manually by the developers. One
+Query Rewriting, Rewrite Rule Discovery, SQL Solver
+                                                                                                such query incurs latency up to 37 seconds, while its equivalent
+ACM Reference Format:                                                                           rewritten one only takes 0.3 seconds [21] (details in §2.2).
+Zhaoguo Wang, Zhou Zhou, Yicun Yang, Haoran Ding, Gansen Hu, Ding                                  In this paper, we propose WeTune, a rule generator that can
+Ding, Chuzhe Tang, Haibo Chen, and Jinyang Li. 2022. WeTune: Automatic
+                                                                                                automatically discover new rewrite rules without any human effort.
+Discovery and Verification of Query Rewrite Rules. In Proceedings of the
+2022 International Conference on Management of Data (SIGMOD ’22), June
+                                                                                                Drawing inspiration from compiler superoptimization [2, 33], which
+12–17, 2022, Philadelphia, PA, USA. ACM, New York, NY, USA, 14 pages.                           finds a semantically equivalent optimal code sequence through the
+https://doi.org/10.1145/3514221.3526125                                                         exhaustive search, WeTune aims to discover rewrite rules automat-
+                                                                                                ically via brute-force enumeration of all potential rules followed by
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+                                                                                                a correctness check of each generated rule. During this discovery
+for profit or commercial advantage and that copies bear this notice and the full citation       process, WeTune relies on heuristics to filter out those rules that
+on the first page. Copyrights for components of this work owned by others than the              are unlikely to improve performance, aka rules whose rewritten
+author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+republish, to post on servers or to redistribute to lists, requires prior specific permission   query contains more operators of each type than the original query.
+and/or a fee. Request permissions from permissions@acm.org.                                     The remaining rewrite rules are deemed promising. We empirically
+SIGMOD ’22, June 12–17, 2022, Philadelphia, PA, USA                                             determine the usefulness of these promising rules by using them to
+© 2022 Copyright held by the owner/author(s). Publication rights licensed to ACM.
+ACM ISBN 978-1-4503-9249-5/22/06. . . $15.00
+                                                                                                rewrite real world queries and measure the performance benefits
+https://doi.org/10.1145/3514221.3526125                                                         of rewritten queries over synthetically generated database tables.
+                                                                                   Original Query              Opt. By Existing DB       Ideal (WeTune)
+Those that result in beneficial rewrites are useful rules discovered
+                                                                            q0 : SELECT * FROM labels           q1 : SELECT *
+by WeTune.                                                                  WHERE id IN (                       FROM labels
+                                                                                                                                          q2 : SELECT *
+    Although the high-level approach is simple, there are several            SELECT id FROM labels              WHERE id IN (
+                                                                                                                                          FROM labels
+                                                                             WHERE id IN (                       SELECT id
+challenges. First, how to represent rewrite rules in a general form                                                                       WHERE
+                                                                               SELECT id FROM labels             FROM labels
+that allows enumeration? Second, how to automatically verify the               WHERE project_id =10              WHERE
+                                                                                                                                          project_id =10
+
+correctness of enumerated rules without human effort? To address             ) ORDER BY title ASC )              project_id =10)
+
+these challenges, WeTune represents a rewrite rule as a pair of             q3 : SELECT id FROM notes
+                                                                                                                                        q4 : SELECT id
+                                                                            WHERE type = 'D '
+query plan templates together with a set of constraints that relate         AND id IN (                             Unchanged           FROM notes
+                                                                                                                                        WHERE type = 'D '
+the templates to each other. It enumerates all possible query plan           SELECT id FROM notes
+                                                                                                                                        AND commit_id =7
+                                                                             WHERE commit_id =7)
+templates up to a threshold number of operators. A query plan tem-
+plate is generic in that it uses symbols instead of concrete names
+to represent tables, columns and predicates. WeTune further enu-          Table 1: Examples of the counter-intuitive queries generated
+merates all constraints, which are conditions that could potentially      by the ORM framework found in GitLab. The first column
+make a pair of enumerated plan templates semantically equivalent.         lists the original queries. The second one lists the best opti-
+For instance, specific input relations of the two queries could be        mization results of the existing DB systems. The third one
+constrained to be the same, or the attributes used in a projection        lists the ideal results, which can be achieved with the rules
+are restricted to be a subset of attributes in a certain relation. We-    generated by WeTune. labels.id and notes.id are the pri-
+Tune verifies the correctness of each rewrite rule using the SQL          mary keys of the tables, respectively.
+verifiers. It includes a built-in verifier, which provides a formal way
+of modeling rewrite rules as SMT formulas. Then the correctness           decades of efforts have been spent on crafting rewrite rules, should
+problem can be automatically solved with an SMT solver. Besides           not most—if not all—rules have been discovered already?
+the built-in verifier, WeTune also can support using existing SQL            To see why manual rewrite rules are insufficient, we want to keep
+verifiers such as SPES to prove the correctness.                          in mind that these rules, more or less, are designed for SQL queries
+    We have evaluated the effectiveness of WeTune on real-world           written directly by programmers. Human-written queries usually
+database-backed applications using the 20 most popular web ap-            follow intuitive patterns which can be manually analyzed to distill
+plications on GitHub. WeTune outputs 1106 promising rewrite               useful rules. However, in modern web development, programmers
+rules, 35 of which are used to optimize queries of these applica-         no longer explicitly construct SQL queries. Rather, they typically
+tions. Furthermore, our results show that WeTune can successfully         make use of an object-relational-mapping (ORM) framework, which
+optimize 247 queries that are missed by existing systems, result-         allows them to write object-oriented code to manipulate contents
+ing in a latency reduction of up to 99%. Such optimization is due         in the database. The underlying framework automatically generates
+to WeTune’s ability to discover new rewrite rules not known to            SQL queries based on application logic. Not only are the resulting
+any of the existing systems. WeTune can successfully verify the           SQL queries generated by ORM opaque to programmers, but also
+discovered rewrite rules.                                                 they can be counter-intuitive to human rule developers. Table 1
+    In summary, our work makes the following contributions:               shows two examples from the web application GitLab [15], a pop-
+• A study showing that existing manually-discovered rewrite rules         ular open-source version management website. Both SQL queries
+   are insufficient for real-world queries in popular web applica-        were generated by the ORM framework (ActiveRecord) as the result
+   tions.                                                                 of running developers’ Ruby code.
+• A demonstration that the enumeration approach introduced in                The first query 𝑞0 aims to select all the git merge requests whose
+   compiler superoptimization can be applied in databases to gener-       project_id is “10”. Specifically, it uses a subquery to compute the
+   ate query rewrite rules automatically.                                 set of id values whose project_id is “10” according to the labels
+• The formal modeling of database query rewrite rules to allow            table. It then selects all rows from the labels table whose id falls
+   encoding to SMT formulas, which allows WeTune to verify the            within this set of subquery values. This query is counter-intuitive
+   correctness of new rewrite rules.                                      and inefficient in two places. First, the subquery to compute match-
+• An evaluation of WeTune on a variety of real-world applications,        ing ids contains another inner subquery and the two subqueries
+   which shows that it can successfully optimize 247 queries with         are almost identical. Second, the ORDER BY clause of the inner
+   substantial performance improvement.                                   subquery is unnecessary because the outermost IN operator treats
+2     Motivation                                                          the subquery SELECT...ORDER BY as an unordered list 1 . Ideally,
+                                                                          the redundancies in the query should be identified by the query
+In this section, we examine the rewriting opportunities that existing
+                                                                          optimizer via a rewrite rule, so that the resulting optimized query
+commercial and open-source databases miss. Then, we study the
+                                                                          resembles 𝑞2 as shown in Table 1. However, among MySQL, Post-
+impact of missed rewrites which cause developers to change a query
+                                                                          greSQL, and MS SQL Server, only PostgreSQL and MS SQL Server
+into a more efficient form manually.
+                                                                          can partially rewrite the query to 𝑞1 which removes ORDER BY
+2.1    Insufficiency of Existing Rewrites                                 and one of the two subqueries.
+Existing databases already use a large number of rules to perform
+rewrites [16–18, 27, 36, 37, 42, 44]. Nevertheless, we have found         1 Such behavior follows the SQL standard [22], and is confirmed in MySQL, PostgreSQL
+that many queries still fail to be rewritten into a more efficient form   and Oracle DB. MS SQL Server explicitly denies such a query and reports the error
+by existing rules. This finding might come as a surprise: after all,      “ORDER BY is disallowed in subquery”.
+   Another query in Table 1 (q3) fetches id values from the notes                                              WeTune
+                                                                                           Rule Enumerator             x Rules
+table whose type is “D” and column_id is “7”. For this query, the IN-                         (Section 4)
+                                                                                                                 Verified
+
+selection is redundant because (1) the table used in the subquery is
+                                                                                           Potential
+identical to the table used outside, which is the notes table; (2) The                       Rule
+                                                                                                         T/F                                x
+                                                                                                                                         Real-world
+                                                                                                                                          Queries
+                                                                                                                  Useful Rule
+column projected by the subquery is the same as the column used                               Rule Verifier
+                                                                                              (Section 5)
+                                                                                                                   Selector
+                                                                                                                                 Query
+                                                                                                                  (Section 6)
+in IN-selection, which is the primary key of the notes table. Hence,                        Built-in
+                                                                                                     SPES                                Database
+                                                                                            Verifier                             Perf.
+the subquery can be eliminated and the query could be transformed
+into a simple query as 𝑞4. Unfortunately, all three existing databases
+(MySQL, PostgreSQL and MS SQL Server) miss such opportunities                                                         x Rules
+                                                                                                                  Useful
+
+and keep the query unchanged.
+   The above inefficient structures are unlikely seen in human-
+                                                                                         Figure 1: The architecture of WeTune.
+generated queries but are common for queries generated by ORM.
+Since the ORM-generated query results from running application                query rewrite). As developers do not directly write SQL but access
+code in different program locations or even third-party libraries,            the database via an ORM, they have less visibility and control over
+developers are agnostic to potential redundancies (e.g., duplicate            the final queries.
+subqueries) and inefficiency (e.g., unnecessary ORDER BY). There-
+fore, it is very difficult for developers to identify and fix the resulting
+                                                                              3   Our Approach
+performance issues.
+                                                                              Manually crafted rewrite rules are no longer sufficient in an era
+                                                                              where queries are automatically generated by web frameworks.
+2.2    Impact and Scope of Missed Rewrites                                    To optimize these auto-generated queries, we need an automated
+To better understand the impact of missed rewrites on real-world              approach to discover rewrite rules.
+queries, we studied GitHub issues related to query performance in                Basic Idea. WeTune aims to automatically discover new useful
+several popular web applications, including Discourse (discussion             rewrite rules without any human effort. It is inspired by compiler
+forum), GitLab (code management) and Spree (e-commerce) etc.                  superoptimization, especially peephole optimizer [2]. The peephole
+Some are written in Ruby, while others are in Java (the full list             optimizer aims to transform a sequence of machine instructions
+can be found in our extended version [49]). The applications are              into another equivalent but faster sequence and thus has a similar
+chosen based on popularity, judged by the number of stars on                  high-level goal as a database query optimizer. Peephole optimizers
+GitHub [11, 13, 15, 25, 39, 40, 43, 46].                                      can automatically discover optimization rules via some form of
+   We manually inspected 50 GitHub issues related to query per-               brute-force search for the instruction sequences [2]. Inspired by
+formance, with 15 from Discourse [25], 25 from GitLab [15], 4 from            this approach, we propose to automatically discover promising
+Spree [11], 2 from Redmine [43], and 4 from others [13, 39, 40, 46].          query rewrite rules through simple brute-force enumeration and to
+For all the 50 queries in our study, developers have fixed them by            ensure the correctness of discovered rules through verification.
+manually rewriting the original SQL query into a more efficient                  More concretely, WeTune’s search for useful rewrite rules pro-
+form, as the databases used by the application failed to rewrite these        ceeds in two stages. In the first stage, WeTune discovers promising
+queries in the same efficient way. We have investigated whether               rules by enumerating the potential rewrite rules with the Rule
+state-of-the-art optimizers in different databases can rewrite these          Enumerator (§ 4) and verifying their correctness using the Rule
+queries. Among these 50 queries, 27 queries (54%) cannot be rewrit-           Verifier (§ 5). We propose a new SMT-based verifier but WeTune
+ten into the desired forms in issues by the latest version of SQL             can also use other verifiers (e.g. SPES [50]). In this stage, WeTune
+Server (7 of them are similar to the examples in Table 1). The rewrit-        uses simple heuristics to filter out those rules that are unlikely to
+ers in MySQL, PostgreSQL, and Apache Calcite (including both                  bring performance improvement; only promising rules are kept. In
+Hep and Volcano Planner) perform even worse, failing to rewrite 38            the second stage, WeTune empirically determines the usefulness
+(76%), 41 (82%), 47 (94%) and 46 (92%) of these queries, respectively.        of promising rules by using them to rewrite real-world queries and
+Our study shows that, although opportunities exist for many exist-            measuring the performance of the rewritten queries (§ 6). Figure 1
+ing queries to be rewritten to a more efficient form, state-of-the-art        shows the overall architecture of WeTune.
+manually curated rules miss such rewrites.                                       Our high-level approach is straightforward. However, to make
+   Among the Github issues in our study, a few of them [4, 21, 35,            it work, we must resolve several technical challenges that face rule
+48] give concrete numbers on the performance impact after the                 enumeration and verification. These challenges are unique to query
+manual rewrite. For the example in [21], the original query latency           rewriting and not present in compiler optimization.
+can be up to 37 seconds, while the manually rewritten query only              (1) How to represent a rewrite rule to make it amicable to enu-
+takes 0.3 seconds. Such latency difference is due to the optimizer                meration? A rule consists of a pair of queries, which must be
+failing to replace an IN-subquery with an INNER JOIN, which                       generic and not bound to concrete tables and columns. How to
+prevents the optimizer from selecting a better access path. The                   enumerate generic queries and make a source query equivalent
+other issues [4, 35, 48] also lead to the 75%-99% latency reduction               to a destination query? (Section 4)
+for their respective applications. Unfortunately, it is difficult to          (2) How to determine whether an enumerated rewrite rule is cor-
+diagnose and resolve these performance problems. In particular, for               rect? Can we adopt an existing query equivalence checker that
+these 50 issues, it took 13 months on average to fix one (via manual              requires concrete queries to work with generic queries? Can
+                  InSub                                                  InSub                                                  ...        Sel
+                   <c0>                   Constraints                     <c1>
+                              1. Relations t2,t2',t4 are the same                                                        ...               Sel
+             InSub    Input   2. Relations t1,t3 are the same        Input   Input
+                                                                                                                                  Sel
+              <c0'>     t2'   3. Attributes c0,c0',c1 are the same     t3      t4                                                 Sel      Input
+                              4. c0,c0' are attributes of t1
+          Input   Input                                                                             size=2                                 Proj
+                                                                                                                                  Proj
+            t1      t2                                                                                             ...
+                                                                                                                                   Sel     Sel
+          Source Template                                     Destination Template                                       ...               Input
+                                                                                                                                  ......
+q5 : ... FROM T WHERE T . x IN ( SELECT R . y FROM R )                                                                         ...
+                   AND T . x IN ( SELECT R . y FROM R )
+q6 : ... FROM T WHERE T . x IN ( SELECT R . y FROM R )
+                                                                                     Figure 3: The example of enumerating query plan templates.
+Figure 2: An example rule found by WeTune (No.4 in Ta-                               A blue block denotes an operator with one input, while a
+ble 7). It can eliminate redundant IN-subquery operator of                           yellow block denotes an operator with two inputs.
+a SQL query such as 𝑞5, and rewrite it into 𝑞6. Existing                             4.1    Plan Template Enumerator
+databases miss the opportunity to rewrite such a counter-
+                                                                                     The query plan template is a tree whose nodes are relational algebra
+intuitive queries.
+                                                                                     operators with symbolic inputs or parameters [16, 18]:
+                                                                                        Operator. Each operator takes one or two relations as input
+    we develop a new verifier to address the limitations of existing                 (except Input operator itself), performs algebraic computation ac-
+    checkers? (Section 5)                                                            cording to its semantic, and outputs a single relation. Currently,
+                                                                                     WeTune only supports the operators in Table 2.
+                                                                                        Symbol. In a concrete query plan, operators can be parameter-
+4    Rule Enumerator
+                                                                                     ized by concrete schema information such as column names, etc. In
+    WeTune models the rewrite rule as a triple <𝑞 src , 𝑞 dest , 𝐶>, where           a query plan template, such concrete parameters are replaced with
+𝑞 src is a source query plan template, 𝑞 dest is a destination query                 symbolic ones. There are three kinds of symbols:
+plan template and 𝐶 is a set of constraints. A query plan template
+                                                                                     • Relation Symbol. A relation symbol rel (𝑟 for short) represents a
+is a fragment of the logical query plan tree whose operators in-
+                                                                                       relation. It is used to parameterize the input relation of a plan
+clude selection, projection, etc. Unlike those in a concrete query,
+                                                                                       template. e.g., t1, t2, t2’, t3 and t4 in Figure 2.
+the table names, attributes and predicates in a query plan template
+                                                                                     • Attribute list Symbol. An attribute list symbol attrs (𝑎 for short)
+are symbolic. The constraint set 𝐶 consists of a set of predicates,
+                                                                                       represents a sequence of attributes. In Figure 2, c0, c0’ and c1 are
+each of which describes some relationship between the symbols
+                                                                                       attribute lists. Each of them contains at least one attribute. Addi-
+from the source and destination query plan templates. The rule
+                                                                                       tionally, each relation symbol r is associated with an attribute
+specifies that if all constraints in 𝐶 are satisfied, then 𝑞 src and 𝑞 dest
+                                                                                       list symbol 𝑎 r that represents all the attributes in 𝑟 .
+are semantically equivalent. Given a SQL query 𝑞, if some fragment
+                                                                                     • Predicate Symbol. A predicate symbol pred (𝑝 for short) represents
+in 𝑞 matches 𝑞 src , the matched fragment can be replaced with the
+                                                                                       a predicate, which takes zero or more values as input and yields a
+corresponding fragment 𝑞 dest that satisfies 𝐶.
+                                                                                       boolean value. It is used to parameterize the predicate expression
+    Figure 2 shows an example rewrite rule which can eliminate
+                                                                                       of the selection operator.
+redundant IN-subquery in a SQL query. The source template 𝑞 src is
+represented as InSub𝑐0 (InSub𝑐0′ (t1, t2), t2’). The operator InSub𝑐0                   The enumeration strategy of WeTune separately enumerates
+has a left child InSub𝑐0′ and a right child t2’. InSub is an opera-                  a query plan’s tree structure and the operator types for each tree
+tor in the query plan template which represents IN-subquery. It                      node. More concretely, the enumeration is done in three steps: first,
+represents the queries (e.g., 𝑞5) with two IN-subquery operators,                    WeTune constructs all possible tree structures with two kinds of
+and these two IN-subquery are connected by AND. The destination                      internal tree nodes: one type is the node having one child, and
+template 𝑞 dest is InSub𝑐1 (t3, t4). The constraint set 𝐶 specifies the              another type is the node having two children; Second, for each tree
+following constraints: 𝑡2, 𝑡2 ′ and 𝑡4 are the same relations; 𝑡1 and                structure, it exhaustively assigns the operators listed in Table 2 to
+𝑡3 are the same relations; 𝑐0, 𝑐0 ′ and 𝑐1 are the same attributes. The              every node to enumerate concrete trees. The number of operator’s
+figure also shows a SQL query 𝑞5 derived from Gitlab [15]. This                      inputs should match the number of the node’s children; Last, it adds
+query matches 𝑞 src . Thus, it can be replaced by a better query 𝑞6                  Input nodes as the leaf nodes’ children. Figure 3 shows the process of
+which follows the pattern specified by 𝑞 dest under the constraints                  enumerating query plan templates having two operators. To reduce
+in 𝐶. This inefficiency pattern is quite counter-intuitive as its two                the enumeration space, WeTune only enumerates templates up
+inner subqueries are almost identical. However, none of our studied                  to 4 operators excluding the Input nodes. Furthermore, it filters
+DBs can successfully optimize this query.                                            out those templates that lead to an invalid SQL query, such as
+    The Rule Enumerator enumerates potential rewrite rules. To do                    misplacing the Deduplication operator.
+so, it first enumerates all possible plan templates (Section 4.1). To
+restrict the search space, it bounds the template size so that the                   4.2    Constraint Enumerator
+number of operators in a template is within some small threshold.                    WeTune pairs the enumerated templates as <𝑞 src , 𝑞 dest >, and searches
+Then, for every pair of plan templates, it enumerates all potential                  for the constraint set that would turn the pair of templates into
+constraints (Section 4.2). Last, it selects the promising rules which                a valid rewrite rule. A constraint is a predicate that specifies the
+are likely to improve the query performance (Section 4.3).                           relationship between symbols in 𝑞 src and 𝑞 dest . To bound the search
+      Operator Name            Symbol          #Input                                                    Description
+          Input                 Input𝑟            0                             Input𝑟 () represents an initial input relation specified by 𝑟 .
+        Projection               Proj𝑎            1                        Proj𝑎 (𝑅) projects its input relation 𝑅 on attributes specified by 𝑎.
+                                                                 Sel𝑝,𝑎 (𝑅) discards tuples in its input relation R that do not satisfy the predicate 𝑝.
+         Selection              Sel𝑝,𝑎            1                                                                                                      .
+                                                                          Values on attributes 𝑎 from 𝑅 are used to evaluate the predicate p.
+                                                               InSub𝑎 (𝑅𝑙 , 𝑅𝑟 ) discards tuples in the left input 𝑅𝑙 that are absent in the right input 𝑅𝑟 .
+      In-Sub Selection          InSub𝑎            2
+                                                                            Values on attributes 𝑎 from 𝑅𝑙 are used for the presence check.
+                                                                          IJoin𝑎𝑙 ,𝑎𝑟 (𝑅𝑙 , 𝑅𝑟 ) Cartesian products its input relations 𝑅𝑙 and 𝑅𝑟 ,
+ (Inner/Left/Right) Join   (I/L/R)Join𝑎𝑙 ,𝑎𝑟      2                 then discards the tuples that have mismatched values on attributes 𝑎𝑙 and 𝑎𝑟 .
+                                                         (L/R)Join additionally keeps the mismatched tuples and fills NULL on the right/left-side attributes.
+       Deduplication            Dedup             1                          Dedup(𝑅) discards duplication of tuples in its input relation 𝑅.
+
+                                                 Table 2: SQL operators supported by WeTune.
+
+space, we consider the following limited set of constraints, drawn                 Algorithm 1: Search for Promising Rules
+from our experience of studying existing rewrite rules and examin-                 1 EnumerateRules(𝑘 ):
+ing developers’ manual query rewrites.                                             2   𝑇 := EnumerateTemplates(𝑘)
+                                                                                   3   𝑅 := ∅
+• RelEq(rel1, rel2 ). This constraint indicates that two relation sym-             4   foreach <𝑞 src , 𝑞 dest > ∈ 𝑇 × 𝑇 do
+  bols, 𝑟𝑒𝑙 1 and 𝑟𝑒𝑙 2 , are equivalent (i.e., contain the same tuples).          5      if 𝑞 dest is not simpler than 𝑞 src then continue
+• AttrsEq(attrs1, attrs2 ). This constraint indicates that two attribute           6     𝐶 ∗ := EnumerateConstraints(𝑞 src , 𝑞 dest )
+                                                                                   7      C := SearchRelaxed(𝑞 src , 𝑞 dest , 𝐶 ∗ )
+  list symbols, attrs1 and attrs2 , have the same sequence of at-
+                                                                                   8      𝑅 := 𝑅 ∪ {<𝑞 src , 𝑞 dest , 𝐶> | 𝐶 ∈ C}
+  tributes.                                                                        9   return 𝑅
+• PredEq(pred1, pred2 ). This constraint indicates that two predicate                                                  ∗
+                                                                                  10 SearchRelaxed(𝑞 src , 𝑞 dest , 𝐶 ):
+
+  symbols, pred1 and pred2 , are equivalent (i.e. pred1 ⇔ pred2 ).                11   if ¬ProveEq(𝑞 src , 𝑞 dest , 𝐶 ∗ ) then return ∅
+• SubAttrs(attrs1, attrs2 ). This constraint indicates that each attribute        12   C := ∅
+                                                                                  13   foreach 𝑐 ∈ 𝐶 ∗ do
+  in attrs1 is also in attrs2 . It can be used to express which relations         14      C := C ∪ SearchRelaxed(𝑞 src , 𝑞 dest , 𝐶 ∗ − {𝑐 })
+  an attribute list is from. For example, in Figure 2, SubAttrs(c0 , at1 )        15   if C = ∅ then return {𝐶 ∗ }
+  indicates that each attribute in 𝑐 0 corresponds to some column                 16   else return C
+  from table 𝑡1.
+• RefAttrs(rel1, attrs1, rel2 , attrs2 ). This constraint indicates that any
+  value in the relation rel1 on the attribute attrs1 is also in rel2 on
+  attrs2 .                                                                            Algorithm 1 shows the basic algorithm to search for promising
+• Unique(rel, attrs). This constraint indicates that every value in               rules. It first enumerates all query templates, as described in Sec-
+  rel on attrs is unique.                                                         tion 4.1. Then, it pairs the enumerated templates as <𝑞 src , 𝑞 dest >
+• NotNull(rel, attrs). This constraint indicates that every value in              and keeps those whose 𝑞 dest has the same or fewer operators of
+  rel on attrs is not NULL.                                                       each type than 𝑞 src (Line 5). For each pair <𝑞 src , 𝑞 dest >, it generates
+   Given a pair of plan templates <𝑞 src , 𝑞 dest >, constraint enumera-          constraint set 𝐶 ∗ by enumerating all possible constraints related
+tion generates the set C ∗ , which contains all possible constraints              to 𝑞 src and 𝑞 dest . Last, it invokes SearchRelaxed to recursively
+related to 𝑞 src and 𝑞 dest . This is done by exhaustively filling in the         search for the subsets of 𝐶 ∗ to form the promising rules.
+parameters of constraints above with the symbols in 𝑞 src and 𝑞 dest .                The function SearchRelaxed starts with 𝐶 ∗ , and iteratively
+We use C ∗ later in the search for promising rules.                               relaxes the constraint set by removing one constraint (Line 14) and
+                                                                                  verifies the resulting rule correctness (Line 11). Specifically, it uses
+                                                                                  an underlying verifier to prove the equivalence between 𝑞 src and
+4.3     Searching for Promising Rules                                             𝑞 dest under the constraints in 𝐶 (Section 5). If the verification fails,
+Given a pair of query templates <𝑞 src , 𝑞 dest >, and constraint set 𝐶 ∗         we know the constraint set is too relaxed to imply the equivalence.
+which includes all constraints related to 𝑞 src and 𝑞 dest , WeTune               In this case, we stop further relaxing and traceback (Line 11). If no
+needs to search for some subset 𝐶 of C ∗ which makes 𝑞𝑠𝑟𝑐 and 𝑞𝑑𝑒𝑠𝑡               constraint can be further removed, we have found the most relaxed
+semantically equivalent. Furthermore, we keep only those valid                    constraint set (s) (Line 15). Note that there could be multiple most
+rules which are deemed promising.                                                 relaxed sets, and SearchRelaxed tries to find all of them. This is
+   A rule of <𝑞 src , 𝑞 dest , 𝐶> is promising if it satisfies the following      why it returns a set of sets, and each member is a most relaxed set.
+two requirements: first, 𝐶 is the most relaxed constraint set, such                   To reduce the search cost, WeTune introduces the following
+that the removal of any constraint in 𝐶 compromises the correctness               methods: first, it excludes the useless constraints from 𝐶 ∗ . A con-
+of the rule. In other words, 𝐶 is the minimal constraint set that                 straint is considered useless if it only involves the symbols in 𝑞 dest
+enables the equivalence between 𝑞 src and 𝑞 dest ; Second, 𝑞 dest does            or leads to an illegal query plan; Second, instead of examining every
+not have more operators of each type than 𝑞 src . With this heuristic,            subset of 𝐶 ∗ , it only checks the subsets which are both closures and
+rewrite rules will simplify rather than complicate the source query,              non-conflicting. A subset is a closure if it cannot imply any con-
+thus are more likely to improve the query performance.                            straint absent from the set. Meanwhile, a subset is non-conflicting
+                                                                                   Operator                                           Expression
+if no constraints in the subset conflict with each other. Two con-                   Input𝑟                                            𝑓 (𝑡 ) B 𝑟 (𝑡 )
+straints have a conflict if putting them together will introduce an                   Proj𝑎                             𝑓 (𝑡 ) B 𝑡𝑙 (𝑓𝑙 (𝑡𝑙 ) × [𝑡 = 𝑎(𝑡𝑙 )])
+                                                                                                                               P
+illegal plan. Last, WeTune skips checking the constraint set 𝐶 if                    Sel𝑝,𝑎                                   𝑓 (𝑡 ) B 𝑓𝑙 (𝑡 ) × [𝑝(𝑎(𝑡 ))]
+it can be implied by a constraint set 𝐶 ′ , and 𝐶 ′ has already been               InSubSel𝑎                  𝑓 (𝑡 ) B 𝑓𝑙 (𝑡 ) × | |𝑓𝑟 (𝑎(𝑡 ))| |×not([IsNull(𝑎(𝑡 ))])
+                                                                                                    𝑓 (𝑡 ) B 𝑡𝑙 ,𝑡𝑟 ([𝑡 = 𝑡𝑙 · 𝑡𝑟 ] × 𝑓𝑙 (𝑡𝑙 ) × 𝑓𝑟 (𝑡𝑟 ) × [𝑎𝑙 (𝑡𝑙 ) = 𝑎𝑟 (𝑡𝑟 )]
+                                                                                                             P
+proved to make 𝑞 src and 𝑞 dest equivalent.                                        IJoin𝑎𝑙 ,𝑎𝑟
+                                                                                                                                       × not([IsNull(𝑎𝑙 (𝑡𝑙 ))]))
+                                                                                                  𝑓 (𝑡 ) B (IJoin Expr.) + 𝑡𝑙 ,𝑡𝑟 ([𝑡 = 𝑡𝑙 · 𝑡𝑟 ] × 𝑓𝑙 (𝑡𝑙 ) × [IsNull(𝑡𝑟 )] ×
+                                                                                                                                P
+                                                                                   LJoin𝑎𝑙 ,𝑎𝑟          not( 𝑡𝑟′ (𝑓𝑟 (𝑡𝑟 ) × [𝑎𝑙 (𝑡𝑙 ) = 𝑎𝑟 (𝑡𝑟′ )] × not([IsNull(𝑎𝑙 (𝑡𝑙 ))])))
+                                                                                                            P          ′
+5     Rule Verifier
+                                                                                   RJoin𝑎𝑙 ,𝑎𝑟                                  (symmetric to LJoin)
+WeTune depends on the rule verifier to ensure correctness. A rule                    Dedup                                          𝑓 (𝑡 ) B | |𝑓𝑙 (𝑡 ) | |
+<𝑞 src , 𝑞 dest , 𝐶> is correct if the source and destination query plan
+templates are semantically equivalent when the constraints hold.                  Table 3: The rules to translate the SQL operator into U-
+We design a rule verifier based on FOL (first-order logic) formulation            expression. Each U-expression is a function taking a tuple
+(Section 5.1). WeTune can also use an existing SQL equivalence                    𝑡 and returning its multiplicity in the relation produced by
+checker such as SPES [50] to verify rules (Section 5.2).                          the operator. 𝑓𝑙 and 𝑓𝑟 represent the U-expressions of the op-
+                                                                                  erator’s left and right children, respectively. 𝑡 = 𝑡𝑙 · 𝑡𝑟 is a
+5.1     Built-in Rule Verifier                                                    predicate requiring 𝑡 is the concatenation of 𝑡𝑙 and 𝑡𝑟 .
+At the high level, WeTune’s built-in verifier works by first repre-
+senting a rule <𝑞 src , 𝑞 dest , 𝐶> as a U-semiring expression [8], and
+                                                                                  Example SQL    𝑞5 : ... FROM T WHERE T . x IN ( S ) AND T . c IN ( S )
+then converting the expression into FOL formulas. Finally, the FOL                               𝑞6 : ... FROM T WHERE T . x IN ( S )
+formulas are verified using an SMT solver.                                        Templates      𝑞 src : InSuba (InSuba (𝑟 0 , 𝑟 1 ), 𝑟 1 )
+                                                                                                 𝑞 dest : InSuba (𝑟 0 , 𝑟 1 )
+5.1.1 Formal Representation of Rules
+   Given a rewrite rule, we use U-expression [8] to represent 𝑞 src
+                                                                                                                                               X
+                                                                                           ⟦qsrc ⟧(t) B𝑟 0 (𝑡 ) × not([IsNull(𝑎(𝑡 ))]) × | |       𝑟 1 (𝑥) × [𝑥 = 𝑎(𝑡 )]| |
+and 𝑞 dest , and use FOL formulas to specify the constraint set 𝐶.                                                                             𝑥
+                                                                                                                                               X
+   U-expression. Inspired by UDP [8], we also use U-expressions                                               × not([IsNull(𝑎(𝑡 ))]) × | |         𝑟 1 (𝑥) × [𝑥 = 𝑎(𝑡 )]| |
+                                                                                                                                               𝑥
+to model SQL queries under the bag semantics, which capture the                           ⟦qdest ⟧(t) B𝑟 0 (𝑡 ) × not([IsNull(𝑎(𝑡 ))]) × | |
+                                                                                                                                               X
+                                                                                                                                                   𝑟 1 (𝑥) × [𝑥 = 𝑎(𝑡 )]| |
+multiplicity of a tuple in the relation. Under this representation, a                                                                          𝑥
+
+query is viewed as operations on a semiring of natural numbers [8,
+                                                                                  Figure 4: The U-expressions of the rewrite rule in Figure 2.
+19]. We adopt the terms defined in UDP [8], which are summarized
+                                                                                  𝑆 denotes the entire subquery of “SELECT R.y FROM R”. 𝑞 src
+below:
+                                                                                  and 𝑞 dest are the source and destination templates. The sym-
+• ⟦R⟧(𝑥) returns the multiplicity of the tuple 𝑥 in the relation R.               bols of 𝑎, 𝑟 0 and 𝑟 1 in the templates represent T.x, T, and the
+• [𝑏] ≜ if 𝑏 then 1 else 0. Since this expression converts a boolean              relation produced by S in the example SQL accordingly.
+  value to an integer, it can be used to turn a predicate into a
+  U-expression.
+• ||𝑒 || ≜ if 𝑒 > 0 then 1 else 0, where 𝑒 is a U-expression. It models
+                                                                                  a U-expression. Unlike UDP [8] which performs the translation to
+  Deduplication.
+                                                                                  U-expression for concrete queries, WeTune translates for symbolic
+• not(𝑒) ≜ if 𝑒 > 0 then 0 else 1, where 𝑒 is a U-expression. It
+                                                                                  query templates. The translation involves two steps:
+  models the negation of a predicate.
+                                                                                     Step 1. Translating the symbols in the query template. We use
+• 𝑡 ∈D 𝑓 (𝑡) ≜ 𝑓 (𝑡 0 ) + 𝑓 (𝑡 1 ) + · · · , for all 𝑡𝑖 ∈ D, where D is a tuple
+  P
+                                                                                  uninterpreted functions to enable the translation:
+  set called summation domain, and 𝑓 is a function D → N . By de-
+                                                                                  • Each relation symbol rel corresponds to a function ⟦𝑟 ⟧(𝑡) : Tuple →
+                                                                    P
+  fault, D is an infinite set containing all possible tuples. 𝑡 ∈D 𝑓 (𝑡)
+  models Projection.                                                                N that takes a tuple 𝑡 as input and returns its multiplicity in rel.
+   In order to model a query plan made out of different opera-                    • Each attribute list symbol attrs corresponds to a function ⟦𝑎⟧(𝑡) :
+tors, these terms are connected by “+” and “∗”, which have the                      Tuple → Tuple that takes a tuple 𝑡 as input, projects it on the
+same meaning as that of natural numbers. For example, we can use                    attributes in attrs and returns the projected tuple.
+|| 𝑥 [𝑡 = 𝑥 .𝑘] × ⟦R⟧(𝑥) × [𝑥 .𝑎 > 12]|| to denote the multiplicity of
+  P                                                                               • Each predicate symbol pred corresponds to a function ⟦𝑝⟧(𝑡) :
+the tuple 𝑡 in the output relation of “SELECT DISTINCT x.k FROM                     Tuple → Bool that takes a tuple 𝑡 as input and returns whether
+R AS x WHERE x.a>12”. The summation can be omitted if the pro-                      the tuple satisfies pred.
+jection retains all attributes. For example, ||⟦𝑅⟧(𝑡) × [𝑡 .𝑎 > 12]||             For brevity, we omit ⟦⟧ whenever there is no ambiguity. For exam-
+can represent the multiplicity of the tuple 𝑡 in the output relation              ple, 𝑟 (𝑡) denotes the application of a relation function.
+of “SELECT DISTINCT * FROM R AS x WHERE x.a > 12”. In the fol-                       Step 2. translating the plan structure. This is done by recursion
+                                                               P
+lowing paragraphs, we omit D in summation and just write 𝑡 𝑓 (𝑡),                 on the tree structure, as depicted by Algorithm 2. The function
+where 𝑡 is the summed variable of the summation.                                  ToUExpr takes a (sub-)plan template as input. It returns the trans-
+   Converting the query template into U-expression. WeTune                        lated expression and a representative tuple of the output relation.
+translates each query template 𝑞 to a function ⟦𝑞⟧(𝑡) : Tuple → N,                For each operator, the algorithm recursively calculates the expres-
+which takes a tuple 𝑡 as input and returns its multiplicity in the out-           sions of its children, then looks up in Table 3 to build its own
+put relation of the query template. The multiplicity is represented as            expression based on its children’s expressions. Figure 4 shows the
+                                                                                                 Constraint                                                      Expression
+translated U-expression of the example in Figure 2. We will discuss                              RelEq(𝑟 1 , 𝑟 2 )                                            ∀𝑡 .𝑟 1 (𝑡 ) = 𝑟 2 (𝑡 )
+the IsNull predicate next.                                                                     AttrsEq(𝑎 1 , 𝑎 2 )                                            ∀𝑡 .𝑎 1 (𝑡 ) = 𝑎 2 (𝑡 )
+                                                                                                PredEq(𝑝 1 , 𝑝 2 )                                            ∀𝑡 .𝑝 1 (𝑡 ) = 𝑝 2 (𝑡 )
+                                                                                               SubAttrs(𝑎 1 , 𝑎 2 )                                       ∀𝑡 .𝑎 1 (𝑡 ) = 𝑎 1 (𝑎 2 (𝑡 ))
+ Algorithm 2: Translate Plan to U-expression                                                                                                  ∀𝑡 1 .((𝑟 1 (𝑡 1 ) > 0 ∧ ¬(IsNull(𝑎 1 (𝑡 1 ))))
+                                                                                           RefAttrs(𝑟 1 , 𝑎 1 , 𝑟 2 , 𝑎 2 )                  ⇒ ∃𝑡 2 .(𝑟 2 (𝑡 2 ) > 0 ∧ ¬(IsNull(𝑎 2 (𝑡 2 )))
+ 1 ToUExpr(𝑞 ):                                                                                                                                            ∧[𝑎 1 (𝑡 1 ) = 𝑎 2 (𝑡 2 )]))
+ 2  <𝑓𝑙 , 𝑡𝑙 > := ToUExpr(q.child[0]) //None if no child                                                                         (∀𝑡 .𝑟 (𝑡 ) ≤ 1) ∧ (∀𝑡, 𝑡 ′ .𝑟 (𝑡 ) > 0 ∧ 𝑟 (𝑡 ′ ) > 0 ∧ 𝑎(𝑡 ) = 𝑎(𝑡 ′ )
+                                                                                                 Unique(𝑟, 𝑎 )
+ 3  <𝑓𝑟 , 𝑡𝑟 > := ToUExpr(q.child[1]) //None if single child                                                                                                      ⇒ 𝑡 = 𝑡 ′)
+ 4  return TranslateByTable3(𝑞, 𝑓𝑙 , 𝑡𝑙 , 𝑓𝑟 , 𝑡𝑟 )                                              NotNull (𝑟, 𝑎 )                                  ∀𝑡 .𝑟 (𝑡 ) > 0 ⇒ ¬(IsNull(𝑎(𝑡 )))
+
+
+                                                                                          Table 4: Translation table from constraint to FOL formulas.
+    Handling NULL. One of the biggest limitation of UDP’s mod-
+eling of SQL query is its assumption that none of the attributes in                       of constraints 𝐶 is translated to the conjunction of its members:
+a relation is NULL. Consequently, UDP cannot support the OUTER                                                               ^
+JOIN operator. According to our study, more than half of SQL                                                   ToFOL(𝐶) ≜        ToFOL(𝑐)
+queries collected from the web application involve such operators.                                                                                 𝑐 ∈𝐶
+To handle both NULL and OUTER JOIN, WeTune’s translation of
+U-expression takes into consideration the impact of NULL on the                           5.1.2 Verification of the Rule Correctness
+operators, as shown in Table 3. Supporting other operators such as                           After formalizing the query templates with U-expressions and
+aggregation is trickier and left as future work.                                          the constraints with FOL formulas, the rule verifier will check
+    For operator Input𝑟 , the expression 𝑟 (NULL) returns the multi-                      a rule’s correctness using the SMT solver. To do so, we need to
+plicity of NULL tuples 2 in the input relation; For Proj𝑎 , 𝑓 (NULL)                      formalize the correctness of the rule with FOL formulas.
+= 𝑡𝑙 (𝑓𝑙 (𝑡𝑙 ) × [NULL = 𝑎(𝑡𝑙 )]) will return the multiplicity of tuples
+   P                                                                                         Defining a rule’s correctness. To formalize correctness, we
+from 𝑡𝑙 whose attribute 𝑎 is NULL; For Sel𝑝,𝑎 , some predicate 𝑝 such                     need to first introduce the concept of interpretation, which specifies
+as “>” and “<” will return unknown on evaluating NULL. When 𝑎(𝑡)                          the meaning of the relation, predicate and attribute list symbols.
+is NULL and 𝑝(𝑎(𝑡)) returns unknown, [𝑝(𝑎(𝑡))] will return 0, which
+                                                                                          Definition 1 (Interpretation). Given a query plan template 𝑞 rep-
+is the same as [false]. Here, we are able to treat the unknown in the
+                                                                                          resented as a U-expression, an interpretation is an assignment of
+three-valued logic as the false in two-valued logic, as Sel𝑝,𝑎 only
+                                                                                          meaning to all symbols in 𝑞. We denote the concrete query plans
+evaluates the tuple that makes the predicate 𝑡𝑟𝑢𝑒; For Dedup, it re-
+                                                                                          under the interpretation 𝐼 by qI . Similarly, the truth value of a
+turns 1 if there is at least one NULL tuple in the relation, otherwise
+                                                                                          constraint set C under I is denoted by C I .
+0.
+    To model the impact of NULL on the other operators in Table 3,                           Next, we define the correctness of a rule. Intuitively, if a rule
+WeTune introduces a new predicate IsNull to U-expression. When                            is correct, its source and destination query templates should be
+𝑥 is NULL, IsNull(𝑥) returns true and [IsNull(𝑥)] is 1. With such                         equivalent under the rule’s constraint set for any interpretations.
+predicate, WeTune is able to filter out the NULL tuples. In detail,
+for InSubSel𝑎 (IN-subquery), it uses the IsNull predicate to filter                       Definition 2 (Correctness of a rewrite rule). Given a rule with
+out the NULL tuple from the outer query. For INNER JOIN, it uses                          two query plan templates <𝑞 src , 𝑞 dest > and a constraint set C, 𝑞 src
+the IsNull to filter out the cases that left or right relation has NULL                   and 𝑞 dest are equivalent under C iff the following formula holds.
+tuples. We will discuss how to handle NULL for OUTER JOIN in                                                                  ∀𝐼 .𝐶 𝐼 ⇒ ∀𝑡 .𝑞𝐼src (𝑡) = 𝑞𝐼dest (𝑡)
+the next paragraph.
+    Supporting Outer Join operators. WeTune supports the OUTER                            The formula “∀𝑡 .𝑞𝐼src (𝑡) = 𝑞𝐼dest (𝑡)” is consistent with the definition
+JOIN operator by using the specific rule in Table 3 based on the                          of bag equivalence [19]: two bags are equivalent iff. every tuple has
+modeling of NULL. Unlike INNER JOIN, OUTER JOIN keeps the                                 the same multiplicity on both sides. Moreover, the outer quantifier
+rows that do not have a matching row on the other side and fills the                      “∀I ” requires the proposition to hold under any interpretation.
+void with NULL. For example, “x LEFT JOIN y ON x.a = y.b” keeps
+all rows from the left table x. For a left row that does not match any                       To prove query equivalence, UDP [8] relies on converting two
+right row on x.a = y.b, NULL is appended as the right row. Hence,                         U-expressions to their normalized forms and then establishing syn-
+as shown in Table 3, the LEFT JOIN is the addition of two parts: (1)                      tactic isomorphism between them. However, such syntactic isomor-
+for those matched rows, the same as INNER JOIN; (2) for those non-                        phism requires establishing a one-to-one equivalent relationship
+matched rows, a product of three terms: “fl (𝑡𝑙 )” describes the left                     between the summations in the U-expressions, which can not be
+rows being kept; “[IsNull(𝑡𝑟 )]” describes that NULL is appended as                       guaranteed for queries with operators like OUTER JOIN. Figure 5
+the right row; “𝑛𝑜𝑡( 𝑡𝑟′ (· · ·))” describes the non-matching condition.
+                      P                                                                   shows an example. Since the two normalized expressions ⟦𝑞 src ⟧(𝑡)
+Figure 5 shows an example of translating a LEFT JOIN.                                     and ⟦𝑞 dest ⟧(𝑡) have different numbers of summations, UDP cannot
+    Representing constraints with FOL formulas. Each constraint                           establish the isomorphism needed for proving equivalence.
+is directly translated to a FOL formula according to Table 4. A set                          Logic-based decision procedure. Unlike UDP, WeTune uses
+                                                                                          a logic-based decision procedure, which translates the correctness
+2 A tuple is NULL if all its attributes are NULL. A NULL attribute can be considered as   definition (Definition 2) to a FOL formula and verifies it with the
+ a NULL tuple with only one attribute.                                                    SMT solver. There are two challenges in realizing this approach.
+ Example SQL     𝑞7 : SELECT T .* FROM T LEFT JOIN S ON T . k = S . k’                                            U-expression                                      FOL formula
+                 𝑞8 : SELECT T .* FROM T                                                                           𝑓1 (𝑡 ) = 𝑓2 (𝑡 )                             Tr(𝑓1 (𝑡 )) = Tr(𝑓2 (𝑡 ))
+                 Integrity Constraint: S.k’ is unique key                                                          𝑓1 (𝑡 ) + 𝑓2 (𝑡 )                             Tr(𝑓1 (𝑡 )) + Tr(𝑓2 (𝑡 ))
+ Templates       𝑞 src : Proj(LJoin𝑎0 ,𝑎1 (𝑟 0 , 𝑟 1 ))                                                            𝑓1 (𝑡 ) × 𝑓2 (𝑡 )                             Tr(𝑓1 (𝑡 )) × Tr(𝑓2 (𝑡 ))
+                 𝑞 dest : Proj(𝑟 0 )                                                                                   | |𝑓 (𝑡 )| |                             ite(Tr(𝑓 (𝑡 )) > 0, 1, 0)
+                     X                                                                                                not(𝑓 (𝑡 ))                               ite(Tr(𝑓 (𝑡 )) > 0, 0, 1)
+    ⟦𝑞 src ⟧(𝑡 ) B         ([𝑡 = 𝑥] × 𝑟 0 (𝑥) × 𝑟 1 (𝑦) × [𝑎 0 (𝑥) = 𝑎 1 (𝑦)] × NonNull(𝑎 0 (𝑥)))                          [𝑝]                                      ite(Tr(𝑝), 1, 0)
+                                                                                                                    | | 𝑡 𝑓 (𝑡 )| |
+                                                                                                                       P
+                     𝑥,𝑦
+                         X                                                                                                                                    ite(∃𝑡 .Tr(𝑓 (𝑡 )) > 0, 1, 0)
+                                                                                                                          P
+                     +         ([𝑡 = 𝑥] × 𝑟 0 (𝑥) × [IsNull(𝑦)]                                                    not( 𝑡 𝑓 (𝑡 ))                             ite(∃𝑡 .Tr(𝑓 (𝑡 )) > 0, 0, 1)
+                                                                                                                                                                      ∀𝑡 .𝑓 (𝑡 ) = 0
+                                                                                                                   P
+                         𝑥,𝑦                                                                                              𝑓 (𝑡 ) = 0
+                                                                                                                   P𝑡
+                     × not( 𝑟 1 (𝑦 ′ ) × [𝑎 0 (𝑥) = 𝑎 1 (𝑦 ′ )] × NonNull(𝑎 0 (𝑥))))                                      𝑓 (𝑡 ) = 1                ∃𝑡 .(𝑓 (𝑡 ) = 1 ∧ (∀𝑡 ′ .𝑡 ′ ̸= 𝑡 ⇒ 𝑓 (𝑡 ′ ) = 0))
+                           X
+                                                                                                                  P 𝑡
+                                𝑦′                                                                                  𝑡 𝑟 (𝑡 ) × 𝑓 (𝑡 )
+                                                                                                                                                        ∀𝑡 .𝑟 (𝑡 ) × Tr(𝑓 (𝑡 )) = 𝑟 (𝑡 ) × Tr(𝑔(𝑡 ))
+                                                                                                                 = 𝑡 𝑟 (𝑡 ) × 𝑔(𝑡 )
+                     X                                                                                             P
+   ⟦𝑞 dest ⟧(𝑡 ) B         ([𝑡 = 𝑥] × 𝑟 0 (𝑥))                                                                                                       ∀𝑡 . ((𝑟 (𝑡 ) × Tr(𝑓 (𝑡 )) ̸= 𝑟 P
+                                                                                                                                                                                     (𝑡 ) × Tr(𝑔(𝑡 ))
+                     𝑥
+                                                                                                                  𝑡 𝑟 (𝑡 ) × 𝑓 (𝑡 )                ∧𝑟 (𝑡 ) × Tr(𝑓 (𝑡 )) = 0 ∧ Tr( 𝑠 ℎ(𝑡, 𝑠) = 0))
+                                                                                                                  P
+                                                                                                             𝑡,𝑠 𝑟 (𝑡 ) × 𝑔(𝑡 ) × ℎ(𝑡, 𝑠)              ∨ (𝑟 (𝑡 ) × Tr(𝑓 (𝑡 )) = 𝑟 (𝑡P) × Tr(𝑔(𝑡 ))
+                                                                                                             P
+                                                                                                         =
+Figure 5: A pair of equivalent queries that cannot be proved                                                                                      ∧(𝑟 (𝑡 ) × Tr(𝑓 (𝑡 )) = 0 ∨ Tr( 𝑠 ℎ(𝑡, 𝑠) = 1))))
+by UDP. The SQL query of 𝑞7 is collected from an open
+sourced web application Discourse [25]. 𝑞 src and 𝑞 dest are the                                    Table 5: Translation table from U-expression to FOL formu-
+templates. The symbols of 𝑟 0 , 𝑟 1 , 𝑎 0 and 𝑎 1 in the template                                   las. Function Tr recursively translates sub-expressions ac-
+can represent the relations of T and S, and the attributes of                                       cording to this table. The 𝑖𝑡𝑒(𝑝, 0, 1) means if 𝑝 is true, then
+T.k and S.k’ in 𝑞7 accordingly. NonNull(·) is an abbreviation of                                    the formula returns 0. Otherwise, the formula returns 1.
+not([IsNull(·)]) for simplicity.
+                                                                                                    value of a summation. Therefore, when proving 𝑡 f (t) = 𝑡 f ′ (t),
+                                                                                                                                                       P       P
+    The first challenge is how to translate the U-expression 𝑞 src (𝑡) =                            we aim to find the sufficient condition P such that P ⇒ 𝑡 f (t) =
+                                                                                                                                                              P
+                                                                                                    P ′                                                    P ′
+𝑞 dest (𝑡) to a FOL formula. WeTune performs the translation accord-
+                                                                                                                                                  P
+                                                                                                      𝑡 f (t). When P is proved to be true, then 𝑡 f (t) = 𝑡 f (t) must
+ing to Table 5. The table shows the basic U-expressions used by                                     also hold. Furthermore, if such P does not involve summation, we
+the translation and their corresponding FOL formulas. These FOL                                     can instead translate P into a FOL formula and prove it, effectively
+formulas ensure the sufficient condition, i.e. for any interpretation                               eliminating the summation.
+that satisfies the FOL formula, then it also satisfies the U-expression.                               When P is not true, the verification fails and we consider the
+For a compound U-expression, WeTune performs recursive trans-                                       rewrite rule to be incorrect, which can prevent an incorrect rule
+lation. Starting from 𝑞 src (𝑡) = 𝑞 dest (𝑡), which defines the correctness                         from passing the verification. Specifically, we propose Theorem 5.1
+of a rewrite rule, WeTune individually translates 𝑞 src (𝑡) and 𝑞 dest (𝑡)                          and Theorem 5.2, corresponding to the last two rows in Table 5.
+into FOL formulas. When performing the translation, it will find the                                   Theorem 5.1 eliminates the summation when the summed vari-
+matched form in Table 5 and replace it with the FOL formula3 For                                    ables of two summations are aligned. It can be generalized to mul-
+example, Figure 6 shows the translated FOL formula when proving                                     tiple summed variables. The proof can be found in our extended
+the equivalence of two queries in Figure 2.                                                         version [49].
+                                                                                                       Theorem 5.1.
+                                                                                                                                                                                
+      ⟦𝑞 src ⟧(𝑡 ) = 𝑟 0 (𝑡 ) × [¬(IsNull(𝑎(𝑡 ))] × [∃𝑥 .𝑟 1 (𝑥) × [𝑥 = 𝑎(𝑡 )] > 0]
+                                                                                                                               ∀𝐼 ∀𝑡 .𝑟 𝐼 (𝑡 ) × 𝑓 𝐼 (𝑡 ) = 𝑟 𝐼 (𝑡 ) × 𝑔𝐼 (𝑡 )
+                                                        × [∃𝑥 .𝑟 1 (𝑥) × [𝑥 = 𝑎(𝑡 )] > 0]
+                                                                                                                                                                      
+                                                                                                                             X 𝐼                X
+     ⟦𝑞 dest ⟧(𝑡 ) = 𝑟 0 (𝑡 ) × [¬(IsNull(𝑎(𝑡 ))] × [∃𝑥 .𝑟 1 (𝑥) × [𝑥 = 𝑎(𝑡 )] > 0]                                   ⇔ ∀𝐼 .   𝑟 (𝑡 ) × 𝑓 𝐼 (𝑡 ) =  𝑟 𝐼 (𝑡 ) × 𝑔𝐼 (𝑡 )
+                                                                                                                                     𝑡                             𝑡
+Figure 6: The first-order logic formula of the example in Fig-                                      where 𝑟 is a function that denotes a relation, 𝑓 (𝑡) and 𝑔(𝑡) are arbitrary
+ure 2. [·] denotes the transformation from bool to natural                                          expressions. The superscript 𝐼 indicates the interpretation of symbols
+number: [𝑏] B ite(𝑏, 1, 0).                                                                         under 𝐼 .
+                                                                                                       Theorem 5.2 generalizes Theorem 5.1 to scenarios where the
+   When encoding the FOL formulas for the SMT solver, we repre-                                     summed variables are not aligned. The proof can be found in our
+sent the tuple as an object with uninterpreted sort in SMTLIB; The                                  extended version [49].
+relation, represented as ⟦𝑅⟧(𝑡) in U-expression, is encoded as an
+uninterpreted function 𝑅(𝑡) : Tuple → N; the predicate is encoded                                      Theorem 5.2.
+                                                                                                                                                                                                
+as an uninterpreted function 𝑃(𝑡) : Tuple → Bool.                                                    ∀𝐼 ∀𝑡 . 𝑟 𝐼 (𝑡 ) × 𝑓 𝐼 (𝑡 ) ̸= 𝑟 𝐼 (𝑡 ) × 𝑔𝐼 (𝑡 ) ∧ 𝑟 𝐼 (𝑡 ) × 𝑓 𝐼 (𝑡 ) = 0 ∧
+                                                                                                                                                                                   X 𝐼
+                                                                                                                                                                                    ℎ (𝑡, 𝑠) = 0
+   When translating U-expressions to FOL formulas, the most dif-                                                                                                                             𝑠
+ficult part is the translation of summation (the last two rows in                                                                                              X 𝐼           
+                                                                                                                                                                                  !
+                                                                                                        𝐼        𝐼        𝐼        𝐼        𝐼        𝐼
+Table 5). The unbounded summation domain makes it difficult to                                       ∨ 𝑟 (𝑡 ) × 𝑓 (𝑡 ) = 𝑟 (𝑡 ) × 𝑔 (𝑡 ) ∧ 𝑟 (𝑡 ) × 𝑓 (𝑡 ) = 0 ∨  ℎ (𝑡, 𝑠) = 1
+                                                                                                                                                                                     𝑠
+represent the value of a summation in a FOL formula. We address                                                                                                                          !
+the problem based on the following insight. Since what matters is                                           X 𝐼                X                               
+                                                                                                     ⇒ ∀𝐼 .   𝑟 (𝑡 ) × 𝑓 𝐼 (𝑡 ) =  𝑟 𝐼 (𝑡 ) × 𝑔𝐼 (𝑡 ) × ℎ𝐼 (𝑡, 𝑠)
+the equivalence relation, it is unnecessary to explicitly represent the                                           𝑡                              𝑡,𝑠
+
+3 Occasionally, WeTune can not find any match in Table 5. For example, if both the                  where ℎ(𝑡, 𝑠) is an arbitrary expression.
+ left and right child of a left
+                            P join operator are an IN-subquery, then the U-expression
+ contains two sums (aka ), which cannot be converted into FOL by Table 5. In this                      The second challenge is that universal quantifiers may make
+ case, the verifier cannot prove the rule’s correctness.                                            the proof undecidable and cause the SMT solver to timeout. When
+                                                                                                   Features              SPES   Built-in
+proving a FOL formula is a tautology, the SMT solver needs to                                     Aggregation             ✓        ✗
+exhaustively check all cases. For example, to prove 𝑞 src (𝑡) is always                             UNION                 ✓        ✗
+equivalent to 𝑞 dest (𝑡), it needs to check all possible interpretations,                            NULL                 ✓       ✓
+and under each interpretation it needs to further check every tuple 𝑡.                            OUTER JOIN              ✓       ✓
+                                                                                               Complex Predicate          ✓        ✗
+In contrast, it is much easier proving a FOL formula is unsatisfiable                    Predicate with NOT/XOR/OR        ✓        ✗
+(UNSAT), as the SMT solver will stop as soon as it finds a contra-                            Integrity Constraint         ✗      ✓
+diction implying UNSAT, which can avoid exhaustive reasoning.                              Different # of input tables     ✗      ✓
+
+
+   Therefore, given a rewrite rule of <𝑞 src , 𝑞 dest , 𝐶>, WeTune veri-    Table 6: Comparison of the capabilities of SPES and We-
+fies its correctness by proving that ¬(𝐶 ⇒ ∀𝑡 .𝑞 src (𝑡) = 𝑞 dest (𝑡)) is   Tune’s built-in verifier. ✓ indicates a feature is supported or
+UNSAT. As a result, instead of exhaustively checking all possible           partially supported. Complex predicates refer to predicates
+interpretations and tuples, the SMT solver only needs to find a             with arithmetic operations and CASE.
+contradiction that implies the formula above is UNSAT to prove
+rule correctness. Nevertheless, timeouts still occur because the SMT        𝑞 src and 𝑞 dest according to those equivalence constraints including
+solver may fail to find the contradiction when the rule is either           RelEq, AttrsEq, PredEq and AggrEq. Specifically, it puts the equiv-
+incorrect or too complicated. To evaluate the effect of the timeout,        alent symbols into the same set, and all symbols in the same set
+we test 232 rewrite rules from Calcite test suite which are already         will share a randomly generated name. For example, in Figure 2,
+known to be correct. WeTune can successfully prove 73 rules with-           𝑡2, 𝑡2 ′ and 𝑡4 could be assigned with the name “T2”. 𝑐0, 𝑐0 ′ and
+out timeout. The others cannot be proved because they involve               𝑐1 could be assigned with the name 𝐶1. Second, for each attribute,
+the operators or features that WeTune does not support. We also             we find the relation it belongs to according to the SubAttrs con-
+generate 100 incorrect rules by randomly selecting rules of Calcite         straints. If an attribute with the name 𝑐 belongs to a relation with
+and mutating their constraints to make them incorrect. WeTune               the name 𝑡, then we change the attribute name from 𝑐 to 𝑡 .𝑐. For the
+encounters timeout for 96 of them, and only 4 rules are successfully        example in Figure 2, the name of attribute list 𝑐0 will be changed to
+proved to be incorrect.                                                     𝑇 1.𝐶1. Third, we construct the schema definition according to the
+   In summary, by converting the correctness reasoning to be the            attributes of relations. In Figure 2, T1’s schema has 1 column 𝐶1.
+UNSAT problem, WeTune is likely to perform the reasoning with-                  Table 6 compares different features supported by SPES and the
+out timeout when the rules are correct. Our empirical evidence              built-in verifier. Compared with SPES, the built-in verifier does not
+suggests that, for incorrect rules, WeTune tends to encounter time-         support Aggregate and predicate with NOT/XOR/OR due to our
+out instead of giving a counterexample. Thus, WeTune conserva-              implementation restriction. It cannot support UNION because the U-
+                                                                                                                                          P P
+tively considers those rules which cause timeout to be incorrect.           expression of UNION with Projection, which is in the form “ + ”,
+Currently, we only focus on finding the correct rules and leave             cannot be converted into the FOL formula. Similarly, the other set
+checking the incorrect ones without timeout as future work.                 operators, such as INTERSECT and DIFFERENCE, also cannot be
+                                                                            supported by the built-in verifier. It is unnecessary for the built-
+                                                                            in verifier to support complex predicates, because its enumerated
+5.2    Integrating SPES                                                     query templates do not have concrete predicates. Compared with
+WeTune can also use an existing query equivalence checker like              the built-in verifier, SPES cannot handle SQL query with integrity
+SPES [50] to further improve rule discovery in scenarios when its           constraints. Furthermore, SPES cannot prove the equivalence of
+built-in verifier in Section 5 cannot prove a rule’s correctness.           two queries if they have different input tables, as these queries can
+    Compared to the built-in verifier, SPES additionally supports           not be normalized to the same algebraic representation which is
+UNION and Aggregation operators. Therefore, we extend the rule              necessary for the proof. For example, SPES cannot prove the equiv-
+enumerator in Section 4.1 to enumerate plan templates containing            alence between “SELECT DISTINCT T.* FROM T” with “SELECT
+these two operators. The Aggregation operator is parameterized              DISTINCT T.* FROM T LEFT JOIN R On T.k = R.k”, which can be
+with 4 symbols: an attribute list symbol 𝑎 group for attributes used        proved by the built-in verifier. However, WeTune does not fully
+in the GROUP BY clause; another attribute list symbol 𝑎 agg for             utilize SPES because the current rule enumerator can not enumer-
+attributes used in the aggregate function; an uninterpreted function        ate plan templates having concrete aggregation functions, complex
+symbol 𝑓 for the aggregate function; a predicate symbol 𝑝 for the           predicates and predicates connected by XOR, OR and NOT. This
+predicate in HAVING clause. For example, the SQL query “SELECT              is considered as future work. A detailed comparison between the
+𝑎 group , 𝑓 (𝑎 agg ) FROM ... GROUP BY 𝑎 group HAVING 𝑝(𝑎 group )” is       built-in verifier and SPES can be found in Section 8.5 and Table 7.
+represented as a plan template Agg𝑎group ,𝑎agg ,𝑓 ,𝑝 (...). WeTune also
+adds a new constraint AggrEq(𝑓1, 𝑓2 ) to indicate that two aggregate        6   Selecting Useful Rules
+functions are equivalent. For the UNION operator, WeTune does               After generating the promising rules, WeTune empirically eval-
+not introduce any new symbols or constraints.                               uates their usefulness. The basic idea is to collect queries from
+    Given a rewrite rule <𝑞 src , 𝑞 dest , 𝐶>, WeTune needs to convert      real-world applications and evaluate which rules can rewrite those
+it into inputs accepted by SPES. As SPES only takes the concrete            queries into a more efficient form. Ideally, rewrites should be done
+SQL queries and does not recognize the constraint set 𝐶, WeTune             by the database optimizer using existing rewriting techniques. How-
+concretizes the 𝑞 src and 𝑞 dest according to the constraint 𝐶 with         ever, to work with non-open-source databases, WeTune performs
+the following three steps: First, we assign names to each symbol in         rewrites outside of the database.
+                𝑞 src : Proj𝑎0 (LJoin𝑎1 ,𝑎2 (Input𝑟 0 , Input𝑟 1 ))           8     Evaluation
+                𝐶 ={SubAttrs(𝑎 0 , 𝑎𝑟 0 ), SubAttrs(𝑎 1 , 𝑎𝑟 0 ),             The evaluation aims to answer the following questions:
+                      SubAttrs(𝑎 2 , 𝑎𝑟 1 ), Unique(𝑟 1 , 𝑎 2 ), · · ·}          Q1. How many new useful rules can WeTune discover?
+     𝑞ˆ : SELECT T . a AS k FROM T LEFT JOIN S ON T . b = S . c                  Q2. How many new queries can WeTune optimize over existing
+     integrity constraint: S.c is unique key                                  systems for real-world applications?
+                                                                                 Q3. How does WeTune’s built-in verifier compare with SPES?
+     Figure 7: An example of generated probing query ˆ
+                                                     𝑞.
+
+                                                                              8.1    Experimental Setup
+   WeTune’s rewriting logic is based on simple greedy search.
+                                                                              Implementation. We have built WeTune from scratch, which has
+Given a query, it iteratively applies the rule that results in the most
+                                                                              about 40k lines of Java code. It takes the max plan template size
+simplified target query (aka one with the fewest relational operators
+                                                                              as the parameter and outputs a set of non-reducible and promis-
+of each type). There can be more than one such rule at each iterative
+                                                                              ing rules. WeTune can also automatically check the usefulness
+step. The iterative process terminates when no rewrites are possible.
+                                                                              of these rules by cooperating with existing database systems, in-
+WeTune then obtains the cost estimate of each rewritten query
+                                                                              cluding MySQL, PostgreSQL and MS SQL Server. Thus, besides
+from the existing database using the database’s cost estimator, e.g.,
+                                                                              the rule enumerator and verifier, it also contains a SQL parser, a
+MySQL supports retrieving estimated cost by EXPLAIN EXTENDED
+                                                                              query plan builder and a benchmark framework that evaluates SQL
+command, MS SQL Server supports the same function by turning
+                                                                              performance. Specifically, the built-in verifier is based on the SMT
+on SHOW_PLAN_ALL option. WeTune measures the actual per-
+                                                                              solver Z3 [12].
+formance of the most cost-efficient version of the query. To run the
+                                                                                 Generating Rules. WeTune enumerates all query plan tem-
+query and its rewritten version, we populate the database tables
+                                                                              plates up to size 4, yielding 3113 distinct templates. WeTune finds
+according to the schema and integrity constraints using randomly
+                                                                              1106 promising and non-reducible rules in 36 hours (on 120 CPU
+generated data. If the performance is improved by rewriting, then
+                                                                              cores in total), among which 32 hours were spent in verification.
+the corresponding rewrite rules are considered useful.
+                                                                              Each potential rule takes about 50 ms on average to verify. For
+                                                                              each rule, WeTune invokes the SMT solver 383 times on average
+7    Additional Optimization                                                  to search for the most relaxed constraint set.
+WeTune proposes two extra optimization strategies to reduce the                  Workload. We use two workloads for the evaluation: one is a
+redundant rules and eliminate ORDER BY in SQL statements.                     real-world workload, another is the Apache Calcite test suite [5].
+   Reducing redundant rules. Multiple rules can be composed                   For the real-world workload, we collect SQL queries from 20 open-
+to rewrite a query. For example, consider a query 𝑞 and three rules           source web applications on GitHub with the most stars for evalua-
+𝑅1, 𝑅2, 𝑅3 , we may get the same query 𝑝 after rewriting 𝑞 by (1) con-        tion (the full list is included in our extended version [49]). These ap-
+secutively applying 𝑅1, 𝑅2 or (2) applying 𝑅3 . Thus, 𝑅3 is redundant         plications come from various genres, such as e-commerce, content
+and can be replaced by the composite of 𝑅1 and 𝑅2 . During rule               management, discussion forum and social network. The number
+discovery, it is desirable to reduce such redundant rules. Formally,          of contributors varies from 1 (1,902 stars) to 2,007 (22,203 stars).
+given a set of rules R and a rule 𝑅 ∈ R, 𝑅 is reducible under R if            We collected 8,518 unique queries by running unit tests bundled
+                                                                              with the source code. The Calcite test suite comprises 232 pairs of
+               ∀𝑞.(Rewrite(R, 𝑞) = Rewrite(R − {𝑅}, 𝑞))                       queries (464 individual queries) that are known equivalent, and all
+                                                                              these queries can be rewritten by the rules in Calcite.
+It is impossible to check all queries. Instead, WeTune generates a               Evaluating Rules. When selecting useful rules, all rules are
+concrete probing query 𝑞ˆ and concrete constraints according to 𝑅’s           evaluated based on MS SQL Server 2019. The queries used to evalu-
+source plan template and constraints. First, WeTune concretizes               ate rules include both workloads described above. When executing
+𝑞 src to be 𝑞ˆ according to the steps of concretizing 𝑞 src for SPES          queries on the database to evaluate latency, we populate four dif-
+(Section 5.2). Second, WeTune adds concrete integrity constraints             ferent tables. Two tables have 1K rows, while the other two have
+for 𝑞ˆ according to NotNull, Unique and RefAttrs constraints in the           100K rows. For every two tables with the same number of rows,
+rule. Figure 7 shows an example. 𝑞ˆ must be the minimal pattern               one of them is populated with random data generated according
+that 𝑅 is applicable to. i.e., any query that 𝑅 is applicable to must         to the uniform distribution, while the other one is populated with
+contain the pattern ˆ 𝑞. Thus, to decide the reducibility, it is sufficient   random data generated according to the Zipfian distribution with a
+to check whether the following condition is true: Rewrite(R, ˆ         𝑞) =   skewed parameter of 1.25.
+Rewrite(R − {𝑅}, ˆ 𝑞)                                                            Testbed. All experiments are run on a server with a 20-core
+    Eliminating ORDER BY. Although WeTune does not support                    (2 sockets) Intel E5-2650 v3 CPU, 126 GB DRAM, and 1 TB SSD.
+ORDER BY, WeTune can remove it from the query when it does                    The end-to-end latency of every query is evaluated on MS SQL
+not affect the query semantic. This is based on the insight that in           Server 2019. We implement a dedicated client program that issues
+SQL, an “ORDER BY” operator in the subquery can be useless when               database queries and resides on the same machine as the database
+the outer query does not perform computations that can be affected            to eliminate network communication overhead. For a given query,
+by the order of tuples in the subquery result (e.g., aggregates a             the client randomizes the parameters in the query with extra care
+constant value from the subquery). In such cases, WeTune will                 to avoid that every execution always directly fetches results from
+directly eliminate ORDER BY in the statements.                                the database cache and to prevent the output result set is always
+empty. Each query is repeatedly executed 200 times in a closed loop                    optimized by MS SQL Server. For 23 queries of them, the rewrit-
+(the first 100 times serve as warmup and are not counted into the                      ing performed by WeTune can achieve a 23.8% - 95.2% latency
+result). When comparing WeTune with the rewriter in existing                           reduction than the rewriting of Calcite itself.
+databases, we use the rewriter in Microsoft SQL Server 2019.                              Latency reduction. To show the effectiveness of the optimiza-
+                                                                                       tions found by WeTune, we compare the latency of the rewritten
+8.2     New Rewrite Rules                                                              query with the original one on the same database for each of 273
+Table 7 shows the rules found by WeTune. There are 35 distinct                         queries that cannot be optimized by MS SQL Server (247 from
+rules which are useful for the evaluated queries. Among these rules,                   applications plus 26 from Calcite test suite).
+9 rules are missing in MS SQL Server, 22 are missing in Calcite,                          To know whether these rewrites are specific to certain workloads,
+and 5 are missing in both systems. 34 rules are discovered with                        we synthesized four workloads with varying table sizes (number of
+the 8518 queries collected from the web application; only rule 35 is                   rows in the table) and data distribution, as summarized below:
+discovered with the queries in the Calcite test suite.                                                                      # of rows=10K   # of rows=1M
+                                                                                                       uniform dist.         workload A      workload B
+    For the used verifier, 15 rules can be proved by both the built-in                            zipfian dist. (𝜃 = 1.5)    workload C      workload D
+verifier and SPES. 16 rules can only be proved by the built-in verifier.               We implement a data generator inserting randomly generated rows
+SPES fails to prove these rules because 10 cases involve integrity                     into tables, which carefully maintains integrity constraints.
+constraints, 4 have mismatched input tables between the 𝑞 src and                         For workload A, WeTune can optimize at least 50% of the queries
+𝑞 dest , and 2 cases (Rule 19 & 21) are related to SPES implementation.                with more than 10% latency reduction and 17%, 18%, 30% reduction
+Taking rule 19 as an example, SPES fails to prove its correctness                      for workload B, C and D, respectively. WeTune can also optimize
+because we replace the predicate symbols in the query templates                        13%-21% queries with at least a 90% latency reduction for all four
+with the user-defined function. However, SPES does not consider                        workloads. This demonstrates that the rewrites are not specific to
+that two user-defined functions are equivalent even if they have the                   a certain table size or data distribution.
+same function name 4 . Compared with the built-in verifier, 4 rules
+can only be proved by SPES, as these rules have certain features                       8.4    Case Study
+only supported by SPES.
+                                                                                       Take the second query in Table 1 as an example of finding sequences
+                                                                                       of useful rules to optimize a query. First, WeTune iteratively gen-
+8.3     Queries Optimized by WeTune
+                                                                                       erates new queries via rewrite rules, which takes 1.5s. Second, it
+We try to use generated rules of WeTune to rewrite both the queries                    consumes 5.3s to use the cost estimator in MS SQL Server to eval-
+studied in Section 2.2 and collected from real-world applications to                   uate generated new queries. Then, we evaluate the end-to-end
+see how many of them can be optimized by our discovered rules                          latency of every generated query by issuing it to the database. This
+but cannot be optimized by existing systems.                                           step takes 12s, which indicates that we can find the sequence of
+   The number of queries rewritten. For the 50 issues we have                          rules that can produce the query with better performance within a
+studied, WeTune can optimize 76% (38) of them, while MS SQL                            reasonable amount of time.
+Server and Calcite can only optimize 46% (23) and 8%(4) of them.                          Figure 8 shows each step of the best sequence of rewrite rules for
+WeTune is unable to rewrite the remaining 12 queries due to two                        the example above. First, the IN-selection is transformed to INNER
+reasons. First, 9 of them need to rewrite the predicate expression or                  JOIN in (2). Then, the predicate below the INNER JOIN is pulled up
+add a new predicate that does not equal to predicates in the original                  above it in (3). Usually, pushing down predicate below a JOIN is a
+query (e.g., rewrite the predicate from “id IS NULL” to “ project_id                   standard optimization technique that can eagerly reduce the num-
+IS NULL” [1]). It requires finer-grained modeling and reasoning of                     ber of rows. However, in this case, pulling the predicate up enables
+the predicate expressions. The rest 3 of the queries need explicitly                   new optimization opportunities that lead to a more efficient query.
+model the semantics of operators that WeTune currently does not                        Next, the column “m.commit_id” used in the predicate is replaced
+support, including Aggregate and GROUP BY.                                             by “n.commit_id” in (4). This replacement is guaranteed correct
+   For 8518 queries collected from 20 real-world applications, We-                     because the ON-condition “n.id=m.id” and the uniqueness property
+Tune can successfully rewrite 674 queries, among which 247 queries                     of primary key collectively imply that “m.commit_id=n.commit_id”
+SQL Server fails to optimize (the other 427 queries can be effec-                      holds for each row in the result set of the JOIN. Last, the table
+tively optimized). We manually check the remaining 7844 queries                        source t1 is eliminated by applying the JOIN-elimination rule.
+to investigate why WeTune cannot rewrite them. The main rea-                              Some rules that rewrite the source query plan to a similar plan
+son is that most queries (4251) only consist of SELECT-clause and                      are still useful, such as rule 17 and rule 18. For example, the query
+WHERE-clause, without JOIN, subquery, Aggregate or any other                           “Select T.y From R Inner Join T On R.x=T.y” will become “Select R.x
+clause. Optimizing such queries usually requires transformation at                     From R Inner Join T On R.x=T.y” after applying rule 17. This rewrite
+the physical execution level (e.g., index choice), which is beyond                     allows WeTune to further apply rule 7 to eliminate the join when
+the scope of WeTune. The result shows WeTune can optimize                              rule 7’s constraints are met. Similarly, Rule 18 is useful because it
+more queries over existing databases.                                                  might enable the subsequent application of rule 8.
+   We try to rewrite all 464 queries in the Calcite test suite. We-
+Tune can rewrite 120 queries, among which 26 cannot be effectively                     8.5    Built-in Verifier vs. SPES
+4 A hypothesis of such design is SPES may aim to support some functions like RANDOM,   SPES is the state-of-the-art SQL equivalence verifier [50]. We try
+which is not considered by WeTune.                                                     to compare the built-in verifier with SPES via two workloads: one
+ No.                 Source Plan Template                                     Destination Plan Template                                              Extra Constraints                           Verifier   Calcite   MS
+  1                       Selp,r.a0 (Projr.a1 (r))                                     Projr.a1 (Selp,r.a0 (r))                                       SubAttrs(𝑎 1, 𝑎 0 )                           B         Y       Y
+  2                        Dedup(Projr.a (r))                                                  Projr.a (r)                                              Unique(r, a)                               W          N       Y
+  3                        Selp,r.a (Selp,r.a (r))                                             Selp,r.a (r)                                                                                         B         Y       Y
+  4               InSubr0 .a0 (InSubr0 .a0 (r0, r1 ), r1 )                               InSubr0 .a0 (r0, r1 )                                                                                     W          N       N
+  5                 Projr.a0 (Selp,r.a1 (Projr.a2 (r)))                                Projr.a0 (Selp,r.a1 (r))                              SubAttrs(a0, a2 ),SubAttrs(a1, a2 )                    B         Y       Y
+  6                      LJoinr0 .a0,r1 .a1 (r0, r1 )                                  IJoinr0 .a0,r1 .a1 (r0, r1 )                        RefAttrs(r0, a0, r1, a1 ),NotNull(r0, a0 )              W          N       Y
+  7                Projr0 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 ))                                 Projr0 .a2 (r0 )                       RefAttrs(r0, a0, r1, a1 ),NotNull(r0, a0 ),Unique(r1, a1 )     W          N       Y
+  8        Projr0 .a2 (Selp,r0 .a3 (IJoinr0 .a0,r1 .a1 (r0, r1 )))                    Projr0 .a2 (Selp,r0 .a3 (r0 ))                RefAttrs(r0, a0, r1, a1 ),NotNull(r0, a0 ),Unique(r1, a1 )     W          N       C
+  9         Dedup(Projr0 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 )))                          Dedup(Projr0 .a2 (r0 ))                              RefAttrs(r0, a0, r1, a1 ),NotNull(r0, a0 )              W          N       Y
+ 10    Dedup(Projr0 .a2 (Selp,r0 .a3 (IJoinr0 .a0,r1 .a1 (r0, r1 ))))          Dedup(Projr0 .a2 (Selp,r0 .a3 (r0 )))                       RefAttrs(r0, a0, r1, a1 ),NotNull(t0, a0 )              W          N       C
+ 11                Projr0 .a2 (LJoinr0 .a0,r1 .a1 (r0, r1 ))                                 Projr0 .a2 (a0 )                                            Unique(r1, a1 )                           W          N       Y
+ 12       Projr0 .a3 (Selp,r0 .a2 (LJoinr0 .a0,r1 .a1 (r0, r1 )))                     Projr0 .a3 (Selp,r0 .a2 (r0 ))                                     Unique(r1, a1)                            W          N       Y
+ 13        Dedup(Projr0 .a2 (LJoinr0 .a0,t1 .r2 (r0, r1 )))                           Dedup(Projr0 .a2 (a0 ))                                                                                      W          N       Y
+ 14    Dedup(Projr0 .a3 (Selp,r0 .a2 (LJoinr0 .a0,r1 .a1 (r0, r1 ))))          Dedup(Projr0 .a3 (Selp,r0 .a2 (r0 )))                                                                               W          N       Y
+ 15                    InSubr.a (r, Projr′ .a (r′))                                                 r                                                  NotNull(r, a)                               W          Y       N
+ 16                    Projr.a (IJoinr.a,r′ .a (r, r′)                                         Projr.a (r)                                        NotNull(r, a), Unique(r, a)                      W          N       N
+ 17                Projr1 .a1 (IJoinr0 .a0,r1 .a1 (r0, r1 ))                   Projr0 .a0 (IJoinr0 .a0,r1 .a1 (r0, r1 ))                                                                            B         N       N
+ 18        Projr1 .a1 (Selp,r0 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 )))        Projr0 .a0 (Selp,r0 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 )))                                                                   B         N       N
+ 19                Selp,r1 .a1 (IJoinr0 .a0,r1 .a1 (r0, r1 ))                  Selp,r0 .a0 (IJoinr0 .a0,r1 .a1 (r0, r1 ))                                                                          W          N       Y
+ 20         IJoinr1 .a1,r2 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 ), r2 )         IJoinr0 .a0,r2 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 ), r2 )                                                                   B         N       Y
+ 21         LJoinr1 .a1,r2 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 ), r2 )         LJoinr0 .a0,r2 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 ), r2 )                                                                  W          N       Y
+ 22                Projr0 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 ))                   Projr0 .a2 (IJoinr1 .a1,r0 .a0 (r1, r0 ))                                                                            B         Y       Y
+ 23         IJoinr0 .a0,r1 .a1 (r0, IJoinr1 .a2,r2 .a3 (r1, r2 ))          IJoinr1 .a2,r2 .a3 (IJoinr0 .a0,r1 .a1 (r0, r1 ), r2 )                                                                   B         Y       Y
+ 24          Projr0 .a2 (InSubr0 .a0 (r0, Projr1 .a1 (r1 )))                   Projr0 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 ))                                 Unique(r1, a1 )                            B         Y       Y
+ 25    Projr0 .a2 (IJoinr0 .a0,r1 .a1 (r0, Dedup(Projr1 .a1 (r1 ))))        Projr0 .a2 (InSubr0 .a0 (r0, Projr1 .a1 (r1 )))                                                                         B         N       Y
+ 26     Dedup(Projr0 .a2 (IJoinr0 .a0,r1 .a1 (r0, Dedup(r1 ))))           Dedup(Projr0 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 )))                                                                         W          N       Y
+ 27                IJoinr0 .a0,r1 .a1 (r0, Selp,r1 .a2 (r1 ))                  Selp,r1 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 ))                                                                           B         Y       Y
+ 28                Selp,r1 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 ))                  IJoinr0 .a0,r1 .a1 (r0, Selp,r1 .a2 (r1 ))                                                                           B         Y       Y
+ 29       Projr0 .a2 (IJoinr0 .a0,r1 .a1 (r0, Projr1 .a1 (r1 ))))              Projr0 .a2 (IJoinr0 .a0,r1 .a1 (r0, r1 )))                                                                           B         N       Y
+ 30                  Selp,r.a0 (IJoinr.a1,r′ .a1 (r, r′))                        Selp,r′ .a0 (IJoinr.a1,r′ .a1 (r, r′))                                  Unique(r, a1 )                             B         N       N
+ 31       Projr0 .a0 (LJoinr0 .a1,r1 .a2 (Projr0 .a3 (r0 ), r1 ))              Projr0 .a0 (LJoinr0 .a1,r1 .a2 (r0, r1 ))                                                                            B         Y       Y
+ 32       Projr0 .a0 (LJoinr0 .a1,r1 .a2 (r0, Projr1 .a3 (r1 )))               Projr0 .a0 (LJoinr0 .a1,r1 .a2 (r0, r1 ))                                                                            S         Y       Y
+ 33          Aggr.a0,f,r.a1,p0 (Filterp1,a2 (Projr.a3 (r)))                     Aggr.a0,f,r.a1,p0 (Filterp1,a2 (r))                  SubAttrs(a0, a3 ), SubAttrs(a1, a3 ), SubAttrs(a2, a3 )        S         Y       Y
+ 34     Aggr0 .a0,f,r0 .a1,p (IJoinr0 .a2,r1 .a3 (Projr.a4 (r0 ), r1 ))     Aggr0 .a0,f,r0 .a1,p (IJoinr0 .a2,r1 .a3 (r0, r1 ))      SubAttrs(a0, a4 ), SubAttrs(a1, a4 ), SubAttrs(a2, a4 )        S         N       Y
+ 35                Aggr.a0,f,r.a1,p0 (Filterp0,r.a0 (r))                                 Aggr.a0,f,r.a1,p0 (r)                                                                                      S         Y       N
+
+
+Table 7: Useful rewrite rules found by WeTune. The Verifier column indicates which verifier can prove the rule. 𝑊 means
+the built-in verifier, 𝑆 means SPES, and 𝐵 means both. The Calcite and MS columns indicate whether Calcite and MS SQL
+Server support these rules. The tree structure of the plan template is flattened by pre-order traversal. Each ri represents an
+input table. Each ai represents an attribute list. Each p represents a predicate. IJoin is the abbreviation for InnerJoin, and LJoin
+is for LeftJoin. Multiple occurrences of the same symbol (i.e., ri, ai, p) depict the equivalence constraint. Each ri .aj stands for a
+constraint SubAttrs(aj, ari ). Other types of constraints are listed in the column Extra Constraints. For rule 15 and 16, r and r ′
+denote two distinct occurrences of the same relation (e.g., “SELECT r.* FROM tbl AS r INNER JOIN tbl AS r’ ON r.k=r’.k”). For
+rule 8 and 10, SQL Server can conditionally (C) eliminate the JOIN only if the attributes a3 is different from a0 .
+
+is the 861 rules generated using the built-in verifier. Another is the                                                        9      Related Work
+232 pairs of equivalent SQL in Calcite test suite.                                                                            Query equivalence verification. Recently, researchers have pro-
+    Rules generated by the built-in verifier. With the built-in                                                               posed several systems [8–10, 51] to prove the equivalence of SQL
+verifier, WeTune is able to enumerate 861 promising and non-                                                                  queries formally. There are two approaches: some are based on
+reducible rules. Among these rules, SPES successfully verifies 41                                                             proof assistants [8–10] while others are based on SMT [50, 51]. For
+rules. Among the 820 that are not verified, 725 are due to that SPES’s                                                        the former approach, the state-of-the-art checker [8] uses an alge-
+current implementation does not support integrity constraints and                                                             braic approach to verify the correctness of rules. Although their
+95 are due to mismatched numbers of input tables on both sides.                                                               algebraic approach can model complex query structures based on
+    Calcite Test Suite. The Calcite test suite comprises 232 pairs                                                            the bag semantics, it lacks support for three-value-logic reason-
+of queries. Each pair includes two equivalent SQL. SPES can suc-                                                              ing. For the SMT-based approach, recent work [50, 51] proposed
+cessfully verify the equivalence of 95 query pairs of them, while                                                             symbolic representation of the query and leveraged the SMT solver
+the built-in verifier can prove the equivalence of 73 query pairs.                                                            to efficiently prove the equivalence of queries. But these systems
+Specifically, 55 pairs can be proved by both the built-in verifier and                                                        lack the support of integrity constraints. WeTune overcomes some
+SPES. The number of pairs that the built-in verifier can prove is                                                             of their disadvantages by extending the algebraic approach with
+less than that can be proved by SPES because most rewrite rules in                                                            three-value-logic reasoning and supporting features such as in-
+the test suite involve unsupported features of the built-in verifier,                                                         tegrity constraints.
+such as complex predicate. However, these features are supported                                                                 Superoptimization. As a compiler optimization technique, su-
+by SPES.                                                                                                                      peroptimization [2, 34] aims to find the optimal code sequence of a
+                             Projection                             Projection                   Projection                   Projection               Projection
+                                 n.*                                    n.*                          n.*                          n.*                      n.*
+
+                             Selection                              Selection                    Selection                    Selection                Selection
+                             n.type = 'D'                           n.type = 'D'                 n.type = 'D'                 n.type = 'D'             n.type = 'D'
+                                                      Rule 24                         Rule 27                    Rule 30                      Rule 8
+                            IN-Selection                               Join                       Selection                    Selection               Selection
+                                n.id                                n.id = m.id                   m.cid = 7                    n.cid = 7               n.cid = 7
+
+                                         Projection                       Selection                 Join                         Join                    Table
+                                            m.id                          m.cid = 7              n.id = m.id                  n.id = m.id              notes AS n
+
+                                         Selection          Table           Table            Table          Table        Table          Table
+                                         m.cid = 7
+                                                          notes AS n     notes AS m        notes AS n    notes AS m    notes AS n    notes AS m
+                        Table               Table
+                      notes AS n         notes AS m
+                                   (1)                                  (2)                             (3)                         (4)                      (5)
+
+                                                         Original  SELECT n.* FROM notes AS n WHERE n.type = 'D'
+                                                                     AND n.id IN (SELECT m.id FROM notes AS m WHERE m.commit_id = 7)
+                                                         Optimized SELECT n.* FROM notes AS n WHERE n.type = 'D' AND n.commit_id = 7
+
+
+
+Figure 8: An example sequence of rules discovered by WeTune to optimize a SQL query of a real-world query. The notes.id
+is the primary key of table notes. The cid in the figure is the abbreviation of commit_id. Each colored arrow in the figure
+represents a rule with the rewrite rule index above the arrow. The sub-plan in the same color is the source and destination
+plan template of the rule. The corresponding constraints are omitted.
+
+set of instructions, which inspires WeTune. TASO [23] leverages                                     decidable fragment of the SMT solver; thus may lead to timeout
+superoptimization to find rewrite rules to rewrite deep neural net-                                 and consequently miss useful rules.
+works (DNN). However, these works target different scenarios from                                       Unsupported SQL features. Another limitation is that the
+query rewrite. WeTune needs to adopt different enumeration and                                      built-in verifier currently only supports rules containing operators
+verification methods. For example, in terms of enumeration, We-                                     listed in table 2. Furthermore, WeTune does not support recursive
+Tune considers the relations of symbols (constraint) in SQL rewrite                                 queries. As described in Section 5.2, some features are unsupported,
+rules and enumerates all possible constraints. DNN operators have                                   such as UNION. Some features are partially supported, such as
+simpler parameters, and TASO only considers the relation between                                    NULL. As described in Section 5.1.1, WeTune currently only con-
+input/output operators. Ruler [38] has proposed a framework that                                    siders the impact of NULL on operators in Table 3. Supporting more
+abstracts the "search + verification" methods based on equality                                     features is left as future work. Although some SQL features are
+saturation to reduce candidate generation and selection cost. It is                                 unsupported, the soundness of WeTune holds for non-recursive
+a general approach instead of specifically targeting SQL queries.                                   queries. In other words, rewriting a query plan with rules obtained
+WeTune could potentially use this framework to further improve                                      by WeTune can guarantee equivalent semantics. This is because,
+the speed of discovery.                                                                             for every non-recursive query, even if it contains unsupported fea-
+   Query optimization. There has been a long line of work for                                       tures, replacing its sub-plan without such features with another
+query optimization, roughly divided into two categories depending                                   equivalent plan will not alter its original semantics.
+on the search strategy of query plans. One is through a strati-
+fied approach [29, 42, 45], which first rewrites the logical query
+plan using transformation rules and then performs a cost-based
+search to map the logical plan to a physical plan. The other is                                     11          Conclusion
+through a unified approach [3, 14, 16, 18, 37], which unifies the                                   This paper presents WeTune, which can automatically discover
+logical to logical and logical to physical transformation into one                                  the rewrite rules for SQL queries. It enumerates all valid logical
+stage. Recently, there has been a trend in adopting deep learning to                                query plans up to a certain size to discover equivalent plans based
+query optimization [24, 26, 30–32, 47]. Given a set of rewrite rules,                               on a new SMT-based verifier. We apply the rules discovered by
+LearnedRewrite [52] is able to find the optimal rewrite order by                                    WeTune on SQL queries collected from the 20 most popular open-
+using Monte Carlo Tree with learned cost models. However, these                                     source web applications on GitHub. WeTune successfully optimizes
+methods require manually written transformation rules and are                                       247 queries that existing databases cannot optimize, resulting in
+orthogonal with the goal of WeTune.                                                                 substantial performance improvements.
+
+
+10    Limitations
+WeTune has the following two major limitations.                                                     Acknowledgments
+   Incompleteness. One limitation is the incompleteness of the                                      We thank all anonymous reviewers for their constructive feedback
+                                                                P
+built-in verifier. First, due to the unbounded nature of the op-                                    and suggestions. This work is supported in part by National Natural
+erator, U-expression fundamentally exceeds the expressiveness of                                    Science Foundation of China (No. 62132014, 61902242, 62172272),
+FOL. Currently, only cases listed in table 5 can be translated to FOL                               the HighTech Support Program from Shanghai Committee of Sci-
+and automatically verified by the SMT solver. How to automatically                                  ence and Technology (No. 20ZR1428100). Ding Ding is supported by
+transform any U-expression into FOL formulas is left as future                                      a DeepMind fellowship. Zhaoguo Wang (zhaoguowang@sjtu.edu.cn)
+work. Second, the translated formula does not always fall into a                                    is the corresponding author.
+References                                                                                        arXiv preprint arXiv:1808.03196 (2018).
+                                                                                             [27] Alon Y Levy, Inderpal Singh Mumick, and Yehoshua Sagiv. 1994. Query optimiza-
+ [1] Douglas Barbosa Alexandre. 2018. Improve the query performance to find unver-                tion by predicate move-around. In VLDB. 96–107.
+     ified projects. https://gitlab.com/gitlab-org/gitlab/-/commit/11e93a9a4c2ac1b5          [28] G.      Linden.     2006.                Marissa     Mayer     at     Web      2.0.
+     bd4d32a93a949fc8afbcc449?merge_request_iid=5348.                                             http://glinden.blogspot.com/2006/11/marissa-mayer-at-web-20.html/.
+ [2] Sorav Bansal and Alex Aiken. 2006. Automatic generation of peephole superop-            [29] Guy M Lohman. 1988. Grammar-like functional rules for representing query
+     timizers. ACM SIGARCH Computer Architecture News 34, 5 (2006), 394–403.                      optimization alternatives. ACM SIGMOD Record 17, 3 (1988), 18–27.
+ [3] Edmon Begoli, Jesús Camacho-Rodríguez, Julian Hyde, Michael J. Mior, and                [30] Ryan Marcus, Parimarjan Negi, Hongzi Mao, Chi Zhang, Mohammad Alizadeh,
+     Daniel Lemire. 2018. Apache Calcite: A Foundational Framework for Optimized                  Tim Kraska, Olga Papaemmanouil, and Nesime Tatbul. 2019. Neo: A learned
+     Query Processing Over Heterogeneous Data Sources. In Proceedings of the 2018                 query optimizer. arXiv preprint arXiv:1904.03711 (2019).
+     International Conference on Management of Data (Houston, TX, USA) (SIGMOD               [31] Ryan Marcus and Olga Papaemmanouil. 2018. Deep reinforcement learning for
+     ’18). Association for Computing Machinery, New York, NY, USA, 221–230. https:                join order enumeration. In Proceedings of the First International Workshop on
+     //doi.org/10.1145/3183713.3190662                                                            Exploiting Artificial Intelligence Techniques for Data Management. 1–4.
+ [4] Andreas Brandl. 2018. Replace OR clause with UNION. https://gitlab.com/gitlab-          [32] Ryan Marcus and Olga Papaemmanouil. 2019. Towards a Hands-Free Query
+     org/gitlab-foss/-/merge_requests/17088#note_59749778                                         Optimizer through Deep Learning. In Proceedings of the 9th Biennial Conference
+ [5] Apache Calcite. 2021. Calcite Test Suite. https://github.com/georgia-tech-db/                on Innovative Data Systems Research (Asilomar, California, USA) (CIDR ’19).
+     spes/blob/main/testData/calcite_tests.json.                                             [33] Henry Massalin. 1987. Superoptimizer: A Look at the Smallest Program. In
+ [6] Jack Chen, Samir Jindel, Robert Walzer, Rajkumar Sen, Nika Jimsheleishvilli, and             Proceedings of the Second International Conference on Architectual Support for
+     Michael Andrews. 2016. The MemSQL Query Optimizer: A modern optimizer for                    Programming Languages and Operating Systems (Palo Alto, California, USA)
+     real-time analytics in a distributed database. Proceedings of the VLDB Endowment             (ASPLOS II). IEEE Computer Society Press, Washington, DC, USA, 122–126. https:
+     9, 13 (2016), 1401–1412.                                                                     //doi.org/10.1145/36206.36194
+ [7] Hugh Darwen Chris J Date. 1996. A Guide to the SQL Standard, Forth Edition.             [34] Henry Massalin. 1987. Superoptimizer: a look at the smallest program. ACM
+     Addison-Wesley Professional. https://www.amazon.com/Guide-SQL-Standard-                      SIGARCH Computer Architecture News 15, 5 (1987), 122–126.
+     4th/dp/0201964260                                                                       [35] Sean McGivern. 2017. Speed up counting approvers when some are specified.
+ [8] Shumo Chu, Brendan Murphy, Jared Roesch, Alvin Cheung, and Dan Suciu. 2018.                  https://gitlab.com/gitlab-org/gitlab/-/merge_requests/2196.
+     Axiomatic Foundations and Algorithms for Deciding Semantic Equivalences of              [36] Inderpal Singh Mumick, Sheldon J Finkelstein, Hamid Pirahesh, and Raghu
+     SQL Queries. Proc. VLDB Endow. 11, 11 (July 2018), 1482–1495. https://doi.org/               Ramakrishnan. 1990. Magic is relevant. ACM SIGMOD Record 19, 2 (1990),
+     10.14778/3236187.3236200                                                                     247–258.
+ [9] Shumo Chu, Chenglong Wang, Konstantin Weitz, and Alvin Cheung. 2017.                    [37] M. Muralikrishna. 1992. Improved Unnesting Algorithms for Join Aggregate SQL
+     Cosette: An Automated Prover for SQL.. In Proceedings of the 8th Biennial Con-               Queries. In Proceedings of the 18th International Conference on Very Large Data
+     ference on Innovative Data Systems Research (Chaminade, California, USA) (CIDR               Bases (VLDB ’92). Morgan Kaufmann Publishers Inc., San Francisco, CA, USA,
+     ’17).                                                                                        91–102.
+[10] Shumo Chu, Konstantin Weitz, Alvin Cheung, and Dan Suciu. 2017. HoTTSQL:                [38] Chandrakana Nandi, Max Willsey, Amy Zhu, Yisu Remy Wang, Brett Saiki,
+     Proving Query Rewrites with Univalent SQL Semantics. SIGPLAN Not. 52, 6 (June                Adam Anderson, Adriana Schulz, Dan Grossman, and Zachary Tatlock. 2021.
+     2017), 510–524. https://doi.org/10.1145/3140587.3062348                                      Rewrite Rule Inference Using Equality Saturation. CoRR abs/2108.10436 (2021).
+[11] Spree Commerce. 2021. Spree. https://github.com/spree/spree.                                 arXiv:2108.10436 https://arxiv.org/abs/2108.10436
+[12] Leonardo De Moura and Nikolaj Bjørner. 2008. Z3: An Efficient SMT Solver. In            [39] Nebulab. 2021. Solidus. https://github.com/solidusio/solidus.
+     Proceedings of the Theory and Practice of Software, 14th International Conference       [40] OpenProject. 2021. OpenProject. https://github.com/opf/openproject.
+     on Tools and Algorithms for the Construction and Analysis of Systems (Budapest,         [41] Neil Patel. 2018.           How Loading Time Affects Your Bottom Line.
+     Hungary) (TACAS ’08/ETAPS’08). Springer-Verlag, Berlin, Heidelberg, 337–340.                 https://neilpatel.com/blog/speed-is-a-killer/.
+[13] Diaspora. 2021. Diaspora. https://github.com/diaspora/diaspora.                         [42] Hamid Pirahesh, Joseph M. Hellerstein, and Waqar Hasan. 1992. Extensible/Rule
+[14] Visweswara Sai Prashanth Dintyala, Arpit Narechania, and Joy Arulraj. to ap-                 Based Query Rewrite Optimization in Starburst. (1992), 39–48. https://doi.org/
+     pear. SQLCheck: Automated Detection and Diagnosis of SQL Anti-Patterns. (to                  10.1145/130283.130294
+     appear).                                                                                [43] Redmine. 2021. Redmine. https://github.com/redmine/redmine.
+[15] GitLab. 2021. GitLab. https://gitlab.com/gitlab-org/gitlab.                             [44] Praveen Seshadri, Joseph M Hellerstein, Hamid Pirahesh, TY Cliff Leung, Raghu
+[16] Goetz Graefe. 1995. The cascades framework for query optimization. IEEE Data                 Ramakrishnan, Divesh Srivastava, Peter J Stuckey, and S Sudarshan. 1996. Cost-
+     Eng. Bull. 18, 3 (1995), 19–29.                                                              based optimization for magic: Algebra and implementation. In Proceedings of the
+[17] Goetz Graefe and David J DeWitt. 1987. The EXODUS optimizer generator. In                    1996 ACM SIGMOD international conference on Management of data. 435–446.
+     Proceedings of the 1987 ACM SIGMOD international conference on Management of            [45] Praveen Seshadri, Joseph M. Hellerstein, Hamid Pirahesh, T. Y. Cliff Leung, Raghu
+     data. 160–172.                                                                               Ramakrishnan, Divesh Srivastava, Peter J. Stuckey, and S. Sudarshan. 1996. Cost-
+[18] Goetz Graefe and William J McKenna. 1993. The volcano optimizer generator: Ex-               Based Optimization for Magic: Algebra and Implementation. In Proceedings of the
+     tensibility and efficient search. In Proceedings of IEEE 9th International Conference        1996 ACM SIGMOD International Conference on Management of Data (Montreal,
+     on Data Engineering. IEEE, 209–218.                                                          Quebec, Canada) (SIGMOD ’96). Association for Computing Machinery, New
+[19] Todd J Green, Grigoris Karvounarakis, and Val Tannen. 2007. Provenance semir-                York, NY, USA, 435–446. https://doi.org/10.1145/233269.233360
+     ings. In Proceedings of the twenty-sixth ACM SIGMOD-SIGACT-SIGART symposium             [46] Joshua Stein. 2021. Lobster. https://github.com/lobsters/lobsters.
+     on Principles of database systems. 31–40.                                               [47] Michael Stillger, Guy M. Lohman, Volker Markl, and Mokhtar Kandil. 2001. LEO
+[20] Paolo Guagliardo and Leonid Libkin. 2017. A formal semantics of SQL queries,                 - DB2’s LEarning Optimizer. In Proceedings of the 27th International Conference
+     its validation, and applications. Proceedings of the VLDB Endowment 11, 1 (2017),            on Very Large Data Bases (VLDB ’01). Morgan Kaufmann Publishers Inc., San
+     27–39.                                                                                       Francisco, CA, USA, 19–28.
+[21] Adam Hegyi. 2020. Suboptimal Query in Gitlab. https://gitlab.com/gitlab-org/            [48] Guoxiang Tan. 2017. PERF: Avoid ‘NOT IN (<subquery>)’ which can get really
+     gitlab/-/merge_requests/34364.                                                               slow. https://github.com/discourse/discourse/commit/28148197d6467cdc7469409
+[22] ISO/IEC 9075-1:2003 2003. Information technology – Database languages – SQL –                f961c00d4e32f4c41.
+     Part 1: Framework (SQL/Framework). Standard. International Organization for             [49] Zhaoguo Wang, Zhou Zhou, et al. 2022. WeTune: Automatic Discovery and
+     Standardization, Geneva, CH.                                                                 Verification of Query Rewrite Rules (The Extended Version). https://ipads.se.sjtu.
+[23] Zhihao Jia, Oded Padon, James Thomas, Todd Warszawski, Matei Zaharia, and                    edu.cn/_media/publications/wtune_extend.pdf.
+     Alex Aiken. 2019. TASO: Optimizing Deep Learning Computation with Automatic             [50] Qi Zhou, Joy Arulraj, Shamkant Navathe, William Harris, and Jinpeng Wu. 2020.
+     Generation of Graph Substitutions. In Proceedings of the 27th ACM Symposium on               SPES: A Two-Stage Query Equivalence Verifier. arXiv preprint arXiv:2004.00481
+     Operating Systems Principles (Huntsville, Ontario, Canada) (SOSP ’19). Association           (2020).
+     for Computing Machinery, New York, NY, USA, 47–62. https://doi.org/10.1145/             [51] Qi Zhou, Joy Arulraj, Shamkant Navathe, William Harris, and Dong Xu. 2019.
+     3341301.3359630                                                                              Automated verification of query equivalence using satisfiability modulo theories.
+[24] Andreas Kipf, Thomas Kipf, Bernhard Radke, Viktor Leis, Peter Boncz, and                     Proceedings of the VLDB Endowment 12, 11 (2019), 1276–1288.
+     Alfons Kemper. 2019. Learned cardinalities: Estimating correlated joins with            [52] Xuanhe Zhou, Guoliang Li, Chengliang Chai, and Jianhua Feng. 2021. A Learned
+     deep learning. In Proceedings of the 9th Biennial Conference on Innovative Data              Query Rewrite System Using Monte Carlo Tree Search. Proc. VLDB Endow. 15, 1
+     Systems Research (Asilomar, California, USA) (CIDR ’19).                                     (sep 2021), 46–58. https://doi.org/10.14778/3485450.3485456
+[25] Civilized Discourse Construction Kit. 2021. Discourse. https://github.com/
+     discourse/discourse.
+[26] Sanjay Krishnan, Zongheng Yang, Ken Goldberg, Joseph Hellerstein, and Ion
+     Stoica. 2018. Learning to optimize join queries with deep reinforcement learning.
+

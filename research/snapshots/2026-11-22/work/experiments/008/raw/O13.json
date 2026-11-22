@@ -1,0 +1,291 @@
+{
+  "experiment" : "EXP-008-FROZEN-CORPUS-BASELINE",
+  "case" : "O13",
+  "query" : "SELECT id AS item_id FROM vkr007_13.items WHERE id<0 UNION SELECT id AS item_id FROM vkr007_13.items WHERE id>=0",
+  "server" : [ {
+    "data_directory" : "/tmp/vkr008-pg.ttWn99/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "47751",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+  } ],
+  "jdbcDriverVersion" : "42.7.8",
+  "setupStatus" : "success",
+  "original" : {
+    "nullCountsByColumn" : [ 0 ],
+    "rows" : [ [ 8 ], [ -5 ], [ 0 ] ],
+    "rowCount" : 3,
+    "metadata" : [ {
+      "label" : "item_id",
+      "jdbcType" : 4,
+      "typeName" : "int4",
+      "precision" : 10,
+      "scale" : 0,
+      "nullable" : 2
+    } ]
+  },
+  "originalExplain" : [ "HashAggregate", "  Group Key: items.id", "  ->  Append", "        ->  Bitmap Heap Scan on items", "              Recheck Cond: (id < 0)", "              ->  Bitmap Index Scan on items_pkey", "                    Index Cond: (id < 0)", "        ->  Bitmap Heap Scan on items items_1", "              Recheck Cond: (id >= 0)", "              ->  Bitmap Index Scan on items_pkey", "                    Index Cond: (id >= 0)" ],
+  "loadedMetadata" : [ {
+    "schema" : "vkr007_13",
+    "table" : "items",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "id",
+      "attnotnull" : true
+    } ],
+    "constraints" : [ {
+      "oid" : 16487,
+      "conname" : "items_id_not_null",
+      "contype" : "n",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    }, {
+      "oid" : 16489,
+      "conname" : "items_pkey",
+      "contype" : "p",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    } ],
+    "indexes" : [ {
+      "indexrelid" : 16488,
+      "indisunique" : true,
+      "indisvalid" : true,
+      "indisready" : true,
+      "indimmediate" : true,
+      "indnullsnotdistinct" : false,
+      "indkey" : "1"
+    } ],
+    "loaded" : true,
+    "fields" : [ {
+      "type" : "INTEGER NOT NULL",
+      "name" : "id",
+      "nullable" : false
+    } ],
+    "keys" : [ [ 0 ] ]
+  } ],
+  "loaderStatus" : "success",
+  "initialRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Поддерживается один SELECT без CTE и операций над множествами.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "initialProperties" : [ {
+    "kind" : "union",
+    "nodeId" : 19,
+    "scopeId" : 19,
+    "status" : "PROVED",
+    "reason" : "",
+    "obligations" : 4,
+    "representation" : "enumeration",
+    "elapsedMillis" : 15.924946
+  }, {
+    "kind" : "empty",
+    "nodeId" : 14,
+    "scopeId" : 14,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 1.202263
+  }, {
+    "kind" : "empty",
+    "nodeId" : 17,
+    "scopeId" : 17,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 0.967853
+  } ],
+  "initialPlan" : "LogicalUnion(all=[false])\n  LogicalProject(item_id=[$0])\n    LogicalFilter(condition=[<($0, 0)])\n      LogicalTableScan(table=[[vkr007_13, items]])\n  LogicalProject(item_id=[$0])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_13, items]])\n",
+  "initialTree" : {
+    "id" : 19,
+    "type" : "LogicalUnion",
+    "attributes" : {
+      "all" : "false"
+    },
+    "fields" : [ "item_id: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 15,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "item_id" : "$0"
+      },
+      "fields" : [ "item_id: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 14,
+        "type" : "LogicalFilter",
+        "attributes" : {
+          "condition" : "<($0, 0)"
+        },
+        "fields" : [ "id: INTEGER NOT NULL" ],
+        "inputs" : [ {
+          "id" : 13,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr007_13, items]"
+          },
+          "fields" : [ "id: INTEGER NOT NULL" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    }, {
+      "id" : 18,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "item_id" : "$0"
+      },
+      "fields" : [ "item_id: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 17,
+        "type" : "LogicalFilter",
+        "attributes" : {
+          "condition" : ">=($0, 0)"
+        },
+        "fields" : [ "id: INTEGER NOT NULL" ],
+        "inputs" : [ {
+          "id" : 16,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr007_13, items]"
+          },
+          "fields" : [ "id: INTEGER NOT NULL" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "finalRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Поддерживается один SELECT без CTE и операций над множествами.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "finalProperties" : [ {
+    "kind" : "empty",
+    "nodeId" : 34,
+    "scopeId" : 34,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 9.968592
+  }, {
+    "kind" : "empty",
+    "nodeId" : 37,
+    "scopeId" : 37,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 1.602211
+  } ],
+  "finalPlan" : "LogicalUnion(all=[true])\n  LogicalProject(item_id=[$0])\n    LogicalFilter(condition=[<($0, 0)])\n      LogicalTableScan(table=[[vkr007_13, items]])\n  LogicalProject(item_id=[$0])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_13, items]])\n",
+  "finalTree" : {
+    "id" : 39,
+    "type" : "LogicalUnion",
+    "attributes" : {
+      "all" : "true"
+    },
+    "fields" : [ "item_id: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 35,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "item_id" : "$0"
+      },
+      "fields" : [ "item_id: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 34,
+        "type" : "LogicalFilter",
+        "attributes" : {
+          "condition" : "<($0, 0)"
+        },
+        "fields" : [ "id: INTEGER NOT NULL" ],
+        "inputs" : [ {
+          "id" : 33,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr007_13, items]"
+          },
+          "fields" : [ "id: INTEGER NOT NULL" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    }, {
+      "id" : 38,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "item_id" : "$0"
+      },
+      "fields" : [ "item_id: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 37,
+        "type" : "LogicalFilter",
+        "attributes" : {
+          "condition" : ">=($0, 0)"
+        },
+        "fields" : [ "id: INTEGER NOT NULL" ],
+        "inputs" : [ {
+          "id" : 36,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr007_13, items]"
+          },
+          "fields" : [ "id: INTEGER NOT NULL" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "changed" : true,
+  "emittedSql" : "SELECT id AS item_id\nFROM vkr007_13.items\nWHERE id < 0\nUNION ALL\nSELECT id AS item_id\nFROM vkr007_13.items\nWHERE id >= 0",
+  "analyzerStatus" : "success",
+  "emitted" : {
+    "nullCountsByColumn" : [ 0 ],
+    "rows" : [ [ -5 ], [ 0 ], [ 8 ] ],
+    "rowCount" : 3,
+    "metadata" : [ {
+      "label" : "item_id",
+      "jdbcType" : 4,
+      "typeName" : "int4",
+      "precision" : 10,
+      "scale" : 0,
+      "nullable" : 2
+    } ]
+  },
+  "emittedExplain" : [ "Append", "  ->  Bitmap Heap Scan on items", "        Recheck Cond: (id < 0)", "        ->  Bitmap Index Scan on items_pkey", "              Index Cond: (id < 0)", "  ->  Bitmap Heap Scan on items items_1", "        Recheck Cond: (id >= 0)", "        ->  Bitmap Index Scan on items_pkey", "              Index Cond: (id >= 0)" ],
+  "emittedStatus" : "success",
+  "bagDifference" : [ {
+    "differences" : 0
+  } ],
+  "oracleStatus" : "success",
+  "captureStatus" : "completed",
+  "transactionRolledBack" : true
+}

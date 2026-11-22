@@ -1,0 +1,101 @@
+{
+  "id": "ERROR-DEMAND-MINIMAL-GATE-SPEC-REVIEW-001",
+  "at": "2026-11-22T01:19:05.717516+00:00",
+  "status": "on_paper_only_no_implementation_or_runtime",
+  "position": "Ordinary phase-aware typed interval analysis is the implementation baseline itself; no SMT, CHECK importer, proof certificate or new framework. This spec extends016B conservative eligibility only. It does not assert novel reasoning.",
+  "minimal_contract": {
+    "query": "SELECT DISTINCT id[, ABS(k) AS simple_alias] FROM schema.table [WHERE W] ORDER BY id [ASC] LIMIT n [OFFSET m] (equivalent explicitOFFSET/FETCH only if frozenparsermappinghandled). One base relation; no joins/subqueries/functions except explicitlyallowedprojectionABS/noGROUP/HAVING/windows/QUALIFY/hints/orderextras.",
+    "identity": "Actualvalidatedtypedbinding for id/k and original/validatedAST correspondence required. id is a current trustednonnullableuniquePK projectedunchanged and soleORDERkey, giving totalorder. Stockloaderattnotnull/keyflags alone are known insufficient for fulltrust; experiment may adopt explicitcataloggatevalidatingPK/NN atfixture setup, but mustname/record assumption rather than pretendgeneralproductfix.",
+    "types": "id and ABSargument exactlybuiltinpg_catalogint4, operatorresolvedasbuiltinint4ABS returningint4; rejectimplicit/explicitcasts, decimalcoercion, overloadedoperators/types/ambiguousaliases. Optionaldirectint4/bool projections canreuse016Bonlyifspecified.",
+    "counts": "LIMIT/OFFSET exactnonnegativeint4constants, rejectparameters/expressions/overflowcounts. ORDERBYid alias/ordinal forms excluded from smallestnewscope unlessexisting016B typedbindingpathfaithfullyreused.",
+    "wholeWHERE": "Use016Bprimitive grammar recursively: typedrefs/int4exactliterals/boolliterals, same-typecomparisons, booleanops/nulltests only. Every subtree total independently on wholetypedinput. Functions/arithmetic/casts/subqueries/unknownoperators refused eveniftextuallyguarded orlaternormalizedaway.",
+    "errors_and_NULL": "ABS(NULL) yieldsNULL and is total; nullableargumentrequiresnoNNassumption fordefinedness. Its nonnullvalueintervalmustexcludeminint. NULLpredicate outcomes followSQL3VL; survivorrefinementusesWHEREISTRUE, notlogicaltwo-valuedidentity."
+  },
+  "pseudocode": [
+    "gate(originalAst, validatedAst, typedRel, trustedFrame):",
+    "  require candidate route is named redundant-distinct; do not widen other rewrite paths.",
+    "  if no pagination: retain existing016B behavior unchanged, outside this newgateclaim.",
+    "  require exact allowedqueryshape, tablebinding, builtintypes, trueprojectedPKid, ORDERBYthatid, staticcounts.",
+    "  require originalAST + validatedAST + everytypedRelnode/expression correspond to allowedroles; ifunsupported/unmapped/simplifiedpartialoriginalexpression then REFUSE.",
+    "  require totalPrimitiveWHERE(original,validated,typedFilter): recursivewhitelist acrosswholeWHERE, before ANYintervalrefinement. This rejects bothorders(k>=0 AND ABS(k)>=0) and allcasts.",
+    "  D := perboundcolumn {nonnullinterval:[-2147483648,2147483647], mayNull:actualtrustedtyping}; noCHECKfacts, nosamplevalues.",
+    "  DW := refineTrue(W,D) with soundtypedSQL3VLintervaltransfer. Unsupportedrefinement fallsbacktoD, neverguesses. ForAND intersectsoundcomponentconstraints afterwholeWtotal. ForOR join/convexhullbranchdomains conservatively. ForNOT eitherimplemented3VLtransferorreturnD. DetectbottomwithoutusingittobypassAST/typechecks.",
+    "  for eachprojectedexpression E: if directallowedref/literal then total; else require exactbuiltinABS(int4boundcolumnk), and (DW.nonnullinterval(k)excludesMININT or DW has no nonnullk survivors). Ifnot, REFUSE.",
+    "  require actualtypedORDERresolvesonlytoprojectedtrustedPKid; noextraORDER-onlyexpressions. Its totality holdswithoutdatafacts. Verifypaginationexpressionsseparately.",
+    "  require dedupredundancy stillestablished by actualnamedkeypremise; intervaltotalityalone isnotuniqueness.",
+    "  ACCEPT_DISTINCT_REMOVAL with trace {bindings,primitiveWHEREpassed,survivorintervals,projectiontotality,order/countchecks}; otherwiseREFUSE unchangedSQL.",
+    "  finalcandidate must be sameAST exceptDISTINCT removal; preserveactualsql/fullmetadata/SQLSTATE/orderedsequencechecks inexperiment."
+  ],
+  "sound_refinement_minimum": [
+    "Implement only refcomparisonliteral forms k>=c,k>c,k<=c,k<c,k=c withint4literal and reversedoperand equivalents. Strictbounds use mathematicalintegeradjustment, clampinint4range; nohostintoverflow. ComparisonISTRUE impliesbothoperandsnonnull; preserveNULLdomainseparately.",
+    "k IS NOT NULL clearsmayNull butdoesnotexcludeint4MIN; k IS NULL yieldsNULL-onlydomain. k>=0 yields[0,MAX]nonnull; k>MIN yields[MIN+1,MAX].",
+    "WholeWHEREtotal isestablishedbeforeANDintersection; noleft-to-rightpartialexpressionguard. OR requiresunionoverapprox; k>=0 OR k IS NULL canallowprojectedABS because nonnullbranchsafe, whereas k>=0 OR id=1 mayleaveminincluded. OptionalNOTrefinementmaybeomittedconservatively.",
+    "Ifcolumnhasnovalidatedbindingorpredicatecomparisontypechanges,REFUSEshape ratherthanquietlyusinguntypednameintervals. Empty-domain safetyisconditionalproofonly; retainquery/metadataoraclesanddonotclaimcurrentdataempty."
+  ],
+  "six_case_matrix": [
+    {
+      "id": "M1-L01-risky",
+      "reuse": "015L01, also016L01",
+      "shape": "SELECTDISTINCTid,ABS(k)...ORDERBYidLIMIT1; noWHERE; kint4NOTNULL, trueidPK",
+      "logic_label": "REFUSE_NEW_TOTALITY: k mayequalMININT underdeclaredschema, regardlesssamples.",
+      "stock": "Namedremovalobservedchanged015/016; error22003→successwitnessalreadyrecorded.",
+      "016B": "REFUSE",
+      "newgate": "REFUSE"
+    },
+    {
+      "id": "M2-L02-sample-safe",
+      "reuse": "015L02/016L02sameDDL/safeactualrows",
+      "shape": "SameSQL/schemaasM1; samplevaluesavoidMININT",
+      "logic_label": "REFUSE_NEW_TOTALITY: schemaadmitsMININT, safesamplecannotchangelabel.",
+      "stock": "Changedobserved; samplesuccessesmatched",
+      "016B": "REFUSE",
+      "newgate": "REFUSE"
+    },
+    {
+      "id": "M3-N05-primitive-positive",
+      "reuse": "016N05 rawkey+int4/boolWHERE+aliasORDER/LIMIT",
+      "shape": "Onlyprimitiveprojection/WHERE, ORDERaliasmustresolveexactid.",
+      "logic_label": "TOTALPRIMITIVE; existing016Bacceptancecontrol.",
+      "stock": "Changedobserved",
+      "016B": "ACCEPTobserved",
+      "newgate": "ACCEPTonlyifexistingtypedaliasmappingexplicitlyreused; otherwiseOUTSIDEminimalshape,recordratherthanaltercase. Preferredstrictminimalcontrol isdirectORDERBYid variantfrozenasnewderivedcase."
+    },
+    {
+      "id": "M4-N07-partialWHERE",
+      "reuse": "016N07 rawprojection+WHEREABS(k)>=0",
+      "shape": "PartialfunctioninWHERE, evenifprojectionrawid",
+      "logic_label": "REFUSEbecausewholeWHEREcontainsunmodeledpartialoperation; observedALLsuccessnotcertificate.",
+      "stock": "Changedobserved; noactualmismatchfound",
+      "016B": "REFUSE",
+      "newgate": "REFUSE"
+    },
+    {
+      "id": "M5-postfilter-ABS-positive",
+      "reuse": "NewlogicalvariationofL01, samebindings/PK/ORDER/LIMIT addingtotalWHEREk>=0",
+      "shape": "SELECTDISTINCTid,ABS(k)...WHEREk>=0ORDERBYidLIMIT1OFFSET0",
+      "logic_label": "ACCEPT: WHEREtotal, allsurvivorsnonnullk>=0, projectedABSdefined; strictprojectedidPKdedupredundant/orderdeterministic.",
+      "stock": "Expectednamedremovalifactualplannerroutepreserved,notyetexecuted",
+      "016B": "REFUSEfunctionbydesign",
+      "newgate": "ACCEPTpredictedfromcontract,notfromsample"
+    },
+    {
+      "id": "M6-AND-phase-negative",
+      "reuse": "NewvariationofM5/N07; onecasewithtwoASTorderpermutations",
+      "shape": "WHEREk>=0ANDABS(k)>=0; pairedpermutationWHEREABS(k)>=0ANDk>=0; projectedABS/idORDERLIMITsame",
+      "logic_label": "REFUSEboth: totalityofWHERErequiredonprefilterdomainincludesMININT; ANDorderisnotprotection. Onephasecontrastcase; preservebothpermutationsasseparatecapturesifexecuted.",
+      "stock": "Noerroroutcomepredictionfromlogic; actualoutputandSQLSTATEwouldbeobserved",
+      "016B": "REFUSEboth",
+      "newgate": "REFUSEboth"
+    }
+  ],
+  "matrix_comparability": "M3mustnotbequietlyclaimedacceptedifminimalgateexcludesitsalias. Smallestsixcaseexperiment canreuse016B aliasresolutioncode toadmitexactN05, orfreezeanexplicitderiveddirectORDERBYidcontrol beforeexecution; labelitderivednotbyteidenticalreuse. M6contains2permutationsmeaningsevenactualcapturesperarmifsixlogicalcasesareexecuted. Do notmisreportdenominator.",
+  "what_comparison_lacks": [
+    "NoimplementationexistsforwholeWHEREchecked-before-refinement, sound3VLintervaldomain, ABSbuiltinbindingorAST↔Rexdemandmapping. NeedfreezeisolatedSqlRewrite-onlynewgatepatchandtraceformat; leaveworker/loaderunchangedandstatetrustedframeassumptions.",
+    "Chooseactual016Bcopyasbaseline, stockpinnedcopy,andnewcopywithonlygatechange. GatecanreuseexistingtypedAST/Relwhitelistandpaginationdetection; do notcombine012/017/020changes. IfnewtrustedPKcataloggateaddedharnessmustapplyequallytoallarms,reportseparatefromproduct.",
+    "Needexactfixturefreezeandactualinitialnamedrule/property/plan toconfirmreachableDISTINCTroute; symbolicpredictiondoesnotensureCalcitekeepssameplan.",
+    "Needactualorderedresult/SQLSTATE/fullJDBCmetadataoracleperarm, original/candidateindependentsavepoints, failedattemptpreservation. Existing014/015/016harnesspiecescanbereusedwithoutperformanceclaim.",
+    "TraceREFUSEdoesnotprovethesubmittedoriginalquerysafe; itonlydeclinesrewrite. Modelscopeassumptionsandknownloaderbugsremainexplicit."
+  ],
+  "immediate_counterexample_to_ambitious_thesis": "No new counterexample to the narrowly stated gate is established onpaper; however M1/M2 instantly refute any claim sample-safeABSorNNalonejustifiestotality, and M6refutesASTANDguardreasoning. The broaderresearchnoveltythesisisalreadychallenged: thisgateisastandardphase-awareintervalinterpreterwithsamefacts,notanewsolvermechanism. IfpromotionisclaimedfromM5alone,thebaselineisexactlytheimplementationandthereisnoadditionalmethodadvantage.",
+  "stop_boundary": "Onefiniteeligibility/semanticcomparisononlyifseparatelyauthorized. Noarticles, CHECKimport, SMTerrorstate, generalcertificateframework, newruntimeorcodeinthisreview."
+}

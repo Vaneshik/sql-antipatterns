@@ -1,0 +1,54 @@
+{
+  "cycle": "086",
+  "title": "085 против готового редакторского извлечения подграфа Node-RED",
+  "scope": "One ready tool, official subflow guide plus one bounded source function. No runtime, repository-wide absence audit, fixtures or prototype.",
+  "dedup": "rg Node-RED/nodered across08*.json returned no hits;084Nominal Adapton remains known runtime baseline.",
+  "sources": [
+    {
+      "url": "https://nodered.org/docs/user-guide/editor/workspace/subflows",
+      "version": "Current unversioned official guide read this cycle; release correspondence unknown.",
+      "read_scope": "Creating/converting/editing subflows; Inputs & Outputs; per-instance properties; deletion.",
+      "facts": "Selected nodes can become a reusable subflow, replaced by an instance. Instances refer to a template editable from the instance dialog. Per-instance properties become environment variables. Conversion permits incoming wires to only one selected node; recursive self-containment is prohibited."
+    },
+    {
+      "url": "https://github.com/node-red/node-red/blob/4.0.9/packages/node_modules/%40node-red/editor-client/src/js/ui/subflow.js#L640",
+      "raw_url": "https://raw.githubusercontent.com/node-red/node-red/4.0.9/packages/node_modules/@node-red/editor-client/src/js/ui/subflow.js",
+      "pin": "Release tag4.0.9, not resolved commit SHA; no current-version claim.",
+      "read_scope": "Web-rendered lines597–846 (offset numbering). Parent independently read physical raw lines640–908, including moveNodeToTab867 and history.push902, corroborating these bounded claims; see086-editor-check-root.json.",
+      "facts": "Conversion collects selection and boundary links, rejects multiple input destinations, creates fresh template/instance IDs and ports, rewires boundaries, moves selected nodes to the template and records history. refresh selects instances by template ID. The moved node objects are passed to moveNodeToTab; this function does not explicitly replace their IDs. The callee was not audited."
+    }
+  ],
+  "operation_comparison": [
+    {
+      "085part": "Extract editable subpipeline and reconstruct boundary references",
+      "coverage": "Substantially ready: selection-to-subflow performs extraction, boundary analysis, rewiring and history. Merely packaging these steps is reuse.",
+      "limit": "One-input restriction and specific Node-RED graph semantics; not a universal typed-document converter."
+    },
+    {
+      "085part": "Shared versus independent relation",
+      "coverage": "Shared template identity across separately configured instances is documented.",
+      "limit": "Sharing a definition is not sharing a single executed computation/result. Independent template-fork/copy with mixed external relations was not verified in the selected source; UNKNOWN, not absent."
+    },
+    {
+      "085part": "Persistent identity under structural edit",
+      "coverage": "Fresh container/instance identity plus moved existing node objects is directly visible.",
+      "limit": "End-to-end persistence through moveNodeToTab, deploy and execution was not established. No from-scratch-equivalence or cache behavior inferred."
+    },
+    {
+      "085part": "Map editor identity to incremental runtime identity",
+      "coverage": "Not established by the guide or selected editor function.",
+      "limit": "Node IDs, template IDs, per-instance execution identity and reusable cached results must remain distinct. Correct Node-RED editing does not itself provide Nominal Adapton semantics."
+    }
+  ],
+  "strong_same_information_baseline": "Native extraction/template editing/per-instance configuration and history, plus expert explicit share/fork choices and a correct identity adapter to the same named runtime. Give baseline the same graph, correspondence, intended relationships and effect model. If other native copy operations are needed, verify them before comparison; do not replace them with blind copying.",
+  "costs_and_outcome": "Count relation entry, extraction/copy choices, mapping/rewiring review, identity adaptation, first execution, graph storage and all demanded updates. Compare correct declared relations and complete task effort separately from runtime recomputation. No timing or user benefit measured.",
+  "085_claim_revision": "The extraction→boundary-rewiring→identity-bearing edit/history portion is already concrete ready functionality. Thus085 cannot claim a new structured-extraction mechanism. Remaining connection to named runtime is currently an engineering integration hypothesis with no demonstrated mechanical advantage over native editor plus correct adapter.",
+  "disposition": "Reuse is the default for demonstrated overlap. Mixed independent/shared fork support and cache-identity integration remain unknown in this bounded read; their unknown status is not a novelty argument. Do not create a narrower follow-on hypothesis merely to evade native coverage.",
+  "negative_condition": "If native editor operations plus the same explicit map already satisfy the intended edit with equal or less effort, the extra planner contributes no distinct value. External effects or different runtime semantics may also make the proposed pure computation-document model inapplicable.",
+  "root_scope_correction": {
+    "reference": "evidence/086-editor-check-root.json",
+    "initial_reported_scope": "convertToSubflow597–846; physical numbering was inaccurate for tagged rawsource.",
+    "verified_scope": "Root actual rawphysical640–908 completeconvertToSubflow, including move867/history902. refresh/actionregistration not independentlyreadbyroot.",
+    "effect": "Substantiveextraction/rewiring/historyclaims corroborated; no runtime/identity guarantee added."
+  }
+}

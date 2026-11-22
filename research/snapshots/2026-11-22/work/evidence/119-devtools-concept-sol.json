@@ -1,0 +1,60 @@
+{
+  "id": "119-DEVTOOLS-CONCEPT-SOL",
+  "date": "2026-11-22",
+  "title": "Проверяемое сопровождение моделей безопасности приложения при изменении API",
+  "contribution_type": "Прежде всего инженерная и эмпирическая ВКР: предметные модели анализа, независимые задачи и сравнение целых процессов. Новый taint/repairalgorithm не заявлен.",
+  "scope": "Одна широкая developer/securitytools концепция из118 и полной112карты. Локальный синтез, не sourcehunt/реализация/выборпобедителя.",
+  "user_job_and_consumer": "Сопровождающий приложения или платформенной команды меняет framework/API и должен довести используемые securitychecks до нового кода: какие API являются источниками/приёмниками данных, какие пути действительно требуют внимания и какие модели анализа нужно изменить. Потребитель результата — владелец securityanalysis/кодовойбазы, не конечный пользователь приложения.",
+  "grounding_and_fit": "118IRIS даёт реальный метод infermodels→staticpaths, а не firsthandrequest на предлагаемый продукт.109migration подтверждает координированное обновление зависимостей;113практика описывает сопровождение rules. Их объединение в задачу изменения taintmodels — наша постановка, не один наблюдённый sourceincident. Применимость к конкретному стеку требует отдельного подтверждения.",
+  "old_new_operation": {
+    "old": "IRIS: исходный repo/CWE→inferredspecifications→candidatepaths. Обычный expertworkflow: вручную добавить/обновить custommodels, запустить CodeQL и разобрать findings. SAN2PATCH — отдельный log-to-patchworkflow, не требуется для каждого finding.",
+    "new_input": "Две версии разрешённого приложения/его API, явно выбранный CWEscope, текущие nativecustommodels, независимо заданные примеры допустимого и недопустимого прохождения данных, build/analysisconfiguration и ownerdeclarations о изменившемся trustboundary.",
+    "new_action": [
+      "Извлечь модельные изменения-кандидаты для API, которых коснулась миграция; специалист редактирует конкретные custommodeldefinitions, не просто принимает alert.",
+      "Использовать готовый анализатор с baseline и изменёнными моделями на заданных версиях; проверить каждый modelchange по независимым expectedflows и посмотреть, какие реальные findings появились/исчезли.",
+      "Выпустить reviewablemodelpatch и проверки для обычного toolrepository. Не подавлять путь только потому, что LLMназвал егоfalsepositive; неполные expectations оставить явно ограниченными."
+    ],
+    "new_output": "Версионируемый patch к nativeanalysismodels вместе с независимыми modelregressionchecks и разбором изменений результатов. Это исполнимый для готового инструмента артефакт сопровождения, не новая диаграмма/approvalledger/ещё scanner.",
+    "authored_structural_delta": "Единица работы — изменение и проверка переиспользуемой модели инструмента после эволюции приложения, а не отдельный vulnerabilityreport или programrepairpatch. Однако custommodelauthoring+regression известны: отличительный новый алгоритм не установлен. Инженерная связка и эмпирическое сравнение остаются честными вариантами."
+  },
+  "borrowed_whole_methods": [
+    {
+      "ref": "evidence/118-security-methods-sol.json#S118-SPEC-TO-SECURITY-PATH",
+      "borrow": "IRIScandidateAPI/specauthoring и CodeQLwhole-repopaths; learnedspecs как редактируемые кандидаты, не authoritativefacts."
+    },
+    {
+      "ref": "evidence/101-migration-policy-ready-challenge-sol.json",
+      "borrow": "Сильный wholeworkflow model/referencecontract+expert+checks; partialintent не автоматическиcompletecontract. CedarиCodeQLнеобъявляютсявзаимозаменяемыми."
+    },
+    {
+      "ref": "evidence/113-tool-lifecycle-tasks-sol.json#T113-RULE-MAINTENANCE",
+      "borrow": "Реальный owner/triage/modelorcheckrevision; clicks/acceptedchange не correctnessoracle."
+    },
+    {
+      "ref": "evidence/112-evidence-reconciliation-sol.json",
+      "borrow": "Разделять sourceavailability/task/execution/effect, schema/meaning и model/deploymentguarantees."
+    },
+    {
+      "ref": "evidence/118-security-methods-sol.json#S118-LOG-TO-CANDIDATE-PATCH",
+      "borrow": "Independentvalidationoutsidegeneration; не переноситьSAN2PATCHgeneration-onlyinputclaim на wholemodelworkflow и не запускатьrepairпоумолчанию."
+    }
+  ],
+  "authored_unexecuted_example": "При переходе на новый webframework старый custommodel распознавал requestparameterAPI, а новый API ещё не описан. Owner задаёт, какие входы недоверенные, и отдельные примеры sanitization/допустимого использования. Предлагаемый результат — изменённая nativeмодель с проверками ожидаемых flows. Совпадение имён старого/newметода не устанавливает одинаковыйtrustboundary. Пример не реконструкция реального118case; код и fixtures не создавались.",
+  "strong_same_information_whole_baseline": "CodeQL с экспертно написанными customsource/sink/sanitizermodels и теми же old/newrepos, docs, ownerdeclarations, expectedflows и buildconfiguration; обычные querytests/review/CI и полный triage. РазрешеныIRISкакготовыйпомощник и существующие modelauthoringtools. Не сравнивать с одними builtinmodels или слепым LLMprompt. Nativeexpert вправе создать ровно тот же patch/testpackage.",
+  "native_fully_sufficient": "Framework уже поддержан точными nativeмоделями либо эксперт быстро обновляет один понятный model и готовые tests. В этом случае никакой новый инструмент не нужен; допустим результат сравнения, подтверждающийreuse.",
+  "material_readiness": {
+    "available": "118прочитанныеprimarymethods/benchmarkdescriptions; локальные selectedSQL/schema/plan/diffassets как возможная UIопора;113сохранённые task/practitioneraccounts.",
+    "unknown_or_extra": "Actualpermittedold/newapplicationtasks, authoritativetrustboundaryspecifications, независимые expectedflows, поддержанная currentCodeQL/custommodelAPI и runnablebuilds. Artifactrepos/licenses/setup118неаудировались. CurrentCodex/SolнеравенотдельномуproviderAPI; такого доступа не предполагается.",
+    "not_gate": "Независимо созданные controlledmodelmigrationtasks допустимы, productiondataset не обязателен. Но сейчас corpus/modelpatch/testimplementation отсутствуют."
+  },
+  "evaluation_idea": {
+    "independent_expectations": "До outputs зафиксировать разрешённые trustboundary/expectedflowobligations и допустимые modelchanges; владелец/автор taskspecification отдельно от generatedmodel. Incompleteexpectations проверяют только заявленное, не всю securitypolicy.",
+    "correctness": "Modelpatch и анализ удовлетворяют independentpositive/negativeflowtests и не теряют заранее объявленные нужные findings. Нет securityproofизfinitepass и нет exploittruthизstaticpath.",
+    "outcome": "Законченный пригодный к nativeimport/review modelpatch+regressionchecks и правильный разбор результатов; human/tooladoptionbenefit отдельно.",
+    "full_costs": "Получениеversions/docs/ownerrequirements; build/modelencoding/testauthoring; generatedcandidates/analysis/triage; false-negativeinvestigation; review/integration и дальнейшее сопровождение. Не считать labels/expertknowledge бесплатными.",
+    "falsifier": "Same-infoexpert/nativeworkflow выпускает столь же корректные модели и проверки с равными/меньшими полными затратами; либо proposedadapter скрывает потерянные findings/навязывает inferredtrustboundary. Тогдаreuse/отрицательный empiricalresult, без новогоtinyexceptionдляспасенияновизны."
+  },
+  "boundaries_distance_overlap": "Standaloneapplicationsecurity/devtools ВКР, SQLнеforceddomain. Близость к112toolmaintenance/108migration/110corpus и старымrulecontracts отмечена: не новыйmodelinference или regressionprinciple. Sourcecompile/AST/metadata не purpose/authority/securityguarantee; matchingdeveloperpatch не единственный oracle.",
+  "conclusion": "Возможна содержательная engineering/empiricalработа о сопровождении моделей анализа, даже если сами generation/taint/testingоперации уже готовые. Глобальная новизна и собственная польза не установлены; альтернативы карты остаются открыты.",
+  "stop": "No newsource/install/runtime/scan/attack/private/outreach/prototype/shared maps/state/report edits/winner."
+}

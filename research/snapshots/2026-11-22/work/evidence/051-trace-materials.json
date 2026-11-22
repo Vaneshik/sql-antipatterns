@@ -1,0 +1,84 @@
+{
+  "id": "051-TRACE-MATERIALS",
+  "date_utc": "2026-11-22T03:30:22.301813+00:00",
+  "status": "NOT_READY_AS_OBSERVED_CROSS_LAYER_FAILURE_TRACE",
+  "selection": "One official Pivot Tracing repository; recursive filename inventory and READMEs, exactly two relevant test files read. Stop without hunting for another dataset.",
+  "repository": {
+    "url": "https://github.com/brownsys/tracing-framework",
+    "commit": "016027d8dbba2795f1903fa80b5ab8073919ed83",
+    "tree_sha": "de16d04bd258411653fce855035b8510eae49e4b",
+    "inventory_scope": "Repository tree filenames only; filtered sample/example/test paths, inspected two integration tests, not all repository contents."
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "url": "https://github.com/brownsys/tracing-framework/blob/016027d8dbba2795f1903fa80b5ab8073919ed83/README.md",
+      "sha256": "7a502c669ef8ba3db94f86538039b7bbb89de8a02d42ef62e25265f32ad52ba4",
+      "bytes": 3538,
+      "read_scope": "Entire file",
+      "kind": "readme"
+    },
+    {
+      "path": "pivottracing/test/README.md",
+      "url": "https://github.com/brownsys/tracing-framework/blob/016027d8dbba2795f1903fa80b5ab8073919ed83/pivottracing/test/README.md",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "read_scope": "Entire file",
+      "kind": "readme"
+    },
+    {
+      "path": "pivottracing/test/src/test/java/edu/brown/cs/systems/pivottracing/TestPivotTracing1.java",
+      "url": "https://github.com/brownsys/tracing-framework/blob/016027d8dbba2795f1903fa80b5ab8073919ed83/pivottracing/test/src/test/java/edu/brown/cs/systems/pivottracing/TestPivotTracing1.java",
+      "sha256": "7cb6ccdaa9a565c37014d11c7ca93603a3ac5d041c953ad0f7775c48d320e7b9",
+      "bytes": 2622,
+      "read_scope": "Entire file",
+      "kind": "synthetic test source"
+    },
+    {
+      "path": "pivottracing/test/src/test/java/edu/brown/cs/systems/pivottracing/TestPivotTracing2.java",
+      "url": "https://github.com/brownsys/tracing-framework/blob/016027d8dbba2795f1903fa80b5ab8073919ed83/pivottracing/test/src/test/java/edu/brown/cs/systems/pivottracing/TestPivotTracing2.java",
+      "sha256": "b1cd7ff04d456d533c55aa7be9b1fc1a7344a04e1966b7ff9e5d7e4ea35e3226",
+      "bytes": 5590,
+      "read_scope": "Entire file",
+      "kind": "synthetic test source"
+    }
+  ],
+  "actual_material": {
+    "TestPivotTracing1": "Source generates1000 local myMethod1 calls with hello and deterministic pseudo-random integer b; installs MAX(b) query. Assertions require one aggregate group and result in10000..20000, followed by an empty report.",
+    "TestPivotTracing2": "Source installs two independent queries selecting argument a at myMethod1/myMethod2. Synthetic phases generate1000 hello1 tuples for first query,1000 hello2 for second, then both; asserts expected tuple lists and empty reports between phases.",
+    "available_fields": [
+      "Method tracepoint identity",
+      "Synthetic arguments a:string,b:int",
+      "Query/callback separation",
+      "Program-order phases and expected output tuple counts/values"
+    ],
+    "not_actual_recorded_trace": "Neither inspected test is a saved observed event log. Expected records are constructed inside test code, not independent human failure/localization labels. Tests not executed.",
+    "correlation_and_order": "Two distinct query streams and sequential phases exist in source. No happened-before join, cross-process event identity, timestamped request trace or session/entity correlation is supplied by these two tests."
+  },
+  "readme_findings": "Repository identifies instrumentation libraries and baggage request propagation; it points to pre-instrumented HDFS/YARN/MapReduce. Test README is empty. Advertised instrumentation availability does not supply captured failure records.",
+  "missing_for050": [
+    "Real observed application/ORM/driver/DB event records",
+    "Session/customer/entity identity across requests",
+    "Transaction commit and afterCommit/session refresh links",
+    "Independent failure cause or expected localization label",
+    "Coverage/sampling/completeness description for missing events"
+  ],
+  "claims_this_can_test": [
+    "A future isolated run could check synthetic event capture/query separation and aggregate/tuple output against source assertions.",
+    "Static reading establishes inspectable test source and exact supplied fields, rather than only a repository advertisement."
+  ],
+  "claims_this_cannot_test": [
+    "Cross-layer localization benefit for049stale-sessionFK,preSQLCriteria ordriverhandshake",
+    "Correct causal attribution from a real application trace",
+    "Human usefulness, localization accuracy or benchmark readiness",
+    "Absence of suitable materials elsewhere in the repository or globally"
+  ],
+  "strongest_baseline": "The tests themselves/native Pivot assertions for instrumentation behavior; manual same-record inspection for any future actual trace. No independent failure localization comparison is currently possible.",
+  "conclusion": "Official executable-looking synthetic tests are available, but this bounded selection does not close the real correlated failure-trace gap. Do not implement a cross-layer framework on the premise that public evaluation data are ready.",
+  "limits": [
+    "No installation/build/runtime/benchmark",
+    "No application data or production queries accessed",
+    "No additional corpus/fixture creation",
+    "No product/main/state changes"
+  ]
+}

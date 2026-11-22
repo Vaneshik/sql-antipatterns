@@ -1,0 +1,54 @@
+{
+  "id": "CYCLE022-STOCK-FRIENDLY-PREFLIGHT",
+  "at": "2026-11-22T00:33:20.664356+00:00",
+  "status": "static_feasibility_only_no_runtime_no_code_changes",
+  "query": "SELECT DISTINCT a,b FROM schema.t; builtin int4 NOT NULL a/b; independent ordinary immediate full UNIQUE(a), UNIQUE(b); optional duplicate physical indexes per key",
+  "verdict": "Stock path can represent both distinct logical keys and multiple physical indexes, but loses physical index identity at loader output. Duplicate indexes survive as duplicate key arrays, not independent logical premises. Initial actual worker request must be captured before named rewrite removes DISTINCT. All predictions require runtime confirmation.",
+  "loader": {
+    "pointer": "experiments/013/stock/src/main/java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java:103-147,150-163",
+    "behavior": "Rows ordered indexrelid/position; each completed index contributes ImmutableBitSet(positions) when strict. No distinct/set dedup across indexes. indexrelid used only as temporary grouping variable and discarded; statistics expose key-position arrays only. Valid/ready/immediate/full nonexpression unique filters apply. NOT NULL checked from attributes.",
+    "predicted_keys": "With attnum1=a/attnum2=b and no dropped columns: one index each -> [[0],[1]] in index OID order; two physical indexes each -> four arrays, e.g [[0],[1],[0],[1]] in actual OID order. Order is not semantic; never assert example order without catalog record.",
+    "identity_limit": "No constraint OID/index OID/qualified binding provenance serialized in statistics; relation identity available in exported node.table qualified tuple but schema key is basename. Single explicit schema-qualified relation avoids cross-schema alias collision, not a general fix."
+  },
+  "calcite_transport": {
+    "pointers": [
+      "evidence/calcite-1.42.0/maven-sources/org/apache/calcite/schema/Statistics.java:62-89",
+      "evidence/calcite-1.42.0/maven-sources/org/apache/calcite/prepare/RelOptTableImpl.java:313-318"
+    ],
+    "behavior": "Statistics uses ImmutableList.copyOf(keys), no dedup. getKeys returns list; RelOptTableImpl delegates. isKey accepts any contained key. Thus duplicate arrays should survive these layers."
+  },
+  "export": {
+    "pointer": "experiments/013/stock/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java:127-139",
+    "behavior": "schema[basename].strict maps getKeys entries to positional lists after nullable-field filter, no dedup. nullable_unique=[] always stock. fields a/b nullable=false. Does not export OID provenance.",
+    "fact_counts": "Two distinct semantic U facts for key positions[0] and[1], regardless of two or four serialized entries. Global NN(a)/NN(b) are two additional catalog facts only if normalized-NN experiment explicitly makes them selectable; otherwise NN is frozen background and not support count. Four raw strict entries are NOT four independent logical key supports."
+  },
+  "solver": {
+    "pointers": [
+      "experiments/013/stock/src/main/resources/analysis/symbolic.py:102-112,324-338,490-521,571-597",
+      "experiments/013/stock/src/main/resources/analysis/worker.py:13-30,86-107"
+    ],
+    "behavior": "Two projected columns are active. consistency loops every strict key and adds nonnull equal-key => equal-rid implication; a/b null flags false. Distinct goal requires equal projected a,b and distinct provenance, so either singleton key can independently exclude collision. Repeated physical-key arrays merely duplicate equivalent implications. Need all-obligation replay to demonstrate each support, not just inspect raw key count.",
+    "predictions": "Initial target distinct is eligible to be discovered when Aggregate remains. Expected PROVED and two semantic singleton key supports if NN frozen; empty key subset expected collision SAT. No model execution occurred."
+  },
+  "analyzer_rewrite": {
+    "pointers": [
+      "experiments/013/stock/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:88-96,103-112,252-262",
+      "experiments/013/stock/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java:33-65,154-164",
+      "evidence/calcite-1.42.0/maven-sources/org/apache/calcite/tools/RelBuilder.java:2731-2745,5333-5340"
+    ],
+    "behavior": "withAggregateUnique(true) requests Aggregate even when input known unique; RelBuilder skips unique-elision when true. Named redundant-distinct rule can match columns-unique and remove DISTINCT. Analyzer evaluates PropertyAnalysis initially96 before rewrite; while apply(named)||applyProperties short-circuits, so actual removal may be named-rule-driven even though property initially PROVED. Following reparse/replan112 creates another worker request with no DISTINCT target. Capture initial vs later request explicitly; final SQL alone does not prove property-driven removal."
+  },
+  "minimal_instrumentation_boundaries": [
+    "Actual request capture: isolated experimental copy PropertyAnalysis after request map construction40-42 and before ProcessBuilder. Same optional vkr profileDir recording pattern012 patch40-53 can serialize request without changing payload/solver. Record invocation ordinal, exact request hash and capture file outside timing. Freeze source patch and retain every invocation.",
+    "Physical dependency provenance: if needed, isolated loader instrumentation records per-index OID and ordered attnums/compact positions/qualified relation binding while inside existing resultset104-147. Preserve the original key list and Statistic outputs byte-equivalent. Do not add physical OIDs to canonical logical fact identity or mutate worker payload unless separately frozen as an encoding change.",
+    "Support extraction remains offline diagnostic over captured INITIAL request, canonicalize key positions into two U facts; label physical index witnesses separately as alternative evidence backing same U. Removing one physical index does not remove U if another eligible same-key index remains.",
+    "If actual catalog eligibility/provenance used beyond stock accepted assumptions, freeze a separate precise gate. Stock loader does not establish all020/012 guard properties; capture logs alone are provenance, not lifetime validation.",
+    "No normalizedNN patch needed for smallest two-key support pilot: keep builtin int4/NOTNULL background fixed and enumerate four subsets of {U_a,U_b}. This avoids type-normalization change and competing interpretation of NN supports. No runtime selected or run here."
+  ],
+  "stop_checks": [
+    "Require actual loaded strict arrays and initial exported request match prediction; else stop/revise protocol before support claims.",
+    "Require initial distinct target and named-rule record present; if planner erases it unexpectedly stop, do not fabricate target.",
+    "If duplicate physical indexes produce four serialized arrays, report four entries/two semantic premises and preserve catalog mapping; do not count duplicate implications as support diversity.",
+    "No new literature/design loop; only this evidence file created."
+  ]
+}

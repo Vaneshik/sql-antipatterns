@@ -1,0 +1,82 @@
+{
+  "id": "ACCESS39-ROLE-CASE",
+  "date": "2026-11-22",
+  "status": "ONE_REAL_PUBLIC_DEVELOPER_ISSUE_WITH_ACCEPTED_FIX_AND_TEST_FIXTURE_CHANGES;notlocallyexecuted",
+  "selection": "Targetedpublicsearch forRLS/role/sessioncontext; chosePostgREST4678 because maintainer diagnosis, acceptedPR andactualpatch/testfixture evidenceavailable. Not asecurityvulnerability ormissingtenantpredicateclaim. Supabase48341 wasreadasnonselectedlead, notpooledintothiscase.",
+  "layer": "Application/APIinfrastructure role-settings lookup; not databaseengine defect, not proven RLSleak or userqueryantipattern.",
+  "issue": {
+    "url": "https://github.com/PostgREST/postgrest/issues/4678",
+    "opened": "2026-02-27",
+    "reported_versions": "PostgREST13.0.7, PostgreSQL17; logsreport17.8",
+    "read_scope": "Body/configsymptom andmaintainercommentsMarch2-3; closingPRlink",
+    "before": "Mixed-case configuredconnectionrole successfullyconnected, but role/database-settings queries reported42704 for a lowercased role thatdidnotexist. Reporterlowercasedrolename asworkaround.",
+    "maintainer_reproduction": "Create/set mixed-caserole; CURRENT_USER displayscorrectcase, CURRENT_USER::regrole failsbecause text→regrole treats unquotednamecase.",
+    "intended": "Role-settingslookup must resolveactualcurrentrole identity withoutrequiringrolerenaming."
+  },
+  "accepted_fix": {
+    "url": "https://github.com/PostgREST/postgrest/pull/4843",
+    "merged": true,
+    "merge_date": "2026-04-27",
+    "merge_commit": "bf758698b34bd8fdf2ec1c6c6412233ddb2019dc",
+    "source_commit_abbreviation": "d893ce6",
+    "read_scope": "PRbody/review/mergestate andGitHubRESTfilespatches; nofulltestexecution",
+    "before_expression": "CURRENT_USER::regrole::oid",
+    "after_expression": "quote_ident(CURRENT_USER)::regrole::oid",
+    "changed_code": {
+      "path": "src/PostgREST/Config/Database.hs",
+      "blob_sha": "bbf320b11fd10dc2f48dceee15a3357f50c1f62b",
+      "patch_scope": "queryDbSettings line106 context; queryRoleSettings145; hasParameterPrivilege170. Three role-name resolution sites."
+    },
+    "test_evidence": {
+      "mechanism": "Defaulttestauthenticator changed tomixedcase soexistingtestsettings/schemaqueries exercisequotedidentity; fixtureSQLreferencesquoted consistently. This is suite-level regressionexposure, not a newlyisolatedassertiontest.",
+      "paths": [
+        {
+          "path": "nix/tools/withTools.nix",
+          "blob": "6b17ef6f4e91218a3f7b2f111244ab06ea804d39",
+          "change": "PGUSERdefault becomesPostgrest_Test_Authenticator, commentexplicitlystatesimplicitquotingtest"
+        },
+        {
+          "path": "test/io/fixtures/roles.sql",
+          "blob": "61070d7a1ee27acccb8187a183afba9614bbae4b",
+          "change": "GRANT/ALTERROLE variable nowpsqlquotedidentifierform"
+        },
+        {
+          "path": "test/io/fixtures/schema.sql",
+          "blob": "0ca35079e20667d0c3bfc317f0309b5359115623",
+          "change": "Mixed-caseauthenticatorquoted insettings/parameterprivilegetesthelpers"
+        }
+      ],
+      "checks": "GitHubPRpage displays54/55checkspassed; notanindependentreproduction andindividualcheckmeaningnotaudited."
+    },
+    "release_context": "OfficialPostgRESTCHANGELOGsearch listsfix in14.11May4,2026; changelognotusedasruntimeverification."
+  },
+  "data_readiness": {
+    "available": [
+      "IssueexactrolecastSQLreproduction",
+      "Acceptedthree-siteproductionpatch",
+      "Pinnedmixed-casetestauthenticator/fixturechanges"
+    ],
+    "missing": [
+      "CompletehistoricalPostgRESTtestdependencyclosure andconnectionconfiguration notassembled",
+      "Noactualbefore/afterapplicationqueryresultcapture orRLS-policyfixture",
+      "Noindependenttestexecution, inabilitytoguaranteeallrole-resolutionpathscovered"
+    ],
+    "privacy": "Do notretainreporterconnectionURLs/addresses/secretreferences; caseusesgenericrolecontextonly."
+  },
+  "baseline_and_optional_DBeaver_transfer": {
+    "source_resolution": "MaintainermanualCURRENT_USER/regrolecheck andacceptedquote_identfix alreadyresolveissue; upgrade/workaroundisexistingtoolaction.",
+    "strong_baseline": "Standardidentifierquotingandrole-OIDinspection checklist; mixed-casefixture inexistingtests.",
+    "optional_added_context": "A DBeaver diagnosticcouldassociateeffectivecurrentrole exactname/OID witha failingrole-settingscast, explainingthatidentityserialization—nottenantpolicy—isfailing. This needsactualSQL/rolemetadata anderrorcontext; notjustaSELECTRelNode.",
+    "new_to_project_only": "Contextpanel/rolecastadvisoryisaproposedintegration, notnewauthorizationmethod.",
+    "falsifier": "Same-inputmanualrole/quotingcheck givesidenticalactionandnosavedinvestigation; orpluginlabelsordinarymixedcaserolenameitselfunsafe. Thenkeepmanualbaseline."
+  },
+  "not_claimed": [
+    "RLSbypass/leak/vulnerability",
+    "Missingtenantpredicate diagnosis",
+    "Securityguarantee",
+    "Currentprojectalreadydetectsrolecastproblem",
+    "Novelalgorithm",
+    "Localexecution orperformancebenefit"
+  ],
+  "scope": "NoSQL/DB/parser/JVM/Analyzer/solver/container/runtime, no product/source/main/statechanges. OnecorpusJSONwritten."
+}

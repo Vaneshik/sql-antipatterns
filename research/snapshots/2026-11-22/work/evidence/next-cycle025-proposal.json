@@ -1,0 +1,85 @@
+{
+  "id": "CYCLE-025-PHASE-TOTALITY-PAPER-SPEC",
+  "status": "deferred_by_user_breadth_steering_before_paper_deliverables_or_runtime",
+  "question_id": "RQ-003",
+  "objective": "Specify a small implementable extension of016B: use ordinary phase-aware typed intervals to admit total row-dependent int4 ABS projection after a proven-total primitive WHERE, while refusing self-guarded partial WHERE. New-to-project engineering/correctness-coverage study,not global algorithmic novelty.",
+  "inputs": [
+    "reports/015.md",
+    "reports/016.md",
+    "reports/024.md",
+    "evidence/error-demand-next-mechanism-challenge-001.json",
+    "evidence/error-demand-feasibility-challenge-001.json",
+    "evidence/error-demand-root-stage-oracle-draft.json",
+    "evidence/error-demand-root-primary-stage-review.json"
+  ],
+  "prior_art_and_baseline": {
+    "Logos": "typed/error/demand/schedule reasoning already priorart;exactpaper/codepins andreadscope inlitartifact;noLogos reproduction",
+    "strong_baseline": "ordinaryphase-awaretypedintervalanalysis withEXACTLYsamefacts/types/source-shapechecks. Useitastheimplementationwhenidentical;donotbuildanextraSMTcertificateengine.",
+    "comparison": "016Bprimitiveonly versusphase-awareintervalextension;naiveglobalfilterrefinementisnegativecontrol,not strongestbaseline.",
+    "no_positive_algorithmic_delta": "Ifdecisionsmatchstandardintervalbaseline,expected,reportengineeringextensiononly. Anyextraacceptanceneeds anexplicitadditionalvalidproof beforetesting,notresults-drivenSMT."
+  },
+  "scope": {
+    "target": "namedredundant-distinct removal withLIMIT/OFFSET, beforeASTmutation;genericpropertypathstillpaginationrefuses",
+    "query": "oneexplicitlyqualifiedordinarybase table;directuniqueint4idselected,totalORDERBYidkey;single row-dependentABS(k)projection;optionaltotalprimitiveWHERE;noGROUP/HAVING/windows/joins/subqueries/UDF/casts/arithmeticcomposition/DISTINCTON/WITHTIES",
+    "catalog": "int4builtincolumns andvalidatedimmediatePK/NN hardframeverifiedexplicitly;known006/017fixesnotmerged,missing/conflictingbindingfailclosed",
+    "facts": "builtintypebounds andquerypredicatefacts only;NO CHECK importer,appinvariant,statistics,sampledatafacts or inferredANDorder",
+    "phase_contract": "No exactPGphysicaldemandmodel claimed. Guarantee totalityonallinputrowsforWHERE andallWHERE-TRUErowsforlaterprojection/order;then demandchangecannotexposeoverflowinthisnarrowfragment."
+  },
+  "source_typed_interface": {
+    "actual_producer": "Analyzer separateoriginal/validated/rewritten parses plus currentRelNode;SqlRewrite.apply namedpath has queryAST+validatedAST+currentrel beforemutation. Existing016integrationpoint reused inlaterisolatedimplementation.",
+    "narrow_shape_instead_of_general_mapper": "RequireoneSELECTbody/wrapper andexactsourceexpressions: iddirectref, oneABSdirectref(k), ORDERBYid;originalandvalidatedAST musthaveallsameoperators/columnbindings,aliasesonlyasoutputnames;typedRexmusthaveINTEGERinput/refandABSresult,nohiddenCAST. Requireoneunambiguous ProjectABS source site andmatchingbasefieldposition. Unmatched/simplified/disappeared/differenttypedsite=>UNSUPPORTED/refuse,not totalbyabsence.",
+    "predicate_sites": "RecursivelyinventoryALLoriginalandvalidatedWHERE scalarcalls AND currentRexFilter. A partialWHEREcall cannotdisappearfromobligationjustbecauseconverter simplifiedit.",
+    "signed_literal_caveat": "Normalizeonlysignedintegerliteralconstants aftercheckedtype/range. ActualAST/Rexrepresentation of-2147483648 mustbeestablished staticallyfromAPI/currentartifacts or laterexplicitsetup;do notadmit generalunaryarithmetic/implicitdecimalcasts.",
+    "first_stage_limit": "025paperspecdocuments exactAPI/shape feasibility andunknowns;nofulloccurrencemapper/certificateAPI. Multi-passidentitytransport isnotclaimed."
+  },
+  "abstract_domain": {
+    "per_column": "nullableflag plusnonnullint4 interval[L,U];start[-2147483648,2147483647];key/nullabilityunchanged.",
+    "Total_inputref_literal": "totalifexactresolvedsupportedtype;NULL isvalue,not error.",
+    "Total_ABS": "onlydirectINTEGERref; totaliffnonnullintervalexcludesMIN_INT4;nullableABS(NULL)returnsNULL withoutoverflow.",
+    "Total_comparison_boolean": "supportedint4ref/literal comparisons total. AND/OR/NOT totalonlyifEVERYoperandtotalon SAME inputdomain;neverrefinebysiblingbeforechecking.",
+    "refine_true": "OnlyafterwholeWHEREprovenTotal(Dinput),computeDtruebyoverapproximatingTRUErows:comparisonsrefineinterval/removeNULL;ANDintersect;ORhull;unsupportedshape=>unknown. Emptydomainnotusedtoproveacceptanceinthissmallstage.",
+    "late_sites": "Checkprojection/order usingDtrue. NoLIMITprefixfacts,selectedrowdata,ownABSsuccessorWHEREacceptancefact mayproveWHEREtotal.",
+    "gate": "admitonlyifscope/binding/shape and existinguniqueness gatespass,WHERETotal(Dinput),lateexpressionsTotal(Dtrue),retainedorder/outputcontractcovered;otherwiseexplicitblocked/unsupported."
+  },
+  "predeclared_four_killer_families": [
+    {
+      "id": "P1-UNGUARDED",
+      "shape": "SELECT DISTINCT id,ABS(k) AS magnitude FROM s.t ORDER BY id LIMIT1",
+      "premises": "kordinaryint4 fullrange;safe-sampledata irrelevant",
+      "expected": "REFUSE:ABS mayoverflow atMIN,including015riskyandsafe-sample variants"
+    },
+    {
+      "id": "P2-TOTAL-FILTER-PROJECTION",
+      "shape": "sameSELECT WHERE k > -2147483648 beforeORDER/LIMIT;OFFSETvariant optionalprefrozen",
+      "expected": "ADMIT onlyifexactINTEGERbinding/literal/siteconditionsverified;WHEREtotalonDinput,thenprojectionABSsafeonDtrue. Bothstandardinterval andextensionshouldagree."
+    },
+    {
+      "id": "P3-PARTIAL-WHERE",
+      "shape": "WHERE ABS(k)>=0; and k>MIN AND ABS(k)>=0; bothANDoperandorders",
+      "expected": "REFUSE onfullinputdomain;ownTRUEfact/siblingcomparisoncannotcertifyABSinsideWHERE. Laterprojectionfactsnottransportedupward."
+    },
+    {
+      "id": "P4-SHAPE-TYPE-BOUNDARY",
+      "shape": "implicit/explicitcast,aliasambiguity orunsupportedcall/source-Rexmismatch",
+      "expected": "UNSUPPORTED/refuseifnot exactnarrowshape;benignvalidatedaliasmayremaineligibleonlywithunambiguoustypedmapping;nolexicalnameguessing"
+    }
+  ],
+  "paper_stage_deliverables": [
+    "source-backedinterface-map withmethodlocations/signatures andnarrowshapechecker pseudocode",
+    "puretransfer-function/stage table andindependentexpectedsite-scopeoracle foreachfamily",
+    "decisionmatrix against016B andordinaryphase-awareintervalbaseline",
+    "explicitunknowns includingtypednegative-literalrepresentation andPGstageadmission",
+    "separatelaterimplementation/runtimeproposalonlyifpaperstageconsistent"
+  ],
+  "paper_stage_checks": [
+    "NoPG/Analyzer/solver/runtime,productionedits ornewCHECKmetadataframework. Puremathematicaltable evaluationallowed,notSQLcorrectnessproof.",
+    "CheckWHEREtotalbeforederivingDtrue in everypseudocodepath;bothANDordersmustmatch.",
+    "Auditoriginal/validated/Relsitepresence;convertercannoteraseevidenceofpartialsourcecall.",
+    "Treatbaselineagreementasengineeringselection,not evidenceofnovelreasoning."
+  ],
+  "later_runtime_not_authorized_here": "Ifpaperstageaccepted,laterisolated016Bextension mayrunfrozenfamilies actualJDBC+SQLSTATE/bags/fullmetadata/order/savepoints as015/016. Unknown/error/unsupportedstatuses notcoveragepasses. No productrelease orcombinedpatchclaim.",
+  "distinguishing_bar": "Usefulprojectdelta:preventpostfilterfactleakageandadmitquery-proventotalABSprojection rejectedby016B. Strongestbaselineisstandardphaseawareintervalitself;noadditionalalgorithmadvantageidentified. Researchvalue is preciseverifiedcorrectness/coverageboundaryandactualnewdata,notfakeglobalnovelty.",
+  "stop_rule": "One smallpaperstage;iftheinterfacecannotreliablymatchnarrowtypedsite,reportblocker/refusescope. Do notgrowgeneraldemandengine orinventnonintervalfixturesposthoc.",
+  "superseded_for_cycle025_by": "evidence/breadth-project-opportunities-001.json",
+  "runtime_started": false
+}

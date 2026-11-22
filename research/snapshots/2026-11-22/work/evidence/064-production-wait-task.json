@@ -1,0 +1,32 @@
+{
+  "cycle": "064",
+  "task": "Investigate production lock waits beyond terminating a session",
+  "dedup": "Exact DBeaver1525 URL/title rg across evidence JSON found no match before reading. Excludes055DBeaver7402 and DB-test order issues;053wait-event concepts remain overlap, not new mechanism.",
+  "case": {
+    "url": "https://github.com/dbeaver/dbeaver/issues/1525",
+    "title": "Lock view",
+    "read_scope": "Body and all five short comments via GitHub connector. Screenshots, PR code and external links not inspected.",
+    "firsthand_need": "Original author reports frequent lock investigations in production and development and offers a session-lock table/dependency graph. Later commenter explicitly asks how to debug their locks beyond simply killing the apparent bad actor.",
+    "historical_closure": "Created2017-04-05; closed2017-04-06. Maintainer comment linked below reports extension merged and planned for4.0.5. This is a source-reported merge, not an independent patch audit.",
+    "merge_comment": "https://github.com/dbeaver/dbeaver/issues/1525#issuecomment-292268953",
+    "investigation_comment": "https://github.com/dbeaver/dbeaver/issues/1525#issuecomment-530231476",
+    "fetched_state": "closed/completed",
+    "missing": "No concrete production incident trace, blocking SQL text, transaction history, time-aligned observations, intervention outcome or identified causal defect. Demand for investigation exists, but this is not a closed root-cause episode."
+  },
+  "native_mechanism": {
+    "url": "https://dbeaver.com/docs/dbeaver/Lock-Manager/",
+    "read_scope": "Official current Lock Manager page: supported databases, usage and lock-management sections; no installed-tool or source-code verification.",
+    "documented_behavior": "Native Lock Manager lists blocking/waiting sessions and Wait Statement/Hold Statement columns; database-specific fields vary. It provides manual/automatic refresh and a kill-waiting-session action. Listed databases include Oracle and PostgreSQL.",
+    "coverage": "The original lock-view request is already native functionality. The page does not demonstrate a general historical causal explanation or guarantee that an action succeeded in a particular incident."
+  },
+  "boundaries": [
+    "A wait observation or lock dependency identifies a contemporaneous relationship, not why a transaction stayed open or whether SQL is defective. Current hold statement may not reconstruct earlier lock acquisition.",
+    "Preserve observation time, database/instance and session identity, refresh interval and visibility/privilege limitations. A changing graph is not a single atomic history; reused identifiers need lifecycle context.",
+    "Database username/application/client identifies a recorded channel, not necessarily the real person responsible.",
+    "Cancel or terminate requested is distinct from backend-confirmed stop and from subsequent wait resolution. No live action taken here; absence at a later refresh alone may not identify the cause."
+  ],
+  "specific_residual": "Potentially help an investigator state what the observed wait chain supports and choose the next evidence request (transaction/history or owner context), rather than recommend killing a session. This is a hypothesis, not evidence of missing native features; documentation plus native views may suffice.",
+  "same_information_baseline": "Existing Lock Manager refreshed views, the same database diagnostics and transaction/application context, plus a DBA checklist/manual timeline. Do not deprive baseline of graph, wait/hold SQL or timestamps.",
+  "independent_oracle": "A future permitted case needs separately established transaction/lock history and an incident-owner-confirmed causal explanation, with observational uncertainty retained. Merely matching the same lock-view output tests extraction, not root-cause correctness. No such material supplied by this issue.",
+  "scope": "Outside static single-query Analyzer without runtime session context. One firsthand discussion plus one official mechanism; no code/patch, fixtures, DB/runtime, production access, deployment, security test, winner or novelty claim."
+}

@@ -1,0 +1,89 @@
+{
+  "cycle": 114,
+  "date": "2026-11-22",
+  "status": "constructive_breadth_design_not_executed",
+  "basis": [
+    "state.json:cycle113_complete/next_action",
+    "current-question-queue.json:constructive_breadth_after_task_expansion",
+    "evidence/112-original-reconciliation-sol.json",
+    "evidence/113-network-stream-tasks-sol.json",
+    "donor-operations-111.json"
+  ],
+  "two_distinct_results": [
+    "Реально преобразованный persistent dataset и процедура его использования",
+    "Независимо специфицированные сетевые задачи и эмпирическое сравнение готовых workflows"
+  ],
+  "cards": [
+    {
+      "id": "S114-WORKLOAD-LAYOUT-BUILD",
+      "title": "Переорганизация большого набора данных под способ обращения",
+      "actor_job": "Data engineer или исследователь хочет получить физически удобный для новых обращений архив, сохранив значения и не потратив на перенос больше, чем он даст.",
+      "result_type": "BUILD/TRANSFORM: работающий инструмент подготовки новой физической копии и проверяемая процедура её использования. Научная новизна не установлена; возможен инженерный или эмпирический вклад.",
+      "input_action_output": {
+        "input": "Разрешённый chunked dataset, описание ожидаемых обращений, допустимые layouts, память/диск и горизонт использования; независимо заданные требования сохранения.",
+        "action": "Получить несколько допустимых layouts готовыми средствами, оценить полный путь переноса и использования на одинаковых обращениях. По явной цели выбрать сохранить исходный layout либо выполнить native rewrite; проверить полученную копию до переключения потребителя.",
+        "output": "Физически переписанный dataset и повторяемая процедура обращения к нему либо обоснованное отсутствие переноса. Не только recommendation card и не изменение смысла строк."
+      },
+      "borrowed_whole_methods": [
+        {
+          "method": "Полный Rechunker plan→execute→проверка новой копии; max_mem не означает process-wide hard bound",
+          "local_refs": [
+            "evidence/111-systems-donors-sol.json#D111-RECHUNK-REWRITE"
+          ]
+        },
+        {
+          "method": "Готовый storage engine/layout workflow, экспертный выбор и полное cost accounting",
+          "local_refs": [
+            "evidence/108-language-storage-sol.json#L108-STORAGE-INDEX-LAYOUT",
+            "evidence/107-systems-landscape-sol.json#S107-PERFORMANCE-RESOURCE-MANAGEMENT"
+          ]
+        }
+      ],
+      "known_native_operation": "Сохранить данные и переписать chunk scheme в новое место уже делает Rechunker. Сам физический rewrite не является нашим изобретением; готовый экспертный workflow может покрыть и весь выбор.",
+      "actual_authored_delta_or_reuse": "Авторская связка — закончить workload-driven выбор реально подготовленным набором, учитывая разовую цену перехода и требования потребителя. Это развитие уже предложенного111переноса, не новая операция сверх native. Разработка удобного end-to-end средства и честное сравнение допустимы без нового layout algorithm.",
+      "source_fit": "111 даёт первичную документацию и пример операции, а не firsthand user demand или измеренный выигрыш.109join request требует семантического объединения и не выдаётся за спрос на rechunking. Отсутствие natural task сейчас не отменяет независимо заданные controlled workloads.",
+      "authored_thought_example_unexecuted": "Архив часто читали целыми пространственными срезами, а новая работа извлекает длинные ряды для небольших областей. Инструмент готовит другой layout и сравнивает весь план использования; он может отказаться от переноса при слишком коротком горизонте.",
+      "native_fully_sufficient_or_negative": "Нужный target layout уже известен: штатный rechunk и проверка копии полностью решают задачу. Либо цена копирования превышает пользу. Тогда дополнительный выбор не нужен; reuse/отрицательный результат содержателен.",
+      "strong_same_info_comparator": "Полный Rechunker/storage workflow+эксперт с теми же traces, layouts, доступными измерениями, ресурсами и горизонтом. Готовые средства подбора разрешены обеим сторонам; не сравнение с заведомо неудобным original layout.",
+      "simple_independent_outcome_check": "На заранее заданных массивах и новых обращениях отдельно проверить значения/индексацию и требования потребителя; затем сравнить полные затраты переписывания+хранения+чтения. Пара быстрых чтений не доказывает окупаемость. Expected data фиксируются независимо от созданной копии.",
+      "older_overlap_and_distance": "108storage и111rewrite — прямой revisit.110data authoring меняет логическую форму/связи; здесь значения должны сохраняться.110resource controller меняет выделение ресурсов, здесь — сам persistent data artifact.103public repro и100entity/event recipe не закрываются новым layout. Самостоятельная systems/data ВКР; SQL необязателен."
+    },
+    {
+      "id": "S114-NETWORK-ANALYSIS-TASKS",
+      "title": "Корпус и сравнение способов исследования прикладного сетевого обмена",
+      "actor_job": "Разработчик сетевого приложения хочет правильно связать изменение ответа или производный анализ с конкретным обменом и подготовить обоснованное объяснение.",
+      "result_type": "CORPUS/EMPIRICAL: набор независимо специфицированных задач и сравнение полных готовых workflows. Новый packet analyzer, orchestration engine или AI-assistant не обязателен.",
+      "input_action_output": {
+        "input": "Разрешённые либо независимо созданные сетевые сценарии, записи/decoded flows, заданные действия приложения и вопросы расследования; отдельно фиксированные правильные факты и допустимые выводы.",
+        "action": "Подготовить задачи на поиск нужного сеанса, сравнение последовательных сообщений и сопоставление script output с источником. Выделить легальные контроли, дать готовым инструментам одинаковую информацию и сравнить завершённые ответы/материалы, включая труд подготовки.",
+        "output": "Переиспользуемые задачи с исходными материалами и rubric плюс эмпирический ответ, когда native filters/scripts/flow metadata достаточны. Здесь корпус и измерения только спроектированы, не созданы."
+      },
+      "borrowed_whole_methods": [
+        {
+          "method": "Wireshark capture/filter/statistics/export+экспертная интерпретация; mitmproxy script+flow.metadata там, где он соответствует задаче",
+          "local_refs": [
+            "evidence/108-network-security-sol.json#S108-NETWORK",
+            "evidence/113-network-stream-tasks-sol.json#T113-NETWORK-FLOW-ANALYSIS"
+          ]
+        },
+        {
+          "method": "ACTS как готовое средство выбора сочетаний факторов для возможных controlled tasks, вместе с ограничениями и test runner; coverage не заменяет task oracle",
+          "local_refs": [
+            "donor-operations-111.json#D111-COMBINATORIAL-SUITE",
+            "evidence/111-program-donors-sol.json"
+          ]
+        }
+      ],
+      "known_native_operation": "Связывание производных результатов с flow уже предложено через metadata; автор113признал его достаточным. Фильтры, скрипты и экспертный разбор существуют. Новый интерфейс из этого запроса не следует.",
+      "actual_authored_delta_or_reuse": "Вклад — правильно специфицированные задачи и оценка завершённого анализа, а не новая примитивная операция или мелкая feature. Можно исследовать разные способы представления одних и тех же derived facts; улучшение не предполагается и новые недоступные baseline сведения запрещены.",
+      "source_fit": "113mitmproxy6322 — реальный запрос на script diff/polling responses и авторское принятие native alternative. Не observed completed script, не доказанный protocol failure и не запрос на наши benchmark/UI. Pinot11379 — другой stream-update job; он здесь не превращается в сетевую задачу.",
+      "authored_thought_example_unexecuted": "В записи несколько похожих polling sessions. Нужно указать, в каком изменился ответ, и связать diff с правильным flow, не спутать его с соседним. Контрольная задача содержит обычный единичный обмен, который легко разобрать без derived script. Это идеи задач, не извлечённые случаи113 и не готовые fixtures.",
+      "native_fully_sufficient_or_negative": "Обычный эксперт находит нужный обмен и даёт правильный вывод через native flow metadata/фильтр/скрипт не хуже нового представления. Тогда результат — подтверждённая достаточность готового workflow, а не поиск более узкого выигрыша.",
+      "strong_same_info_comparator": "Полный native Wireshark/mitmproxy+эксперт, те же captures, decoded payloads, topology/task specification и вычисленные facts. Нельзя сравнить доступ к расшифрованным данным с отсутствием такого доступа или объявить tool effect приобретением новой информации.",
+      "simple_independent_outcome_check": "Фиксировать факты сценария и rubric до решения. Проверять правильность session/message attribution и обоснованность выводов, достаточность выбранного материала, полный труд и ошибочные causal claims. Наблюдаемое различие ответа не доказывает причину. Controlled authored tasks валидны; natural captures дают отдельный слой переносимости.",
+      "older_overlap_and_distance": "107incident investigation и108network — прямые origins;110recovery empirical изучает восстановление, здесь результат работы аналитика сети.103repro/private data и100learning transfer не подменяются правильным сетевым ответом. В отличие от нового assistant результатом может быть один корпус и честная эмпирика. Существенная самостоятельная SE/network ВКР."
+    }
+  ],
+  "common_claim_boundary": "Примеры авторские и не исполнялись. Нативная операция не переименовывается нашей новизной; known method и measured own benefit различны. Исследовательский/инженерный результат допустим без нового алгоритма и без production-only data gate.",
+  "stop": "Existing material only. No source hunt, runtime, prototype, protocol, private captures, shared-file edits, winner or automatic deepening of Pinot/Velero/VPA."
+}

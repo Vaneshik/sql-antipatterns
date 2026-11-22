@@ -1,0 +1,50 @@
+{
+  "id": "A125-RESULTDB",
+  "title": "Артефакт RESULTDB: исследовательский движок и инструкции экспериментов",
+  "cycle": "125",
+  "date": "2026-11-22",
+  "scope": "Авторский route→README+один usage document. GitHubconnector предпочтен; commit/blobAPIreadonly. Безinstall/runtime/полногоcodeaudit/downloaddatasets/keys/private/sharedmaps.",
+  "source_chain": [
+    {
+      "url": "https://bigdata.uni-saarland.de/publications/Nix,%20Dittrich%20-%20Extending%20SQL%20to%20Return%20a%20Subdatabase.pdf",
+      "read_scope": "Повторно только reference/availabilityroute;paperimplementationclaims из124, не полный paper reread."
+    },
+    {
+      "url": "https://bigdata.uni-saarland.de/software/",
+      "read_scope": "Software Papers section25–29: explicit accompanyingcode link кNix/DittrichSIGMOD2025."
+    },
+    {
+      "url": "https://github.com/BigDataAnalyticsGroup/mutable-ResultDB/blob/result-db/benchmark/result-db/instructions.md",
+      "read_scope": "Authorpage target; затем immutablecommit below."
+    }
+  ],
+  "repository": "https://github.com/BigDataAnalyticsGroup/mutable-ResultDB",
+  "branch_at_fetch": "result-db",
+  "commit": "6ed64f743dfb293123996000df595d2b5fe4d1a5",
+  "files_read": [
+    {
+      "path": "README.md",
+      "url": "https://github.com/BigDataAnalyticsGroup/mutable-ResultDB/blob/6ed64f743dfb293123996000df595d2b5fe4d1a5/README.md",
+      "blob": "6f190fa48ac27576ffa8c171b7fad191b982baff",
+      "bytes": 22206,
+      "actual_read_scope": "Connector вернулполныйREADME; содержательноResultDBlink, mutabledescription, cardinalityinjection/JIToverview,License/GettingStarted. ОстальныеfeatureexamplesнеиспользованыкакRESULTDBcapability."
+    },
+    {
+      "path": "benchmark/result-db/instructions.md",
+      "url": "https://github.com/BigDataAnalyticsGroup/mutable-ResultDB/blob/6ed64f743dfb293123996000df595d2b5fe4d1a5/benchmark/result-db/instructions.md",
+      "blob": "cc18915f3150cb6b75db7b0cca895951131d7f7b",
+      "bytes": 7185,
+      "actual_read_scope": "Весь135-lineusagefile:Prerequisites,ResultSetSizes,RewriteMethods,Algorithm,Postjoin,Visualization. Linkedsetup/preliminaries/scripts/notebookнеоткрывались."
+    }
+  ],
+  "documented_inputs": "JOB/IMDb илиsyntheticstarschema; PostgreSQLusername/database; generation scriptsсоздаютSQLfilesдляqueryvariants. Algorithmrouteсоздаётactualcardinalitiesдляinjectionвmutable. Этоbenchmarkinputs,неподтверждённыйобщийSQLserviceAPI.",
+  "documented_outputs": "SQLfiles, result-set-sizes.csv/rewrite-results.csv, perquery_results.csv; postjoinrouteготовитreducedbasetables, cardinalities, setup/benchmarkfiles дляPostgreSQLиmutable. Документнефиксируетстандартныйwire/JDBCmultitableresultformatилиconsumerlibrary.",
+  "prerequisites": "pipenvenvironment; IMDbdownloadлибоsyntheticCSVgeneration; PostgreSQL(вpaper16.2) с16GiBshared_buffers/1GiBwork_mem; создать/importdatabases; buildmutablewithWebAssemblybackend. Точныеcompiler/OS/dependencyversionslinkedsetupнепрочитаны—UNKNOWN,неотсутствуют.",
+  "code_vs_benchmark": "READMEописываетmain-memoryresearchDBMSиResultDBэксперименты. RepoнепростоpaperPDF:естьdocumentedenginebuild/SQLrewrite/postjoinroute. Однакоactualcode/methodsupport/buildsuccessнепроверены. СоздаваемыеCSV—восновномmeasurementartifacts,неуниверсальныйexportformatreduceddatabase.",
+  "postjoin_consumer_compatibility": "Postjoinявноотдельный этапвготовоминструментарии,сразнымисполнениемPostgreSQL/mutable. Этоусиливаетnativewholebaseline124. Неустановлено,чтоDBeaverилиобычныйJDBCпринимаетRESULTDBкакdrop-in. Currentpluginparser/statement/resultviewchangeнепредполагаются;можноиспользоватьштатныемultipleSQLrewritesприправильномsnapshot/semantics.",
+  "license": "READMEявноговоритAGPLv3иdefaultприменимостькфайлампроектаеслинеуказаноиное. ПолныйLICENSE/terms/dependencylicensesнепрочитаны; юридическийаудитнеутверждается. PaperCCBYнеcodepermission.",
+  "material_expected_control": "InstructionsназываютVisualization.ipynbсpaperfigures/data,аsyntheticcardinalities—известнымиавторам. Notebook/generator/testsнепрочитаны,независимыйcorrectnessoracleнеустановлен. ГенерацияcardinalitiesизDBнеproofofconsumersemantics. Controlledindependentlyauthoredtasksдопустимы,нонеподменяютсяэтимmeasurementroute.",
+  "actual_availability": "Дваdocsдействительнополучены,immutableblobssверены. Дatasets,toolchain,depdownload,currentruntime иуспешнаяreplicationUNKNOWN; unknown≠artifactabsent.",
+  "native_whole_baseline": "Готовыеrewritegeneration/run/postjoinинструкции+эксперт с темижепроекциями/ключами/состояниемDB/consumergoal. Учитыватьsetup/materialization/multiplequeries/serialization/postjoinиfulltransfer. Впримереgenerationесть --no-data-transfer: такойrunнельзяназыватьactualnetworkendtoendбезпроверки.",
+  "effect_on124": "RESULTDBcoreoperationиexperimentrouteготовы; будущийвкладможетбытьинтеграционным/эмпирическим. Новуюметодикумноготабличногорезультатаненужноизобретать, ноconsumercompatibilityиindependentoutcomeтребуютотдельнойпроверки. Никакихпреимуществ/новизны/установкиневыведено."
+}

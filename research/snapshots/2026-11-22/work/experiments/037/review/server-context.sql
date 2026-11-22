@@ -1,0 +1,1 @@
+SELECT version(); SHOW listen_addresses; SHOW unix_socket_directories; SHOW transaction_isolation; SHOW TimeZone; SHOW DateStyle; SHOW server_encoding; SHOW search_path; SELECT inet_server_addr(),inet_server_port();

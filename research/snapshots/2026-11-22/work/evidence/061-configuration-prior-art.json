@@ -1,0 +1,52 @@
+{
+  "cycle": 61,
+  "date": "2026-11-22",
+  "status": "bounded_ready_mechanism_challenge",
+  "target": "060 parameter-definition import: сохранить target locks, частично перенести зависимые настройки, сообщить conflict/UNKNOWN вместо global same-name sync.",
+  "dedup": "Сначала rg evidence/reports по cuelang/Kustomize/configuration merge/targetlocks. CUE/Kustomize источников не найдено; target locks встречаются в060 и прежних DB-lock экспериментах, которые не являются configuration merge.",
+  "sources": [
+    {
+      "url": "https://cuelang.org/docs/concept/how-cue-enables-configuration/",
+      "kind": "Официальная документация готового языка/CLI CUE",
+      "version_note": "Текущая страница прочитана2026-11-22; footer упоминает CUE0.17. Это не версия установленного/запущенного инструмента.",
+      "read_scope": "Validating existing configuration/Type checking lines33–181; Generating configurations182–343; reducing boilerplate344–401.",
+      "actual_mechanism": "CUE объединяет данные, схемы и policy constraints через order-independent unification. Примеры проверяют production→runner, зависимость ID от name/kind и вычисленное memory/replicas ограничение; ошибки указывают места в data/schema. Несколько файлов дают итоговый validated output. Это готовые cross-field checks, композиция ограничений и defaults, а не только простая проверка JSON типов."
+    },
+    {
+      "url": "https://cuelang.org/docs/howto/specify-a-default-value-for-a-field/",
+      "kind": "Официальный how-to CUE",
+      "version_note": "Last modified2025-09-24; прочитан2026-11-22, без запуска.",
+      "read_scope": "Specifying defaults/purpose of disjunction lines16–122; referenced/complex defaults143–209; multiple defaults/single preference layer211–252.",
+      "actual_mechanism": "Default — предпочтительный вариант допустимой disjunction; конкретное совместимое значение из другого input выбирается вместо него. Несовместимое значение даёт conflict. Несовместимые defaults могут оставить unresolved значение. Defaults дают один слой предпочтения и прямо не предназначены для системы multi-layer overrides."
+    }
+  ],
+  "comparison": [
+    {
+      "claim_060": "Target field нельзя молча заменить импортированным значением.",
+      "ready_mechanism": "Задать сохранённое target значение как concrete constraint. Противоречащее hard source значение не перезапишет его: unification конфликтует.",
+      "status": "Известная семантика; новый target-lock алгоритм не обоснован."
+    },
+    {
+      "claim_060": "Переносимые общие настройки можно заменить явно заданной локальной настройкой.",
+      "ready_mechanism": "Промоделировать source как default в допустимом domain; локальное concrete значение должно удовлетворять schema.",
+      "status": "Reuse defaults+validation; не произвольный override любых source constraints."
+    },
+    {
+      "claim_060": "Binding/kind/widget/default должны быть совместимы как группа.",
+      "ready_mechanism": "Обычные условные и cross-field schema constraints проверяют явно описанные зависимости.",
+      "status": "Общий механизм занят. Сами SQL/UI-specific правила надо получить извне; готовый язык их не угадывает."
+    },
+    {
+      "claim_060": "Показать происхождение конфликтов и предложить patch одной question.",
+      "ready_mechanism": "Документированные диагностические ссылки на source data/policy уже дают часть объяснения.",
+      "status": "Mapping ошибок в UI и patch export — инженерная интеграция; лучший способ показа не установлен."
+    }
+  ],
+  "critical_policy_boundary": "Нельзя просто унифицировать две полные concrete definitions и назвать результат local override. Для060A одинаковые значения совместимы; для060B hard orders.created_at против hard refunds.refunded_at конфликтуют. Если source binding должен служить лишь предпочтением, адаптер должен явно отнести его к default/omit-on-transfer, а target binding — к обязательному сохранению. Это авторская политика переноса, не автоматически выведенное намерение и не тест, выполненный CUE.",
+  "what_is_already_occupied": "Constraint-aware composition, defaulting, local explicit values и проверка зависимых полей имеют готовый механизм. Новая общая merge/default semantics из060 здесь не остаётся.",
+  "what_is_missing": "Нужны authoritative parameter-definition schema, корректные domains/IDs binding, реальные зависимости kind/widget/default, классификация default-vs-hard-vs-local и явно заданная цель пользователя. DATE-совместимость и одинаковое имя не выбирают бизнес-поле. Доступность этих правил/API для текущей Metabase версии не проверялась.",
+  "stronger_same_info_baseline": "Не только whole-definition copy+manual preserve, но и готовые CUE default+target constraints+schema, получающие те же source/target definitions, dependency rules и пользовательские locks; те же UI/preview при сравнении policy. Учитывать стоимость написания/поддержки схемы и выбора policy. Собственный метод не получает скрытую семантику.",
+  "residual_hypothesis": "Может остаться проверяемая domain-specific политика выбора переносимых настроек или снижение ошибок настройки при её объяснении. Пока060 лишь предлагает explicit locks и группы; это воспроизводится готовым механизмом. Новизна/преимущество policy не установлены, а отсутствие SQL-specific правил в этих двух страницах не доказательство пробела.",
+  "disposition": "Reuse готовой configuration semantics и небольшой SQL-metadata adapter — наиболее честная текущая классификация. Исследовательская заявка требует дополнительного отличия от schema+defaults baseline; не строить новый framework только ради import preview.",
+  "limits": "Ровно2primary documentation pages одного механизма; никакого кода, fixtures, tool installation/runtime, полного обзора config systems, новых SQLsync гарантий, победителя или автоматического углубления."
+}

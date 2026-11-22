@@ -1,0 +1,390 @@
+{
+  "kind": "Calcite-only plan experiment, not SQL runtime correctness",
+  "case_program_count": 12,
+  "declared_programs_sha256": "f505b17c17351fd2248255dab098ba27898874d76cf68fb510c5ea43c2088c71",
+  "posthoc_arms": [],
+  "runs": [
+    {
+      "case": "O01",
+      "program": "P0-conversion-only",
+      "exit": 0,
+      "status": "completed",
+      "initial_plan_parity_008": true,
+      "metadata_parity": true,
+      "plan_text_changed": false,
+      "before_root_fields": [
+        "item id",
+        "amount"
+      ],
+      "after_root_fields": [
+        "item id",
+        "amount"
+      ],
+      "root_field_names_preserved": true,
+      "after_node_types": [
+        "LogicalAggregate",
+        "LogicalProject",
+        "LogicalTableScan"
+      ],
+      "attempts_before_count": 0,
+      "production_after_rules": [],
+      "dedup_boundaries": [
+        {
+          "type": "LogicalAggregate",
+          "groupSet": [
+            0,
+            1
+          ],
+          "all": null
+        }
+      ]
+    },
+    {
+      "case": "O01",
+      "program": "P1-aggregate-removal",
+      "exit": 0,
+      "status": "completed",
+      "initial_plan_parity_008": true,
+      "metadata_parity": true,
+      "plan_text_changed": true,
+      "before_root_fields": [
+        "item id",
+        "amount"
+      ],
+      "after_root_fields": [
+        "id",
+        "amount"
+      ],
+      "root_field_names_preserved": false,
+      "after_node_types": [
+        "LogicalTableScan"
+      ],
+      "attempts_before_count": 2,
+      "production_after_rules": [
+        "AggregateRemoveRule",
+        "ProjectRemoveRule"
+      ],
+      "dedup_boundaries": []
+    },
+    {
+      "case": "O01",
+      "program": "P2-source-derived-preparation",
+      "exit": 0,
+      "status": "completed",
+      "initial_plan_parity_008": true,
+      "metadata_parity": true,
+      "plan_text_changed": true,
+      "before_root_fields": [
+        "item id",
+        "amount"
+      ],
+      "after_root_fields": [
+        "id",
+        "amount"
+      ],
+      "root_field_names_preserved": false,
+      "after_node_types": [
+        "LogicalTableScan"
+      ],
+      "attempts_before_count": 2,
+      "production_after_rules": [
+        "ProjectRemoveRule",
+        "AggregateRemoveRule"
+      ],
+      "dedup_boundaries": []
+    },
+    {
+      "case": "O03",
+      "program": "P0-conversion-only",
+      "exit": 0,
+      "status": "completed",
+      "initial_plan_parity_008": true,
+      "metadata_parity": true,
+      "plan_text_changed": false,
+      "before_root_fields": [
+        "magnitude"
+      ],
+      "after_root_fields": [
+        "magnitude"
+      ],
+      "root_field_names_preserved": true,
+      "after_node_types": [
+        "LogicalAggregate",
+        "LogicalProject",
+        "LogicalFilter",
+        "LogicalTableScan"
+      ],
+      "attempts_before_count": 0,
+      "production_after_rules": [],
+      "dedup_boundaries": [
+        {
+          "type": "LogicalAggregate",
+          "groupSet": [
+            0
+          ],
+          "all": null
+        }
+      ]
+    },
+    {
+      "case": "O03",
+      "program": "P1-aggregate-removal",
+      "exit": 0,
+      "status": "completed",
+      "initial_plan_parity_008": true,
+      "metadata_parity": true,
+      "plan_text_changed": false,
+      "before_root_fields": [
+        "magnitude"
+      ],
+      "after_root_fields": [
+        "magnitude"
+      ],
+      "root_field_names_preserved": true,
+      "after_node_types": [
+        "LogicalAggregate",
+        "LogicalProject",
+        "LogicalFilter",
+        "LogicalTableScan"
+      ],
+      "attempts_before_count": 1,
+      "production_after_rules": [],
+      "dedup_boundaries": [
+        {
+          "type": "LogicalAggregate",
+          "groupSet": [
+            0
+          ],
+          "all": null
+        }
+      ]
+    },
+    {
+      "case": "O03",
+      "program": "P2-source-derived-preparation",
+      "exit": 0,
+      "status": "completed",
+      "initial_plan_parity_008": true,
+      "metadata_parity": true,
+      "plan_text_changed": false,
+      "before_root_fields": [
+        "magnitude"
+      ],
+      "after_root_fields": [
+        "magnitude"
+      ],
+      "root_field_names_preserved": true,
+      "after_node_types": [
+        "LogicalAggregate",
+        "LogicalProject",
+        "LogicalFilter",
+        "LogicalTableScan"
+      ],
+      "attempts_before_count": 4,
+      "production_after_rules": [],
+      "dedup_boundaries": [
+        {
+          "type": "LogicalAggregate",
+          "groupSet": [
+            0
+          ],
+          "all": null
+        }
+      ]
+    },
+    {
+      "case": "O13",
+      "program": "P0-conversion-only",
+      "exit": 0,
+      "status": "completed",
+      "initial_plan_parity_008": true,
+      "metadata_parity": true,
+      "plan_text_changed": false,
+      "before_root_fields": [
+        "item_id"
+      ],
+      "after_root_fields": [
+        "item_id"
+      ],
+      "root_field_names_preserved": true,
+      "after_node_types": [
+        "LogicalUnion",
+        "LogicalProject",
+        "LogicalFilter",
+        "LogicalTableScan",
+        "LogicalProject",
+        "LogicalFilter"
+      ],
+      "attempts_before_count": 0,
+      "production_after_rules": [],
+      "dedup_boundaries": [
+        {
+          "type": "LogicalUnion",
+          "groupSet": null,
+          "all": false
+        }
+      ]
+    },
+    {
+      "case": "O13",
+      "program": "P1-aggregate-removal",
+      "exit": 0,
+      "status": "completed",
+      "initial_plan_parity_008": true,
+      "metadata_parity": true,
+      "plan_text_changed": true,
+      "before_root_fields": [
+        "item_id"
+      ],
+      "after_root_fields": [
+        "id"
+      ],
+      "root_field_names_preserved": false,
+      "after_node_types": [
+        "LogicalUnion",
+        "LogicalFilter",
+        "LogicalTableScan",
+        "LogicalFilter"
+      ],
+      "attempts_before_count": 2,
+      "production_after_rules": [
+        "ProjectRemoveRule",
+        "ProjectRemoveRule"
+      ],
+      "dedup_boundaries": [
+        {
+          "type": "LogicalUnion",
+          "groupSet": null,
+          "all": false
+        }
+      ]
+    },
+    {
+      "case": "O13",
+      "program": "P2-source-derived-preparation",
+      "exit": 0,
+      "status": "completed",
+      "initial_plan_parity_008": true,
+      "metadata_parity": true,
+      "plan_text_changed": true,
+      "before_root_fields": [
+        "item_id"
+      ],
+      "after_root_fields": [
+        "id"
+      ],
+      "root_field_names_preserved": false,
+      "after_node_types": [
+        "LogicalTableScan"
+      ],
+      "attempts_before_count": 7,
+      "production_after_rules": [
+        "ProjectRemoveRule",
+        "ProjectRemoveRule",
+        "SetOpToFilterRule"
+      ],
+      "dedup_boundaries": []
+    },
+    {
+      "case": "O14",
+      "program": "P0-conversion-only",
+      "exit": 0,
+      "status": "completed",
+      "initial_plan_parity_008": true,
+      "metadata_parity": true,
+      "plan_text_changed": false,
+      "before_root_fields": [
+        "bucket"
+      ],
+      "after_root_fields": [
+        "bucket"
+      ],
+      "root_field_names_preserved": true,
+      "after_node_types": [
+        "LogicalUnion",
+        "LogicalProject",
+        "LogicalFilter",
+        "LogicalTableScan",
+        "LogicalProject",
+        "LogicalFilter"
+      ],
+      "attempts_before_count": 0,
+      "production_after_rules": [],
+      "dedup_boundaries": [
+        {
+          "type": "LogicalUnion",
+          "groupSet": null,
+          "all": false
+        }
+      ]
+    },
+    {
+      "case": "O14",
+      "program": "P1-aggregate-removal",
+      "exit": 0,
+      "status": "completed",
+      "initial_plan_parity_008": true,
+      "metadata_parity": true,
+      "plan_text_changed": false,
+      "before_root_fields": [
+        "bucket"
+      ],
+      "after_root_fields": [
+        "bucket"
+      ],
+      "root_field_names_preserved": true,
+      "after_node_types": [
+        "LogicalUnion",
+        "LogicalProject",
+        "LogicalFilter",
+        "LogicalTableScan",
+        "LogicalProject",
+        "LogicalFilter"
+      ],
+      "attempts_before_count": 0,
+      "production_after_rules": [],
+      "dedup_boundaries": [
+        {
+          "type": "LogicalUnion",
+          "groupSet": null,
+          "all": false
+        }
+      ]
+    },
+    {
+      "case": "O14",
+      "program": "P2-source-derived-preparation",
+      "exit": 0,
+      "status": "completed",
+      "initial_plan_parity_008": true,
+      "metadata_parity": true,
+      "plan_text_changed": false,
+      "before_root_fields": [
+        "bucket"
+      ],
+      "after_root_fields": [
+        "bucket"
+      ],
+      "root_field_names_preserved": true,
+      "after_node_types": [
+        "LogicalUnion",
+        "LogicalProject",
+        "LogicalFilter",
+        "LogicalTableScan",
+        "LogicalProject",
+        "LogicalFilter"
+      ],
+      "attempts_before_count": 7,
+      "production_after_rules": [],
+      "dedup_boundaries": [
+        {
+          "type": "LogicalUnion",
+          "groupSet": null,
+          "all": false
+        }
+      ]
+    }
+  ],
+  "all_completed": true,
+  "all_initial_parity": true
+}

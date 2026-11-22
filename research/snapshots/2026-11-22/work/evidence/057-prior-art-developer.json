@@ -1,0 +1,54 @@
+{
+  "cycle": 57,
+  "date": "2026-11-22",
+  "status": "completed_bounded_closest_prior_art_challenge",
+  "scope": "Два056варианта, по одному новому первичному произведению. Не обзор всей литературы и не доказательство отсутствия более близкой работы. Код/датасеты/прототипы/runtime не изучались и не выполнялись; победитель не выбран.",
+  "dedup": "Перед полным чтением rg evidence/reports по CANNIER/10307-w, Human-first/555076/Deciding First, Converging Anyway: новых названий/IDs не найдено. Уже прочитанные iDFlakies и Buçinca остаются prior art, не считаются новыми источниками.",
+  "search_limit": "Три тематических поисковых запроса на следующем шаге после исходного broad search; прочитаны только два выбранных primary fulltexts. В поиске были и другие кандидаты, но они не использованы как доказательство механизма. Непрочитанные источники не превращены в вывод об отсутствии.",
+  "comparisons": [
+    {
+      "formulation_id": "THESIS-DB-TEST-TRIAGE",
+      "claim_056": "Выбирать следующую различающую проверку по совместимым объяснениям и стоимости: same-order repeat, другой порядок, fresh DB, fresh process. Меньше исполнений до независимо подтверждённой локализации; иначе более узкий next-check outcome.",
+      "new_primary": {
+        "title": "Empirically evaluating flaky test detection techniques combining test case rerunning and machine learning models",
+        "method_name": "CANNIER",
+        "authors": "Owain Parry, Gregory M. Kapfhammer, Michael Hilton, Phil McMinn",
+        "url": "https://link.springer.com/article/10.1007/s10664-023-10307-w",
+        "doi": "10.1007/s10664-023-10307-w",
+        "publication_status": "Peer-reviewed Empirical Software Engineering28, article72; published2023-04-28.",
+        "read_scope": "Abstract; §3.1–3.3 (HTML109–138), §4.1 modes/observations (142–158), §6.4 performance/cost framing (389–404). Не читались исходники/replication package.",
+        "actual_mechanism": "Single-model CANNIER принимает уверенные predicted labels выше/ниже порогов, а неоднозначные тесты отправляет на reruns. Multi-model версия ограничивает Pairwise кандидатами victim/polluter. Реализованы pytest modes baseline/shuffle/features/victim; пары запускаются в отдельных процессах.",
+        "evaluation_and_caveat": "Авторы оценивают detection/cost tradeoff на30Python проектах. Это классификация flaky/victim/polluter, не независимый oracle причины DB/session-сбоя. В мотивирующем cost example training считается offline, model-application time исключено; нельзя переносить такой accounting как полный E2E cost нашего метода."
+      },
+      "already_occupied": "Применять признаки/вероятности, чтобы запускать меньше тестов и дорогих пар, — готовая реализованная линия. Само «контекст вместо слепых reruns» или «экономия числа исполнений» не годится как заявленная новизна056.",
+      "not_established_by_this_source": "В прочитанном механизме нет последовательной переоценки DB-specific competing explanations с выбором между fresh DB/fresh process/другими интервенциями по предыдущему результату. Отсутствие этого в одном источнике НЕ доказывает novelty такого active diagnosis.",
+      "remaining_uncertain_distinction": "У056 может остаться ограниченный DB-specific intervention selection и независимая проверка локализации причины вместо detection label. Пока не заданы операционная модель объяснений, реальный oracle причины и данные; это не установленный алгоритмический вклад.",
+      "stronger_baseline_after_reading": "Помимо runner+fixed checklist нужен confidence-guided rerun/Pairwise подход CANNIER, если доступен сопоставимый признак/label space. Baseline получает те же DB logs и допустимые проверки. Если task/objective различны, сравнивать только совпадающий detection/cost компонент, а не объявлять победу над detection-only методом по root-cause метрике.",
+      "revision_to_056": "Снять общий novelty claim выбора/экономии reruns. Сначала различить detection, polluter localization и независимо подтверждённую DB-cause diagnosis. Лишь последний ограниченный delta может быть гипотезой; при отсутствии cause oracle оставить next-check task и честный proxy.",
+      "verdict": "generic_mechanism_occupied; DB_specific_distinction_uncertain",
+      "reuse_vs_research": "Reuse готовой классификации/runner при совпадении задачи. Новый policy оправдан только отдельным выигрывающим сравнением при том же контексте и полном accounting; такого результата сейчас нет."
+    },
+    {
+      "formulation_id": "THESIS-REVIEW-DECISION-ORDER",
+      "claim_056": "Первоначальное независимое суждение перед советом уменьшает вредное принятие неприменимой SQL-рекомендации при приемлемом времени. Возможный вклад эмпирический, без нового алгоритма.",
+      "new_primary": {
+        "title": "Deciding First, Converging Anyway: Perceived Vs. Observed AI Influence in AI-Assisted Software Engineering Decision-Making",
+        "authors": "Lekshmi Murali Rani, Richard Berntsson Svensson, Robert Feldt",
+        "url": "https://research.chalmers.se/publication/555076/file/555076_Fulltext.pdf",
+        "source_container": "The Human Dimension of Decision-Making and Human-AI Collaboration in Software Engineering; Lekshmi Murali Rani, licentiate thesis2026, Paper B.",
+        "publication_status": "В списке публикаций thesis (PDFp9) Paper B обозначен Submitted, under review; не выдаётся за принятую статью. Точная дата самостоятельной версии Paper B не проверялась.",
+        "read_scope": "PaperB abstract printedp51; §§3.3.2–3.3.6 printedpp56–59/PDFpp80–83; §3.3.8 pp61–62/PDFpp85–86; §3.4.3 printedp65/PDFp89. Другие исследования сборника не использованы.",
+        "actual_mechanism": "В quasi-experiment38SE студентов планируют пять спринтов. Human-first сначала фиксирует план, затем получает неизменный AI-план/пояснение и может пересмотреть решение; AI-first видит совет до решения. Allocation alternating, не random; участники одного проекта получают одинаковый совет.",
+        "evaluation_and_caveat": "Human-first similarity к AI растёт28→48.6%; различие final similarity между условиями статистически неубедительно. Авторы не измеряли объективное качество планов. Similarity не равна reliance/качеству. Начальная запись — дополнительное воздействие помимо timing; novice participants и one-shot planning ограничивают перенос."
+      },
+      "already_occupied": "Human-first/AI-first treatment существует не только в nutrition donor Buçinca, но и прямо в software-engineering decision task. Ни «применить independent judgment к SE», ни само переключение порядка информации не новые механизмы.",
+      "not_established_by_this_source": "Paper B не оценивает SQL-review применимость, harmful adoption по независимому requirement oracle или experienced SQL reviewers. Это граница прочитанной работы, не вывод о всей HCI/code-review литературе.",
+      "remaining_uncertain_distinction": "Честная тема056 остаётся task-specific empirical replication/extension: помогает ли тот же treatment правильности SQL-review решения и какой ценой. Новый результат возможен даже при известном treatment, но не обещан; сама смена домена недостаточна для заявления научной новизны.",
+      "stronger_baseline_after_reading": "Immediate-advice с тем же SQL/requirement/preview и checklist. Для интерпретации различать delay, explicit initial recording и самостоятельное размышление; если treatment объединяет их, вывод относится к пакету, а не к чистому timing. Сходство с советом не заменяет независимую метрику вредного принятия.",
+      "revision_to_056": "Сохранить эмпирическую постановку, прямо назвать known treatment; не предполагать, что independent-first предотвращает anchoring. Требуются заранее независимые requirements/oracles и стоимость review. Participants/data по-прежнему отсутствуют.",
+      "verdict": "general_treatment_directly_occupied_in_SE; SQL_decision_quality_extension_uncertain",
+      "reuse_vs_research": "Сам интерфейс — reuse/инженерная реализация. Потенциальный исследовательский вклад — валидная оценка эффекта/границ в другой задаче, а не новая advice-policy или collaborative platform."
+    }
+  ],
+  "disposition": "Обе формулировки требуют более узкой честной заявки. Готовые методы существенно сильнее, чем naive rerun или обычное мгновенное предупреждение без контекста. Этот экран не выбирает ветку и не запускает дальнейший benchmark/поиск кейсов."
+}

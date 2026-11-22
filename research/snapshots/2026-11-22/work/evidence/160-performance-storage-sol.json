@@ -1,0 +1,64 @@
+{
+  "id": "B160-PERFORMANCE-STORAGE",
+  "title": "Ресурсы и хранение: два больших результата и один перенос",
+  "cycle": 160,
+  "cards": [
+    {
+      "id": "P160-RESOURCE-CONSOLIDATION",
+      "title": "Поддерживать подходящую мощность кластера без лишнего простоя и расходов",
+      "job": "Платформенная команда должна размещать workload и менять состав узлов при меняющейся нагрузке. Конечный результат — пригодный работающий кластер, а не рекомендация меньшего instance.",
+      "ready": "Karpenter",
+      "primary": "https://karpenter.sh/docs/concepts/disruption/",
+      "actual_read_scope": "Официальные moving docs37–67 control/termination flow;90–155 consolidation, budgets и costs. Просмотр22November2026; installedversion не проверена.",
+      "already_solved": "Готовы scheduling simulation, replacement readiness, drain, disruption budgets, deletion/replacement и эвристики consolidation. Balancedpolicy уже сопоставляет savings и pod disruption. Это не наше новое cost-aware scheduling.",
+      "possible_contribution": "Инженерное ресурсное управление backend workloads либо эмпирика полной стоимости native policies; новый scheduler не нужен.",
+      "whole_baseline": "Полный Karpenter/Kubernetes+платформенный эксперт с теми же manifests, workload, constraints и ресурсными ценами; разрешены native настройки, ручное планирование и наблюдение.",
+      "limits": "Scheduling fit/readiness не доказывают бизнес-результат. Внеплановые interruption и deadlines требуют отдельного анализа. Считать migration/drain/restart и человеческую настройку, не только цену узла.",
+      "overlap": "Известное resource macrospace155;118/120/136/137OtterTune — старые опоры. Не tuning СУБД и не новая family."
+    },
+    {
+      "id": "P160-MULTIMODAL-DATASET-STORAGE",
+      "title": "Хранить и развивать большой набор данных, который используют поиск и обработка",
+      "job": "Data/backend команда хочет работать с изображениями, текстом, embeddings и derived columns через нужные consumers. Конечный результат — читаемый, индексируемый и развиваемый dataset, а не отдельный codec benchmark.",
+      "ready": "Lance",
+      "primary": "https://github.com/lance-format/lance",
+      "actual_read_scope": "README228–264: intended jobs, format/table/catalog, features и compatibility;quickstart265–286 начало. Linked specs/benchmarks не открывались. Movingmain, pin не установлен.",
+      "already_solved": "Заявлены hybrid search indices, random access, blob encoding/lazy loading, добавление колонок и versioning. Stable storage version отделена от SDK/API compatibility; это готовое ядро, не авторская новизна.",
+      "possible_contribution": "Инженерная data/search система или эмпирика полной стоимости storage workflows для разных consumers; reuse допустим.",
+      "whole_baseline": "Полный Lance и эксперт, а также подходящий native Parquet/Arrow плюс отдельные готовые indices с одинаковыми consumer operations, типами и качеством поиска. Не сравнивать tunedindexedpath с неиндексированным default.",
+      "limits": "README100x — заявление проекта, не наши измерения/обобщённый выигрыш. Exact row recovery, search recall и semantic relevance различны. Полная стоимость включает преобразование, indices, версии, reader integration и storage.",
+      "overlap": "Storage macrospace155 и134/146/148/149: новая прочитанная система, не новое имя задачи."
+    }
+  ],
+  "authored_opportunity": {
+    "id": "H160-ISOLATED-WORKLOAD-CAPACITY",
+    "title": "Получить работающий ресурсный контур для изолированных backend-заданий",
+    "status": "AUTHORED engineering/empirical hypothesis; не проверена.",
+    "connection": "P160-RESOURCE-CONSOLIDATION × SYS159-ISOLATED-APPLICATION. Не принудительное объединение Lance и всех159тем.",
+    "actor_result": "Платформенная команда развёртывает класс менее доверенных вычислительных заданий и получает исполнимый deployment: задачи работают в объявленной sandbox среде, а capacity можно изменять при допустимых interruption.",
+    "input_action_output": "Workload, нужные операции, threat model и допустимость прерываний → native sandbox/deployment и capacity configuration → работающий комплект с проверкой завершения задач и полной стоимости.",
+    "borrowed_vs_authored": "Karpenter даёт replacement/drain, gVisor159 — изоляцию с ценой compatibility/syscalls. Авторский результат — интеграция workload и оценка, не новые scheduler/sandbox.",
+    "strongest_same_info": "Полный Karpenter/Kubernetes с native placement controls, настроенным gVisor/VM и эксперт с теми же фактами. Native configuration может уже полностью покрывать процесс.",
+    "changed_action": "Команда оценивает capacity вместе с реальной ценой sandbox и пригодностью полного job. Это постановка интеграции/оценки, не доказанный недостающий механизм.",
+    "native_enough_nontransfer": "Для стабильного сервиса готовых manifests может хватать. Readiness не business success, isolation не абсолютная безопасность; eviction не exactly-once effects.",
+    "utility_falsifier": "Заранее задать операции, isolation scope и допустимые interruptions. Считать setup, restart/lost work, инфраструктуру и поддержку. Если native эксперт делает то же дешевле, reuse/эмпирика.",
+    "distance": "Самостоятельная backend/systems ВКР; не расширение SQL rules и не обязательно новый алгоритм."
+  },
+  "actual_read_urls": [
+    "https://karpenter.sh/docs/concepts/disruption/",
+    "https://github.com/lance-format/lance"
+  ],
+  "failed_routes": [
+    "https://lancedb.com/docs/lance/ — недоступно черезwebtool; использован официальный authorrepo, не утверждается отсутствие docs."
+  ],
+  "local_read_scope": "155/137 known macro boundaries и159systems rawcards. Aggregate159 при lookup не обнаружен. Не полный аудит.",
+  "execution": {
+    "runtime": false,
+    "implementation": false,
+    "installation": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "own_benefit_measured": false,
+    "selected": false
+  }
+}

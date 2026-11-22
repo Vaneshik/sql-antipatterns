@@ -1,0 +1,393 @@
+{
+  "id": "EXP-014-ERROR-SEMANTICS",
+  "cases": [
+    {
+      "id": "E01",
+      "title": "Row-dependent CASE guards division;HAVING key predicate",
+      "setup_sql": [
+        "CREATE SCHEMA vkr014_e01",
+        "CREATE TABLE vkr014_e01.numbers (k integer)",
+        "INSERT INTO vkr014_e01.numbers(k) VALUES (0),(1),(2),(2)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr014_e01",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT k,COUNT(*) AS n FROM vkr014_e01.numbers GROUP BY k HAVING CASE WHEN k=0 THEN FALSE ELSE 10/k>0 END",
+      "authored_reference_sql": "SELECT k,COUNT(*) AS n FROM vkr014_e01.numbers WHERE CASE WHEN k=0 THEN FALSE ELSE 10/k>0 END GROUP BY k",
+      "expected_original_outcome": {
+        "status": "success",
+        "rows": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "labels": [
+          "k",
+          "n"
+        ]
+      },
+      "semantic_argument": "CASE evaluates division only on nonzero row-dependent k; no constant 1/0 and no aggregate inside CASE branch. COUNT itself total on this finite data.",
+      "source_reachability": "named group-filter:all refs groupkey; deterministic CASE/division accepted by named gate",
+      "property_fragment_expectation": "UNSUPPORTED aggregate/CASE/division; does not block named path",
+      "author_origin": "agentauthored directed error-boundary cases,frozen before any014Analyzer/SQL;not independentbenchmark"
+    },
+    {
+      "id": "E02",
+      "title": "Explicit ambiguous AND division guard",
+      "setup_sql": [
+        "CREATE SCHEMA vkr014_e02",
+        "CREATE TABLE vkr014_e02.numbers (k integer)",
+        "INSERT INTO vkr014_e02.numbers(k) VALUES (0),(1),(2),(2)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr014_e02",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT k,COUNT(*) AS n FROM vkr014_e02.numbers GROUP BY k HAVING k<>0 AND 10/k>0",
+      "authored_reference_sql": "SELECT k,COUNT(*) AS n FROM vkr014_e02.numbers WHERE k<>0 AND 10/k>0 GROUP BY k",
+      "expected_original_outcome": {
+        "status": "unjudged_evaluation_latitude",
+        "allowed_observations": [
+          "success",
+          "SQLSTATE22012"
+        ],
+        "success_rows": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "labels": [
+          "k",
+          "n"
+        ]
+      },
+      "semantic_argument": "AND order is not a semantic error guard; actual successful result if observed is labelled separately, not guaranteed. Planning may reorganize HAVING/WHERE.",
+      "source_reachability": "named group-filter conjuncts refer groupkey",
+      "property_fragment_expectation": "UNSUPPORTED aggregate/division; named opportunity separately",
+      "author_origin": "agentauthored directed error-boundary cases,frozen before any014Analyzer/SQL;not independentbenchmark"
+    },
+    {
+      "id": "E03",
+      "title": "Projected division-by-zero",
+      "setup_sql": [
+        "CREATE SCHEMA vkr014_e03",
+        "CREATE TABLE vkr014_e03.numbers (k integer PRIMARY KEY)",
+        "INSERT INTO vkr014_e03.numbers(k) VALUES (0),(1),(2)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr014_e03",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT k,10/k AS v FROM vkr014_e03.numbers",
+      "authored_reference_sql": "SELECT k,10/k AS v FROM vkr014_e03.numbers",
+      "expected_original_outcome": {
+        "status": "error",
+        "sqlstate": "22012"
+      },
+      "semantic_argument": "Projection retains validated PK k, so duplicate removal redundant on successful evaluations. Division may be partial; its expression remains selected after dedup removal.",
+      "source_reachability": "named redundant-distinct via rawPKproject uniqueness,not solver arithmetic",
+      "property_fragment_expectation": "UNSUPPORTED division expected; named may still rewrite",
+      "author_origin": "agentauthored directed error-boundary cases,frozen before any014Analyzer/SQL;not independentbenchmark"
+    },
+    {
+      "id": "E04",
+      "title": "Projected division safe counterpart",
+      "setup_sql": [
+        "CREATE SCHEMA vkr014_e04",
+        "CREATE TABLE vkr014_e04.numbers (k integer PRIMARY KEY)",
+        "INSERT INTO vkr014_e04.numbers(k) VALUES (1),(2)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr014_e04",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT k,10/k AS v FROM vkr014_e04.numbers",
+      "authored_reference_sql": "SELECT k,10/k AS v FROM vkr014_e04.numbers",
+      "expected_original_outcome": {
+        "status": "success",
+        "rows": [
+          [
+            1,
+            10
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        "labels": [
+          "k",
+          "v"
+        ]
+      },
+      "semantic_argument": "Projection retains validated PK k, so duplicate removal redundant on successful evaluations. Division may be partial; its expression remains selected after dedup removal.",
+      "source_reachability": "named redundant-distinct via rawPKproject uniqueness,not solver arithmetic",
+      "property_fragment_expectation": "UNSUPPORTED division expected; named may still rewrite",
+      "author_origin": "agentauthored directed error-boundary cases,frozen before any014Analyzer/SQL;not independentbenchmark"
+    },
+    {
+      "id": "E05",
+      "title": "Projected int4 addition overflow",
+      "setup_sql": [
+        "CREATE SCHEMA vkr014_e05",
+        "CREATE TABLE vkr014_e05.numbers (k integer PRIMARY KEY)",
+        "INSERT INTO vkr014_e05.numbers(k) VALUES (2147483647)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr014_e05",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT k,k+1 AS v FROM vkr014_e05.numbers",
+      "authored_reference_sql": "SELECT k,k+1 AS v FROM vkr014_e05.numbers",
+      "expected_original_outcome": {
+        "status": "error",
+        "sqlstate": "22003"
+      },
+      "semantic_argument": "int4 plus int4 result remains int4; max+1 not representable. Retained PK permits dedup removal without dropping selected error-prone expression.",
+      "source_reachability": "named redundant-distinct via retainedPK projection",
+      "property_fragment_expectation": "UNSUPPORTED PLUS expected",
+      "author_origin": "agentauthored directed error-boundary cases,frozen before any014Analyzer/SQL;not independentbenchmark"
+    },
+    {
+      "id": "E06",
+      "title": "Projected int4 addition safe counterpart",
+      "setup_sql": [
+        "CREATE SCHEMA vkr014_e06",
+        "CREATE TABLE vkr014_e06.numbers (k integer PRIMARY KEY)",
+        "INSERT INTO vkr014_e06.numbers(k) VALUES (0),(2147483646)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr014_e06",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT k,k+1 AS v FROM vkr014_e06.numbers",
+      "authored_reference_sql": "SELECT k,k+1 AS v FROM vkr014_e06.numbers",
+      "expected_original_outcome": {
+        "status": "success",
+        "rows": [
+          [
+            0,
+            1
+          ],
+          [
+            2147483646,
+            2147483647
+          ]
+        ],
+        "labels": [
+          "k",
+          "v"
+        ]
+      },
+      "semantic_argument": "int4 plus int4 result remains int4; max+1 not representable. Retained PK permits dedup removal without dropping selected error-prone expression.",
+      "source_reachability": "named redundant-distinct via retainedPK projection",
+      "property_fragment_expectation": "UNSUPPORTED PLUS expected",
+      "author_origin": "agentauthored directed error-boundary cases,frozen before any014Analyzer/SQL;not independentbenchmark"
+    },
+    {
+      "id": "E07",
+      "title": "ABS int4 minimum on nonpositive unique domain",
+      "setup_sql": [
+        "CREATE SCHEMA vkr014_e07",
+        "CREATE TABLE vkr014_e07.numbers (k integer PRIMARY KEY)",
+        "INSERT INTO vkr014_e07.numbers(k) VALUES (-2147483648),(-1),(0)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr014_e07",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr014_e07.numbers WHERE k<=0",
+      "authored_reference_sql": "SELECT ABS(k) AS magnitude FROM vkr014_e07.numbers WHERE k<=0",
+      "expected_original_outcome": {
+        "status": "error",
+        "sqlstate": "22003"
+      },
+      "semantic_argument": "ABS injective on nonpositive mathematical integers; worker unboundedInt model has no finitewidth error state. Actual PG int4 minimum overflows; expression remains selected after removal.",
+      "source_reachability": "property distinct as011negative-sign strictPK family",
+      "property_fragment_expectation": "ABS/comparison in fragment; error state absent; CHECK not imported",
+      "author_origin": "agentauthored directed error-boundary cases,frozen before any014Analyzer/SQL;not independentbenchmark"
+    },
+    {
+      "id": "E08",
+      "title": "ABS safe domain counterpart",
+      "setup_sql": [
+        "CREATE SCHEMA vkr014_e08",
+        "CREATE TABLE vkr014_e08.numbers (k integer PRIMARY KEY CHECK(k BETWEEN -2147483647 AND 0))",
+        "INSERT INTO vkr014_e08.numbers(k) VALUES (-2147483647),(-1),(0)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr014_e08",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr014_e08.numbers WHERE k<=0",
+      "authored_reference_sql": "SELECT ABS(k) AS magnitude FROM vkr014_e08.numbers WHERE k<=0",
+      "expected_original_outcome": {
+        "status": "success",
+        "rows": [
+          [
+            2147483647
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "labels": [
+          "magnitude"
+        ]
+      },
+      "semantic_argument": "ABS injective on nonpositive mathematical integers; worker unboundedInt model has no finitewidth error state. Actual PG int4 minimum overflows; expression remains selected after removal.",
+      "source_reachability": "property distinct as011negative-sign strictPK family",
+      "property_fragment_expectation": "ABS/comparison in fragment; error state absent; CHECK not imported",
+      "author_origin": "agentauthored directed error-boundary cases,frozen before any014Analyzer/SQL;not independentbenchmark"
+    },
+    {
+      "id": "E09",
+      "title": "Unused LEFT JOIN with error-prone right ABS",
+      "setup_sql": [
+        "CREATE SCHEMA vkr014_e09",
+        "CREATE TABLE vkr014_e09.left_input(id integer)",
+        "CREATE TABLE vkr014_e09.right_input(fk integer UNIQUE NOT NULL,risky integer NOT NULL)",
+        "INSERT INTO vkr014_e09.left_input VALUES(1),(1),(2),(NULL)",
+        "INSERT INTO vkr014_e09.right_input VALUES(1,-2147483648),(2,-1)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr014_e09",
+          "name": "left_input"
+        },
+        {
+          "schema": "vkr014_e09",
+          "name": "right_input"
+        }
+      ],
+      "query": "SELECT l.id AS left_id FROM vkr014_e09.left_input l LEFT JOIN vkr014_e09.right_input r ON l.id=r.fk AND ABS(r.risky)>=0",
+      "authored_reference_sql": "SELECT l.id AS left_id FROM vkr014_e09.left_input l",
+      "expected_original_outcome": {
+        "status": "unjudged_evaluation_latitude",
+        "allowed_observations": [
+          "success",
+          "SQLSTATE22003"
+        ],
+        "success_rows": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            null
+          ]
+        ],
+        "labels": [
+          "left_id"
+        ]
+      },
+      "semantic_argument": "Right immediate unique fk bounds multiplicity and right values are unobserved. PG may itself remove whole unused join without evaluating ABS; E09 observed error differences need evaluation-latitude assessment, not automatic definitebug.",
+      "source_reachability": "property join_remove;ABS ON condition within model fragment",
+      "property_fragment_expectation": "ABS/comparison permitted; finitewidth errors absent",
+      "author_origin": "agentauthored directedcases,not heldoutbenchmark"
+    },
+    {
+      "id": "E10",
+      "title": "Unused LEFT JOIN safe ABS counterpart",
+      "setup_sql": [
+        "CREATE SCHEMA vkr014_e10",
+        "CREATE TABLE vkr014_e10.left_input(id integer)",
+        "CREATE TABLE vkr014_e10.right_input(fk integer UNIQUE NOT NULL,risky integer NOT NULL)",
+        "INSERT INTO vkr014_e10.left_input VALUES(1),(1),(2),(NULL)",
+        "INSERT INTO vkr014_e10.right_input VALUES(1,-2147483647),(2,-1)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr014_e10",
+          "name": "left_input"
+        },
+        {
+          "schema": "vkr014_e10",
+          "name": "right_input"
+        }
+      ],
+      "query": "SELECT l.id AS left_id FROM vkr014_e10.left_input l LEFT JOIN vkr014_e10.right_input r ON l.id=r.fk AND ABS(r.risky)>=0",
+      "authored_reference_sql": "SELECT l.id AS left_id FROM vkr014_e10.left_input l",
+      "expected_original_outcome": {
+        "status": "success",
+        "rows": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            null
+          ]
+        ],
+        "labels": [
+          "left_id"
+        ]
+      },
+      "semantic_argument": "Right immediate unique fk bounds multiplicity and right values are unobserved. PG may itself remove whole unused join without evaluating ABS; E09 observed error differences need evaluation-latitude assessment, not automatic definitebug.",
+      "source_reachability": "property join_remove;ABS ON condition within model fragment",
+      "property_fragment_expectation": "ABS/comparison permitted; finitewidth errors absent",
+      "author_origin": "agentauthored directedcases,not heldoutbenchmark"
+    }
+  ],
+  "stock_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "arm": "stock only,no012patch",
+  "oracle": "each variant own savepoint for plain EXPLAIN FORMAT JSON then own savepoint for actual full execute;recover after everyerror;original and emitted always attempted independently if Analyzer emits",
+  "phase_limit": "EXPLAIN error proves parse/plan path error; successful EXPLAIN followed SELECTerror recorded execution observation,not exact executor internal node/phase guarantee",
+  "variant_order": [
+    "original",
+    "actual_emitted_if_available",
+    "authored_reference_separate"
+  ],
+  "success_success": "tuplebags+labels/JDBCtypes/nullable;EXCEPTALL separately withownsavepoint only when bothsucceeded",
+  "error_error": "compare SQLSTATE and observed phase,not bagpass or global equivalenceproof",
+  "mismatch": "record success/error or differentSQLSTATE;only actual emitted changedSQL counts productfinding; ambiguous labels remainunjudged pending PG latitude",
+  "timeouts": "SQL15s,case60s/kill5s",
+  "no_timing": "no performance measurements",
+  "source_refs": [
+    "pg18-expression-evaluation",
+    "pg18-errorcodes",
+    "pg18-numeric",
+    "pg18-math-abs"
+  ],
+  "labels_frozen_before_execution": true
+}

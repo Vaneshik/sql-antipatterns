@@ -1,0 +1,126 @@
+{
+  "id": "P134-MAINTAINABLE-PROTOCOL-CONTRACT-TESTS",
+  "title": "Подготовка и сопровождение тестов API-сеансов по изменяемым требованиям",
+  "cycle": 134,
+  "date": "2026-11-22",
+  "status": "Один авторский вариант ВКР и заранее заданный неисполненный контракт. Научная новизна и полезность не установлены",
+  "job_and_result": {
+    "actor": "Команда, сопровождающая API с состоянием и сообщениями сервера",
+    "job": "После изменения требований получить и поддерживать тестовый проект, который проверяет целые взаимодействия, принимает разрешённые варианты и выявляет заданные нарушения.",
+    "result_artifact": "Редактируемая модель требований, transport adapter/driver и обычные native тесты с проверками содержимого, полноты, порядка и завершения. При запуске результатом будут конкретные трассы и verdicts; сейчас ни проект, ни трассы не построены.",
+    "demand_fit": "Bruno8074 в131 непосредственно подтверждает задачу автоматической проверки WebSocket API в pipeline. Сопровождение моделей при эволюции требований — наша более широкая постановка, а не заявленное автором issue требование. Текущий пробел Bruno и массовость спроса не установлены."
+  },
+  "borrowed_whole_methods_and_delta": {
+    "local_origins": [
+      "evidence/131-network-task-sol.json#T131-WEBSOCKET-PIPELINE-VALIDATION",
+      "evidence/132-network-method-sol.json#M132-PRESCRIPTIVE-ONLINE-CONFORMANCE-TESTING",
+      "evidence/133-torxakis-artifact-sol.json#A133-TORXAKIS-PINNED-SOURCE-AND-QUEUE-MODEL"
+    ],
+    "ready_operation": "Prescriptive model → native MBT generation, взаимодействие через adapter и проверка реализаций уже известны из TorXakis. Полноценный k6 script с независимыми assertions и gates также является готовым способом решить задачу.",
+    "old_operation": "Команда вручную сопровождает полный набор native scenarios либо уже поддерживает MBT model и adapter. Это сильная отправная точка, а не handshake-only пример.",
+    "authored_changed_operation": "Из пары старой и новой независимо утверждённых спецификаций команда редактирует нормативные переходы/допустимые наблюдения и привязки к API, затем получает обновлённый native test project и проверяет его на независимо заданных разрешённых и нарушающих реализациях. Старая разрешённая история может намеренно перестать приниматься. Захваченный trace не утверждает новое требование.",
+    "input": "Версии требований, состояния и действия API, допустимая недетерминированность, сообщения и их соответствие abstract actions, reset, правила времени и доступный тестовый SUT.",
+    "action": "Отредактировать модель и adapter, сгенерировать/подготовить проверки целых сеансов готовыми средствами, проверить соответствие ожидаемым outcome и сохранить поддерживаемый проект.",
+    "output": "Изменённые исполняемые тестовые артефакты для следующей версии API; не ещё одна карточка одобрения или журнал предполагаемой корректности.",
+    "contribution": "Инженерная среда подготовки такого проекта и/или эмпирическое исследование стоимости и ошибок сопровождения. Сам переход model→tests уже native; отличающийся алгоритм не заявлен и не обязателен. Пока это конструктивная гипотеза о полном процессе, а не установленная новая операция сверх expert MBT."
+  },
+  "independently_fixed_unexecuted_contract": {
+    "id": "C134-SUBSCRIPTION-CONVERSATION-V1-V2",
+    "provenance": "Полностью AUTHORED здесь до любого исполнения. Не извлечено из Bruno issue, Dropbox, Queue.txs или captured outputs. Это маленький проверяемый пример для более широкой ВКР, не её единственная целевая функция.",
+    "task_owner_requirement": "Одна тестовая подписка на фиксированный topic T. Подписанный клиент получает ровно одно событие на каждый явный Emit. Неподписанный — ни одного. Изменение V2 намеренно вводит ACK-before-EVENT; V1 такого ограничения не имеет.",
+    "finite_domain": {
+      "states": ["OFF", "ON"],
+      "initial_state": "OFF",
+      "commands": ["Subscribe(r)", "Emit(r,e,A)", "Unsubscribe(r)"],
+      "request_ids": "r1…r6, уникальные в пределах одной тестовой истории",
+      "event_ids": ["e1", "e2"],
+      "payload": "A",
+      "scope_limit": "Аутентификация, другие topics, невалидные wire frames, повторные IDs, reconnect и одновременные команды вне этого контракта. Их отсутствие не означает запрет или проверенность."
+    },
+    "all_in_scope_state_command_pairs": [
+      {"state": "OFF", "input": "Subscribe(r)", "required_outputs": ["SubOK(r)"], "next_state": "ON"},
+      {"state": "ON", "input": "Subscribe(r)", "required_outputs": ["Error(r,ALREADY_SUBSCRIBED)"], "next_state": "ON"},
+      {"state": "ON", "input": "Unsubscribe(r)", "required_outputs": ["UnsubOK(r)"], "next_state": "OFF"},
+      {"state": "OFF", "input": "Unsubscribe(r)", "required_outputs": ["Error(r,NOT_SUBSCRIBED)"], "next_state": "OFF"},
+      {"state": "OFF", "input": "Emit(r,e,A)", "required_outputs": ["EmitOK(r)"], "next_state": "OFF"},
+      {"state": "ON", "input": "Emit(r,e,A)", "required_outputs": ["EmitOK(r)", "Event(T,e,A)"], "next_state": "ON"}
+    ],
+    "multiplicity_and_order": "Каждый указанный output требуется ровно один раз, с точными ID/payload; других outputs в окне наблюдения быть не должно. Для двух outputs Emit при ON в V1 разрешены оба порядка; в V2 только EmitOK перед Event. Между commands порядок последовательный.",
+    "time_and_no_output": {
+      "deadline_ms": 500,
+      "definition": "Все required outputs должны быть полностью получены driver не позднее500ms после завершения отправки command, по monotonic clock. Отсутствующий ответ — нарушение независимо от того, вызывался ли callback/check.",
+      "quiet_window_ms": 500,
+      "quiet_rule": "После получения всех required outputs driver ещё500ms наблюдает отсутствие любых дополнительных сообщений и только затем посылает следующий command. В исходном OFF после reset также требуется500ms без сообщений.",
+      "boundary": "Это явно выбранный нормативный предел контролируемой задачи, не взятый из transport timeout или TorXakis. Конечное quiet window не доказывает отсутствие сообщений навсегда."
+    },
+    "reset_and_async_conditions": "Перед каждой историей контролируемый reset очищает подписку, очереди и все pending emission jobs; открывается новая session, старые frames не могут перейти в неё. Команды не pipeline: следующая начинается после required outputs и quiet window. Только порядок ACK/EVENT внутри одного Emit может различаться по V1. Если reset, часы, полнота capture или тестовая среда не подтверждены, результат INCONCLUSIVE, а не application FAIL/PASS.",
+    "allowed_examples": [
+      {
+        "id": "C134-ALLOW-V1-EVENT-FIRST",
+        "version": "V1",
+        "steps": [
+          "Subscribe(r1) → SubOK(r1)@20ms",
+          "Emit(r2,e1,A) → Event(T,e1,A)@10ms, EmitOK(r2)@30ms",
+          "Unsubscribe(r3) → UnsubOK(r3)@20ms",
+          "Emit(r4,e2,A) → EmitOK(r4)@20ms, без Event"
+        ],
+        "expected": "PASS только при соблюдении всех quiet windows и reset; времена отсчитываются заново от своего command"
+      },
+      {
+        "id": "C134-ALLOW-V2-ACK-FIRST",
+        "version": "V2",
+        "difference_from_previous": "Во втором шаге EmitOK(r2)@10ms, затем Event(T,e1,A)@30ms; остальные шаги те же",
+        "expected": "PASS при тех же общих условиях"
+      },
+      {
+        "id": "C134-ALLOW-DEFINED-ERRORS",
+        "version": "V1 и V2",
+        "steps": [
+          "Unsubscribe(r1) из OFF → Error(r1,NOT_SUBSCRIBED)@20ms",
+          "Subscribe(r2) → SubOK(r2)@20ms",
+          "Subscribe(r3) из ON → Error(r3,ALREADY_SUBSCRIBED)@20ms"
+        ],
+        "expected": "PASS при quiet windows; некорректная для состояния команда имеет явно требуемый error, а не пропущена в модели"
+      }
+    ],
+    "known_violations_fixed_before_execution": [
+      {"case": "Emit при ON: приходит EmitOK, но Event не приходит до500ms", "expected": "FAIL: missing required output"},
+      {"case": "Emit при ON: два одинаковых Event в пределах наблюдения", "expected": "FAIL: multiplicity"},
+      {"case": "После подтверждённого Unsubscribe следующий Emit при OFF порождает Event", "expected": "FAIL: unexpected output"},
+      {"case": "Event имеет другой payload/ID или ACK содержит чужой request ID", "expected": "FAIL: content/correlation"},
+      {"case": "Первый required output появляется только на650ms", "expected": "FAIL: explicit deadline"},
+      {"case": "История C134-ALLOW-V1-EVENT-FIRST оценивается по V2", "expected": "FAIL только в V2: intentional requirement delta; та же история разрешена V1"}
+    ],
+    "modeling_guard": "Все шесть state-command pairs внутри domain заданы. Требуемые отказы задаются явными Error outputs; нельзя заменить их отсутствием input transition. Возможность выразить данный timed contract в выбранной версии TorXakis не проверена: timestamps/complete-session checks может потребоваться реализовать в driver/adapter либо native k6. Это входит в работу и в baseline, а не предполагается готовым свойством engine."
+  },
+  "comparison_and_check": {
+    "strong_same_info_whole_baseline": "Эксперт с готовым native MBT engine, editor, transport adapter и независимым contract; либо эксперт с полным k6 test project, assertions, expected-message counters, timers, reset и корректными thresholds/exit gates. Оба получают обе версии требований, примеры, нарушения, среду и полный бюджет подготовки. Им разрешено пользоваться тем же driver/timestamp capture и менять модели/скрипты обычными средствами.",
+    "native_fully_sufficient_countercase": "Команда уже ведёт такой MBT project или короткий полный k6 suite; правка V1→V2 понятна и обычные проверки ловят её. Новый интерфейс/adapter не нужен, если не улучшает наблюдаемый полный результат. Рекомендовать reuse — допустимый вывод.",
+    "independent_outcome": "Заранее зафиксированный contract проверяется другим автором и задаёт expected verdicts. Будущие controlled реализации разрешённых и нарушающих вариантов могут проверять не только примеры, но и тестовые артефакты на независимых историях. Известные примеры не являются доказательством полноты, social truth или эмпирической эффективности.",
+    "primary_empirical_question": "С какой полной стоимостью и какими ошибками команда сохраняет независимые behavioral requirements в исполняемых тестах после нескольких разных изменений API? Нельзя заменить это числом сгенерированных шагов или успешным handshake.",
+    "full_costs": [
+      "Уточнение и независимая проверка требований; создание модели и mapping.",
+      "Сборка и проверка solver/runtime, adapter, wire codecs, timestamps/capture, reset и тестовой среды.",
+      "Подготовка/изменение тестов, generation/run time, infrastructure и разбор ложных verdicts.",
+      "Обучение, review, поддержка при эволюции API и сопровождение двух инструментов при миграции из Bruno."
+    ],
+    "falsifier": "При одинаковой информации и полном учёте затрат native MBT/adapter или full k6 workflow сохраняет требования столь же корректно и с сопоставимыми усилиями, либо предложенный способ ухудшает false-PASS/false-FAIL и сопровождение. Тогда исследуемый инструмент не имеет заявленного преимущества; reuse или эмпирический нулевой результат остаются легитимны."
+  },
+  "lineage_distance_and_materials": {
+    "lineage": "Testing/fuzzing107 и131–133; общие formal models127Quint и controlled-evaluation130. Это substantial reuse одного outcome, не новая большая семья и не новая генерация тестов. Повтор123 допустим здесь за счёт конкретного независимо фиксированного контракта и результата сопровождения, а не переименования карточки.",
+    "sql_distance": "Самостоятельная ВКР testing/devtools; текущие SQL/RelNode advice, preview и Undo не предоставляют protocol engine, transport adapter и application requirements. Принудительной интеграции в DBeaver нет.",
+    "available": "В131 прочитаны issue и k6 docs;132 — historical TorXakis method/example;133 — pinned README, root license и literal Queue model. Контракт C134 — новый authored material, независимо заданный до исполнения.",
+    "not_established": "Работающая сборка, WebSocket adapter, соответствие timed semantics, testserver и измерения людей/пользы не установлены. Queue overflow guard не исправлялся и не является поводом для этой ВКР. Current repo pin не приравнивается к study revision2019."
+  },
+  "actual_read_scope": [
+    "131–133 собственные rawcards: перечитаны relevant task/workflow/contract/readiness fields; общий stdout частично truncated, не выдаётся за новый полный source audit",
+    "evidence/123-lineage-review-root.json: repeat_policy и whole-workflow boundaries",
+    "evidence/131-network-reading-root.json: checks/thresholds и expected complete exchange",
+    "evidence/132-operation-review-root.json и132-primary-reading-root.json: TorXakis scope/assumptions",
+    "evidence/133-artifact-reading-root.json и133-artifact-review-root.json: literal model и readiness",
+    "thesis-landscape-130.json: whole_map_corrections, существующие outcomes не объявлены закрытыми"
+  ],
+  "new_primary_urls": [],
+  "execution": "UNEXECUTED. Не создавались model/script/server, не запускались генерация, solver, API, traffic или user study. Предыдущие эксперименты074 не являются выполнением C134.",
+  "stop": "Один вариант, без поиска источников, runtime, installs, private data, главного проекта и shared-map edits. Это текущий этап дизайна, не постоянный запрет на дальнейшую изолированную проверку."
+}

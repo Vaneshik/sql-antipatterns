@@ -1,0 +1,141 @@
+{
+ "id": "B168-SIX-SYSTEMS-TOPIC-SPACES",
+ "title": "Шесть разных крупных пространств ВКР для backend/systems разработчика",
+ "cycle": 168,
+ "scope": "Шесть разных задач и результатов, не shortlist. Четыре REVISIT 164 и две слабее представленные там линии API/privacy. Повтор ранних исследований явно отмечен; готового reuse может быть достаточно.",
+ "cards": [
+  {
+   "id": "W168-DISTRIBUTED-PROCESSES",
+   "title": "Надёжные процессы между несколькими сервисами",
+   "who_finished_job": "Backend-команда доводит заказ, расчёт или длительное задание до результата несмотря на сбои, повторы и частичные отказы..",
+   "ready": "Temporal+очереди/БД и эксперт. Replay оркестрации уже готов.",
+   "possible_contributions": [
+    "Разработать законченную платформу для выбранного класса многошаговых процессов с миграцией существующих обработчиков.",
+    "Эмпирически сравнить способы организации процессов по корректному завершению, восстановлению и полной сложности сопровождения."
+   ],
+   "interesting": "Архитектура backend, async и распределённые системы.",
+   "known_vs_authored": "Replay известен; преимущество миграции — гипотеза. Нет exactly-once внешних эффектов.",
+   "utility_check": "Полный native+эксперт, одинаковые требования: законченные операции и все затраты сопровождения.",
+   "primary_url": "https://docs.temporal.io/workflows",
+   "read_scope": "Overview75–132: definition/execution, resilience, history/replay. Не подробный SDK или production audit.",
+   "lineage": [
+    "164-wide-portfolio-sol.json#SYS159-DISTRIBUTED-WORK",
+    "162-systems-ideation-sol.json#H162-ISOLATED-JOB-SERVICE"
+   ],
+   "map_relation": "REVISIT 164; новый обзор не новая family."
+  },
+  {
+   "id": "W168-INCIDENT-RESPONSE",
+   "title": "Расследование и устранение эксплуатационных инцидентов",
+   "who_finished_job": "Дежурная команда восстанавливает сервис и передаёт следующей смене пригодную работу, объединяя telemetry, проверки гипотез и координацию людей..",
+   "ready": "Полные observability stack, Grafana IRM, runbooks и дежурный. Paging/участники/задачи уже готовы.",
+   "possible_contributions": [
+    "Создать рабочее окружение расследования для конкретного класса систем, которое помогает выполнять проверки и переходить к восстановлению.",
+    "Исследовать, какие способы организации расследования действительно сокращают лишние действия и ошибки передачи между сменами."
+   ],
+   "interesting": "Reliability, observability и понимание внутреннего устройства систем.",
+   "known_vs_authored": "Incident management известен; польза нашего процесса неизвестна. Correlation не причина.",
+   "utility_check": "Те же сведения и действия у native+эксперта: восстановление, ошибки и полный труд.",
+   "primary_url": "https://grafana.com/docs/grafana-cloud/observe-and-act/respond-to-incidents/manage-incidents/collaborate/",
+   "read_scope": "Страница reviewed2026-03-04, строки34–55: invitations, response statuses, status/task routes. Linked guides не открывались.",
+   "lineage": [
+    "164-wide-portfolio-sol.json#SYS159-INCIDENT-WORK",
+    "075-portfolio-developer.json"
+   ],
+   "map_relation": "REVISIT 164; новый обзор не новая family."
+  },
+  {
+   "id": "W168-ISOLATED-EXECUTION",
+   "title": "Безопасное выполнение чужих программ и расширений",
+   "who_finished_job": "Платформенная команда даёт пользователям запускать код, плагины или сборки, ограничивая воздействие на хост и сохраняя нужную совместимость..",
+   "ready": "gVisor/runsc или VM, container tooling и эксперт. Сильная готовая основа.",
+   "possible_contributions": [
+    "Разработать законченную среду запуска для определённого класса приложений с управлением ресурсами и получением результатов.",
+    "Сравнить реальные компромиссы изоляции, совместимости и эксплуатационных затрат разных способов запуска."
+   ],
+   "interesting": "Linux, ОС, безопасность и backend-платформы.",
+   "known_vs_authored": "Application-kernel sandbox известна. Пригодность для заданных угроз/приложений — гипотеза; запуск не доказательство безопасности.",
+   "utility_check": "Полные gVisor/VM+эксперт: совместимость, заданная защита и вся ресурсная/эксплуатационная цена.",
+   "primary_url": "https://gvisor.dev/docs/",
+   "read_scope": "Overview83–115: application kernel, OCI, Docker/Kubernetes, отличие от фильтра syscalls и VM. Не security audit.",
+   "lineage": [
+    "164-wide-portfolio-sol.json#SYS159-ISOLATED-APPLICATION"
+   ],
+   "map_relation": "REVISIT 164; новый обзор не новая family."
+  },
+  {
+   "id": "W168-API-EVOLUTION",
+   "title": "Совместная эволюция API и его потребителей",
+   "who_finished_job": "Несколько backend-команд выпускают новую версию интерфейса и переводят потребителей, не ломая действующих клиентов. Итог — завершённый переход, а не только предупреждение.",
+   "ready": "Buf breaking/code generation/CI, versioning и полный migration workflow с экспертами владельцев сервисов.",
+   "possible_contributions": [
+    "Инструмент подготовки и выполнения согласованных изменений provider/consumer.",
+    "Эмпирическое сравнение способов миграции API по завершённым переходам и труду команд."
+   ],
+   "interesting": "Backend-архитектура, distributed ownership и сопровождение.",
+   "known_vs_authored": "Buf уже сравнивает версии Protobuf и различает source/wire/JSON compatibility. Переход нескольких потребителей — авторская цель; документация не доказывает отсутствие готового решения. Схемная совместимость не равна сохранению бизнес-поведения.",
+   "utility_check": "Полные native CI/codegen/versioning и эксперт с теми же версиями и требованиями. Проверить действующих клиентов, окончание перехода и весь труд, а не число предупреждений.",
+   "primary_url": "https://buf.build/docs/breaking/",
+   "read_scope": "411–458: example, compatibility categories, CLI/CI/registry. Не rule audit.",
+   "lineage": [
+    "099-interface-migration-sol.json",
+    "164-wide-portfolio-sol.json#SYS159-LEGACY-MODERNIZATION"
+   ],
+   "map_relation": "Слабее представлено в 164; REVISIT ранней API migration линии, не новая глобальная тема."
+  },
+  {
+   "id": "W168-PRIVACY-ANALYTICS",
+   "title": "Выпуск полезной статистики с заданной защитой приватности",
+   "who_finished_job": "Команда данных предоставляет внешним исследователям пригодные агрегаты, сохраняя явно заданную защиту людей и достаточную аналитическую точность.",
+   "ready": "OpenDP и более высокоуровневые Tumult/SmartNoise, privacy expert и статистик. Не anonymization по внешнему виду таблицы.",
+   "possible_contributions": [
+    "Разработать законченный процесс подготовки и выпуска статистического продукта под supplied требования.",
+    "Исследовать компромиссы полезности, настроек защиты и человеческой работы для разных аналитических задач."
+   ],
+   "interesting": "Безопасность, data/backend engineering и реальные ограничения работы с данными.",
+   "known_vs_authored": "OpenDP даёт математические privacy-aware вычисления, Rust core/Python/R. Удобный выпуск конкретного продукта — авторская цель, не новая DP-теория. Нужны единица защиты, модель доверия и требования полезности.",
+   "utility_check": "Полная готовая DP-платформа+privacy/statistics эксперт с теми же требованиями. Отдельно проверять защиту при её предпосылках, точность нужных выводов и полные затраты.",
+   "primary_url": "https://docs.opendp.org/en/stable/",
+   "read_scope": "26–57: DP, library scope, low-level caveat, advertised applications. Не аудит алгоритмов/доказательств.",
+   "lineage": [
+    "143-data-access-breadth-sol.json",
+    "144-data-synthesis-sol.json"
+   ],
+   "map_relation": "Слабее представлено в 164; REVISIT более ранней privacy линии. Не новое имя sanitized repro и не обещание утечек=0."
+  },
+  {
+   "id": "W168-LEGACY-EVOLUTION",
+   "title": "Перенос и развитие существующего приложения",
+   "who_finished_job": "Команда получает работающую новую версию старого приложения при смене платформы, библиотек или архитектуры, сохраняя нужное поведение и разрешая заявленные изменения..",
+   "ready": "Konveyor, migration/refactoring tools, tests/deployment и команда сопровождения.",
+   "possible_contributions": [
+    "Завершить миграционный инструмент или процесс для конкретного класса приложений с пригодным новым программным результатом.",
+    "Сравнить готовые способы модернизации по завершённым изменениям, регрессиям и полному труду, а не количеству автоматически исправленных строк."
+   ],
+   "interesting": "Архитектура и сопровождение backend.",
+   "known_vs_authored": "Analysis/transformation готовы, сохранение любого бизнес-смысла не следует. Код не объясняет владельческое зачем.",
+   "utility_check": "Полный native migration+эксперт: независимо заданное поведение, пригодность развёртывания и весь труд.",
+   "primary_url": "https://konveyor.io/",
+   "read_scope": "Overview2–29: Hub, Kantra, modernization/transformation. Не аудит поддерживаемых миграций и не оценка качества AI.",
+   "lineage": [
+    "164-wide-portfolio-sol.json#SYS159-LEGACY-MODERNIZATION",
+    "162-systems-ideation-sol.json#H162-SERVICE-REPLACEMENT-EVIDENCE"
+   ],
+   "map_relation": "REVISIT 164; новый обзор не новая family."
+  }
+ ],
+ "actual_read_urls": [
+  "https://docs.temporal.io/workflows",
+  "https://grafana.com/docs/grafana-cloud/observe-and-act/respond-to-incidents/manage-incidents/collaborate/",
+  "https://gvisor.dev/docs/",
+  "https://buf.build/docs/breaking/",
+  "https://docs.opendp.org/en/stable/",
+  "https://konveyor.io/"
+ ],
+ "read_boundary": "Официальные overview/docs повторно прочитаны 2026-11-22 в указанных границах. Это не firsthand спрос и не оценка распространённости. Локально сверены 159/135/164 и профиль; не полный registry audit.",
+ "execution": "Только этот JSON. Без runtime, установки, fixtures, новых протоколов и shared edits.",
+ "additional_opened_not_selected": [
+  "https://batfish.org/",
+  "https://maven.apache.org/guides/mini/guide-reproducible-builds.html"
+ ]
+}

@@ -1,0 +1,35 @@
+{
+  "cycle": 60,
+  "status": "bounded_idea_not_implemented",
+  "title": "Перенос определения параметра с сохранением явно заданных локальных отличий",
+  "grounding": "059Metabase65612: автор просит не повторять variable-definition setup для общего snippet. Это usability request, не доказательство общего semantic adaptation. Docs v65 допускают разные привязки одного snippet в разных questions. Новых источников/кода/runtime нет.",
+  "source_record": "evidence/059-query-adaptation-demand.json",
+  "user_action": "Выбрать существующее определение как образец для нового использования snippet; увидеть, какие настройки будут перенесены и какие целевые overrides сохранятся. Это одноразовый import preview, без фоновой глобальной синхронизации.",
+  "minimal_data": {
+    "input": "Snippet ID/revision и parameter ID в его scope; source definition {kind, widget, binding(database/relation/column ID), configured_default}; target metadata и существующая target definition; явно выбранные пользователем preserve/override поля. Одного совпадения имени недостаточно.",
+    "output": "Предлагаемый patch одной target question: copied/preserved/conflict/UNKNOWN по полям с происхождением source/local/user. Runtime-ввод пользователя не копируется как definition default. Без source binding identity или явной цели не угадывать бизнес-смысл.",
+    "assumed_dependencies": "Привязка, kind и widget проверяются как совместимая группа; defaults допустимы для выбранного kind/widget. Это проектируемые checks, не уже реализованный Metabase API."
+  },
+  "authored_examples": [
+    {
+      "id": "A-SAME",
+      "origin": "AUTHORED, не issue fixture",
+      "input": "Snippet WHERE {{period}}; образец: date field filter на orders.created_at, date-range widget. Новая orders-question явно требует то же поле и default периода.",
+      "expected": "Перенести определение. Обычный whole-definition copy уже достаточен; этот случай не демонстрирует преимущество метода."
+    },
+    {
+      "id": "B-DIFFERENT",
+      "origin": "AUTHORED contrasting task, не найденный инцидент",
+      "input": "Тот же snippet/имя period используется в refunds-question. Цель явно задана: refunds.refunded_at и свой default периода. Обе колонки DATE; одинаковый тип не означает одинаковое назначение.",
+      "expected": "Сохранить target binding и default, переносить лишь совместимые явно разрешённые настройки. Если связь widget/kind конфликтует — показать conflict. Не заменить refunded_at на created_at по совпадению имени и не синхронизировать остальные questions."
+    }
+  ],
+  "possible_method": "Группировать зависимые поля определения и строить частичный перенос под явными target locks; конфликты между группами не разрешать last-write-wins. Гипотеза: это уменьшает пропуск локальной привязки при повторном использовании относительно copy-and-manually-edit. Непереносимость типов не объясняет семантику; target intent остаётся входом.",
+  "research_vs_engineering": "Копирование defaults, inheritance и override известны. Если достаточно copy+preserve-fields формы или точного checklist, это полезная инженерная функция. Собственный исследовательский вклад возможен только как подтверждённое отличие зависимого частичного переноса по ошибкам/усилиям; новой общей конфигурационной теории не заявляется.",
+  "same_info_comparator": "Native Variables sidebar/snippet preview плюс простой whole-definition copy с ручным override и тот же preserve-fields checklist. Все получают одинаковые source/target metadata и явную цель; сложный метод нельзя сравнивать только с настройкой с нуля.",
+  "independent_oracle": "Заранее заданные автором задачи или владельцем question нужные bindings/kind/widget/default и допустимые локальные различия; независимая проверка итоговой настройки. Не выводить правильную цель из source definition или имени period. Два авторских примера — объяснение замысла, не оценочный набор.",
+  "evaluation_hypothesis": "При фиксированном бюджете времени увеличивается доля полностью правильно сконфигурированных target questions; отдельно считать ошибки binding, потерю override, unresolved и время подготовки/применения. Нельзя считать меньшие клики успехом при неправильной конфигурации.",
+  "falsifier": "Same-info copy+manual override/checklist даёт ту же или лучшую долю правильных настроек и effort; либо реальные задачи почти всегда требуют полного копирования/ручной новой привязки. Тогда достаточно простого import, dependency framework не нужен.",
+  "assumptions_and_missing_data": "Нужен доступ к реальным source/target definitions, стабильным IDs, возможностям текущего API и независимо заявленным целям reuse. Сейчас нет коллекции10questions из issue, mapping labels и измерений затрат. Автоматическое schema remapping и перенос между DB исключены.",
+  "scope": "Небольшая authoring-функция рядом с редактором, но текущий RelNode не содержит snippet metadata/override intent. Нужен адаптер конфигурации, а не новый SQL optimizer/prover или collaborative platform. Дальнейшая реализация/эксперимент не запускаются; победитель не выбран."
+}

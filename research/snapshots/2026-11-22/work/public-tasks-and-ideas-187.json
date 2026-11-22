@@ -1,0 +1,315 @@
+{
+  "cycle": 187,
+  "kind": "Six typed public task/practitioner contexts and conditional possibilities",
+  "cards": [
+    {
+      "id": "TASK187-SPACE-RELEASING-INDEX-MAINTENANCE",
+      "source_card": {
+        "file": "evidence/187-storage-stream-tasks-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "TASK187-SPACE-RELEASING-INDEX-MAINTENANCE"
+      },
+      "task_context": {
+        "id": "TASK187-SPACE-RELEASING-INDEX-MAINTENANCE",
+        "macro_id": "L108-STORAGE-INDEX-LAYOUT",
+        "title": "Закончить обслуживание индекса при ограниченном свободном месте",
+        "firsthand": {
+          "url": "https://github.com/ClickHouse/ClickHouse/issues/112106",
+          "person": "4ertus2, внешний пользователь ClickHouse",
+          "created": "2026-07-27T13:59:40Z",
+          "updated": "2026-09-11T14:00:34Z",
+          "status_at_read": "open;9comments. Это не доказательство нынешнего отсутствия исправления.",
+          "scope": "GitHub connector: полный body/metadata; comments endpoint получил9comments. Содержательно использованы body и comments5093603806,5119898603,5318204304,5318875511; остальные не основание patch-claims. Linked PR/code/tests не открывались.",
+          "actual_task": "Пользователь хочет удалить secondary index и освободить место; mutation откладывается с Exceed max source part size. Указана версия26.3.15. Позже автор явно отвергает предположение о наличии второго диска и прав detach/attach.",
+          "reported_response": "Другой участник описывает shape-dependent rewrite и предлагает PR; уточняет границы DROP INDEX/PROJECTION и отвергает универсальную льготу всем DROP. Это reported investigation/proposal, не наш аудит кода или принятый fix. Maintainer выражает сомнение, исход PR здесь не установлен."
+        },
+        "finished_job": "Оператор завершает допустимое изменение физического индекса/parts, получает требуемое освобождение места и сохраняет нужные данные/доступность в рамках своих ресурсов и полномочий.",
+        "ready_primary": {
+          "url": "https://clickhouse.com/docs/reference/statements/alter/partition",
+          "route": "https://clickhouse.com/docs/sql-reference/statements/alter/partition → /docs/reference/statements/alter/partition",
+          "scope": "Официальная moving docs: операции392–408; DETACH409–420; MOVE PARTITION/PART565–579. Версия не закреплена.",
+          "known": "Документированы штатные перемещения parts между configured disks/volumes, их ошибки и нереплицируемость; detach убирает данные из видимой таблицы до attach. Наличие операции не даёт свободного места или прав и не делает её подходящим решением данного эпизода."
+        },
+        "whole_same_info_expert": "Native system.mutations/parts/disks, документация поддержанной версии, storage policy, ALTER maintenance и DBA с теми же ресурсами/правами. Полный процесс проверяет причину postponement, форму parts, доступную ёмкость и разрешённые альтернативы, выполняет подходящую штатную процедуру или согласует upgrade/ресурсы, затем проверяет данные, свободное место и завершение mutation. Expert может отвергнуть неприменимый workaround, а не обязан исполнить MOVE.",
+        "proposed_revised_concept": "Авторская гипотеза — инженерный помощник подготовки и доведения maintenance job до завершения под реальными capacity/permission constraints: не рекомендовать команду по имени операции, а выбрать применимую последовательность с проверкой требуемого результата. Это не запрос автора на наш продукт и не новый scheduler. Готовый DBA-процесс может полностью покрыть задачу.",
+        "borrowing_overlap": "Physical operation accounting и whole-job constraints заимствуются из штатного процесса. REVISIT storage/layout macro, рядом с131/132OREO, но задача здесь освобождение места/индекс при ограничениях, не adaptive layout scheduling или SQL micro-proof.",
+        "independent_outcome_materials": "Нужны независимо заданные исходные данные/индексы, требуемые потребительские результаты, права, запас места и допустимая доступность. Проверять сохранность данных, завершение операции и фактическое место отдельно. Issue даёт task/reproduction outline и наблюдения; полный dataset/config/accepted patch отсутствует в прочитанном материале. Controlled authored workloads валидны.",
+        "cost_native_enough": "Считать резерв/пиковое место, I/O/время обслуживания, нагрузку, DBA-труд, permissions, downtime и поддержку версий. Если штатная процедура/upgrade+эксперт закрывает job дешевле, достаточно reuse. Нельзя обещать обслуживание при нулевой ёмкости или заимствовать непроверенную PR-льготу."
+      },
+      "reader": {
+        "job": "Обслуживание индекса при нехватке места",
+        "source_kind": "Запрос пользователя ClickHouse,2026",
+        "source_url": "https://github.com/ClickHouse/ClickHouse/issues/112106",
+        "possibility": "Проверять применимость и полный результат обслуживания при реальных ограничениях ёмкости и прав.",
+        "ready": "Native storage/system tables, ALTER, поддержанная процедура/версия и DBA с теми же ресурсами.",
+        "boundary": "Автор отвергает второй диск и дополнительные grants. MOVE/DETACH не универсальный ответ; возможна неприменимость без native исправления. Shape-dependent reservation fix уже предложен другим участником, его не присваиваем."
+      }
+    },
+    {
+      "id": "TASK187-STATEFUL-STREAM-UPGRADE",
+      "source_card": {
+        "file": "evidence/187-storage-stream-tasks-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "TASK187-STATEFUL-STREAM-UPGRADE"
+      },
+      "task_context": {
+        "id": "TASK187-STATEFUL-STREAM-UPGRADE",
+        "macro_id": "L108-STREAM-INCREMENTAL",
+        "title": "Изменить потоковое приложение, сохранив совместимое накопленное состояние",
+        "firsthand": {
+          "url": "https://issues.apache.org/jira/browse/FLINK-9376",
+          "person": "Tzu-Li (Gordon) Tai, разработчик Flink; первичная developer-authored feature task, не production incident клиента.",
+          "created": "2018-05-16 09:30, timezone не указан",
+          "updated": "2022-10-31 09:56, timezone не указан",
+          "resolved": "2018-11-28 06:53, timezone не указан",
+          "status_at_read": "Closed/Fixed, fix version1.7.0. Это прямо исторически реализованная задача, не нынешний gap.",
+          "scope": "Jira details/release note, Description55–68, subtask list89–104, reporter/dates107–125. Activity/comments не загружены и не прочитаны; linked PR6325/code/docs не открывались.",
+          "actual_task": "Разработчик формулирует переход от старого сериализованного state к новому serializer при восстановлении до обработки. Текст различает backends и явно исключает произвольную migration map/type change: ticket сосредоточен на чтении старым и записи новым serializer. Не приписываем ему поддержку любой смены бизнес-смысла состояния."
+        },
+        "finished_job": "Инженер выпускает новую логику stateful streaming job, восстанавливает нужный state и продолжает требуемую обработку с корректными downstream effects, а не только успешно запускает новый JAR.",
+        "ready_primary": {
+          "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/upgrading/",
+          "version": "Страница помеченаv2.3.0, mutable stable route; не установленная версия.",
+          "scope": "Savepoint restore518–524; Application State Compatibility525–568; selected Table/SQL planner warning571–575; framework in-place/shadow procedures694–720.",
+          "known": "Готовый workflow использует savepoint/совместимость state и explicit operator IDs; unmatched state может быть явно отброшен. Внешние writes не откатываются вместе с savepoint, поэтому повторная выдача зависит от sink и требует проверки. Для framework upgrade описаны in-place и shadow copy. Restore success не доказывает корректность новой обработки."
+        },
+        "whole_same_info_expert": "Native Flink savepoint/restore, serializer compatibility checks, application migration logic там, где поддержана, in-place либо shadow deployment и равно информированный stream expert. У него те же graph/UID/state versions, inputs, sink semantics и требования; разрешены обычные replay/integration tests, дополнительные migration steps и отказ от неподдержанного изменения.",
+        "proposed_revised_concept": "Авторская возможность — инженерный процесс выпуска stateful change, соединяющий штатную миграцию состояния с проверкой требуемого поведения источников/синков после продолжения. Вход — old/new job, mapping state и явно заданное изменение; результат — применённая поддержанная transition и regression material либо точная причина, почему надо переработать migration. Не новая savepoint-система и не exactly-once по одному успешному restart.",
+        "borrowing_overlap": "Заимствуется готовый state compatibility и lifecycle deployment. Соседство184/185fault-history полезно для внешних effects, но не заменяет state schema/meaning migration. REVISIT L108-STREAM-INCREMENTAL; incremental build и report rebuild — другие jobs.",
+        "independent_outcome_materials": "Независимо задаются смысл старого/нового состояния, допустимое преобразование, source positions и ожидаемые outputs/effects. Проверять retained state и результат продолжения отдельно от числа retries/restore status. Jira даёт developer task и scope, docs — команды/ограничения; actual state files, paired job versions, datasets и полный ready evaluation bundle здесь не получены. Контролируемые авторские задачи допустимы.",
+        "cost_native_enough": "Учитывать миграцию/совместимость, snapshot storage, двойную инфраструктуру shadow approach, downtime, replay, sink reconciliation и сопровождение. Если штатный Flink+эксперт завершает переход надёжнее/дешевле, native достаточно. Отбрасывание unmatched state может нарушить задачу даже при успешном старте; произвольная type/meaning migration не следует из данного ticket."
+      },
+      "reader": {
+        "job": "Изменение stateful streaming-приложения",
+        "source_kind": "Задача разработчика Flink,2018;Closed/Fixed",
+        "source_url": "https://issues.apache.org/jira/browse/FLINK-9376",
+        "possibility": "Доводить поддержанный переход состояния до проверенного продолжения обработки и downstream effects.",
+        "ready": "Flink savepoints/UID/serializer compatibility, migration code, replay/tests и stream expert.",
+        "boundary": "Исторический ticket уже реализован и ограничен serializer evolution. Произвольная смена типа/смысла состояния не следует из него; успешный restore не проверяет результат приложения."
+      }
+    },
+    {
+      "id": "CTX187-API-CONSUMER-TRANSITION",
+      "source_card": {
+        "file": "evidence/187-api-privacy-tasks-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "CTX187-API-CONSUMER-TRANSITION"
+      },
+      "task_context": {
+        "id": "CTX187-API-CONSUMER-TRANSITION",
+        "canonical_macro_id": "D108-INFRA-2",
+        "title": "Сохранить работу приложения и его API-документации при смене платформы/библиотеки",
+        "person_finished_job": "Разработчик переводит приложение на новую платформу и поддерживаемую библиотеку OpenAPI. Результат — запускающееся приложение с корректно опубликованными нужными endpoint descriptions/groups, а не переименованные annotations или один успешный compile.",
+        "firsthand_task": {
+          "url": "https://github.com/springfox/springfox/issues/3462",
+          "title": "Spring 5.3/Spring Boot 2.4 support",
+          "kind": "Прямой пользовательский issue MiniDigger и личный опыт участников; historical.",
+          "created_at": "2020-07-29T18:39:40Z",
+          "updated_at": "2025-10-06T09:13:25Z",
+          "state_at_read": "open",
+          "comments_reported": 101,
+          "actual_body_scope": "Полное тело, stack trace и edit автора. Включение нового PathPatternParser приводит к bootstrap failure; автор попробовал локальную замену вызова, но не завершил изменение и позднее направляет к Springdoc. Linked source/commit/patch не читались.",
+          "bounded_replies": [
+            {
+              "anchor": "issuecomment-795609386",
+              "scope": "Полный короткий ответ: тот же сбой и вопрос о support."
+            },
+            {
+              "anchor": "issuecomment-942907818",
+              "scope": "Полный ответ о наблюдавшейся границе версий Boot/Framework; это утверждение пользователя, не воспроизведение."
+            },
+            {
+              "anchor": "issuecomment-1294626461",
+              "scope": "Полный ответ с рекомендацией перехода на Springdoc; оценка maintenance принадлежит участнику."
+            },
+            {
+              "anchor": "issuecomment-1483779887",
+              "scope": "Полный ответ: участник сообщает выполненный переход в 20+ microservices, значительная часть замен автоматизирована Perl; нет переданного corpus/tests или независимого аудита результата."
+            }
+          ],
+          "retrieval_boundary": "Connector получил101comment; первый вывод оказался усечён, затем выбранные4ответа показаны отдельно. Все101не заявляются прочитанными; ранние попавшие в вывод workaround-реплики не использованы как доказательство whole fix. Comment timestamps connector вернул null, даты по ID не восстанавливались.",
+          "observed_not_inferred": "Реальный запрос совместимости и самостоятельный отчёт о repository-wide transition есть. Исторический open не current missing feature; чужое слово «works» не независимая гарантия поведения всех consumers."
+        },
+        "ready_whole_workflow": {
+          "url": "https://springdoc.org/migrating-from-springfox.html",
+          "kind": "Live official migration guide; whole configured process + equally informed adaptive expert, не один codemod.",
+          "document_date": "Last updated2026-08-29; на странице dependency example3.2.1. Это текущая moving guide, не рекомендация этого artifact для Spring Boot2.4 из2020. Exact compatibility matrix этим чтением не проверена.",
+          "read_scope": "Строки7–98: dependency replacement, annotations, Docket→GroupedOpenApi, scan/path settings и OpenAPI bean;99–109 только ссылки на proxy/UI/hiding, без переходов.",
+          "ready_operation": "Эксперт выбирает совместимую версию, выполняет документированный переход dependencies/annotations/group configuration, сохраняет нужный public/admin scope и проверяет actual application/API docs вместе с существующими tests/review. Native IDE/OpenRewrite/скрипты допустимы с теми же требованиями.",
+          "source_coverage_boundary": "Guide даёт структурную миграцию и примеры групп; это не independently specified эквивалентность произвольного приложения. Не делается вывод об отсутствии tests или иных возможностей у полного продукта."
+        },
+        "authored_thesis_possibility": {
+          "attributed_borrowing": "Полностью заимствуются native migration recipes, configurable endpoint grouping и обычный build/test/review/deploy. Из известных135/171/176 сохраняется цель whole consumer outcome.",
+          "input_action_output": "Команда задаёт версии, набор consumers и независимые обязательства API/docs. Применяет готовый engine/guide ко всем consumers, затем завершает project-specific ручные случаи и проверки; выпускает согласованный consumer patch и воспроизводимые regression checks для разрешённых public/admin operations.",
+          "conditional_contribution": "Возможна инженерная работа по конкретному многосервисному переходу либо эмпирическая ВКР о том, какая доля усилий приходится на сохранение потребительского поведения/документации сверх массовых замен. Это уточнение известной whole migration, не новый универсальный метод и не demand именно нашей UI.",
+          "consequential_choice": "Нельзя считать переход завершённым только потому, что приложение стартовало: изменённые path/group filters могут изменить доступный потребителю description set. Но migration guide уже содержит эти настройки; добавление их в checklist не novelty."
+        },
+        "independent_outcome_materials_cost_negative": {
+          "criteria": "Заранее заданные required/forbidden endpoint descriptions и реальные разрешённые API operations, выбранная target version, существующие независимые project tests. Проверяются whole consumer task и отсутствие непредусмотренных изменений, а не совпадение names.",
+          "materials_readiness": "Issue содержит версионный контекст/trace, guide содержит реальные конфигурационные примеры. 20+ сервисов участника, их independent contracts и outcomes недоступны в прочитанном; runnable benchmark не получен. Допустимы отдельные author-fixed tasks, это не требование production-only corpus.",
+          "full_costs": "Инвентаризация consumers, выбор версий, recipe authoring, ручные exceptions, review, tests, rollout/rollback и сопровождение. В187 эти затраты не измерялись.",
+          "native_enough_or_falsifier": "Если полный Springdoc workflow+адаптивный эксперт с теми же contracts завершает переход с сопоставимыми ошибками/усилиями, дополнительный продукт не имеет показанного преимущества. Source-level replacements alone не доказывают entire job."
+        },
+        "overlap_distance": "Самостоятельная API/platform migration область; не SQL parameter import QUERY-ADAPTATION и не новый набор SQL rules. Новое свидетельство личного перехода, а не новая идея codemod."
+      },
+      "reader": {
+        "job": "Переход API-потребителей на новую платформу",
+        "source_kind": "Исторический пользовательский issue и отчёт участника",
+        "source_url": "https://github.com/springfox/springfox/issues/3462",
+        "possibility": "Предметная миграция нескольких сервисов либо исследование сохранения API/docs поведения сверх массовых замен.",
+        "ready": "Springdoc migration recipes, совместимая версия, IDE/codemods, consumer tests и эксперт.",
+        "boundary": "Переход20+сервисов сообщён участником, исходники и результаты не проверены. Текущая moving guide не является матрицей совместимости для Boot2.4 из2020."
+      }
+    },
+    {
+      "id": "CTX187-USEFUL-PROTECTED-DATA-RELEASE",
+      "source_card": {
+        "file": "evidence/187-api-privacy-tasks-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "CTX187-USEFUL-PROTECTED-DATA-RELEASE"
+      },
+      "task_context": {
+        "id": "CTX187-USEFUL-PROTECTED-DATA-RELEASE",
+        "canonical_macro_id": "S107-DATA-1",
+        "title": "Подготовить защищённую версию данных, пригодную для заявленного использования получателем",
+        "person_finished_job": "Команда статистического ведомства сравнивает способы выпуска микроданных, чтобы получатель мог выполнить нужный анализ при принятом ограничении раскрытия. Конечный результат — выбранный допустимый release/режим доступа и пригодный downstream analysis, а не synthetic label или набор красивых global scores.",
+        "primary_practitioner_account": {
+          "url": "https://github.com/SteffenMoritz/Synthetic_Data_Challenge",
+          "kind": "Прямой first-person отчёт команды DESTATIS о выполненной challenge work; не spontaneous product issue и не маркетинговая мотивация инструмента.",
+          "source_date": "Описанная работа — UNECE HLG-MOS Synthetic Data Challenge2022. Страница moving main; точный created/updated commit timestamp не проверялся.",
+          "status": "Public repository; README говорит «This was our repository». Issue open/closed неприменимы. Pin/maintenance/current installability не проверены.",
+          "actual_read_scope": "README строки223–289: цель, use cases, команда, выполненные synthesis methods, названия/размеры входов, deliverables, ограничения repo и итоговый вывод. Tree151–214 виден, это inventory, не чтение code/reports/data.",
+          "actual_facts": "Команда сообщает о созданных synthetic versions и evaluation reports для публичного release/testing/education. Один из её выводов: хороший pMSE мог сочетаться с плохими histogram results, поэтому потребовались несколько метрик. Это реальная выполненная оценочная работа; score/качество методов не воспроизводились.",
+          "materials_advertised": "README указывает SATGPA6features/1000observations и ACS33features/1035201observations; reports/Rmd/scripts/output datasets присутствуют как ссылки. Часть файлов>100MB не связана. Ничего не скачивалось, не запускалось и не проверялось на privacy.",
+          "not_established": "Не подтверждены реально разрешённая публикация исходных protected records, release decision ведомства, точный threat model, legal basis или удовлетворение privacy guarantee. Challenge synthesis не объявляется безопасным deployed release."
+        },
+        "ready_whole_workflow": {
+          "url": "https://arx.deidentifier.org/anonymization-tool/",
+          "kind": "Live official whole-workflow docs, REVISIT класса native anonymization; версия current installation неизвестна.",
+          "read_scope": "Полные строки0–49 overview: configure/import, candidate exploration, utility/risk analysis, reconfiguration и CSV export. Linked perspective pages не открывались.",
+          "ready_operation": "ARX+privacy/domain expert задают privacy/utility models и transformations, исследуют candidates, проверяют expected use и риск, меняют параметры и экспортируют выбранный результат. Native risk/utility assessment уже часть полного решения.",
+          "boundary": "Models/attack assumptions определяются задачей; автоматическое предложение и risk scores не универсальное privacy proof. ARX transformation workflow не отождествлён с перечисленными DESTATIS synthesizers. Синтез и ARX — разные допустимые approaches внутри полного expert workflow."
+        },
+        "authored_thesis_possibility": {
+          "attributed_borrowing": "Заимствуются whole generator/anonymizer, native multi-metric utility/risk analysis и expert release process. DataSHIELD/OpenDP остаются известными альтернативами по типу доступа/формальной цели из186, не были заново прочитаны.",
+          "changed_action_and_artifact": "Вместо выбора synthetic candidate по общему score команда задаёт несколько реальных downstream jobs и сравнивает, какие законченные ответы/модели получаются на release candidates при одинаковых disclosure constraints. Итог — task-indexed evaluation material и обоснованный candidate/режим выпуска либо отказ выпуска, не только average similarity ranking.",
+          "conditional_contribution": "Содержательная эмпирическая/корпусная ВКР: когда ранжирование candidates по global similarity расходится с пригодностью для разных конечных работ, а когда полный native utility analysis уже достаточно хорошо выбирает. Можно подготовить domain-specific release integration, но application-specific utility уже native ARX capability, не наш новый core.",
+          "authored_vs_observed": "Этот вопрос и material design авторские. DESTATIS установили конфликт отдельных метрик в своей работе, но не исследовали наш новый набор downstream tasks и не показали преимущество новой системы."
+        },
+        "independent_outcome_materials_cost_negative": {
+          "criteria": "Независимо фиксируются recipient tasks/допустимая error или training outcome, threat/adversary model, privacy unit и выбранный release criterion. Проверка utility отдельна от проверки раскрытия; формальная DP требует корректного mechanism/accounting/assumptions, empirical attack failure её не доказывает.",
+          "material_fit": "Есть first-person report и advertised public materials; exact labels/analysis expectations/risk evaluation пока не прочитаны. Контролируемые заранее заданные данные/requirements допустимы для механики; generalization и реальная release authorization отдельны.",
+          "full_costs": "Подготовка metadata и privacy assumptions, генерация/поиск transforms, domain analysis, privacy review, вычисления, recipient effort, поддержка/повторные выпуски и cumulative disclosure. В187 затрат/эффектов не измеряли.",
+          "native_enough_or_falsifier": "Если полный ARX/generator+эксперт с теми же use cases, models и ресурсами выбирает столь же пригодный допустимый release, дополнительный интерфейс не получает показанной пользы. Если требованиям нельзя удовлетворить вместе, корректный результат — иной access regime или отказ, не объявление всех synthetic rows безопасными."
+        },
+        "overlap_distance": "Возврат S107-DATA-1 protected useful release, не SANITIZED-REPRO symptom preservation, не SBOM/signature acceptance182 и не произвольная data cleaning. Может быть standalone data/privacy ВКР; связь с текущим SQL — лишь один downstream analysis context."
+      },
+      "reader": {
+        "job": "Полезный выпуск защищённых данных",
+        "source_kind": "Выполненная challenge work команды DESTATIS,2022",
+        "source_url": "https://github.com/SteffenMoritz/Synthetic_Data_Challenge",
+        "possibility": "Сравнить выбор release candidates по общим метрикам и по пригодности для разных конечных аналитических задач.",
+        "ready": "Полный generator/anonymizer/ARX с native utility/risk analysis и privacy/domain expert.",
+        "boundary": "Это first-person challenge account, не доказанный разрешённый production release. Данные/отчёты лишь описаны и не получены; privacy proof, threat model и наша польза не установлены."
+      }
+    },
+    {
+      "id": "CTX187-FIND-AND-REPAIR",
+      "source_card": {
+        "file": "evidence/187-testing-legacy-tasks-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "CTX187-FIND-AND-REPAIR"
+      },
+      "task_context": {
+        "id": "CTX187-FIND-AND-REPAIR",
+        "macro_id": "S107-TESTING-FUZZING",
+        "title": "Вернуть ожидаемое поведение библиотеки после регрессии",
+        "person_finished_job": "Разработчик библиотеки должен воспроизвести обнаруженное расхождение, определить допустимое поведение, изменить реализацию и закрепить исправление проверками. Само обнаружение failure или предложенный patch не завершает find+repair.",
+        "firsthand": {
+          "url": "https://github.com/pytest-dev/pytest/issues/15412",
+          "title": "pytest.approx() no longer handles None values correctly in9.2.0",
+          "speaker": "evansd, собственный minimal example и version comparison",
+          "created": "2026-11-17T13:30:31Z",
+          "updated": "2026-11-18T04:25:51Z",
+          "status_at_read": "open,1comment",
+          "scope": "Полное body с примером/trace и единственный comment6969023421. Linked source lines не открывались.",
+          "facts": "Автор сообщает: сравнение списка с числом и None при явном rel возвращало True в9.1.1, но9.2.0 даётTypeError; без явного rel результат другой. Предлагает условную validation только для numeric values и готов сделать PR. Комментатор обещает проверить и добавить regression test; это намерение, не реализованный/accepted fix.",
+          "limits": "Это внешний ожидаемый результат конкретной задачи, не наше выполнение. Современный open status не proof незакрытого runtime bug; причина и правильность предложенного fix не аудированы."
+        },
+        "full_ready_reference": {
+          "url": "https://docs.pytest.org/en/stable/contributing.html",
+          "scope": "86–104 report/fix;213–230 и265–305 selected local tests/edit workflow. AI-policy193–212 попала в returned context; публикаций/PR мы не делаем.",
+          "known": "Готовый процесс: versioned reproduction, regression test, локальное окружение/tox или uv, изменение и повторные tests, changelog/review. Это не новая testing method."
+        },
+        "whole_same_info_expert": "Полный native project test/debugger workflow, maintainer, backward-compatibility требования и те же versions/repro/trace. Эксперт может bisect, менять implementation и тестировать связанные случаи. Его setup/debug/review время учитывается, не считается бесплатным.",
+        "authored_idea": "Рабочее место завершённого regression repair: связать independently заданное расхождение версий с выбранным исправлением и достаточной проектной проверкой, сохраняя различие reproduction и приемлемого поведения. Это known процесс; потенциальный вклад — инженерная интеграция или corpus/эмпирика полной работы, а не ещё defect finder.",
+        "independent_outcome_material": "В issue есть literal code, версии и внешнее ожидаемоеTrue. Нет полученного project revision/test suite/patch или нашего запуска; runnable closure не установлен. Успех требует independently проверенного expected behavior и отсутствия неприемлемых регрессий, не просто зелёного нового теста. Авторские controlled repair tasks допустимы.",
+        "cost_negative_native_enough": "Считать воспроизведение, setup, diagnosis, repair, suite и maintainer review. Если native pytest/tox+эксперт уже быстро закрывает работу, добавка лишняя. Непроверенный patch или исчезнувший exception при неверном сравнении — отрицательный исход."
+      },
+      "reader": {
+        "job": "Исправление регрессии библиотеки",
+        "source_kind": "Баг-репорт pytest с примером и версиями,2026",
+        "source_url": "https://github.com/pytest-dev/pytest/issues/15412",
+        "possibility": "Корпус или инженерный процесс завершённого regression repair от расхождения версий до сопровождаемого исправления.",
+        "ready": "Project tests/tox/uv, debugger/bisect, независимые требования и maintainer review.",
+        "boundary": "В источнике есть expected result и обещание regression test, но не получен принятый fix. Finding, proposed patch и исчезнувший exception не завершённый repair; собственного запуска нет."
+      }
+    },
+    {
+      "id": "CTX187-LEGACY-OBSERVED-CONSUMERS",
+      "source_card": {
+        "file": "evidence/187-testing-legacy-tasks-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "CTX187-LEGACY-OBSERVED-CONSUMERS"
+      },
+      "task_context": {
+        "id": "CTX187-LEGACY-OBSERVED-CONSUMERS",
+        "original_goal_id": "BREADTH-LEGACY",
+        "title": "Выяснить использование существующих SQL-отчётов перед изменением",
+        "original_goal": "Сохранён: зачем SQL существует, кто потребитель и accountable owner.",
+        "original_baseline": "Native lineage/search/history/docs+owner clarification; QueryVis/concern notes только при имеющихся evidence.",
+        "person_finished_job": "Владелец аналитической системы выясняет, какие отчёты/вопросы реально используют и с кем согласовать изменение. Полная retained legacy задача дополнительно требует выяснить назначение и ответственное лицо; usage records не дают этого автоматически.",
+        "firsthand": {
+          "url": "https://github.com/metabase/metabase/issues/72507",
+          "title": "Clarifications regarding Usage Analytics for OSS version",
+          "speaker": "shivprime94 от своей self-hosted OSS организации; REUSE062, не новый найденный спрос",
+          "created": "2026-04-14T05:31:51Z",
+          "updated": "2026-04-16T16:27:13Z",
+          "status_at_read": "open,1comment",
+          "scope": "Полное body/metadata и solecomment4261689438; linkedissues/license sources не открывались.",
+          "facts": "Организация хочет view/query/audit logs для понимания dashboard usage,performance иuser activity и спрашивает о собственной реализации записи событий. Комментарий обсуждает лицензирование, не подтверждает выполненный usage/legacy workflow. Юридические утверждения участников здесь не проверены и не используются как legal advice.",
+          "fit": "Прямой firsthand контекст observed consumers/activity. Только PARTIAL fit полного BREADTH-LEGACY: нет заявления о неизвестном историческом назначении конкретного SQL или accountable owner. Эти части остаются unanswered, не выдумываются из запроса."
+        },
+        "full_ready_reference": {
+          "url": "https://www.metabase.com/docs/latest/usage-and-performance-tools/usage-analytics",
+          "scope": "v65marker4;162–176 current ready-made dashboards/models/activity; прежний062scope о retention сохраняется как историческое чтение, здесь повторно не проверялся.",
+          "known": "Native Pro/Enterprise usage collection показывает observed activity и позволяет custom reports. Это готовый компонент выявления потребителей, но не purpose/ownership oracle и не бесплатнаяOSSвозможность."
+        },
+        "whole_same_info_expert": "Полный native usage/lineage/search/history/docs и уточнение у владельца, опытный администратор/аналитик с теми же logs/permissions/coverage и контекстом. Каталог/Backstage полезен для объявленного owner, но не заменяет проверку исторического purpose. Эксперт может адаптивно исследовать данные и обращаться к ответственному в рамках будущей задачи.",
+        "authored_idea": "Инструмент или corpus законченных legacy-change задач: от наблюдаемого использования и доступных записей перейти к проверенному контексту изменения — потребителям, назначению и ответственному. Гипотеза: явное разделение observed use и declared/confirmed purpose снижает ошибочные решения о ненужности/безопасности изменения. Источник не просит именно этот продукт; native investigation может покрывать всё.",
+        "independent_outcome_material": "Actual issue/docs, но нет конкретного oldSQL,usage dataset или независимо известного purpose/owner. Для whole проверки нужны dated requirements и независимые свидетельства назначения/ответственности/потребителей. Авторские задачи с заранее заданной историей допустимы. Creator,last editor,частый viewer и accountable owner различны; отсутствие logs не отсутствие использования.",
+        "cost_negative_native_enough": "Считать доступ/стоимость edition,подготовку/изучение logs,поиск docs,работу людей и актуализацию записей. Если native Insights+документация+owner answer дают нужный результат, отдельная система не нужна. Ошибочно назначенный owner по lastviewer или summary без источника — отрицательный исход."
+      },
+      "reader": {
+        "job": "Использование старых SQL-отчётов",
+        "source_kind": "Повторное чтение пользовательского запроса Metabase",
+        "source_url": "https://github.com/metabase/metabase/issues/72507",
+        "possibility": "Связывать наблюдаемое использование с проверяемым контекстом изменения, отдельно выясняя назначение и ответственность.",
+        "ready": "Usage analytics подходящей edition, lineage/search/history/docs и уточнение у владельца.",
+        "boundary": "Источник подтверждает потребность знать observed consumers/activity, только часть BREADTH-LEGACY. Он не устанавливает историческое назначение SQL или accountable owner. Creator/viewer/last editor и ответственный различны."
+      }
+    }
+  ],
+  "selected": false,
+  "ranked": false,
+  "root_review": "evidence/187-review-root.json",
+  "full_retained_map": "thesis-landscape-186.json",
+  "own_domain_runtime": false,
+  "new_families_claimed": false
+}

@@ -1,0 +1,53 @@
+{
+  "id": "137-INTERVENTION-NEAREST-SOL",
+  "title": "Рекомендация по эффекту на законченной операции: три уже известных полных подхода",
+  "date": "2026-11-22",
+  "target": "X136-INTERVENTION-RECOMMENDATION: обосновать инженерное изменение эффектом на finished operation, а не hotspot/smell alone.",
+  "comparisons": [
+    {
+      "id": "N137-COZ",
+      "url": "https://sigops.org/s/conferences/sosp/2015/current/2015-Monterey/090-curtsinger-online.pdf",
+      "date_status": "SOSP2015; revisit136, не новый donor.",
+      "actual_read_scope": "Сейчас §3.2 lines299–342;136 ранее example/virtual speedup и evaluation setup622–635.",
+      "whole_operation": "Задать progress points → randomized virtual speedup experiments → выбрать направление оптимизации → разработчик меняет код и измеряет реальный результат.",
+      "already_covered": "Связь candidate code location с потенциальным throughput/latency effect — сам известный метод.",
+      "boundary": "Virtual speedup не actual patch; correctness и actual workload transfer требуют отдельных проверок. Прочитанная source evaluation throughput-only.",
+      "same_info_expert": "Полный Coz/perf + разработчик с теми же source, workloads, instrumentation и правом на patch/regression/repeated measurements."
+    },
+    {
+      "id": "N137-OTTERTUNE",
+      "url": "https://db.cs.cmu.edu/papers/2017/p1009-van-aken.pdf",
+      "date_status": "SIGMOD2017,May14–19, DOI10.1145/3035918.3064029; historical research system.",
+      "actual_read_scope": "Header;§6/6.1/6.2 lines584–645;return recommendation694–696;§7 setup697–772;§7.6 selected1033–1068. Restart-cost paragraph278–281 и timing discussion1017–1031. Не весь paper/proofs/artifact.",
+      "whole_operation": "Из наблюдений/предыдущих workloads выбираются relevant metrics/knobs и похожий workload; GP предлагает следующую конфигурацию, клиент испытывает её, measurements возвращаются в tuning loop. Выход — settings и expected improvement, не просто anomaly.",
+      "evaluation_scope": "Три DBMS,OLTP-Bench/YCSB/TPC-H training/evaluation; manual DBAs получают workload script и могут restart/retest. Source reports не наши результаты.",
+      "critical_limit": "Restart cost не входит в recommendation objective, хотя preparation/restart измеряются в evaluation. Predicted improvement не guaranteed gain или full-cost profitability.",
+      "same_info_expert": "Полный tuner/DBA с тем же training history, target workload, allowed knobs, resource limits и временем на trials. Builtin defaults не достаточный baseline."
+    },
+    {
+      "id": "N137-NATIVE-AUTOMATIC-TUNING",
+      "url": "https://learn.microsoft.com/en-us/sql/relational-databases/automatic-tuning/automatic-tuning?view=sql-server-ver17",
+      "date_status": "Current moving official SQL Server/Azure/Fabric docs, fetched2026-11-22; SQLServer2017+ scope, не installedversion.",
+      "actual_read_scope": "31–86: applicability,monitor/recommend/apply/verify/revert,QueryStore,forcing lifecycle. Content available despite page auth banner; links не открывались.",
+      "whole_operation": "Workload monitoring → identify plan regression → force last-known-good plan → observe actual performance → retain or unforce. Index management имеет отдельный product scope.",
+      "already_covered": "Готовый native recommendation-to-intervention-to-verification loop уже существенно выполняет целевую операцию. Не только cost estimate или визуальный advisor.",
+      "boundary": "Query Store prerequisite; planforcing validity/lifecycle и product scope ограничены. Official behavior claim не доказательство универсального end-to-end application gain или нашего successful deployment.",
+      "same_info_expert": "Полный QueryStore/nativeautomatic tuning + expert со всеми теми же workload measurements/constraints; ручное force/retest допустимо."
+    }
+  ],
+  "verdict": {
+    "known_whole": "Causal effect probing, actual configuration trials и native apply/verify/revert уже известны. Общая формула «рекомендовать по finished-operation effect» не самостоятельная новая method claim.",
+    "revised_contribution": "Допустима инженерная интеграция для конкретного consumer либо эмпирическое сравнение качества/полной стоимости рекомендаций и переноса между workload classes. Сопоставить cost attribution, predicted intervention effect и measured applied effect — полезная исследовательская постановка, но нового алгоритма здесь не выявлено.",
+    "not_required": "Не требуется forced microfeature, новый estimator или одно SQL rewrite. Native fully sufficient — валидный результат.",
+    "independent_outcome": "До trials фиксируются допустимость результата/операции, workload и observation policy. Оценивать actual completed operations и полные setup/training/trial/restart/validation/maintenance costs; prediction и tool-generated expected не correctness oracle.",
+    "falsifier": "Полный same-info native workflow столь же хорошо выбирает/проверяет действия при не больших затратах; дополнительный слой ничего не добавляет. Без executions/human study сейчас нельзя заявить benefit."
+  },
+  "overlap": "130performance/observability/SQL tuning известны;136Coz revisit. Quick rg OtterTune/AutoTune/Coz в sources дал только currentCozREADME pointer, не priorOtterTune paper. Earlier SQL semantic/bag/lock experiments проверяли иные outcomes, не performance recommendation efficacy;023не timing study. Нет нового benchmark/runtime результата.",
+  "actual_read_urls": [
+    "https://sigops.org/s/conferences/sosp/2015/current/2015-Monterey/090-curtsinger-online.pdf",
+    "https://db.cs.cmu.edu/papers/2017/p1009-van-aken.pdf",
+    "https://learn.microsoft.com/en-us/sql/relational-databases/automatic-tuning/automatic-tuning?view=sql-server-ver17"
+  ],
+  "discovery_only": "WebOtterTune/AutoAdmin search; projectREADME/archive snippets, hybridcostmodeling/GPTuner и secondary notes не читались как methods и не считаются additional comparisons. Никаких feature absence выводов.",
+  "execution": "Только этот JSON; no runtime/install/database/private/sharedmain/externalwrites; no new effect claims/winner."
+}

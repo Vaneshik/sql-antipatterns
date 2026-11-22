@@ -1,0 +1,225 @@
+{
+  "id": "CONTRACT196-GRAIN-V1",
+  "frozen_before_sql_execution": true,
+  "source": {
+    "url": "https://docs.cloud.google.com/looker/docs/best-practices/understanding-symmetric-aggregates",
+    "local_ref": "evidence/195-structure-public-tasks-sol.json#MATERIAL195-ORDER-LINEITEM-GRAINS",
+    "scope": "Основная orders table171–177, order_items179–189 и joined table191–202 в чтении195.",
+    "variant": "Выбрана основная таблица с order3.total=50.36 и объявленным order total124.84. Поздняя explanatory table245–252 содержит50.26; это отдельный противоречащий fragment, не silently исправленный вход.",
+    "representation": "USD→целые cents, вручную объявленные ниже до выполнения. Это техническая нормализация представления, не изменение сумм.",
+    "license_scope": "В195 прочитан notice CC BY4.0 для content/Apache2.0 для samples, unless noted. Тексты лицензий и product terms не читались."
+  },
+  "units": {
+    "orders": "Одна строка на объявленный order_id; каждый заказ учитывается один раз независимо от равенства total.",
+    "items": "Одна строка на пару(order_id,item_id) в этих finite cases. Это line item, quantity может быть>1.",
+    "customers": "customer_id/user_id как declared within-case identifier; не внешний entity-resolution oracle.",
+    "answer": "Global order count, customer count, order total in cents, line-item count и sum(quantity), плюс bag per-order records."
+  },
+  "schema": {
+    "orders": [
+      "order_id INTEGER PRIMARY KEY",
+      "customer_id INTEGER NOT NULL",
+      "total_cents INTEGER NOT NULL",
+      "order_date TEXT NOT NULL"
+    ],
+    "items": [
+      "order_id INTEGER NOT NULL REFERENCES orders(order_id)",
+      "item_id INTEGER NOT NULL",
+      "quantity INTEGER NOT NULL",
+      "unit_price_cents INTEGER NOT NULL",
+      "PRIMARY KEY(order_id,item_id)"
+    ]
+  },
+  "cases": [
+    {
+      "id": "SOURCE195-MAIN-5036",
+      "kind": "Транскрипция author-controlled Looker example; не собственные наблюдения покупателей.",
+      "orders": [
+        [
+          1,
+          100,
+          5036,
+          "2017-12-01"
+        ],
+        [
+          2,
+          101,
+          2412,
+          "2017-12-02"
+        ],
+        [
+          3,
+          137,
+          5036,
+          "2017-12-02"
+        ]
+      ],
+      "items": [
+        [
+          1,
+          50,
+          1,
+          2300
+        ],
+        [
+          1,
+          63,
+          2,
+          1368
+        ],
+        [
+          2,
+          63,
+          1,
+          1368
+        ],
+        [
+          2,
+          72,
+          1,
+          508
+        ],
+        [
+          2,
+          79,
+          1,
+          536
+        ],
+        [
+          3,
+          78,
+          1,
+          5036
+        ]
+      ],
+      "expected": {
+        "summary": [
+          [
+            3,
+            3,
+            12484,
+            6,
+            7
+          ]
+        ],
+        "per_order_bag": [
+          [
+            1,
+            100,
+            5036,
+            2,
+            3
+          ],
+          [
+            2,
+            101,
+            2412,
+            3,
+            3
+          ],
+          [
+            3,
+            137,
+            5036,
+            1,
+            1
+          ]
+        ],
+        "fanout_bad_total": 22344,
+        "distinct_amount_bad_total": 7448
+      },
+      "expected_provenance": "Source explicitly states124.84/7/223.44. Остальные конечные counts, per-order bag и неправильный distinct результат вручную выведены из этих входов до SQL; это declared expectations, не outputs."
+    },
+    {
+      "id": "AUTH196-SAME-CUSTOMER-EQUAL-ORDERS",
+      "kind": "Отдельный авторский unexecuted до freeze отрицательный контроль; не внешний case.",
+      "orders": [
+        [
+          201,
+          900,
+          1000,
+          "2026-01-01"
+        ],
+        [
+          202,
+          900,
+          1000,
+          "2026-01-02"
+        ]
+      ],
+      "items": [
+        [
+          201,
+          1,
+          1,
+          1000
+        ],
+        [
+          202,
+          1,
+          1,
+          400
+        ],
+        [
+          202,
+          2,
+          2,
+          300
+        ]
+      ],
+      "expected": {
+        "summary": [
+          [
+            2,
+            1,
+            2000,
+            3,
+            4
+          ]
+        ],
+        "per_order_bag": [
+          [
+            201,
+            900,
+            1000,
+            1,
+            1
+          ],
+          [
+            202,
+            900,
+            1000,
+            2,
+            3
+          ]
+        ],
+        "fanout_bad_total": 3000,
+        "distinct_amount_bad_total": 1000
+      },
+      "expected_provenance": "Два разных order_id одного customer_id имеют законно равные totals10.00. Line rows3, quantity4. Ни равенство суммы, ни общий customer не разрешают схлопнуть заказы. Все входы/ожидания заданы до outputs."
+    }
+  ],
+  "result_columns": {
+    "summary": [
+      "order_count",
+      "customer_count",
+      "order_total_cents",
+      "line_item_count",
+      "item_quantity"
+    ],
+    "per_order_bag": [
+      "order_id",
+      "customer_id",
+      "total_cents",
+      "line_item_count",
+      "item_quantity"
+    ]
+  },
+  "acceptance": {
+    "correct": "Готовые SQL preaggregation и независимые base-table scalar queries должны совпасть с declared summary и per_order bag; per_order order irrelevant.",
+    "negative": "Naive joined SUM(total_cents) и SUM(DISTINCT total_cents) должны дать заранее объявленные неправильные totals и не равняться correct order total. Это ожидаемый отказ двух способов расчёта, не неисправность engine.",
+    "scope": "Finite механическая SQL проверка, не Looker runtime/benchmark/все joins/истинность entity mapping/история updates/human utility/полная194 задача."
+  },
+  "amendment_policy": "При несовпадении сохранить исходные inputs/expectations и actual failure; отдельное amendment вместо переписывания contract-v1.",
+  "created_utc": "2026-11-22T16:29:18.355385+00:00"
+}

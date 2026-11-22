@@ -1,0 +1,79 @@
+{
+  "id": "036-WORKLOAD-TRANSFER",
+  "at": "2026-11-22T02:18:01.544933+00:00",
+  "status": "BOUNDED_THREE_SOURCE_MECHANISM_REVIEW_NO_RUNTIME_OR_CODE",
+  "scope": "Workload/recommendationvaluebeyondsortingbytotalruntime. Threemechanismsfromprimarypapers/toolworkflow; no claimnewglobalmethods orchosenbranch.",
+  "primary_sources": [
+    {
+      "id": "WRED2024",
+      "title": "Wred: Workload Reduction for Scalable Index Tuning",
+      "url": "https://www.microsoft.com/en-us/research/publication/wred-workload-reduction-for-scalable-index-tuning/",
+      "date_status": "OfficialpublicationpageSIGMOD/PACMMODMarch2024",
+      "read_scope": "Officialfullabstractlines10-15; fullpaper/algorithmcodeNOTread.",
+      "actual_mechanism": "Reducescostofeachoptimizerwhat-ifcallbysimplifyingworkloadqueries, removingcolumn/tableexpressionsunlikelytoaffectindextuning; complementarytoreducingnumberofqueries/calls.",
+      "example_or_evaluation": "Abstractreportsindustrybenchmarkandcustomerworkloadevaluation:3xmediantuning-speedupwith3.7%medianlossinoptimizer-estimatedworkloadimprovement. Authorresultsnotlocallyreproduced; notactualquerylatencybenefit.",
+      "transfer_boundary": "Reductionforindexadvisorcostsearchdoesnotcertifysemantic-equivalenceofuserSQLorpreservationofeverydiagnostic. Do notdeployreducedqueryasqueryfix."
+    },
+    {
+      "id": "QPR_PATTERN",
+      "title": "Understanding and Detecting Query Performance Regression in Practical Index Tuning",
+      "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2025/09/qpr-detection-full-version-1.pdf",
+      "date_status": "OfficialMSResearch2025/09hostedPDF; publicationdate/venueunverified(placeholderfrontmatter), notassertedpeerreviewed2025publication.",
+      "read_scope": "Abstract; §3patterns/Example1; §4.4andAlgorithm3; §5.1metrics/settingsand§5.4limitations.",
+      "actual_mechanism": "Detectsstructuralbefore/afterplanchanges suchasnewexpensivenestedloopsormissingpushdown; combinesplanmatchingwithcardinality-error-informedrecosting. Notallnewnestedloopsarebad.",
+      "example_or_evaluation": "ExampleReal-LOQ3describesanewindex-basednestedloopwithlargecardinalityunderestimate. EvaluationusesSQLServer2022+DTA,fourbenchmarkfamiliesandtenrealworkloads; classificationandexecution-timeweightedoutcomescomparedagainstMLdetector.",
+      "limits_read": "Patternsnotexhaustive; unmatchedoperators/defaultinflationcanleavefalsepositives/negatives. Thresholdselectionandtruecardinalityremainlimitations. NoPostgreSQLcalibrationorpubliccustomerdatareleaseverified."
+    },
+    {
+      "id": "PGANALYZE_WORKBOOKS",
+      "title": "pganalyze Workbooks",
+      "url": "https://pganalyze.com/docs/workbooks",
+      "date_status": "Currentofficialdocsread2026-11-22",
+      "read_scope": "Overviewlines85-91",
+      "actual_mechanism": "Groupsbaselinequerywithrewrite/settings/hintvariants,plancomparisonsandmultipleparametersets; positionalparametersmappedtonamedparametersforeasiercontrolledtesting.",
+      "example_or_API": "Documentedworkflowcomparesruntime,IO,estimated/actualrowsandplans acrossbaseline/variants/parameters. Thisisexistingproductcapability,notaprojectexperimentorindependentuserutilityevaluation.",
+      "transfer_boundary": "Variantcomparisonandparametercoveragealreadyexist; anIDEfeaturelinkingtoequivalentworkflowisengineeringintegration, notnewoptimizationmethod."
+    }
+  ],
+  "own_adaptations": [
+    {
+      "id": "OWN36-REGRESSION-AWARE-INVESTIGATION",
+      "concrete_task": "WhenanexistingSQLrecommendationisreviewed, attachaBefore/AfterPlaninvestigationcardthatseparatesestimatedbenefit, changedworkshapeandparametercoverage. Prioritizeregression-riskinvestigationratherthanmerelytopruntimeorautomaticrewrite.",
+      "borrowed_mechanisms": "QPRplanpairpatternsanderroruncertainty; Workbooksbaseline/variant/parameters; resourceexposurefromexistingstatsonlywhenavailable.",
+      "bounded_project_form": "OptionalDBeaverinputofexistingbaseline/variantEXPLAINJSONandrecordedparams/context. Staticplanpairfeaturescanlabelnew/removedworkandmissingcardinalityevidence; neverpredictspeedupfromshapealoneorportSQLServerrecostingunchangedtoPG.",
+      "strongest_cheap_baseline": "NativeplanJSONdiff+fixedplan-regressionchecklist+Workbooksstylebaseline/parametertableusingSAMEplansandobservations; totalruntimepriorityasadditionalreference, notsolecompetitor.",
+      "data_available_today": "ProjecthasoldactualPGJSONplancapturesandmetadata, plusexternalpaperexamples. ItdoesNOThaveindependentPGworkloadregressionlabels/parameterpopulationortunerwhat-ifdataset. ExistingcapturescancheckJSONavailability, notvalidateriskprediction.",
+      "data_needed": "Versionedbefore/afterplanpairswithmatchedengine/schema/settings/parameterprovenance, actualruntimeoutcomeorindependentexpertinvestigationlabels, legitimatepositiveplan-changecontrols. Opt-inexternalworkloadwouldneedseparateauthorization; nosuchdatareadhere.",
+      "smallest_useful_observable": "Flagthatclaimedbenefitrestssolelyonestimatedcostoroneparameterset; pointtothespecificchangedsubtreeandmissingobservation. Separateknownactualregressionfromrisk/UNKNOWN. Optionalhumanstudywouldmeasurewhethercardhelpschoosecorrectnextinvestigation.",
+      "falsifier": "Same-inputordinaryplandiff/checklistidentifiesallsameactionablerisksatnolargerreviewburden, orpatternflagmostlymarksbeneficialchanges. Thennonewprioritizationmethod; keepbasicplandiffintegration.",
+      "feature_vs_research": "Product:comparisoncardwithscopedclaims. ThesisRQ:doesrisk/evidence-awareworklistimproveinvestigationyieldforPGdiagnosticrecommendationsbeyondplandiff+runtimebaseline? Currentlydata-blocked, notestablished.",
+      "novelty": "UNKNOWN; structuralQPRpatternsandvariantcomparisonestablishedpriorart. Noownsuperiorityclaim."
+    },
+    {
+      "id": "OWN36-REPRESENTATIVE-DIAGNOSTIC-REVIEW",
+      "concrete_task": "Reducehumanreviewofmanynear-duplicateSQLwarningsbyshowingrepresentativeswithexplicitvariationcoverage, whilepreservingvariantswhoseparameters/schema/physicalbehaviorcouldchangeadvice.",
+      "borrowed_mechanisms": "Wreddistinguishesquerycountreductionfromper-analysiscomplexityreduction; Workbookskeepsparametersets; adaptonlyasreview-costhypothesis, notcopyindex-tuningalgorithm.",
+      "bounded_project_form": "KeeporiginalSQLimmutable. GroupwarningsbyruleIDandstructuralfeaturesONLYwhenrequiredsemanticcontextalsoagrees; retainseparatecellsforNULLpolicy,type/domain,parameterregimeandengineplan/context. Representativeisnavigationaid, notpermissiontorewriteallfamilymembers. MissingvariationevidencemeanscoverageUNKNOWN.",
+      "strongest_cheap_baseline": "NormalizedSQLfingerprint/ruleIDdedup+deterministicfirstrepresentative,andstrongmanualstratificationbyknownparameters/typeswithsameinputs. Mustbeatoptimizedordinarygrouping, notonerawwarningperquery.",
+      "data_available_today": "ExistingcorpuscapturesprovideSQL/rule/provenanceexamples; theyaredirectedfixtureswithnosampledworkloadfrequency/independentreviewcost.026ORMsourcesarecompilercontracts,notrequesttraces. Paper/customerworkloadavailabilitynotverified; noneusedasours.",
+      "data_needed": "Apermissioned/versionedworkloadSQL+schema/context+diagnosticoutputset, knownaction-changingvariantsandindependentcorrectadvice/reviewlabels. Foreffortevaluationmeasurehumanrevieworpredeclaredanalysisoperations; donotinventlatencyfromnumberofgroups.",
+      "smallest_useful_observable": "Representativeviewretainsallknownaction-distinctvariantswhileusingfewerreviewitems; anygroupwithmissingcontextshowsunverifiedcoverage. Canfirsttestheldoutvariationcoverageasasetpropertywithoutclaimingperformance.",
+      "falsifier": "Ordinaryfingerprint+sameknownstrataachievesidenticalcoverage/reviewitems, orgroupinghidesasinglevariantrequiringdifferentadvice. Rejectnewmethodclaim; useplainbaseline.",
+      "feature_vs_research": "Product:deduplicateddiagnosticreviewqueuewithcoveragegaps. ThesisRQ:canrepresentation-sensitivefamilysamplingpreserveactiondiversityatreducedreview/analysiscostonsuppliedworkloads? Noevidenceofnewmechanismyet.",
+      "novelty": "UNKNOWN; workloadcompression,clustering,representativequeryselectionandstratificationareestablished. Semanticdiagnosticcoveragebridgewouldneedprecisedefinitionandstrongtests."
+    }
+  ],
+  "comparison_boundaries": [
+    "Aqueryfamilyisnotdefinedbysamefingerprintalonewhenparameters/contextalterbehavior. Groupingclaimsneedactionlabelsorconservativesplit, notsyntheticsameness.",
+    "Indexrecommendationsinteractthroughsharedphysicaldesign; independentperquerybenefitscannotbesummedintoworkloadgainwithoutjointconfigurationevaluation. NoneoftheproposedIDEadaptationsimplementsindexselection.",
+    "Actualcostofinvestigationincludesreading/validation/acquisitionandfailedcandidates; fewercalls/itemsisnotautomaticallylowerwalltimeorbetterrecommendation.",
+    "Recentprimarysourcesalreadycoverqueryreduction,planregressionpatternsandparameter-awarevariants; theseareborrowedbaselines,notnoveltyevidence."
+  ],
+  "search_and_scope": {
+    "targeted_queries": 3,
+    "material_sources": 3,
+    "no_extra": "Didnotfollowadditionalpapers/repositoriesafterthreeusefulmechanisms. NoAPI/privateproductaccessorproductionstats.",
+    "no_runtime": "NoSQL/PG/Analyzer/solver/modelcalls/code/harness/benchmark.",
+    "changed": "Onlyevidence/036-workload-transfer.jsoncreated; main/state/corpus/reportunchanged."
+  }
+}

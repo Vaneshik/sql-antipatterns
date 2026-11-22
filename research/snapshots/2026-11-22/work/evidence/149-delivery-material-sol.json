@@ -1,0 +1,343 @@
+{
+  "id": "A149-RESULT-DELIVERY-NATIVE-MATERIAL",
+  "title": "Закреплённый native пример репликации и честная незамкнутая runtime-зависимость",
+  "cycle": 149,
+  "status": "NATIVE_RUN_NOT_STARTED_IMAGE_ACQUISITION_INCOMPLETE",
+  "conclusion": "Реальные source/config/license материалы получены и сохранены. Native запуск не начат: требуемый Debezium Server image не удалось получить после двух завершившихся сетевых ошибок. Source/target images получены, но никаких БД, CDC outputs или native pass нет.",
+  "lineage": {
+    "parent": "evidence/148-result-delivery-synthesis-sol.json#T148-APPLICATION-READABLE-CHANGE-DELIVERY",
+    "meaning": "Проверяется возможность законченной операции snapshot/changes→queryable copy/reader. Выбран публичный native Debezium Server JDBC вариант без Kafka. Это не Kafka Connect experiment, не Feldera7750 reproduction и не доказательство их эквивалентности."
+  },
+  "source": {
+    "repository": "https://github.com/debezium/debezium-examples",
+    "revision": "127ab301a7d89de19f867f312834e85b36291141",
+    "pin_method": "git ls-remote HEAD и shallow filtered clone; git rev-parse HEAD совпал. Содержимое выбранных файлов получено git show по этому revision, git blob IDs и SHA256 записаны.",
+    "selected_example": "data-replication/debezium-server",
+    "actual_read_scope": "README выбранного примера полностью; infrastructure-compose.yaml и application.properties полностью; data-replication/README.md полностью; LICENSE.txt: первые35строк с названием/version/definitions. Дополнительно просмотрены tree paths и JDBC section unwrap-smt/README.md при выборе; этот более крупный Kafka example не запускался и не выбран. Нет full code/dependency audit.",
+    "retained_files": [
+      {
+        "path": "data-replication/README.md",
+        "bytes": 521,
+        "sha256": "80379627028aed5196d19f9703cb1457965406084f0d1701866096e12f47c3bf",
+        "git_blob": "4e9d24701c0691cd1a74fed84527cc465c9338f1"
+      },
+      {
+        "path": "data-replication/debezium-server/README.md",
+        "bytes": 2266,
+        "sha256": "c61920685c7a3ac9a183353e1bd71d699980c7a15f63d5d4dfd6bffd44dcc011",
+        "git_blob": "6c96f3c8b1cc0ad2d092ac0df1b9f43b6a3dda06"
+      },
+      {
+        "path": "data-replication/debezium-server/infrastructure-compose.yaml",
+        "bytes": 503,
+        "sha256": "a7e6394951e3961d5a7e636cc1c8d7e857e233124ceff0cf6edfd63015b5a859",
+        "git_blob": "1f8b68f4e1037d66d718faf5aaec8267754a4979"
+      },
+      {
+        "path": "data-replication/debezium-server/application.properties",
+        "bytes": 855,
+        "sha256": "ba3d7737c765ff33d0e7ba2eb87a47a213f15bf1322d495e328a42696a255d94",
+        "git_blob": "3ac4e26aebb2f8c98cbb27cdf9df023afcb76d6c"
+      },
+      {
+        "path": "LICENSE.txt",
+        "bytes": 11357,
+        "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+        "git_blob": "7a4a3ea2424c09fbe48d455aed1eaa94d9124835"
+      }
+    ],
+    "license": "В LICENSE.txt прочитана Apache License Version2.0, January2004. Это фактически прочитанная лицензия repository source; лицензии каждой зависимости/образа отдельно не аудировались.",
+    "material_type_boundary": "Repo source на точном commit не закрепляет Docker tags. В source example указаны quay.io/debezium/example-postgres:3.6, mysql:9.1, quay.io/debezium/server:nightly. Nightly не совпадение с paper pin/релизом; server image digest получить не удалось.",
+    "scope_of_canonical_urls": "Три canonical permalinks ниже идентифицируют фактически прочитанные git objects; чтение выполнено через git show, не заявляется успешная web-навигация по этим permalink."
+  },
+  "documented_input_action_output": {
+    "input": "PostgreSQL inventory schema/data и PostgreSQL source config; MySQL target DB; Docker/Compose. Source image tag3.6 — тег примера Debezium, не PostgreSQL3.6.",
+    "action": "Поднять source/target databases, запустить Debezium Server с JDBC sink, upsert/record_key/delete.enabled/basic evolution и сохранением offsets; выполнить source insert.",
+    "output": "README предлагает SQL SELECT из migration_inventory_* в MySQL, затем проверку переноса новой записи. Это реальный documented native recipe, а не только имя папки.",
+    "readiness_boundary": "Образы, runtime extensions и target нужно реально получить и запустить. Документированный recipe не является наблюдённым успешным запуском на данном host."
+  },
+  "own_predeclared_plan": {
+    "files": [
+      "experiments/149/result-delivery/expected.json",
+      "experiments/149/result-delivery/run.py"
+    ],
+    "origin": "AUTHORED controlled fixture/oracle, fixed before database outputs; source example supplies native method/config, not business expectation.",
+    "oracle_sha256": "9a10478c0c60ea156b91c2e810f6ca2a2caa2a7e2b5ce81964040461208ab118",
+    "schema": "CREATE TABLE inventory.delivery_items(id INT PRIMARY KEY,label VARCHAR(40) NOT NULL,quantity INT NOT NULL);",
+    "phases": [
+      {
+        "name": "snapshot",
+        "expected_rows": [
+          {
+            "id": 1,
+            "label": "alpha",
+            "quantity": 2
+          },
+          {
+            "id": 2,
+            "label": "beta",
+            "quantity": 10
+          },
+          {
+            "id": 3,
+            "label": "gamma",
+            "quantity": 5
+          }
+        ],
+        "expected_reader_ids": [
+          2
+        ]
+      },
+      {
+        "name": "insert",
+        "expected_rows": [
+          {
+            "id": 1,
+            "label": "alpha",
+            "quantity": 2
+          },
+          {
+            "id": 2,
+            "label": "beta",
+            "quantity": 10
+          },
+          {
+            "id": 3,
+            "label": "gamma",
+            "quantity": 5
+          },
+          {
+            "id": 4,
+            "label": "delta",
+            "quantity": 12
+          }
+        ],
+        "expected_reader_ids": [
+          2,
+          4
+        ]
+      },
+      {
+        "name": "update",
+        "expected_rows": [
+          {
+            "id": 1,
+            "label": "alpha",
+            "quantity": 2
+          },
+          {
+            "id": 2,
+            "label": "beta",
+            "quantity": 11
+          },
+          {
+            "id": 3,
+            "label": "gamma",
+            "quantity": 5
+          },
+          {
+            "id": 4,
+            "label": "delta",
+            "quantity": 12
+          }
+        ],
+        "expected_reader_ids": [
+          2,
+          4
+        ]
+      },
+      {
+        "name": "delete",
+        "expected_rows": [
+          {
+            "id": 2,
+            "label": "beta",
+            "quantity": 11
+          },
+          {
+            "id": 3,
+            "label": "gamma",
+            "quantity": 5
+          },
+          {
+            "id": 4,
+            "label": "delta",
+            "quantity": 12
+          }
+        ],
+        "expected_reader_ids": [
+          2,
+          4
+        ]
+      },
+      {
+        "name": "restart_then_insert",
+        "expected_rows": [
+          {
+            "id": 2,
+            "label": "beta",
+            "quantity": 11
+          },
+          {
+            "id": 3,
+            "label": "gamma",
+            "quantity": 5
+          },
+          {
+            "id": 4,
+            "label": "delta",
+            "quantity": 12
+          },
+          {
+            "id": 5,
+            "label": "epsilon",
+            "quantity": 20
+          }
+        ],
+        "expected_reader_ids": [
+          2,
+          4,
+          5
+        ]
+      }
+    ],
+    "reader": "SELECT id FROM migration_inventory_delivery_items WHERE quantity>=10 ORDER BY id;",
+    "planned_adaptation": "Синтетическая inventory.delivery_items и table.include.list; исходные JDBC/source properties сохраняются. Собственные unique container/network names, internal network, no host ports, 1GiB/2CPU per container. Образы после успешного acquisition предполагалось запускать immutable local IDs; offsets сохраняются при restart того же server container.",
+    "actual_status": "run.py написан, но не запускался. expected states не выдаются за actual. Root отдельно проверил арифметику/spec в SQLite — это reference consistency, не CDC execution.",
+    "root_review": "evidence/149-delivery-oracle-review-root.json",
+    "validity_boundary": "План проверял бы конечные согласованные relation/reader states в изолированных последовательных фазах; не transaction atomicity, не exactly-once, не crash-recovery, не latency superiority. Restart не уничтожает offsets/container storage."
+  },
+  "actual_environment_and_attempts": {
+    "host_checks": "Docker CLI/daemon29.8.0 доступны; Python/Nix доступны. Host java/psql не найдены, но planned native container path не требует host Java/SQL client. Actual SQL server/container Java versions неизвестны, поскольку контейнеры не создавались.",
+    "versions": {
+      "docker_client_server": "29.8.0 / 29.8.0",
+      "python": "Python 3.12.14",
+      "actual_postgresql_server": null,
+      "actual_mysql_server": null,
+      "actual_debezium_server": null
+    },
+    "pull_commands_and_outcomes": [
+      {
+        "argv": [
+          "docker",
+          "pull",
+          "quay.io/debezium/server:nightly"
+        ],
+        "exec_session_id": 6152,
+        "exit_code": 1,
+        "state": "Exited",
+        "failure": "failed to copy: read tcp [local ephemeral connection]->[registry CDN]:443: read: connection timed out; host addresses omitted from public evidence"
+      },
+      {
+        "argv": [
+          "docker",
+          "pull",
+          "quay.io/debezium/example-postgres:3.6"
+        ],
+        "exec_session_id": 20394,
+        "exit_code": 1,
+        "failure": "failed to copy/httpReadSeeker: GET https://cdn01.quay.io/... : net/http: TLS handshake timeout; public signed query omitted from retained summary"
+      },
+      {
+        "argv": [
+          "docker",
+          "pull",
+          "quay.io/debezium/example-postgres:3.6"
+        ],
+        "exec_session_id": 27608,
+        "exit_code": 0,
+        "digest": "sha256:dbd8fdb35fcc442315d1d8ee7495f144259a5c3089074800a865de89778b7975",
+        "retry": "one retry after TLS failure, same tag"
+      },
+      {
+        "argv": [
+          "docker",
+          "pull",
+          "mysql:9.1"
+        ],
+        "exec_session_id": 22658,
+        "exit_code": 0,
+        "digest": "sha256:0255b469f0135a0236d672d60e3154ae2f4538b146744966d96440318cc822c6"
+      },
+      {
+        "argv": [
+          "docker",
+          "pull",
+          "quay.io/debezium/server:nightly"
+        ],
+        "exec_session_id": 80171,
+        "exit_code": 1,
+        "failure": "httpReadSeeker failed open GET https://cdn01.quay.io/.../sha256/e6/e6014955ef5a994b995dadb940d38f1864eb5c26d23049e6bdf12ee761d167fe?... : net/http: TLS handshake timeout",
+        "retry": "one retry after first attempt terminated; no repeated timeout-based restart"
+      }
+    ],
+    "images": {
+      "quay.io/debezium/example-postgres:3.6": {
+        "id": "sha256:dbd8fdb35fcc442315d1d8ee7495f144259a5c3089074800a865de89778b7975",
+        "repo_digests": [
+          "quay.io/debezium/example-postgres@sha256:dbd8fdb35fcc442315d1d8ee7495f144259a5c3089074800a865de89778b7975"
+        ],
+        "created": "2026-11-18T09:19:47.358099079Z"
+      },
+      "mysql:9.1": {
+        "id": "sha256:0255b469f0135a0236d672d60e3154ae2f4538b146744966d96440318cc822c6",
+        "repo_digests": [
+          "mysql@sha256:0255b469f0135a0236d672d60e3154ae2f4538b146744966d96440318cc822c6"
+        ],
+        "created": "2024-10-14T22:24:51Z"
+      },
+      "quay.io/debezium/server:nightly": {
+        "available": false,
+        "inspect_exit": 1
+      }
+    },
+    "domain_execution": false,
+    "native_pass": false,
+    "commands_and_raw": "experiments/149/result-delivery/acquisition.json, pulls.json, commands.json, raw/. Terminal error excerpts retained with public signed registry query/local socket addresses omitted explicitly. Полного progress stream всех layer downloads не заявлено.",
+    "failure_class": "Терминальные acquisition failures в публичном registry/CDN: один read connection timeout и один TLS handshake timeout для server. Это не ошибочный CDC result или доказательство несовместимости connector. Перезапускался только pull после фактического terminal exit, не после observation timeout."
+  },
+  "cleanup": {
+    "containers_or_networks_created": false,
+    "remaining_owned_containers": [],
+    "remaining_owned_networks": [],
+    "temporary_clone_removed": true,
+    "retained_materials": "Пять source/licence captures сохранены; их hashes повторно проверены перед удалением только собственного temporary git clone.",
+    "cache": "Полученные source PostgreSQL example и MySQL image tags/layers оставлены как Docker cache. Они перечислены с IDs/digests, не выданы за working install. Shared images, unrelated containers, global prune/GC не затрагивались.",
+    "file": "experiments/149/result-delivery/cleanup.json"
+  },
+  "feasibility_and_next_boundary": {
+    "already_closed": "Public author-associated whole example действительно содержит README, native pipeline config, source/target compose и recipient SQL actions. Источник, pin, bytes/hashes и независимо заданная bounded oracle имеются. Docker daemon доступен.",
+    "still_missing": "Полностью загруженный Debezium Server image с resolved immutable digest, actual start/config/runtime closure, actual source/target SQL versions и queryable copied rows. Только затем можно сопоставить заранее фиксированные expected states. Сейчас эту цепь не заменяет JSON parser или SQLite/reference model.",
+    "not_a_permanent_ban": "Сетевая недоступность acquisition в этой попытке не глобальный запрет или отсутствие публичного артефакта. Никакой новой approval requirement либо обязательного production dataset не вводится.",
+    "whole_baseline": "Сам этот native Debezium Server/JDBC recipe плюс одинаково информированный эксперт — сильная готовая альтернатива для148job. При успешном запуске конечные состояния всё равно не доказывают преимущество над native workflow; данный опыт не comparison study.",
+    "full_costs": "Сохранены acquisition failures/retry, source preparation, oracle/runner work и cache footprints как подготовительная работа. Не сообщается latency/throughput benchmark или human benefit. Для whole-job оценки позже нужны также ingestion, state/target, recovery/review и сопровождение."
+  },
+  "actual_read_urls": [
+    "https://github.com/debezium/debezium-examples/blob/127ab301a7d89de19f867f312834e85b36291141/data-replication/debezium-server/README.md",
+    "https://github.com/debezium/debezium-examples/blob/127ab301a7d89de19f867f312834e85b36291141/data-replication/debezium-server/infrastructure-compose.yaml",
+    "https://github.com/debezium/debezium-examples/blob/127ab301a7d89de19f867f312834e85b36291141/data-replication/debezium-server/application.properties"
+  ],
+  "metadata_and_failed_routes": [
+    {
+      "url": "https://github.com/debezium/debezium-examples",
+      "scope": "GitHub connector repository metadata; actual git clone source provenance."
+    },
+    {
+      "url": "https://github.com/debezium/debezium-examples/tree/main/jdbc-sink",
+      "scope": "Initial guessed path: web restricted/connector404; no conclusion about absence of JDBC examples. Actual path selected from pinned tree."
+    }
+  ],
+  "discovery_only": [],
+  "execution_boundary": {
+    "actual_commands": "Source acquisition, image pulls/inspection, CLI version and own-resource absence checks. Driver/database/CDC execution did not occur.",
+    "runtime_pass": false,
+    "simulation_substitution": false,
+    "human_participants": false,
+    "private_data": false,
+    "permanent_machine_configuration": false,
+    "unrelated_containers_touched": false,
+    "shared_state_product_or_main_edits": false,
+    "winner_selected": false
+  },
+  "output_directory": "experiments/149/result-delivery"
+}

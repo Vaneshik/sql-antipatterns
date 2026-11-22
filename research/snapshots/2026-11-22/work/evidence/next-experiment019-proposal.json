@@ -1,0 +1,42 @@
+{
+  "id": "EXP-019-FINAL-CHECK-EXECUTION-BOUNDARY-PROPOSAL",
+  "status": "proposal_only_not_executed",
+  "question_id": "RQ-007",
+  "question": "For a qualified single-table primary-key DISTINCT removal, what boundary keeps the final metadata premise valid until actual execution, and what does mere revalidation leave unprotected?",
+  "scope": "minimal research-only certificate/guard design plus finite isolated schedules if separately assigned;stock pinned Analyzer,raw built-in int4 PK query;no product integration or mixed006/012/016/017patches",
+  "design_before_any_runtime": {
+    "certificate_fields": ["hashes of original and actual emitted SQL", "exact qualified relation tuple and connection-local actual OID", "ordered column shape and exact validated/immediate PK premise used", "connection/session identity and explicit transaction ownership/lifetime", "guard acquired before final metadata read,observed pg_locks evidence", "valid only while same transaction/connection/context persists,not a portable timestamp proof"],
+    "reject_scope": ["unqualified target or changed context", "multiple tables/joins/views/partitions/inheritance", "nullable unique or invalid NOTNULL premise", "functions/casts/partial expressions", "missing/conflicting binding or unsupported metadata", "execution after transaction end or on another connection"],
+    "guard_hypothesis": "Acquire ACCESS SHARE on exact qualified target in A transaction before final load/analyze,retain through execution;tests only prevention of scheduled DROP PRIMARY KEY requiring ACCESS EXCLUSIVE. ACCESS SHARE is not a universal metadata freeze.",
+    "oracle_savepoint_requirement": "Acquire guard outside and before per-variant savepoints;ROLLBACK TO SAVEPOINT releases locks acquired after the savepoint. Verify granted target lock before/after every oracle rollback.",
+    "separate_product_contract": "Current editor replacement does not own query execution transaction. An execution-scoped guard API and a conditional advisory certificate are different products;no silent long-lived locking in DBeaver proposed."
+  },
+  "proposed_finite_schedules": [
+    {
+      "id": "G01",
+      "purpose": "unprotected final-check control",
+      "timeline": ["A final stock reload/analyze in autocommit and store actual SQL", "B dropPK+insertduplicate commit after this final check", "A execute original/stored actual candidate on same postchange state"],
+      "prediction_not_observation": "revalidation without an execution boundary can still become stale;bagdifference1 if actualcandidate removesDISTINCT"
+    },
+    {
+      "id": "G02",
+      "purpose": "guard acquired before competing DDL",
+      "timeline": ["A begin READ COMMITTED,LOCK exactqualifiedtable IN ACCESS SHARE MODE before any pervariant savepoint", "A final actual metadata load/analyze and capture grantedlock", "B attempt dropPK under bounded lock_timeout,save timeout or other outcome and rollback B onerror", "A execute original/actualcandidate while retaining guard,verifylock across savepoint rollbacks", "A rollback releases guard", "B a separately declared retry after release verifies mutation can now commit"],
+      "prediction_not_observation": "scheduled DROP PK blocked while guarded;current-key rewrite bags equal;post-release retry not used to label guarded execution unsafe"
+    },
+    {
+      "id": "G03",
+      "purpose": "competing DDL commits before guard",
+      "timeline": ["B dropPK+duplicate commit first", "A begin,acquire guard,then final stock metadata load/analyze", "A execute original/actual emitted output from this final analysis on current state"],
+      "prediction_not_observation": "final check sees missing key and retainsDISTINCT;no use of old preguard result"
+    }
+  ],
+  "before_runtime_freeze": ["exact fixtures,SQL,timeline and certificate eligibility fields", "bounded statement/lock/JVM timeouts and expected SQLSTATE categories", "per-event autocommit/isolation/backendPID/actualbinding/constraints/indexes/lock evidence", "no use of timings as correctness or automatic retries after unexpected outcomes"],
+  "oracles": ["literal actual emitted SQL preserved", "same-state original/candidate EXCEPT ALL bags and recorded JDBCmetadata+SQLSTATE", "pg_locks targetOID+mode+granted and event order", "transaction/savepoint recovery and full scratch cleanup"],
+  "sources": [
+    {"url":"https://www.postgresql.org/docs/18/explicit-locking.html","read_scope":"13.3.1 lock conflict table,ACCESS SHARE/ACCESS EXCLUSIVE and savepoint release paragraph","supports":"conflict applies to declared DROP PK schedule;locks acquired after rolled-back savepoint can be released"},
+    {"url":"https://www.postgresql.org/docs/18/sql-lock.html","read_scope":"Description and Notes","supports":"explicit lock requires transaction block and persists to transaction end"},
+    {"url":"https://www.postgresql.org/docs/18/sql-altertable.html","read_scope":"Description default lock mode and DROP CONSTRAINT paragraph","supports":"default ACCESS EXCLUSIVE unless explicitly noted;DROP CONSTRAINT removes underlyingindex"}
+  ],
+  "limits": ["no general certificate proof or all DDL coverage", "does not address sessionfunctions/operatorbinding/RLS/roles/UI/platform listeners", "same transaction guard is not safe to reuse after commit", "no claim repeatable read solves all races", "019runtime not performed in018"]
+}

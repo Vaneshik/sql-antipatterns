@@ -1,0 +1,101 @@
+{
+  "id": "045-ADJACENT-METHODS",
+  "date_utc": "2026-11-22T03:03:10.463828+00:00",
+  "status": "Breadth map, three genuinely different adjacent paradigms; no implementation or experiments",
+  "prior_artifacts_read": [
+    "036-test-generation-transfer.json: CODD contextual folding and SemConT coverage-driven mutation",
+    "040-metric-mechanisms.json: MetricFlow nonadditive dimensions, Cube relationship/measure ownership",
+    "Prior043 fix mining is deliberately not repeated."
+  ],
+  "selection": "Interrogative HCI/dynamic slicing; observational process mining; dimensional type checking. One primary mechanism per direction, no exhaustive novelty search.",
+  "directions": [
+    {
+      "id": "A45-OUTPUT-QUESTION",
+      "adjacent_area": "HCI and interrogative debugging",
+      "developer_task": "Explain why a specific expected row/value is absent or why a displayed value changed, rather than start from a generic smell warning.",
+      "primary": {
+        "url": "https://www.cs.cmu.edu/~NatProg/papers/Ko2004Whyline.pdf",
+        "title": "Designing the Whyline (CHI2004)",
+        "read_scope": "pp2–5: answer categories, scenario, implementation; web lines98–122,249–344; limitations618–635",
+        "verified_mechanism": "Static CFG/DFG plus runtime value histories produce output-specific why/why-not menus and dynamic slices. Answers separate false propositions, unreachable actions and data/control dependencies. The Alice implementation limits displayed predicates and reveals further history interactively.",
+        "source_example": "Pac fails to resize because a predicate depending on an eaten big dot blocks resizing; the answer links predicate values to their defining actions.",
+        "limits": "Complete history and question-selection heuristics are required; source study effects are not transferred to SQL."
+      },
+      "borrow_adapt": "An output-selected diagnostic card, with a concrete row/value and snapshot, offers a bounded explanation of which visible SQL stage excluded/contributed to it; distinguish unavailable row witness from demonstrated exclusion.",
+      "input_to_decision_to_action": "Selected result cell or developer-provided expected row identity + query stage lineage + captured snapshot facts → bounded dependency path and evidence/UNKNOWN slots → inspect the highlighted predicate or aggregation stage before editing. No automatic repair.",
+      "authored_example": "A developer selects a missing report item; first establish whether the item exists in the captured input, then distinguish filter exclusion from grouping/limit. This SQL scenario is authored, not a new source bug.",
+      "different_from_existing": "036/037 fold expression values to test an oracle; this starts with developer-visible output and chooses an explanation interaction. 026 intent cards ask between possible meanings; this checks the factual premise of a specific question.",
+      "strongest_simple_baseline": "Manual stage-by-stage CTE/subquery inspection with the same snapshot and row identity, plus ordinary EXPLAIN and source highlighting.",
+      "cheap_falsifier": "On paper, map two existing captured failures and one legal result to an output question and exact supporting facts. If every answer needs unavailable intermediate-row identity or the manual inspection gives the identical short path, do not build a recording framework.",
+      "missing_data": [
+        "Stable row identity across aggregation/distinct",
+        "Permitted captured snapshot and intermediate observations",
+        "An actual developer question, not inferred intent"
+      ],
+      "scope_fit": "Optional result-oriented assistance, a broader mode than current static selected-SQL rules; not required to replace the thesis core."
+    },
+    {
+      "id": "A45-SESSION-PROCESS",
+      "adjacent_area": "Observability and process/model inference",
+      "developer_task": "Understand why identical SQL behaves differently after session/transaction setup or when replayed in another editor context.",
+      "primary": {
+        "url": "https://homes.cs.washington.edu/~mernst/pubs/synoptic-fse2011.pdf",
+        "title": "Leveraging Existing Instrumentation to Automatically Infer Invariant-Constrained Models (FSE2011)",
+        "repo": "https://github.com/ModelInference/synoptic",
+        "read_scope": "§2 Figure2 and §§2.1–2.4, especially lines163–177,214–268; Figure1 example. Repository landing read only.",
+        "verified_mechanism": "Parse log events into traces, mine Always-Followed-By/Never-Followed-By/Always-Precedes relations, partition event instances, then refine and coarsen a finite-state representation to satisfy mined trace invariants.",
+        "source_example": "Shopping-cart log model exposes a path from invalid coupon to reduced price. This is an observed path, not automatically a business requirement.",
+        "limits": "Mined relations concern captured traces; missing events and wrong trace partitioning undermine conclusions. No universal workflow guarantee."
+      },
+      "borrow_adapt": "Attach an observed context history to a selected SQL diagnostic: which role/search_path/timezone/transaction changes were seen before execution, with explicit gaps. Suggest a reproducibility packet, not a security policy inferred from frequency.",
+      "input_to_decision_to_action": "Opt-in local statement/session events with connection identity and ordering → observed state-transition summary plus missing setup events → developer copies a minimal explicit context preamble or marks context unknown before comparing results.",
+      "authored_example": "Two editor executions use different search_path; summarize the actual observed setup path instead of labelling the same SQL nondeterministic. Not a reported external case.",
+      "different_from_existing": "038/039 inspected role context and an identity serialization fix. This borrows observational sequence inference across execution history; it does not add another RLS predicate checker, equivalence premise cache or workload-cost optimizer.",
+      "strongest_simple_baseline": "Explicit capture of current session settings and a chronological Query Manager log, or a manually specified state machine. A current-state snapshot may already be sufficient.",
+      "cheap_falsifier": "For two already documented context-dependent scenarios, compare the information needed for diagnosis against current-state capture. If event order adds no distinct explanation, use a snapshot only; if connection/event identifiers are unavailable, reject inferred paths as data-unready.",
+      "missing_data": [
+        "Opt-in complete ordered context events",
+        "Connection/pool reuse and transaction boundaries",
+        "Safe redaction of statements and identifiers"
+      ],
+      "scope_fit": "Supporting reproducibility workflow, not a single-query rule or automatic multi-query antipattern claim."
+    },
+    {
+      "id": "A45-DIMENSION-TYPES",
+      "adjacent_area": "Scientific programming and dimensional type systems",
+      "developer_task": "Catch arithmetic combining incompatible units or losing conversion factors in SQL formulas even when every column has the same SQL numeric type.",
+      "primary": {
+        "url": "https://learn.microsoft.com/en-us/dotnet/fsharp/language-reference/units-of-measure",
+        "title": "F# Units of Measure, official language reference",
+        "read_scope": "Syntax/Remarks31–75; conversion constants111–121; genericSumUnits180–198; runtime erasure217–229",
+        "verified_mechanism": "Declared measures form normalized products, quotients and integer powers attached to numeric types. Arithmetic checks dimensional compatibility; conversions use dimensioned factors. Generic unit parameters preserve constraints; annotations are erased at runtime.",
+        "source_example": "genericSumUnits accepts two m/s values and documents a type error for m/s plus m. g/kg conversion carries the conversion factor unit.",
+        "limits": "Correct annotation does not establish business meaning, exchange-rate validity or appropriate aggregate grain."
+      },
+      "borrow_adapt": "Optional exact-column dimension and nominal-unit/scale bindings propagate through SQL scalar expressions. Dimension exponent vectors detect incompatible physical dimensions; distinguishing ms from s additionally requires nominal-unit or explicit scale metadata and conversion rules. Multiplication/division combines dimensions; unsupported functions/casts yield UNKNOWN. Keep SQL types and semantic annotations separate.",
+      "input_to_decision_to_action": "Explicit versioned relation/column dimension declarations, optionally nominal units/scales, plus extracted expression tree → normalized dimensional constraints and separately tracked nominal/scale compatibility → highlight incompatible dimensions, or request conversion only when distinct nominal units/scales are actually declared. Never guess units from column names.",
+      "authored_example": "distance + duration has incompatible physical dimensions. elapsed_ms + elapsed_s has the SAME time dimension: exponent vectors alone accept it and cannot diagnose a scale mismatch. Separately declared nominal ms/s measures or authoritative scale metadata with explicit conversions can distinguish that case; without them scale correctness is UNKNOWN. distance/time yields a speed dimension. These examples are authored, not source SQL fixtures.",
+      "different_from_existing": "040/041 check aggregation restrictions such as first snapshot/month and measure ownership; dimensional algebra checks scalar formulas. 040 explicitly did not establish a physical-unit system in its read scope. This is not another grain/fanout rule.",
+      "strongest_simple_baseline": "Manual dimensional analysis with identical declarations, or existing typed UDF/domain conventions and conversion helpers. Standard unit unification is established engineering, not a new algorithm.",
+      "cheap_falsifier": "Paper-check a small fixed formula set with declarations: an incompatible sum, explicit valid conversion and unbound expression. If ordinary typed conversion helpers/checklist catch all at less annotation cost, prefer those. No developer utility or benchmark gain presumed.",
+      "missing_data": [
+        "Real SQL formulas with authoritative unit metadata",
+        "Scale and affine conversion rules (temperature differs from pure dimensional multiplication)",
+        "Currency/time-varying conversion context",
+        "Function-specific dimensional signatures",
+        "Distinguish physical dimension metadata from nominal unit identity and scale; canonicalization to time alone loses ms/s differences."
+      ],
+      "scope_fit": "Direct single-query static diagnostic family, without a metric-intent inference engine."
+    }
+  ],
+  "breadth_conclusion": "Three different decision objects: a concrete result dependency, an observed session event path, and an algebraic dimension constraint. The third fits the existing single-query analysis most directly; the first two are optional assistance modes requiring observations. None is demonstrated useful yet.",
+  "novelty": "UNKNOWN globally. All mechanisms are established in their source areas; only project adaptation is proposed.",
+  "nonclaims": [
+    "No runtime, code, new protocol, product or main/state edits",
+    "No causal/security/equivalence guarantee from observed logs",
+    "No human-utility effect transferred from source studies",
+    "No unit meaning inferred from SQL column names",
+    "No copied third-party implementation or licensing assumption"
+  ],
+  "correction_note": "Corrected after review: ms/s share the time dimension; scale mismatch is not detectable from dimension exponent vectors alone. No new research or execution."
+}

@@ -1,0 +1,61 @@
+{
+  "id": "X140-PROTECTED-BACKEND-RELEASE-EVOLUTION",
+  "title": "Обновить backend-сервис и выпустить совместимую версию с действующим ограничением системных возможностей",
+  "cycle": 140,
+  "operation": {
+    "actor_finished_job": "Сопровождающий контейнерного backend обновляет приложение/библиотеку/base image и должен получить развёртываемую версию, которая выполняет нужные операции под объявленным sandbox. Конец работы — работающий комплект image+profile+deployment с проверками, не исправленный CVE-счётчик или новая allowlist.",
+    "input": "Старый image и source/dependencies, профиль, deployment/runtime версии; желаемое обновление; независимо supplied нужные режимы сервиса и запрещённые возможности; допустимые эксплуатационные ограничения.",
+    "steps": [
+      "Готовым dependency/image workflow получить новую версию и разницу состава; не считать отсутствие известного CVE доказательством безопасности.",
+      "Проверить новый выпуск под прежним явно выбранным профилем на заданных режимах; если достаточен, не расширять его ради observed calls.",
+      "Когда изменение требует другого доступа, собрать candidate profile готовым static/recording tooling и сопоставить добавления с явными требованиями и runtime base profile. Наблюдение не разрешение.",
+      "Изменить приложение, профиль либо отвергнуть обновление по supplied ограничениям. Штатным способом привязать профиль к новой версии workload и повторить функциональную/операционную проверку.",
+      "Выпустить редактируемый комплект image/profile/deployment/tests; production rollout здесь не выполняется."
+    ],
+    "output": "Новая версия backend и пригодные native security profile/deployment artifacts с independently expected functional checks; явно оставленные ограничения. Не сертификат безопасности любого поведения.",
+    "borrowed": "135Renovate/OpenRewrite/native build update;139Chestnut extraction/refinement; готовое управление profile lifecycle из новых primarydocs.",
+    "authored_hypothesis": "Инженерно связать изменение приложения и пересмотр ограничений как одну завершённую release operation, либо эмпирически сравнить полные процессы при разных типах обновлений. Это композиция известных действий; самостоятельного нового алгоритма и незанятого featuregap не установлено. Другая операция относительно139: сопровождение версий image+profile, а не начальный profile generation и не API fuzz campaign.",
+    "assumptions": "Доступен собственный тестовый workload и задано намеренное поведение. Recorded calls могут отражать ошибки/лишние действия. ABI/architecture/runtime/profile compatibility и привилегии setup должны быть известны; credentials/cluster здесь не запрашиваются."
+  },
+  "nearest_comparisons": [
+    {
+      "url": "https://github.com/kubernetes-sigs/security-profiles-operator/blob/main/doc/profiles.md",
+      "blob": "123be21b058b2fb854a39114dc9bda370a110139",
+      "readscope": "Lines1–210 через GitHub connector: create/use/seccomp, existing deployment patch, active-workload lifecycle и runtime/OCI base profiles. Не полныйoperator/codeaudit.",
+      "ready_coverage": "Native SeccompProfile создаётся/устанавливается на nodes и применяется через workload securityContext; документирован patchDeployment и егоrestart. Есть base-profile composition, runtime versions иarchitecture distinction. Это уже deployment/lifecycle machinery, не только filegenerator.",
+      "limits": "Installed profile и наличный securityContext сами не доказывают пригодность нового приложения/отсутствие лишних permissions. Текущая рабочая установка не проверена."
+    },
+    {
+      "url": "https://github.com/kubernetes-sigs/security-profiles-operator/blob/main/doc/recording.md",
+      "blob": "a91efb217ac0f0c974d0615a5bf7fca19aa272c2",
+      "readscope": "Lines1–160: recording overview, namespace/naming, enabling recorder, log prerequisites и ограничения. Поздние literal recording examples/merge sections не прочитаны.",
+      "ready_coverage": "ProfileRecording выбирает pods, node daemons записывают через Logs/Bpf; после завершения pod материал становится profile objects для установки. Документированы native management и ограничение/потери наблюдений.",
+      "limits": "Recorder нуждается в настройке/привилегиях и подходящем kernel/log source. Log route может пропускать короткие processes; privileged containers не subject обычнойpolicy. Observedprofile не complete allowed behavior. Установка не выполнялась."
+    },
+    {
+      "url": "https://docs.docker.com/scout/quickstart/",
+      "readscope": "Officialmoving guide steps1–6 lines62–194 иbaseimage recommendation213–217; не linkedcode/account/dashboard.",
+      "ready_coverage": "Готовый guide анализирует image, меняет dependency, rebuild/rechecks, настраивает nonroot иmetadata. Это полный image improvement path; manual/expert checks допустимы.",
+      "limits": "CVE/compliance/attestation metadata не runtime sandbox correctness или полный функциональный regression. Доступ кservice/entitlement не установлен; guide предполагаетaccount/push, которые не выполнялись."
+    }
+  ],
+  "contribution": {
+    "status": "Engineering integration/materials или empirical comparison; ready reuse/full native enough легитимны.",
+    "not_demand_claim": "Это авторская постановка из135/139 иготовых workflows. Нет новогоfirsthandrequest именно на такую объединённую систему.",
+    "native_fully_sufficient": "SPO уже поддерживает lifecycle/apply, nativeupdateCI даёт новыйimage, эксперт пишет/исполняет подходящие tests ипроверяет profile. Если они полностью завершают job, новый интерфейс не нужен; reuse/эмпирический результат достаточен.",
+    "same_info_whole_baseline": "Полный nativeupdate/build/Scout+SPO/Chestnut/nativeisolation workflow иsystems expert с темиже image/source/deps/runtime, разрешёнными modes/deniedcapabilities, tests, metadata иправомменять приложение/профиль. Не сравнивать с невнимательнымкопированиемстарогоprofile или запретить baseline запись/редактирование.",
+    "independent_outcome": "Заранее независимо задать нужные service operations иизмененияrelease, ожидаемые outputs/допустимые отказы иявно запрещённые возможности. Проверять готовыйкомплект наэтомscope; generatedallowlist, installedstatus, greenerCVEreport инепадениеодного smoke test не независимыйoracle. Controlledauthoredtasks валидны; sourceexpected≠ourrun.",
+    "fullcost": "Зависимости/build/image transfer, требуемые environment/permissions/recorder resources, тестовые данные и все нужные modes, recording/staticanalysis, reviewprofilechanges, falseallow/falsedeny, rollout/restart/rollback readiness, tests/retests, maintenance по runtime/architecture/version. Отдельноinitialsetup ипериодическоеupdate использование.",
+    "cheapfalsifier": "Если fullnative+expert выпускает стольжепригодный комплект дешевле, собственная интеграция не даёт полезности. Если запись расширяет доступ без обоснования или профиль ломает independently required behavior, операция не успешна независимо отscore. Убедиться на нескольких типахupdates, не rescue одним READMEcaveat.",
+    "materials_unknown": "Primarydocs/readableproject доступны, наши runnable artifacts, installation, actualcross-toolconnector иfulllicense audit отсутствуют. Нужны вариантыbackendupdate иindependentbehavior/policy; отсутствиеготовогокорпуса не запретВКР."
+  },
+  "actual_read_urls": [
+    "https://github.com/kubernetes-sigs/security-profiles-operator/blob/main/doc/profiles.md",
+    "https://github.com/kubernetes-sigs/security-profiles-operator/blob/main/doc/recording.md",
+    "https://docs.docker.com/scout/quickstart/"
+  ],
+  "readscope": "Ровно3primarydocuments с boundedscopes выше. Movingmain blobs зафиксированы, целыйcommit иsourceimplementation неаудированы.139/135–138использованы как existinglocalcards, не повторное внешнеечтение.",
+  "overlap": "REVISIT139syscall confinement +135dependency evolution/release, новая конкретизация конечного выпуска несколькихсогласованныхartifacts. SPO уже покрываетсущественную lifecycleчасть: нельзяобъявлятьновойидеей versionedprofile или automaticdeployment. Не language/securityagent, неresearchideation и неnewmacrofamily. ОтSQLplugin — substantial backend/devinfra reframe;126sourceassets неготовыйcontainer/profile runtime.",
+  "discovery_only": "SearchтакжепоказалSPOinstallation/RFC/securitymodel,Scoutremediation/policy исторонниематериалы; онинеоткрыты какподтверждающиедокументы.",
+  "execution": "Чтениеpublictextonly. Никакихinstall/containers/APIcalls/traffic/runtime/credentialrequests, publication/main/shared/externalwrites. Записантолько evidence/140-release-evolution-operation-sol.json."
+}

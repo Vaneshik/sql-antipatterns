@@ -1,0 +1,155 @@
+{
+  "id": "147-STREAM-TASKS-SOL",
+  "title": "Что требуется downstream-потребителю: данные изменения и своевременно завершённая сессия",
+  "cycle": 147,
+  "read_date": "2026-11-22",
+  "kind": "task_led_breadth_with_whole_ready_comparators",
+  "local_dedup": {
+    "scope": [
+      "evidence/145-macro-reconciliation-sol.json: исходная цель и overlays L108-STREAM-INCREMENTAL, связанные data/consumer/recovery границы",
+      "evidence/146-stream-methods-sol.json: обе карточки и их readiness/nontransfer",
+      "sources.json и evidence: поиск точных выбранных issue URL; прежние 113 Pinot11379 и 131 RisingWave28094 отделены"
+    ],
+    "result": "Два выбранных URL не обнаружены среди прежних источников. Это локальная дедупликация, не доказательство новой научной задачи. DBSP/SASE — возможные доноры, а не обязательный способ решить найденные запросы."
+  },
+  "cards": [
+    {
+      "id": "T147-CONSUMER-READABLE-CHANGE-EVENTS",
+      "title": "Доставить изменение данных в форме, которую действительно использует получатель",
+      "firsthand_task": {
+        "url": "https://github.com/feldera/feldera/issues/7750",
+        "title": "[connectors] Debezium JSON output loses the deleted row for Kafka Connect consumers",
+        "actor": "mihaibudiu: непосредственный developer/practitioner report при работе с connector; не независимое исследование клиентов или распространённости проблемы.",
+        "dates_and_status": {
+          "created_at": "2026-10-30T19:39:00Z",
+          "updated_at": "2026-11-05T08:35:11Z",
+          "state": "closed",
+          "state_reason": "completed",
+          "closed_at": "2026-11-05T08:35:11Z",
+          "fetched_on": "2026-11-22"
+        },
+        "actual_read_scope": "GitHub connector: полное body и обе comments. Указанные в body code/test links и issue7723 не открывались; patch/commit/fixture не проверялись.",
+        "reported_action_and_problem": "Автор хочет, чтобы Kafka Connect consumer получил старую строку удаления. По report, Feldera JSON payload содержит before, но schema объявляет только after/op, поэтому schema-aware conversion теряет before. Это отличается от проверки сырого JSON.",
+        "reported_boundary": "В body отдельно указано: JDBC sink, удаляющий по record key, и reader сырого JSON не имеют того же эффекта. Потребители старых полей из value затронуты. Исходные версии в примере — Feldera v0.372.0 links и Kafka Connect JsonConverter3.9.0.",
+        "response_and_truth_boundary": "Две comments говорят о назначении ответственных и low priority. Текущая metadata completed не является прочитанным доказательством исправления. Приведённый автором Java результат — source observation, не наш runtime и не подтверждение всех consumers.",
+        "comment_urls": [
+          "https://github.com/feldera/feldera/issues/7750#issuecomment-6532078477",
+          "https://github.com/feldera/feldera/issues/7750#issuecomment-6532569024"
+        ]
+      },
+      "ready_workflow": {
+        "url": "https://raw.githubusercontent.com/debezium/debezium/main/documentation/modules/ROOT/pages/transformations/event-flattening.adoc",
+        "title": "Debezium New Record State Extraction, official documentation source",
+        "version_boundary": "Mutable main прочитан 2026-11-22; commit/release не закреплён. Published stable page дала403. Не объявляется тождество main и установленного stable или исправление Feldera.",
+        "actual_read_scope": "Полный полученный documentation file319lines, особенно18–25,46–158 и234–248: downstream purpose, envelope, placement на source/sink, explicit delete/tombstone configuration.",
+        "native_operation": "Готовый SMT можно настроить у source или sink. Sink-side размещение сохраняет исходный envelope в Kafka. Explicit rewrite преобразует before удаления в плоские поля и __deleted marker; есть отдельные tombstone modes и добавление metadata. Output формат выбирается по потребителю, а не только по удобству producer.",
+        "limits": "SMT предполагает пригодное исходное change event. Он не восстанавливает before, уже потерянный при типизированном преобразовании schema. Нельзя незаметно заменить tombstone marker на прикладное удаление: требование получателя задаётся отдельно.",
+        "whole_ready_comparator": "Полный настроенный native producer/connector → Kafka envelope/schema → Kafka Connect converter → выбранный SMT → target consumer, плюс эксперт и end-to-end проверки. Доступ к тем же версиям, keys, schemas, sequence и expected target state обязателен. Это сильнее одного JSON-preview; native pipeline может полностью покрыть задачу."
+      },
+      "finished_operation": {
+        "input": "Договорённый поток create/update/delete, schema/key и явно заданный способ обработки изменений конкретным потребителем.",
+        "action": "Согласовать формат producer и типизированного consumer, настроить native conversion/SMT на подходящей стороне, применить последовательность к target и проверить содержимое.",
+        "output": "Пригодный consumer pipeline/config и реально обновляемое целевое состояние, включая требуемые старые поля, если потребитель их использует."
+      },
+      "fit_to_146": "DBSP может корректно вычислить удаление relation, но это не гарантирует его перенос через envelope/schema/consumer. SASE temporal pattern здесь не требуется. Это прямой consumer-end работы L108-STREAM-INCREMENTAL, рядом с 050/051 application contracts; исходный request не про общий новый compiler.",
+      "authored_broad_thesis_possibility": {
+        "status": "AUTHORED, UNEXECUTED; engineering/empirical/corpus или reuse, научная новизна не установлена.",
+        "job_and_artifact": "Исследовать завершённый перенос непрерывного data product между разными классами получателей: исполнимый native проект и независимая оценка того, сохраняется ли intended update/delete effect после сериализации и применения. Это широкая задача change-delivery interoperability, не patch одного schema field.",
+        "native_fully_sufficient": "Если поддерживаемые producer schema, native converter/SMT и выбранный sink уже дают весь требуемый результат, дополнительный adapter не нужен. Сам issue не доказывает спрос на отдельный продукт.",
+        "independent_outcome": "До исполнения фиксировать logical update sequence и expected consumer state/required change fields; отдельно проверить raw envelope, typed converted record и конечное применение. Наблюдённый output не становится oracle. Controlled author tasks с фиксированными expectations допустимы.",
+        "full_cost_and_falsifier": "Учитывать настройку, schema/version compatibility, storage/network envelope overhead, replay/recovery, validation и поддержку. Если полный native+expert с той же информацией не хуже по correct completed transfers и полной цене, новая инженерная надстройка не улучшает задачу. Correct decoding не доказывает exactly-once или business meaning."
+      },
+      "materials_and_unknowns": "Body даёт SQL/config fragments и сокращённый message example; сокращённое не выдаётся за полный executable fixture. Не получены полный deployment, все версии, source dataset, target consumer setup, accepted patch/tests. Private data не нужны для заранее заданных controlled integration tasks.",
+      "project_distance": "SQL/data-adjacent либо самостоятельная integration/testing ВКР. Текущий RelNode проект не предоставляет Kafka runtime, format consumer или target-state evaluator."
+    },
+    {
+      "id": "T147-FINAL-SESSION-DELIVERY",
+      "title": "Получить завершённые пользовательские сессии, когда поток замолчал",
+      "firsthand_task": {
+        "url": "https://github.com/confluentinc/ksql/issues/9760",
+        "title": "Force emit single-event session in Session window with emit final after grace period expires",
+        "actor": "lightsailpro напрямую описывает свои события и downstream workload; дополнительные commenters сообщают похожий контекст. Это task demand, не наблюдение нашей системы или текущей версии.",
+        "dates_and_status": {
+          "created_at": "2023-01-11T18:56:05Z",
+          "updated_at": "2023-07-06T14:31:18Z",
+          "state": "open",
+          "closed_at": null,
+          "fetched_on": "2026-11-22"
+        },
+        "actual_read_scope": "GitHub connector: полное body и все7comments. Linked docs в comments отдельно не открывались; ни code, ни fixes, ни другие issues не исследовались.",
+        "reported_action_and_problem": "В ksql0.28 автор sessionizes события с gap15min/grace10min и EMIT FINAL. Для single-event sessions он не получает завершённый результат без следующего события, которое может не прийти. EMIT CHANGES перегружает его downstream промежуточными версиями.",
+        "response": "Commenter объясняет stream-time и предлагает heartbeats; suhas-satish подтверждает объяснение и исторически пишет, что изменения нет в roadmap. Другой commenter отмечает сложности heartbeat для keyed/kafka-connect ingestion; BPerry24 описывает свою такую же задачу и просит яснее документацию, затем обещает изучить workaround.",
+        "truth_boundary": "Прочитано реальное требование final-result delivery и обсуждение вариантов. Нет подтверждения принятого workaround, нового deployment или актуальной ошибки; open status старой issue не доказывает нынешний пробел. Event-time progress и желаемый wall-clock deadline нельзя отождествлять.",
+        "comment_read_ids": [
+          1380021945,
+          1382176785,
+          1456332057,
+          1591930405,
+          1622381100,
+          1622564996,
+          1623788382
+        ]
+      },
+      "ready_workflow": {
+        "url": "https://docs.confluent.io/platform/current/ksqldb/concepts/time-and-windows-in-ksqldb-queries.html",
+        "title": "Time and Windows in ksqlDB for Confluent Platform",
+        "version_boundary": "Current documentation URL, Last updated Aug10,2026; точная deployed version не проверена. Документ не доказывает поведение reporter version0.28 или сегодняшнее исправление.",
+        "actual_read_scope": "Основной текст lines9–280: time semantics, timestamp configuration, session windows, grace, emission/retention, SQL examples и EMIT FINAL. Навигационные install/deployment links не открывались.",
+        "native_operation": "Настроить источник времени и ключ, выбрать session/window aggregation, grace и emission; native EMIT FINAL подавляет промежуточные результаты до закрытия окна. Stream-time определяется максимальным timestamp обработанных records. Документ показывает полные SQL examples windowed aggregation и поясняет consumer без updates.",
+        "limits": "Прочитанная страница не устанавливает гарантированное wall-clock завершение при отсутствии входа. Grace — не независимый timer. Heartbeat из issue является предложением, а не доказанным решением для всех keys/partitions. UDF текущего времени не автоматически scheduling/closure contract.",
+        "whole_ready_comparator": "Полный ksqlDB/Kafka workflow с экспертом: согласованная time semantics, native session/grace/EMIT FINAL, downstream consumer и проверенный progress mechanism, если он допустим. Разрешён также полный известный Flink/stateful workflow с явной time/late policy; capability из146 не выдаётся за уже реализованную замену session job."
+      },
+      "finished_operation": {
+        "input": "Keyed activity records и независимо согласованное определение сессии, допустимого опоздания, момента публикации и поведения после финализации.",
+        "action": "Построить native session pipeline, явно выбрать способ продвижения времени и применение final output; проверить и тихие периоды, и delayed/replayed records.",
+        "output": "Поток завершённых сессий, пригодный для ограниченного downstream, с предсказуемым правилом публикации и судьбой позднего изменения."
+      },
+      "fit_to_146": "SASE/FlinkCEP релевантны state, time и episode construction, но sessionization не тождественна произвольному CEP pattern. В146 FlinkCEP late data после watermark не участвует в matching; это не готовая гарантия исправляемых session finals. DBSP поддерживает изменения результата, но не выбирает time-completion policy за пользователя.",
+      "authored_broad_thesis_possibility": {
+        "status": "AUTHORED, UNEXECUTED; возможна инженерная или эмпирическая ВКР, не новый watermark/CEP algorithm.",
+        "job_and_artifact": "Разработка и сравнение законченных session-result workflows для потребителей с разными возможностями исправлений: исполнимый pipeline + receiver и исследование trade-off между завершённым действием, ожиданием и поздним пересмотром. Смысл задачи — downstream operation, не отдельная опция timeout.",
+        "native_fully_sufficient": "При непрерывном входе или уже согласованном native progress policy и consumer, принимающем updates, обычный native workflow может быть полностью достаточен. Дополнительный authoring инструмент не обязателен.",
+        "independent_outcome": "Заранее зафиксировать session membership, разрешённые revisions, логическое время и deadline в выбранной шкале; проверить output и завершённое действие receiver. Молчание источника само не доказывает полноту. Controlled tasks с независимо установленной политикой допустимы, даже если нет production traces.",
+        "full_cost_and_falsifier": "Считать настройку времени/keys, heartbeat или watermark generation, state/buffering, replay/restart, late reconciliation, receiver throughput и время ожидания. Если full native+expert даёт ту же корректную завершённую работу с не большей общей ценой, отдельная надстройка не нужна. Политика, ускорившая финал ценой запрещённых пропусков/revisions, не считается успехом."
+      },
+      "materials_and_unknowns": "В body есть settings и version, но нет полного event trace, key/partition layout, deployment/consumer или независимо ожидаемых session outputs. Comments содержат реальные constraints и предложения, не подтверждённый результат принятия. Новый корпус или fixture не создавался.",
+      "project_distance": "Самостоятельная stream/data application или эмпирическая systems ВКР. SQL-представление знакомо текущему проекту, однако event-time runtime и receiver в нём не установлены. Это не DB wait, human wait или report-period readiness под новым именем."
+    }
+  ],
+  "actual_read_urls": [
+    "https://github.com/feldera/feldera/issues/7750",
+    "https://raw.githubusercontent.com/debezium/debezium/main/documentation/modules/ROOT/pages/transformations/event-flattening.adoc",
+    "https://github.com/confluentinc/ksql/issues/9760",
+    "https://docs.confluent.io/platform/current/ksqldb/concepts/time-and-windows-in-ksqldb-queries.html"
+  ],
+  "canonical_url_count_policy": "Четыре primary source documents. Comments прочитаны через issue-comments connector и относятся к тем же двум canonical issue documents; comment IDs/URLs указаны в read scopes.",
+  "discovery_only": [
+    {
+      "kind": "GitHub issue search",
+      "scope": "queries по Feldera consumer, RisingWave sink/delete, ksql EMIT FINAL, Materialize SUBSCRIBE. Просмотрены выдачи для выбора двух задач, не аудит остальных issues. Один большой combined output был truncated; полного чтения всех найденных bodies не заявлено."
+    },
+    {
+      "url": "https://github.com/confluentinc/ksql/issues/9840",
+      "scope": "Search result only, не выбран как третий случай того же time-progress job."
+    }
+  ],
+  "failed_routes": [
+    {
+      "url": "https://debezium.io/documentation/reference/stable/transformations/event-flattening.html",
+      "observation": "web403; использован один official GitHub documentation source fallback. Недоступность страницы не означает отсутствие документации/функции."
+    }
+  ],
+  "crosscutting_conclusion": "Обе задачи непосредственно касаются результата потребителя, но разных контрактов: применимости change event и завершённости/момента выдачи session. Правильная внутренняя IVM или найденный CEP match не доказывают конечное действие downstream. Сильные готовые workflows могут оказаться достаточны; собственного выигрыша или scientific novelty не установлено.",
+  "execution": {
+    "runtime": false,
+    "install": false,
+    "traffic": false,
+    "private_data": false,
+    "contact": false,
+    "commits_patches_code_audit": false,
+    "new_fixture_or_corpus": false,
+    "shared_maps_or_product_edits": false,
+    "selected_winner": false,
+    "written_file": "evidence/147-stream-tasks-sol.json"
+  }
+}

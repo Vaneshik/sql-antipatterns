@@ -1,0 +1,77 @@
+{
+  "id": "183-SYSTEMS-CONCEPTS-SOL",
+  "title": "Две концепции: ремонт сервиса и проектирование прикладных гарантий реплик",
+  "status": "final/frozen",
+  "cards": [
+    {
+      "id": "C183-INCIDENT-REPAIR-WORKBENCH",
+      "original_space_id": "S107-INCIDENT-RELIABILITY",
+      "person_job": "Дежурный инженер восстанавливает полезную работу сервиса, координирует вмешательства и оставляет проверенное исправление с защитой от повторения. Это эксплуатационная работа под ограничениями, не составление объяснения по одному trace.",
+      "history": {
+        "draft": "Построить помощник, который из телеметрии находит вероятную причину, рекомендует исправление и формирует postmortem.",
+        "critique": "Полный native SRE-процесс уже соединяет triage, telemetry, hypotheses, controlled changes, проверку и исправление. Он умеет восстанавливать сервис до установления причины. Ранжировать причины и писать summary недостаточно; эксперт адаптивно меняет проверки и действия. Корреляция и успешный restart не устанавливают причину.",
+        "revision": "Сделать рабочую среду перехода от временного восстановления к проверенному исправлению: связывать выбранный инженером диагностический запрос с конкретным компонентом/версией, переносить минимально необходимую проверку в доступное тестовое окружение, готовить изменение и regression-проверку, затем отдельно проверять восстановление пользовательской работы и устранение дефекта. Это инженерный продукт и возможное исследование перехода между эксплуатацией и разработкой; автоматически переносить любой production-инцидент в тест не обещается."
+      },
+      "input_action_output": {
+        "input": "Service topology, версии и изменения, доступные logs/metrics/traces, ожидаемая пользовательская работа, допустимые временные меры, репозиторий и тестовое окружение.",
+        "changed_actions": "Инженер сначала выбирает восстановление по runbook, сохраняет существенные наблюдения, проверяет гипотезы разрешёнными средствами. Для подходящего дефекта переносит наблюдаемый failing request или условие в независимую regression-проверку, меняет код/config, проверяет исправление и отделяет его выпуск от временной меры. Автоматизируются поддержанные переходы между telemetry и test/code, а не принятие полномочий на вмешательство.",
+        "finished_artifact": "Восстановленный сервис в рамках явно заданной работы и проверенное изменение с воспроизводимой regression-проверкой либо обоснованная передача оставшейся проблемы владельцу; один postmortem не считается завершением ремонта."
+      },
+      "primary": {
+        "url": "https://sre.google/sre-book/effective-troubleshooting/",
+        "kind_date": "Chris Jones, глава12 Google SRE book, исторический2016 метод; текущая веб-редакция, не новый2026 эксперимент.",
+        "read_scope": "Theory62–84; Problem Report/Triage88–103; Examine106–117; авторский Shakespeare example118–143; Spanner example147–156; Test and Treat168–177.",
+        "facts": "Глава связывает телеметрию и знания системы с последовательной проверкой гипотез и контролируемыми изменениями. Сначала может требоваться смягчить ущерб, сохраняя свидетельства. Приведён пример поиска CPU-проблемы до regex и исправления; пример Shakespeare показывает переход от внешнего сбоя к backend-проверкам. Обсуждаются риски, confounding и изменение последующих наблюдений самим тестом. Это руководство и примеры, не сравнительная оценка предлагаемой среды."
+      },
+      "whole_ready_same_info_expert": "Полный on-call/SRE workflow с runbooks, observability stack, incident roles, IDE/debugger, тестовым runner, code review/deploy/rollback и адаптивным экспертом. Ему доступны те же код, телеметрия, требования, ограничения и право написать adapters/tests. Разрешено начать с простого native rollback или готовой regression-проверки; baseline не ограничивается дашбордом.",
+      "difficult_design_choice": "Что переносить из production в проверку и когда остановить диагностику ради восстановления. Тест должен сохранять требуемое failing behavior и существенное окружение, но не требовать весь production. Если такой перенос невозможен, нельзя подменять ремонт красивым объяснением или искусственным unit test.",
+      "conditional_hypothesis": "Поддержанный переход от реального наблюдения к независимо ожидаемому regression test и изменению уменьшает повторное расследование и ошибочные объявления исправления, не увеличивая вред во время восстановления, относительно полного native+expert процесса. Новизна комбинации не установлена; неизвестен выигрыш над хорошими существующими integrations.",
+      "borrowing": [
+        "thesis-spaces-108.json#cards[id=S107-INCIDENT-RELIABILITY]: исходная законченная эксплуатационная цель",
+        "evidence/074-operations-transfer-contract.json: отдельно правильность workload, repair causality и эффективность",
+        "evidence/075-portfolio-developer.json: stateful investigation, не обязательная редукция всех бизнес-свойств reproducer",
+        "Google SRE глава12: известные triage/test/treat/repro приёмы"
+      ],
+      "independent_outcome_and_materials": "Нужны сервисы/репозитории и независимо заданные сбои, требуемая пользовательская работа, разрешённые меры и ожидаемый эффект исправления. Авторские контролируемые задачи допустимы; проверять actual service behavior и regression failures/passes отдельно от гипотезы причины. Публичная глава даёт содержательные примеры, но её production traces, code и полный runnable incident package не получены. PCAP182 не материал whole incident и не доказательство этой гипотезы.",
+      "full_cost_negative_distance": "Считать instrumentation/storage, настройку topology/code mappings, тестовое окружение, triage, вред вмешательств, test extraction, patch/review/deployment, повторные сбои и сопровождение. Если native rollback+обычный debugger/test workflow уже завершает работу дешевле, дополнительный инструмент не нужен. Это существенный systems/devtools reframe, а не готовая функция SQL-анализатора."
+    },
+    {
+      "id": "C183-APPLICATION-GUARANTEE-RELEASE",
+      "original_space_id": "S107-DISTRIBUTED-CONSISTENCY-RECOVERY",
+      "person_job": "Владелец backend-приложения выбирает расположение и маршрутизацию операций между репликами, чтобы сохранить конкретные прикладные гарантии при отказах и восстановлении, не обещая лишнюю доступность.",
+      "history": {
+        "draft": "Из прикладных инвариантов сгенерировать Jepsen workload и выдать безопасную конфигурацию реплик после тестов.",
+        "critique": "Workloads/checkers и эксперт уже проверяют истории; конечный тест не доказывает безопасность. Один isolation label или recovered state недостаточны. Прочитанный RDS report вообще не вводил сбои/failover, поэтому не поддерживает recovery-обещание. Автоматическое получение invariants из бизнес-текста также не установлено.",
+        "revision": "Создать прикладной процесс проектирования и проверки альтернативных планов операций: разработчик явно задаёт инварианты и допустимые отказы, получает поддержанные варианты transaction boundaries/endpoint routing/retry semantics, реализуемые adapters и regression suite, сравнивает их по нарушениям и доступности и выпускает выбранную реализацию с ограниченным условиями обоснованием. Изменяется сама реализация доступа приложения, а не только checker или отчёт о кластере."
+      },
+      "input_action_output": {
+        "input": "Явные прикладные операции/инварианты, код клиента, endpoint topology, версии/config, правила acknowledgement/retry, разрешённые отказы и recovery, требуемая доступность.",
+        "changed_actions": "Человек или поддержанная генерация создаёт альтернативы маршрутизации/transaction structure, отображает операции в историю, выполняет native correctness tests и прикладные проверки, разбирает counterexamples и меняет код доступа. Выбор учитывает цену отказа части операций, а не только отсутствие найденного cycle. Конкретная автоматическая генерация adapters/вариантов пока гипотеза реализации.",
+        "finished_artifact": "Выбранная и реализованная политика прикладных операций плюс поддерживаемые fault/recovery regression tests и ограниченное проверенными условиями объяснение tradeoffs. Не сертификат всех возможных историй и не bare-metal восстановление машины."
+      },
+      "primary": {
+        "url": "https://jepsen.io/analyses/amazon-rds-for-postgresql-17.4",
+        "kind_date": "Kyle Kingsbury, первичный независимый экспериментальный report2025-04-29; update2025-05-03. Исторический version-specific результат.",
+        "read_scope": "Background13–17; Test Design18–22; Results23–32; Discussion33–39 и update10–12. Linked wrappers, data histories и AWS explanation не открывались.",
+        "facts": "Авторы адаптировали PostgreSQL Jepsen workload и Elle для writer/reader endpoints RDS; в исследовании не вводили faults и failovers. В здоровом кластере сообщили Long Fork и другие нарушения Snapshot Isolation. Обсуждают проверку прикладных инвариантов и возможное изменение маршрутизации, но не доказывают proposed mitigations или absence of bugs. Из этого нельзя вывести нынешний статус RDS либо надёжность при recovery."
+      },
+      "whole_ready_same_info_expert": "Полный Jepsen+Elle или подходящие native workloads/checkers, прикладные integration tests, client-code engineering и эксперт по распределённым транзакциям. У него те же invariants, alternatives, code/topology, faults, бюджет и право адаптировать workloads, routing и retries; корректный baseline может сразу выбрать writer-only или другую штатную стратегию, если она подходит требованиям.",
+      "difficult_design_choice": "Где сохранять требуемый consistency scope: в одной транзакции/endpoint или через прикладной протокол. Ограничение чтений ради safety может нарушить availability/latency job; retries при неопределённом результате не превращаются в exactly-once без дополнительных условий. Нельзя выдавать общее улучшение за исправление одного checker trace.",
+      "conditional_hypothesis": "Совместная разработка прикладной политики операций и соответствующих native проверок сокращает ошибочный выбор deployment/access strategy и полные усилия до пригодной реализации относительно равно информированного эксперта с полным процессом. Значимая проверка возможна на разных приложениях/операциях; новый алгоритм не обязателен, а готовые методы могут покрыть ядро целиком.",
+      "borrowing": [
+        "evidence/181-network-distributed-sol.json#S107-DISTRIBUTED-CONSISTENCY-RECOVERY: модель истории, faults и ограниченность конечных проверок",
+        "thesis-spaces-108.json#cards[id=S107-DISTRIBUTED-CONSISTENCY-RECOVERY]: исходный выбор гарантий и последствий восстановления",
+        "Jepsen RDS17.4 report: конкретная связь endpoint/transaction behavior и гарантий, не готовое решение faults/recovery"
+      ],
+      "independent_outcome_and_materials": "Прикладные invariants и допустимые histories задаются независимо до получения кандидатов. Проверять safety violations/false alarms, сохранность необходимых операций и availability отдельно; final state не заменяет историю. Report даёт реальные операции и explicit anomaly; linked code/history advertised, но здесь не получены/не запущены. Для полного job нужны отдельные fault/recovery материалы и независимые app expectations; controlled authored задачи валидны. PCAP182 не даёт ни реплик, ни oracle.",
+      "full_cost_negative_distance": "Считать спецификацию, внедрение вариантов клиентского кода, adapters/checkers, кластеры, fault/recovery setup, повторения, анализ и поддержку версий; включать потерю доступности и цену сериализации/маршрутизации. Если native strategy+эксперт уже даёт пригодное приложение дешевле, достаточно reuse. SQL UI может быть интерфейсным активом, но проект не моделирует весь distributed application job."
+    }
+  ],
+  "actual_read_urls": [
+    "https://sre.google/sre-book/effective-troubleshooting/",
+    "https://jepsen.io/analyses/amazon-rds-for-postgresql-17.4"
+  ],
+  "local_read_scope": "Выбранные два macro IDs и исходные карточки thesis-spaces-108.json; структура актуальной thesis-landscape-180.json и ранее проверенные границы19 goals; распределённая карточка181. Локальные donor refs обозначают заимствование, не новый полный primary audit.",
+  "scope": "Две самостоятельные альтернативы ВКР, без выбора победителя. Draft/critique/revision — реальная последовательность этой концептуальной работы, не выполненный product experiment.",
+  "execution": "Никакого prototype/install/domain run/контакта/частных данных; только два primary reads и собственный JSON. Исследования авторов не наши результаты."
+}

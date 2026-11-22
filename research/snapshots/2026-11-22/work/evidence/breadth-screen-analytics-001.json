@@ -1,0 +1,231 @@
+{
+  "id": "BREADTH-SCREEN-ANALYTICS-001",
+  "at": "2026-11-22T01:30:11.128156+00:00",
+  "scope": "Availabilityandactionabilityinventoryonly;noSQLparse/execution/Analyzer/solver/deepproof/autofix",
+  "selection": "8sourceauthoredcasesfromtwoofficialsources;sectionsselectedforthepredeclaredanalytics/grainquestion,notrepresentativeorpresampling;A02/A03related",
+  "cases": [
+    {
+      "id": "A01",
+      "family": "Independentdetailfanout",
+      "source": {
+        "repo": "django/django",
+        "path": "docs/topics/db/aggregation.txt",
+        "url": "https://github.com/django/django/blob/main/docs/topics/db/aggregation.txt",
+        "git_blob_sha": "be6234f4e0251e4b3c97e743856f295f0bfa2ee7",
+        "content_sha256": "cde353287eaf48dc2a19fba38c7401169ca269fadbc2a7cd8804865d4ad68bc0",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "modeldefinitions20-46;combining219-252;annotate/filter420-491;values510-579;ordering583-638;empty657-692",
+        "cache": "evidence/breadth-screen-sources026/django_aggregation.json"
+      },
+      "lines": [
+        219,
+        252
+      ],
+      "source_query_or_shape": "Book.objects.annotate(Count(\"authors\"), Count(\"store\"))",
+      "author_stated_intent": "Countauthorsandstoresperbook",
+      "available_oracle": "Guide reports2authors/3storesbecome6/6;distinctCount variant2/3. ModelswithM2Mdeclared.",
+      "missing_or_unjudged": "Fullfixturevalues/generatedSQLandDBMSversionnotprovidedbyguide;CountdistinctadviceisnotgeneralSumfix.",
+      "potential_diagnostic_action": "Showtwoindependentdetailpaths and measuremultiplication;askintendedgrainbeforedetectingbug.",
+      "label_status": "sourceauthoredexample/regressioncontract;notindependenthumanantipatterntruth;notruntimeverified",
+      "strong_baseline": "Manualgrain/aggregatechecklist plus author explanation andnativeORM/DBMSsemantics",
+      "automatic_rewrite": "notproposed"
+    },
+    {
+      "id": "A02",
+      "family": "FilteringbeforevsafterCOUNT",
+      "source": {
+        "repo": "django/django",
+        "path": "docs/topics/db/aggregation.txt",
+        "url": "https://github.com/django/django/blob/main/docs/topics/db/aggregation.txt",
+        "git_blob_sha": "be6234f4e0251e4b3c97e743856f295f0bfa2ee7",
+        "content_sha256": "cde353287eaf48dc2a19fba38c7401169ca269fadbc2a7cd8804865d4ad68bc0",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "modeldefinitions20-46;combining219-252;annotate/filter420-491;values510-579;ordering583-638;empty657-692",
+        "cache": "evidence/breadth-screen-sources026/django_aggregation.json"
+      },
+      "lines": [
+        420,
+        466
+      ],
+      "source_query_or_shape": "Publisher.annotate(Count(book,distinct=True)).filter(rating>3) versus filter(rating>3).annotate(Count(book))",
+      "author_stated_intent": "Allbookcountforqualifyingpublisher versus qualifyingbookcount",
+      "available_oracle": "Guide suppliesA[4,5],B[1,4],C[1] ratings;Bcount2versus1.",
+      "missing_or_unjudged": "Botharelegitimateintent;SQL-onlybuglabelunjudged;ORM-generatedSQLnotcaptured.",
+      "potential_diagnostic_action": "Explainwhichrowsdefineaggregate,notautomaticallymovefilter.",
+      "label_status": "sourceauthoredexample/regressioncontract;notindependenthumanantipatterntruth;notruntimeverified",
+      "strong_baseline": "Manualgrain/aggregatechecklist plus author explanation andnativeORM/DBMSsemantics",
+      "automatic_rewrite": "notproposed"
+    },
+    {
+      "id": "A03",
+      "family": "FilteringbeforevsafterAVG",
+      "source": {
+        "repo": "django/django",
+        "path": "docs/topics/db/aggregation.txt",
+        "url": "https://github.com/django/django/blob/main/docs/topics/db/aggregation.txt",
+        "git_blob_sha": "be6234f4e0251e4b3c97e743856f295f0bfa2ee7",
+        "content_sha256": "cde353287eaf48dc2a19fba38c7401169ca269fadbc2a7cd8804865d4ad68bc0",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "modeldefinitions20-46;combining219-252;annotate/filter420-491;values510-579;ordering583-638;empty657-692",
+        "cache": "evidence/breadth-screen-sources026/django_aggregation.json"
+      },
+      "lines": [
+        467,
+        491
+      ],
+      "source_query_or_shape": "Publisher.annotate(avg_rating=Avg(book__rating)).filter(book__rating__gt=3) versus reversedoperations",
+      "author_stated_intent": "Averageallbooksforqualifyingpublisher versus averagequalifyingbooks",
+      "available_oracle": "GuideBaverage2.5versus4.0withsamedeclaredratings.",
+      "missing_or_unjudged": "CloselyrelatedtoA02notindependentfamily/prevalence;intendedquestionmustbesupplied.",
+      "potential_diagnostic_action": "Presenttwodifferentmetricdefinitionsandaskwhichisintended.",
+      "label_status": "sourceauthoredexample/regressioncontract;notindependenthumanantipatterntruth;notruntimeverified",
+      "strong_baseline": "Manualgrain/aggregatechecklist plus author explanation andnativeORM/DBMSsemantics",
+      "automatic_rewrite": "notproposed"
+    },
+    {
+      "id": "A04",
+      "family": "Entitygrainvsvaluegrain",
+      "source": {
+        "repo": "django/django",
+        "path": "docs/topics/db/aggregation.txt",
+        "url": "https://github.com/django/django/blob/main/docs/topics/db/aggregation.txt",
+        "git_blob_sha": "be6234f4e0251e4b3c97e743856f295f0bfa2ee7",
+        "content_sha256": "cde353287eaf48dc2a19fba38c7401169ca269fadbc2a7cd8804865d4ad68bc0",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "modeldefinitions20-46;combining219-252;annotate/filter420-491;values510-579;ordering583-638;empty657-692",
+        "cache": "evidence/breadth-screen-sources026/django_aggregation.json"
+      },
+      "lines": [
+        510,
+        579
+      ],
+      "source_query_or_shape": "Author.annotate(Avg(book__rating)) versus Author.values(name).annotate(Avg(book__rating))",
+      "author_stated_intent": "Per-authoraverage versus per-uniquenamegroup",
+      "available_oracle": "Guide explicitly states same-nameauthorsmerge;modelnameisnotdeclaredunique.",
+      "missing_or_unjudged": "Noactualduplicates/ratingsfixturehere;schema-onlymergepossibilitynotanobservedbug.",
+      "potential_diagnostic_action": "Explainidentitycolumnlostfromgroupgrain;do notassertgroupingbynamewrong.",
+      "label_status": "sourceauthoredexample/regressioncontract;notindependenthumanantipatterntruth;notruntimeverified",
+      "strong_baseline": "Manualgrain/aggregatechecklist plus author explanation andnativeORM/DBMSsemantics",
+      "automatic_rewrite": "notproposed"
+    },
+    {
+      "id": "A05",
+      "family": "ExplicitorderingaddsGROUPBYcolumns",
+      "source": {
+        "repo": "django/django",
+        "path": "docs/topics/db/aggregation.txt",
+        "url": "https://github.com/django/django/blob/main/docs/topics/db/aggregation.txt",
+        "git_blob_sha": "be6234f4e0251e4b3c97e743856f295f0bfa2ee7",
+        "content_sha256": "cde353287eaf48dc2a19fba38c7401169ca269fadbc2a7cd8804865d4ad68bc0",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "modeldefinitions20-46;combining219-252;annotate/filter420-491;values510-579;ordering583-638;empty657-692",
+        "cache": "evidence/breadth-screen-sources026/django_aggregation.json"
+      },
+      "lines": [
+        583,
+        638
+      ],
+      "source_query_or_shape": "Item.objects.order_by(name).values(data).annotate(Count(id))",
+      "author_stated_intent": "Countitemsperdata",
+      "available_oracle": "Guide declaresItem(name,data) andstatesactualgroup(data,name);clearorderingvariantoffered.",
+      "missing_or_unjudged": "Noexplicitrows/fullgeneratedSQL;Django-versionandbackendcontractneedpinbeforeSQLtest.",
+      "potential_diagnostic_action": "Warnthatintendeddata-grainandactualgroupingdifferifdeclaredintentmatchesguide.",
+      "label_status": "sourceauthoredexample/regressioncontract;notindependenthumanantipatterntruth;notruntimeverified",
+      "strong_baseline": "Manualgrain/aggregatechecklist plus author explanation andnativeORM/DBMSsemantics",
+      "automatic_rewrite": "notproposed"
+    },
+    {
+      "id": "A06",
+      "family": "EmptyaggregateNULLvszero",
+      "source": {
+        "repo": "django/django",
+        "path": "docs/topics/db/aggregation.txt",
+        "url": "https://github.com/django/django/blob/main/docs/topics/db/aggregation.txt",
+        "git_blob_sha": "be6234f4e0251e4b3c97e743856f295f0bfa2ee7",
+        "content_sha256": "cde353287eaf48dc2a19fba38c7401169ca269fadbc2a7cd8804865d4ad68bc0",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "modeldefinitions20-46;combining219-252;annotate/filter420-491;values510-579;ordering583-638;empty657-692",
+        "cache": "evidence/breadth-screen-sources026/django_aggregation.json"
+      },
+      "lines": [
+        657,
+        692
+      ],
+      "source_query_or_shape": "Book.filter(name__contains=web).aggregate(Sum(price)) versus Sum(price,default=0)",
+      "author_stated_intent": "Totalpricewhennoqualifyingbooks",
+      "available_oracle": "Guide explicitly assumesemptyset andshowsNoneversusDecimal0;Countspecialcase0;defaultviaCoalesce.",
+      "missing_or_unjudged": "Thisisintentionalchoice,notautomaticrepair;sampledoesnotdecideapplicationNULLcontract.",
+      "potential_diagnostic_action": "Askemptyresultpolicyandshowsemanticdifference,notlabelNULLanerror.",
+      "label_status": "sourceauthoredexample/regressioncontract;notindependenthumanantipatterntruth;notruntimeverified",
+      "strong_baseline": "Manualgrain/aggregatechecklist plus author explanation andnativeORM/DBMSsemantics",
+      "automatic_rewrite": "notproposed"
+    },
+    {
+      "id": "A07",
+      "family": "CorrelatedouterJOINchangesSUMmultiplicity",
+      "source": {
+        "repo": "duckdb/duckdb",
+        "path": "test/sql/subquery/scalar/test_complex_correlated_subquery.test",
+        "url": "https://github.com/duckdb/duckdb/blob/main/test/sql/subquery/scalar/test_complex_correlated_subquery.test",
+        "git_blob_sha": "c4b8d7e0fc3a47624f8e843f628af551d789d6ea",
+        "content_sha256": "019453e8a0c0ba34e105c78a94b293cd75e6b31f69e4b85c329d1ac0592b4e62",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "whole228linefile;particularlyDDL/data6-12,correlatedSUM126-134,window146-155",
+        "cache": "evidence/breadth-screen-sources026/duckdb_correlation.json"
+      },
+      "lines": [
+        126,
+        134
+      ],
+      "source_query_or_shape": "SELECT i,(SELECT SUM(s1.i) FROM integers s1 LEFT OUTER JOIN integers s2 ON s1.i=s2.i OR s1.i=i1.i-1) AS j FROM integers i1 ORDER BY i",
+      "author_stated_intent": "Regressiondescribesleftouterjoinincorrelatedexpression,notuserreportintent",
+      "available_oracle": "SelfcontainedintegersDDL/data1,2,3,NULL;sourceexpectedNULL→6,1→6,2→9,3→12.",
+      "missing_or_unjudged": "Correctregressioncontrolnotantipattern;PG/Calcitesupportnotchecked;sourceintegertype/sortsemanticsnottransported.",
+      "potential_diagnostic_action": "Useaslegalmultiplicitycontrol:detectorcannotcallallfanoutabug.",
+      "label_status": "sourceauthoredexample/regressioncontract;notindependenthumanantipatterntruth;notruntimeverified",
+      "strong_baseline": "Manualgrain/aggregatechecklist plus author explanation andnativeORM/DBMSsemantics",
+      "automatic_rewrite": "notproposed"
+    },
+    {
+      "id": "A08",
+      "family": "Correlatedwindowevaluationgrain",
+      "source": {
+        "repo": "duckdb/duckdb",
+        "path": "test/sql/subquery/scalar/test_complex_correlated_subquery.test",
+        "url": "https://github.com/duckdb/duckdb/blob/main/test/sql/subquery/scalar/test_complex_correlated_subquery.test",
+        "git_blob_sha": "c4b8d7e0fc3a47624f8e843f628af551d789d6ea",
+        "content_sha256": "019453e8a0c0ba34e105c78a94b293cd75e6b31f69e4b85c329d1ac0592b4e62",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "whole228linefile;particularlyDDL/data6-12,correlatedSUM126-134,window146-155",
+        "cache": "evidence/breadth-screen-sources026/duckdb_correlation.json"
+      },
+      "lines": [
+        146,
+        155
+      ],
+      "source_query_or_shape": "SELECT i,(SELECT row_number() OVER(ORDER BY i)) FROM integers i1 ORDER BY i",
+      "author_stated_intent": "Windowranksone-rowcorrelatedsubquery,notouterrows",
+      "available_oracle": "SameDDL/data;sourceexpectedrow_number1forallfourouterrows;authoredcommentstateslevel.",
+      "missing_or_unjudged": "Noapplicationintendedrank;source-regressioncontrolnotbug;currentAnalyzer/PGportabilityunknown.",
+      "potential_diagnostic_action": "Explainwindowpartition/evaluationlevelifuserexpectedglobalrank;keepadvisoryunlessintentknown.",
+      "label_status": "sourceauthoredexample/regressioncontract;notindependenthumanantipatterntruth;notruntimeverified",
+      "strong_baseline": "Manualgrain/aggregatechecklist plus author explanation andnativeORM/DBMSsemantics",
+      "automatic_rewrite": "notproposed"
+    }
+  ],
+  "summary": {
+    "cases": 8,
+    "orm_guide_examples": 6,
+    "sql_regression_cases": 2,
+    "all_have_author_context": true,
+    "all_have_complete_executable_fixture": false,
+    "natural_user_bug_labels": 0,
+    "result": "Differentgrain/metric/empty/windowquestionsareavailable,butmostrequiresintentandgeneratedSQL. Canstudyexplanations/advisoriesbeforeautofix.",
+    "baseline_separation": "Noadvantageoverauthor/manualgrainchecklistestablished;firstscreenfindsavailabletaskdistinctions,notnewdetectoraccuracy."
+  },
+  "scope_fit": "Logicalplan+schemafamilyextension;ORMintentandoriginalAST/order/windowsmayaddinputs.",
+  "bounded_next_options": [
+    "Freezeexactsource+smallfixturedependencyclosurefor2differentfamiliesonlyifselectedlater.",
+    "Usecorrectregressionsasnegativecontrols;do notconvertallsourcecasesintobugpositives."
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "192-TRIAGE-LINKRISK-CONCEPTS-SOL",
+  "status": "final/frozen",
+  "title": "Две разные возможности: контраст для DB-теста и review по риску решения",
+  "cards": [
+    {
+      "id": "H192-DB-TRIAGE-CONTEXT-CONTRAST",
+      "original_id": "THESIS-DB-TEST-TRIAGE",
+      "title": "Выбрать проверку, которая создаёт пригодную пару контекстов сбоя",
+      "known_borrowed_core": {
+        "url": "https://git-scm.com/docs/git-bisect",
+        "scope": "Официальный manual, показан last update2.56.0; description237–240, log/replay337–349, run394–405, broken-test example441–452.",
+        "mechanism": "Bisect выбирает следующий проверяемый revision между заданными old/new; test script различает свойства, а untestable125 не считается bad. Log можно исправить и replay. Это готовый sequential search по истории, не общий causal diagnosis engine.",
+        "assumptions": "Нужны осмысленные endpoints и устойчиво проверяемое свойство в выбранном revision/context. DB contamination, flaky outcomes, несовместимые schemas и несколько меняющихся факторов могут сделать обычный поиск неоднозначным."
+      },
+      "whole_job": "Разработчик падающего DB integration test должен выбрать полезную следующую проверку и получить пригодный шаг к устранению причины, не просто повторить тест до зелёного результата.",
+      "authored_operation": {
+        "input": "Failing test и independently supplied expected behavior, snapshots/reset procedure, revision/schema/dependency versions, order/parallelism observations, доступные проверки и их затраты.",
+        "action": "Вместо немедленного поиска bad commit сначала выбрать контраст, который сохраняет test contract и меняет одну поддержанную ось: code revision, предшествующий test sequence или DB initialization. Для выбранной оси использовать готовый bisect/order-search; результаты с невалидным reset/schema отмечать untestable, а не regression. Следующий выбор учитывает, остаётся ли наблюдаемый contrast пригодным.",
+        "output": "Воспроизводимая пара test contexts с различающим outcome и конкретным следующим диагностическим действием; при недостаточной устойчивости — обоснованное переключение с version search на isolation/order/reset проверку. Это не автоматически установленная первопричина."
+      },
+      "authored_example": "UNEXECUTED: test падает после suite, проходит в одиночку. Поиск первого bad commit на загрязняющейся DB может выбрать случайный revision. Предлагаемый выбор — сначала сравнить одинаковый revision/reset с одним и тем же seed/order, затем передать order-dependent ветку готовому iDFlakies. Если тест устойчиво меняется между двумя совместимыми revisions при одинаковом чистом reset, обычный git bisect уже достаточен.",
+      "conditional_difference": "Гипотеза — выбор пространства следующей проверки по пригодности контекста уменьшает ложные локализации и полную цену triage относительно полного iDFlakies/CANNIER+адаптивного runbook. Сам bisect, skip и order testing известны; контекстный routing может уже присутствовать в хорошем экспертном процессе. Не заявляем новый algorithm или доказанную потребность в таком продукте.",
+      "strong_whole_equal_expert": "Исходный полный iDFlakies/CANNIER, native git bisect, DB reset/test runner и эксперт с теми же schemas, endpoints, observations и правом адаптивно выбрать version/order/isolation/env проверки. Ему разрешены хорошие scripts/helpers и skip invalid runs. Сравнение не с наивным непрерывным rerun или bisect без reset.",
+      "independent_outcome_materials": "Независимо задать fault context, допустимые различающие проверки и требуемое поведение; оценивать качество следующего действия, ложную локализацию и время/число/стоимость проверок. Законченный contrast может быть полезен без окончательного diagnosis, но прохождение теста не oracle причины. Нужны разные version/order/reset/env задачи, controlled authored случаи валидны; manual содержит реальный native workflow, но DB-specific independently labelled package здесь не получен.",
+      "fullcost_negative": "Включить подготовку snapshots/схем/runner, повторения для flaky evidence, provisioning, expert reasoning и дальнейший ремонт. Если эксперт сразу выбирает правильную ветку теми же средствами и дешевле, native достаточно. При неустранимой недетерминированности или невалидных endpoints bisect transfer неприменим, а «два разных выхода» не causal proof.",
+      "overlap_distance": "REVISIT original DBtriage,054iDFlakies/057CANNIER,183investigation/repro и known git workflows. DBeaver/JDBC UI может помочь собрать DBcontext, но test runner/revision isolation — существенное расширение проекта, не SQL antipattern rule.",
+      "original_goal": "Сохранён: выбор следующей проверки падающего DB integration test.",
+      "full_ready_baseline": "iDFlakies/CANNIER+адаптивный экспертный runbook; готовые generators получают те же контракты и reset."
+    },
+    {
+      "id": "H192-LINK-DECISION-SENSITIVITY",
+      "original_id": "DECISION-LINK-REVIEW",
+      "title": "Выбирать review links по возможности изменить аналитическое решение",
+      "known_borrowed_core": {
+        "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.sobol_indices.html",
+        "scope": "Official SciPy1.18.0 API: callable/precomputed evaluations38–59, independent dists61–66, first/total indices83–99. Статья за методом и весь example не аудитировались.",
+        "mechanism": "Sensitivity analysis разделяет влияние входов на вариативность заданного результата, включая total-order contributions. API принимает model evaluations; требует аккуратно выбранных распределений и независимых входов.",
+        "assumptions": "Entity matches часто зависимы (one-to-one/transitivity). Поэтому нельзя прямо кодировать каждый link независимым Bernoulli и заявлять корректные Sobol/decision-risk оценки. Переносится идея output-specific/interacting influence, не безусловное применение API."
+      },
+      "whole_job": "Аналитик с ограниченным review budget должен выбрать, какие неоднозначные links выяснить у эксперта, чтобы снизить риск неверного аналитического решения. Правильность отдельного accept/reject и число reviewed links не заменяют эту цель.",
+      "authored_operation": {
+        "input": "Полный query/analysis, независимо заданное decision rule/loss, допустимые совместные matching hypotheses с ограничениями, доступные review actions/costs и source records для проверки.",
+        "action": "Рассмотреть только допустимые совместные варианты linkage и пересчитать конечное decision outcome. Сформировать не просто список низких scores, а review bundles из links, чьё совместное уточнение способно изменить решение; показать конкретные допустимые scenarios, между которыми review различает. После ответа обновить hypotheses и выбрать следующую bundle. Probability/value-of-information использовать только при независимо обоснованной модели; без неё выдавать scenario sensitivity, не калиброванный risk.",
+        "output": "Следующая выполнимая review assignment с различающими decision scenarios и обновлённый аналитический результат после уточнения; либо вывод, что оставшаяся неоднозначность не меняет заданное решение в объявленном universe."
+      },
+      "authored_example": "UNEXECUTED: два взаимозависимых cross-system links меняют, считаются ли записи одной организацией и превышает ли агрегат заданный владельцем threshold. Каждый link по отдельности в ограниченном сравнении почти не влияет, но согласованная пара может перевести решение через порог. Выбор review bundle полезен только если её действительно можно выяснить из доступных evidence. Если один очевидный link определяет решение, обычный query-aware priority+эксперт уже достаточен.",
+      "conditional_difference": "Гипотеза — при взаимодействующих linkage constraints bundle selection по изменению конкретного решения уменьшает decision loss на единицу полного review effort против полного Roomba/QDA+эксперта. Это близко к уже query/decision-aware prior art; substantive delta и глобальная новизна неизвестны. Если Roomba/QDA/expert уже выбирают те же совместные review actions, остаётся инженерное применение или эмпирическое сравнение, не новый метод.",
+      "strong_whole_equal_expert": "Roomba/QDA, полный linkage workflow и эксперт с теми же query, uncertainty universe, decision/loss facts, labels и review costs. Ему разрешены совместные matching hypotheses, grouped review, sensitivity calculations и адаптивная последовательность. Не ослаблять baseline до lowest-confidence sorting или independent-link accuracy.",
+      "independent_outcome_materials": "Независимые истинные links и downstream decision/loss задаются до ranking; review feedback не генерируется самим scorer. Проверять фактический риск неправильного решения, выбор/приоритет bundles и full cost; accept/reject accuracy отдельно. Нужны разные анализы и constrained linkage cases, включая случаи неизменного решения.190Theta counts не дают entity truth/decision loss, поэтому не используются как готовый oracle. Controlled authored tasks допустимы; подходящий full package здесь не получен.",
+      "fullcost_negative": "Считать подготовку loss/model/constraints, scenario generation, query recomputation, поиск evidence, expert review и сопровождение. При слишком дорогих совместных вычислениях либо неверном universe ranked bundles могут вредить. Широкая variance не обязательно высокий decision loss, а отсутствие переворота решения в неполном universe не доказательство безопасности. Native adaptive expert может быть дешевле и столь же полезен.",
+      "overlap_distance": "REVISIT original DECISION-LINK-REVIEW; исходный Roomba/QDA baseline сохранён. Соседство178entity lookup и189dependent uses, но объект здесь приоритет вмешательства в links по decision consequence. SQL engine/query execution переиспользуемы частично; entity facts/review/loss не извлекаются из RelNode.",
+      "original_goal": "Сохранён: выбирать неоднозначные links по риску аналитического решения.",
+      "full_ready_baseline": "Roomba/QDA+эксперт с теми же query/uncertainty/decision facts; готовый linkage workflow."
+    }
+  ],
+  "actual_read_urls": [
+    "https://git-scm.com/docs/git-bisect",
+    "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.sobol_indices.html"
+  ],
+  "failed_routes": [
+    "https://docs.pytest.org/en/stable/how-to/flaky.html:tool inaccessible",
+    "https://www.cs.cornell.edu/~bindel/blurbs/2010-monte-carlo.pdf:tool inaccessible; no content claims"
+  ],
+  "local_read_scope": "Exact две строки evidence/191-original-review-root.json; уточнение decision risk/priority сохранено. Исторические donor labels — REUSE прежней карты, не новый полный nearest-art audit.",
+  "execution": "Две conceptual UNEXECUTED возможности; no code/runtime/install/private/contact/main/shared edits. Новизна/польза не установлены, engineering/corpus/empirical/reuse допустимы."
+}

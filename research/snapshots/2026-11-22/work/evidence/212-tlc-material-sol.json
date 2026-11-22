@@ -1,0 +1,130 @@
+{
+  "cycle": 212,
+  "id": "212-TLC-MATERIAL",
+  "kind": "official material acquisition/staticinspection",
+  "material_dir": "corpus/212-tlc",
+  "manifest": "corpus/212-tlc/manifest.json",
+  "files": [
+    {
+      "path": "corpus/212-tlc/acquisition-log.json",
+      "bytes": 4766,
+      "sha256": "30fcdc8d65ff79b98ba7af35c5bd1460259eccb580f7c8973928dd376f31ba98",
+      "source_url": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+      "version": "authored acquisition/inspection record 2026-11-22",
+      "terms": "Generic NYC.gov terms reviewed via web; dataset-specific reuse license not established."
+    },
+    {
+      "path": "corpus/212-tlc/source-notes.json",
+      "bytes": 3917,
+      "sha256": "3ae7b4db3615a2c8965c60986f171419d5099afb929cbafc2c0aaf694ac4d1ab",
+      "source_url": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+      "version": "authored acquisition/inspection record 2026-11-22",
+      "terms": "Generic NYC.gov terms reviewed via web; dataset-specific reuse license not established."
+    },
+    {
+      "path": "corpus/212-tlc/taxi_zone_lookup.csv",
+      "bytes": 12331,
+      "sha256": "1a99e105092230f8620f301edcca7f80d3080642ff404d28ed957d3fa222c8ed",
+      "source_url": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv",
+      "version": "Thu, 22 Feb 2024 21:33:00 GMT",
+      "terms": "Generic NYC.gov terms reviewed via web; dataset-specific reuse license not established."
+    },
+    {
+      "path": "corpus/212-tlc/yellow_tripdata_2024-01.parquet",
+      "bytes": 49961641,
+      "sha256": "c4d59da7bbc8abaeeeb1727947ee93d9891a71acb42854bd80db1571b2030510",
+      "source_url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet",
+      "version": "Thu, 21 Mar 2024 15:35:44 GMT",
+      "terms": "Generic NYC.gov terms reviewed via web; dataset-specific reuse license not established."
+    }
+  ],
+  "primary_source": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+  "actual_read_urls": [
+    {
+      "url": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+      "scope": "Web extraction lines 17\u201342 and 156\u2013162 read; official provenance, format caveat, lookup and January 2024 links. Direct HTTP GET 403; no landing HTML acquired.",
+      "kind": "primary documentation"
+    },
+    {
+      "url": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
+      "scope": "Web PDF extraction lines 0\u201355, one page; dictionary date March 18 2025. Direct HEAD/GET 403; no PDF bytes acquired.",
+      "kind": "primary dictionary text"
+    },
+    {
+      "url": "https://www.nyc.gov/assets/tlc/downloads/pdf/trip_record_user_guide.pdf",
+      "scope": "Web extraction lines 0\u201387 read (pages 1\u20133 excerpts), not full six-page document. September 23 2019 guide; direct HEAD/GET 403; no PDF bytes acquired.",
+      "kind": "primary guide excerpts"
+    },
+    {
+      "url": "https://www.nyc.gov/home/terms-of-use.page",
+      "scope": "Web extraction terms sections IV and VI (lines 82\u2013107) read, redirect https://www.nyc.gov/main/terms-of-use. Direct HEAD/GET 403; no HTML bytes acquired.",
+      "kind": "primary terms excerpts"
+    },
+    {
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet",
+      "scope": "HEAD and complete bounded GET; all bytes hashed. Static boundary inspection only; Parquet first/trailing magic and footer length, CSV header only.",
+      "kind": "actual material bytes acquired"
+    },
+    {
+      "url": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv",
+      "scope": "HEAD and complete bounded GET; all bytes hashed. Static boundary inspection only; Parquet first/trailing magic and footer length, CSV header only.",
+      "kind": "actual material bytes acquired"
+    }
+  ],
+  "observed_structure": {
+    "parquet_magic_start": "PAR1",
+    "parquet_magic_end": "PAR1",
+    "footer_length_bytes": 6357,
+    "footer_schema_rows": "Not decoded; pyarrow unavailable, no dependency installed. No rows or row-group statistics read.",
+    "lookup_header": [
+      "LocationID",
+      "Borough",
+      "Zone",
+      "service_zone"
+    ],
+    "lookup_scope": "First header line only; no join or uniqueness/coverage validation."
+  },
+  "available_task": "Frozen January 2024 yellow Parquet plus official zone lookup available as inputs for future acquisition/fitness preparation. Whole day-by-zone job not run.",
+  "missing_whole_job_evidence": [
+    "Independent consumer requirements and definition of measured quantity",
+    "Decoded schema and period validation",
+    "Calendar/timezone semantics",
+    "Zone keys/unknown handling and coverage",
+    "Conversion, joins, exception balance and accepted output",
+    "Independent verification and cost/benefit comparison"
+  ],
+  "license_scope": "Generic NYC.gov terms reserve intellectual-property rights and disclaim warranties. No dataset-specific permissive redistribution license was established from read sources. Official public download availability is not a blanket license conclusion; future redistribution/reuse needs an applicable terms check.",
+  "limits": {
+    "per_artifact_bytes": 67108864,
+    "lane_total_bytes": 83886080,
+    "downloaded_bytes": 49973972,
+    "head_then_bounded_stream": true,
+    "partial_files_remaining": false,
+    "failed_downloads": [
+      {
+        "name": "data_dictionary_trip_records_yellow.pdf",
+        "url": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
+        "head_error": "HTTP Error 403: Forbidden",
+        "status": "failed",
+        "error": "HTTP Error 403: Forbidden"
+      },
+      {
+        "name": "trip_record_user_guide.pdf",
+        "url": "https://www.nyc.gov/assets/tlc/downloads/pdf/trip_record_user_guide.pdf",
+        "head_error": "HTTP Error 403: Forbidden",
+        "status": "failed",
+        "error": "HTTP Error 403: Forbidden"
+      },
+      {
+        "name": "terms.html",
+        "url": "https://www.nyc.gov/home/terms-of-use.page",
+        "head_error": "HTTP Error 403: Forbidden",
+        "status": "failed",
+        "error": "HTTP Error 403: Forbidden"
+      }
+    ],
+    "dictionary_time_uncertainty": "March 18 2025 dictionary describes meter engagement/disengagement timestamps and TLC taxi-zone location identifiers. It postdates January 2024 and includes 2025 congestion fee; exact 2024 schema compatibility is unverified. Time zone, DST treatment, calendar boundaries, anomalous timestamps and membership of records in the named month remain unresolved. Field descriptions do not establish truth, completeness or quality.",
+    "no_quality_or_benefit_claim": true
+  },
+  "domain_runtime": false
+}

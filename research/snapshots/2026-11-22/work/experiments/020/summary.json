@@ -1,0 +1,467 @@
+{
+  "experiment": "EXP-020-TRANSACTION-GENERATION-INVALIDATION",
+  "at": "2026-11-22T00:20:19.563331+00:00",
+  "actualCases": 3,
+  "actualConnections": 6,
+  "actualStockAnalyzerCalls": 4,
+  "exactObjectConsumerAttempts": 4,
+  "admittedAttempts": 3,
+  "rejectedAttempts": 1,
+  "explicitTokenDecisionsAttemptPlusPrephase": 19,
+  "SQLDispatches": 15,
+  "SQLDispatchesForRejectedAttempt": 0,
+  "savepointRecoveries": 15,
+  "separateControlSavepointRollbacks": 1,
+  "legacyPerphaseGuardChecks": 30,
+  "admittedBagDifferences": [
+    0,
+    0,
+    0
+  ],
+  "recordedJDBCmetadataEqual": 3,
+  "C03onlyRejectedPredicate": "transactionGeneration",
+  "old019PredicateAfterReacquire": true,
+  "tokenIsImmutableRegisteredExactObject": true,
+  "freshRecoveryDistinctTokenObserved": true,
+  "noKeyDataChangeAfterSetup": true,
+  "outerBoundary": "COMMIT",
+  "cases": [
+    {
+      "case": "C01",
+      "issuances": 1,
+      "attempts": [
+        {
+          "label": "same_transaction",
+          "status": "EXECUTED",
+          "decision": {
+            "status": "ADMIT",
+            "checks": {
+              "exactIssuedObjectOwner": true,
+              "connectionScope": true,
+              "transactionGeneration": true,
+              "backendPID": true,
+              "database": true,
+              "originalSQLhash": true,
+              "candidateSQLhash": true,
+              "actualTupleAndLocalOID": true,
+              "contextFingerprint": true,
+              "catalogFingerprint": true,
+              "currentEligibility": true,
+              "currentGrantedLock": true
+            },
+            "reasons": [],
+            "old019StylePredicatePasses": true,
+            "issuedHoldingGeneration": "1/9",
+            "currentHoldingGeneration": "1/9",
+            "legacyGuardEvidence": {
+              "valid": true,
+              "context": {
+                "autoCommit": false,
+                "jdbcIsolation": 2,
+                "readOnly": false,
+                "session": [
+                  {
+                    "backend_pid": 1003632,
+                    "database": "postgres",
+                    "isolation": "read committed",
+                    "search_path": "pg_catalog",
+                    "statement_timeout": "15s",
+                    "lock_timeout": "3s",
+                    "snapshot": "753:753:"
+                  }
+                ]
+              },
+              "targetOID": 16385,
+              "locks": [
+                {
+                  "pid": 1003632,
+                  "relation_oid": 16385,
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "virtualtransaction": "1/9"
+                }
+              ]
+            },
+            "currentContext": {
+              "backend_pid": 1003632,
+              "database": "postgres",
+              "database_oid": 5,
+              "current_user": "vkr020",
+              "session_user": "vkr020",
+              "search_path": "pg_catalog",
+              "isolation": "read committed",
+              "server_version": "180006",
+              "autoCommit": false,
+              "jdbcIsolation": 2
+            },
+            "currentCatalogFingerprint": "b85356a47b496b837a09f1b0a7ebfefba53c163ecd22d61f92a83a8f97aa8749",
+            "tokenObjectIdentity": 2040500590
+          },
+          "sameExactIssuedObject": true,
+          "countersBefore": {},
+          "countersAfter": {
+            "original.EXPLAIN": 1,
+            "original.SELECT": 1,
+            "candidate.EXPLAIN": 1,
+            "candidate.SELECT": 1,
+            "bagOracle.SELECT": 1
+          },
+          "dispatchCountBefore": 0,
+          "dispatchCountAfter": 5,
+          "bagDifference": 0,
+          "recordedJDBCmetadataEqual": true,
+          "originalRows": [
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ],
+          "candidateRows": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ],
+      "dispatches": 5,
+      "finalDispatchCounters": {
+        "original.EXPLAIN": 1,
+        "original.SELECT": 1,
+        "candidate.EXPLAIN": 1,
+        "candidate.SELECT": 1,
+        "bagOracle.SELECT": 1
+      },
+      "raw": "experiments/020/raw/C01.json"
+    },
+    {
+      "case": "C02",
+      "issuances": 1,
+      "attempts": [
+        {
+          "label": "after_savepoint_rollback",
+          "status": "EXECUTED",
+          "decision": {
+            "status": "ADMIT",
+            "checks": {
+              "exactIssuedObjectOwner": true,
+              "connectionScope": true,
+              "transactionGeneration": true,
+              "backendPID": true,
+              "database": true,
+              "originalSQLhash": true,
+              "candidateSQLhash": true,
+              "actualTupleAndLocalOID": true,
+              "contextFingerprint": true,
+              "catalogFingerprint": true,
+              "currentEligibility": true,
+              "currentGrantedLock": true
+            },
+            "reasons": [],
+            "old019StylePredicatePasses": true,
+            "issuedHoldingGeneration": "3/9",
+            "currentHoldingGeneration": "3/9",
+            "legacyGuardEvidence": {
+              "valid": true,
+              "context": {
+                "autoCommit": false,
+                "jdbcIsolation": 2,
+                "readOnly": false,
+                "session": [
+                  {
+                    "backend_pid": 1003674,
+                    "database": "postgres",
+                    "isolation": "read committed",
+                    "search_path": "pg_catalog",
+                    "statement_timeout": "15s",
+                    "lock_timeout": "3s",
+                    "snapshot": "755:755:"
+                  }
+                ]
+              },
+              "targetOID": 16392,
+              "locks": [
+                {
+                  "pid": 1003674,
+                  "relation_oid": 16392,
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "virtualtransaction": "3/9"
+                }
+              ]
+            },
+            "currentContext": {
+              "backend_pid": 1003674,
+              "database": "postgres",
+              "database_oid": 5,
+              "current_user": "vkr020",
+              "session_user": "vkr020",
+              "search_path": "pg_catalog",
+              "isolation": "read committed",
+              "server_version": "180006",
+              "autoCommit": false,
+              "jdbcIsolation": 2
+            },
+            "currentCatalogFingerprint": "adde7eb56afae35bb45a9863c725af47585675705e8b007ed592d4379cd4a550",
+            "tokenObjectIdentity": 2040500590
+          },
+          "sameExactIssuedObject": true,
+          "countersBefore": {},
+          "countersAfter": {
+            "original.EXPLAIN": 1,
+            "original.SELECT": 1,
+            "candidate.EXPLAIN": 1,
+            "candidate.SELECT": 1,
+            "bagOracle.SELECT": 1
+          },
+          "dispatchCountBefore": 0,
+          "dispatchCountAfter": 5,
+          "bagDifference": 0,
+          "recordedJDBCmetadataEqual": true,
+          "originalRows": [
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ],
+          "candidateRows": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ],
+      "dispatches": 5,
+      "finalDispatchCounters": {
+        "original.EXPLAIN": 1,
+        "original.SELECT": 1,
+        "candidate.EXPLAIN": 1,
+        "candidate.SELECT": 1,
+        "bagOracle.SELECT": 1
+      },
+      "raw": "experiments/020/raw/C02.json"
+    },
+    {
+      "case": "C03",
+      "issuances": 2,
+      "attempts": [
+        {
+          "label": "old_after_COMMIT_reacquire",
+          "status": "REJECTED_NO_DISPATCH",
+          "decision": {
+            "status": "REJECT",
+            "checks": {
+              "exactIssuedObjectOwner": true,
+              "connectionScope": true,
+              "transactionGeneration": false,
+              "backendPID": true,
+              "database": true,
+              "originalSQLhash": true,
+              "candidateSQLhash": true,
+              "actualTupleAndLocalOID": true,
+              "contextFingerprint": true,
+              "catalogFingerprint": true,
+              "currentEligibility": true,
+              "currentGrantedLock": true
+            },
+            "reasons": [
+              "transactionGeneration"
+            ],
+            "old019StylePredicatePasses": true,
+            "issuedHoldingGeneration": "5/9",
+            "currentHoldingGeneration": "5/10",
+            "legacyGuardEvidence": {
+              "valid": true,
+              "context": {
+                "autoCommit": false,
+                "jdbcIsolation": 2,
+                "readOnly": false,
+                "session": [
+                  {
+                    "backend_pid": 1003716,
+                    "database": "postgres",
+                    "isolation": "read committed",
+                    "search_path": "pg_catalog",
+                    "statement_timeout": "15s",
+                    "lock_timeout": "3s",
+                    "snapshot": "757:757:"
+                  }
+                ]
+              },
+              "targetOID": 16399,
+              "locks": [
+                {
+                  "pid": 1003716,
+                  "relation_oid": 16399,
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "virtualtransaction": "5/10"
+                }
+              ]
+            },
+            "currentContext": {
+              "backend_pid": 1003716,
+              "database": "postgres",
+              "database_oid": 5,
+              "current_user": "vkr020",
+              "session_user": "vkr020",
+              "search_path": "pg_catalog",
+              "isolation": "read committed",
+              "server_version": "180006",
+              "autoCommit": false,
+              "jdbcIsolation": 2
+            },
+            "currentCatalogFingerprint": "93ba828fc3c2fa601349d6e682d2026e24a83d0425e0935a6839d2f6c90fd179",
+            "tokenObjectIdentity": 2040500590
+          },
+          "sameExactIssuedObject": true,
+          "countersBefore": {},
+          "countersAfter": {},
+          "dispatchCountBefore": 0,
+          "dispatchCountAfter": 0
+        },
+        {
+          "label": "fresh_new_token_recovery",
+          "status": "EXECUTED",
+          "decision": {
+            "status": "ADMIT",
+            "checks": {
+              "exactIssuedObjectOwner": true,
+              "connectionScope": true,
+              "transactionGeneration": true,
+              "backendPID": true,
+              "database": true,
+              "originalSQLhash": true,
+              "candidateSQLhash": true,
+              "actualTupleAndLocalOID": true,
+              "contextFingerprint": true,
+              "catalogFingerprint": true,
+              "currentEligibility": true,
+              "currentGrantedLock": true
+            },
+            "reasons": [],
+            "old019StylePredicatePasses": true,
+            "issuedHoldingGeneration": "5/10",
+            "currentHoldingGeneration": "5/10",
+            "legacyGuardEvidence": {
+              "valid": true,
+              "context": {
+                "autoCommit": false,
+                "jdbcIsolation": 2,
+                "readOnly": false,
+                "session": [
+                  {
+                    "backend_pid": 1003716,
+                    "database": "postgres",
+                    "isolation": "read committed",
+                    "search_path": "pg_catalog",
+                    "statement_timeout": "15s",
+                    "lock_timeout": "3s",
+                    "snapshot": "757:757:"
+                  }
+                ]
+              },
+              "targetOID": 16399,
+              "locks": [
+                {
+                  "pid": 1003716,
+                  "relation_oid": 16399,
+                  "mode": "AccessShareLock",
+                  "granted": true,
+                  "virtualtransaction": "5/10"
+                }
+              ]
+            },
+            "currentContext": {
+              "backend_pid": 1003716,
+              "database": "postgres",
+              "database_oid": 5,
+              "current_user": "vkr020",
+              "session_user": "vkr020",
+              "search_path": "pg_catalog",
+              "isolation": "read committed",
+              "server_version": "180006",
+              "autoCommit": false,
+              "jdbcIsolation": 2
+            },
+            "currentCatalogFingerprint": "93ba828fc3c2fa601349d6e682d2026e24a83d0425e0935a6839d2f6c90fd179",
+            "tokenObjectIdentity": 1986679541
+          },
+          "sameExactIssuedObject": true,
+          "countersBefore": {},
+          "countersAfter": {
+            "original.EXPLAIN": 1,
+            "original.SELECT": 1,
+            "candidate.EXPLAIN": 1,
+            "candidate.SELECT": 1,
+            "bagOracle.SELECT": 1
+          },
+          "dispatchCountBefore": 0,
+          "dispatchCountAfter": 5,
+          "bagDifference": 0,
+          "recordedJDBCmetadataEqual": true,
+          "originalRows": [
+            [
+              2
+            ],
+            [
+              1
+            ]
+          ],
+          "candidateRows": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ],
+      "dispatches": 5,
+      "finalDispatchCounters": {
+        "original.EXPLAIN": 1,
+        "original.SELECT": 1,
+        "candidate.EXPLAIN": 1,
+        "candidate.SELECT": 1,
+        "bagOracle.SELECT": 1
+      },
+      "raw": "experiments/020/raw/C03.json"
+    }
+  ],
+  "cleanup": {
+    "scratch_dir": "/tmp/vkr020-pg.VwSzBv",
+    "scratch_exists": false,
+    "listen_address": "127.0.0.1",
+    "port": 53243,
+    "task_exit_code": 0,
+    "pg_ctl_after_stop_exit": 3,
+    "expected_stopped_exit": 3,
+    "port_connect_ex": 111,
+    "container_inspect_exit": 1,
+    "container_absent": true
+  },
+  "integrity": {
+    "sourceHarnessCorpusFreezeMatch": true,
+    "stockSrcMainExactPinned": true,
+    "019helperUnchanged": true,
+    "originalGitClean": true
+  },
+  "limits": [
+    "generation mismatch only exercised negative tokenpredicate",
+    "missinglock/catalog can throw failclosed before structuredREJECT",
+    "dispatch SQL parameter internal fixedcaller,not arbitrarySQLAPI",
+    "connectionlocalserializedowner only;pg_locksnotglobalatomicsnapshot",
+    "tokennotportable/signed/persistentAPI;noUIintegration",
+    "after020synthesis,nextguardmicrocasesnotproposed"
+  ]
+}

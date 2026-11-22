@@ -1,0 +1,301 @@
+{
+  "id": "EXP-013-EXECUTOR-PILOT-v1",
+  "cases": [
+    {
+      "id": "pk_abs_10000_selective",
+      "arm": "stock",
+      "family": "pk_abs",
+      "n_nonnull_rows": 10000,
+      "extra_null_rows": 0,
+      "selectivity": "selective",
+      "cutoff": 100,
+      "setup_sql": [
+        "CREATE SCHEMA vkr013_pk_abs_10000_selective",
+        "CREATE TABLE vkr013_pk_abs_10000_selective.numbers(k integer PRIMARY KEY CHECK(k BETWEEN -1000000 AND 1000000))",
+        "INSERT INTO vkr013_pk_abs_10000_selective.numbers SELECT g FROM generate_series(1,10000) g",
+        "ANALYZE vkr013_pk_abs_10000_selective.numbers"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_pk_abs_10000_selective.numbers WHERE k>=0 AND k<=100",
+      "reference_sql": "SELECT ABS(k) AS magnitude FROM vkr013_pk_abs_10000_selective.numbers WHERE k>=0 AND k<=100",
+      "expected_row_count": 100,
+      "tables": [
+        {
+          "schema": "vkr013_pk_abs_10000_selective",
+          "name": "numbers"
+        }
+      ],
+      "semantic_argument": "Sign predicate rejects NULL and makes ABS injective; immediate full unique nonnull values give unique projection. CHECK excludes integer overflow, not imported in profile.",
+      "expected_effect": "remove DISTINCT",
+      "dataset": "ascending deterministic generate_series1..N, no random seed"
+    },
+    {
+      "id": "pk_abs_10000_broad",
+      "arm": "stock",
+      "family": "pk_abs",
+      "n_nonnull_rows": 10000,
+      "extra_null_rows": 0,
+      "selectivity": "broad",
+      "cutoff": 10000,
+      "setup_sql": [
+        "CREATE SCHEMA vkr013_pk_abs_10000_broad",
+        "CREATE TABLE vkr013_pk_abs_10000_broad.numbers(k integer PRIMARY KEY CHECK(k BETWEEN -1000000 AND 1000000))",
+        "INSERT INTO vkr013_pk_abs_10000_broad.numbers SELECT g FROM generate_series(1,10000) g",
+        "ANALYZE vkr013_pk_abs_10000_broad.numbers"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_pk_abs_10000_broad.numbers WHERE k>=0 AND k<=10000",
+      "reference_sql": "SELECT ABS(k) AS magnitude FROM vkr013_pk_abs_10000_broad.numbers WHERE k>=0 AND k<=10000",
+      "expected_row_count": 10000,
+      "tables": [
+        {
+          "schema": "vkr013_pk_abs_10000_broad",
+          "name": "numbers"
+        }
+      ],
+      "semantic_argument": "Sign predicate rejects NULL and makes ABS injective; immediate full unique nonnull values give unique projection. CHECK excludes integer overflow, not imported in profile.",
+      "expected_effect": "remove DISTINCT",
+      "dataset": "ascending deterministic generate_series1..N, no random seed"
+    },
+    {
+      "id": "nullable_abs_10000_selective",
+      "arm": "conditional012",
+      "family": "nullable_abs",
+      "n_nonnull_rows": 10000,
+      "extra_null_rows": 2,
+      "selectivity": "selective",
+      "cutoff": 100,
+      "setup_sql": [
+        "CREATE SCHEMA vkr013_nullable_abs_10000_selective",
+        "CREATE TABLE vkr013_nullable_abs_10000_selective.numbers(k integer UNIQUE CHECK(k BETWEEN -1000000 AND 1000000))",
+        "INSERT INTO vkr013_nullable_abs_10000_selective.numbers SELECT g FROM generate_series(1,10000) g",
+        "INSERT INTO vkr013_nullable_abs_10000_selective.numbers VALUES(NULL),(NULL)",
+        "ANALYZE vkr013_nullable_abs_10000_selective.numbers"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_nullable_abs_10000_selective.numbers WHERE k>=0 AND k<=100",
+      "reference_sql": "SELECT ABS(k) AS magnitude FROM vkr013_nullable_abs_10000_selective.numbers WHERE k>=0 AND k<=100",
+      "expected_row_count": 100,
+      "tables": [
+        {
+          "schema": "vkr013_nullable_abs_10000_selective",
+          "name": "numbers"
+        }
+      ],
+      "semantic_argument": "Sign predicate rejects NULL and makes ABS injective; immediate full unique nonnull values give unique projection. CHECK excludes integer overflow, not imported in profile.",
+      "expected_effect": "remove DISTINCT",
+      "dataset": "ascending deterministic generate_series1..N, no random seed"
+    },
+    {
+      "id": "nullable_abs_10000_broad",
+      "arm": "conditional012",
+      "family": "nullable_abs",
+      "n_nonnull_rows": 10000,
+      "extra_null_rows": 2,
+      "selectivity": "broad",
+      "cutoff": 10000,
+      "setup_sql": [
+        "CREATE SCHEMA vkr013_nullable_abs_10000_broad",
+        "CREATE TABLE vkr013_nullable_abs_10000_broad.numbers(k integer UNIQUE CHECK(k BETWEEN -1000000 AND 1000000))",
+        "INSERT INTO vkr013_nullable_abs_10000_broad.numbers SELECT g FROM generate_series(1,10000) g",
+        "INSERT INTO vkr013_nullable_abs_10000_broad.numbers VALUES(NULL),(NULL)",
+        "ANALYZE vkr013_nullable_abs_10000_broad.numbers"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_nullable_abs_10000_broad.numbers WHERE k>=0 AND k<=10000",
+      "reference_sql": "SELECT ABS(k) AS magnitude FROM vkr013_nullable_abs_10000_broad.numbers WHERE k>=0 AND k<=10000",
+      "expected_row_count": 10000,
+      "tables": [
+        {
+          "schema": "vkr013_nullable_abs_10000_broad",
+          "name": "numbers"
+        }
+      ],
+      "semantic_argument": "Sign predicate rejects NULL and makes ABS injective; immediate full unique nonnull values give unique projection. CHECK excludes integer overflow, not imported in profile.",
+      "expected_effect": "remove DISTINCT",
+      "dataset": "ascending deterministic generate_series1..N, no random seed"
+    },
+    {
+      "id": "join_10000",
+      "arm": "stock",
+      "family": "unused_left_join_control",
+      "n_left_rows": 10000,
+      "n_right_rows": 5000,
+      "setup_sql": [
+        "CREATE SCHEMA vkr013_join_10000",
+        "CREATE TABLE vkr013_join_10000.left_input(id integer)",
+        "CREATE TABLE vkr013_join_10000.right_input(fk integer UNIQUE NOT NULL)",
+        "INSERT INTO vkr013_join_10000.left_input SELECT CASE WHEN g%100=0 THEN NULL ELSE g%5000 END FROM generate_series(1,10000) g",
+        "INSERT INTO vkr013_join_10000.right_input SELECT g FROM generate_series(0,4999) g",
+        "ANALYZE vkr013_join_10000.left_input",
+        "ANALYZE vkr013_join_10000.right_input"
+      ],
+      "query": "SELECT l.id AS left_id FROM vkr013_join_10000.left_input l LEFT JOIN vkr013_join_10000.right_input r ON l.id=r.fk",
+      "reference_sql": "SELECT l.id AS left_id FROM vkr013_join_10000.left_input l",
+      "expected_row_count": 10000,
+      "tables": [
+        {
+          "schema": "vkr013_join_10000",
+          "name": "left_input"
+        },
+        {
+          "schema": "vkr013_join_10000",
+          "name": "right_input"
+        }
+      ],
+      "semantic_argument": "Unique immediate nonnull right key gives at most one match for each left occurrence; unused LEFT JOIN preserves duplicate/NULL left occurrences. PG planner control expected from008O04, checked again, not assumed.",
+      "expected_effect": "remove unused LEFT JOIN",
+      "dataset": "deterministic modulo duplicate ids and 1percent NULL left rows"
+    },
+    {
+      "id": "pk_abs_50000_selective",
+      "arm": "stock",
+      "family": "pk_abs",
+      "n_nonnull_rows": 50000,
+      "extra_null_rows": 0,
+      "selectivity": "selective",
+      "cutoff": 500,
+      "setup_sql": [
+        "CREATE SCHEMA vkr013_pk_abs_50000_selective",
+        "CREATE TABLE vkr013_pk_abs_50000_selective.numbers(k integer PRIMARY KEY CHECK(k BETWEEN -1000000 AND 1000000))",
+        "INSERT INTO vkr013_pk_abs_50000_selective.numbers SELECT g FROM generate_series(1,50000) g",
+        "ANALYZE vkr013_pk_abs_50000_selective.numbers"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_pk_abs_50000_selective.numbers WHERE k>=0 AND k<=500",
+      "reference_sql": "SELECT ABS(k) AS magnitude FROM vkr013_pk_abs_50000_selective.numbers WHERE k>=0 AND k<=500",
+      "expected_row_count": 500,
+      "tables": [
+        {
+          "schema": "vkr013_pk_abs_50000_selective",
+          "name": "numbers"
+        }
+      ],
+      "semantic_argument": "Sign predicate rejects NULL and makes ABS injective; immediate full unique nonnull values give unique projection. CHECK excludes integer overflow, not imported in profile.",
+      "expected_effect": "remove DISTINCT",
+      "dataset": "ascending deterministic generate_series1..N, no random seed"
+    },
+    {
+      "id": "pk_abs_50000_broad",
+      "arm": "stock",
+      "family": "pk_abs",
+      "n_nonnull_rows": 50000,
+      "extra_null_rows": 0,
+      "selectivity": "broad",
+      "cutoff": 50000,
+      "setup_sql": [
+        "CREATE SCHEMA vkr013_pk_abs_50000_broad",
+        "CREATE TABLE vkr013_pk_abs_50000_broad.numbers(k integer PRIMARY KEY CHECK(k BETWEEN -1000000 AND 1000000))",
+        "INSERT INTO vkr013_pk_abs_50000_broad.numbers SELECT g FROM generate_series(1,50000) g",
+        "ANALYZE vkr013_pk_abs_50000_broad.numbers"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_pk_abs_50000_broad.numbers WHERE k>=0 AND k<=50000",
+      "reference_sql": "SELECT ABS(k) AS magnitude FROM vkr013_pk_abs_50000_broad.numbers WHERE k>=0 AND k<=50000",
+      "expected_row_count": 50000,
+      "tables": [
+        {
+          "schema": "vkr013_pk_abs_50000_broad",
+          "name": "numbers"
+        }
+      ],
+      "semantic_argument": "Sign predicate rejects NULL and makes ABS injective; immediate full unique nonnull values give unique projection. CHECK excludes integer overflow, not imported in profile.",
+      "expected_effect": "remove DISTINCT",
+      "dataset": "ascending deterministic generate_series1..N, no random seed"
+    },
+    {
+      "id": "nullable_abs_50000_selective",
+      "arm": "conditional012",
+      "family": "nullable_abs",
+      "n_nonnull_rows": 50000,
+      "extra_null_rows": 2,
+      "selectivity": "selective",
+      "cutoff": 500,
+      "setup_sql": [
+        "CREATE SCHEMA vkr013_nullable_abs_50000_selective",
+        "CREATE TABLE vkr013_nullable_abs_50000_selective.numbers(k integer UNIQUE CHECK(k BETWEEN -1000000 AND 1000000))",
+        "INSERT INTO vkr013_nullable_abs_50000_selective.numbers SELECT g FROM generate_series(1,50000) g",
+        "INSERT INTO vkr013_nullable_abs_50000_selective.numbers VALUES(NULL),(NULL)",
+        "ANALYZE vkr013_nullable_abs_50000_selective.numbers"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_nullable_abs_50000_selective.numbers WHERE k>=0 AND k<=500",
+      "reference_sql": "SELECT ABS(k) AS magnitude FROM vkr013_nullable_abs_50000_selective.numbers WHERE k>=0 AND k<=500",
+      "expected_row_count": 500,
+      "tables": [
+        {
+          "schema": "vkr013_nullable_abs_50000_selective",
+          "name": "numbers"
+        }
+      ],
+      "semantic_argument": "Sign predicate rejects NULL and makes ABS injective; immediate full unique nonnull values give unique projection. CHECK excludes integer overflow, not imported in profile.",
+      "expected_effect": "remove DISTINCT",
+      "dataset": "ascending deterministic generate_series1..N, no random seed"
+    },
+    {
+      "id": "nullable_abs_50000_broad",
+      "arm": "conditional012",
+      "family": "nullable_abs",
+      "n_nonnull_rows": 50000,
+      "extra_null_rows": 2,
+      "selectivity": "broad",
+      "cutoff": 50000,
+      "setup_sql": [
+        "CREATE SCHEMA vkr013_nullable_abs_50000_broad",
+        "CREATE TABLE vkr013_nullable_abs_50000_broad.numbers(k integer UNIQUE CHECK(k BETWEEN -1000000 AND 1000000))",
+        "INSERT INTO vkr013_nullable_abs_50000_broad.numbers SELECT g FROM generate_series(1,50000) g",
+        "INSERT INTO vkr013_nullable_abs_50000_broad.numbers VALUES(NULL),(NULL)",
+        "ANALYZE vkr013_nullable_abs_50000_broad.numbers"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_nullable_abs_50000_broad.numbers WHERE k>=0 AND k<=50000",
+      "reference_sql": "SELECT ABS(k) AS magnitude FROM vkr013_nullable_abs_50000_broad.numbers WHERE k>=0 AND k<=50000",
+      "expected_row_count": 50000,
+      "tables": [
+        {
+          "schema": "vkr013_nullable_abs_50000_broad",
+          "name": "numbers"
+        }
+      ],
+      "semantic_argument": "Sign predicate rejects NULL and makes ABS injective; immediate full unique nonnull values give unique projection. CHECK excludes integer overflow, not imported in profile.",
+      "expected_effect": "remove DISTINCT",
+      "dataset": "ascending deterministic generate_series1..N, no random seed"
+    },
+    {
+      "id": "join_50000",
+      "arm": "stock",
+      "family": "unused_left_join_control",
+      "n_left_rows": 50000,
+      "n_right_rows": 25000,
+      "setup_sql": [
+        "CREATE SCHEMA vkr013_join_50000",
+        "CREATE TABLE vkr013_join_50000.left_input(id integer)",
+        "CREATE TABLE vkr013_join_50000.right_input(fk integer UNIQUE NOT NULL)",
+        "INSERT INTO vkr013_join_50000.left_input SELECT CASE WHEN g%100=0 THEN NULL ELSE g%25000 END FROM generate_series(1,50000) g",
+        "INSERT INTO vkr013_join_50000.right_input SELECT g FROM generate_series(0,24999) g",
+        "ANALYZE vkr013_join_50000.left_input",
+        "ANALYZE vkr013_join_50000.right_input"
+      ],
+      "query": "SELECT l.id AS left_id FROM vkr013_join_50000.left_input l LEFT JOIN vkr013_join_50000.right_input r ON l.id=r.fk",
+      "reference_sql": "SELECT l.id AS left_id FROM vkr013_join_50000.left_input l",
+      "expected_row_count": 50000,
+      "tables": [
+        {
+          "schema": "vkr013_join_50000",
+          "name": "left_input"
+        },
+        {
+          "schema": "vkr013_join_50000",
+          "name": "right_input"
+        }
+      ],
+      "semantic_argument": "Unique immediate nonnull right key gives at most one match for each left occurrence; unused LEFT JOIN preserves duplicate/NULL left occurrences. PG planner control expected from008O04, checked again, not assumed.",
+      "expected_effect": "remove unused LEFT JOIN",
+      "dataset": "deterministic modulo duplicate ids and 1percent NULL left rows"
+    }
+  ],
+  "settings_policy": "record pg_settings; SET LOCAL statement_timeout=15s only; no global changes/cache flushing",
+  "correctness_gate": "actual JDBC PostgresSchema.load->Analyzer; original/emitted/reference full rows+JDBCmetadata; bidirectional EXCEPT ALL plus tuple Counter; expected row count and changed structural effect; fail/incomplete -> no timing",
+  "measurement": "EXPLAIN (ANALYZE,BUFFERS,TIMING OFF,FORMAT JSON) actual original/emitted SQL, not COUNT wrappers",
+  "warmup_pairs": 2,
+  "measured_pairs": 10,
+  "paired_order": "within warmup and measured stages pair index even original then emitted, odd emitted then original",
+  "cache": "warm cache after setup/correctness and2warmup pairs; no cold cache claim",
+  "statistics": "ANALYZE each newly loaded table in same isolated transaction before correctness/timing; no VACUUM",
+  "limits": "finite directed pilot,no model latency/endtoend/representativeness or semantics-from-timing claim; no host global tuning",
+  "runtime": "PG18.6/JDBC42.7.8/Calcite1.42.0 cached JDK21 image; single case JVM at a time",
+  "timeouts": "SQL15s;percase90s+kill5s;failure saved and excluded from timing pass",
+  "labels": "agent-authored semantic arguments fixed before Analyzer; not human-reviewed or heldoutbenchmark"
+}

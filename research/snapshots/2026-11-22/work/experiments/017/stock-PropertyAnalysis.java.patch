@@ -1,0 +1,24 @@
+--- pinned/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java
++++ stock/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java
+@@ -33,6 +33,7 @@
+ 
+     private static final ObjectMapper JSON = new ObjectMapper();
+     private static final Path WORKER = extractWorker();
++    private static final java.util.concurrent.atomic.AtomicInteger CAPTURE_SEQUENCE=new java.util.concurrent.atomic.AtomicInteger();
+ 
+     static List<Result> analyze(String sql, RelNode plan) {
+         Map<String, Object> nodes = new LinkedHashMap<>();
+@@ -40,6 +41,13 @@
+         export(plan, nodes, schema);
+         Map<String, Object> request = Map.of("sql", sql, "schema", schema,
+                 "analysis", Map.of("root", plan.getId(), "nodes", nodes));
++        String captureDirectory=System.getProperty("vkr017.requestDir");
++        if (captureDirectory!=null) {
++            try {
++                Files.createDirectories(Path.of(captureDirectory));
++                JSON.writeValue(Path.of(captureDirectory,String.format("request-%03d.json",CAPTURE_SEQUENCE.getAndIncrement())).toFile(),request);
++            } catch (IOException failure) { throw new IllegalStateException("EXP017 actual-request capture failed",failure); }
++        }
+         Process process = null;
+         Path output = null;
+         try {

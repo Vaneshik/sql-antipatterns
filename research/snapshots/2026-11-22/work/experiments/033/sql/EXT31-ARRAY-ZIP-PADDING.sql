@@ -1,0 +1,1 @@
+select * from unnest(ARRAY[1,2], ARRAY['foo','bar','baz']) as x(a,b)

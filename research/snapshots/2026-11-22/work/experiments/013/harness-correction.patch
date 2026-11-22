@@ -1,0 +1,11 @@
+--- attempt1/CorpusAnalyzerProbe.java
++++ corrected/CorpusAnalyzerProbe.java
+@@ -56,7 +56,7 @@
+        && bag(original.get("rows")).equals(bag(emitted.get("rows"))) && bag(original.get("rows")).equals(bag(reference.get("rows")))
+        && original.get("metadata").equals(emitted.get("metadata")) && original.get("metadata").equals(reference.get("metadata"))
+        && ((Number)original.get("rowCount")).longValue()==spec.path("expected_row_count").asLong()
+-       && advice.optimized().changed() && !finalSql.toUpperCase().contains(spec.path("family").asText().equals("unused_left_join_control")?"JOIN":"DISTINCT");
++       && advice.optimized().changed() && !java.util.regex.Pattern.compile("\\b"+(spec.path("family").asText().equals("unused_left_join_control")?"JOIN":"DISTINCT")+"\\b",java.util.regex.Pattern.CASE_INSENSITIVE).matcher(finalSql).find();
+      out.put("correctnessGatePassed",correct);saveCapture(out,args[1]);
+      if(!correct)throw new IllegalStateException("Predeclared correctness gate failed; timing prohibited");
+      phase="timing";var records=new ArrayList<Map<String,Object>>();out.put("timings",records);

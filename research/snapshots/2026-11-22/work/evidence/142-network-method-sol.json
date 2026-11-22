@@ -1,0 +1,97 @@
+{
+  "id": "M142-CONSISTENT-NETWORK-UPDATE",
+  "title": "Строить согласованный сетевой переход, а не только правильную конечную конфигурацию",
+  "cycle": 142,
+  "date_read": "2026-11-22",
+  "primary": {
+    "title": "Abstractions for Network Update",
+    "authors": "Mark Reitblatt, Nate Foster, Jennifer Rexford, Cole Schlesinger, David Walker",
+    "publication": "SIGCOMM2012,13–17 августа2012,Helsinki; historical foundation, не recent2026 method. Conference/date проверены по титульной странице PDF. DOI10.1145/2342356.2342427 найден в bibliographic search metadata, отдельный publisher record не открывался.",
+    "url": "https://reitblatt.com/downloads/consistent-updates-sigcomm12.pdf",
+    "actual_read_scope": "12-page author PDF: §2 worked access-control example, pp3 / lines174–244; §3 model/property boundaries, pp3–5 / lines245–487; §4 definitions/Theorem1 scope, pp5–6 / lines497–610; §5 mechanism/composition/two-phase and optimizations, pp6–8 / lines611–818; §7 per-flow distinction, pp9–10 / lines907–969; §8 implementation/evaluation, pp10–11 / lines970–1081. Не полный proof/code/artifact audit.",
+    "task_provenance": "Authors frame planned network changes, routing/security/load balancing and show an illustrative network; это primary research task/method, не новая spontaneous user complaint. Реальный DNS account141 остаётся отдельным task anchor.",
+    "evaluation_scope": "Исторический Kinetic/NOX prototype; Mininet routing/multicast и load-balancing tasks. Оценены OpenFlow operations и extra rules; elapsed update time намеренно не измеряли из-за fidelity/isolation limits Mininet. Source experiments не наша reproduction/benefit.",
+    "material_boundary": "Paper сообщает implementation/proofs route. Прочитан current Frenetic README отдельно, но соответствие2012Kinetic и нынешнего API/build не установлено; artifacts/proofs не загружались."
+  },
+  "method": {
+    "input": "Old/new forwarding policies и topology SDN, требуемый consistency level, независимо определённые допустимые paths.",
+    "action": "Per-packet versioning: установить new-version правила на внутренних портах, затем переключить ingress tagging. Runtime выбирает известные оптимизации при применимости.",
+    "output": "Исполненный переход, где packet trace соответствует old или new policy; per-flow — более сильная отдельная задача.",
+    "source_example": "В access-control example две корректные конечные настройки могут дать смешанное нарушение SSH policy при неправильном порядке switch updates.",
+    "guarantee_boundary": "Theorem о сохранении общих endpoint trace properties требует correct consistent-update mechanism. Модель не включает topology failures; timing/QoS и отношения между пакетами не per-packet trace properties. Version tags должны быть наблюдательно нерелевантны. Per-flow timeout mechanism имеет отдельные assumptions; per-flow formal proof оставлен future work.",
+    "changed_operation": "Declarative desired network policy → concrete low-level transition with stated semantics. Core transition planning/versioning уже источник, не наш новый алгоритм."
+  },
+  "task_fit": {
+    "anchor": "evidence/141-network-task-sol.json / T141-DNS-ZONE-RESTRUCTURING",
+    "shared_problem": "Правильность current/desired endpoints сама по себе не устанавливает допустимость промежуточного поведения. В141 maintainer отдельно оспаривает универсальный порядок DNS split из-за provider behavior.",
+    "direct_transfer_status": "NONTRANSFER of packet-version mechanism/guarantee to ordinary provider-managed DNS. CONDITIONAL conceptual borrowing of explicit transition semantics; no automatic DNS theorem.",
+    "why_not_automatic": "В DNS141 не установлены controllable ingress version tags, согласованное применение rules каждым resolver/authoritative server, provider transaction semantics или единая граница наблюдения. Caches/delegation/provider activation — другие состояния. Их нельзя приравнять к VLAN tags или packet drain. TTL alone не выведен как полный transition oracle.",
+    "possible_authored_job_reframe": {
+      "classification": "Engineering/empirical network-update project либо reuse; новая научная методика не установлена.",
+      "input_action_output": "Задать desired outcome и реальную модель доступных provider/controller operations; построить исполнимый transition artifact на native tools и независимо проверить допустимые промежуточные outcomes. Для SDN использовать ready consistent-update library; для DNS иметь самостоятельную provider-specific semantics или отказаться от гарантированного автоматического плана.",
+      "artifact": "Применимый network change program и результаты проверок независимо заданного transition contract, не только финальный configuration diff и не новый ledger.",
+      "native_enough": "В поддержанном SDN полный ready consistent-update controller+эксперт уже делает основной job. Для DNS source141 reported lenient/staged configs и current octoDNS preview/review/deploy/verify могут полностью завершить задачу. Не искать микрофичу ради спасения claim.",
+      "independent_outcome_and_falsifier": "Controlled tasks с независимо фиксированными old/new configurations, permitted intermediate behaviors и действительно доступными primitives допустимы. Проверять итог и переход раздельно, по declared model; hardware/provider validation отдельна. Если native expert строит тот же корректный переход с тем же полным трудом/риском, вывод reuse/отрицательное сравнение. Неподдержанная semantic bridge не становится доказательством нового gap.",
+      "full_costs": "Учитывать specification/model construction, native integration, current-state acquisition, rule capacity/tag space, controller operations, waiting/cleanup, failure handling, reviews/checks и сопровождение. Latency измерять реально отдельно от message-count proxy. Не обещать service QoS из trace correctness.",
+      "materials_unknown": "Нет извлечённого runnable2012bundle, проверенной установки, собственных update executions, closed DNS provider model или собственного human benefit. Primary source и current documented controller route есть; independently fixed task materials можно подготовить позднее.",
+      "distance": "Самостоятельная SDN/network engineering или empirical ВКР; SQL/DBeaver необязателен. RelNode experience не готовый controller или DNS model."
+    },
+    "dedup_and_overlap": "До выбора rg exact title/Reitblatt/Frenetic/per-packet/Dionysus по sources.json,evidence/*.json,reports/*.md не дал substantive prior hit. Full138 retains S108-NETWORK иdistributed/recovery. Это иной механизм, чем Velo118/placement119–120 иprotocol tests131–134. No local hit не global novelty. Known model-checking/Quint и generic plan-apply остаются prior families."
+  },
+  "baseline": {
+    "strong_same_info_whole": "Полный native consistent-update library/controller с topology/old/new policies/верными invariants и экспертом; допускаются его собственные optimizations, capacity-aware choices и independent checks. Для141 — полный octoDNS+provider-supported procedures+DNS expert с теми же records/delegations/provider facts/ожидаемыми outcomes, а не naive sequential edits как единственный comparator.",
+    "whole_native_source_workflow": "В paper: programmer supplies policy/topology, endpoint property verification через NuSMV, затем per_packet_update/per_flow_update выполняет transition в NOX/Kinetic. Это исходный implemented workflow; per-flow и per-packet formal status различаются.",
+    "current_documented_route": {
+      "url": "https://github.com/frenetic-lang/frenetic",
+      "actual_read_scope": "README rendered lines191–287: platform/API languages, build prerequisites, whole HelloWorld controller→application→Mininet expected ping outcome и license declaration. Repository code/examples/linked API guide не открывались.",
+      "facts": "README даёт OPAM2+,OCaml4.11+,dune/build и Linux/Mininet/controller/Python example sequence. Native source route видим; текущий installed build и exact consistent-update API/parity с2012 не проверены. README называет LGPLv3; полный LICENSE не читался.",
+      "readiness": "AVAILABLE_DOCUMENTED_ROUTE, NOT_VERIFIED_WORKING_INSTALL. HelloWorld expected ping не material для independent transition guarantee; current README-only screen не устанавливает semantic correctness всего runtime."
+    },
+    "native_sufficiency": "Применение готового consistent-update механизма — содержательный reuse, а не отсутствие возможной ВКР. Допустимы инженерный artifact, эмпирическое сравнение или честный nontransfer. Новый algorithm не обязательный gate."
+  },
+  "actual_read_urls": [
+    {
+      "url": "https://reitblatt.com/downloads/consistent-updates-sigcomm12.pdf",
+      "role": "Substantive selected method/example/model/evaluation reading; historical primary paper."
+    },
+    {
+      "url": "https://github.com/frenetic-lang/frenetic",
+      "role": "Author-associated current README: complete basic controller/application workflow, current build/transition parity unverified."
+    }
+  ],
+  "discovery_only": [
+    {
+      "url": "https://www.cs.princeton.edu/~jrex/papers/sigcomm12.pdf",
+      "observation": "Initial author-hosted route returned403; content then read successfully at author reitblatt.com mirror. Failure не отсутствие paper/tool."
+    },
+    {
+      "url": "https://www.cs.cornell.edu/~jnfoster/papers/frenetic-update-synthesis-pldi15.pdf",
+      "scope": "Search-result laterwork; не selected second method, не substantively read."
+    },
+    {
+      "url": "https://frenetic-lang.github.io/tutorials/Introduction/",
+      "scope": "Search snippet only; VM/tutorial не загружен и current compatibility не утверждается."
+    },
+    {
+      "url": "https://reitblatt.com/_pages/papers/mjr-recent_bib.html",
+      "scope": "Search metadata used to disambiguate conference DOI; не separate method reading."
+    },
+    {
+      "scope": "Third-party changelog/search summaries не использованы как доказательство current consistent-update implementation."
+    }
+  ],
+  "execution": {
+    "runtime": false,
+    "network_traffic": false,
+    "model_execution": false,
+    "install": false,
+    "build": false,
+    "prototype": false,
+    "private_data": false,
+    "outreach": false,
+    "source_project_edits": false,
+    "shared_state_maps_edits": false,
+    "external_writes": false,
+    "actual": "Local dedup/evidence reading, public paper/README reading и запись/JSON validation только этого файла. Source experiments отдельно; собственных runs/benefit нет."
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "cycle": "058",
+  "task": "Analyst decides whether report inputs are ready enough for a stated business decision, rather than whether SQL is valid or proof metadata is current.",
+  "overlap_check": "rg freshness/completeness across evidence found045data-tests/048app-layer/other lifecycle material. Broader053populationchange and period/cohort explanations adjacent. This is not renamed metadata-proof lifetime, cacheguard or transactionlock diagnosis.",
+  "primary_sources": [
+    {
+      "url": "https://docs.getdbt.com/docs/deploy/source-freshness",
+      "read_scope": "Sourcefreshness interface/job behavior/checkfrequency, pageupdated6October2026.",
+      "actual_mechanism": "Native UI displays latest configured sourcefreshness check relative to organizationSLA. dbtbuild alone does not run sourcefreshness. Job checkbox versus explicit command differ in whether failure prevents later steps.",
+      "scenario_origin": "Documented pipeline/SLA scenario, not firsthand user complaint."
+    },
+    {
+      "url": "https://docs.getdbt.com/docs/build/sources",
+      "read_scope": "Sourcefreshness section, dbtv2State/loaded_at/customlogic and declaredthreshold example.",
+      "actual_mechanism": "Loaded-at field/query and warning/error thresholds support source checks. Docs example declares12/24hour thresholds and stricterorders thresholds. Metadata-based changedetection and sourceview treatment have limitations; customlogic can be configured.",
+      "version_limit": "Moving current docs cover multiple dbtversions; no installedversion audit."
+    }
+  ],
+  "concrete_scenario": "AUTHORED: a daily sales report combines orders and payments. Analyst must decide whether to publish today or label/wait because one feed has not reached the agreed reporting cutoff. This is not an observed issue or fixture.",
+  "ready_baseline": "Existing dbt freshness UI/artifacts, upstream job completion/watermark information and a manual report-readiness checklist with explicit cutoff and completeness requirements. Timestampdisplay alone is a deliberately weak comparator.",
+  "remaining_hypothesis": "A report-specific summary could expose distinct facts: freshnesscheck age/result, declared coverage watermark, batch completion and sourcecutoff compatibility, helping the analyst choose publish/wait/qualify. It should link to native evidence rather than invent a global readinessscore.",
+  "same_information_comparison": "Both proposedsummary and manual/native arm receive identical sourcechecks, timestamps, loadstatus, cutoffdefinitions and reportingrequirements. Measure correctaction against independentlydeclared businesspolicy, not against summary-generated labels; include setup cost.",
+  "required_inputs": [
+    "Report→source mapping and exact reportingwindow/timezone.",
+    "Defined meaning of loaded-at versus eventtime, expectedfeedcadence and allowablelag.",
+    "Explicit completion/watermark or batch-status evidence if policy requires completeness.",
+    "Independent publish/wait/qualify criterion; analystauthority to make that choice."
+  ],
+  "failures_and_assumptions": [
+    "A recentrow or maxloadtimestamp does not establish all expectedrecords arrived.",
+    "Two individuallyfresh sources can cover different businessperiods.",
+    "Latearrival/backfill/deletes and skewed timestampsemantics can defeat simple freshnessinterpretation.",
+    "Successfulsourcecheck does not prove downstreammodel refresh or reportcorrectness.",
+    "Stale/absentcheck must remain unknown; no check result cannot be treated as healthy."
+  ],
+  "scope": "Medium/large extension to report/lineage/ingestioncontext outside singleSQLRelNode; nativepackage reuse first. No novel monitoringmethod or businesscompleteness inference claimed.",
+  "falsifier": "If native UI plus same-information checklist yields the same justified decision with comparable effort, or required completion/cutoff evidence is unavailable, no incremental contribution is established.",
+  "boundary": "No code, fixture, runtime, platform, newdataset, winner or causalityclaim. One toolfamily/two official pages; no optional firsthandsource added just to fill count."
+}

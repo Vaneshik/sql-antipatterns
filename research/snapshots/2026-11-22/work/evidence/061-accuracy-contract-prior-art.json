@@ -1,0 +1,44 @@
+{
+  "id": "061-ACCURACY-CONTRACT-PRIOR-ART",
+  "date_utc": "2026-11-22T04:11:24.750801+00:00",
+  "scope": "Two primary systems; documentation/paper inspection only. No code, runtime, dataset, new bounds, winner or proposed experiment.",
+  "prior_rg": "Before substantive inspection: rg BlinkDB/VerdictDB/AQUA/error-confidence and exact source URLs/titles in evidence/reports. Only058 mentions BlinkDB as a search term and a failed VerdictDB read. No earlier HAC source found. Search absence is not a gap claim.",
+  "sources": [
+    {
+      "system": "SnappyData High-level Accuracy Contracts",
+      "url": "https://tibcosoftware.github.io/snappydata/1.3.0/sde/hac_contracts/",
+      "version": "Versioned official1.3.0 documentation; no current deployment or implementation audit",
+      "read_scope": "Lines345–408, Behavior Clause, Error Functions, Reserved Keywords; web total415lines.",
+      "mechanism": "SQL accepts error/confidence targets and a failure behavior. Supported estimate-error projections cover SUM/AVG/COUNT. An unmet criterion can retain the estimate, omit values, raise an exception, or rerun all/affected groups on base data. Absolute and relative errors and interval endpoints are exposed; documentation names closed-form/bootstrap estimation.",
+      "checked_example": "Documented AVG(ArrDelay) grouped by UniqueCarrier with requested error0.12/confidence0.9 and projected error/interval fields. Source example, not executed.",
+      "assumptions_limits": "This is an engine-specific sampling/error-estimation contract, not a universal theorem for arbitrary aggregate implementations. The page does not establish quantile rank-to-value conversion or detailed estimator validity conditions. Its informal confidence wording is not adopted as a statistical definition.",
+      "comparison060": "Explicit requirements, checking against estimated accuracy, and configured failure/exact fallback are already implemented. Reuse this model rather than claim requirement-to-accuracy matching as new. Cross-method documentation compatibility and UNKNOWN for absent guarantees are not established by this limited page read."
+    },
+    {
+      "system": "BlinkDB",
+      "url": "https://sameeragarwal.github.io/blinkdb_nsdi12.pdf",
+      "version": "NSDI2012 one-page extended abstract, not the2013 full paper",
+      "read_scope": "Entire one-page primary author PDF, lines0–90; query interface18–38, sample selection66–81.2013 MIT repository metadata inspected; full-paper download429, not read.",
+      "mechanism": "SQL aggregation receives either an accuracy/confidence target or time budget. Precomputed uniform/stratified samples of several sizes support sample selection; common SUM/AVG/COUNT use closed-form error equations. Bootstrap for arbitrary UDFs is described as investigation, not completed support.",
+      "checked_example": "Source COUNT grouped by OS requests relative error0.1 at95%confidence OR a5second budget. Source contract illustration, not observed accuracy.",
+      "assumptions_limits": "Sample design/statistical estimation underlie its reported intervals. The poster does not supply enough detail to certify arbitrary conditions, quantile guarantees, or optional-stopping validity. Historical active-development statement is not current status.",
+      "comparison060": "Requested accuracy drives method/sample choice already.060 proposes a static explanation layer for heterogeneous supplied method contracts, not this execution engine; that narrower distinction is unverified rather than novel.",
+      "full_paper_metadata_url": "https://dspace.mit.edu/entities/publication/37668545-3cfd-4ba8-87b6-6a617d888e7d",
+      "failed_full_read": "https://dspace.mit.edu/bitstreams/e3bc99ea-0897-45b4-9e0c-b32af45f722d/download returned429"
+    }
+  ],
+  "exact060_assessment": {
+    "occupied": "The broad formulation accept an analyst accuracy requirement, check an error criterion, expose bounds and choose fallback is established; HAC is particularly close and stronger than a passive help card.",
+    "reuse": "Use existing native contract vocabulary and failure semantics as comparator/design material. Never relabel a supplied target as achieved guarantee.",
+    "remaining_unclear": "A source-linked static compatibility explanation separating rank versus value, missing assumptions and undocumented guarantees across existing methods may be an engineering contribution. Neither inspected source proves that capability absent elsewhere; no new inference algorithm is established.",
+    "necessary_distinctions": [
+      "Supplied tolerance is a request, not a guarantee.",
+      "Engine-estimated interval is not independently measured true error or a deterministic bound.",
+      "A runtime budget is not an accuracy guarantee.",
+      "Neither a fixed-sample interval nor060 compatibility classification establishes adaptive stopping validity.",
+      "HAC SUM/AVG/COUNT contracts cannot be transferred to ClickHouse quantileTDigest."
+    ],
+    "same_info_baseline": "Native engine contract API/docs plus explicit manual requirement/error-kind/conditions/fallback checklist.060 cannot claim a gain merely by outperforming unaided method guessing.",
+    "conclusion": "Broad claim occupied; reuse favored. Narrow cross-method explanation delta remains UNKNOWN and presently engineering-only, not a demonstrated research mechanism."
+  }
+}

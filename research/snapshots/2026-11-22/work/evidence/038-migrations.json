@@ -1,0 +1,57 @@
+{
+  "id": "038-MIGRATIONS",
+  "created_at": "2026-11-22T02:29:14.197317+00:00",
+  "status": "PRIMARY_IMPLEMENTATION_AND_WORKFLOW_READING_NO_RUNTIME",
+  "developer_action": "Plan/review deployment of a schema/data migration while clients may overlap; not SELECT optimization/equivalence.",
+  "sources": [
+    {
+      "id": "M38-SQUAWK",
+      "urls": [
+        "https://squawkhq.com/docs/ban-concurrent-index-creation-in-transaction",
+        "https://squawkhq.com/docs/safe_migrations",
+        "https://github.com/sbdchd/squawk/blob/master/crates/squawk_linter/src/rules/ban_concurrent_index_creation_in_transaction.rs"
+      ],
+      "read_scope": "Rule docs96-173; safe_migrations94-139. Rust implementation+tests lines1-235, blob8988fa484661dfd99dd7acebf2257c9d1385d5fc; currentdefaultbranch not releasepin.",
+      "implemented_mechanism": "Rule walks source statements, updates TransactionState seeded by assume_in_transaction, identifies concurrent CREATE/DROP INDEX, REINDEX and DETACH PARTITION inside transaction, then reports collected violations when statement count>1. Tests cover standalone acceptance, implicit transaction setting, COMMIT AND CHAIN, rollback to savepoint and actual transaction rollback.",
+      "workflow_fact": "Docs separate lint success from operational safety and discuss timeouts/retry; migration tools can wrap statements implicitly.",
+      "read_boundary": "TransactionState implementation itself not inspected; tests read not run. No guarantee arbitrary script/session behavior modeled. No linter installation or migration execution."
+    },
+    {
+      "id": "M38-PGROLL-RENAME",
+      "urls": [
+        "https://github.com/xataio/pgroll/blob/main/pkg/migrations/op_rename_column.go",
+        "https://github.com/xataio/pgroll/blob/main/pkg/migrations/op_rename_column_test.go"
+      ],
+      "read_scope": "OpRenameColumn complete file1-100, blob670a614bbb1b2db8831d74d27e9a9cce4dbf065a; test1-180, blob9c4d743d0a859d6c2acd5488a90fc61b796fc698. Currentdefaultbranch not releasepin.",
+      "implemented_mechanism": "Start changes in-memory schema/constraint column names; Complete returns a physical RenameColumnAction. Validate checks source/destination existence, then updates in-memory schema for later operations. First integration scenario asserts physical username remains afterStart while old username/new name view writes both work; afterComplete it asserts physical name and expected rows.",
+      "workflow_fact": "Specific rename operation is delayed physical rename plus schema-version exposure, not necessarily duplicated/backfilled column. Do not extrapolate all alter operations from this source.",
+      "read_boundary": "View-generation and testhelpers not fully inspected. No pgroll tests executed; assertions are source evidence, not locally observed success."
+    },
+    {
+      "id": "M38-PGROLL-WORKFLOW",
+      "urls": [
+        "https://github.com/xataio/pgroll/blob/main/docs/tutorial.md",
+        "https://github.com/xataio/pgroll"
+      ],
+      "read_scope": "Officialtutorial initialization/firstmigration/start-complete distinction, secondmigration and backfill description; README Howitworks expand/contract. Opened2026-11-22; no exacttutorialcommitpin.",
+      "documented_mechanism": "Start exposes old/new version schemas; client rollout happens while both remain. Completion removes old exposure/obsolete objects. Tutorial describes batched backfill and bidirectional up/down propagation for a breaking column change, separately from rename code.",
+      "concrete_workflow": "Create initial users schema; start a later migration; inspect physical table and two versioned views; write through old view and observe mapped new value; switch clients; complete. Tutorial also shows rollback of an added misspelled column.",
+      "read_boundary": "A documented tool tutorial, not observed production deployment or a reproduced benchmark. Marketing zero-downtime/no-lock claims are not adopted as universal guarantees. No commands executed."
+    }
+  ],
+  "one_own_transfer": {
+    "id": "M38-PHASE-ENVELOPE",
+    "name": "Migration phase and execution-envelope review in DBeaver",
+    "new_to_project_mechanism": "SelectedDDL/script + declared runner/autocommit/transaction wrapper + before/target schema and deployment phase → two separate evidence columns: lock/transaction eligibility and old/new client compatibility → inspectable action/checklist (split transaction, retain compatibility phase, request missing client-drain evidence), not automatic execution or a green global safety badge.",
+    "concrete_example": "CREATEINDEXCONCURRENTLY may need moving outside an implicit transaction even without BEGIN in text; a username→name rename can remain compatible through versioned views until completion, so plain destructive-name diff does not describe the whole workflow.",
+    "borrowed_components": "Reuse Squawk lints/assume_in_transaction configuration and pgroll phase descriptions/plans. Own adaptation is linking current editor execution envelope and explicit rollout evidence to the recommendation layer, not recreating either migrationengine.",
+    "current_MVP_fit": "DBeavereditor/connection/preview affordance can host explanations. Currentthesis README limits core to oneSQL RelNode/PGrecommendations; DDLsequence, state transitions, migrationrunner and applicationversions are newinputs and significant scope expansion, not another existing RelNode rule.",
+    "strong_same_input_baseline": "Configured Squawk plus ordinary expand/contract checklist and pgroll start/complete status, displayed alongside DBeaver. Same script/runner/schema/client-phase facts for both. Lack of facts must produce UNKNOWN in both; no weak syntax-only competitor.",
+    "smallest_falsifiable_evaluation": "A small source-derived migration review set spanning concurrent-index transaction wrappers, one overlapping-client rename, and a legal finished-phase control. Compare correct next action/missing-evidence request and incorrect safe labels at equal facts; no execution or protocol constructed in038.",
+    "data_available": "Actual public rule tests and pgroll rename assertions/tutorial provide examples and implementationfacts. No independent production migration histories, real lock contention/workload sizes or client-drain labels collected.",
+    "missing_data": "Actualrunnertransactionsettings, schema/version/privilegecontext, write/readclientusage and deploymentphase, load/longtransactions/backfillcost where relevant. Current query plan cannot infer these.",
+    "falsification": "If configured Squawk+phasechecklist provides the same actions/missingcontext at no greater burden, no extra reasoning/utility established; retain a simple integration. Any unsupported safety assertion or hidden client incompatibility is a failure, not a prompt to silently strengthenassumptions.",
+    "not_claimed": "No globalnovelty, automatic safeDDLrewrite, zerodowntime guarantee, lockfree operation or proof oldclients are gone. One optional thesisextension, not mandatoryplatform."
+  },
+  "scope": "Only source reading/artifact synthesis; no DB/CLI/install/sourceproduct edits/newexperiment. Different developeraction from037query-change unitfixture replay."
+}

@@ -1,0 +1,101 @@
+{
+  "cycle": 79,
+  "date": "2026-11-22",
+  "status": "Three security user jobs; bounded official-source scan, no winner",
+  "scope": "Широкий проход вне SQL rewrite/learning/review/reproduction. Только чтение первоисточников и авторские вопросы; без кода, fixture audit, API операций, секретов, runtime или prototype.",
+  "dedup": {
+    "read": [
+      "breadth-reset-078.md",
+      "breadth-register.md",
+      "thesis-options.md"
+    ],
+    "rg": "Sigstore/cosign/SLSA/Access Analyzer/Vault/dynamic secrets/secret scanning/push protection/supply chain по evidence/reports; отдельной прежней карточки этих tools не найдено в bounded поиске. Incidental paper words не считались совпадением.",
+    "excluded_old_outcomes": "Не повторяем063/070 audit actor attribution,064/065 sanitized repro,047 sensitive projection или before-run SQL resource safety. Совпадение абстрактных слов policy/identity/lifetime не означает тот же task."
+  },
+  "cards": [
+    {
+      "id": "SEC79-POLICY-CHANGE",
+      "title": "Проверить, какое новое право появится после изменения IAM-политики",
+      "user_job": "Cloud/platform engineer меняет JSON policy и должен отличить разрешённое расширение полномочий от нежелательного до сохранения/распространения policy.",
+      "artifact_and_result": "Old/new policy и declared intended access change → concrete newly permitted statements/scenarios и решение изменить policy, принять intended delta или запросить условие. Это изменение правил доступа, не восстановление человека из audit records.",
+      "sources": [
+        {
+          "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-custom-policy-checks.html",
+          "identity": "Official AWS IAM live guide, retrieved2026-11-22; no immutable revision or service invocation",
+          "read_scope": "Lines5–49: console editing/check-new-access/highlight/recheck/save; CLI/API three custom checks."
+        },
+        {
+          "url": "https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_CheckNoNewAccess.html",
+          "identity": "Official API reference, retrieved2026-11-22",
+          "read_scope": "Lines5–96: old/new policy inputs, identity/resource type, reasons with statement IDs/indexes, PASS/FAIL semantics; no sample repo followed."
+        }
+      ],
+      "documented_mechanism": "IAM Access Analyzer уже сравнивает new policy с reference policy, показывает затронутый statement и причины. Есть проверки заданного forbidden access и public access. CheckNoNewAccess принимает два policy documents и policy type; PASS означает no new access, FAIL — might allow new access. Вызовы платные; цены не исследовались.",
+      "ready_reuse": "Использовать native checks/report и explicit security standards; новый policy-diff checker не нужен только ради этой функции.",
+      "authored_transfer": "Связать каждую изменённую permission с заранее объявленным deploy task: expected new capability / prohibited capability / undeclared delta. Результат — компактный набор task scenarios для владельца policy, не автоматическое угадывание business intent.",
+      "authored_RQ": "Помогает ли task-bound разбор расширений доступа уменьшить пропущенные unintended permissions и лишние отказы по сравнению с native statement report и тем же intention checklist?",
+      "strong_same_info_baseline": "Native Access Analyzer old/new checks/reasons + обычный policy review с теми же intended changes, policy documents и scenarios. Baseline может адаптивно запускать те же проверки; новая информация отдельно от presentation.",
+      "data_and_small_screen": "Нужны independently specified policy-change tasks, intended/forbidden scenarios и oracle допустимых действий. Controlled author task specs валидны; реальных задач/людей здесь нет. Сравнение correct disposition, false alarms и полного effort могло бы проверить гипотезу.",
+      "limits_and_reject": "CheckNoNewAccess result не равен полной effective-permissions картине всех deployed policies, credentials и application intent. Нельзя считать любое расширение ошибкой. Если native report+checklist уже дают тот же outcome дешевле, это reuse/no research gap.",
+      "distance_and_overlap": "Самостоятельная тема cloud security tooling; substantial reframe от RelNode.038 RLS касалась query visibility и роли, а здесь compare policy revisions; generic advice timing не механизм вклада.",
+      "novelty": "UNKNOWN; native core occupied, possible engineering/empirical contribution only."
+    },
+    {
+      "id": "SEC79-SOFTWARE-ARTIFACT-TRUST",
+      "title": "Решить, можно ли использовать полученный бинарный артефакт от ожидаемого поставщика",
+      "user_job": "Release/build engineer получает container image или downloaded blob и перед deployment проверяет, совпадает ли artifact с ожидаемым signer identity и trust policy, а не только существует ли подпись.",
+      "artifact_and_result": "Artifact digest, signature/bundle, certificate identity/issuer и explicit trust roots/policy → verify/reject/request missing evidence. Не поиск уязвимости в SQL и не сравнение библиотечной API из078.",
+      "sources": [
+        {
+          "url": "https://docs.sigstore.dev/cosign/verifying/verify/",
+          "identity": "Official Sigstore Cosign live docs, retrieved2026-11-22; installed version not inspected",
+          "read_scope": "Lines377–410: key/identity/issuer verification, blob bundle, digest validation and check-claims=false caveat;449–464 attestation command documented, not executed."
+        },
+        {
+          "url": "https://docs.sigstore.dev/about/security/",
+          "identity": "Official security model, retrieved2026-11-22",
+          "read_scope": "Lines258–301: OIDC identity, trust root, certificates/transparency and signing time;313–317 compromise/monitoring limitations."
+        }
+      ],
+      "documented_mechanism": "Cosign проверяет подпись с указанными identity/issuer либо key, а container claims по умолчанию включают проверку digest. Для blob используются certificate/signature bundle. Sigstore связывает OIDC identity с short-lived certificate и transparency evidence; verification зависит от trust root и monitoring assumptions. Отключение claims оставляет signature verification без проверки payload claims.",
+      "ready_reuse": "Подписи, digest binding, сертификаты и transparency проверять готовым Cosign. Не разрабатывать новую криптографию/attestation platform и не выдавать signed за safe code.",
+      "authored_transfer": "Перевести явную организационную trust policy в минимальный evidence checklist для конкретного artifact: какой signer/issuer/digest проверен, какой required claim ещё не получен, какое действие fetch/reject/continue следует. Отдельно сохранять authenticity и соответствие policy; vulnerability/behavior claims не добавляются автоматически.",
+      "authored_RQ": "Сокращает ли policy-specific evidence worklist ошибки выбора signer/issuer/claims при одинаковых Cosign возможностях по сравнению с native output и правильно составленным runbook?",
+      "strong_same_info_baseline": "Cosign с теми же проверками/roots/options + explicit policy/runbook и ручная сверка verified claims. Comparator получает все те же bundles, metadata и allowable fetch actions. Простое наличие зелёной signature и неправильно ослабленный verifier не baseline.",
+      "data_and_small_screen": "Нужны разрешённые known-policy artifact tasks, фиксированные accept/reject/missing-evidence expectations и полные setup/lookup costs. Можно начать с controlled author tasks; здесь ни artifacts, ни bundle corpus, ни решения людей не собирались.",
+      "limits_and_reject": "Valid signature не определяет пригодность приложения, лицензию, качество или отсутствие malware. Компрометация identity/provider/CA и отсутствие monitoring имеют отдельные assumptions. Если точный runbook решает всё с тем же effort, reuse; отсутствие нужного claim не доказывает malicious artifact.",
+      "distance_and_overlap": "Software supply-chain trust — отдельный пользователь и объект. С078 API release overlap только lifecycle; API compatibility и authenticity разные outcomes. SQL/DBeaver integration не требуется.",
+      "novelty": "UNKNOWN; verification core ready, evidence-workflow increment exploratory, no new trust model claimed."
+    },
+    {
+      "id": "SEC79-CREDENTIAL-LIFECYCLE",
+      "title": "Обновлять и отзывать короткоживущие credentials, не оставляя клиента на старом секрете",
+      "user_job": "Service owner заменяет hardcoded credentials и должен согласовать получение, renewal/replacement и consumer cutover; operator при необходимости отзывает выданный доступ.",
+      "artifact_and_result": "Configured role, lease ID/actual renewal response, consumer binding и declared continuity/revocation goal → renew/request replacement/update consumer/revoke with status. Цель — управляемый жизненный цикл доступа, не атрибуция прошлых действий.",
+      "sources": [
+        {
+          "url": "https://developer.hashicorp.com/vault/docs/secrets/databases",
+          "identity": "Official Vault docs displayed v2.x latest, retrieved2026-11-22; no Vault/DB deployed",
+          "read_scope": "Lines262–281 dynamic/static distinctions and root warning;350–386 role TTL and credential/lease response;414–423 static onboarding cutover options. No plugin code audited."
+        },
+        {
+          "url": "https://developer.hashicorp.com/vault/docs/concepts/lease",
+          "identity": "Official Vault docs displayed v2.x latest, retrieved2026-11-22",
+          "read_scope": "Lines233–252: lease, renew/replacement, revocation, KV exception, actual renewal response and advisory increment."
+        }
+      ],
+      "documented_mechanism": "Vault database engine выдаёт dynamic credentials по roles и связывает их с leases; static roles отображают существующий DB user и вращают password. Lease имеет ID/TTL/renewability, renewal increment advisory — смотреть возвращённый срок. KV backend не даёт таких leases. Revocation может не удаться, поэтому запись об expiry не самостоятельное подтверждение отключения клиента.",
+      "ready_reuse": "Выдача, renewal, revocation и rotation уже реализованы Vault; отдельный secret store не нужен. Не хранить/показывать секреты в исследовательском worklist.",
+      "authored_transfer": "Составлять lifecycle action plan по реальному типу credentials и consumer contract: renew lease, получить replacement либо спланировать cutover static role; отдельно проверять применение нового binding клиентом и completion revoke. Точный secret value не вход аналитики.",
+      "authored_RQ": "Помогает ли явная связь lease state→consumer action уменьшить stale-credential use и ошибочные представления о завершённой rotation по сравнению с native Vault tooling и тем же operator/client checklist?",
+      "strong_same_info_baseline": "Native Vault roles/lease endpoints/renewal results/rotation workflow + существующие client integrations и ручной lifecycle checklist с теми же consumer observations. Их реальная coverage не проверялась, поэтому gap не выводится из отсутствия в двух страницах.",
+      "data_and_small_screen": "Нужны independently declared cutover/revocation tasks, consumer reload/reconnect contract и подтверждённые state transitions; controlled author tasks допустимы. Primary outcome — correct completed lifecycle action, отдельно disruption/exposure duration и setup effort. Здесь данных/эксперимента нет.",
+      "limits_and_reject": "Уменьшение TTL само не гарантирует успешный revoke или бесшовное обновление connection pool; приложение может держать старый binding. Static и dynamic нельзя свести к одной expiry-модели. Если native integration уже обслуживает задачу, остаётся reuse/no gap.",
+      "distance_and_overlap": "Standalone secrets/client-operations thesis; substantial reframe. Абстрактная lifetime идея встречалась ранее, но SQL metadata validity, audit-person attribution и sanitized repro не решают credential provisioning/cutover.",
+      "novelty": "UNKNOWN; lifecycle core occupied, proposed consumer-action binding engineering/empirical hypothesis only."
+    }
+  ],
+  "cross_card_comparison": "Три разных изменения: меняется правило разрешения; проверяется происхождение поставленного artifact; обновляется фактически используемый credential. Общая security тема не делает их одним механизмом. Все могут быть самостоятельными ВКР, исходный SQL plugin не обязательная архитектурная граница.",
+  "claim_boundary": "Это documented user jobs и готовые mechanisms, не firsthand issue sample, не статистика спроса и не measured benefit. Transfer ideas/RQs наши; новая для проекта постановка не global novelty. Ready reuse — допустимый и предпочтительный исход.",
+  "stop": "Три направления закрыты на уровне breadth scout; никаких последующих audit/implementation/runtime, shared map/state/report edits или winner."
+}

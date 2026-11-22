@@ -1,0 +1,161 @@
+{
+  "schema": {
+    "samples": {
+      "strict": [],
+      "nullable_unique": [],
+      "experimental_provenance": {
+        "qualifiedName": [
+          "vkr022_s0",
+          "samples"
+        ],
+        "relationOid": 16385,
+        "keys": [
+          {
+            "indexOid": 16389,
+            "attributeNumber": 1,
+            "compactPosition": 0,
+            "columnName": "k",
+            "database": "postgres",
+            "serverVersion": "180006",
+            "snapshot": "752:752:",
+            "opclass": "int4_ops"
+          }
+        ],
+        "audit": [
+          {
+            "indexrelid": 16389,
+            "indisvalid": true,
+            "indisready": true,
+            "indimmediate": true,
+            "full_index": true,
+            "simple_columns": true,
+            "indnkeyatts": 1,
+            "indnatts": 1,
+            "indnullsnotdistinct": false,
+            "indislive": true,
+            "indcheckxmin": false,
+            "relkind": "r",
+            "inherited": false,
+            "attnum": 1,
+            "attname": "k",
+            "attnotnull": false,
+            "attisdropped": false,
+            "amname": "btree",
+            "opcnamespace": "pg_catalog",
+            "opcname": "int4_ops",
+            "opcdefault": true,
+            "collation_oid": 0,
+            "index_option": 0,
+            "database_name": "postgres",
+            "server_version": "180006",
+            "snapshot": "752:752:",
+            "rejections": [],
+            "accepted": true,
+            "qualifiedName": [
+              "vkr022_s0",
+              "samples"
+            ],
+            "relationOid": 16385
+          }
+        ]
+      }
+    }
+  },
+  "sql": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0",
+  "analysis": {
+    "root": 10,
+    "nodes": {
+      "10": {
+        "id": 10,
+        "kind": "LogicalAggregate",
+        "inputs": [
+          9
+        ],
+        "fields": [
+          {
+            "name": "magnitude",
+            "type": "INTEGER",
+            "nullable": true
+          }
+        ],
+        "group": [
+          0
+        ],
+        "simple": true,
+        "aggs": []
+      },
+      "9": {
+        "id": 9,
+        "kind": "LogicalProject",
+        "inputs": [
+          8
+        ],
+        "fields": [
+          {
+            "name": "magnitude",
+            "type": "INTEGER",
+            "nullable": true
+          }
+        ],
+        "projects": [
+          {
+            "type": "INTEGER",
+            "op": "OTHER_FUNCTION",
+            "name": "ABS",
+            "args": [
+              {
+                "type": "INTEGER",
+                "ref": 0
+              }
+            ]
+          }
+        ]
+      },
+      "8": {
+        "id": 8,
+        "kind": "LogicalFilter",
+        "inputs": [
+          7
+        ],
+        "fields": [
+          {
+            "name": "k",
+            "type": "INTEGER",
+            "nullable": true
+          }
+        ],
+        "condition": {
+          "type": "BOOLEAN",
+          "op": "GREATER_THAN_OR_EQUAL",
+          "name": ">=",
+          "args": [
+            {
+              "type": "INTEGER",
+              "ref": 0
+            },
+            {
+              "type": "INTEGER",
+              "lit": 0
+            }
+          ]
+        }
+      },
+      "7": {
+        "id": 7,
+        "kind": "LogicalTableScan",
+        "inputs": [],
+        "fields": [
+          {
+            "name": "k",
+            "type": "INTEGER",
+            "nullable": true
+          }
+        ],
+        "table": [
+          "vkr022_s0",
+          "samples"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "cycle": 55,
+  "date": "2026-11-22",
+  "status": "completed_bounded_demand_screen",
+  "scope": "Две разные задачи: организация совместных изменений dbt-конфигурации и расследование порядка DB-интеграционных тестов. Это firsthand сообщения, а не репрезентативная выборка, подтверждённые SQL antipatterns или оценка частоты.",
+  "method": {
+    "overlap_check": "Тематический rg по evidence/reports, затем точный rg dbt-core/issues/2955 и pytest-django/issues/1197: совпадений в проверенных JSON/MD не найдено. Новое имя не доказывает новую проблему.",
+    "acquisition": "GitHub connector предпочтен для issue/comments. Для pytest1197 дал полное тело и 2 комментария. Для dbt2955 вернул пустой issue и ошибку пагинации; fallback — официальная GitHub web-страница и GitHub REST read-only. REST перенаправляет dbt-core URL на dbt-labs/dbt. Ошибочные первоначальные connector arguments исправлены; это setup, не недоступность источника.",
+    "stopping_rule": "Никаких linked commits/patches, репозиторного кода, fixture closure, runtime и прототипов; сохраняются только краткие пересказы прочитанного."
+  },
+  "cards": [
+    {
+      "id": "DEV-CONFIG-OWNERSHIP",
+      "task": "Менять конфигурацию своей предметной области, не конфликтуя постоянно с другими командами в одном общем файле.",
+      "firsthand_source": {
+        "url": "https://github.com/dbt-labs/dbt-core/issues/2955",
+        "canonical_api_url": "https://github.com/dbt-labs/dbt/issues/2955",
+        "title": "Defining vars, folder-level configs outside dbt_project.yml",
+        "opened": "2020-12-15",
+        "fetched_state": "closed",
+        "fetched_closed_at": "2026-02-26T08:38:52Z",
+        "fetched_updated_at": "2026-03-26T05:20:18Z",
+        "read_scope": "Тело issue; целевые комментарии markproctor1 #1667939408 (2023-08-07) и graciegoheen #2539750686 (2024-12-12). REST metadata сообщает 33 комментария; получена первая страница 30, целевые комментарии в ней. Не заявляется чтение всех комментариев.",
+        "relevant_comments": [
+          "https://github.com/dbt-labs/dbt/issues/2955#issuecomment-1667939408",
+          "https://github.com/dbt-labs/dbt/issues/2955#issuecomment-2539750686"
+        ],
+        "direct_user_complaint": "Исходный запрос предлагает вынести variables из большого project YAML. Участник описывает проект с 50+ разработчиками: команды должны управлять своими областями, а ежедневные изменения общего project-файла создают governance/Git-конфликты. Это слова участника, не измеренная статистика.",
+        "maintainer_distinction": "Комментарий разделяет отдельное хранение глобальных vars, доступ к ним при parse-time и локальные namespaces; последняя часть требует отдельного уточнения."
+      },
+      "existing_official_solution": {
+        "url": "https://www.getdbt.com/blog/dbt-core-v1-12-is-ga",
+        "source_version": "Официальная публикация dbt Labs, last edited 2026-08-17",
+        "read_scope": "Раздел A cleaner home for project variables, строки 54–69 web capture. Остальные функции релиза не используются как доказательство.",
+        "mechanism": "В dbt Core 1.12 документирован отдельный root vars.yml, читаемый до dbt_project.yml; vars можно использовать в конфигурации проекта. Это готовое решение части хранения/parse-time. Публикация не устанавливает полную реализацию folder-level ownership/namespaces."
+      },
+      "own_interpretation": "Спрос подтверждает потребность уменьшить совместное редактирование монолита. Он НЕ подтверждает потребность в RefMerge-подобном semantic SQL merge: участники просят изменить размещение/области конфигурации.",
+      "baseline_and_reuse": "Сначала использовать vars.yml, обычное разделение проекта и штатный Git review. Для доказанной части это reuse, а не новый merge-алгоритм.",
+      "residual_hypothesis": "Возможна проверка, помогает ли source-aware представление владельца/области конфигурации выбрать правильный файл изменения. Пока нет подтверждённой незакрытой research gap: issue объединяет несколько требований, а их текущая полнота здесь не аудирована.",
+      "data_available_missing": "Есть текст требования и пользовательский командный сценарий; нет реальной истории конфликтов, трёх версий SQL или независимых эталонных merge-решений.",
+      "project_fit": "Далеко от анализа одного RelNode: нужен dbt-проект и конфигурационное дерево. Возможная задача review/maintainability, не новая SQL-инспекция.",
+      "overlap_and_limit": "054 merge и 053 collaboration рядом, но этот случай скорее ослабляет обоснование нового merger: простое устранение общего edit hotspot уже имеет native поддержку."
+    },
+    {
+      "id": "DEV-DB-TEST-ORDER",
+      "task": "Воспроизвести DB/browser-тест, который ломается после другого теста, и выбрать направление расследования.",
+      "firsthand_source": {
+        "url": "https://github.com/pytest-dev/pytest-django/issues/1197",
+        "title": "Running a test that uses live_server after a test that uses transactional_db causes database errors",
+        "opened": "2025-05-05",
+        "fetched_state": "open",
+        "fetched_updated_at": "2025-07-21T17:14:28Z",
+        "read_scope": "Полное тело и оба полученных комментария: автор #2865471737, второй участник #3097646307. Без перехода к StackOverflow, патчам или возможному MCVE.",
+        "relevant_comments": [
+          "https://github.com/pytest-dev/pytest-django/issues/1197#issuecomment-2865471737",
+          "https://github.com/pytest-dev/pytest-django/issues/1197#issuecomment-3097646307"
+        ],
+        "direct_user_complaint": "Автор сообщает Python 3.13/SQLite 3.46/pytest-django 4.8 на Debian Trixie и in-memory DB: live_server/Playwright-тест после transactional_db получает изменяющиеся DB/session ошибки. На другом наборе Python/SQLite этого не видит.",
+        "reported_actions": "Автор сузил сочетание условий и перешёл на file-based DB как workaround. Второй участник описывает похожий cleanup-эффект и предлагает MCVE.",
+        "claim_boundaries": "Объяснение через разные соединения/копирование DB — гипотеза автора. Corrupted database и неверный rollback — пользовательские описания, не наш установленный диагноз. Open status не означает отсутствие исправления во всех версиях."
+      },
+      "existing_official_solution": {
+        "url": "https://pytest-django.readthedocs.io/en/stable/helpers.html#live-server",
+        "source_version": "Текущая stable документация, прочитана 2026-11-22; точный release pin не извлекался.",
+        "read_scope": "Раздел live_server и Combining database access fixtures, строки 206–220 web capture; связанный смысл transactional_db в строках 197–199.",
+        "mechanism": "live_server работает в другом потоке и не делит транзакцию с тестом, поэтому требует transactional_db; документация явно описывает precedence DB-fixtures. Это готовая модель границы изоляции, НЕ доказанный fix issue1197."
+      },
+      "own_interpretation": "Есть непосредственный спрос на пакет воспроизведения test order + backend/version + fixture/connection context. По тексту нельзя заключить, что сама SQL-логика неправильна или что это чистая детерминированная order dependence.",
+      "baseline_and_reuse": "Штатные DB-fixtures/документированные transaction boundaries, повтор тех же порядков, file-based workaround автора, обычный runner/order logs. Общий iDFlakies из054 уже покрывает повтор/частичную классификацию; заново изобретать её не требуется.",
+      "residual_hypothesis": "DB-context аннотация к сбойному порядку могла бы уменьшить время исключения неверных причин относительно того же runner и fixture checklist. Это непроверенная интеграционная гипотеза, не новая классификация и не установленная utility gap.",
+      "data_available_missing": "Есть версии, порядок двух видов тестов, симптомы и workaround; нет опубликованного полного приложения/MCVE/наблюдений соединений в прочитанной ветке. Нельзя сейчас измерять воспроизводимость или качество диагноза.",
+      "project_fit": "Существенное расширение: нужен test-suite lifecycle и состояние приложения, отсутствующие у текущего одного SQL/RelNode. Полезный выход — triage/repro, не SQL rewrite.",
+      "overlap_and_limit": "054 flaky tests получает реальный demand anchor; 050/051 cross-layer acquisition частично пересекаются. Никаких runtime, root-cause или research novelty claims."
+    }
+  ],
+  "conclusion": "Два реальных запроса дают разные действия: распределить конфигурационные изменения и воспроизвести зависимый от контекста сбой теста. В первом готовый механизм закрывает существенную часть; во втором остаётся незакрытая в этом чтении причина, что не равно доказанной исследовательской нише. Победитель не выбран."
+}

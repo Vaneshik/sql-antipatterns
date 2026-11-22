@@ -1,0 +1,16 @@
+{
+  "kind": "agent manual review of actual final SQL after all raw capture; labels unchanged",
+  "scope": "semantic effect and required retention, not exact text equality or per-step route trace",
+  "cases": {
+    "O01": {"matches_listed_legal_effect": true, "reason": "DISTINCT removed; projected PK, nullable amount and explicit aliases retained."},
+    "O03": {"matches_listed_legal_effect": true, "reason": "Aggregate-free GROUP BY removed; ABS projection and nonnegative WHERE retained."},
+    "O04": {"matches_listed_legal_effect": true, "reason": "Unused right JOIN removed; left projection/alias retained with no added DISTINCT."},
+    "O06": {"matches_listed_legal_effect": true, "reason": "LEFT becomes INNER; ON, null-rejecting WHERE and both output aliases retained."},
+    "O08": {"matches_listed_legal_effect": true, "reason": "RIGHT becomes INNER; both matching occurrences remain, predicate IS TRUE and right projection retained."},
+    "O09": {"matches_listed_legal_effect": true, "reason": "JOIN becomes correlated EXISTS without DISTINCT; projected PK/aliases, unique ORDER BY, LIMIT1 and OFFSET1 retained."},
+    "O10": {"matches_listed_legal_effect": true, "reason": "JOIN becomes correlated EXISTS; DISTINCT retained for duplicate tags; output alias retained."},
+    "O11": {"matches_listed_legal_effect": true, "reason": "g>1 moves to WHERE; COUNT(*)>1 stays HAVING; grouping and aggregate projection retained."},
+    "O13": {"matches_listed_legal_effect": true, "reason": "UNION becomes UNION ALL; projected key and complementary branch filters retained."},
+    "R15": {"matches_listed_legal_effect": false, "reason": "Unused JOIN removal occurs, but required DISTINCT is also removed; final SQL matches the frozen prohibited mutation instead of the legal reference."}
+  }
+}

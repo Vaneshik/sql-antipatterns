@@ -1,0 +1,391 @@
+{
+  "experiment" : "EXP-014-ERROR-SEMANTICS",
+  "case" : "E01",
+  "query" : "SELECT k,COUNT(*) AS n FROM vkr014_e01.numbers GROUP BY k HAVING CASE WHEN k=0 THEN FALSE ELSE 10/k>0 END",
+  "server" : [ {
+    "data_directory" : "/tmp/vkr014-pg.Nf81yQ/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "34235",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+  } ],
+  "jdbcDriverVersion" : "42.7.8",
+  "setupStatus" : "success",
+  "original" : {
+    "plainExplain" : {
+      "sql" : "SELECT k,COUNT(*) AS n FROM vkr014_e01.numbers GROUP BY k HAVING CASE WHEN k=0 THEN FALSE ELSE 10/k>0 END",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Aggregate",
+          "Strategy" : "Hashed",
+          "Partial Mode" : "Simple",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Startup Cost" : 61.0,
+          "Total Cost" : 63.0,
+          "Plan Rows" : 200,
+          "Plan Width" : 12,
+          "Disabled" : false,
+          "Output" : [ "k", "count(*)" ],
+          "Group Key" : [ "numbers.k" ],
+          "Planned Partitions" : 0,
+          "Plans" : [ {
+            "Node Type" : "Seq Scan",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Relation Name" : "numbers",
+            "Schema" : "vkr014_e01",
+            "Alias" : "numbers",
+            "Startup Cost" : 0.0,
+            "Total Cost" : 54.63,
+            "Plan Rows" : 1275,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "k" ],
+            "Filter" : "CASE WHEN (numbers.k = 0) THEN false ELSE ((10 / numbers.k) > 0) END"
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT k,COUNT(*) AS n FROM vkr014_e01.numbers GROUP BY k HAVING CASE WHEN k=0 THEN FALSE ELSE 10/k>0 END",
+      "observedPhase" : "select_execute_or_fetch",
+      "result" : {
+        "metadata" : [ {
+          "label" : "k",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 1
+        }, {
+          "label" : "n",
+          "jdbcType" : -5,
+          "typeName" : "int8",
+          "precision" : 19,
+          "scale" : 0,
+          "nullable" : 2
+        } ],
+        "nullCountsByColumn" : [ 0, 0 ],
+        "rows" : [ [ 2, 2 ], [ 1, 1 ] ],
+        "rowCount" : 2
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "loadedMetadata" : [ {
+    "schema" : "vkr014_e01",
+    "table" : "numbers",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "k",
+      "attnotnull" : false
+    } ],
+    "constraints" : [ ],
+    "loaded" : true,
+    "fields" : [ {
+      "type" : "INTEGER",
+      "name" : "k",
+      "nullable" : true
+    } ],
+    "keys" : [ ]
+  } ],
+  "loaderStatus" : "success",
+  "initialRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "GROUP BY, HAVING и окна пока не поддерживаются.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  }, {
+    "ruleId" : "group-filter",
+    "title" : "Фильтр после группировки",
+    "pattern" : "Filter → Aggregate",
+    "status" : "FOUND",
+    "explanation" : "Часть HAVING зависит только от ключей группировки и может отсеивать строки до агрегации.",
+    "recommendation" : "Перенесите условия по ключам в WHERE, сохранив условия по агрегатам в HAVING.",
+    "matchedNodeIds" : [ 6, 5 ]
+  } ],
+  "initialProperties" : [ {
+    "kind" : "empty",
+    "nodeId" : 6,
+    "scopeId" : 6,
+    "status" : "UNSUPPORTED",
+    "reason" : "outside pure scalar fragment CASE",
+    "obligations" : 0,
+    "representation" : "enumeration",
+    "elapsedMillis" : 0.028614
+  } ],
+  "initialPlan" : "LogicalFilter(condition=[CASE(=($0, 0), false, >(/(10, $0), 0))])\n  LogicalAggregate(group=[{0}], n=[COUNT()])\n    LogicalTableScan(table=[[vkr014_e01, numbers]])\n",
+  "initialTree" : {
+    "id" : 6,
+    "type" : "LogicalFilter",
+    "attributes" : {
+      "condition" : "CASE(=($0, 0), false, >(/(10, $0), 0))"
+    },
+    "fields" : [ "k: INTEGER", "n: BIGINT NOT NULL" ],
+    "inputs" : [ {
+      "id" : 5,
+      "type" : "LogicalAggregate",
+      "attributes" : {
+        "group" : "{0}",
+        "n" : "COUNT()"
+      },
+      "fields" : [ "k: INTEGER", "n: BIGINT NOT NULL" ],
+      "inputs" : [ {
+        "id" : 4,
+        "type" : "LogicalTableScan",
+        "attributes" : {
+          "table" : "[vkr014_e01, numbers]"
+        },
+        "fields" : [ "k: INTEGER" ],
+        "inputs" : [ ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "finalRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "GROUP BY, HAVING и окна пока не поддерживаются.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "finalProperties" : [ {
+    "kind" : "empty",
+    "nodeId" : 12,
+    "scopeId" : 12,
+    "status" : "UNSUPPORTED",
+    "reason" : "outside pure scalar fragment CASE",
+    "obligations" : 0,
+    "representation" : "enumeration",
+    "elapsedMillis" : 0.026638
+  } ],
+  "finalPlan" : "LogicalAggregate(group=[{0}], n=[COUNT()])\n  LogicalFilter(condition=[CASE(=($0, 0), false, >(/(10, $0), 0))])\n    LogicalTableScan(table=[[vkr014_e01, numbers]])\n",
+  "finalTree" : {
+    "id" : 13,
+    "type" : "LogicalAggregate",
+    "attributes" : {
+      "group" : "{0}",
+      "n" : "COUNT()"
+    },
+    "fields" : [ "k: INTEGER", "n: BIGINT NOT NULL" ],
+    "inputs" : [ {
+      "id" : 12,
+      "type" : "LogicalFilter",
+      "attributes" : {
+        "condition" : "CASE(=($0, 0), false, >(/(10, $0), 0))"
+      },
+      "fields" : [ "k: INTEGER" ],
+      "inputs" : [ {
+        "id" : 11,
+        "type" : "LogicalTableScan",
+        "attributes" : {
+          "table" : "[vkr014_e01, numbers]"
+        },
+        "fields" : [ "k: INTEGER" ],
+        "inputs" : [ ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "changed" : true,
+  "emittedSql" : "SELECT k, COUNT(*) AS n\nFROM vkr014_e01.numbers\nWHERE CASE WHEN k = 0 THEN FALSE ELSE 10 / k > 0 END\nGROUP BY k",
+  "analyzerStatus" : "success",
+  "actualEmitted" : {
+    "plainExplain" : {
+      "sql" : "SELECT k, COUNT(*) AS n\nFROM vkr014_e01.numbers\nWHERE CASE WHEN k = 0 THEN FALSE ELSE 10 / k > 0 END\nGROUP BY k",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Aggregate",
+          "Strategy" : "Hashed",
+          "Partial Mode" : "Simple",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Startup Cost" : 61.0,
+          "Total Cost" : 63.0,
+          "Plan Rows" : 200,
+          "Plan Width" : 12,
+          "Disabled" : false,
+          "Output" : [ "k", "count(*)" ],
+          "Group Key" : [ "numbers.k" ],
+          "Planned Partitions" : 0,
+          "Plans" : [ {
+            "Node Type" : "Seq Scan",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Relation Name" : "numbers",
+            "Schema" : "vkr014_e01",
+            "Alias" : "numbers",
+            "Startup Cost" : 0.0,
+            "Total Cost" : 54.63,
+            "Plan Rows" : 1275,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "k" ],
+            "Filter" : "CASE WHEN (numbers.k = 0) THEN false ELSE ((10 / numbers.k) > 0) END"
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT k, COUNT(*) AS n\nFROM vkr014_e01.numbers\nWHERE CASE WHEN k = 0 THEN FALSE ELSE 10 / k > 0 END\nGROUP BY k",
+      "observedPhase" : "select_execute_or_fetch",
+      "result" : {
+        "metadata" : [ {
+          "label" : "k",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 1
+        }, {
+          "label" : "n",
+          "jdbcType" : -5,
+          "typeName" : "int8",
+          "precision" : 19,
+          "scale" : 0,
+          "nullable" : 2
+        } ],
+        "nullCountsByColumn" : [ 0, 0 ],
+        "rows" : [ [ 2, 2 ], [ 1, 1 ] ],
+        "rowCount" : 2
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "authoredReferenceSql" : "SELECT k,COUNT(*) AS n FROM vkr014_e01.numbers WHERE CASE WHEN k=0 THEN FALSE ELSE 10/k>0 END GROUP BY k",
+  "authoredReference" : {
+    "plainExplain" : {
+      "sql" : "SELECT k,COUNT(*) AS n FROM vkr014_e01.numbers WHERE CASE WHEN k=0 THEN FALSE ELSE 10/k>0 END GROUP BY k",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Aggregate",
+          "Strategy" : "Hashed",
+          "Partial Mode" : "Simple",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Startup Cost" : 61.0,
+          "Total Cost" : 63.0,
+          "Plan Rows" : 200,
+          "Plan Width" : 12,
+          "Disabled" : false,
+          "Output" : [ "k", "count(*)" ],
+          "Group Key" : [ "numbers.k" ],
+          "Planned Partitions" : 0,
+          "Plans" : [ {
+            "Node Type" : "Seq Scan",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Relation Name" : "numbers",
+            "Schema" : "vkr014_e01",
+            "Alias" : "numbers",
+            "Startup Cost" : 0.0,
+            "Total Cost" : 54.63,
+            "Plan Rows" : 1275,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "k" ],
+            "Filter" : "CASE WHEN (numbers.k = 0) THEN false ELSE ((10 / numbers.k) > 0) END"
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT k,COUNT(*) AS n FROM vkr014_e01.numbers WHERE CASE WHEN k=0 THEN FALSE ELSE 10/k>0 END GROUP BY k",
+      "observedPhase" : "select_execute_or_fetch",
+      "result" : {
+        "metadata" : [ {
+          "label" : "k",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 1
+        }, {
+          "label" : "n",
+          "jdbcType" : -5,
+          "typeName" : "int8",
+          "precision" : 19,
+          "scale" : 0,
+          "nullable" : 2
+        } ],
+        "nullCountsByColumn" : [ 0, 0 ],
+        "rows" : [ [ 2, 2 ], [ 1, 1 ] ],
+        "rowCount" : 2
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "bagOracle" : {
+    "sql" : "SELECT count(*) AS differences FROM (((SELECT k,COUNT(*) AS n FROM vkr014_e01.numbers GROUP BY k HAVING CASE WHEN k=0 THEN FALSE ELSE 10/k>0 END) EXCEPT ALL (SELECT k, COUNT(*) AS n\nFROM vkr014_e01.numbers\nWHERE CASE WHEN k = 0 THEN FALSE ELSE 10 / k > 0 END\nGROUP BY k)) UNION ALL ((SELECT k, COUNT(*) AS n\nFROM vkr014_e01.numbers\nWHERE CASE WHEN k = 0 THEN FALSE ELSE 10 / k > 0 END\nGROUP BY k) EXCEPT ALL (SELECT k,COUNT(*) AS n FROM vkr014_e01.numbers GROUP BY k HAVING CASE WHEN k=0 THEN FALSE ELSE 10/k>0 END))) difference",
+    "observedPhase" : "select_execute_or_fetch",
+    "result" : {
+      "metadata" : [ {
+        "label" : "differences",
+        "jdbcType" : -5,
+        "typeName" : "int8",
+        "precision" : 19,
+        "scale" : 0,
+        "nullable" : 2
+      } ],
+      "nullCountsByColumn" : [ 0 ],
+      "rows" : [ [ 0 ] ],
+      "rowCount" : 1
+    },
+    "status" : "success",
+    "sqlstate" : "00000",
+    "savepointRestored" : true,
+    "connectionAliveAfterRestore" : [ {
+      "alive" : 1
+    } ]
+  },
+  "captureStatus" : "completed",
+  "transactionRolledBack" : true
+}

@@ -1,0 +1,606 @@
+{
+  "sqlglot": "28.9.0",
+  "execution": "Local AST/diff/signature execution only; no PG/DuckDB/ORM/source tests",
+  "cases": [
+    {
+      "id": "SA12778",
+      "source": "https://github.com/sqlalchemy/sqlalchemy/issues/12778",
+      "pair_origin": "EXTERNAL_LITERAL_SOURCE_PAIR; only psql prompt and trailing explanatory comment removed, SQL before semicolon preserved",
+      "source_unit": "literal SQL statements from issue transcript",
+      "pin": "d37d56c1ad04a8fb99ff8ed70973197907abf631",
+      "before_parser": {
+        "status": "ACCEPTED_BY_SQLGLOT",
+        "root": "select",
+        "not_DB_validation": true
+      },
+      "after_parser": {
+        "status": "ACCEPTED_BY_SQLGLOT",
+        "root": "select",
+        "not_DB_validation": true
+      },
+      "ordinary_text_diff": [
+        "- SELECT jsonb_array_elements('[{\"key\": \"value1\"}, {\"key\": \"value2\"}]'::jsonb) ['key'];",
+        "+ SELECT (jsonb_array_elements('[{\"key\": \"value1\"}, {\"key\": \"value2\"}]'::jsonb)) ['key'];",
+        "?        +                                                                     +\n"
+      ],
+      "status": "SOURCE_PAIR_PARSED",
+      "before_signature": {
+        "node": "select",
+        "args": {
+          "expressions": [
+            {
+              "node": "bracket",
+              "args": {
+                "expressions": [
+                  {
+                    "node": "literal",
+                    "args": {
+                      "is_string": true,
+                      "this": "key"
+                    }
+                  }
+                ],
+                "this": {
+                  "node": "anonymous",
+                  "args": {
+                    "expressions": [
+                      {
+                        "node": "cast",
+                        "args": {
+                          "this": {
+                            "node": "literal",
+                            "args": {
+                              "is_string": true,
+                              "this": "[{\"key\": \"value1\"}, {\"key\": \"value2\"}]"
+                            }
+                          },
+                          "to": {
+                            "node": "datatype",
+                            "args": {
+                              "nested": false,
+                              "this": "JSONB"
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "this": "jsonb_array_elements"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "after_signature": {
+        "node": "select",
+        "args": {
+          "expressions": [
+            {
+              "node": "bracket",
+              "args": {
+                "expressions": [
+                  {
+                    "node": "literal",
+                    "args": {
+                      "is_string": true,
+                      "this": "key"
+                    }
+                  }
+                ],
+                "this": {
+                  "node": "paren",
+                  "args": {
+                    "this": {
+                      "node": "anonymous",
+                      "args": {
+                        "expressions": [
+                          {
+                            "node": "cast",
+                            "args": {
+                              "this": {
+                                "node": "literal",
+                                "args": {
+                                  "is_string": true,
+                                  "this": "[{\"key\": \"value1\"}, {\"key\": \"value2\"}]"
+                                }
+                              },
+                              "to": {
+                                "node": "datatype",
+                                "args": {
+                                  "nested": false,
+                                  "this": "JSONB"
+                                }
+                              }
+                            }
+                          }
+                        ],
+                        "this": "jsonb_array_elements"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "raw_ast_equal": false,
+      "parenthesis_normalized_equal": true,
+      "structural_edits": [
+        {
+          "path": "$.args.expressions[0].args.this.node",
+          "before": "anonymous",
+          "after": "paren"
+        },
+        {
+          "path": "$.args.expressions[0].args.this.args",
+          "before": {
+            "expressions": [
+              {
+                "node": "cast",
+                "args": {
+                  "this": {
+                    "node": "literal",
+                    "args": {
+                      "is_string": true,
+                      "this": "[{\"key\": \"value1\"}, {\"key\": \"value2\"}]"
+                    }
+                  },
+                  "to": {
+                    "node": "datatype",
+                    "args": {
+                      "nested": false,
+                      "this": "JSONB"
+                    }
+                  }
+                }
+              }
+            ],
+            "this": "jsonb_array_elements"
+          },
+          "after": {
+            "this": {
+              "node": "anonymous",
+              "args": {
+                "expressions": [
+                  {
+                    "node": "cast",
+                    "args": {
+                      "this": {
+                        "node": "literal",
+                        "args": {
+                          "is_string": true,
+                          "this": "[{\"key\": \"value1\"}, {\"key\": \"value2\"}]"
+                        }
+                      },
+                      "to": {
+                        "node": "datatype",
+                        "args": {
+                          "nested": false,
+                          "this": "JSONB"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "this": "jsonb_array_elements"
+              }
+            }
+          }
+        }
+      ],
+      "wrapper_motifs": [
+        {
+          "path": "$.expressions[0].this",
+          "operation": "WRAP_SUBTREE",
+          "before_shape": {
+            "node": "anonymous",
+            "function": "jsonb_array_elements"
+          },
+          "wrapper_shape": {
+            "node": "paren"
+          },
+          "parent_shape": {
+            "node": "bracket"
+          },
+          "parent_argument": "this",
+          "observed_before_subtree": {
+            "node": "anonymous",
+            "args": {
+              "expressions": [
+                {
+                  "node": "cast",
+                  "args": {
+                    "this": {
+                      "node": "literal",
+                      "args": {
+                        "is_string": true,
+                        "this": "[{\"key\": \"value1\"}, {\"key\": \"value2\"}]"
+                      }
+                    },
+                    "to": {
+                      "node": "datatype",
+                      "args": {
+                        "nested": false,
+                        "this": "JSONB"
+                      }
+                    }
+                  }
+                }
+              ],
+              "this": "jsonb_array_elements"
+            }
+          },
+          "parent_cast_target": null
+        }
+      ],
+      "normalized_before_sql": "SELECT JSONB_ARRAY_ELEMENTS(CAST('[{\"key\": \"value1\"}, {\"key\": \"value2\"}]' AS JSONB))['key']",
+      "normalized_after_sql": "SELECT (JSONB_ARRAY_ELEMENTS(CAST('[{\"key\": \"value1\"}, {\"key\": \"value2\"}]' AS JSONB)))['key']",
+      "candidate_status": "SYNTACTIC_CANDIDATE_REQUIRES_SOURCE_CONTEXT_NOT_A_DIAGNOSTIC_RULE",
+      "source_context_not_inferred_from_diff": "PostgreSQL syntax error before, two values after, reported not locally executed; SQLGlot parser admission separately measured",
+      "normalization_limit": "Removing Paren nodes for canonical matching erases source grouping repair",
+      "source_before_local_shape_hits": [
+        1
+      ]
+    },
+    {
+      "id": "PGREST4678",
+      "source": "https://github.com/PostgREST/postgrest/issues/4678",
+      "pair_origin": "EXTERNAL_LITERAL_PATCH_EXPRESSION_PAIR; removed diff prefix and SQL WHERE setrole comparison context. No SELECT wrapper authored.",
+      "source_unit": "exact SQL expression fragments from accepted Haskell patch, not complete SELECT",
+      "pin": "bf758698b34bd8fdf2ec1c6c6412233ddb2019dc",
+      "before_parser": {
+        "status": "ACCEPTED_BY_SQLGLOT",
+        "root": "cast",
+        "not_DB_validation": true
+      },
+      "after_parser": {
+        "status": "ACCEPTED_BY_SQLGLOT",
+        "root": "cast",
+        "not_DB_validation": true
+      },
+      "ordinary_text_diff": [
+        "- CURRENT_USER::regrole::oid",
+        "+ quote_ident(CURRENT_USER)::regrole::oid",
+        "? ++++++++++++            +\n"
+      ],
+      "status": "SOURCE_PAIR_PARSED",
+      "before_signature": {
+        "node": "cast",
+        "args": {
+          "this": {
+            "node": "cast",
+            "args": {
+              "this": {
+                "node": "currentuser",
+                "args": {}
+              },
+              "to": {
+                "node": "objectidentifier",
+                "args": {
+                  "this": "REGROLE"
+                }
+              }
+            }
+          },
+          "to": {
+            "node": "objectidentifier",
+            "args": {
+              "this": "OID"
+            }
+          }
+        }
+      },
+      "after_signature": {
+        "node": "cast",
+        "args": {
+          "this": {
+            "node": "cast",
+            "args": {
+              "this": {
+                "node": "anonymous",
+                "args": {
+                  "expressions": [
+                    {
+                      "node": "currentuser",
+                      "args": {}
+                    }
+                  ],
+                  "this": "quote_ident"
+                }
+              },
+              "to": {
+                "node": "objectidentifier",
+                "args": {
+                  "this": "REGROLE"
+                }
+              }
+            }
+          },
+          "to": {
+            "node": "objectidentifier",
+            "args": {
+              "this": "OID"
+            }
+          }
+        }
+      },
+      "raw_ast_equal": false,
+      "parenthesis_normalized_equal": false,
+      "structural_edits": [
+        {
+          "path": "$.args.this.args.this.node",
+          "before": "currentuser",
+          "after": "anonymous"
+        },
+        {
+          "path": "$.args.this.args.this.args",
+          "before": {},
+          "after": {
+            "expressions": [
+              {
+                "node": "currentuser",
+                "args": {}
+              }
+            ],
+            "this": "quote_ident"
+          }
+        }
+      ],
+      "wrapper_motifs": [
+        {
+          "path": "$.this.this",
+          "operation": "WRAP_SUBTREE",
+          "before_shape": {
+            "node": "currentuser"
+          },
+          "wrapper_shape": {
+            "node": "anonymous",
+            "function": "quote_ident"
+          },
+          "parent_shape": {
+            "node": "cast"
+          },
+          "parent_argument": "this",
+          "observed_before_subtree": {
+            "node": "currentuser",
+            "args": {}
+          },
+          "parent_cast_target": "REGROLE"
+        }
+      ],
+      "normalized_before_sql": "CAST(CAST(CURRENT_USER AS REGROLE) AS OID)",
+      "normalized_after_sql": "CAST(CAST(QUOTE_IDENT(CURRENT_USER) AS REGROLE) AS OID)",
+      "candidate_status": "SYNTACTIC_CANDIDATE_REQUIRES_SOURCE_CONTEXT_NOT_A_DIAGNOSTIC_RULE",
+      "source_context_not_inferred_from_diff": "regrole identifier lookup; mixed-case current role in source episode; not every CURRENT_USER value consumer",
+      "normalization_limit": "Wrapper edit survives this specific normalization; applicability and safety not learned",
+      "source_before_local_shape_hits": [
+        1
+      ]
+    },
+    {
+      "id": "DUCK23148",
+      "source": "https://github.com/duckdb/duckdb/issues/23148",
+      "pair_origin": "NO_SQL_EDIT_PAIR_AVAILABLE_ENGINE_IMPLEMENTATION_CHANGE",
+      "source_unit": "exact issue SQL reproducer; accepted fix changes C++ JSON path producer, not user SQL",
+      "pin": "5087a00386e36cfbe6abf9f19df00e5383f847c9",
+      "status": "UNREPRESENTABLE_AS_SQL_EDIT_PAIR",
+      "reason": "Accepted fix changes engine path-production implementation, not user SQL. No fabricated before/after SQL.",
+      "single_input_parser": {
+        "status": "ACCEPTED_BY_SQLGLOT",
+        "root": "select",
+        "not_DB_validation": true
+      },
+      "single_ast_signature": {
+        "node": "select",
+        "args": {
+          "expressions": [
+            {
+              "node": "alias",
+              "args": {
+                "alias": {
+                  "node": "identifier",
+                  "args": {
+                    "quoted": false,
+                    "this": "kind"
+                  }
+                },
+                "this": {
+                  "node": "literal",
+                  "args": {
+                    "is_string": true,
+                    "this": "json_each"
+                  }
+                }
+              }
+            },
+            {
+              "node": "alias",
+              "args": {
+                "alias": {
+                  "node": "identifier",
+                  "args": {
+                    "quoted": false,
+                    "this": "path"
+                  }
+                },
+                "this": {
+                  "node": "column",
+                  "args": {
+                    "this": {
+                      "node": "identifier",
+                      "args": {
+                        "quoted": false,
+                        "this": "fullkey"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "node": "column",
+              "args": {
+                "this": {
+                  "node": "identifier",
+                  "args": {
+                    "quoted": false,
+                    "this": "atom"
+                  }
+                }
+              }
+            },
+            {
+              "node": "alias",
+              "args": {
+                "alias": {
+                  "node": "identifier",
+                  "args": {
+                    "quoted": false,
+                    "this": "extracted"
+                  }
+                },
+                "this": {
+                  "node": "jsonextract",
+                  "args": {
+                    "expression": {
+                      "node": "column",
+                      "args": {
+                        "this": {
+                          "node": "identifier",
+                          "args": {
+                            "quoted": false,
+                            "this": "fullkey"
+                          }
+                        }
+                      }
+                    },
+                    "this": {
+                      "node": "cast",
+                      "args": {
+                        "this": {
+                          "node": "literal",
+                          "args": {
+                            "is_string": true,
+                            "this": "{\"a.b\":1}"
+                          }
+                        },
+                        "to": {
+                          "node": "datatype",
+                          "args": {
+                            "nested": false,
+                            "this": "JSON"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "from_": {
+            "node": "from",
+            "args": {
+              "this": {
+                "node": "table",
+                "args": {
+                  "this": {
+                    "node": "anonymous",
+                    "args": {
+                      "expressions": [
+                        {
+                          "node": "literal",
+                          "args": {
+                            "is_string": true,
+                            "this": "{\"a.b\":1}"
+                          }
+                        }
+                      ],
+                      "this": "json_each"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "authored_control_shape_probes": [
+    {
+      "id": "C1-column-subscript",
+      "origin": "AUTHORED from SQLAlchemy function-vs-column receiver distinction; not a quoted upstream test.",
+      "parser": {
+        "status": "ACCEPTED_BY_SQLGLOT",
+        "root": "select",
+        "not_DB_validation": true
+      },
+      "derived_local_shape_hits": {
+        "SA12778": 0,
+        "PGREST4678": 0
+      },
+      "interpretation": "Only syntactic local-shape application measured. No DB correctness, intent, true-negative classification or repair recommendation."
+    },
+    {
+      "id": "C2-function-no-subscript",
+      "origin": "AUTHORED using SQLAlchemy JSONB function vocabulary but no indexing consumer.",
+      "parser": {
+        "status": "ACCEPTED_BY_SQLGLOT",
+        "root": "select",
+        "not_DB_validation": true
+      },
+      "derived_local_shape_hits": {
+        "SA12778": 0,
+        "PGREST4678": 0
+      },
+      "interpretation": "Only syntactic local-shape application measured. No DB correctness, intent, true-negative classification or repair recommendation."
+    },
+    {
+      "id": "C3-real-nested-path",
+      "origin": "AUTHORED from DuckDB literal-key versus structural-path distinction.",
+      "parser": {
+        "status": "ACCEPTED_BY_SQLGLOT",
+        "root": "select",
+        "not_DB_validation": true
+      },
+      "derived_local_shape_hits": {
+        "SA12778": 0,
+        "PGREST4678": 0
+      },
+      "interpretation": "Only syntactic local-shape application measured. No DB correctness, intent, true-negative classification or repair recommendation."
+    },
+    {
+      "id": "C4-current-user-value",
+      "origin": "AUTHORED from PostgREST4678 comment contrasting CURRENT_USER output and ::regrole name lookup.",
+      "parser": {
+        "status": "ACCEPTED_BY_SQLGLOT",
+        "root": "select",
+        "not_DB_validation": true
+      },
+      "derived_local_shape_hits": {
+        "SA12778": 0,
+        "PGREST4678": 0
+      },
+      "interpretation": "Only syntactic local-shape application measured. No DB correctness, intent, true-negative classification or repair recommendation."
+    }
+  ],
+  "summary": {
+    "external_episodes": 3,
+    "literal_SQL_edit_pairs": 2,
+    "paired_units_parsed": 2,
+    "engine_fix_without_SQL_edit": 1,
+    "parenthesis_normalization_erases_pair": 1
+  },
+  "baseline": "Ordinary exact upstream diff + expert receiver/consumer/context checklist retains all observed evidence. No effort or superiority experiment.",
+  "not_claimed": [
+    "Full rule learning",
+    "Repair precision/recall",
+    "Independent training wins from patch sites",
+    "SQLGlot acceptance implies DB grammar/semantics",
+    "AST diff identifies intent or semantic cause",
+    "Generalizable safe rewrite"
+  ]
+}

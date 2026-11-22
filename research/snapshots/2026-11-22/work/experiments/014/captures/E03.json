@@ -1,0 +1,290 @@
+{
+  "experiment" : "EXP-014-ERROR-SEMANTICS",
+  "case" : "E03",
+  "query" : "SELECT DISTINCT k,10/k AS v FROM vkr014_e03.numbers",
+  "server" : [ {
+    "data_directory" : "/tmp/vkr014-pg.Nf81yQ/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "34235",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+  } ],
+  "jdbcDriverVersion" : "42.7.8",
+  "setupStatus" : "success",
+  "original" : {
+    "plainExplain" : {
+      "sql" : "SELECT DISTINCT k,10/k AS v FROM vkr014_e03.numbers",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Aggregate",
+          "Strategy" : "Hashed",
+          "Partial Mode" : "Simple",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Startup Cost" : 54.62,
+          "Total Cost" : 86.5,
+          "Plan Rows" : 2550,
+          "Plan Width" : 8,
+          "Disabled" : false,
+          "Output" : [ "k", "((10 / k))" ],
+          "Group Key" : [ "numbers.k", "(10 / numbers.k)" ],
+          "Planned Partitions" : 0,
+          "Plans" : [ {
+            "Node Type" : "Seq Scan",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Relation Name" : "numbers",
+            "Schema" : "vkr014_e03",
+            "Alias" : "numbers",
+            "Startup Cost" : 0.0,
+            "Total Cost" : 41.88,
+            "Plan Rows" : 2550,
+            "Plan Width" : 8,
+            "Disabled" : false,
+            "Output" : [ "k", "(10 / k)" ]
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT DISTINCT k,10/k AS v FROM vkr014_e03.numbers",
+      "observedPhase" : "select_execute_or_fetch",
+      "status" : "error",
+      "sqlstate" : "22012",
+      "error" : {
+        "class" : "org.postgresql.util.PSQLException",
+        "message" : "ERROR: division by zero",
+        "sqlState" : "22012",
+        "stack" : [ "org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2736)", "org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2421)", "org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:372)", "org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:525)", "org.postgresql.jdbc.PgStatement.execute(PgStatement.java:435)", "org.postgresql.jdbc.PgStatement.executeWithFlags(PgStatement.java:357)", "org.postgresql.jdbc.PgStatement.executeCachedSql(PgStatement.java:342)", "org.postgresql.jdbc.PgStatement.executeWithFlags(PgStatement.java:318)", "org.postgresql.jdbc.PgStatement.executeQuery(PgStatement.java:268)", "CorpusAnalyzerProbe.snapshot(CorpusAnalyzerProbe.java:18)" ]
+      },
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "loadedMetadata" : [ {
+    "schema" : "vkr014_e03",
+    "table" : "numbers",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "k",
+      "attnotnull" : true
+    } ],
+    "constraints" : [ {
+      "oid" : 16396,
+      "conname" : "numbers_k_not_null",
+      "contype" : "n",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false
+    }, {
+      "oid" : 16398,
+      "conname" : "numbers_pkey",
+      "contype" : "p",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false
+    } ],
+    "loaded" : true,
+    "fields" : [ {
+      "type" : "INTEGER NOT NULL",
+      "nullable" : false,
+      "name" : "k"
+    } ],
+    "keys" : [ [ 0 ] ]
+  } ],
+  "loaderStatus" : "success",
+  "initialRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  }, {
+    "ruleId" : "redundant-distinct",
+    "title" : "Избыточный DISTINCT / GROUP BY",
+    "pattern" : "Aggregate → уникальный вход",
+    "status" : "FOUND",
+    "explanation" : "Вход уже уникален по выводимым колонкам. Повторное устранение дубликатов ничего не меняет.",
+    "recommendation" : "Удалите избыточный DISTINCT или GROUP BY без агрегатных функций.",
+    "matchedNodeIds" : [ 8, 7 ]
+  } ],
+  "initialProperties" : [ {
+    "kind" : "distinct",
+    "nodeId" : 8,
+    "scopeId" : 8,
+    "status" : "UNSUPPORTED",
+    "reason" : "outside pure scalar fragment /",
+    "obligations" : 0,
+    "representation" : "enumeration",
+    "elapsedMillis" : 0.034943
+  } ],
+  "initialPlan" : "LogicalAggregate(group=[{0, 1}])\n  LogicalProject(k=[$0], v=[/(10, $0)])\n    LogicalTableScan(table=[[vkr014_e03, numbers]])\n",
+  "initialTree" : {
+    "id" : 8,
+    "type" : "LogicalAggregate",
+    "attributes" : {
+      "group" : "{0, 1}"
+    },
+    "fields" : [ "k: INTEGER NOT NULL", "v: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 7,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "k" : "$0",
+        "v" : "/(10, $0)"
+      },
+      "fields" : [ "k: INTEGER NOT NULL", "v: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 6,
+        "type" : "LogicalTableScan",
+        "attributes" : {
+          "table" : "[vkr014_e03, numbers]"
+        },
+        "fields" : [ "k: INTEGER NOT NULL" ],
+        "inputs" : [ ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "finalRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "NOT_FOUND",
+    "explanation" : "",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "finalProperties" : [ ],
+  "finalPlan" : "LogicalProject(k=[$0], v=[/(10, $0)])\n  LogicalTableScan(table=[[vkr014_e03, numbers]])\n",
+  "finalTree" : {
+    "id" : 14,
+    "type" : "LogicalProject",
+    "attributes" : {
+      "k" : "$0",
+      "v" : "/(10, $0)"
+    },
+    "fields" : [ "k: INTEGER NOT NULL", "v: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 13,
+      "type" : "LogicalTableScan",
+      "attributes" : {
+        "table" : "[vkr014_e03, numbers]"
+      },
+      "fields" : [ "k: INTEGER NOT NULL" ],
+      "inputs" : [ ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "changed" : true,
+  "emittedSql" : "SELECT k, 10 / k AS v\nFROM vkr014_e03.numbers",
+  "analyzerStatus" : "success",
+  "actualEmitted" : {
+    "plainExplain" : {
+      "sql" : "SELECT k, 10 / k AS v\nFROM vkr014_e03.numbers",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Seq Scan",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Relation Name" : "numbers",
+          "Schema" : "vkr014_e03",
+          "Alias" : "numbers",
+          "Startup Cost" : 0.0,
+          "Total Cost" : 41.88,
+          "Plan Rows" : 2550,
+          "Plan Width" : 8,
+          "Disabled" : false,
+          "Output" : [ "k", "(10 / k)" ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT k, 10 / k AS v\nFROM vkr014_e03.numbers",
+      "observedPhase" : "select_execute_or_fetch",
+      "status" : "error",
+      "sqlstate" : "22012",
+      "error" : {
+        "class" : "org.postgresql.util.PSQLException",
+        "message" : "ERROR: division by zero",
+        "sqlState" : "22012",
+        "stack" : [ "org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2736)", "org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2421)", "org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:372)", "org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:525)", "org.postgresql.jdbc.PgStatement.execute(PgStatement.java:435)", "org.postgresql.jdbc.PgStatement.executeWithFlags(PgStatement.java:357)", "org.postgresql.jdbc.PgStatement.executeCachedSql(PgStatement.java:342)", "org.postgresql.jdbc.PgStatement.executeWithFlags(PgStatement.java:318)", "org.postgresql.jdbc.PgStatement.executeQuery(PgStatement.java:268)", "CorpusAnalyzerProbe.snapshot(CorpusAnalyzerProbe.java:18)" ]
+      },
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "authoredReferenceSql" : "SELECT k,10/k AS v FROM vkr014_e03.numbers",
+  "authoredReference" : {
+    "plainExplain" : {
+      "sql" : "SELECT k,10/k AS v FROM vkr014_e03.numbers",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Seq Scan",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Relation Name" : "numbers",
+          "Schema" : "vkr014_e03",
+          "Alias" : "numbers",
+          "Startup Cost" : 0.0,
+          "Total Cost" : 41.88,
+          "Plan Rows" : 2550,
+          "Plan Width" : 8,
+          "Disabled" : false,
+          "Output" : [ "k", "(10 / k)" ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT k,10/k AS v FROM vkr014_e03.numbers",
+      "observedPhase" : "select_execute_or_fetch",
+      "status" : "error",
+      "sqlstate" : "22012",
+      "error" : {
+        "class" : "org.postgresql.util.PSQLException",
+        "message" : "ERROR: division by zero",
+        "sqlState" : "22012",
+        "stack" : [ "org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2736)", "org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2421)", "org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:372)", "org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:525)", "org.postgresql.jdbc.PgStatement.execute(PgStatement.java:435)", "org.postgresql.jdbc.PgStatement.executeWithFlags(PgStatement.java:357)", "org.postgresql.jdbc.PgStatement.executeCachedSql(PgStatement.java:342)", "org.postgresql.jdbc.PgStatement.executeWithFlags(PgStatement.java:318)", "org.postgresql.jdbc.PgStatement.executeQuery(PgStatement.java:268)", "CorpusAnalyzerProbe.snapshot(CorpusAnalyzerProbe.java:18)" ]
+      },
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "bagOracle" : {
+    "status" : "not_applicable_error_or_no_output"
+  },
+  "captureStatus" : "completed",
+  "transactionRolledBack" : true
+}

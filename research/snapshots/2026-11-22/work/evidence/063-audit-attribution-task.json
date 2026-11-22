@@ -1,0 +1,34 @@
+{
+  "cycle": "063",
+  "task": "Determine whether an audit trail can attribute a database read to an end user rather than a shared application credential",
+  "dedup": "Exact issue URL rg across existing evidence JSON returned no matches before reading.053pgAudit already established logging; new demand anchor is the shared-principal attribution boundary, not logging invention.",
+  "case": {
+    "url": "https://github.com/metabase/metabase/issues/18485",
+    "title": "IAM authentication for Google BigQuery",
+    "read_scope": "Body plus all three short comments via GitHub connector; linked issues and authentication document not followed.",
+    "created_at": "2021-10-15T05:38:37Z",
+    "fetched_state": "closed",
+    "closed_at": "2026-10-26T23:14:18Z",
+    "closure_caveat": "API state_reason completed, but final comment says probably duplicate of11712. Closure does NOT establish implementation or that the original requirement was resolved.",
+    "firsthand_request": "Reporter says shared service-account access leaves BigQuery audit entries identifying the service account instead of the accessing user, blocking deployment. They request per-user access tokens; they also want per-user row-level/PII policy behavior.",
+    "attribution_vs_authorization": "Identifying which application user initiated a job and executing under that user's authorization are distinct requirements, though this requester asks for both.",
+    "available": "Reported credential architecture, expected identity behavior and desired action. No actual logs, queries, credential configuration, application request IDs or verified result-access evidence."
+  },
+  "official_mechanism": {
+    "url": "https://docs.cloud.google.com/bigquery/docs/reference/auditlogs",
+    "read_scope": "Data-access stream1245–1264, caller identities1276–1290, exports1291–1295; page updated2026-11-20. No log queries executed.",
+    "facts": "Native audit events include jobs and table reads; child jobs carry parent-job linkage. Successful-access caller identity/IP is not redacted, with different denied-read rules. Cached results do not emit table-read events; failed jobs may omit them, wildcard reads are consolidated, and disruptions can prevent entries. Logs flow to Cloud Logging and can be filtered/exported with long-term retention.",
+    "native_coverage": "Recorded caller and object/job events already support attributed evidence where the authentication architecture preserves identity. This page does not promise a human identity behind a shared account or complete result-view history."
+  },
+  "boundaries": [
+    "Recorded principal, client IP, session or request identifier is evidence about a credential/channel, not automatic proof of a real person. A shared account requires an independently trustworthy mapping; guessing from SQL/time is insufficient.",
+    "A table-read event is not proof a person viewed every returned row. Cached result delivery and application-side reuse are different observations.",
+    "No matching retained event does not prove no access: check event coverage, queried project/time range, filters, export and retention. Retention configuration of this case is unknown.",
+    "Authorization asks whether an action is allowed; attribution asks what recorded actor initiated it. Better attribution does not itself enforce per-user access policies."
+  ],
+  "residual_specific_question": "Can a read-only case view clearly distinguish observed service principal, available application-user/job correlation and unattributable requests, without inventing a person? This is integration/presentation unless it improves a real task; changing credential delegation is the requested native architectural action, outside SQL Analyzer.",
+  "strong_same_information_baseline": "Native Cloud Logging filters/export and job links plus existing application audit records and an explicit identity-mapping checklist. Supply both arms identical records, logging coverage and retention information; do not compare against an unfiltered raw log dump.",
+  "independent_oracle": "For a future permitted evaluation, a separately maintained request-to-authenticated-application-user mapping and credential/job ground truth, established before presentation. Include genuinely shared/unmapped events with expected UNKNOWN; a synthesized view cannot supply its own labels. No such evaluation data available here.",
+  "falsifier": "Native filtering plus existing application correlation already answers equally well, or no trustworthy user-to-job evidence exists. Then reuse logging/delegation rather than claim an inference method.",
+  "scope": "One public firsthand issue and one official mechanism; no code/patch/fixture/runtime, security tests, private logs, deployment, legal-compliance validation, winner or novelty claim."
+}

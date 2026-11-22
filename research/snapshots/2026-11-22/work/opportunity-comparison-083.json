@@ -1,0 +1,103 @@
+{
+  "cycle": 83,
+  "updated_at": "2026-11-22T05:51:27.307175+00:00",
+  "basis": "observed-needs-082.json",
+  "evidence": [
+    "evidence/083-adoption-recomputation-opportunities.json",
+    "evidence/083-structured-transfer-opportunity.json",
+    "evidence/083-human-wait-opportunity.json",
+    "evidence/083-native-adoption-root.json"
+  ],
+  "opportunities": [
+    {
+      "id": "OP83-SQL-ANALYZER-ADOPTION",
+      "title": "Поэтапно внедрить SQL-анализатор в legacy-проект, сохранив явное правило допуска старого долга",
+      "evidence": "evidence/083-adoption-recomputation-opportunities.json",
+      "operation": [
+        "Зафиксировать named SQL units, analyzer/rule configuration и initial findings. Identity SQL unit задаётся project/maintainer mapping, не угадывается по номеру строки.",
+        "Выбрать обещание: не увеличивать per-unit/per-rule count; проверять new/changed code boundary; либо допускать только явно перечисленные old occurrences. Нельзя объявлять эти политики эквивалентными.",
+        "Скомпилировать выбор в исполняемый CI/admission profile с явным debt ledger. На следующем изменении готовый matching/diff backend вычисляет actual allowed/new/resolved findings и gate outcome; system не просто предлагает worklist.",
+        "Если occurrence mapping неоднозначен, запросить disposition вместо автоматического переноса разрешения на другой finding. Analysis failure/unsupported остаётся отдельным coverage state; отсутствие findings не маскирует его как погашенный долг.",
+        "Разрешённое explicit обновление baseline сохраняет reason/affected scope; это не автоматическое исправление SQL и не blanket suppression всех будущих warnings."
+      ],
+      "artifact": "Versioned adoption profile + debt state и машинно проверяемый gate result с changed units/findings. Existing CI/linter formats предпочтительны; отдельная платформа не требуется.",
+      "disposition": "conditional_integration_or_empirical_hypothesis_ready_reuse_strong",
+      "source_cases": [
+        "DEV82-GRADUAL-LINTER-ADOPTION"
+      ]
+    },
+    {
+      "id": "OP83-OWNER-BOUND-RECOMPUTATION",
+      "title": "Пересчитывать зависимые результаты через owner-bound ключи и явные связи, а не копировать конфигурационные globs",
+      "evidence": "evidence/083-adoption-recomputation-opportunities.json",
+      "operation": [
+        "В declaration отдельно представить reference на input/keyset другого owner и зависимость build/output от него. Одинаковые строки конфигурации ещё не dependency edge.",
+        "Оценивать glob/keyset у владельца, с его root и declared inputs; передавать downstream fingerprint/evaluation result, а не переинтерпретировать тот же relative glob в другой директории.",
+        "Соединить downstream recipe с этим dependency value и materialize обычный rebuild DAG. По declared source change готовый runner планирует affected closure и выполняет producer перед consumer; не затрагивает независимую ветку без соответствующего edge.",
+        "Сохранить root/dependency bindings в native workflow/configuration, чтобы последующие изменения не требовали дублировать globs. Неполные declared inputs остаются отдельным ограничением, не silently inferred completeness."
+      ],
+      "artifact": "Исполнимая dependency-root recipe, скомпилированная в существующий build/workflow runner, и наблюдаемый affected-step plan. Не просто диаграмма/summary и не новая система сборки.",
+      "disposition": "conditional_integration_or_empirical_hypothesis_ready_reuse_strong",
+      "source_cases": [
+        "DEV82-DEPENDENT-NATIVE-REBUILD"
+      ]
+    },
+    {
+      "id": "OP83-STRUCTURED-TRANSFER",
+      "title": "Перенос связанного рабочего набора с явным выбором общей зависимости, независимой копии и замены",
+      "evidence": "evidence/083-structured-transfer-opportunity.json",
+      "operation": [
+        "Resolve author's requested relation against native capabilities before choosing copy/move. If cross-boundary sharing unavailable, request a choice rather than silently copying.",
+        "Compute one operation bundle: object creations, membership additions, reference retention/rewiring and explicitly scoped replacement. Deduplicate by known identity within that transfer only; do not infer semantic duplicates.",
+        "Let author inspect the actual relation changes and exclusions, including objects not copied by native operation. Preserve source-to-created ID mapping in the bundle as a receipt.",
+        "After an authorized native transfer in a future implementation, verify declared target relations against the receipt. A receipt from this run is not historical sync evidence for earlier runs. No actions executed here."
+      ],
+      "artifact": "A native-operation-compatible transfer bundle plus identity/membership/reference mapping and explicit scope exclusions. This is an operation planner/adapter opportunity; graph copy, manifests and sync are prior mechanisms, not new algorithms.",
+      "disposition": "authored_operation_bundle_hypothesis_not_implemented",
+      "source_cases": [
+        "DUPLICATED-ASSET-ORGANIZATION",
+        "TRANSFER-LIBRARY"
+      ]
+    },
+    {
+      "id": "OP83-HUMAN-EXTERNAL-WAIT",
+      "title": "Продолжать human-agent workflow после внешнего ожидания",
+      "evidence": "evidence/083-human-wait-opportunity.json",
+      "operation": "Перенести внешнее ожидание на нативную durable-workflow границу; сохранить pending request и адресуемый response; при resume выполнить предусмотренную приложением проверку актуальности и повторный вход в узел с идемпотентными эффектами. Active operation timeout остаётся обязанностью executor/adapter, а wait deadline задаётся отдельно, если нужен.",
+      "artifact": "Завершённый/отменённый шаг и небольшой integration contract: что хранится, где происходит повторное выполнение, что считается действительным ответом и какие эффекты могут повториться. Это конкретный reusable artifact, но не новый state machine algorithm.",
+      "disposition": "ready_reuse_no_distinct_new_mechanism_established",
+      "source_cases": [
+        "WAIT-FOR-HUMAN"
+      ]
+    }
+  ],
+  "selected": null,
+  "ranked": false,
+  "separate_retained_task": {
+    "id": "SUBSCRIPTION-MAINTENANCE",
+    "evidence": "evidence/082-analytics-needs.json",
+    "disposition": "separate_delivery_authorization_job_not_unified_with_transfer_or_wait",
+    "boundary": "Permission to edit recipients differs from creator execution identity. Correct copying or response token does not authorize delivery. Current nativeoption not established."
+  },
+  "coverage": {
+    "all_six_082_cases_preserved": true,
+    "original_case_ids": [
+      "DEV82-DEPENDENT-NATIVE-REBUILD",
+      "DEV82-GRADUAL-LINTER-ADOPTION",
+      "DUPLICATED-ASSET-ORGANIZATION",
+      "SUBSCRIPTION-MAINTENANCE",
+      "TRANSFER-LIBRARY",
+      "WAIT-FOR-HUMAN"
+    ],
+    "four_outcomes_not_four_new_scientific_families": true
+  },
+  "root_corrections": [
+    "Sonar2026.5 page already documents ruleprofiles/gates and several new-code definitions. Selecting admissionboundary alone is not new.",
+    "Wait/resume/revalidation/idempotency are ready native mechanisms, not extra algorithmic novelty.",
+    "Copy/transfer receipts do not create unavailable historicalsync or permissionauthority.",
+    "Source requests ground broader jobs, not demand for each exact authored proposal."
+  ],
+  "experimental_execution": "None",
+  "scientific_novelty": "unestablished; concrete operations are authored hypotheses, not validated algorithms or benefits",
+  "next_action": "Fresh bounded primary-method breadth scout grounded in real082 tasks, not further microfeature narrowing: three materially different donor fields (1) learning/representing program or diagnostic changes, (2) incremental computation/dependency representations, (3) interactive intent-to-executable transformation/specification. Prefer recent2025–2026 papers where relevant, but historical strongest ready method is allowed; deduplicate052/054/068–081 exactworks. Read one substantive method perfield with actual mechanism/input/output and evaluationlimits; explain transferable operation or ready reuse, not just toolname/abstract. Keep four083 outcomes and original alternatives visible; no winner or forcedSQLfit. Do not automatically audit artifacts, assemble fixtures or implement/run experiments. Missing data does not refute an idea, source omission does not prove novelty."
+}

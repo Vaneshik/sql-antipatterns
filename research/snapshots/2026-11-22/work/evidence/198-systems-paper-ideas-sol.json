@@ -1,0 +1,59 @@
+{
+  "id": "198-SYSTEMS-PAPER-IDEAS-SOL",
+  "status": "final/frozen",
+  "title": "Две paper-led возможности: затраты приложения и эволюция конфигурации",
+  "cards": [
+    {
+      "id": "P198-APPLICATION-COST-TO-CHANGE",
+      "title": "От профиля затрат к проверенному изменению backend-приложения",
+      "target_job": "Разработчик должен понять, где приложение тратит CPU/память и копирует данные, выбрать подходящую переделку и получить работающий более экономный вариант. Горячая строка и меньшая память сами не законченный результат.",
+      "paper": {
+        "title": "Triangulating Python Performance Issues with Scalene",
+        "authors": "Emery D. Berger, Sam Stern, Juan Altmayer Pizzorno",
+        "publication": "OSDI2023,July10–12; историческая peer-reviewed работа, не2026новинка.",
+        "url": "https://www.usenix.org/system/files/osdi23-berger.pdf",
+        "actual_read_scope": "Титул; introduction/CPU profiling156–213; copy volume415–429; selected evaluation setup476–478 и overhead table694–710; case studies711–763. Не весьpaper/артефакт.",
+        "mechanism": "Scalene различает Python/native/system time, memory и copy volume; для Python/native attribution использует задержку доставки sampling signals, для copying — sampling interposed memcpy. Заимствуется готовый profiler, не предлагается повторять его алгоритмы.",
+        "actual_evidence_limits": "Авторы сравнивают overhead/accuracy и сообщают external developer cases. Rich case связывает fine-grained time/copy profile с изменениями и reported45%runtime improvement. Это author/source evidence, не наш speedup, не universal causal proof и не замена independently checked behavior.",
+        "availability": "Open-source route заявлен вpaper; currentrepository/build/license здесь не аудитировались.",
+        "dedup": "REVISIT: Scalene уже вevidence/193-language-performance-ready-sol.json.198читаетpaperbody заново, не новое направление."
+      },
+      "plausible_artifact": "Инженерная среда или исследовательский набор завершённых performance-change задач: исходный workload/profile → поддержанные варианты реализации → проверяемое code change и полное сравнение приложения. Выходом является пригодный branch/release и материал о затратах, а не ещё profiler UI.",
+      "creative_conditional_transfer": "Заимствовать из incremental build/аналитических пакетов184/185явную структуру зависимостей результатов: профиль привязывается к операции/версии, code change запускает затронутые функциональные проверки и whole-workload comparison. Авторская гипотеза — такая связь уменьшает локально привлекательные, но бесполезные для приложения оптимизации. Автоматическое соответствие code→business expectations не предполагается; bindings задаются явно.",
+      "full_ready_equal_expert": "Scalene/py-spy/Memray при пригодности, application profiler/benchmark+tests, IDE/Git и равно информированный performance engineer. Разрешены тот же workload, source, требования, code alternatives, helpers и адаптивное исследование. Эксперт может сам организовать связанные tests/comparisons. Readycore может целиком покрыть workflow.",
+      "known_overlap_and_possible_redundancy": "БлизкоW175wholeworkload,C176data-pathvariants,P194resource-release и193profilingworkflow.198необъявляет новую composition; возможны инженерная интеграция или эмпирика полезности. Если nativeexpert и так доводит изменение до результата дешевле, reuse достаточно.",
+      "data_evaluation_feasibility": "Нужны несколько публичных либо независимо авторских приложений с workload/expectedbehavior и разными затратами, включая Python/native copies, не один hot-loop. Сравнивать фактические полезные операции/ресурсы и весь труд, setup/profiling overhead/review/testing включать. Papercases доступны как описания, полный task/oracle bundle не получен. Для одного человека реалистичны ограниченный runtime и поддержанные варианты изменений; универсальный автоматический optimizer слишком широк. В198нетruntime."
+    },
+    {
+      "id": "P198-CONFIGURATION-EVOLUTION-WORKSPACE",
+      "title": "Довести изменение конфигурации до проверенного поведения нужной версии сервиса",
+      "target_job": "Backend/platform engineer меняет рабочую конфигурацию или переносит её на другую версию. Нужно получить применимое изменение и требуемое поведение, отделяя явную ошибку значения, version-specific rule и средовую проблему.",
+      "paper": {
+        "title": "Large Language Models as Configuration Validators",
+        "authors": "Xinyu Lian, Yinfang Chen, Runxiang Cheng и соавторы",
+        "publication": "ICSE2025; DOI10.1109/ICSE55347.2025.00017 по титулу. Author-hosted publishedpaperPDF, не новыйpreprint.",
+        "url": "https://samchengcs.github.io/paper/lian2025large.pdf",
+        "actual_read_scope": "Титул/target scope118–161; Ciri method271–288, JSON/retry349–356, voting466–484; dataset construction543–575; selected real-world evaluation654–666,682–705. Не artifact/code audit.",
+        "mechanism": "Ciri строит prompts из config/diff, few-shot valid/invalid examples и extracted code context; повторяет запросы и агрегирует ответы с output checks. Это обучение по примерам во время inference, не fine-tuning и не гарантия политики.",
+        "actual_evidence_limits": "Авторы оценивают8 LLM и10 систем; реальный набор51 случаев не содержит valid negative cases, поэтому сам не даёт F1. Лучший source результат45 detected; environment-specific проблемы и configuration-triggered bugs вне target scope, dependency/version issues остаются трудными. Voting не устанавливает истинность.",
+        "availability": "Repohttps://github.com/xlab-uiuc/ciri заявлен вpaper, здесь не открыт; данные/версия/license/build толькоadvertised, не подтверждённоеreadyenvironment.",
+        "dedup": "Bounded localexacttitle/ctests/Scalene search показал193Scalene; полный registryabsenceaudit Ciri не выполнен, не claimnewlocal/globalnovelty."
+      },
+      "plausible_artifact": "Рабочее пространство эволюции конфигурации: изold/newversionconfig и независимо заданной задачи получить поддержанный configpatch, исполняемые projectchecks и проверенный выпуск либо конкретную unresolvedincompatibility. Не обещание «LLMвалидатор заменит тесты».",
+      "creative_conditional_transfer": "Перенести принцип различающих контрастов из192 DB triage: спорная находка валидатора направляет выбор конкретной native-проверки поведения нужной версии вместо автоматического отказа по voting. Ciri заимствуется как источник гипотез; проектные validators/tests и требования владельца задают проверку. Гипотеза — уменьшить лишние переписывания и ложные блокировки при том же завершённом изменении. Это условная интеграция, не доказанный новый active-learning метод.",
+      "full_ready_equal_expert": "Полный набор project schemas/native validators, version migration docs, configuration tests/staging/canary, Ciri при уместности и равно информированный platform expert. У него те же examples, code, requirements и environment; он вправе выбирать тесты, исправлять config и отклонять неподдержанную смену. Baseline не ограничен syntax checker или одним prompt.",
+      "known_overlap_and_possible_redundancy": "REVISIT099 interface evolution,188 migration и192 contrast selection. Config-diff validation core уже готов; проверка поведения среды сверх Ciri — авторская цель, не установленная missing feature конкурентов. Ctests OSDI2020 body не прочитан из-за доступа. Native pipeline+эксперт может полностью решать задачу.",
+      "data_evaluation_feasibility": "Нужны независимо заданные valid/invalid versioned changes, config/code и ожидаемое поведение, включая корректные нестандартные значения. Раздельно оценивать классификацию и успешный выпуск; ответ LLM не oracle. Controlled authored tasks допустимы;51 paper faults не готовое испытание whole job. Считать examples, model calls, staging/tests, review/deploy/rollback/maintenance. Одному автору разумен один ecosystem и прозрачный pipeline, не универсальная multi-cloud платформа. В198 model calls не выполнялись.",
+      "root_prior_art_correction": "Root отдельно прочитал Ciri VII1094–1152: авторы уже обсуждают dependency analysis, multi-agent+Ctest/Cdep, feedback, environment scripts, static/dynamic slicing и evolution-aware fine-tuning. Поэтому предложенная связь спорной находки с тестами/версиями — известное направление статьи, а не наш доказанный пробел. Вклад честно ограничивается конкретной инженерной интеграцией или сравнительной эмпирикой; source scope root не приписывается чтению этого агента."
+    }
+  ],
+  "actual_read_urls": [
+    "https://www.usenix.org/system/files/osdi23-berger.pdf",
+    "https://samchengcs.github.io/paper/lian2025large.pdf"
+  ],
+  "failed_routes": [
+    "https://www.usenix.org/system/files/osdi20-sun.pdf→https://files.usenix.org/s3fs-public/cdn/osdi20-sun.pdf:toolinaccessible, bodyнепрочитан"
+  ],
+  "discovery_only": "Поиски2025profiling/configuration иScalene использованы для выбораpaper; остальныеresults/news/secondarypagesнечиталиськакevidence.",
+  "execution": "Только paper bodies, selected local metadata и additive root prior-art correction; собственный JSON. Без runtime/install/artifact download/model calls/private/contact/shared/main edits. Результаты авторов не получены нами; глобальная новизна и польза не установлены."
+}

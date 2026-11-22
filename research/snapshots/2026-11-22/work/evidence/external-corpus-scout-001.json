@@ -1,0 +1,95 @@
+{
+  "at": "2026-11-22T00:35:32.561633+00:00",
+  "status": "Bounded external corpus scout; metadata and small text artifacts only; no dataset/runtime/DB download",
+  "candidates": [
+    {
+      "id": "C1",
+      "rank": 1,
+      "name": "WeTune real-application issue rewrites",
+      "repository_commit": "f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4",
+      "files": [
+        "https://github.com/WeTune/WeTune-code/blob/f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4/wtune_data/issues/issues",
+        "https://github.com/WeTune/WeTune-code/blob/f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4/wtune_data/schemas/discourse.base.schema.sql",
+        "https://github.com/WeTune/WeTune-code/blob/f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4/wtune_data/schemas/discourse.opt.schema.sql"
+      ],
+      "format": "50 TSV rows,6 fields: case id, app, transformation category, original application commit URL, before SQL, after SQL. Actual row count/shape checked locally. Seven applications; gitlab/discourse dominate.",
+      "provenance_example": "Case3 discourse DISTINCT elimination links commit5cef71e885004d32c5ee19382389773ecc80e6c8. This case has now been inspected and is development/exploration, not pristine heldout.",
+      "schema_constraints": "Per-app base/opt DDL. PostgreSQL Discourse dump inspected: explicit types/NOT NULL/extensions/sequence/deployment statements; constraints may occur later. base file read only first180001bytes and is incomplete local excerpt; opt full165330bytes downloaded but not fully read. Do not execute truncated excerpt or equate base/opt blindly.",
+      "labels": "Developer before/after commit and author-selected optimization category; not independent human semantic-equivalence labels. Validate that pair and chosen schema align.",
+      "real_vs_synthetic": "Queries originate real app commits; benchmark literals/normalized forms and generated data do not recreate production workload. No production rows required for small constraint-preserving tests.",
+      "postgres_feasibility": "Discourse raw schema is PostgreSQL-oriented; other apps can be other dialects. Extract exact referenced-table/constraint closure audibly; extension/function/default dependencies may require rejection or explicit adaptation. Preserve before/after and schema diff.",
+      "license": "WeTune top-level Apache2 read; embedded upstream application SQL/schema licenses not individually audited. Commit provenance lets future audit resolve original licensing. Do not assert Apache covers every upstream dump.",
+      "leakage": "WeTune already informed literature, DISTINCT/JOIN families overlap authored fixtures. Whole app/commit-family split required; exclude inspectedcase3 and paper-running examples. Do not call externally authored pairs independent labels."
+    },
+    {
+      "id": "C2",
+      "rank": 2,
+      "name": "WeTune-vendored Calcite rule-test pairs",
+      "repository_commit": "f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4",
+      "files": [
+        "https://github.com/WeTune/WeTune-code/blob/f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4/wtune_data/calcite/calcite_tests",
+        "https://github.com/WeTune/WeTune-code/blob/f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4/wtune_data/schemas/calcite_test.base.schema.sql",
+        "https://github.com/WeTune/WeTune-code/blob/f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4/wtune_data/calcite/calcite.patch"
+      ],
+      "format": "464 lines in downloaded query file, interpreted paired lines by repository documentation:232 expected-equivalent pairs. Schema1111bytes fully read.",
+      "schema_constraints": "EMP/DEPT primary keys, EMP.deptno FK, explicit nullability; schema contains MySQL-style backticks/tinyint and non-PostgreSQL test syntax.",
+      "labels": "Optimizer-test expected rewrite equivalence under fixture semantics. Not anti-pattern truth or performance benefit labels.",
+      "real_vs_synthetic": "Curated optimizer regression tests, not real application workload.",
+      "postgres_feasibility": "Small schema/generated instances possible without production data; requires explicit dialect/type adaptation. VALUES, generated aliases, functions and labels may be unsupported. Record all preflight misses, do not silently normalize semantics.",
+      "license": "WeTune Apache2 and upstream Apache Calcite Apache2; preserve upstream notices and exact source/test provenance; old vendor snapshot is not Calcite1.42 baseline.",
+      "leakage": "High overlap with source-audited families009 and baseline010; use as compatibility/regression control. Avoid presenting existing DISTINCT/JOIN/UNION family successes as independent discovery or untouched heldout."
+    },
+    {
+      "id": "C3",
+      "rank": 3,
+      "name": "SQLCheck GitHub SQL query benchmark",
+      "files": [
+        "https://arxiv.org/html/2004.10232#S8.SS1",
+        "https://github.com/georgia-tech-db/sqlcheck-feedback"
+      ],
+      "read_scope": "Primary SQLCheck002 source registry plus fresh author-linked feedback README; current feedback tree shows images/LICENSE/README, not benchmark files.",
+      "schema_constraints": "Paper explicitly says large GitHub SQL corpus lacks associated databases. Concrete complete query+schema+labels artifact was not located in this bounded search.",
+      "labels": "Detection counts/manual selected-type assessment are not final-rewrite equivalence labels.",
+      "real_vs_synthetic": "Extracted repository SQL is application-derived, but extraction can include examples/tests; corpus is not production execution trace.",
+      "postgres_feasibility": "Insufficient schema/constraint provenance for proof-dependent PostgreSQL evaluation without substantial reconstruction.",
+      "license": "Feedback repository Apache2 does not establish licenses for original collected query corpus.",
+      "decision": "Do not select for immediate H1 evaluation; preserve as future detection-only lead with missing-artifact status."
+    }
+  ],
+  "sqlwitness_not_a_corpus": {
+    "commit": "bab13266a12694e890d9f85033a396b7d92641c4",
+    "url": "https://github.com/wanteatfruit/SQLWitness/blob/bab13266a12694e890d9f85033a396b7d92641c4/README.md",
+    "scope": "README181–228 fresh web read; local official tree",
+    "finding": "Official code repository explicitly excludes benchmark data. example.py is a toy boundary pair, not independent real SQL corpus. Permanent paper artifact zenodo23396996 is a lead only; not downloaded or contents verified.",
+    "use": "Possible future instance generator on selected C1/C2 pairs, not an additional external-label source."
+  },
+  "derived_material_warning": {
+    "url": "https://github.com/WindOctober/Logos/tree/6cac2875958865fdee3d922e9452bf92a3ddb8a0/benchmarks/core/wetune",
+    "read_scope": "core README, ingestion.json, wetune/schemas/core/README.md small files",
+    "finding": "Convenient normalized WeTune DDL has matching semantic sidecars, and DDL alone intentionally omits constraints/type details. Useful adapter reference, not an independent corpus. No inherited MIT blanket license: upstream files/sidecars have their own provenance; VeriEQL components retain restrictive license."
+  },
+  "selection_plan": [
+    "Prefer C1, cap initial study at12 original pairs from2 whole heldout applications chosen by deterministic hash after parser/schema feasibility criteria freeze. Use one separately declared development app; do not repeatedly resample heldout apps to obtain success.",
+    "Preserve original pair, application commit, raw schema SHA and selected schema variant. Adapt only a declared syntax-only subset; reject semantic/type/constraint changes into a separate adaptation queue.",
+    "Preflight all selected IDs without using Analyzer verdicts or measured benefit as inclusion criteria. Unsupported/crash/timeout/schema-missing outcomes remain in the denominator.",
+    "Split by application plus original commit/query-template equivalence class; normalize fingerprints to detect duplicates across papers/Calcite mirrors and authored cases. Family overlap is reported, not erased by changing aliases/literals.",
+    "Freeze generated-data seeds and witness budget; enforce actual catalog constraints. Query agreement is finite-instance evidence; preserve separate expected-equivalence-from-source and verified/refuted/unknown statuses.",
+    "For H1, select only pairs whose actual project transformation yields premise-bearing opportunities; first report opportunity prevalence across all12. Do not fabricate duplicate indexes then claim external opportunity prevalence. Any injected alternative evidence is a separately marked controlled perturbation of external schema.",
+    "Use C2 separately as curated compatibility stratum; never pool its success rate with real-app C1 and call the total representative real SQL accuracy.",
+    "No independent human labeling claimed. Future semantic adjudication must name assessors/procedure or remain source-derived expectations with target-engine checks."
+  ],
+  "next_bounded_step": "Manifest-only inventory for C1 with uninspected app IDs, raw before/after/schema hashes and constraint closure; no runtime yet. Final choice depends on feasible schema/type support, not on favorable solver outcomes.",
+  "local_download_limits": "Largest sampled base schema was capped180001bytes and marked truncated; no production data, SQLite app database or full WeTune reproduction images downloaded.",
+  "evidence_hashes": {
+    "evidence/scout001/corpus-logos-benchmarks_core_README.md": "821dde89351144c0cc00bff19182ebfe5d633a8e78c482ae44b0e2ac909fbf30",
+    "evidence/scout001/corpus-wtune_data_calcite_calcite_tests": "c6bbe11c08b96d162bb283bbfe6671e276b5603e826ede3a508fd5bc8d63fe4a",
+    "evidence/scout001/corpus-wtune_data_issues_issues": "2e28747213589da7dd74bbe637c92aea9d07e7917fcb13ce2e870f00a8b1b28b",
+    "evidence/scout001/corpus-wtune_data_schemas_discourse.opt.schema.sql": "6803f00a04909e874b345b9bd05496bec2c8dbbdf8831f09c363daf4e66b9a99",
+    "evidence/scout001/corpus-wtune_data_schemas_calcite_test.base.schema.sql": "663891b4ae3109f284ae6649860313e7ffcc8dd116221bbc4c53545fa65d000e",
+    "evidence/scout001/corpus-logos-benchmarks_core_wetune_schemas_core_README.md": "0ce2a6edd0f95c5d098a8ac490c6439ff99c9db999adadfe34a05fa0ff9ddf3b",
+    "evidence/scout001/corpus-LICENSE": "4440846c811e46c5f679cb57ed815eb66a7f263397a68541102a283d17caa5cb",
+    "evidence/scout001/corpus-wtune_data_schemas_discourse.base.schema.sql": "7fc47790c1b69dda6fe77af98bfdb092e37a50b706a68d018e831ed7efee8e63",
+    "evidence/scout001/corpus-logos-benchmarks_core_ingestion.json": "bcafbf50b0a1467d21b3d4c559facabcd6463f12049a5e06eb9b1794c5451536",
+    "evidence/scout001/corpus-README.md": "077577afc32e03481e5bb069aaa91de0328ad676c2fe7d49c3516120ed3d6d91"
+  }
+}

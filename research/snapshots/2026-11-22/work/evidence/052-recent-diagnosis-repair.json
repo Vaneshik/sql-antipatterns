@@ -1,0 +1,108 @@
+{
+  "cycle": 52,
+  "topic": "Recent SQL diagnosis/repair/analysis: three different methods",
+  "read_date": "2026-11-22",
+  "scope": "Three newly inspected primary works, capped after broad search. Abstract plus actual mechanism/evaluation sections read, publication/version checked. No tool installation, model call, SQL execution, new corpus, prototype, full repository audit or email submission.",
+  "newness_check": "Title/identifier search over previous evidence found no prior substantive entry for these three works. Previously read I-Rex, MIRA, SemConT, CODD and2026 feedback-driven optimization were excluded. New here means new to this research log, not novel work by us.",
+  "works": [
+    {
+      "id": "SWE-SQL-BIRD-CRITIC",
+      "title": "SWE-SQL: Illuminating LLM Pathways to Solve User SQL Issues in Real-World Applications",
+      "date_version_status": {
+        "first_preprint": "2025-06-23",
+        "mechanism_version_used": "arXiv2506.18951v4,2026-01-24; initial v2 reading was followed by current v4 sections, not silently presented as latest",
+        "publication": "NeurIPS2025 main conference, confirmed in official proceedings;2026 arXiv revision is not a new2026 publication",
+        "proceedings_url": "https://proceedings.nips.cc/paper_files/paper/2025/hash/8bfbf4ec87e1e331f0b1adc483b53b6b-Abstract-Conference.html",
+        "version_history_url": "https://arxiv.org/abs/2506.18951"
+      },
+      "sources_read": [
+        {"url": "https://arxiv.org/html/2506.18951v4", "scope": "Abstract87–92;§2 lines112–116;§3 lines117–149;§4 lines153–167;§5.1–5.2 lines187–201;AppendixD448–454. Earlier v2§3/AppendixC also read, not used as an unversioned current claim."},
+        {"url": "https://bird-critic.github.io/", "scope": "Release/data descriptions10–15, current news26–37, GT SQL/test-case access38–40. Not a leaderboard reproduction or downloaded dataset inventory."}
+      ],
+      "source_facts": {
+        "problem": "Repair an issue SQL using its natural-language problem/intent and schema, rather than generate SQL from scratch.",
+        "mechanism": "Human annotators reconstruct forum issues in adapted databases, annotate solution SQL and task-specific Python/SQL tests, then cross-review and red-team tests. SQL-Rewind separately mutates accepted queries into synthetic training issues. f-Plan uses solution-derived debugging plans to collect successful training trajectories.",
+        "evaluation_unit": "Paper benchmark:530 PostgreSQL and570 multi-dialect tasks. Task success requires passing all its curated tests; query results, state changes and explicit feature constraints use different checks.",
+        "limits": "Reconstructed scenarios are not original app reproductions. A passing finite test suite is not universal correctness, preserved original intent by proof, or developer-utility evidence. No scores reproduced here."
+      },
+      "availability": "Official site advertises public PG/Multi datasets and code, but explicitly omits sol_sql and test_cases from public data and offers them by email. No email sent; no complete gold/test package acquired. Current release descriptions and paper counts are kept separate from future downloaded-file counts.",
+      "authored_transfer": {
+        "idea": "Make the action's correctness goal explicit in a diagnostic: preserve a query's behavior when optimizing, or satisfy an independently stated issue expectation when repairing it. Attach the corresponding check rather than equating executable SQL with a correct fix.",
+        "possible_rq": "For eligible PostgreSQL issue tasks, does exposing a violated expectation and a scoped diagnostic help produce a passing repair compared with the same SQL/schema/tests and ordinary error feedback?",
+        "strong_baseline": "Existing BIRD-Fixer/SQL-Act or a plain issue-and-test repair workflow given exactly the same context and action budget; not a syntax-only baseline.",
+        "data_gap": "Gold/test access and per-task scope eligibility remain missing.051 SQLx legal mapping tests lack independently stated repair tasks; they cannot substitute for this benchmark.",
+        "falsifier": "Same-input native tests/error feedback yield the same repair success and effort, or task access/eligibility is too narrow. Then reuse the benchmark protocol instead of inventing a new issue-resolution framework.",
+        "project_fit": "The current one-query editor can present a task-specific check, but arbitrary DML/DDL agent repair is a major scope expansion. Semantic-preserving rewrites cannot be assumed to repair wrong user intent.",
+        "novelty": "UNKNOWN; executable repair evaluation and solution-guided training already exist. Our possible contribution would require a distinct tested diagnostic intervention."
+      }
+    },
+    {
+      "id": "DBRIDGE",
+      "title": "Pointer Analysis for Database-Backed Applications",
+      "date_version_status": {
+        "publication": "PACMPL9, PLDI2025, Article204; author PDF publication monthJune2025, publisher metadata gives13June2025",
+        "doi": "10.1145/3729307",
+        "publisher_url": "https://doi.org/10.1145/3729307",
+        "author_pdf": "https://cs.nju.edu.cn/tiantan/papers/pldi2025.pdf"
+      },
+      "sources_read": [
+        {"url": "https://cs.nju.edu.cn/tiantan/papers/pldi2025.pdf", "scope": "Abstract/frontmatter;§3 DB-Micro p7;§4 overview pp7–8/Fig3;§6/§6.1 p15/Fig5;Data-Availability statement. PDF text extracted locally; full pages8 and15 rendered and visually inspected."},
+        {"url": "https://doi.org/10.1145/3729307", "scope": "Publisher metadata/data-availability search result read; direct open403. Author PDF supplied the full mechanism/evaluation content."}
+      ],
+      "source_facts": {
+        "problem": "Recover value flow across Java code, database APIs/frameworks and SQL, rather than treating SQL as an isolated string.",
+        "mechanism": "Application pointer analysis feeds API callsites/argument relations into framework models. JDBC/JPA/Spring Data semantics produce Java-referencing SQL; database abstractions return result/value-flow effects to the application analysis.",
+        "evaluation_unit": "DB-Micro contains824 constructed cases with expected Java-to-database value-flow JSON. A case passes only when captured flow matches its ground truth; authors report721 passing. This is not824 application bugs or user-intent labels.",
+        "limits": "The paper reports unsupported complex expressions/Criteria queries. Its constructed-flow evaluation does not establish arbitrary business-intent inference, every framework's coverage, or our DBeaver diagnostic utility. Nothing reproduced here."
+      },
+      "availability": "Paper declares code, DB-Micro, app artifacts and evaluation scripts at https://doi.org/10.5281/zenodo.15171408, with extra formal/benchmark material at https://doi.org/10.5281/zenodo.15167168. The first landing-page open was inaccessible in this tool; payload contents/dependency closure were not inspected. Availability here is an author statement plus artifact references, not a verified local package.",
+      "authored_transfer": {
+        "idea": "Bind a SQL warning to the actual consumer field/API via existing cross-language flow machinery, exposing whether a proposed action concerns query behavior or application consumption.",
+        "possible_rq": "On supported Java access sites, can source-bound RelNode diagnostics reduce wrong-layer advice compared with DBridge flow output plus an ordinary manual mapping checklist?",
+        "strong_baseline": "DBridge or another existing API-aware static analysis plus direct SQL/caller inspection with identical source and framework models. A new graph alone is not the contribution.",
+        "data_gap": "051 verifies two Rust SQLx source examples, not Java cross-layer ground truth; DB-Micro could supply flow labels only after package inspection. Business repair intent, actual warning outcomes and human task cost remain separate inputs.",
+        "falsifier": "Ready static-flow output and a plain source link already provide the same action, or relevant consumers cannot be resolved reliably. Then reuse existing analysis and keep the editor feature small.",
+        "project_fit": "New application-code/framework inputs are required beyond a single SQL/RelNode. Static consumer binding is materially different from inventing query intent from SQL types.",
+        "novelty": "UNKNOWN; comprehensive Java-to-database value-flow analysis is direct prior art. Only a distinct editor integration/evaluation could remain."
+      },
+      "local_pdf": {"file": "052-literature-files/dbridge-pldi2025.pdf", "bytes": 1051726, "sha256": "9f084810b4f8db9f7e2a947266c42fd63e2efbbd4195078230e4a83ebaade0e6"}
+    },
+    {
+      "id": "POLYGON",
+      "title": "Polygon: Symbolic Reasoning for SQL using Conflict-Driven Under-Approximation Search",
+      "date_version_status": {
+        "preprint": "arXiv2504.06542v1,2025-04-09; only version listed at read time",
+        "publication": "PACMPL9, PLDI2025, Article200,June2025; confirmed by paper frontmatter and official PLDI program",
+        "doi": "10.1145/3729303",
+        "version_url": "https://arxiv.org/abs/2504.06542",
+        "venue_url": "https://pldi25.sigplan.org/track/pldi-2025-papers"
+      },
+      "sources_read": [
+        {"url": "https://arxiv.org/html/2504.06542v1", "scope": "Abstract45–48;§2 concrete counterexample/UA overview185–207;§3.5–3.6 Algorithm1/2 lines334–405;§3.8 theorem scope479–484;§4 dataset construction500–525."},
+        {"url": "https://github.com/polygon-sql/polygon", "scope": "Official README prerequisites191–221, equivalence-refutation example222–245 and reuse pointer248–250. No code or benchmark payload audit."}
+      ],
+      "source_facts": {
+        "problem": "Generate a database that makes multiple query outputs satisfy an explicit condition, including inequality or candidate separation.",
+        "mechanism": "Search operator-level under-approximations of SQL semantics. Satisfiable models produce input rows; unsatisfiable cores identify conflicting choices to revise while adding remaining AST nodes. Completeness statements are relative to the presented semantics, not every PostgreSQL behavior or arbitrary input bound.",
+        "evaluation_unit": "24,455 query pairs reused from VeriEQL plus6,720 constructed disambiguation tasks. Candidate classes use bounded equivalence reasoning. Refutation solvability is unknown for many pairs; lack of a found counterexample is not an observed correctness label.",
+        "limits": "No local timing/results reproduced. Generated synthetic distinctions do not determine which outcome a user intends, and modeled SQL must not be silently equated with native PostgreSQL semantics."
+      },
+      "availability": "Official public repository has generator/benchmark directories, README and example.py. Its documented setup uses Python/Z3 and MySQL/MariaDB; it is not a verified PostgreSQL-ready drop-in. No installation, benchmark download or example execution performed.",
+      "authored_transfer": {
+        "idea": "Replace manually authored contrast fixtures with a ready distinguishing-input generator for explicitly supported SQL candidates, then let the developer inspect candidate result differences. Retain NONE/UNKNOWN intent and separate synthetic from production rows.",
+        "possible_rq": "Does automatic constraint-valid contrast generation help distinguish eligible warning alternatives beyond fixed small examples and ordinary result preview, with generation/verification cost included?",
+        "strong_baseline": "Polygon's existing generator unchanged, a fixed-fixture/manual-preview baseline and an existing bounded checker at the same candidate/data/time budget. New example generation itself cannot be claimed as our invention.",
+        "data_gap": "051 consumer tests supply expected values, not ambiguous intent candidates or PostgreSQL-validated generated states. Need supported feature mapping, authoritative schema constraints and independently supplied intended choices before a utility claim.",
+        "falsifier": "Ready generator plus ordinary preview does equally well, generated cases violate backend/constraint assumptions, or users cannot resolve intent from the examples. Avoid adding a new symbolic framework to rescue a null result.",
+        "project_fit": "Closer to single-query diagnostics than whole-app analysis, but multiple candidate SQLs and synthetic data are extra inputs/outputs. This is not another automatic NULL/rewrite grid.",
+        "novelty": "UNKNOWN; semantic input generation, refutation and candidate disambiguation already have a concrete recent implementation. A useful diagnostic interaction would still need independent evidence."
+      }
+    }
+  ],
+  "comparison": [
+    {"work": "SWE-SQL", "developer_action": "Repair a stated issue", "method": "Task-specific executable acceptance tests", "artifact": "Issue/schema/solution/tests", "051_gap_addressed": "Adds a repair goal, not merely legal API/type examples; gold/test access still missing"},
+    {"work": "DBridge", "developer_action": "Locate SQL-to-code impact/consumer", "method": "Cross-language static value flow", "artifact": "Application/API/database flow labels", "051_gap_addressed": "Can potentially acquire source binding; does not supply business intent"},
+    {"work": "Polygon", "developer_action": "Inspect a distinguishing SQL example", "method": "Symbolic input generation", "artifact": "Database rows plus candidate outputs", "051_gap_addressed": "Can potentially create discriminating data; does not declare the intended outcome"}
+  ],
+  "disposition": "Keep three distinct alternatives visible; no winner, immediate prototype or new mandatory research platform selected. Existing methods are ready baselines to borrow, while original contribution and practical utility remain unestablished."
+}

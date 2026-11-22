@@ -1,0 +1,145 @@
+{
+  "id": "B143-OBSERVABILITY-DELIVERY-AND-INCIDENT-COMMUNICATION",
+  "title": "Две законченные incident-задачи: восстановить наблюдаемость и довести внешнюю коммуникацию",
+  "cycle": 143,
+  "date_read": "2026-11-22",
+  "scope": "Широкая ротация двух разных работ, не новая incident platform. Четыре содержательно прочитанных primary documentation URLs; это practitioner workflows, не новые participant studies или подтверждённые собственные incidents.",
+  "dedup": {
+    "actual_local_scope": [
+      "evidence/138-macro-reconciliation-sol.json: полные строки S107-INCIDENT-RELIABILITY,S107-DISTRIBUTED-CONSISTENCY-RECOVERY,S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+      "evidence/139-security-methods-sol.json",
+      "evidence/140-language-security-operation-sol.json",
+      "evidence/141-network-task-sol.json",
+      "evidence/142-network-method-sol.json",
+      "sources.json,evidence/*.json,reports/*.md: targeted searches по exact docs URLs и Collector troubleshooting/PagerDuty/Statuspage/postmortem/Canopy/incident communication"
+    ],
+    "known_overlap": "Google SRE incident-response уже primary anchor107; SLO alerting/Coz136/137, RETRO/Ray136, cross-layer spans050 и protocol/network transitions131–142 известны. Ниже не объявляются две новые macro-families.",
+    "rotation": "Меняются два результата работы: фактическая доставка нужного observability data и выпущенная корректная customer communication. Не оптимизация hotspot, новый paging threshold, восстановление прежнего distributed computation или selective replay."
+  },
+  "cards": [
+    {
+      "id": "O143-RESTORE-TELEMETRY-DELIVERY",
+      "title": "Восстановить доставку нужных сигналов через observability pipeline",
+      "actor_job": "Observability/SRE-инженер должен найти и устранить разрыв в цепочке приёма, обработки и экспорта telemetry, сохранив необходимые sampling/redaction/routing rules. Конец работы — нужные данные видны в целевом backend в заданных условиях, а не просто запущенный Collector.",
+      "provenance": "Реальная practitioner-documented эксплуатационная задача из официального OpenTelemetry troubleshooting workflow. Не выдана за новый firsthand incident account: bounded GitHub search не завершён выбранным подходящим account без ухода в отдельную bug family.",
+      "primary": [
+        {
+          "url": "https://opentelemetry.io/docs/collector/troubleshooting/",
+          "kind": "Официальный operational workflow",
+          "date_version": "Moving docs просмотрены 2026-11-22; footer Last modified 2026-03-01. Sample component output 0.96.0 — пример, не current release/install.",
+          "actual_read_scope": "Lines38–129 local exporter/Zipkin example;130–135 available-component command contract;220–311 extensions, per-hop checklist и receive/process/export/drop/control issues. Большой sample component inventory не полноценный compatibility audit.",
+          "method": "Проверять путь по hops, использовать Collector logs/internal telemetry/zPages и небольшой контролируемый payload с debug exporter; различать ingest, transformations и export, затем исправлять подходящую конфигурацию/ресурсы/доступность destination и проверять результат.",
+          "example_limit": "В docs payload и показанные illustrative logs не образуют проверенную нами identity/count-matching fixture; их строки не стали независимым delivery oracle."
+        },
+        {
+          "url": "https://opentelemetry.io/docs/collector/internal-telemetry/",
+          "kind": "Официальная instrumented workflow/interpretation guide",
+          "date_version": "Moving docs; footer Last modified 2026-11-20. Есть version-specific schema/metric caveats; installed Collector не проверен.",
+          "actual_read_scope": "Lines57–137 internal telemetry/config/version boundary;391–428 metric ownership/trace stability;490–520 queue,receive,export,dataflow interpretation. Не full metric/code audit.",
+          "method": "Сопоставлять queue/failure/ingress/egress signals с известным путём и временным окном; учитывать expected activity, transformations и delay, а при необходимости проверять arrival/query visibility у destination. Send failures могут быть retried; один count ratio не устанавливает loss.",
+          "evaluation_scope": "Это guidance и examples, без сравнительного user study/benchmark в прочитанных sections. Источник не доказывает эффективность предлагаемой ниже адаптации."
+        }
+      ],
+      "operation": {
+        "input": "Topology/config/version pipeline, ожидаемый workload/сигналы, intentional transformations, destination visibility requirements и разрешённый диагностический доступ.",
+        "action": "Пройти полный native diagnostic workflow, проверить отдельно этапы и destination, внести подходящее исправление и повторить проверку. Не отключать filter/redaction просто ради появления большего числа spans.",
+        "output": "Исправленная pipeline configuration/deployment и наблюдённая доставка independently expected data для заданной работы; либо установленное ограничение/следующий ответственный шаг при отсутствии нужного доступа.",
+        "distinction": "Collector health, successful export, durable backend storage и query-visible telemetry — разные outcomes. Отсутствующий span не доказывает отсутствие application event; count mismatch не автоматически потеря."
+      },
+      "ready_whole_expert": "Полный OpenTelemetry Collector configuration+internal telemetry+debug exporter/zPages+backend queries и опытный инженер с теми же configuration/history/workload expectations/access. Native expert вправе проверять hops адаптивно, исправлять routing/resources/endpoint, учитывать processing semantics и повторять end-to-end tests. Это существенно более сильный comparator, чем один dashboard или generic log classifier.",
+      "borrow_hypothesis": {
+        "classification": "KNOWN_CORE_REUSE; возможна engineering/empirical ВКР, не новый диагностика-алгоритм.",
+        "constructive_operation": "Авторская идея — инструмент сопровождения полного pipeline change: из фактического route и явно заданных retain/drop/redact expectations подготовить конкретные safe probe inputs и native hop/destination checks, затем обновлённую конфигурацию с исполнимой проверкой результата. Содержательная работа — проверять нужную наблюдаемость после изменений, не рисовать общий health score.",
+        "authored_unexecuted_contrast": "Потенциальная польза при нескольких Collectors, ответвлениях и intentional sampling: expected observation зависит от route и обработки. Native fully sufficient, если один известный hop и штатный debug exporter/обычная backend query уже быстро подтверждают правильную доставку. Если private payload нельзя безопасно раскрывать в debug logs, этот диагностический приём не переносится напрямую.",
+        "independent_outcome": "Controlled task specifications допустимы: исходные события, необходимое сохранение/удаление полей, допустимая выборка/маршрут, окно и ожидаемая destination visibility фиксируются независимо от наблюдённого output. Проверять restored required observations и unintended disclosures/transformations отдельно. Finite probes не доказывают полноту произвольного production workload.",
+        "full_costs": "Подготовка/проверка route и oracle, разрешённая instrumentation, probe generation, диагностическая нагрузка/хранение/redaction, время обработки/очередей, setup/version matching, исправление и сопровождение checks. Получение дополнительной информации учитывается отдельно от её представления.",
+        "cheap_falsifier": "Native engineer с теми же expectations/config/signals завершает восстановление не хуже и дешевле, либо generated checks пропускают требуемый route/drop/redaction error — новая прослойка не даёт заявленной пользы. Можно получить честный reuse-only/negative empirical result.",
+        "materials_unknown": "Docs и literal примеры доступны; complete task bundle с independently fixed transformations/backend state и runnable installation не проверен. Нет наших runs, конкретного восстановленного сервиса или measured human benefit. Отсутствие готовых данных сейчас не требует production-only gate."
+      },
+      "overlap_distance": "S107-INCIDENT-RELIABILITY и data-pipeline/repro lineages известны; OTel spans050 уже known component, но здесь чинится сам delivery path, не локализуется application root cause и не ускоряется функция Coz. Standalone observability tooling/empirical ВКР; SQL необязателен, DBeaver analyzer не содержит этого runtime."
+    },
+    {
+      "id": "O143-COMPLETE-EXTERNAL-INCIDENT-COMMUNICATION",
+      "title": "Сообщить потребителям фактический impact и довести сообщения до подтверждённого завершения",
+      "actor_job": "Communications lead/customer liaison должен выпустить понятные, своевременные и разрешённые сообщения о затронутых функциях/регионах, изменениях impact и восстановлении. Конец работы — согласованный public/customer update lifecycle, а не один alert, внутренний incident log или postmortem draft.",
+      "provenance": "Primary practitioner guidance PagerDuty и официальный Statuspage product workflow. Это не newly observed demand/interview и не controlled effectiveness evidence. Broad incident-response107 уже покрывал роли/координацию; новая карточка уточняет другой finished output, не новую семью по названию.",
+      "primary": [
+        {
+          "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/external-comms",
+          "kind": "Официальный practitioner process",
+          "date_version": "Moving current guide, просмотр 2026-11-22; дата публикации/immutable revision не установлена.",
+          "actual_read_scope": "Body lines81–135: public-communication criteria,initial/scoping updates, periodic/long-incident handling иresolution. Linked role descriptions/postmortem chapters не читались.",
+          "method": "Заранее согласовать критерии публичного сообщения и templates; первоначально подтвердить investigation, затем уточнять customer impact/components/regions и next-update expectation. Guide рекомендует свой cadence и отдельную коммуникацию contractual customers. Финальный update следует после подтверждённого IC recovery и отмечает data loss/lingering corruption.",
+          "evaluation_scope": "Нормативный practitioner workflow, не опубликованное сравнительное исследование. Рекомендованные интервалы не универсальный SLA и не наш независимо заданный task oracle."
+        },
+        {
+          "url": "https://support.atlassian.com/statuspage/docs/create-an-incident/",
+          "kind": "Официальный native publication workflow",
+          "date_version": "Statuspage Cloud moving docs, просмотр 2026-11-22; plan/runtime/version не проверены.",
+          "actual_read_scope": "Body lines137–192: create flow,name/status/message/components/subscriber notifications и 4 статуса. Other linked integrations/template/update APIs не открывались.",
+          "method": "Пользователь выбирает incident status/message/affected components и notifications; native UI публикует incident на status page. При создании/обновлении задаются Investigating/Identified/Monitoring/Resolved; компонентные подписки имеют plan boundary.",
+          "evaluation_scope": "Documented capability, не observed delivery всех subscribers, не автоматическое определение истинного impact/root cause и не наша product trial."
+        }
+      ],
+      "operation": {
+        "input": "Проверенные факты impact/recovery с ответственными ролями, organization communication criteria, аудитории/каналы и разрешённая к раскрытию информация.",
+        "action": "Команда выбирает подходящий stage, готовит и выпускает конкретные audience-appropriate updates штатными средствами, пересматривает их по новым проверенным фактам, завершает после подтверждённого recovery и явно сообщает остаточные последствия.",
+        "output": "Опубликованная последовательность корректных customer messages/status updates с согласованной scope/next-step информацией. Это отдельное действие от технического восстановления; статус Resolved в UI сам по себе сервис не восстанавливает.",
+        "distinction": "Подтверждённый symptom/impact, гипотеза root cause и фактическое recovery не смешиваются. Наличие красивого template или delivery request не доказывает факт, правомерность раскрытия либо прочтение получателем."
+      },
+      "ready_whole_expert": "Полная native Statuspage/PagerDuty communications процедура, templates, роли liaison/IC, действующие аудитории/каналы и опытный communicator с теми же fact stream, clocks, impact definitions и disclosure policy. Baseline может публиковать, исправлять и завершать updates, а не только показывать raw technical logs. Manual+native workflow может полностью решить задачу.",
+      "borrow_hypothesis": {
+        "classification": "KNOWN_PROCESS_AND_PUBLICATION_REUSE; engineering либо empirical contribution допустимы, новая communication algorithm не установлена.",
+        "constructive_operation": "Авторская идея — привести evolving impact facts к исполнимой публикации в нескольких существующих каналах с разными scope/disclosure constraints: подготовить конкретные native drafts, связать изменившиеся факты с нужными исправлениями сообщений, затем выпустить разрешённые updates штатным workflow. Результат — реальные audience messages, не новый ledger или обязательная очередь подтверждений.",
+        "authored_unexecuted_contrast": "Потенциальная польза: региональная деградация сузилась, но часть данных ещё восстанавливается; public update и отдельное contractual сообщение должны сохранить разные разрешённые подробности и не объявить всё Resolved преждевременно. Native fully sufficient: один канал/компонент с готовым template и опытным liaison. Если достоверные impact facts или политика раскрытия отсутствуют, автоматическая публикация не обоснована.",
+        "independent_outcome": "До любых drafts фиксировать controlled scenario timeline, разрешённые аудитории/факты, допустимые claims и требования обновления. Проверять точность/полноту impact, отсутствие неподтверждённых cause/recovery claims, допустимое раскрытие и время корректного уведомления. Отдельная recipient task может проверить правильный выбор contingency; публикация/удовлетворённость не равны этому исходу.",
+        "full_costs": "Подготовка roles/templates/audiences и policy, получение/проверка facts, выбор и выполнение channel delivery, человеческая редактура/исправления, subscriptions/plan/setup, handoffs и сопровождение. Не приписывать эффект новой UI информации, которой baseline не получил.",
+        "cheap_falsifier": "Полный native communicator с теми же facts/policy/tools делает столь же точные своевременные updates при меньшем труде; либо новая интеграция увеличивает false-resolution/disclosure/conflicting-impact ошибки. Тогда reuse-only или отрицательная эмпирика, без поиска микрофичи для сохранения novelty claim.",
+        "materials_unknown": "Процедуры/формы доступны; полный текущий multi-channel API/account/plan setup, real incident facts/recipient outcomes и наш deployed workflow не проверены. Constructed independently fixed timelines/tasks допустимы. Документация не источник разрешения писать внешним получателям; здесь публикаций не было."
+      },
+      "overlap_distance": "Возврат broad S107-INCIDENT-RELIABILITY/Google SRE 107 и handoff/collaboration families, но output внешняя коммуникация, не learning, принятое решение, SLO paging, Coz intervention или RETRO replay. Standalone HCI/devops engineering/empirical ВКР; SQL/DBeaver связь необязательна."
+    }
+  ],
+  "actual_read_urls": [
+    "https://opentelemetry.io/docs/collector/troubleshooting/",
+    "https://opentelemetry.io/docs/collector/internal-telemetry/",
+    "https://docs.pagerduty.com/ops-guides/incident-response-guide/external-comms",
+    "https://support.atlassian.com/statuspage/docs/create-an-incident/"
+  ],
+  "discovery_only": [
+    {
+      "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/52531",
+      "scope": "Search-result request оpartitioning/aggregation, не выбран как evidence telemetry repair; body/comment metadata/fix не исследовались."
+    },
+    {
+      "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/53162",
+      "scope": "Search-result code-level timestamp report, не выбран; linked code/patch не читались. Не подменять broad pipeline job одним microbug."
+    },
+    {
+      "scope": "GitHub search также вернул огромный weekly-report body; он не разбирался как task/corpus, truncated output не полноценное чтение."
+    },
+    {
+      "url": "https://sre.google/workbook/incident-response/",
+      "scope": "Известный107primary anchor, в143 не перечитан как новый URL/новая family."
+    },
+    {
+      "scope": "Search snippets Reddit/vendor news/other docs не стали primary task evidence или prevalence/current-gap claims."
+    }
+  ],
+  "execution": {
+    "runtime": false,
+    "install": false,
+    "traffic": false,
+    "config_changes": false,
+    "incident_communications_sent": false,
+    "prototype": false,
+    "private_data": false,
+    "participants": false,
+    "outreach": false,
+    "source_project_edits": false,
+    "shared_maps_state_edits": false,
+    "external_writes": false,
+    "actual": "Локальная сверка карты, публичный discovery и чтение 4 docs, запись/JSON validation только этого файла. Source examples не запускались; source claims не own utility. Никаких публикаций/запросов к telemetry endpoints."
+  },
+  "stop": "Две разные broad операции, четыре primary readings, без победителя/нового алгоритма/автоматического прототипа или продолжения narrow source chain."
+}

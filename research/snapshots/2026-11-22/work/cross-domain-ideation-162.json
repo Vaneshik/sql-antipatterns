@@ -1,0 +1,177 @@
+{
+  "cycle": 162,
+  "cards": [
+    {
+      "id": "H162-ISOLATED-JOB-SERVICE",
+      "title": "Сервис выполнения пользовательских вычислений с пригодным результатом после сбоя",
+      "job": "Команда принимает пользовательские задания и выдаёт результат, ограничивая воздействие на хост и обрабатывая прерывания. Итог — выполненная работа, не подбор CPU.",
+      "actual_history": [
+        {
+          "step": "draft",
+          "text": "Durableexecution159+sandbox159: задания переживают сбои в изолированной среде."
+        },
+        {
+          "step": "known_whole_check",
+          "text": "Argo уже даёт Kubernetes workflow/artifacts/RBAC, gVisor — sandbox. Containerworkflow+isolation известны; пересечение140/160."
+        },
+        {
+          "step": "one_revision",
+          "text": "Оставить инженерную/эмпирическую ВКР о законченном jobservice, без нового scheduler/retry/isolation."
+        }
+      ],
+      "donor_operations": [
+        {
+          "ref": "evidence/159-systems-landscape-sol.json#SYS159-DISTRIBUTED-WORK",
+          "borrow": "Восстановление оркестрации; не exactly-once effects."
+        },
+        {
+          "ref": "evidence/159-systems-landscape-sol.json#SYS159-ISOLATED-APPLICATION",
+          "borrow": "Application-kernel sandbox с ценой совместимости."
+        }
+      ],
+      "input_changed_action_output": "Задания и supplied effects/resources → готовые orchestration/runtime/storage → работающий сервис, выдающий пригодный результат или явный отказ. Авторский результат — конкретная реализация и оценка услуги.",
+      "strongest_whole_same_info": "Полные Argo/Kubernetes+gVisor/VM+storage/RBAC и эксперт с теми же заданиями, threat model и требованиями. Nativeconfiguration может хватать; exactcompatibility не проверена.",
+      "known_vs_conjecture": "Known cores; гипотеза пригодности полной интеграции. В отличие отH160capacity итог — жизненный цикл задания и выдача результата. Соседство140существенное.",
+      "native_enough_nontransfer": "Для trustedbatchtasks nativeworkflow достаточно. Retry может повторить внешнее действие; readiness не корректность результата, завершение не security proof.",
+      "utility_fullcost": "Независимо задать задания/effects/results; оценить завершение и полные setup/compatibility/storage/restart/support затраты против nativeэксперта. Если тот делает то же проще, reuse.",
+      "source_card_file": "evidence/162-systems-ideation-sol.json",
+      "record_role": "authored_engineering_or_empirical_possibility"
+    },
+    {
+      "id": "H162-SERVICE-REPLACEMENT-EVIDENCE",
+      "title": "Подготовить обоснованную замену действующего backend-сервиса",
+      "job": "Команда заменяет backend-реализацию, сохраняя объявленные функции и допустимые изменения. Итог — пригодный candidate release, не просто новый код.",
+      "actual_history": [
+        {
+          "step": "draft",
+          "text": "Modernization159+requestmirroring+reasoning161: проверить замену под похожей нагрузкой."
+        },
+        {
+          "step": "known_whole_check",
+          "text": "Istio уже зеркалирует requests; обычные differentialtests/эксперт сравнивают версии. Fire-and-forget responses discarded: shadowing сам не semantic comparison."
+        },
+        {
+          "step": "one_revision",
+          "text": "Оставить engineering/empirical работу о завершённой замене сервиса, не новый causalRCA."
+        }
+      ],
+      "donor_operations": [
+        {
+          "ref": "evidence/159-systems-landscape-sol.json#SYS159-LEGACY-MODERNIZATION",
+          "borrow": "Миграция приложения готовыми transformation tools."
+        },
+        {
+          "ref": "https://istio.io/latest/docs/tasks/traffic-management/mirroring/",
+          "borrow": "Копия requests вне primary critical path."
+        },
+        {
+          "ref": "evidence/161-systems-methods-sol.json#M161-COUNTERFACTUAL-PERFORMANCE-DIAGNOSIS",
+          "borrow": "Отделить модельное объяснение от фактического результата; Sage не oracle equivalence."
+        }
+      ],
+      "input_changed_action_output": "Old/newservices, supplied requirements/deltas и разрешённая нагрузка → закончить migration/deployment и сравнимое выполнение → пригодный candidate release либо обоснованно отклонённая замена. Наблюдения не заменяют artifact.",
+      "strongest_whole_same_info": "Полные Konveyor/OpenRewrite, Istio и differential/acceptance tests плюс команда с одинаковыми требованиями и обеими версиями; ручная проверка разрешена.",
+      "known_vs_conjecture": "Shadow/canary и modernization известны. Возможный вклад — migrationworkflow или эмпирика полной стоимости решений о замене, не новая комбинация по названию.",
+      "native_enough_nontransfer": "Stateless readservice может полностью покрываться готовым процессом. Shadowwrites создают effects; independentstate не возникает автоматически. Oldoutput не oracle intendedchange; finiteagreement не universal equivalence.",
+      "utility_fullcost": "Независимо задать функции/deltas/consumeroutcome. Считать state/privacy preparation, двойное выполнение, comparison/triage, rollback и поддержку. Нет улучшения против nativeэксперта — reuse/отрицательная эмпирика.",
+      "source_card_file": "evidence/162-systems-ideation-sol.json",
+      "record_role": "authored_engineering_or_empirical_possibility"
+    },
+    {
+      "id": "I162-NOTEBOOK-TO-LIBRARY",
+      "job": "Получатель применяет процедуру автора к новым входам как сопровождаемую библиотеку, а не повторяет notebook.",
+      "origins": "B159-COMPUTATIONAL-WORK-PORTABILITY; 092/103 Concern Graphs; 099 ReproZip; nbdev. Авторская возможность, не firsthand request.",
+      "borrowed_operations": "Concern Graphs: выбрать связанные с задачей элементы. ReproZip: наблюдать зависимости исполнения. nbdev: экспорт, тесты, docs и package workflow.",
+      "changed_action_output": "Notebook и независимая задача получателя → выделить вычисление, сделать параметры явными, отделить API от примеров, подготовить тесты/окружение → редактируемая библиотека для новых входов.",
+      "whole_comparator": "Полный nbdev + IDE/refactoring + ReproZip/упаковка окружения и эксперт с теми же исходниками, требованиями, тестами и доступом к автору; разрешены те же изменения.",
+      "contribution_rq": "Ядро известно. Engineering workflow или эмпирическая ВКР: снижает ли выделение по задаче получателя полную стоимость перехода от notebook к используемой библиотеке?",
+      "contrast": "Авторский случай: notebook смешивает исследования, коллеге нужна одна процедура. Native достаточно: код уже модульный, export/tests однозначны.",
+      "outcome_falsifier_cost": "Независимые новые входы и задача получателя: правильное применение/изменение библиотеки. Считать код, API, тесты, упаковку, помощь и сопровождение. Native не хуже или остались скрытые зависимости — reuse/отрицательный вывод.",
+      "limits_distance": "Один запуск не раскрывает все зависимости; граф не определяет нужный смысл/API. Legacy purpose/owner не выяснены. Самостоятельная developer-tools тема, overlap 103/110/159; не 161.",
+      "source_card_file": "evidence/162-program-data-ideation-sol.json",
+      "record_role": "authored_engineering_or_empirical_possibility"
+    },
+    {
+      "id": "I162-EXPLORATION-TO-ANALYSIS-FAMILY",
+      "job": "Аналитик превращает свободное исследование в исполняемое семейство анализов для проверки зависимости результата от выбора.",
+      "origins": "B159-INTERACTIVE-DATA-EXPLORATION; 098 Boba; 115 DynaVis; Data Formulator. Авторская постановка, не наблюдение спроса на комбинацию.",
+      "borrowed_operations": "Data Threads: ветвить исследование. Boba: решения, ограничения, исполнение вариантов. DynaVis: превращать изменение в доступный контрол.",
+      "changed_action_output": "Данные, вопрос и выбранные ветви → выделить общие шаги, превратить различия в параметры, задать допустимые комбинации и отредактировать программу → исполняемое семейство анализов с результатами/визуализациями для новых данных.",
+      "whole_comparator": "Полные Data Formulator + Boba/notebook + эксперт с теми же данными, ветвями, ограничениями и средствами; ручная параметризация полностью разрешена.",
+      "contribution_rq": "Ядро готово. Engineering-интеграция или эмпирическая ВКР: снижает ли переход от ветвей к программе вариантов цену правильного повторного анализа и выявления зависимости вывода от выбора?",
+      "contrast": "Авторский случай: несколько частично общих способов подготовки/анализа, затем новые данные. Native достаточно: решения уже выражены в Boba, результаты ясны.",
+      "outcome_falsifier_cost": "Независимая задача: получить допустимые варианты и верно установить устойчивость результата. Считать подготовку, перевод ветвей, проверки, исполнение/review. Native равен/лучше или теряется вариант — reuse/отрицательный вывод.",
+      "limits_distance": "Перечисление не обосновывает варианты; чувствительность не выбирает истинное определение. Картинка не разрешает менять наблюдения. Overlap 098/158, самостоятельный data analysis; не 160/161.",
+      "source_card_file": "evidence/162-program-data-ideation-sol.json",
+      "record_role": "authored_engineering_or_empirical_possibility"
+    },
+    {
+      "id": "H162-INVESTIGATION-TO-EXECUTABLE-STUDY",
+      "title": "Из исследовательского вопроса получить выполнимое исследование, а не только обзор",
+      "need": "Авторская широкая постановка исследовательской работы;159co-scientist source мотивирует генерацию направлений, но не просит эту новую систему.",
+      "draft": "Соединить карту литературы с конкурирующими объяснениями",
+      "mechanisms": [
+        {
+          "ref": "evidence/140-research-ideation-operation-sol.json",
+          "borrow": "Co-STORM: mixed-initiative questions/map/report"
+        },
+        {
+          "ref": "evidence/151-collaboration-methods-sol.json /C151-COMPETING-EXPLANATIONS",
+          "borrow": "ACH: различающие свидетельства, альтернативы и чувствительность вывода."
+        },
+        {
+          "ref": "evidence/159-ai-landscape-sol.json /A159-RESEARCH-AGENTS",
+          "borrow": "Полный исследовательский результат и затраты, не счёт сгенерированных идей."
+        }
+      ],
+      "known_whole_challenge": "Draft substantially повторяет140 и известный co-scientist. Полный co-scientist/Co-STORM+предметный исследователь уже может предложить альтернативы и протокол; ACH не собственная новая процедура.",
+      "one_revision": "Оставить честную engineering/empirical ВКР: исследование доведения агентных предложений до выполнимой работы в выбранной области с обычными native экспертами.",
+      "changed_operation": "Вход: вопрос, материалы, доступные методы/ресурсы и самостоятельно заданные ограничения. Человек с агентом не только выбирает красивую идею, но переделывает предложение в фактически подготовленный исследовательский проект: нужные данные/анализ, выполнимые действия, ожидаемые различающие результаты. Выход — пригодный к выполнению проект либо обоснованная смена вопроса, а не claimledger. Само выполнение здесь не проводится.",
+      "same_info_native": "Полные Co-STORM/co-scientist+ACH и исследователь, обычные literature/analysis tools, те же ресурсы, данные и право менять вопрос. Эксперт может подготовить тот же проект без отдельного продукта.",
+      "utility_full_cost": "Независимый получатель проверяет возможность выполнить проект и действительно различить заявленные альтернативы; качество будущего научного вывода отдельно. Считать search/read, domainformalization, проверку доступности данных, отбракованные планы и работу получателя.",
+      "native_enough_nontransfer": "Native эксперт/агент могут быть достаточны. Elo, consensus и consistency не научная истина; гипотеза не результат.",
+      "source_card_file": "evidence/162-human-knowledge-ideation-sol.json",
+      "record_role": "authored_engineering_or_empirical_possibility"
+    },
+    {
+      "id": "H162-READING-TO-USEFUL-OUTPUT",
+      "title": "Из личного потока чтения получить собственный полезный результат",
+      "need": "Авторская постановка повседневного knowledgework, не найденный firsthandrequest",
+      "draft": "Соединить Readerсбор/чтение, Obsidianсвязи и retrievalpractice",
+      "mechanisms": [
+        {
+          "ref": "evidence/152-knowledge-breadth-sol.json /K152-NOTE-SYNTHESIS",
+          "borrow": "Backlinks/linked-unlinkedmentions помогают находить относящиеся заметки"
+        },
+        {
+          "ref": "evidence/159-ai-landscape-sol.json /A159-PERSONAL-INFORMATION-FLOW",
+          "borrow": "Reader→highlight sync→notes"
+        },
+        {
+          "ref": "evidence/152-knowledge-breadth-sol.json /K152-LEARNING-RETRIEVAL",
+          "borrow": "Избирательное самостоятельное воспроизведение из памяти как отдельное действие, не автоматическая гарантия понимания."
+        }
+      ],
+      "known_whole_challenge": "Full Reader+ReadwiseHighlights+обычные notes уже дают intake/read/highlight/transfer; эксперт может сам написать brief и проверить память. Genericread→note→reuse не новая идея.",
+      "one_revision": "ВКР как эмпирическое исследование способов чтения для последующего собственного результата либо предметный engineeringkit.",
+      "changed_operation": "Вход: тема/личная цель и поток документов. Пользователь сознательно выбирает что читать/отложить, после чтения составляет собственное объяснение без подсказки, затем возвращается к источникам для проверки и перерабатывает brief. Выход — завершённый собственный материал, пригодный для следующей задачи, а не коллекция highlights/summary. Авторская комбинация меняет критерий завершения с consumeditems на выполненную содержательную работу.",
+      "same_info_native": "Полный Reader+Highlights/Obsidian и обычная практика самостоятельного письма с тем же потоком, целью и временем. Anki при уместности тоже разрешён; не сравнение с непрочитаннойRSSлентой.",
+      "utility_full_cost": "Проверять независимо заданную последующую задачу/объяснение, точность опоры на доступные источники и собственное понимание; отдельно субъективную ценность. Учитывать triage, настройку/sync, чтение, письмо, фактчекинг и interruptioncost.",
+      "native_enough_nontransfer": "Native достаточно для простого чтения. Progress не понимание, слово не identity, vocabularypractice не сложный transfer.",
+      "source_card_file": "evidence/162-human-knowledge-ideation-sol.json",
+      "record_role": "authored_engineering_or_empirical_possibility"
+    }
+  ],
+  "raw_history_files": [
+    "evidence/162-systems-ideation-sol.json",
+    "evidence/162-program-data-ideation-sol.json",
+    "evidence/162-human-knowledge-ideation-sol.json"
+  ],
+  "root_review": "evidence/162-ideation-review-root.json",
+  "full_map": "thesis-landscape-155.json",
+  "current_breadth": "breadth-and-transfers-160.json",
+  "count_boundary": "Allsix retainknowncore. Severalrevisions changecontributionframing toengineering/empirical ratherthannewmechanism; do notcall themsixsubstantivepivots orsixnewmethods/families. Textualideationrecords, notnativeIDEAgent/evaluatorrun orindependentlyverifiedstagedexperiment.",
+  "selected": false,
+  "ranked": false,
+  "own_runtime": false
+}

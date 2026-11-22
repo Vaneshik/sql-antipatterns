@@ -1,0 +1,60 @@
+{
+  "cycle": "046",
+  "scope": "Bounded primary-documentation comparative screen; no runtime, commit audit, corpus or benchmark.",
+  "sources": [
+    {
+      "url": "https://docs.sqlc.dev/en/v1.31.1/howto/verify.html",
+      "read_scope": "Complete short verify page: example, cloud workflow and tag selection."
+    },
+    {
+      "url": "https://docs.sqlc.dev/en/v1.31.1/howto/vet.html",
+      "read_scope": "db-prepare, EXPLAIN CEL rules and database-schema prerequisites."
+    },
+    {
+      "url": "https://docs.sqlc.dev/en/v1.31.1/reference/cli.html",
+      "read_scope": "compile and connection/remote flags."
+    }
+  ],
+  "version": "Versioned1.31.1 docs, labelled older release by the site; no claim latest implementation audited.",
+  "closest_existing_capability": {
+    "tool": "sqlc verify",
+    "already_solved": "Checks previously pushed application queries against a proposed schema, catching compatibility failures even after the current branch query was edited. Explicit tags select the application query revision. This directly overlaps045 migration→known query consumers.",
+    "mechanism_limit": "Documented verify workflow requires sqlc Cloud push/authentication; this is not established as an offline editor function.",
+    "local_or_simple_baseline": "sqlc compile checks syntax/types. sqlc vet db-prepare prepares known queries against a connected database; user must supply the up-to-date schema, because vet does not apply migrations. Running old known queries against the proposed schema is a strong direct baseline.",
+    "operational_baseline": "vet can inspect estimated EXPLAIN output through CEL rules. Those estimates are not actual runtime or a semantic regression oracle."
+  },
+  "concrete_public_example": {
+    "source": "verify documentation",
+    "available": "Literal old schema, named old query, ALTER statement, edited query and expected SQLSTATE42702 ambiguity diagnostic are publicly available on one page.",
+    "old_schema_sql": "CREATE TABLE users (id UUID PRIMARY KEY); CREATE TABLE user_actions (id UUID PRIMARY KEY, user_id UUID NOT NULL, action TEXT, created_at TIMESTAMP);",
+    "old_query_sql": "SELECT * FROM users u JOIN user_actions ua ON u.id = ua.user_id ORDER BY created_at;",
+    "migration_sql": "ALTER TABLE users ADD COLUMN created_at TIMESTAMP;",
+    "external_expected_break": "Unqualified created_at becomes ambiguous after both tables contain it; documentation shows sqlc verify failure.",
+    "closure": "Ready as a documentation-derived schema/query/migration/expected-analysis-error fixture, not an independently executed versioned regression bundle. No data rows needed to analyze name ambiguity.",
+    "important_documentation_caveat": "The page edits ORDER BY to u.created_at and recommends deploying the query before the migration. In the literal old schema, users has no created_at: that displayed edit is not shown compatible with old schema. Do not inherit the deployment-order claim as a verified safe sequence. A distinct edited query and compatibility matrix would require separate validation."
+  },
+  "what_it_does_not_establish": [
+    "Successful preparation does not establish unchanged rows, multiplicities, ordering semantics, errors on actual data or performance.",
+    "An added column can affect SELECT-star output contracts beyond a reported ambiguous reference; no claim the documented check exhaustively certifies clients.",
+    "No broad repository query discovery, dynamically generated SQL coverage or complete operational downtime analysis was established here."
+  ],
+  "remaining_hypothesis": {
+    "narrow_product_reuse": "In DBeaver, surface existing old-query/new-schema diagnostic with the query revision and deployment stage; reuse sqlc/native prepare rather than invent the compatibility checker.",
+    "possible_question": "For known query versions, does a compact old/new query × old/new schema compatibility display prevent a deployment-order mistake beyond the same four explicit prepare/compile checks and manual checklist?",
+    "status": "Unmeasured product/UX hypothesis; not novelty or an unsolved compatibility-detection claim.",
+    "strongest_baseline": "Existing sqlc verify plus direct same-input compatibility checks and a normal release sequencing checklist.",
+    "kill_condition": "If the same native/sqlc diagnostics and checklist already yield the same safe action with comparable effort, no incremental research utility is established."
+  },
+  "data_available_missing": {
+    "available": [
+      "Self-contained public literal analysis-break example and expected diagnostic.",
+      "Documented prior-query tag comparison and native-prepare workflow."
+    ],
+    "missing": [
+      "Independent expected result/operational behavior labels and workload.",
+      "Validated safe edited query across both schemas; displayed example has the caveat above.",
+      "Actual project migration→query-version corpus and developer task evidence."
+    ]
+  },
+  "decision_boundary": "Known-query schema/type compatibility is an existing capability. Reuse is immediately plausible; semantic/operational diagnosis requires additional declared behavior and evidence, not simply a new dependency list."
+}

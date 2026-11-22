@@ -1,0 +1,84 @@
+{
+  "id": "040-ROW-EXPLANATIONS",
+  "at": "2026-11-22T02:37:47.906503+00:00",
+  "status": "TWO_PRIMARY_MECHANISMS_WITH_CODE_EXAMPLES_READ_NO_RUNTIME",
+  "developer_task": "Explain one warning through actual contributing/failing rows for a selected answer/question, inside SQL editor; not a newmigration/access/contextplatform.",
+  "sources": [
+    {
+      "id": "R40-PROVSQL",
+      "tool": "ProvSQL",
+      "urls": [
+        "https://provsql.org/docs/user/querying.html",
+        "https://provsql.org/docs/user/semirings.html",
+        "https://provsql.org/docs/dev/testing.html"
+      ],
+      "read_scope": "Querying HowItWorks; semirings7-17,36-91 (formula/counting/why/how); devtesting TestLayout/Schedule. Currentdocspagesread2026-11-22; no releasepin.",
+      "material_mechanism": "Provenance-enabled base rows carryUUIDtokens. Planner-hook rewriting combines inputtokens into a circuit; semiring evaluation gives different views of derivations. Why evaluation returns witness sets; how/counting retain different derivation/multiplicity information. They are not interchangeable explanations.",
+      "concrete_example": "Read actualsr_whySQL: selfjoinpersonnelbycityandorderedids,groupbycity. SourceexpectedParis has three pair-support witnesses amongDave/Magdalen/Nancy; it is a family ofsupports, not one inventedrepresentativerow.",
+      "code_test_read": [
+        {
+          "path": "test/sql/sr_why.sql",
+          "url": "https://github.com/PierreSenellart/provsql/blob/master/test/sql/sr_why.sql",
+          "blob_sha1": "6fc3576d3ebadac6bae96dec3047d1aa09341323",
+          "scope": "Whole smallSQLincludingsecondstructured-witnessroundtrip."
+        },
+        {
+          "path": "test/expected/sr_why.out",
+          "url": "https://github.com/PierreSenellart/provsql/blob/master/test/expected/sr_why.out",
+          "blob_sha1": "56e6d625354a87137e59fc385903c29fcbe4fc55",
+          "scope": "Wholeexpectedoutput withBerlin/NewYork/Paris supportsets."
+        }
+      ],
+      "availability": "Publicpg_regressSQL+expectedandextensioncode available; testsetup/personnelmapping and extension/serverconfiguration notassembled. Noinstalledextension/trials/testexecution. Defaultbranchblobidentitiesnotreleasepin.",
+      "limits": "Dependencies/witnesssets do not establish businessintent, necessarycauses, universalrewritesoundness or smallestexplanation. Fullcurrentfeaturecoverage nottested."
+    },
+    {
+      "id": "R40-PUG",
+      "tool": "PUG",
+      "paper": "PUG:AFrameworkandPracticalImplementationforWhy&Why-NotProvenance,extendedversion",
+      "url": "https://arxiv.org/html/1808.05752",
+      "version": "1808.05752v1,2018-08-16",
+      "read_scope": "§1Trainexample/whywhy-not;§3safe nonrecursiveDatalog;§4.1domains;§8.2Algorithm2annotations/§8.3firingrules;§10implementation. Notfullexperiments/proofaudit.",
+      "material_mechanism": "A bound why/why-not question restricts programderivations; success/failure annotations and firingrules retain variablebindings/failedgoals, then algebra/SQL computes explanationedges. Missing-answer reasoning needsexplicitattribute domains andclosed-worldassumptions; it is notunrestrictedSQLbags/NULL/aggregate semantics.",
+      "concrete_example": "PaperTrainquery asks two-hop-but-not-directconnections; whyNewYork→Seattle vswhy-notSeattle→NewYork. Separate repositoryexample asks WHYNOT hop2(c,a) overhop(a,a),(a,b),(b,a),(b,c).",
+      "code_example_read": [
+        {
+          "path": "examples/datalogAndProvGraphs/ProvGame_whynot_2hop_c_a.dl",
+          "url": "https://github.com/IITDBGroup/PUG/blob/PUG/examples/datalogAndProvGraphs/ProvGame_whynot_2hop_c_a.dl",
+          "blob_sha1": "e5d7e75cf09900b7551a77a73e7d2aaa53d9ddde",
+          "scope": "Wholeone-lineprogramandboundWHYNOTquestion."
+        },
+        {
+          "path": "examples/datalogAndProvGraphs/schema_and_data.sql",
+          "url": "https://github.com/IITDBGroup/PUG/blob/PUG/examples/datalogAndProvGraphs/schema_and_data.sql",
+          "blob_sha1": "b234e5297607e2e0cb36d9269c22c516810de02f",
+          "scope": "WholesmallDDL+fourrows."
+        },
+        {
+          "path": "examples/datalogAndProvGraphs/runExample.sh",
+          "url": "https://github.com/IITDBGroup/PUG/blob/PUG/examples/datalogAndProvGraphs/runExample.sh",
+          "blob_sha1": "aa4a54c67257a93f30d13ee06071cb34b0a6eed4",
+          "scope": "Wholesmallrunner; invokesGProMDatalog-to-SQLwithSQLite metadata/serializerandexecutor."
+        }
+      ],
+      "availability": "Publicsource,Datalog/DDL/example runner andgraphartifacts listed. Readexamplefiles+paperalgorithm,notPUGCimplementation/testsuite. Binarybuild,dependencyclosureandPGbackendcompatibility notverified; no examplesrun.",
+      "limits": "Noaggregation/SQL3VL/bag/errorsemanticsimportedfrompaper; positive/negativeprovenance is notautomaticactionablefix orcausalminimality. Domainselection affectsmeaningandcompleteness."
+    }
+  ],
+  "one_own_transfer": {
+    "id": "R40-RULE-BOUND-WITNESS",
+    "name": "Rule-bound row evidence for one selected answer or missing-answer question",
+    "own_mechanism": "Use matchedRelNode/diagnostic scope to restrict a requested explanation: selected outputkey/row→actualbase rowidentities andjoin/alternative derivations; explicit expectedmissingtuple→boundedpredicate/join-failure evidence underdeclaredcandidatedomain. Display sourcecontributors and failedconditions attachedtothewarning, not a generalfullprovenancebrowser.",
+    "inputs": "OriginalSQL+typedRel/bindings, matchednodeidentity, explicitselectedoutputormissingtuple question, sourcekeys/occurrenceidentity and stabledata/context. Why-notcandidate/domain andbusinessintentmustbesupplied orUNKNOWN.",
+    "developer_action": "Inspectwhichactualrowsandconditionssupportthewarning/symptom; selectrelevantpredicate/grain/data correction orretainUNKNOWN. Noautomaticqueryrepair/dataupdate.",
+    "difference_from_027": "027contrasts were agent-authoredtiny worlds andquestion/actioncards, withmanualIR. Hereevidenceiscomputedfromtheuserselectedqueryandactualsnapshot/tupleidentity, retainingalternativecontributions andfailurebindings; genericcounterexampleillustrationsarenotactualdataevidence. No such extractorimplementedin040.",
+    "difference_from_036": "I-Rex/CODD stage/auxiliaryobservation isnotrenamed: borrowedmechanismhereistuple-levelderivationcircuits/failedderivationswithquestionboundprovenance. Amanualstageprobe mayneverthelessbeasufficientbaseline.",
+    "current_project_fit": "MatchesexistingRelNode diagnostics andSELECTeditor explanation action. Newwork: safequeryinstrumentation/probe generation, sourceoutput/occurrencemapping, snapshot/dataaccess andcoverage/sizeboundaries. CurrentPlanNode treealonecannotproduceactualrows. ProvSQLextensioninstallationorPUGbackend isnotassumedmandatory.",
+    "strong_same_input_baseline": "OrdinarymanualSQL selectingbasekeys/contributorrows, intermediateCTEpreview andNOTEXISTS/membershipchecks aroundthesamematchedscope; sameactualdata,selectedquestionandbudget. ExistingProvSQL/PUGwhereeligiblearestrongtoolreferences.",
+    "smallest_serious_screen": "A handfulofmixedsupportedSELECTwarningswithstablefixture+explicitrowquestion; comparewhichcorrectpredicate/sourcecontribution reviewersidentify, queryconstruction/manualsteps,datareadandfalseattributions againstmanualSQL. Legalcontrolsandunresolveddomainsretained; notrunin040.",
+    "data_ready": "PublicProvSQLSQL/expected andPUGDatalog+DDL provide sourceexamples, not currentprojectwarningtruth. Existinglocalfixtureshavecontext forsomecases; no source-to-Rel-to-rowidentitypipelineorhumanutilitylabels.",
+    "falsifier": "IfsameinputmanualSQL/CTE/NOTEXISTScheck identifiessamecause/action withcomparableeffort, or generatedevidencecollapsesmultiplicity/useswrongscope/domain, noaddedbenefit/soundexplanationestablished. Do notrelabelanobserveddependencyasintendedbug.",
+    "not_claimed": "No globalnovelty,newprovenancetheory,generalwhy-notcompleteness,minimalcauses,universalqueryequivalence,extraaccuracyoruserutility. Potentialnew-to-projectintegration only."
+  },
+  "scope": "Primaryweb/GitHubreading andartifactwritingonly; noDB/extension/PUG/parser/Analyzer/solver/modelruntime, no sourceproductedits, newprotocol orautomaticimplementation."
+}

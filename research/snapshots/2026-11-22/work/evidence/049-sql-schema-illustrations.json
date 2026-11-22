@@ -1,0 +1,92 @@
+{
+  "cycle": 49,
+  "title": "Two fixed SQL/Schema illustrations: author labels versus source evidence",
+  "selection": "049-selection.json, frozen first taxonomy row per Category; these two cases were retained without replacement. Convenience illustrations, not representative population or detector benchmark.",
+  "source_dataset_pin": "1907b3695584ad5a70b8f9814a24217712d2af82",
+  "read_date": "2026-11-22",
+  "scope": "Issue body and bounded discussion, at most one directly linked fix or metadata commit per case. No transitive archive/issue chase, fixture reconstruction, SQL execution, rule mining, product edit or local reproduction.",
+  "cases": [
+    {
+      "id": "OPENMRS-TRUNK-57",
+      "selection_coordinates": {"taxonomy_sheet": "Sheet1", "taxonomy_row": 97, "category_cell": "D97", "root_cause_cell": "E97", "studied_row": 5025, "issue_url_cell": "I5025", "commit_url_cell": "M5025"},
+      "author_label": {"Category": "SQL Queries", "Root cause": "SQL logic error", "Issue": "openmrs-57"},
+      "issue": {
+        "url": "https://issues.openmrs.org/browse/TRUNK-57",
+        "availability": "INACCESSIBLE_IN_BOUNDED_READ",
+        "attempts": ["Web open returned inaccessible", "One direct HTTPS GET fallback returned HTTP405 Not Allowed"],
+        "body_read": false,
+        "discussion_read": false,
+        "issue_user_task": "UNKNOWN: no issue body read",
+        "issue_intended_behavior": "UNKNOWN: not reconstructed from a different issue",
+        "status_from_dataset_only": "Closed"
+      },
+      "one_metadata_commit": {
+        "url": "https://github.com/openmrs/openmrs-core/commit/239f57e2a392de0b20ae036b37c2df4ed0088abd",
+        "sha": "239f57e2a392de0b20ae036b37c2df4ed0088abd",
+        "date": "2010-06-10T21:42:46Z",
+        "read": "Commit metadata and complete returned diff for BooleanConceptChangeSet.java plus Liquibase changeset author line; no parent/original issue #67 followed.",
+        "association_status": "UNVERIFIED: dataset attaches this commit to TRUNK-57, but commit message explicitly says follow-up to #67. Without the original issue this does not establish or refute the association.",
+        "message_claim_paraphrase": "A boolean-concept/observation migration previously failed when true/false names occurred more than once in a concept dictionary.",
+        "code_observations": [
+          "Before: migration looked for exactly two concept_name rows across paired names and resolved concept IDs by name; getInt threw when a query had no result or more than one result.",
+          "After: lookup iterates localized true/false name sets, queries concept_id with name plus locale prefix, creates absent concepts, and passes resolved IDs into global-property creation.",
+          "After: getInt returns null for no row and keeps the first returned integer with a warning if another row exists. This is an application/migration result-consumption decision, not a proof that arbitrary duplicate matches are semantically interchangeable.",
+          "The commit changes SQL strings, migration control flow, locale-specific naming and Java result handling together. It is not a single semantics-preserving query optimization."
+        ],
+        "test_evidence": "No test file/assertion in the two returned changed-file diffs; no tests executed. The message's claimed failure/fix is not independently reproduced.",
+        "commit_task_only": "Migrate boolean concepts/observations while reusing or creating appropriate localized concepts; inferred from code/message, not attributed to inaccessible TRUNK-57 body."
+      },
+      "available_inputs": ["Author label and issue/commit references", "Exact migration Java/SQL diff and Liquibase custom-change context", "Commit's duplicate-name failure description"],
+      "missing_inputs": ["Original issue body, discussion and user-stated intended behavior", "Confirmed issue-to-commit association", "Actual concept dictionary rows, full historical DDL and locale data", "Independent expectation for choosing among multiple matching concept IDs", "Executed migration/regression fixture"],
+      "current_project_fit": "Only partial SQL strings could be parsed in isolation. A single RelNode cannot infer the dictionary/locale meaning, Java getInt cardinality contract or multi-statement migration intent. Not admitted as a labeled SQL-rewrite positive.",
+      "existing_action_baseline": "Read the migration diff and result-consumption code; inspect name/locale matches and migration regression tests with an authoritative owner expectation. Do not silently replace a multi-row failure with LIMIT1 or arbitrary deduplication.",
+      "own_hypothesis": "An editor might surface an explicit scalar-result cardinality expectation beside the originating SQL and flag missing data/owner context. This is a possible cross-layer integration, not demonstrated detection, novel method or a justified fix for TRUNK-57.",
+      "local_truth_status": "SOURCE_INSPECTION_ONLY; original issue intent and fix association unresolved"
+    },
+    {
+      "id": "BROADLEAF-364",
+      "selection_coordinates": {"taxonomy_sheet": "Sheet1", "taxonomy_row": 2, "category_cell": "D2", "root_cause_cell": "E2", "studied_row": 996, "issue_url_cell": "I996", "commit_url_cell": "M996"},
+      "author_label": {"Category": "Schema", "Root cause": "Violation of database constraint", "Issue": "broadleafcommerce-364"},
+      "issue": {
+        "url": "https://github.com/BroadleafCommerce/BroadleafCommerce/issues/364",
+        "title": "DataIntegrityViolationException when adding a second multiship option address",
+        "body_read": true,
+        "discussion_read": "All one issue comment, id24404502; links directly to PR365 as the underlying problem. No other issue followed.",
+        "reported_behavior": "Adding a second multiship address during checkout fails; reporter says the DemoSite reproduces it and later customer registration also fails in the resulting inconsistent state.",
+        "reported_error": "Foreign key from BLC_FULFILLMENT_GROUP.ADDRESS_ID to BLC_ADDRESS.ADDRESS_ID blocks a parent delete/update. Report says SQL[n/a], so no exact generated statement is available.",
+        "user_task": "Complete multishipping checkout and add a second address.",
+        "intended_behavior_source": "Successful address addition is implicit in the issue's failure report and the linked PR's step-by-step reproduction; not a literal expected SQL rowset.",
+        "current_metadata": {"state": "closed", "state_reason": "completed", "closed_at": "2013-09-13T15:56:15Z"},
+        "dataset_commit_metadata": "Missing; retained rather than replacing the selected case"
+      },
+      "one_directly_linked_fix": {
+        "url": "https://github.com/BroadleafCommerce/BroadleafCommerce/pull/365",
+        "title": "Anonymous Customers can be persisted but are not resolved from the database",
+        "merged": true,
+        "merged_at": "2013-09-16T19:29:44Z",
+        "merge_sha": "7f38351ba7eb850a32fede6f84f2ef108743d741",
+        "head_sha": "0a343be356cd0b17d2d4d674a4e92fb539c76630",
+        "read": "PR body, complete returned ten-file diff, and bounded comments24487035 (transaction/afterCommit rationale) and24537183 (maintainer approval). Tool returned eleven PR comments; only these two are used as discussion evidence. No constituent commit or further linked issue followed.",
+        "source_explanation": "The anonymous Customer object retained in HTTP session can become stale after persistence; its address collection differs from Hibernate/database state and merge fails. This is the authors' explanation, not a locally reproduced diagnosis.",
+        "code_observations": [
+          "resolveAnonymousCustomer uses a session customer ID to load a persisted customer when the full session object is absent; genuinely unpersisted customers may remain in session.",
+          "CustomerImpl adds CustomerPersistedEntityListener. PostPersist/PostUpdate register TransactionSynchronizationAdapter.afterCommit, then publish CustomerPersistedEvent.",
+          "CustomerStateRefresher receives the committed entity event, removes a matching full session customer in favor of its ID, and updates matching request CustomerState.",
+          "The accepted patch acts on session/object lifecycle and committed state propagation, not on removing the FK or optimizing a SELECT."
+        ],
+        "test_evidence": "No new test assertion identified in the inspected diff; application/test environment not reproduced. PR merge and approval establish upstream acceptance, not independent end-to-end verification.",
+        "acceptance_vs_observation": "Issue closed before the linked PR's merge date; closure alone is not the fix proof. The direct issue comment plus subsequently merged PR provide the source association, while local correctness remains untested."
+      },
+      "available_inputs": ["Concrete checkout action sequence", "Foreign-key error relation/column names", "Directly linked accepted application patch", "Author explanation and transaction-boundary design rationale"],
+      "missing_inputs": ["Exact generated SQL/parameters and complete DDL", "Session/customer/address contents and entity identity/state trace", "Historical DemoSite fixture and runnable focused regression test", "Independent local confirmation of the fixed checkout behavior"],
+      "current_project_fit": "The SQL+catalog editor could explain which reference the FK protects if supplied the failing statement. It cannot infer stale HTTP-session/Hibernate objects from the reported FK fragment or a single RelNode. This is not a direct existing-rule/rewrite positive and does not demonstrate a malformed schema constraint.",
+      "existing_action_baseline": "Use upstream accepted state-refresh fix and inspect ORM/session identity plus transaction lifecycle; ordinary error-to-FK navigation and application regression debugging are stronger baselines than dropping the constraint.",
+      "own_hypothesis": "A diagnostic could separate constraint symptom from possible upstream application-state causes and request the missing failing SQL/state trace before offering an action. Benefit over native FK navigation plus a debugging checklist is unknown; application trace inputs expand the thesis scope.",
+      "local_truth_status": "SOURCE_ASSOCIATION_AND_ACCEPTANCE_OBSERVED; no local app/SQL reproduction"
+    }
+  ],
+  "cross_case_takeaway": "A SQL-logic label can point into multi-statement migration and result-consumption code; a Schema constraint label can describe an error whose accepted remedy changes application object/session state. Author categories are useful task pointers but are not automatically labels of single-query misuse, semantic rewrite applicability or current Analyzer failure.",
+  "retained_missing_case": "OpenMRS issue remains in the fixed sample with inaccessible body and unverified commit association; no substitute was selected.",
+  "source_capture": ["049-sql-schema-source/capture.json", "049-sql-schema-source/openmrs-access.json", "049-sql-schema-source/openmrs239f57e.diff", "049-sql-schema-source/broadleaf-pr365.diff"],
+  "no_claims": ["No population prevalence or detector accuracy", "No independently verified fix truth", "No invented fixture/intended rowset", "No source-label refutation solely from incomplete evidence", "No global novelty or measured utility", "No recommendation to remove an FK or arbitrarily choose a matching concept"]
+}

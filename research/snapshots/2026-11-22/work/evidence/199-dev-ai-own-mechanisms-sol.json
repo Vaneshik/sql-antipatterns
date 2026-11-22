@@ -1,0 +1,131 @@
+{
+  "id": "199-DEV-AI-OWN-MECHANISMS-SOL",
+  "title": "Два условных механизма: перестройка агентного продолжения и различающее освоение проекта",
+  "date": "2026-11-22",
+  "status": "FINAL_FROZEN",
+  "cards": [
+    {
+      "id": "H199-TAKEOVER-RESIDUAL-PLAN",
+      "job_ref": "evidence/197-dev-ai-breadth-sol.json#F197-DELEGATED-REPOSITORY-WORK",
+      "title": "После ручной правки перестроить остаток работы по фактическим зависимостям",
+      "whole_job": "Человек делегировал repo задачу, вмешался и изменил часть результата; агент должен продолжить до пригодного изменения, не уничтожив правку и не повторив уже совершённый эффект.",
+      "trigger": "Возвращение управления после takeover при отличии рабочего artifact от последнего состояния, на котором построен план.",
+      "inputs": [
+        "Actual human-edited version и предыдущее состояние, task acceptance criteria.",
+        "Оставшиеся шаги с declared read/write artifacts и версиями inputs; часть bindings может быть UNKNOWN.",
+        "Наблюдаемые завершённые эффекты и разрешённая область повторения; completion flag не заменяет durable effect evidence."
+      ],
+      "changed_operation": [
+        "Представить исполнимый остаток плана как recipe с dependency edges и версиями прочитанных inputs. Человеческая правка создаёт новую версию, а не ещё одну строку prompt.",
+        "Разделить оставшиеся шаги: сохранившие inputs, требующие нового pure computation/проверки, и шаги с неизвестной зависимостью или внешним эффектом. Это консервативный выбор по объявленным bindings, не вывод semantic correctness из hash.",
+        "Для затронутой части получить альтернативные локальные продолжения; проверить их против независимо данного task contract на новой версии. Не включать irreversibly effective tools в автоматический exploratory replay.",
+        "Сшить выбранный остаток с уже сохранёнными human edits и завершёнными эффектами; итогом становится применимое продолжение и конечный проверяемый PR/artifact. Если binding/эффект неизвестен, уточнить конкретный шаг, а не молча rerun всего плана."
+      ],
+      "useful_artifact": "Исполнимый version-bound остаток работы и реально завершённое изменение после takeover. Не generic history/ledger: recipe определяет, какие конкретные действия теперь выполняются заново, сохраняются или требуют выбора.",
+      "attributed_cross_domain_borrowing": [
+        {
+          "ref": "evidence/198-human-data-paper-ideas-sol.json#P198-INTERACTION-TO-ANALYSIS",
+          "donor": "B2 shared query representation/reified selection/reactive dependencies.",
+          "mapping": "Human edit→изменение input representation; derived computation→затронутый исполнимый suffix. Нельзя переносить dataframe lineage на произвольные tool effects без adapters."
+        },
+        {
+          "ref": "evidence/198-human-data-paper-ideas-sol.json#P198-INTENDED-BEHAVIOR-TESTS",
+          "donor": "TiCoder candidate×test evaluation/pruning.",
+          "mapping": "Кандидаты относятся к локальному продолжению после новой версии; independently specified tests сокращают выбор. User approval/finite tests не универсальная корректность."
+        },
+        {
+          "ref": "evidence/185-workflow-fault-sol.json",
+          "donor": "Actual native crash/resume external-effect duplication boundary.",
+          "mapping": "Не повторять effect по одному отсутствующему checkpoint; это known atomicity issue, не решённый новым recipe."
+        }
+      ],
+      "nearest_ready_and_delta": {
+        "whole_baseline": "Copilot/MagenticLite native takeover+custominstructions/tools, workflow engine, Git/tests/build recipe и равно информированный адаптивный эксперт. Он может посмотреть diff, пересобрать зависимости, перепланировать и проверить эффект; весь этот труд и setup учитываются.",
+        "closest_retained": "evidence/193-agents-research-ready-sol.json#READY193-CONTROLLED-AGENT-JOB и197delegation уже требуют учитывать фактическую человеческую правку.",
+        "hypothesized_delta": "Превратить общий совет revalidate/replan в executable dependency-bound residualization: сохранить пригодные шаги, пересчитать только затронутую pure часть и выбирать продолжение по внешнему task contract. Сходство с incrementalbuild/workflow replanning существенно; не заявляем глобальную новизну. Если native adapter уже выражает то же, это reuse/engineering comparison."
+      },
+      "authored_unexecuted_contrast": "Агент подготовил модуль и два downstream consumers. Человек заменил публичную функцию и реализовал одинconsumer. Recipe должна сохранить humanconsumer, перепроверить второй по новой signature и не повторять уже созданный release artifact. При одной независимой правке комментария native resume достаточно; неверно объявленный readset может оставить stale шаг. Это мысленный scenario, не fixture/эксперимент.",
+      "why_help_falsifier": "Польза возможна при длинном остатке работы и локальных human edits: меньше разрушенных правок/лишнего повторения при той же task correctness. Опровержение — native+expert достигает того же результата с меньшим полным трудом, dependency adapter дороже rerun, либо unknown/dynamicreads делают residualization ошибочной. Число skippedsteps само по себе не успех.",
+      "one_person_feasibility": "Ограничить локальными repository artifacts и несколькими явно моделируемыми tools; взять готовый агент/workflow, не строить новый. Измерять independently fixed task completion, regressions/repeatedeffects и полный setup/compute/review effort. Actual adapters/model endpoint/tasks ещё не получены; currentCodex не автоматический API.",
+      "status": "Условная механическая инженерная гипотеза; первичный delta specific, но prior-art novelty/benefit не установлены."
+    },
+    {
+      "id": "H199-DISCRIMINATING-REPO-UNDERSTANDING",
+      "job_ref": "evidence/197-dev-ai-breadth-sol.json#F197-FIRST-INDEPENDENT-REPO-TASK",
+      "title": "Выбирать следующий шаг изучения по различающим проверкам понимания проекта",
+      "whole_job": "Новый участник сам находит место изменения, понимает существенное соглашение проекта и делает первую проверенную задачу, затем выполняет новую задачу без маршрута помощи. Агент, написавший patch вместо человека, этот outcome не закрывает.",
+      "trigger": "У человека есть несколько несовместимых объяснений поведения/маршрута кода либо результат проверки не совпал с его явным прогнозом.",
+      "inputs": [
+        "Maintainer task и независимо заданные expected behavior/acceptance tests.",
+        "Рабочий repo, native search/debugger/tests и доступные безопасные диагностические действия.",
+        "Явные candidate explanations человека, например какая из двух функций определяет normalization; не скрытый inferred confidence score."
+      ],
+      "changed_operation": [
+        "Перевести конкурирующие объяснения в прогнозы наблюдаемого поведения на конкретных inputs/paths; авторитетным остаётся независимый task contract, не majority LLM.",
+        "Построить матрицу candidate explanation×возможное наблюдение для небольших разрешённых probes: запустить существующий тест, проследить callpath, посмотреть intermediate value. Выбрать действие, прогнозы которого реально различаются, с учётом цены/безопасности и Unknown.",
+        "До показа результата человек фиксирует прогноз; после native наблюдения исключаются лишь объяснения, противоречащие наблюдению при заданных предпосылках. Следующий code navigation ведёт к месту расхождения, а не к ещё одному популярному файлу.",
+        "Человек вносит изменение и проверяет maintainer task; помощь снимается на другой задаче, где требуется применить найденное соглашение. Другая задача должна быть независимо задана, а не переименована старая."
+      ],
+      "useful_artifact": "Завершённое собственное repo изменение и воспроизводимый discriminating investigation route для этой задачи; самостоятельность проверяется отдельным новым действием, не красотой сохранённого объяснения.",
+      "attributed_cross_domain_borrowing": [
+        {
+          "ref": "evidence/198-human-data-paper-ideas-sol.json#P198-INTENDED-BEHAVIOR-TESTS",
+          "donor": "TiCoder test×candidate и discriminating user query.",
+          "mapping": "Вместо candidatecode — явно предложенные объяснения repo поведения; вместо проверки пользователя на generatedexpected — independently fixed native observation. Это различение интерпретаций, не синтез правильного намерения."
+        },
+        {
+          "ref": "evidence/184-human-data-transfers-sol.json",
+          "donor": "AIDE feedback-guided exploration, knownroute toward useful next observation.",
+          "mapping": "Следующий information action выбирается по расхождению прогнозов; информационная полезность не выводится только из similarity/file relevance."
+        },
+        {
+          "ref": "evidence/176-learning-analysis-concepts-sol.json#H176-LEARNER-QUERY-RECONSTRUCTION",
+          "donor": "Перенос на новую самостоятельную задачу после снятия помощи.",
+          "mapping": "Отделить успешное действие на текущем repo от будущего unaided task, без source learning effect claims."
+        }
+      ],
+      "nearest_ready_and_delta": {
+        "whole_baseline": "DevContainers+IDE search/debugger/tests/docs и равно информированный опытный mentor, который задаёт predictionquestions, выбирает discriminating tests и адаптирует маршрут. PBE/debugging/hypothesis testing известны; baseline не случайное чтение README.",
+        "closest_retained": "SEED93-DEVELOPMENT-ROUTE,184AIDE transfer и197firstrepo уже предлагают nextusefulaction.",
+        "hypothesized_delta": "Явное prediction-disagreement partitioning определяет следующий native probe и navigationtarget, вместо следующего ресурса по relevance/прохождению шага. Это конкретизация known directed investigation, не утверждение новой learning method. Если adaptive mentor/native tools уже реализуют тот же маршрут, engineering/empirical reuse допустим."
+      },
+      "authored_unexecuted_contrast": "Участник считает, что normalization выполняется при CLI parsing; альтернативное объяснение — при storage boundary. Два existing tests с одинаковым CLIinput, но разным internalentry, дают разные прогнозы. Выбранный native probe направляет изучение; затем человек сам исправляет задачу и без помощи решает другую entrypoint задачу. Если понятие проекта ещё не позволяет сформулировать hypotheses, лучше обзор/mentor, а не искусственный бинарный вопрос. Это не выполненный repo test.",
+      "why_help_falsifier": "Полезность возможна, когда чтение большого repo создаёт несколько проверяемых моделей, а probe дешёвый. Проверять независимо корректную patch и subsequent unaided outcome при полной цене задач, tutor/setup/probes. Гипотеза опровергается отсутствием transfer improvement, опасными/плохими probes, навязанными неверными explanations или меньшей ценой native mentor. Testpass/число исключённых hypotheses не learner benefit.",
+      "one_person_feasibility": "Посилен один toolkit adapter к existing tests/debugger и небольшой repo-task набор с допустимыми interpretations. Не нужен новыйLLM или автоматический fullprogram semanticmodel. Требуются независимые tasks, safe resets и люди для learningclaim;182introexercise не substitutewholeonboarding. До humanstudy можно честно проверить material/mechanism readiness отдельно.",
+      "status": "Условная transfer гипотеза; близость existing debugging/teaching методов признана, novelty и learner effect не установлены."
+    }
+  ],
+  "draft_critique_revision_log": [
+    {
+      "draft": "Просто продолжать старый агентный план после нового prompt о humanedit.",
+      "critique": "Уже193/197nativecore; нет changedoperation.",
+      "revision": "H199residualplan делает конкретный executable suffix/version/dependency выбор; knownincrementalbuild similarity retained."
+    },
+    {
+      "draft": "Показывать новичку следующий relevant файл по feedback.",
+      "critique": "Уже093/184/197recommender route, не самостоятельное понимание.",
+      "revision": "H199understanding выбирает различающий nativeprobe из прогнозов, с отдельной unaided задачей."
+    },
+    {
+      "rejected": "Dataflowretractions198 автоматически компенсируют внешние действия агента.",
+      "reason": "Pane retraction semantics не rollback произвольного file/serviceeffect; перенос не обоснован."
+    }
+  ],
+  "local_read_scope": [
+    "evidence/197-dev-ai-breadth-sol.json:4cards, targeted2jobs.",
+    "wide-paper-ideas-198.json:6opportunitycards и rootboundaries; evidence/198-review-root.json.",
+    "evidence/198-human-data-paper-ideas-sol.json:2complete donorcards.",
+    "evidence/193-agents-research-ready-sol.json:knownwholedelegation coverage."
+  ],
+  "new_primary_urls": [],
+  "execution": {
+    "runtime": 0,
+    "new_fixtures": 0,
+    "participants": 0,
+    "provider_calls": 0,
+    "scope": "Existingmaterial creative mechanism synthesis, onlynewJSON; all examples UNEXECUTED.",
+    "own_benefit_or_novelty_established": false
+  },
+  "selected": false,
+  "ranked": false
+}

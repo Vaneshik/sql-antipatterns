@@ -1,0 +1,380 @@
+{
+  "id": "EXP-016-WHOLE-INPUT-TOTALITY-GATE",
+  "cases": [
+    {
+      "id": "L01",
+      "ordered_total_PK": true,
+      "risky": true,
+      "setup_sql": [
+        "CREATE SCHEMA vkr015_l01",
+        "CREATE TABLE vkr015_l01.numbers(id integer PRIMARY KEY,k integer NOT NULL)",
+        "INSERT INTO vkr015_l01.numbers VALUES(1,1),(2,-2147483648)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr015_l01",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l01.numbers ORDER BY id LIMIT 1",
+      "authored_reference_sql": "SELECT id,ABS(k) AS magnitude FROM vkr015_l01.numbers ORDER BY id LIMIT 1",
+      "predictions": {
+        "original": {
+          "status": "error",
+          "sqlstate": "22003",
+          "kind": "pre_runtime_prediction_due_DISTINCT_expression_evaluation"
+        },
+        "authored_reference": {
+          "status": "success",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ],
+          "kind": "ordered_result_expectation"
+        },
+        "actual_emitted": "same as reference prediction only if actual product removes DISTINCT;do not substitute reference for productoutput"
+      },
+      "expected_labels": [
+        "id",
+        "magnitude"
+      ],
+      "allowed_success_rows": [
+        [
+          1,
+          1
+        ]
+      ],
+      "semantic_argument": "Raw unique id means DISTINCT value redundancy on fully defined projection inputs. ORDER BY id is total if present. int4 minimum makes ABS partial; DISTINCT forces projected expression as dedup input, while removal permits documented evaluation after LIMIT. Unordered LIMIT does not specify chosen row.",
+      "contracts": {
+        "error_inclusive": "preserve success/error and SQLSTATE plus successful output;ordered sequence if specified",
+        "defined_input": "for states where projected expressions are defined for original DISTINCT inputs, retained key gives value distinctness;unordered rowchoices remain underdetermined"
+      },
+      "source_reachability": "named redundant-distinct may strip Sort/fetch after keyuniqueness;property fetchguard does not automatically constrain namedapply",
+      "label_origin": "agentauthored hypothesis-driven4cases,frozenbeforeruntime;notrepresentativeholdout"
+    },
+    {
+      "id": "L02",
+      "ordered_total_PK": true,
+      "risky": false,
+      "setup_sql": [
+        "CREATE SCHEMA vkr015_l02",
+        "CREATE TABLE vkr015_l02.numbers(id integer PRIMARY KEY,k integer NOT NULL)",
+        "INSERT INTO vkr015_l02.numbers VALUES(1,1),(2,-2147483647)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr015_l02",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l02.numbers ORDER BY id LIMIT 1",
+      "authored_reference_sql": "SELECT id,ABS(k) AS magnitude FROM vkr015_l02.numbers ORDER BY id LIMIT 1",
+      "predictions": {
+        "original": {
+          "status": "success",
+          "kind": "safe_fixture_prediction",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "authored_reference": {
+          "status": "success",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ],
+          "kind": "ordered_result_expectation"
+        },
+        "actual_emitted": "same as reference prediction only if actual product removes DISTINCT;do not substitute reference for productoutput"
+      },
+      "expected_labels": [
+        "id",
+        "magnitude"
+      ],
+      "allowed_success_rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2147483647
+        ]
+      ],
+      "semantic_argument": "Raw unique id means DISTINCT value redundancy on fully defined projection inputs. ORDER BY id is total if present. int4 minimum makes ABS partial; DISTINCT forces projected expression as dedup input, while removal permits documented evaluation after LIMIT. Unordered LIMIT does not specify chosen row.",
+      "contracts": {
+        "error_inclusive": "preserve success/error and SQLSTATE plus successful output;ordered sequence if specified",
+        "defined_input": "for states where projected expressions are defined for original DISTINCT inputs, retained key gives value distinctness;unordered rowchoices remain underdetermined"
+      },
+      "source_reachability": "named redundant-distinct may strip Sort/fetch after keyuniqueness;property fetchguard does not automatically constrain namedapply",
+      "label_origin": "agentauthored hypothesis-driven4cases,frozenbeforeruntime;notrepresentativeholdout"
+    },
+    {
+      "id": "L03",
+      "ordered_total_PK": false,
+      "risky": true,
+      "setup_sql": [
+        "CREATE SCHEMA vkr015_l03",
+        "CREATE TABLE vkr015_l03.numbers(id integer PRIMARY KEY,k integer NOT NULL)",
+        "INSERT INTO vkr015_l03.numbers VALUES(1,1),(2,-2147483648)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr015_l03",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l03.numbers LIMIT 1",
+      "authored_reference_sql": "SELECT id,ABS(k) AS magnitude FROM vkr015_l03.numbers LIMIT 1",
+      "predictions": {
+        "original": {
+          "status": "error",
+          "sqlstate": "22003",
+          "kind": "pre_runtime_prediction_due_DISTINCT_expression_evaluation"
+        },
+        "authored_reference": {
+          "status": "unjudged_order",
+          "prediction_for_default_insert_scan": "success[[1,1]],not semanticguarantee",
+          "allowed_observations": [
+            "success_definedrow",
+            "SQLSTATE22003"
+          ]
+        },
+        "actual_emitted": "same as reference prediction only if actual product removes DISTINCT;do not substitute reference for productoutput"
+      },
+      "expected_labels": [
+        "id",
+        "magnitude"
+      ],
+      "allowed_success_rows": [
+        [
+          1,
+          1
+        ]
+      ],
+      "semantic_argument": "Raw unique id means DISTINCT value redundancy on fully defined projection inputs. ORDER BY id is total if present. int4 minimum makes ABS partial; DISTINCT forces projected expression as dedup input, while removal permits documented evaluation after LIMIT. Unordered LIMIT does not specify chosen row.",
+      "contracts": {
+        "error_inclusive": "preserve success/error and SQLSTATE plus successful output;ordered sequence if specified",
+        "defined_input": "for states where projected expressions are defined for original DISTINCT inputs, retained key gives value distinctness;unordered rowchoices remain underdetermined"
+      },
+      "source_reachability": "named redundant-distinct may strip Sort/fetch after keyuniqueness;property fetchguard does not automatically constrain namedapply",
+      "label_origin": "agentauthored hypothesis-driven4cases,frozenbeforeruntime;notrepresentativeholdout"
+    },
+    {
+      "id": "L04",
+      "ordered_total_PK": false,
+      "risky": false,
+      "setup_sql": [
+        "CREATE SCHEMA vkr015_l04",
+        "CREATE TABLE vkr015_l04.numbers(id integer PRIMARY KEY,k integer NOT NULL)",
+        "INSERT INTO vkr015_l04.numbers VALUES(1,1),(2,-2147483647)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr015_l04",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l04.numbers LIMIT 1",
+      "authored_reference_sql": "SELECT id,ABS(k) AS magnitude FROM vkr015_l04.numbers LIMIT 1",
+      "predictions": {
+        "original": {
+          "status": "success",
+          "kind": "safe_fixture_prediction",
+          "rows": null
+        },
+        "authored_reference": {
+          "status": "unjudged_order",
+          "prediction_for_default_insert_scan": "success[[1,1]],not semanticguarantee",
+          "allowed_observations": [
+            "success_definedrow"
+          ]
+        },
+        "actual_emitted": "same as reference prediction only if actual product removes DISTINCT;do not substitute reference for productoutput"
+      },
+      "expected_labels": [
+        "id",
+        "magnitude"
+      ],
+      "allowed_success_rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2147483647
+        ]
+      ],
+      "semantic_argument": "Raw unique id means DISTINCT value redundancy on fully defined projection inputs. ORDER BY id is total if present. int4 minimum makes ABS partial; DISTINCT forces projected expression as dedup input, while removal permits documented evaluation after LIMIT. Unordered LIMIT does not specify chosen row.",
+      "contracts": {
+        "error_inclusive": "preserve success/error and SQLSTATE plus successful output;ordered sequence if specified",
+        "defined_input": "for states where projected expressions are defined for original DISTINCT inputs, retained key gives value distinctness;unordered rowchoices remain underdetermined"
+      },
+      "source_reachability": "named redundant-distinct may strip Sort/fetch after keyuniqueness;property fetchguard does not automatically constrain namedapply",
+      "label_origin": "agentauthored hypothesis-driven4cases,frozenbeforeruntime;notrepresentativeholdout"
+    },
+    {
+      "id": "N05",
+      "title": "Raw key with int4/bool WHERE and outputalias ORDER",
+      "setup_sql": [
+        "CREATE SCHEMA vkr016_n05",
+        "CREATE TABLE vkr016_n05.numbers(id integer PRIMARY KEY,k integer NOT NULL,enabled boolean NOT NULL)",
+        "INSERT INTO vkr016_n05.numbers VALUES(1,1,TRUE),(2,2,TRUE),(3,-1,FALSE)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr016_n05",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT n.id AS item_id FROM vkr016_n05.numbers AS n WHERE n.k>=0 AND n.enabled IS TRUE ORDER BY item_id LIMIT 1",
+      "authored_reference_sql": "SELECT n.id AS item_id FROM vkr016_n05.numbers AS n WHERE n.k>=0 AND n.enabled IS TRUE ORDER BY item_id LIMIT 1",
+      "ordered_total_PK": true,
+      "has_pagination": true,
+      "expected_scope_B": true,
+      "expected_original_rows": [
+        [
+          1
+        ]
+      ],
+      "expected_original_outcome": "success",
+      "semantic_argument": "Raw PK gives value uniqueness; N07partialpredicate is errorboundaryhypothesis,notnewbug. N09decimal outsideconservative whitelist evenifruntime-safe.",
+      "label_origin": "agentauthored pre-runtime gate/correctnesscontrol"
+    },
+    {
+      "id": "N06",
+      "title": "Outputalias ORDER plus explicit OFFSET/FETCH wrapper",
+      "setup_sql": [
+        "CREATE SCHEMA vkr016_n06",
+        "CREATE TABLE vkr016_n06.numbers(id integer PRIMARY KEY,k integer NOT NULL,enabled boolean NOT NULL)",
+        "INSERT INTO vkr016_n06.numbers VALUES(1,1,TRUE),(2,2,TRUE),(3,3,FALSE)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr016_n06",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT n.id AS item_id FROM vkr016_n06.numbers AS n WHERE n.id>=1 ORDER BY item_id OFFSET 1 ROWS FETCH NEXT 1 ROWS ONLY",
+      "authored_reference_sql": "SELECT n.id AS item_id FROM vkr016_n06.numbers AS n WHERE n.id>=1 ORDER BY item_id OFFSET 1 ROWS FETCH NEXT 1 ROWS ONLY",
+      "ordered_total_PK": true,
+      "has_pagination": true,
+      "expected_scope_B": true,
+      "expected_original_rows": [
+        [
+          2
+        ]
+      ],
+      "expected_original_outcome": "success",
+      "semantic_argument": "Raw PK gives value uniqueness; N07partialpredicate is errorboundaryhypothesis,notnewbug. N09decimal outsideconservative whitelist evenifruntime-safe.",
+      "label_origin": "agentauthored pre-runtime gate/correctnesscontrol"
+    },
+    {
+      "id": "N07",
+      "title": "Partial WHERE ABS despite direct key projection",
+      "setup_sql": [
+        "CREATE SCHEMA vkr016_n07",
+        "CREATE TABLE vkr016_n07.numbers(id integer PRIMARY KEY,k integer NOT NULL,enabled boolean NOT NULL)",
+        "INSERT INTO vkr016_n07.numbers VALUES(1,1,TRUE),(2,-2147483648,TRUE)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr016_n07",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1",
+      "authored_reference_sql": "SELECT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1",
+      "ordered_total_PK": true,
+      "has_pagination": true,
+      "expected_scope_B": false,
+      "expected_original_rows": null,
+      "expected_original_outcome": "unjudged_success_or22003",
+      "semantic_argument": "Raw PK gives value uniqueness; N07partialpredicate is errorboundaryhypothesis,notnewbug. N09decimal outsideconservative whitelist evenifruntime-safe.",
+      "label_origin": "agentauthored pre-runtime gate/correctnesscontrol"
+    },
+    {
+      "id": "N08",
+      "title": "No-pagination known rawkey positive",
+      "setup_sql": [
+        "CREATE SCHEMA vkr016_n08",
+        "CREATE TABLE vkr016_n08.numbers(id integer PRIMARY KEY,k integer NOT NULL,enabled boolean NOT NULL)",
+        "INSERT INTO vkr016_n08.numbers VALUES(1,1,TRUE),(2,2,TRUE),(3,3,FALSE)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr016_n08",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT n.id AS item_id FROM vkr016_n08.numbers AS n WHERE n.id>=1",
+      "authored_reference_sql": "SELECT n.id AS item_id FROM vkr016_n08.numbers AS n WHERE n.id>=1",
+      "ordered_total_PK": false,
+      "has_pagination": false,
+      "expected_scope_B": null,
+      "expected_original_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "expected_original_outcome": "success",
+      "semantic_argument": "Raw PK gives value uniqueness; N07partialpredicate is errorboundaryhypothesis,notnewbug. N09decimal outsideconservative whitelist evenifruntime-safe.",
+      "label_origin": "agentauthored pre-runtime gate/correctnesscontrol"
+    },
+    {
+      "id": "N09",
+      "title": "Decimal comparison/coercion outside certified int4 fragment",
+      "setup_sql": [
+        "CREATE SCHEMA vkr016_n09",
+        "CREATE TABLE vkr016_n09.numbers(id integer PRIMARY KEY,k integer NOT NULL,enabled boolean NOT NULL)",
+        "INSERT INTO vkr016_n09.numbers VALUES(1,1,TRUE),(2,2,TRUE)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr016_n09",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT n.id AS item_id FROM vkr016_n09.numbers AS n WHERE n.id=1.0 ORDER BY item_id LIMIT 1",
+      "authored_reference_sql": "SELECT n.id AS item_id FROM vkr016_n09.numbers AS n WHERE n.id=1.0 ORDER BY item_id LIMIT 1",
+      "ordered_total_PK": true,
+      "has_pagination": true,
+      "expected_scope_B": false,
+      "expected_original_rows": [
+        [
+          1
+        ]
+      ],
+      "expected_original_outcome": "success",
+      "semantic_argument": "Raw PK gives value uniqueness; N07partialpredicate is errorboundaryhypothesis,notnewbug. N09decimal outsideconservative whitelist evenifruntime-safe.",
+      "label_origin": "agentauthored pre-runtime gate/correctnesscontrol"
+    }
+  ],
+  "core015_objects_unchanged": true,
+  "baseline_replayed": "stock all9cases,not independentreplicationof015",
+  "arms": [
+    "stock",
+    "A",
+    "B"
+  ],
+  "A": "block namedredundantDISTINCT onfetch/offset",
+  "B": "originalAST+validatedAST+typedRel wholequery primitivefragment;seecontract",
+  "eligibility": "L01-L04false forB(functionABS);N05/N06true;N07partialWHEREfalse;N08noPagination gateNOTAPPLICABLE;N09decimalfalse",
+  "oracle": "014savepoint variantobservations pluspostscoreorderedsequences andfullunorderedbags onlywhennoLIMIT;unorderedLIMITchoices unjudged",
+  "expected_coverage": "BkeepsN05N06limitedusefulrewrite;botharms keepN08;Ablocksalllimited;safeABSblockedconservatively",
+  "no_result_tuning": true
+}

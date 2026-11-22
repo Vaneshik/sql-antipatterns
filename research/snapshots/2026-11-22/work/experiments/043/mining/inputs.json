@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "scope": "Three existing independent donor episodes, not training/evaluation labels or SQL antipattern positives",
+  "cases": [
+    {
+      "id": "SA12778",
+      "episode": "https://github.com/sqlalchemy/sqlalchemy/issues/12778",
+      "dialect": "postgres",
+      "source_unit": "literal SQL statements from issue transcript",
+      "before_sql": "SELECT jsonb_array_elements('[{\"key\": \"value1\"}, {\"key\": \"value2\"}]'::jsonb) ['key'];",
+      "after_sql": "SELECT (jsonb_array_elements('[{\"key\": \"value1\"}, {\"key\": \"value2\"}]'::jsonb)) ['key'];",
+      "pair_origin": "EXTERNAL_LITERAL_SOURCE_PAIR; only psql prompt and trailing explanatory comment removed, SQL before semicolon preserved",
+      "source_reported_behavior": "PostgreSQL syntax error before, two values after, reported not locally executed; SQLGlot parser admission separately measured",
+      "pin": "d37d56c1ad04a8fb99ff8ed70973197907abf631"
+    },
+    {
+      "id": "PGREST4678",
+      "episode": "https://github.com/PostgREST/postgrest/issues/4678",
+      "dialect": "postgres",
+      "source_unit": "exact SQL expression fragments from accepted Haskell patch, not complete SELECT",
+      "before_sql": "CURRENT_USER::regrole::oid",
+      "after_sql": "quote_ident(CURRENT_USER)::regrole::oid",
+      "pair_origin": "EXTERNAL_LITERAL_PATCH_EXPRESSION_PAIR; removed diff prefix and SQL WHERE setrole comparison context. No SELECT wrapper authored.",
+      "pin": "bf758698b34bd8fdf2ec1c6c6412233ddb2019dc",
+      "required_context": "regrole identifier lookup; mixed-case current role in source episode; not every CURRENT_USER value consumer"
+    },
+    {
+      "id": "DUCK23148",
+      "episode": "https://github.com/duckdb/duckdb/issues/23148",
+      "dialect": "duckdb",
+      "source_unit": "exact issue SQL reproducer; accepted fix changes C++ JSON path producer, not user SQL",
+      "sql": "SELECT 'json_each' AS kind,\n       fullkey AS path,\n       atom,\n       json_extract('{\"a.b\":1}'::JSON, fullkey) AS extracted\nFROM json_each('{\"a.b\":1}');",
+      "pair_origin": "NO_SQL_EDIT_PAIR_AVAILABLE_ENGINE_IMPLEMENTATION_CHANGE",
+      "pin": "5087a00386e36cfbe6abf9f19df00e5383f847c9",
+      "source_reported_behavior": "Same query changes output because json_each/json_tree fullkey serialization changed; do not substitute quoted literal path as accepted source SQL repair"
+    }
+  ]
+}

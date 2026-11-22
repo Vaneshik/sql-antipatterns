@@ -1,0 +1,53 @@
+{
+  "id": "M142-DEBUG-LINKING-PIPELINE",
+  "title": "Найти потерянные кандидаты и исправить весь процесс связывания записей",
+  "cycle": 142,
+  "date": "2026-11-22",
+  "primary": {
+    "title": "Magellan: Toward Building Entity Matching Management Systems",
+    "authors": "Pradap Konda и соавторы, UW-Madison/WalmartLabs/Instacart",
+    "date": "PVLDB9(12),2016; исторический метод, не новая2026работа.",
+    "url": "https://pages.cs.wisc.edu/~anhai/papers/magellan-vldb16.pdf",
+    "actual_read_scope": "Header/intro; Example1 и development/production distinction lines366–436; guide начало449–462; §6.1 setup/results/blocker-debugging998–1065; negative result/overfitting1137–1147. Не весь алгоритм/debugger implementation или source audit.",
+    "method_and_eval_summary": "Magellan предлагает интерактивный Python-процесс: samples, blocking, labeling, features, matcher selection/debugging и rules. Пример сначала настраивает workflow на меньших таблицах, затем применяет к полным; paper сосредоточен на development, production оставлен дальнейшим работам. Source evaluation:24команды/44студента, самостоятельно извлечённые Web-таблицы, supervised matching затем rules. Debugging менял очистку, blocker/параметры; reported time включает работу людей. Улучшение не универсально: в части команд overfitting снизил F1. Это исторические source results, не наш causal user benefit."
+  },
+  "method": {
+    "finished_job": "Data engineer/куратор получает воспроизводимый процесс связывания двух таблиц и пригодный набор соответствий, понимая, какие реальные пары были потеряны ещё до matcher.",
+    "input": "Две таблицы с ключами, явно выбранная единица сущности и допустимые attribute correspondences; independently labeled examples и ресурсы для review.",
+    "operation": "Сформировать candidate pairs готовым blocker; исследовать вероятные matching pairs вне его выхода; по review изменить очистку, blocker или его параметры, затем обучить/настроить и проверить matcher. Это меняет действующий pipeline, не только добавляет score explanation.",
+    "output": "Редактируемый linking workflow, candidate/match tables и независимая оценка ошибок; неопределённые пары не обязаны автоматически становиться matches.",
+    "ready_debugging": {
+      "url": "https://anhaidgroup.github.io/py_entitymatching/v0.4.0/user_manual/debugging_blocking.html",
+      "read_scope": "Полная короткая страницаlines7–27, включая actualdebug_blocker example.",
+      "actual_operation": "debug_blocker(A,B,C) возвращает потенциально подходящие пары, отсутствующие вC, с similarity. Эксперт решает, правда ли это matches; может ослабить/сменить blocker. Можно явно задатьattr_corres; defaultsame-nameattributes не доказательство семантического соответствия.",
+      "limit": "Список потенциальных пропусков не полный oracle recall и не независимая разметка."
+    },
+    "whole_ready_route": {
+      "url": "https://anhaidgroup.github.io/py_entitymatching/v0.4.0/user_manual/guides.html",
+      "read_scope": "Полный66line index, substantive10–62: описания end-to-end examples иstepwiseguides. Linkednotebooks не открывались.",
+      "coverage": "Документирован целый путь multipleblockers/debugging/matcher selection/debugging/prediction/evaluation иbundledsample route. Наличие этих notebooks advertised, содержимое и runnable closure здесь неизвестны; не claimтого, что прочитан каждыйexample."
+    }
+  },
+  "task_fit": {
+    "anchor141": "141просит externalGeonamesID→WikidataQID через объявленноеproperty, не fuzzyname matching. Если есть корректный authoritative crosswalk, нужен exactlookup/reconciliation+review, Magellan необязателен.",
+    "different_broader_job": "Метод полезен соседней задаче uncertainentitymatching, когда общего полногоIDнет, descriptions/attributes неоднозначны иcandidate generation теряет нужные пары. Это явный reframe, не исправлениеOpenRefine6044.",
+    "nontransfer": "Нельзя подавать GeonamesIDкакlabel и обучать приближённый matcher вместо известногоnamespace mapping; нельзя выводить сущность/eventunit или бизнес-смысл из same-namefields. Уникальностьexternalproperty иполнотаauthority требуют собственных фактов."
+  },
+  "baseline": {
+    "strong_whole_same_info": "Полный Magellan/py_entitymatching+dataexpert с темиже таблицами, labels, correspondences, допустимымиrules, бюджетом review иправом clean/debug/retrain. Сохранить известные Splink/OpenRefine/ordinarylookup как подходящие альтернативы; не fuzzy matcher без blocking/debugger какединственныйbaseline.",
+    "authored_transfer_hypothesis": "Инженерная интеграция либоэмпирика выбора/исправления linking workflow дляразныхналичийidentifiers, с отдельным exactcrosswalk path. Corepipeline/debugging уже существуют; собственного algorithmicdelta не установлено. Просто UIнадdebug_blocker не новый метод.",
+    "independent_outcome": "До работы независимо задатьentityunit иgold/адъюдицированныеpairs, включая парывнеcandidateC. Проверять blocking recall отдельноотmatcher errors и downstreamusablelinks; не оценивать только retainedpair labels или similarityметрику инструмента. Контролируемые авторскиезадания допустимы.",
+    "full_cost": "Namespace/schema clarification, dataaccess/cleaning, samples, labeling/adjudication, candidate generation, missed-pair review, features/training/rules, held-out evaluation, execution иmaintenance; человеческаяразметка не бесплатна.",
+    "cheap_falsifier_native_enough": "Для exactIDtask штатныйcrosswalk+expert завершаетjobбезmatching. Дляuncertaintask полныйnativepipeline ужедаёттужеценностьдешевле; либоисправлениеblocker снижаетошибкинаdevelopment, ноухудшаетindependentdata/полнуюстоимость. Тогдаreuse/nulloutcome, не необходимостьновогоengine.",
+    "material_readiness": "Paperиversioneddocs реально доступны. Не скачаны таблицы/notebooks/labels, не провереныinstallation/packagecompatibility/license.141targetQIDsнеполучены. Материалдляконкретногоindependentcomparisonещёнезадан, ноэтонеuniversalproductiondatasetgate."
+  },
+  "overlap": "Original138BREADTH-ENTITY/DECISION-LINK-REVIEW известны, Splink/OpenRefine/Daikon ужеbaseline. Новыйлокальныйdonor — полныйinteractive matching pipelineсdebuggingmissedcandidates, не новаясемьяER и неmineobservedcontracts. Глобальнаяновизна/authoredusefulnessunknown. CurrentSQLpluginможетдатьредактор/diffопыт, ноRelNodeнеgoldentitymapping; substantialdata-toolreframe допустим.",
+  "actual_read_urls": [
+    "https://pages.cs.wisc.edu/~anhai/papers/magellan-vldb16.pdf",
+    "https://anhaidgroup.github.io/py_entitymatching/v0.4.0/user_manual/debugging_blocking.html",
+    "https://anhaidgroup.github.io/py_entitymatching/v0.4.0/user_manual/guides.html"
+  ],
+  "discovery_only": "Searchдалthesis/DBLP/research/about/сторонниеsummaries;неоткрыты. Guidesnotebooklinks неcontentsread. GenericLIMESsubstringвsanitizedrepro былнерелевантнымdeduphit.",
+  "dedup": "ExactMagellan/py_entitymatching/LinkTransformer terms вsources.json/138/140–141не нашлирелевантногоsource; этоlocaldedup,неpriorartabsence.",
+  "execution": "Только3primaryURLчтенияиlocalrg. Ниlookup/query/APItraffic, ниустановка/runtime/private/main/shared/externalwrites. Записантолькоevidence/142-data-method-sol.json."
+}

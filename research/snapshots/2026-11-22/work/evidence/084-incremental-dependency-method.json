@@ -1,0 +1,42 @@
+{
+  "cycle": "084",
+  "scope": "Один первичный метод; чтение статьи и авторской страницы. Без запуска, загрузки VM/репозитория, прототипа и выбора направления.",
+  "work": {
+    "title": "Incremental Computation with Names",
+    "authors": "Hammer et al.",
+    "publication": "OOPSLA 2015, October 25–30, Pittsburgh",
+    "doi": "10.1145/2814270.2814305",
+    "status": "Published historical work, deliberately selected instead of forcing a recent weaker DAG tool.",
+    "primary_url": "https://www.cs.tufts.edu/~jfoster/papers/oopsla15.pdf",
+    "metadata_url": "https://research.cs.queensu.ca/home/jana/papers/noma/",
+    "version": "Published October 2015 extended version with appendix; no repository commit inspected."
+  },
+  "dedup": {
+    "searched": "rg exact title, Nominal Adapton and arXiv ID across evidence/reports; no exact hits. Broad Adapton search hit036 only substring in adapt-only wording, not this work.",
+    "overlap": "078 Snakemake tracks workflow dependencies;083 concerns copying linked objects. Here the distinctive representation question is identity of reusable subcomputations across changed executions. Neither semantic identity recovery nor dependency DAG itself is claimed new."
+  },
+  "primary_read": {
+    "sections": "Introduction example;2.4 ambiguous names;5.1–5.2 implementation/API;6.1–6.2 experimental setup/Table1; author-page publication/artifact links.",
+    "method_facts": "Input: named mutable references and memoized calls. Names map to dependency-graph nodes within namespaces. Reusing a name with changed arguments resets its cached result and dirties incoming dependency paths. Demand triggers repair or re-execution. Ambiguous simultaneous naming raises an error. The list insertion example preserves useful computation identity beyond structural matching.",
+    "output_and_guarantee": "Updated demanded results and repaired graph; from-scratch consistency is proved for the formal calculus, not arbitrary external effects or this project.",
+    "evaluation": "OCaml implementation compared with classic Adapton and from-scratch recomputation; list primitives, quickhull and an IMP interpreter. List edits include insert/delete/replace at ten positions, median of seven trials; demand-all and demand-one are separate. This evaluates update recomputation, not a SQL/editor lifecycle. No performance transferred.",
+    "artifact_visibility": "Author page links implementation and accepted OOPSLA artifact VM (advertised1.6GB). Neither fetched nor audited; present buildability/license unknown."
+  },
+  "borrowable_ready_mechanism": "Разделить граф зависимости и соответствие узлов между версиями: одного графа недостаточно, если небольшое структурное изменение разрушает идентичность переиспользуемых вычислений. Имена, пространства имён и проверка неоднозначности уже являются готовым методом.",
+  "authored_transfer": {
+    "status": "Гипотеза адаптации, не результат и не новый алгоритм incremental computation.",
+    "task": "Интерактивно редактировать последовательность преобразований данных и получать обновлённые выбранные результаты без ненужного пересчёта всех предыдущих шагов. Допустим самостоятельный инструмент, SQL-плагин необязателен.",
+    "input": "Явные идентификаторы преобразований/версий, контролируемые входы, наблюдаемые зависимости, выбранный пользователем выход; изменения и внешние эффекты должны быть явно охвачены моделью.",
+    "operation": "Сохранять идентичность логически прежнего шага при вставке/перестановке других шагов; назначать отдельные пространства для разных ветвей; обновлять только потребованный результат и показывать, что было повторно вычислено.",
+    "artifact": "Версионируемый вычислительный документ с объяснимой картой повторного использования, а не очередная картинка DAG.",
+    "question": "Помогает ли явное сохранение идентичности шагов при структурном редактировании уменьшить ненужную работу и ошибки обновления относительно обычного пересчёта/мемоизации с теми же зависимостями? Глобальная новизна не установлена.",
+    "sql_distance": "В существующем Analyzer можно исследовать производные артефакты анализа, но это не означает пригодность Nominal Adapton к JDBC-каталогу, удалённым запросам или повторному использованию доказательств; такая интеграция здесь не предложена как готовая."
+  },
+  "baseline_and_negative": {
+    "strong_same_information_baseline": "Готовый Nominal Adapton с тем же именованным представлением; дополнительно обычный инкрементальный граф/мемоизация и пересчёт с нуля с одинаковыми входами и потребованными выходами. Сравнение только с полным пересчётом не выделит новый вклад.",
+    "all_costs": "Первое вычисление, хранение графа, назначение/сопровождение идентичности, проверка имён и обновление плюс непосредственно пересчёт.",
+    "negative_condition": "Если все изменения затрагивают почти весь потребованный результат, вычисления дёшевы или готовое именование уже даёт тот же эффект, отдельная адаптация может не окупаться. Нестабильные/ошибочные имена и неучтённые внешние эффекты делают перенос особенно рискованным.",
+    "contribution_boundary": "Повторение named memoization — reuse. Возможный вклад требует конкретной политики идентичности для выбранного документа/редактирования либо эмпирического результата об её использовании; такого отличия пока не установлено."
+  },
+  "next_action": "Сохранить как иной методологический вариант для широкой подборки. Не углублять реализацию и не обещать ускорение."
+}

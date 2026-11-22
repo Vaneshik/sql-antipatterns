@@ -1,0 +1,293 @@
+{
+  "cycle": 114,
+  "kind": "Authored draft/result comparison with explicit lineage deduplication",
+  "selected": false,
+  "ranked": false,
+  "source_cards": [
+    {
+      "id": "K114-DATA-PROGRAM",
+      "evidence": "evidence/114-construction-ideas-sol.json",
+      "card": {
+        "id": "K114-DATA-PROGRAM",
+        "title": "Получить повторяемую программу подготовки таблиц",
+        "main_finding": "REVISIT I110-EXAMPLE-DATA-AUTHORING, не новая идея под другим названием.111Rosette добавляет прочитанную готовую операцию заполнения программы, но не устанавливает новый авторский метод.",
+        "actor_problem": "Аналитик должен объединить и преобразовать таблицы, получить нужный набор данных и повторить обработку при следующем обновлении.",
+        "input_action_output": {
+          "input": "Исходные таблицы, явно заданные связи/типы, желаемые примеры и правила нескольких совпадений/сохранения записей; допустимый язык преобразования.",
+          "action": "Готовым средством построить программу, показать её действие на исходных записях, дать человеку исправить пример/правило и пересобрать результат. Сохранить обычный редактируемый исходник, а не только одноразовый результат.",
+          "real_output_if_implemented": "Повторяемый SQL или другой поддержанный transformation script плюс полученный dataset. Здесь ничего не построено и поддержка произвольного SQL не обещана."
+        },
+        "borrowed_whole_method": {
+          "refs": [
+            "112-broad-reconciliation-sol.json#S107-DATA-2",
+            "109-data-systems-needs-sol.json#N109-DATA-PREPARATION",
+            "110-data-systems-ideas-sol.json#I110-EXAMPLE-DATA-AUTHORING",
+            "111-program-donors-sol.json#D111-SKETCH-COMPLETION",
+            "094-demonstration-method-breadth.json"
+          ],
+          "ready": "OpenRefine/GREL/history+эксперт уже дают повторяемую подготовку данных; Sickle/PBE либо Rosette+корректная грамматика/спецификация строят программу в своих моделях. Это альтернативные ready methods, не автоматически взаимозаменяемые backend. Сильный baseline включает ручное исправление и просмотр всего результата."
+        },
+        "authored_delta_or_reuse": "На данный момент новый механический delta относительно110 не выделен. Возможный результат ВКР — предметная реализация на готовом методе или эмпирическое сравнение полного создания программы/данных; честный reuse-first, не новый synthesizer.",
+        "request_fit": "OpenRefine7761 просит удобнее соединять два проекта и переносить значения, включая multiple matches. Это DIRECT data-preparation need, PARTIAL спрос на synthesis: пользователь не просил новый язык/solver.113security/releasecases не используются как дополнительное доказательство спроса.",
+        "thought_example_unexecuted": "Два каталога оборудования связаны по явно указанному коду; при нескольких записях пользователь задаёт сохранить все совпадения. Итог — программа и выходная таблица, которые повторяются для следующей выгрузки. Из совпадения примеров нельзя вывести глобальную идентичность объектов.",
+        "native_fully_sufficient": "Аналитик уже пишет cell.cross/GREL или обычный SQL и сохраняет history/script быстрее, чем задаёт примеры и проверяет синтез. Дополнительный интерфейс не нужен.",
+        "independent_outcome_check": "Заранее задать правила объединения и независимые проверочные таблицы, включая новые входы. Проверить строки/значения и возможность повторить обработку; отдельно весь труд уточнения, построения и review. Не копировать ожидаемые ответы из собственного запуска.",
+        "contribution_distance_overlap": "Инженерная или эмпирическая data/SQL-adjacent ВКР. Текущий SQL/schema/diff полезен, но не содержит dataset engine/solver grammar/UI.100REORDER меняет порядок существующего вычисления;103EXTRACTION выносит компонент без обещания нового смысла. Здесь строится преобразование по явной задаче, но именно это уже110."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "K114-PHYSICAL-DATA-COPY",
+      "evidence": "evidence/114-construction-ideas-sol.json",
+      "card": {
+        "id": "K114-PHYSICAL-DATA-COPY",
+        "title": "Перестроить физическую копию массива под новый способ чтения",
+        "main_finding": "REUSE D111-RECHUNK-REWRITE + REVISIT L108-STORAGE-INDEX-LAYOUT. Готовая операция реально меняет dataset layout; новый planner/алгоритм не установлен.",
+        "actor_problem": "Исследователь или data engineer меняет анализ большого массива: прежняя раскладка данных неудобна, но создание новой копии само стоит времени, памяти и диска.",
+        "input_action_output": {
+          "input": "Поддержанный массив, несколько явно заданных вариантов chunks, смесь будущих обращений и горизонт использования, доступные ресурсы/место новой копии.",
+          "action": "Выбрать вариант с полным учётом цены перехода, построить и исполнить native Rechunker plan, проверить значения и использовать новую копию для анализа. Выбор может полностью выполнить эксперт; adaptive optimizer не предполагается.",
+          "real_output_if_implemented": "Фактически записанный пригодный dataset с новой физической нарезкой и эмпирическое сравнение полной цены. Не совет изменить layout и не YAML сам по себе."
+        },
+        "borrowed_whole_method": {
+          "refs": [
+            "112-broad-reconciliation-sol.json#L108-STORAGE-INDEX-LAYOUT",
+            "108-language-storage-sol.json#L108-STORAGE-INDEX-LAYOUT",
+            "111-systems-donors-sol.json#D111-RECHUNK-REWRITE",
+            "111-rechunker-root.json"
+          ],
+          "ready": "Native Rechunker/Dask+эксперт: target chunks/store, временное место и параметры памяти, plan→execute→проверка dataset→реальные обращения. Baseline получает те же traces/layouts/ресурсы и право оставить исходную копию, если перенос невыгоден."
+        },
+        "authored_delta_or_reuse": "Операция переписывания уже готова. Возможна инженерная упаковка предметного переноса либо самостоятельная эмпирика, когда полная стоимость новой копии окупается. Это не новый layout search и не новый controller110.",
+        "request_fit": "В111прочитана документация инструмента, не отдельное firsthand обращение о такой перестройке.109fleetresource и113releaseacceptance — другие задачи, не demand anchor для массива. Отсутствие прямого эпизода не делает авторскую controlled задачу недопустимой.",
+        "thought_example_unexecuted": "Архив часто читали по одному временному срезу, а новая задача читает длинные ряды малых областей. Создать другую нарезку и проверить последующие чтения вместе со стоимостью копирования; выигрыш заранее неизвестен.",
+        "native_fully_sufficient": "Целевая нарезка уже известна: штатные rechunk/execute решают всё. При коротком горизонте дешевле читать исходный архив; отказ от переписывания — правильный итог, а не провал выбора.",
+        "independent_outcome_check": "Сначала независимая проверка значений и индексации после переноса, затем чтения по заранее заданным обращениям. Учесть копирование, временный/постоянный диск, настройку, память и всю длительность использования. План не исполнение; max_mem не доказанный глобальный предел инфраструктуры.",
+        "contribution_distance_overlap": "Standalone storage/data-systems ВКР, SQL-плагин необязателен. Семантика данных должна сохраниться, меняется физическая организация — существенно другой результат, чемK114-DATA-PROGRAM.110resource allocation меняет выдачу ресурсов,100reorder — программу,103extract — структуру кода; не смешивать их в новую универсальную family."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "S114-WORKLOAD-LAYOUT-BUILD",
+      "evidence": "evidence/114-systems-ideas-sol.json",
+      "card": {
+        "id": "S114-WORKLOAD-LAYOUT-BUILD",
+        "title": "Переорганизация большого набора данных под способ обращения",
+        "actor_job": "Data engineer или исследователь хочет получить физически удобный для новых обращений архив, сохранив значения и не потратив на перенос больше, чем он даст.",
+        "result_type": "BUILD/TRANSFORM: работающий инструмент подготовки новой физической копии и проверяемая процедура её использования. Научная новизна не установлена; возможен инженерный или эмпирический вклад.",
+        "input_action_output": {
+          "input": "Разрешённый chunked dataset, описание ожидаемых обращений, допустимые layouts, память/диск и горизонт использования; независимо заданные требования сохранения.",
+          "action": "Получить несколько допустимых layouts готовыми средствами, оценить полный путь переноса и использования на одинаковых обращениях. По явной цели выбрать сохранить исходный layout либо выполнить native rewrite; проверить полученную копию до переключения потребителя.",
+          "output": "Физически переписанный dataset и повторяемая процедура обращения к нему либо обоснованное отсутствие переноса. Не только recommendation card и не изменение смысла строк."
+        },
+        "borrowed_whole_methods": [
+          {
+            "method": "Полный Rechunker plan→execute→проверка новой копии; max_mem не означает process-wide hard bound",
+            "local_refs": [
+              "evidence/111-systems-donors-sol.json#D111-RECHUNK-REWRITE"
+            ]
+          },
+          {
+            "method": "Готовый storage engine/layout workflow, экспертный выбор и полное cost accounting",
+            "local_refs": [
+              "evidence/108-language-storage-sol.json#L108-STORAGE-INDEX-LAYOUT",
+              "evidence/107-systems-landscape-sol.json#S107-PERFORMANCE-RESOURCE-MANAGEMENT"
+            ]
+          }
+        ],
+        "known_native_operation": "Сохранить данные и переписать chunk scheme в новое место уже делает Rechunker. Сам физический rewrite не является нашим изобретением; готовый экспертный workflow может покрыть и весь выбор.",
+        "actual_authored_delta_or_reuse": "Авторская связка — закончить workload-driven выбор реально подготовленным набором, учитывая разовую цену перехода и требования потребителя. Это развитие уже предложенного111переноса, не новая операция сверх native. Разработка удобного end-to-end средства и честное сравнение допустимы без нового layout algorithm.",
+        "source_fit": "111 даёт первичную документацию и пример операции, а не firsthand user demand или измеренный выигрыш.109join request требует семантического объединения и не выдаётся за спрос на rechunking. Отсутствие natural task сейчас не отменяет независимо заданные controlled workloads.",
+        "authored_thought_example_unexecuted": "Архив часто читали целыми пространственными срезами, а новая работа извлекает длинные ряды для небольших областей. Инструмент готовит другой layout и сравнивает весь план использования; он может отказаться от переноса при слишком коротком горизонте.",
+        "native_fully_sufficient_or_negative": "Нужный target layout уже известен: штатный rechunk и проверка копии полностью решают задачу. Либо цена копирования превышает пользу. Тогда дополнительный выбор не нужен; reuse/отрицательный результат содержателен.",
+        "strong_same_info_comparator": "Полный Rechunker/storage workflow+эксперт с теми же traces, layouts, доступными измерениями, ресурсами и горизонтом. Готовые средства подбора разрешены обеим сторонам; не сравнение с заведомо неудобным original layout.",
+        "simple_independent_outcome_check": "На заранее заданных массивах и новых обращениях отдельно проверить значения/индексацию и требования потребителя; затем сравнить полные затраты переписывания+хранения+чтения. Пара быстрых чтений не доказывает окупаемость. Expected data фиксируются независимо от созданной копии.",
+        "older_overlap_and_distance": "108storage и111rewrite — прямой revisit.110data authoring меняет логическую форму/связи; здесь значения должны сохраняться.110resource controller меняет выделение ресурсов, здесь — сам persistent data artifact.103public repro и100entity/event recipe не закрываются новым layout. Самостоятельная systems/data ВКР; SQL необязателен."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "S114-NETWORK-ANALYSIS-TASKS",
+      "evidence": "evidence/114-systems-ideas-sol.json",
+      "card": {
+        "id": "S114-NETWORK-ANALYSIS-TASKS",
+        "title": "Корпус и сравнение способов исследования прикладного сетевого обмена",
+        "actor_job": "Разработчик сетевого приложения хочет правильно связать изменение ответа или производный анализ с конкретным обменом и подготовить обоснованное объяснение.",
+        "result_type": "CORPUS/EMPIRICAL: набор независимо специфицированных задач и сравнение полных готовых workflows. Новый packet analyzer, orchestration engine или AI-assistant не обязателен.",
+        "input_action_output": {
+          "input": "Разрешённые либо независимо созданные сетевые сценарии, записи/decoded flows, заданные действия приложения и вопросы расследования; отдельно фиксированные правильные факты и допустимые выводы.",
+          "action": "Подготовить задачи на поиск нужного сеанса, сравнение последовательных сообщений и сопоставление script output с источником. Выделить легальные контроли, дать готовым инструментам одинаковую информацию и сравнить завершённые ответы/материалы, включая труд подготовки.",
+          "output": "Переиспользуемые задачи с исходными материалами и rubric плюс эмпирический ответ, когда native filters/scripts/flow metadata достаточны. Здесь корпус и измерения только спроектированы, не созданы."
+        },
+        "borrowed_whole_methods": [
+          {
+            "method": "Wireshark capture/filter/statistics/export+экспертная интерпретация; mitmproxy script+flow.metadata там, где он соответствует задаче",
+            "local_refs": [
+              "evidence/108-network-security-sol.json#S108-NETWORK",
+              "evidence/113-network-stream-tasks-sol.json#T113-NETWORK-FLOW-ANALYSIS"
+            ]
+          },
+          {
+            "method": "ACTS как готовое средство выбора сочетаний факторов для возможных controlled tasks, вместе с ограничениями и test runner; coverage не заменяет task oracle",
+            "local_refs": [
+              "donor-operations-111.json#D111-COMBINATORIAL-SUITE",
+              "evidence/111-program-donors-sol.json"
+            ]
+          }
+        ],
+        "known_native_operation": "Связывание производных результатов с flow уже предложено через metadata; автор113признал его достаточным. Фильтры, скрипты и экспертный разбор существуют. Новый интерфейс из этого запроса не следует.",
+        "actual_authored_delta_or_reuse": "Вклад — правильно специфицированные задачи и оценка завершённого анализа, а не новая примитивная операция или мелкая feature. Можно исследовать разные способы представления одних и тех же derived facts; улучшение не предполагается и новые недоступные baseline сведения запрещены.",
+        "source_fit": "113mitmproxy6322 — реальный запрос на script diff/polling responses и авторское принятие native alternative. Не observed completed script, не доказанный protocol failure и не запрос на наши benchmark/UI. Pinot11379 — другой stream-update job; он здесь не превращается в сетевую задачу.",
+        "authored_thought_example_unexecuted": "В записи несколько похожих polling sessions. Нужно указать, в каком изменился ответ, и связать diff с правильным flow, не спутать его с соседним. Контрольная задача содержит обычный единичный обмен, который легко разобрать без derived script. Это идеи задач, не извлечённые случаи113 и не готовые fixtures.",
+        "native_fully_sufficient_or_negative": "Обычный эксперт находит нужный обмен и даёт правильный вывод через native flow metadata/фильтр/скрипт не хуже нового представления. Тогда результат — подтверждённая достаточность готового workflow, а не поиск более узкого выигрыша.",
+        "strong_same_info_comparator": "Полный native Wireshark/mitmproxy+эксперт, те же captures, decoded payloads, topology/task specification и вычисленные facts. Нельзя сравнить доступ к расшифрованным данным с отсутствием такого доступа или объявить tool effect приобретением новой информации.",
+        "simple_independent_outcome_check": "Фиксировать факты сценария и rubric до решения. Проверять правильность session/message attribution и обоснованность выводов, достаточность выбранного материала, полный труд и ошибочные causal claims. Наблюдаемое различие ответа не доказывает причину. Controlled authored tasks валидны; natural captures дают отдельный слой переносимости.",
+        "older_overlap_and_distance": "107incident investigation и108network — прямые origins;110recovery empirical изучает восстановление, здесь результат работы аналитика сети.103repro/private data и100learning transfer не подменяются правильным сетевым ответом. В отличие от нового assistant результатом может быть один корпус и честная эмпирика. Существенная самостоятельная SE/network ВКР."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "H114-PEER-TO-INDEPENDENT",
+      "evidence": "evidence/114-human-team-ideas-sol.json",
+      "card": {
+        "id": "H114-PEER-TO-INDEPENDENT",
+        "title": "От совместного объяснения программы к самостоятельному решению",
+        "actor_job": "Учащийся обсуждает непонятное вычисление с другим человеком, но должен затем сам разобраться в новой задаче, без повторения готового ответа.",
+        "result": "Учебный набор заданий и эмпирическое исследование; новый tutor или интерфейс необязателен.",
+        "source_request_fit": "111PeerInstruction — первичный teachingaccount о conceptualdiscussion, не spontaneousrequest на наш artifact.109SQLPuzzles — observedstudypractice/preferences, не доказательство transfer;110L110уже формулировал learningcorpus. Здесь явно возвращается знакомое направление.",
+        "borrowed_whole_method": {
+          "local_refs": [
+            "evidence/111-human-donors-sol.json#D111-PEER-EXPLANATION",
+            "evidence/109-research-learning-needs-sol.json#INDEPENDENT-LEARNING",
+            "evidence/110-human-research-ideas-sol.json#L110-PRACTICE-TRANSFER"
+          ],
+          "reuse": "Teacherquestion→individualanswer→discussiondifferentgrounds→разбор. Nativepractice и преподавательские задания/проверки; не новая педагогика или система majoritytruth."
+        },
+        "authored_operation": {
+          "input": "Набор conceptuallyrelated заданий, заранее определённые допустимые объяснения и отдельные новые задания; одинаковые исходные материалы для сравниваемых практик.",
+          "action": "Провести готовый peerdiscussionworkflow на учебной задаче, затем убрать подсказки/партнёра и предложить другую задачу. Подготовить corpus так, чтобы правильный прежний ответ нельзя было просто перенести буквально.",
+          "output": "Переиспользуемые материалы и эмпирический ответ о самостоятельном применении после разных способов практики. Не запись согласия с объяснением."
+        },
+        "authored_unexecuted_example": "Два учащихся по-разному предсказывают, какие записи попадут в итог. Они объясняют свои модели и сверяют с преподавательским разбором; затем каждый независимо объясняет другой запрос. Правильный общий ответ первого этапа не подставляется в оценку второго. Конкретные SQLfixtures здесь не создавались.",
+        "native_fully_sufficient": "Если существующий курс уже содержит peerdiscussion и независимые transferзадания, использовать его. Остаётся возможная репликация/эмпирическое сравнение, не новый метод и не искусственный featuregap.",
+        "simple_independent_check": "Проверить самостоятельный ответ по заранее заданной rubric и отдельной задаче; учитывать помощь, усилия и подготовку материалов. Предпочтение, уверенность и consensus не oracleпонимания. Никаких participants/results у нас нет.",
+        "contribution": "REUSE_PLUS_EMPIRICAL_REVISIT: образовательный корпус/эмпирический результат. Инженерный вклад лишь при реально нужной поддержке workflow; сама peerinstruction известна.",
+        "distance_overlap": "Близкий SQLeducationdomain либо standaloneCSlearning.110L110/100L100прямые overlaps;111даёт другой готовый learningoperation, не новую family.103report/private-repro не источник humanbenefit."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "T114-CHECK-LIFECYCLE",
+      "evidence": "evidence/114-human-team-ideas-sol.json",
+      "card": {
+        "id": "T114-CHECK-LIFECYCLE",
+        "title": "Как команде включать и поддерживать полезные проверки кода",
+        "actor_job": "Команда вводит анализатор в проект с backlog и затем должна решать, какие правила сохранять, исправлять, перенастраивать или отключать, не превращая сопровождение в бесконечный шум.",
+        "result": "Эмпирическое исследование жизненного цикла checks и воспроизводимые материалы для оценки процессов; возможен небольшой adapter к готовым CI/review/issuetracker, но не обязательная новая платформа.",
+        "source_request_fit": "113Ruff1149 непосредственно просит incrementaladoption; Googlepractitioneraccount описывает уже работающий feedback/maintenancecycle. Это разные источники о разных lifecycleстадиях, не доказательство одного общего инцидента или спроса на универсальный инструмент.",
+        "borrowed_whole_method": {
+          "local_refs": [
+            "evidence/113-tool-lifecycle-tasks-sol.json#T113-INCREMENTAL-ADOPTION",
+            "evidence/113-tool-lifecycle-tasks-sol.json#T113-RULE-MAINTENANCE",
+            "evidence/108-dev-infra-sol.json#DEVELOPER-TOOL-ADOPTION-EMPIRICAL-SE",
+            "evidence/112-evidence-reconciliation-sol.json#whole_map_corrections"
+          ],
+          "reuse": "Nativeanalyzer/configuration/suppressions+CI/review+ruleauthorfeedback+triage/messageorcheckfix/disable+повторное наблюдение. Это целый известный процесс, не новая feedbackloop."
+        },
+        "authored_operation": {
+          "input": "Явно выбранные правила и policy внедрения, исходный backlog, контекст исправлений и отдельно проверенные случаи полезности/ошибок; согласованные роли сопровождения и разрешённые teamobservations.",
+          "action": "Сопоставить готовые способы постепенного включения и сопровождения rules по завершённым командным действиям. Для каждого изменения правила проследить последствия для корректности и затрат, позволяя обычные nativeconfig/issue/releaseоперации. Не автоматически удалять правило по кликам.",
+          "output": "Эмпирический результат: какие готовые процессы дают поддерживаемое применение checks и какова полная цена. При инженерном варианте — изменённая nativeconfiguration/правило/сообщение и проверенный release, а не отдельный feedbackledger."
+        },
+        "authored_unexecuted_example": "Команда включает только новые нарушения выбранного правила. Позже сообщения Notuseful растут: разбор независимых примеров показывает непонятное сообщение, а не неверную проверку. Команда исправляет текст и проверяет правильность следующих действий; низкое число жалоб само по себе не успех. Это иллюстрация известного процесса, не новый sourcecase.",
+        "native_fully_sufficient": "Работающий owner+issuetracker+reviewintegration+nativebaseline/config+releaseprocess уже завершают весь цикл. Тогда отдельный adapter не нужен; честный результат ВКР — сравнение/описание границ готовых процессов.",
+        "simple_independent_check": "Раздельно проверить применимость/корректность конкретных checks и завершённые teamactions/fullcosts. Adoption/retention требуют соответствующих наблюдений во времени: одного acceptedfix или anecdotes недостаточно. Новые команды/наблюдения здесь не привлекались.",
+        "contribution": "EMPIRICAL_OR_REUSE: возможен вклад в оценку и сопровождение developer tools, без нового analysisalgorithm. Сравнивать с сильным целым nativeworkflow, не потоком необработанных warnings.",
+        "distance_overlap": "SQLproject может быть предметом исследования, но нужны teamprocess/CI/lifecycleданные.108adoption и110C110newcomerstudy известны; здесь teammaintenance, не индивидуальное понимание.100/103readyreuse discipline сохранена; не narrower rescue."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    }
+  ],
+  "outcome_clusters": [
+    {
+      "id": "U114-DATA-PROGRAM",
+      "title": "Повторяемая программа подготовки данных",
+      "source_card_ids": [
+        "K114-DATA-PROGRAM"
+      ],
+      "ancestors": [
+        "I110-EXAMPLE-DATA-AUTHORING",
+        "D111-SKETCH-COMPLETION"
+      ],
+      "classification": "REVISIT_NO_NEW_OPERATION_IDENTIFIED",
+      "assessment": "Сохраняется исходный data-authoring job. Rosette — известная дополнительная техника, но новый авторский шаг относительно110не выделен.",
+      "future_trigger": "Новая операция/предметный контракт, рабочий артефакт или измерение, меняющие прежнюю постановку."
+    },
+    {
+      "id": "U114-PHYSICAL-LAYOUT",
+      "title": "Подготовка физической копии данных под обращения",
+      "source_card_ids": [
+        "K114-PHYSICAL-DATA-COPY",
+        "S114-WORKLOAD-LAYOUT-BUILD"
+      ],
+      "ancestors": [
+        "D111-RECHUNK-REWRITE",
+        "L108-STORAGE-INDEX-LAYOUT"
+      ],
+      "classification": "MERGED_DUPLICATE_NATIVE_REUSE",
+      "assessment": "Две независимые ветки описали один исход. Rechunker уже выполняет переписывание. Окупаемость с ценой перехода — возможная эмпирическая задача, не новый planner.",
+      "future_trigger": "Новый workload/economic contract или реальное измерение полной цены; переименование инструмента не нужно."
+    },
+    {
+      "id": "U114-NETWORK-CORPUS",
+      "title": "Проект корпуса задач анализа сетевого обмена",
+      "source_card_ids": [
+        "S114-NETWORK-ANALYSIS-TASKS"
+      ],
+      "ancestors": [
+        "T113-NETWORK-FLOW-ANALYSIS",
+        "S108-NETWORK",
+        "D111-COMBINATORIAL-SUITE"
+      ],
+      "classification": "AUTHORED_LOCAL_CORPUS_DESIGN_KNOWN_METHODS",
+      "assessment": "Отдельный для этого среза вид материала: задачи на связь сообщения, сеанса и derived output. Корпус пока не создан; benchmark-принцип и native анализ известны.",
+      "future_trigger": "Независимые task specs/материалы и проверка whole workflows; source-request не равен demand на benchmark."
+    },
+    {
+      "id": "U114-LEARNING",
+      "title": "Самостоятельное применение после обсуждения программы",
+      "source_card_ids": [
+        "H114-PEER-TO-INDEPENDENT"
+      ],
+      "ancestors": [
+        "L110-PRACTICE-TRANSFER",
+        "L100-READING-CHANGE-IMPACT",
+        "D111-PEER-EXPLANATION"
+      ],
+      "classification": "EMPIRICAL_REVISIT_BORROWED_PEDAGOGY",
+      "assessment": "Готовая peer instruction применяется к прежнему transfer outcome. Возможен taskbank/эмпирика; новый педагогический метод не выделен.",
+      "future_trigger": "Материал/сравнение/результат, меняющие независимое понимание, а не число правильных общих ответов."
+    },
+    {
+      "id": "U114-TOOL-LIFECYCLE",
+      "title": "Внедрение и сопровождение developer checks командой",
+      "source_card_ids": [
+        "T114-CHECK-LIFECYCLE"
+      ],
+      "ancestors": [
+        "T113-INCREMENTAL-ADOPTION",
+        "T113-RULE-MAINTENANCE",
+        "D108-INFRA-3"
+      ],
+      "classification": "REFINED_EMPIRICAL_QUESTION_NATIVE_PROCESS",
+      "assessment": "Связывает разные стадии rollout и maintenance как предмет эмпирики; новый feedback cycle или универсальная платформа не нужны.",
+      "future_trigger": "Реальные наблюдения/контролируемые team tasks и независимые исходы; feedback/clicks не correctness oracle."
+    }
+  ],
+  "root_review": "evidence/114-lineage-review-root.json",
+  "full_landscape": "thesis-landscape-112.json",
+  "task_overlay": "task-expansion-113.json",
+  "counts_note": "Six source drafts merged into five outcomes; not six new ideas or five new scientific methods. Corpora/interfaces/controllers not created.",
+  "new_primary_sources": 0,
+  "runtime": false
+}

@@ -1,0 +1,74 @@
+{
+  "id": "B157-BUILD-AND-STRUCTURED-TESTING",
+  "title": "Два метода для разных результатов: актуальная сборка и проверенный дефект обработки входов",
+  "cycle": 157,
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "D157-CORRECT-INCREMENTAL-BUILD",
+      "title": "Получить актуальную сборку проекта после изменения входов и правил",
+      "actor_finished_job": "Build/backend инженер задаёт задачи сборки и получает согласованный конечный artifact, повторно используя только подходящие результаты. Это не byte-reproducibility или подпись release: даже воспроизводимый отдельный файл может быть несогласован со своими текущими зависимостями.",
+      "input_action_output": "Заданные build tasks, input store и target → dependency-respecting scheduler плюс rebuilder выбирают выполнение/повторное использование → актуальный результат и поддерживаемая информация зависимостей.",
+      "primary": {
+        "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2018/03/build-systems.pdf",
+        "title": "Build Systems à la Carte",
+        "date": "ICFP2018/PACMPL2,Article79,September2018,DOI10.1145/3236774.",
+        "read_scope": "Metadata0–29; §4 lines559–621 scheduler/rebuilder; §6.4–6.6 selected1076–1145 shallow/Frankenbuild/self-tracking/cycles.",
+        "method": "Scheduler отделён от rebuilder: topological/restarting/suspending и разные способы проверки актуальности. Dynamicdependencies требуют подходящего исполнения. Paper показывает inconsistency при nondeterministic intermediate и deep constructive traces; self-tracking и cyclic computations имеют отдельные границы.",
+        "evaluation_scope": "Прочитана executable/theoretical классификация и worked examples, не измерительное сравнение скорости реальных проектов. Benchmarksection в boundedtext не найдена, что не доказывает отсутствие всех empirical данных во всех версиях."
+      },
+      "ready_whole": {
+        "url": "https://github.com/snowleopard/build",
+        "read_scope": "README187–196: executableframework и stacktest на verysimpleexample; linkedmodules не открывались.",
+        "coverage": "Авторский framework сравнения buildcomponents, не проверенная productionreplacement для любого проекта. Полные Make/Shake/Bazel/native buildtool+эксперт с теми же tasks/dependencies/cacheinputs остаются сильными практическими альтернативами."
+      },
+      "potential_thesis": "Инженерная постановка подготовки корректного buildworkflow для выбранного класса backend artifacts либо эмпирическое сравнение native systems по законченным изменениям/сборкам. Borrow — явно различать порядок выполнения и основания повторного использования; такое разделение уже donorcore, не наш новый алгоритм.",
+      "independent_utility_fullcost": "Независимо задать expectedtarget и согласованность наблюдаемых intermediates после разных изменений, включая изменения самих правил. Учитывать migration/task specification, dependency discovery, hashing/cache/storage/network, rebuild и поддержку. Проверять пригодность deliverable отдельно от minimality и времени. Если native эксперт уже решает job, reuse достаточно; stale/inconsistent artifact опровергает полезность даже при быстром build.",
+      "nontransfer_materials": "Не переносить correctness model на undeclared environment effects или arbitrary nondeterministic tasks. Условие target equality отдельно от coherence intermediates. Repo доступен, workingbuild/license/currentproductionintegration не проверены.",
+      "overlap": "ПрямойREVISITbuild/supplychain135 и incremental084/085; новый прочитанный decompositionmethod, не новая family. Не156flagcleanup/HTTPworkspace/rr/IDErefactoring. Standalonebuildsystems либо engineeringcontribution; forcedSQL нет."
+    },
+    {
+      "id": "D157-STRUCTURED-INPUT-BUG-DISCOVERY",
+      "title": "Найти сбои глубокой обработки структурированных входов",
+      "actor_finished_job": "Разработчик parser/compiler/configuration library хочет получить воспроизводимый вход, нарушающий независимо заданное свойство после прохождения синтаксического разбора. Законченный результат — проверенный defect/regression input; coverage само по себе не итоговая польза.",
+      "input_action_output": "QuickCheck-style generator и test driver с assumptions/properties → Zest делает generator deterministic по параметрам и направляет mutations по coverage+validity → сохранённые failure inputs и evidence для проверки дефекта.",
+      "primary": {
+        "url": "https://people.eecs.berkeley.edu/~ksen/papers/zest.pdf",
+        "title": "Semantic Fuzzing with Zest",
+        "date": "ISSTA2019,July15–19,DOI10.1145/3293882.3330576.",
+        "read_scope": "Metadata/abstract0–47; PDFpage4 §3/3.1 generator transformation; pages6–7 evaluation setup/semantic class partition/5.1. Webfollowup timeouts, тот жеPDF прочитан urllib→pdftotext in memory, без targetexecution.",
+        "method": "Мутации битовой последовательности Random-параметров преобразуются в структурные изменения через существующий generator. Syntacticvalidity обусловлена самим generator; semanticvalidity — supplied assumptions. Coverage и validity направляют search.",
+        "evaluation_scope": "Пять Java targets: Maven/Ant/BCEL/Closure/Rhino; AFL и QuickCheck baselines. Semanticstage classes вручную определены авторами; JaCoCo coverage за3hours и20repetitions. Totalbranch denominator включает недостижимые driver branches, absolutecoverage не полнота. Авторские bug/coverage результаты не наше ускорение."
+      },
+      "ready_whole": {
+        "url": "https://github.com/rohanpadhye/JQF",
+        "read_scope": "README202–252: guidance variants, generator/coverage/assumptions, PatriciaTrie property example и Maven fuzz entry. Linked tutorials/bugtracker не читались.",
+        "coverage": "Полный JQF/Zest workflow уже связывает генератор, assumptions, assertion и saved failure. ExampleMap→Trie assertion задана отдельно от generatedinputs. CurrentREADME иpaper2019 не одна pinnedversionmatrix."
+      },
+      "potential_thesis": "Инженерная подготовка поддерживаемого тестового набора для выбранного backend формата либо эмпирическая работа о том, когда guided generators дают пригодные defectreports по сравнению с полным native testing. Возможная авторская связка — существующие предметные generators и independently supplied properties конкретного consumer; не новый Zest по переименованию.",
+      "independent_utility_fullcost": "До campaign задать properties/validity, независимо проверить найденные нарушения и regressioncases. Считать создание/проверку generator и assumptions, instrumentation, compute, corpusstorage, duplicate triage и maintenance. Fullsameinfo comparator — JQF/Zest/QuickCheck или подходящий structure-aware fuzzer+эксперт с теми же drivers/specs/timebudget, не только случайные bytes. Если native уже даёт тот же полезный результат дешевле, reuse.",
+      "nontransfer_materials": "Ошибочная assumption может убрать нужные bugs; coverage не semantic correctness, failure не vulnerabilitylabel. Не обещать тестирование syntaxerrorhandlers, universalinputspace или автоматический repair. Repo/docs доступны, install/datasets/license/currentworkingbuild не проверялись.",
+      "overlap": "Известная broadtesting/fuzzinglineage139/151; новая донорская операция — guidance в parameter space существующего generator. Не scheduleexploration/recovery. Ближе к текущей Java codebase технически, но нет необходимости форсировать SQL/queryequivalence."
+    }
+  ],
+  "actual_read_urls": [
+    "https://www.microsoft.com/en-us/research/wp-content/uploads/2018/03/build-systems.pdf",
+    "https://people.eecs.berkeley.edu/~ksen/papers/zest.pdf",
+    "https://github.com/snowleopard/build",
+    "https://github.com/rohanpadhye/JQF"
+  ],
+  "discovery_only": [
+    "Microsoftpublication metadata/ICFPvenuepages и ZestArxiv/searchmirrors: discovery, не дополнительные substantive sources."
+  ],
+  "access_notes": "Zest web первоначально прочитан, followup section fetch дважды timeout; boundedfallback загрузилтотжеPDF в память и извлёк selectedpages. Никакие приложения/targets/benchmarks не запускались.",
+  "local_dedup": "Exacttitles/JQF/URLtokens поиск по evidence не дал совпадений;155macro/156goals constraints сохранены. Это не полный registryabsenceproof. Новые primary методы не считаются автоматически новыми jobсемействами/marketgaps.",
+  "execution": {
+    "runtime_experiment": false,
+    "implementation": false,
+    "installation": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "own_benefit_measured": false,
+    "new_algorithm_claim": false
+  }
+}

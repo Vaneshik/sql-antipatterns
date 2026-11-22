@@ -1,0 +1,248 @@
+{
+  "id": "CORPUS-032-EXTERNAL-FIX-EPISODES",
+  "created_at": "2026-11-22T01:58:57.856940+00:00",
+  "kind": "primary_report_fix_test_inventory_not_antipattern_positive_benchmark",
+  "cases": [
+    {
+      "id": "FIX32-PAGE",
+      "repo": "twentyhq/twenty",
+      "bug_layer": "APPLICATION_QUERY_BUILDER_AND_CURSOR_SERIALIZATION; not DBMS engine bug",
+      "issue_url": "https://github.com/twentyhq/twenty/issues/27804",
+      "fix_url": "https://github.com/twentyhq/twenty/pull/27977",
+      "fix_commit": "ce52ef667f4a3271523d8fc50e6883bd72a4ca2f",
+      "head_sha": "a8e61f38e5594bccc6493a7de718f3d07db904d7",
+      "reported_query": "GraphQL people ordered by createdAt AscNullsLast, first1, then after returned cursor. Actual generated SQL not shown in issue and not invented here.",
+      "reported_setup": "Two different IDs have createdAt values within one millisecond, with submillisecond order opposite ID order.",
+      "reported_incorrect_outcome": "FirstpageA and hasNextPage=true; continuation empty rather than expectedB. Reporter also describes repeats in other directions.",
+      "intended_behavior": "Traverse each matching record once, with cursor continuation aligned to actual SQL order.",
+      "mechanism_read": "Issue distinguishes database microsecond ordering from millisecond cursor values. Merged PR preserves raw timestamp text in per-query decoding and uses exact cursor comparisons while retaining public date-filter behavior. Merely appending a unique ID does not repair disagreement in the leading timestamp value.",
+      "fix_test_evidence": {
+        "materially_read": "PRbody and changed-file patches for keyset utility and complete returned integration-test patch.",
+        "paths": [
+          "packages/twenty-server/src/engine/api/utils/build-cursor-keyset-condition.utils.ts",
+          "packages/twenty-server/test/integration/graphql/suites/cursor-pagination-order-by.integration-spec.ts"
+        ],
+        "test_contract": "Added cases create5 opportunities with submillisecond timestamps and assert complete forward/backward ID traversal; additional relation-date cases and public millisecond-filter checks.",
+        "execution_status": "AuthorPRreports111focused unit tests; integrationregressions retained but NOT rerun for final simplification. We ran none.",
+        "source_pin_metadata": "evidence/032-primary/twenty-pr-metadata.json"
+      },
+      "data_readiness": {
+        "available": "Issue APIreproduction values and intended nextpage; merged integration data/assertions and exact source revision.",
+        "missing": "Standalone literal SQL+DDL, model/service dependency closure, exact deployed affected version, local reproduction. This is not a ready isolated SQLfixture."
+      },
+      "possible_borrowed_idea": "Diagnose order-key representation mismatch: compare cursor serialization/comparator precision with ORDERBY type semantics. Could surface a targeted timestamp-pagination risk; requires cursor/application inputs beyond oneSQL, so singlequery analyzer alone must abstain.",
+      "strong_simple_baseline": "Standard keysetpagination checklist including identical lexicographic keys/types/precision; unique-order-only lint would miss this defect.",
+      "classification": "Actualreported appbug plus mergedfix/tests; correctness not independently reproduced.",
+      "counting_unit": "one_reported_developer_fix_episode_not_test_assertion",
+      "collector_artifact": "evidence/032-window-pagination-fixes.json",
+      "layer_group": "application_query_builder",
+      "local_DB_ORM_Analyzer_test_execution": false
+    },
+    {
+      "id": "FIX32-WINDOW",
+      "repo": "django/django",
+      "bug_layer": "ORM_COMPILATION_AND_WINDOW_SCOPE; not a demonstrated application SQL antipattern or DBMS bug",
+      "issue_url": "https://code.djangoproject.com/ticket/34368",
+      "pr_url": "https://github.com/django/django/pull/16597",
+      "fix_commit": "c67ea79aa981ae82595d89f8018a41fcd842e7c9",
+      "fix_url": "https://github.com/django/django/commit/c67ea79aa981ae82595d89f8018a41fcd842e7c9",
+      "reported_query": "Employee annotation Rank partitioned by department/order salary, referenced through OuterRef from scalar subquery; official ticket includes ORMtest and generated/desired literal SQL.",
+      "reported_incorrect_outcome": "Originally ValueError from missing compilation connection. After passing connection, discussion identifies window evaluation shifted into subquery rather than preserving outer window result.",
+      "intended_behavior": "Outer rank would need evaluation in a wrapping query before dependent scalar subquery. Accepted fix deliberately rejects unsupported outerwindow references with NotSupportedError rather than claiming that full intended computation is implemented.",
+      "fix_test_evidence": {
+        "materially_read": "Official ticket description/comments2-3, embedded expressions/compiler/tests diff, resolution9/backport10. DirectGitHubAPI403notread.",
+        "paths": [
+          "django/db/models/expressions.py",
+          "django/db/models/sql/compiler.py",
+          "tests/expressions_window/tests.py"
+        ],
+        "test_contract": "Test adds rank annotation and dependent OuterRef, asserting explicit NotSupportedError; compiler change passes connection.",
+        "execution_status": "Sourcepatch read only, no localtest execution; successful intended result is NOT established."
+      },
+      "data_readiness": {
+        "available": "Literal generated/desired SQL in official discussion, ORMtestshape and fixedcommit.",
+        "missing": "Full Employee/Classification models/data fixture closure not fetched. Errorcontract could be tested before DBexecution, but no such test run performed in032."
+      },
+      "possible_borrowed_idea": "Track window evaluation level and emit a scope-preservation diagnostic before suggesting correlated/subquery transformations; explicit unsupported is preferable to compiling a misleading windowlevel. New-to-project only.",
+      "strong_simple_baseline": "Typedouter-reference/windowcontainment check plus explicit unsupportedfeature rule. No need for an LLM/generalproofframework to reproduce the guard.",
+      "classification": "Compilercrash+semantics discussion with accepted rejection/testfix; not an externallyconfirmed usermistake or implemented windowqueryrepair.",
+      "counting_unit": "one_reported_developer_fix_episode_not_test_assertion",
+      "collector_artifact": "evidence/032-window-pagination-fixes.json",
+      "layer_group": "ORM_compiler",
+      "local_DB_ORM_Analyzer_test_execution": false
+    },
+    {
+      "issue": "https://code.djangoproject.com/ticket/31640",
+      "issue_read_scope": "Description lines45-74; accepted explanation84-86; reporter confirmation155-157; fixed commit link191-198.",
+      "fix_url": "https://github.com/django/django/commit/ee005328c8eec5c013c6bf9d6fbb2ae9d540df14",
+      "fix_commit": "ee005328c8eec5c013c6bf9d6fbb2ae9d540df14",
+      "fix_date": "2020-10-14T18:06:26Z",
+      "layer": "ORM SQL generation defect, reported from application usage; NOT demonstrated manually authored SQL antipattern.",
+      "reported_operation": "TruncDay on created_at with DateField output and explicit Kyiv timezone.",
+      "observed_in_ticket": "Generated DATE_TRUNC omitted requested AT TIME ZONE conversion.",
+      "intended_behavior": "Apply requested timezone to datetime input before truncation even when output is date or time.",
+      "evidence_status": "Primary issue accepted/fixed with reporter confirmation; actual code diff and added regression assertions read. No original app fixture, runtime reproduction or current-version defect claimed.",
+      "core_change": "Determine timezone eligibility from lhs DateTimeField rather than output DateTimeField; pass tzname through date/time trunc backends; reject tzinfo for non-datetime inputs.",
+      "postgres_change": "Convert field to requested timezone before DATE_TRUNC for date/time output paths.",
+      "test_contract": "Added datetime-to-date/time cases compute expected Python timezone conversion before truncation, use Australia/Melbourne, cover multiple truncation units; invalid date/time input tzinfo raises ValueError.",
+      "closure_missing": [
+        "Complete original application model/data/settings absent from issue.",
+        "Actual before/after generated SQL with bound values not captured locally.",
+        "Added tests depend on Django test model, helper, datetime fixtures and backend matrix not collected as runnable closure."
+      ],
+      "borrowed_idea": "Classify diagnostics by the context they require: timezone-sensitive expressions need typed input and declared timezone intent; a valid emitted SQL fragment alone cannot reveal that an ORM option was dropped.",
+      "possible_research_question": "Can source-to-SQL intent assertions detect lost query options across multiple semantic families, beyond checking syntactic compilability? Adjacent ORM scope, not a required expansion of DBeaver thesis.",
+      "strong_baseline": "Native ORM regression tests and explicit expected compiled SQL/type assertions. Source-to-SQL contract testing is established; global novelty UNKNOWN.",
+      "countercontrol": "DATE_TRUNC without an explicit conversion can be intentional with a matching session timezone; omission alone is not a labeled defect.",
+      "consequence_for_breadth": "Temporal family now has a historical developer-fixed defect with test evidence in addition to legal DST controls. It remains an ORM bug example rather than a ready antipattern-positive SQL benchmark.",
+      "id": "FIX32-TEMPORAL",
+      "collector_artifact": "evidence/032-temporal-fix-root.json",
+      "layer_group": "ORM_compiler",
+      "counting_unit": "one_reported_developer_fix_episode_not_truncation_unit_or_assertion",
+      "local_DB_ORM_Analyzer_test_execution": false
+    },
+    {
+      "id": "FIX32-SQLALCHEMY-JSONB-FUNCTION-SUBSCRIPT",
+      "classification": "ActualreportedORMPostgreSQLcompilerregression causingoperationalSQLsyntaxfailure; NOTapplicationSQLantipatternorlogicalperformancefix.",
+      "sources": {
+        "issue": "https://github.com/sqlalchemy/sqlalchemy/issues/12778",
+        "linked_discussion": "https://github.com/sqlalchemy/sqlalchemy/discussions/12777",
+        "fix_commit": "d37d56c1ad04a8fb99ff8ed70973197907abf631",
+        "fix_url": "https://github.com/sqlalchemy/sqlalchemy/commit/d37d56c1ad04a8fb99ff8ed70973197907abf631",
+        "inspected_patch": {
+          "url": "https://github.com/sqlalchemy/sqlalchemy/commit/d37d56c1ad04a8fb99ff8ed70973197907abf631.patch",
+          "bytes": 4621,
+          "sha256": "74410498396eb40ccb70d73acdb2d8e47659fd9d716e7fb8655d033a5027ba4d",
+          "read": "Fullsmallpatchread; implementationandtesthunksinspected; fullpatchnotcopiedintoevidence."
+        },
+        "read_scope": "IssuebodyliteralPGtranscriptsandHelloJSONBmodel/compilerreproducer; activityfixlinks; functions.pyself_groupandpostgresqltest_compiler.pynewtesthunks."
+      },
+      "reported_failure": "Upgrade2.0.41→2.0.42changedJSONBfunctionsubscriptingrendering; unparenthesizedfunctioncallfollowedby[]producedPostgreSQLsyntaxerror at bracket. ReportcontainsliteralJSONarrayinputandtwoexpectedvalues.",
+      "intended_shape": "ExpandtwoJSONobjectsandextracttheirkeyvalues; successreturnsJSONvalue1/value2, notanaggregation/multiplicitychange.",
+      "minimal_reported_expression": "jsonb_array_elements(...)[key] versus (jsonb_array_elements(...))[key]; ellipses here indicate shape, notexecutableSQL.",
+      "actual_fix": "FunctionElement.self_group acceptsgetitemandjson_getitem_op; thefunctionexpressionisgroupedbeforePostgreSQLJSONBsubscriptcompilation. Thisiscompilerprecedence/groupingrepair, notmanualrewriteofusersquery.",
+      "linked_test": "test/dialect/postgresql/test_compiler.py::test_jsonb_functions_use_parentheses_with_subscripting addscompileassertionsforfunctionandnestedfunction/JSONBcolumnarguments. FixturesincludeatablewithIntegerid/JSONBx. Testexpectsparenthesizedfunctionresultbeforebrackets.",
+      "evidence_level": "AuthorreportedPGfailure/output andmaintainerfix/testdiffread; no localcompilationorPGexecution. Issueclosedascompletedinfix; later2026groupingchangesexist, sohistoricalfixdoesnotproveallcurrentformscovered.",
+      "closure_gaps": [
+        "Compilerfixtureisavailablebutnotexecuted; exactreportPGserverversionnotestablishedbeyondPG14+newsyntaxcontext.",
+        "Literalservertranscriptneedsnotabledataset; ORMversion/dialectsetupmustbepinnedforanyfuturecompilationcheck.",
+        "Noindependentfullapplicationtrace/performanceoutcome."
+      ],
+      "practical_diagnostic_idea": "Detectversion-specificgeneratedSQLsyntaxcompatibility andpointtoupstreamcompilerupgrade/workaround ratherthansuggestasqlantipatternfix. Reusecanonicalcompiletestsascompatibilityevidence; no noveltyclaim.",
+      "strong_baseline": "NativeSQLAlchemycompilerregressiontests andPGparsererror; astaticpatternwarningaloneadds little unlessitidentifyversion/sourceactionbeforefailure.",
+      "collector_artifact": "evidence/032-json-cte-fixes.json",
+      "layer_group": "ORM_compiler",
+      "counting_unit": "one_reported_developer_fix_episode_not_test_count",
+      "local_DB_ORM_Analyzer_test_execution": false
+    },
+    {
+      "id": "FIX32-DUCKDB-JSON-PATH-ROUNDTRIP",
+      "classification": "Actualreported/reproducedDBMSJSONfunctionwrong-outputbug; NOTapplicationmisuse. JSONpathconstructionfailedforobjectkeycontainingdot.",
+      "sources": {
+        "issue": "https://github.com/duckdb/duckdb/issues/23148",
+        "pull_request": "https://github.com/duckdb/duckdb/pull/23206",
+        "fix_commit": "5087a00386e36cfbe6abf9f19df00e5383f847c9",
+        "fix_url": "https://github.com/duckdb/duckdb/commit/5087a00386e36cfbe6abf9f19df00e5383f847c9",
+        "inspected_patch": {
+          "url": "https://github.com/duckdb/duckdb/pull/23206.patch",
+          "bytes": 6899,
+          "sha256": "68101b7f7ddb3af2cfafd1e9f30431eccb0cb69a70b2bbc5f202fb3877c10c10",
+          "read": "Fullsmallpatchread; implementationandtesthunksinspected; fullpatchnotcopiedintoevidence."
+        },
+        "read_scope": "IssueWhatHappens/reproducer/expected-vsactualtable, reproducedlabel/closedPRlink; PRdescription; AddRow/AddRecursionNodechanges andnew107linetestfile."
+      },
+      "reported_failure": "ForJSONobjectwithliteralkeya.b, json_each/json_tree fullkeywas$.a.b; feedingitbacktojson_extractreturnedSQLNULLinsteadof1. Directquotedpathfound1. Reportversiond7b51fb; LinuxCLIcontext.",
+      "intended_shape": "EachgeneratedfullkeyshouldidentifythesameoriginalJSONvalue, includingnestedobject/arraypositions; thisispathroundtripcontract.",
+      "small_literal_test": "SELECT json_extract('{\"a.b\": 1}', fullkey) FROM json_each('{\"a.b\": 1}')",
+      "external_expected_result": 1,
+      "actual_fix": "Addsoneobject-keypathbuilderthatquotes/escapesspecialkeys; usesitforfullkeyandrecursionprefix. Newtestscoverdots,spaces,quotes,backslashes,nestingandpatharguments.",
+      "linked_test": "test/sql/json/table/json_table_in_out_fullkey_quoting.test; firstsimplecaseandroundtripassertionshavefullyliteralJSONinputs/expectedoutputs. Testsalsorecordpreexistingunsupportedemptyquotedkey/literalwildcardroundtriplimits ratherthanclaimallpathsfixed.",
+      "evidence_level": "Issuebodywrongoutput+maintainerreproducedlabel+mergedPRwithactualimplementationandSQLLogicTestdiff. Externalreport/testexpectation, notlocallyverifiedbehavior.",
+      "closure_gaps": [
+        "Self-containedliteraltestclosureavailable(requirejsonextension), butold/newengineswerenotbuilt/executed.",
+        "Noapplicationquery/intentdataset; thisisanenginebugreproducer.",
+        "PRteststhemselvesexcludesomepathcases; donotgeneralizeroundtripguaranteetounsupportedkeys."
+      ],
+      "practical_diagnostic_idea": "Useversion-sensitiveJSONpathroundtripchecks/reproducerlinks forsupportdiagnosis, orvalidateproducer→consumerAPIcompatibility inrobustnesstests. Do notrewriteauserliteralkeyasnestedpath.",
+      "strong_baseline": "Upstreamfix/regressiontestandnativeJSONpathparser. GenericSQLrewriterwouldmisclassifyenginebugifittreatsNULLoutputasuserantipattern.",
+      "collector_artifact": "evidence/032-json-cte-fixes.json",
+      "layer_group": "DBMS_engine",
+      "counting_unit": "one_reported_developer_fix_episode_not_test_count",
+      "local_DB_ORM_Analyzer_test_execution": false
+    }
+  ],
+  "counts": {
+    "fix_episodes": 5,
+    "application_query_builder": 1,
+    "ORM_compiler": 3,
+    "DBMS_engine": 1,
+    "independent_manual_SQL_antipattern_positive_labels": 0,
+    "local_DB_ORM_Analyzer_solver_parser_test_runs": 0,
+    "root_authored_finite_Python_models_executed": 1
+  },
+  "local_model_evidence": {
+    "path": "experiments/032/cursor-model-output.json",
+    "script": "experiments/032/cursor-model.py",
+    "status": "AUTHORED_FINITE_MODEL_OF_SOURCE_REPORTED_CONDITIONS",
+    "reported_bucket_next_page": [],
+    "exact_order_next_page": [
+      "B"
+    ],
+    "interpretation": "Rootexecutedoneauthoredfinitearithmeticillustrationfromsourcereportedconditions;mainreadoutput,didnotrerun. NotappSQL/GraphQL/driver/ORM/fixvalidation. NonNULLascendingonly."
+  },
+  "provisional_ideas": [
+    {
+      "id": "I32-PAGINATION",
+      "name": "Проверка согласованности ORDER BY и cursor representation",
+      "developer_problem": "Пропуски/повторы страниц при формально уникальном порядке из-за потери точности ведущего ключа.",
+      "borrow_adapt": "Сопоставить SQL sort types/NULL order/tie-breaker с cursor encode/decode и continuation comparator; диагностировать конкретное расхождение представления, а не автоматически добавлять PK.",
+      "source_evidence": [
+        "FIX32-PAGE:microsecondDBorder/millisecondcursor andmergedtraversaltests",
+        "RootfinitePythonmodel:[]versus[B],nonNULLascendingonly"
+      ],
+      "current_MVP_fit": "SQL-onlyuniquenesscheckisinsufficient;requiresapplicationcursor/query-builderinputs. Adjacentpagination-mode,notcurrentRelNodeguarantee.",
+      "testable_outcome": "На фиксированных complete pagination fixtures выявить precision/codec mismatch и корректно оставить lawful arbitrary-tie cases; distinguish where SQL-only linter must abstain.",
+      "simple_strong_baseline": "Полный keyset checklist: одинаковые lexicographic keys, types, precision, NULL/direction policy + native pagination integration tests. Не слабый ORDERBY+PK-only baseline.",
+      "smallest_next_evaluation": "Один source-linkedprecisionepisode и два distinct controlledpolicy/representationcases с declaredframe; compare warning/actionagainstsameinputchecklistbeforeclaiminggeneralization. Никаких all-keysetrepair claims.",
+      "novelty": "Ownprojectadaptationcandidate;globalnovelty/practicalgaINunknown."
+    },
+    {
+      "id": "I32-OPTION-PRESERVATION",
+      "name": "Проверка сохранения typed ORM intent при SQL generation",
+      "developer_problem": "SQL валиден либо почти компилируется, но generator теряет заданную timezone или переносит window evaluation в другой scope.",
+      "borrow_adapt": "Для нескольких sourceoptions экспортировать ожидаемое свойство emittedSQL/оценочного уровня. Проверять option→typedinput→SQL boundary; неподдерживаемый scope объяснять явно вместо обещания результата.",
+      "source_evidence": [
+        "FIX32-TEMPORAL:DateTimeinputtimezonebeforeTruncdespiteDate/Timeoutput",
+        "FIX32-WINDOW:acceptedfixrejectsunsupportedouterwindowreference"
+      ],
+      "current_MVP_fit": "RequiresORMsource/type/optionsratherthanSQLtextalone;possiblecompiler-contracttestintegration. NotrequiredtochangeDBeaverthesisscope.",
+      "testable_outcome": "Выявить потерянную sourceoption или unsupported scope на нескольких exactversioncompilerfixtures;не назвать lawful SQL без timezoneпользовательскойошибкой.",
+      "simple_strong_baseline": "NativeORMcompile/regressiontests+explicitexpectedSQL/type/scopeassertionsonidenticalinputs. Source-to-SQLcontracttestingitselfestablished.",
+      "smallest_next_evaluation": "Два разных inspectedfixes и legalcountercontrol, distinguishsuccessfulsemanticsimplementationfromexplicitunsupportederror. Нет newORMframework и claimedconsumerbreakageunderfullSQL-equivalence.",
+      "novelty": "New-to-projectdiagnosticcompositionpossible;additionalmethodbenefitandglobalnoveltyunknown."
+    },
+    {
+      "id": "I32-ROUNDTRIP-DIAGNOSIS",
+      "name": "Producer→consumer round-trip probes для правильного слоя исправления",
+      "developer_problem": "Неверный output легко принять за ошибку пользовательского SQL, хотя сломан native JSON path producer или renderer после dependency upgrade.",
+      "borrow_adapt": "Использовать малый version-scoped API consistency probe, например generatedfullkey→json_extract, и source-linkedcompatibilitycases. Результат помогает выбрать userqueryedit/upstreamupgrade/contextneeded, не универсальный rewrite.",
+      "source_evidence": [
+        "FIX32-DUCKDB-JSON-PATH-ROUNDTRIP:literalkeya.b,unquotedfullkeyreturnsNULL;mergedquotingfix/testlimits",
+        "FIX32-SQLALCHEMY-JSONB-FUNCTION-SUBSCRIPT:compilergrouping/precedencerepairafterupgrade"
+      ],
+      "current_MVP_fit": "Robustness/support-diagnosisextensionwithDBMS/compiler/versioncontext;currentanalyzercannotblametheuserfromNULLoutputalone.",
+      "testable_outcome": "Правильно локализовать knownsourceepisodes asengine/compilercontext andkeepunsupportedpathcasesUNKNOWN;identifyactionableupstreamremedyinsteadfalseantipatternfix.",
+      "simple_strong_baseline": "Nativeupstreamregression/propertytests,JSONpathparser,compilererrorandreleasenoteswithsameversions. Roundtrip/metamorphictestingalreadypriorart.",
+      "smallest_next_evaluation": "Source-linkedliteralJSONroundtripplusknownunsupportedkeyandcompilerfunction-subscriptcase;noautomaticgeneralizationfromonepath. Minimalprobeavailabilityfirst,noenginebenchmarkrequiredhere.",
+      "novelty": "Provisionallocalcombinationofsupportdiagnosisandcounterexampleevidence;notneworacleinvented."
+    }
+  ],
+  "scope_limits": [
+    "Issue/maintainerfix/testdiffreadisstrongerthancommitmetadata,butnotlocalreproduction.",
+    "Authorunit/integrationtestclaimsandexplicitnot-rerunstatementskept;regressionassertionsnotcountedasbugs.",
+    "Originalapplicationfixtureclosuremissing;minimalDuckDBJSONliteralreproducerisengineevidence,notapplicationbuglabel.",
+    "Djangowindowfixisexplicitsupported-errorcontract,notimplementedintendedwindowrepair.",
+    "CTEcasewasnotforcedintoJSONscout;selectionisboundednotrepresentative.",
+    "029remainsdeferred;noonewinner/newframework/protocolorbenchmark."
+  ]
+}

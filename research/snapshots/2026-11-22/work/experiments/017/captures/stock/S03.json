@@ -1,0 +1,532 @@
+{
+  "experiment" : "EXP-017-RESOLVED-RELATION-IDENTITY",
+  "case" : "S03",
+  "arm" : "stock",
+  "query" : "SELECT DISTINCT l.id AS left_id,r.id AS right_id FROM vkr017_s03.nodes l JOIN vkr017_s03.nodes r ON l.parent_id=r.id",
+  "server" : [ {
+    "data_directory" : "/tmp/vkr017-pg.FUybVT/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "55573",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+  } ],
+  "jdbcDriverVersion" : "42.7.8",
+  "setupStatus" : "success",
+  "original" : {
+    "plainExplain" : {
+      "sql" : "SELECT DISTINCT l.id AS left_id,r.id AS right_id FROM vkr017_s03.nodes l JOIN vkr017_s03.nodes r ON l.parent_id=r.id",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Aggregate",
+          "Strategy" : "Hashed",
+          "Partial Mode" : "Simple",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Startup Cost" : 110.69,
+          "Total Cost" : 133.29,
+          "Plan Rows" : 2260,
+          "Plan Width" : 8,
+          "Disabled" : false,
+          "Output" : [ "l.id", "r.id" ],
+          "Group Key" : [ "l.id", "r.id" ],
+          "Planned Partitions" : 0,
+          "Plans" : [ {
+            "Node Type" : "Hash Join",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Join Type" : "Inner",
+            "Startup Cost" : 60.85,
+            "Total Cost" : 99.39,
+            "Plan Rows" : 2260,
+            "Plan Width" : 8,
+            "Disabled" : false,
+            "Output" : [ "l.id", "r.id" ],
+            "Inner Unique" : true,
+            "Hash Cond" : "(l.parent_id = r.id)",
+            "Plans" : [ {
+              "Node Type" : "Seq Scan",
+              "Parent Relationship" : "Outer",
+              "Parallel Aware" : false,
+              "Async Capable" : false,
+              "Relation Name" : "nodes",
+              "Schema" : "vkr017_s03",
+              "Alias" : "l",
+              "Startup Cost" : 0.0,
+              "Total Cost" : 32.6,
+              "Plan Rows" : 2260,
+              "Plan Width" : 8,
+              "Disabled" : false,
+              "Output" : [ "l.id", "l.parent_id" ]
+            }, {
+              "Node Type" : "Hash",
+              "Parent Relationship" : "Inner",
+              "Parallel Aware" : false,
+              "Async Capable" : false,
+              "Startup Cost" : 32.6,
+              "Total Cost" : 32.6,
+              "Plan Rows" : 2260,
+              "Plan Width" : 4,
+              "Disabled" : false,
+              "Output" : [ "r.id" ],
+              "Plans" : [ {
+                "Node Type" : "Seq Scan",
+                "Parent Relationship" : "Outer",
+                "Parallel Aware" : false,
+                "Async Capable" : false,
+                "Relation Name" : "nodes",
+                "Schema" : "vkr017_s03",
+                "Alias" : "r",
+                "Startup Cost" : 0.0,
+                "Total Cost" : 32.6,
+                "Plan Rows" : 2260,
+                "Plan Width" : 4,
+                "Disabled" : false,
+                "Output" : [ "r.id" ]
+              } ]
+            } ]
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT DISTINCT l.id AS left_id,r.id AS right_id FROM vkr017_s03.nodes l JOIN vkr017_s03.nodes r ON l.parent_id=r.id",
+      "observedPhase" : "select_execute_or_fetch",
+      "result" : {
+        "metadata" : [ {
+          "label" : "left_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        }, {
+          "label" : "right_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        } ],
+        "nullCountsByColumn" : [ 0, 0 ],
+        "rows" : [ [ 1, 1 ], [ 3, 2 ], [ 2, 1 ] ],
+        "rowCount" : 3
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "loadedMetadata" : [ {
+    "schema" : "vkr017_s03",
+    "table" : "nodes",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "id",
+      "attnotnull" : true
+    }, {
+      "attnum" : 2,
+      "attname" : "parent_id",
+      "attnotnull" : true
+    } ],
+    "constraints" : [ {
+      "oid" : 16436,
+      "conname" : "nodes_id_not_null",
+      "contype" : "n",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false
+    }, {
+      "oid" : 16437,
+      "conname" : "nodes_parent_id_not_null",
+      "contype" : "n",
+      "conkey" : "{2}",
+      "convalidated" : true,
+      "condeferrable" : false
+    }, {
+      "oid" : 16439,
+      "conname" : "nodes_pkey",
+      "contype" : "p",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false
+    } ],
+    "loaded" : true,
+    "fields" : [ {
+      "type" : "INTEGER NOT NULL",
+      "name" : "id",
+      "nullable" : false
+    }, {
+      "type" : "INTEGER NOT NULL",
+      "name" : "parent_id",
+      "nullable" : false
+    } ],
+    "keys" : [ [ 0 ] ],
+    "binding" : {
+      "status" : "stock_no_binding_extension"
+    }
+  } ],
+  "loaderStatus" : "success",
+  "initialRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Нужен один INNER JOIN двух разных базовых таблиц.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  }, {
+    "ruleId" : "redundant-distinct",
+    "title" : "Избыточный DISTINCT / GROUP BY",
+    "pattern" : "Aggregate → уникальный вход",
+    "status" : "FOUND",
+    "explanation" : "Вход уже уникален по выводимым колонкам. Повторное устранение дубликатов ничего не меняет.",
+    "recommendation" : "Удалите избыточный DISTINCT или GROUP BY без агрегатных функций.",
+    "matchedNodeIds" : [ 13, 12 ]
+  } ],
+  "initialProperties" : [ {
+    "kind" : "distinct",
+    "nodeId" : 13,
+    "scopeId" : 13,
+    "status" : "PROVED",
+    "reason" : "",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 15.043718
+  } ],
+  "initialPlan" : "LogicalAggregate(group=[{0, 1}])\n  LogicalProject(left_id=[$0], right_id=[$2])\n    LogicalJoin(condition=[=($1, $2)], joinType=[inner])\n      LogicalTableScan(table=[[vkr017_s03, nodes]])\n      LogicalTableScan(table=[[vkr017_s03, nodes]])\n",
+  "initialTree" : {
+    "id" : 13,
+    "type" : "LogicalAggregate",
+    "attributes" : {
+      "group" : "{0, 1}"
+    },
+    "fields" : [ "left_id: INTEGER NOT NULL", "right_id: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 12,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "left_id" : "$0",
+        "right_id" : "$2"
+      },
+      "fields" : [ "left_id: INTEGER NOT NULL", "right_id: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 11,
+        "type" : "LogicalJoin",
+        "attributes" : {
+          "condition" : "=($1, $2)",
+          "joinType" : "inner"
+        },
+        "fields" : [ "id: INTEGER NOT NULL", "parent_id: INTEGER NOT NULL", "id0: INTEGER NOT NULL", "parent_id0: INTEGER NOT NULL" ],
+        "inputs" : [ {
+          "id" : 9,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr017_s03, nodes]"
+          },
+          "fields" : [ "id: INTEGER NOT NULL", "parent_id: INTEGER NOT NULL" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        }, {
+          "id" : 10,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr017_s03, nodes]"
+          },
+          "fields" : [ "id: INTEGER NOT NULL", "parent_id: INTEGER NOT NULL" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "finalRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "NOT_FOUND",
+    "explanation" : "",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "finalProperties" : [ ],
+  "finalPlan" : "LogicalProject(left_id=[$0], right_id=[$2])\n  LogicalJoin(condition=[=($1, $2)], joinType=[inner])\n    LogicalTableScan(table=[[vkr017_s03, nodes]])\n    LogicalTableScan(table=[[vkr017_s03, nodes]])\n",
+  "finalTree" : {
+    "id" : 24,
+    "type" : "LogicalProject",
+    "attributes" : {
+      "left_id" : "$0",
+      "right_id" : "$2"
+    },
+    "fields" : [ "left_id: INTEGER NOT NULL", "right_id: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 23,
+      "type" : "LogicalJoin",
+      "attributes" : {
+        "condition" : "=($1, $2)",
+        "joinType" : "inner"
+      },
+      "fields" : [ "id: INTEGER NOT NULL", "parent_id: INTEGER NOT NULL", "id0: INTEGER NOT NULL", "parent_id0: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 21,
+        "type" : "LogicalTableScan",
+        "attributes" : {
+          "table" : "[vkr017_s03, nodes]"
+        },
+        "fields" : [ "id: INTEGER NOT NULL", "parent_id: INTEGER NOT NULL" ],
+        "inputs" : [ ],
+        "subqueries" : [ ]
+      }, {
+        "id" : 22,
+        "type" : "LogicalTableScan",
+        "attributes" : {
+          "table" : "[vkr017_s03, nodes]"
+        },
+        "fields" : [ "id: INTEGER NOT NULL", "parent_id: INTEGER NOT NULL" ],
+        "inputs" : [ ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "changed" : true,
+  "emittedSql" : "SELECT l.id AS left_id, r.id AS right_id\nFROM vkr017_s03.nodes AS l\n  INNER JOIN vkr017_s03.nodes AS r ON l.parent_id = r.id",
+  "analyzerStatus" : "success",
+  "actualEmitted" : {
+    "plainExplain" : {
+      "sql" : "SELECT l.id AS left_id, r.id AS right_id\nFROM vkr017_s03.nodes AS l\n  INNER JOIN vkr017_s03.nodes AS r ON l.parent_id = r.id",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Hash Join",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Join Type" : "Inner",
+          "Startup Cost" : 60.85,
+          "Total Cost" : 99.39,
+          "Plan Rows" : 2260,
+          "Plan Width" : 8,
+          "Disabled" : false,
+          "Output" : [ "l.id", "r.id" ],
+          "Inner Unique" : true,
+          "Hash Cond" : "(l.parent_id = r.id)",
+          "Plans" : [ {
+            "Node Type" : "Seq Scan",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Relation Name" : "nodes",
+            "Schema" : "vkr017_s03",
+            "Alias" : "l",
+            "Startup Cost" : 0.0,
+            "Total Cost" : 32.6,
+            "Plan Rows" : 2260,
+            "Plan Width" : 8,
+            "Disabled" : false,
+            "Output" : [ "l.id", "l.parent_id" ]
+          }, {
+            "Node Type" : "Hash",
+            "Parent Relationship" : "Inner",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Startup Cost" : 32.6,
+            "Total Cost" : 32.6,
+            "Plan Rows" : 2260,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "r.id" ],
+            "Plans" : [ {
+              "Node Type" : "Seq Scan",
+              "Parent Relationship" : "Outer",
+              "Parallel Aware" : false,
+              "Async Capable" : false,
+              "Relation Name" : "nodes",
+              "Schema" : "vkr017_s03",
+              "Alias" : "r",
+              "Startup Cost" : 0.0,
+              "Total Cost" : 32.6,
+              "Plan Rows" : 2260,
+              "Plan Width" : 4,
+              "Disabled" : false,
+              "Output" : [ "r.id" ]
+            } ]
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT l.id AS left_id, r.id AS right_id\nFROM vkr017_s03.nodes AS l\n  INNER JOIN vkr017_s03.nodes AS r ON l.parent_id = r.id",
+      "observedPhase" : "select_execute_or_fetch",
+      "result" : {
+        "metadata" : [ {
+          "label" : "left_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        }, {
+          "label" : "right_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        } ],
+        "nullCountsByColumn" : [ 0, 0 ],
+        "rows" : [ [ 1, 1 ], [ 2, 1 ], [ 3, 2 ] ],
+        "rowCount" : 3
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "authoredReferenceSql" : "SELECT l.id AS left_id,r.id AS right_id FROM vkr017_s03.nodes l JOIN vkr017_s03.nodes r ON l.parent_id=r.id",
+  "authoredReference" : {
+    "plainExplain" : {
+      "sql" : "SELECT l.id AS left_id,r.id AS right_id FROM vkr017_s03.nodes l JOIN vkr017_s03.nodes r ON l.parent_id=r.id",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Hash Join",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Join Type" : "Inner",
+          "Startup Cost" : 60.85,
+          "Total Cost" : 99.39,
+          "Plan Rows" : 2260,
+          "Plan Width" : 8,
+          "Disabled" : false,
+          "Output" : [ "l.id", "r.id" ],
+          "Inner Unique" : true,
+          "Hash Cond" : "(l.parent_id = r.id)",
+          "Plans" : [ {
+            "Node Type" : "Seq Scan",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Relation Name" : "nodes",
+            "Schema" : "vkr017_s03",
+            "Alias" : "l",
+            "Startup Cost" : 0.0,
+            "Total Cost" : 32.6,
+            "Plan Rows" : 2260,
+            "Plan Width" : 8,
+            "Disabled" : false,
+            "Output" : [ "l.id", "l.parent_id" ]
+          }, {
+            "Node Type" : "Hash",
+            "Parent Relationship" : "Inner",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Startup Cost" : 32.6,
+            "Total Cost" : 32.6,
+            "Plan Rows" : 2260,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "r.id" ],
+            "Plans" : [ {
+              "Node Type" : "Seq Scan",
+              "Parent Relationship" : "Outer",
+              "Parallel Aware" : false,
+              "Async Capable" : false,
+              "Relation Name" : "nodes",
+              "Schema" : "vkr017_s03",
+              "Alias" : "r",
+              "Startup Cost" : 0.0,
+              "Total Cost" : 32.6,
+              "Plan Rows" : 2260,
+              "Plan Width" : 4,
+              "Disabled" : false,
+              "Output" : [ "r.id" ]
+            } ]
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT l.id AS left_id,r.id AS right_id FROM vkr017_s03.nodes l JOIN vkr017_s03.nodes r ON l.parent_id=r.id",
+      "observedPhase" : "select_execute_or_fetch",
+      "result" : {
+        "metadata" : [ {
+          "label" : "left_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        }, {
+          "label" : "right_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        } ],
+        "nullCountsByColumn" : [ 0, 0 ],
+        "rows" : [ [ 1, 1 ], [ 2, 1 ], [ 3, 2 ] ],
+        "rowCount" : 3
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "bagOracle" : {
+    "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT l.id AS left_id,r.id AS right_id FROM vkr017_s03.nodes l JOIN vkr017_s03.nodes r ON l.parent_id=r.id) EXCEPT ALL (SELECT l.id AS left_id, r.id AS right_id\nFROM vkr017_s03.nodes AS l\n  INNER JOIN vkr017_s03.nodes AS r ON l.parent_id = r.id)) UNION ALL ((SELECT l.id AS left_id, r.id AS right_id\nFROM vkr017_s03.nodes AS l\n  INNER JOIN vkr017_s03.nodes AS r ON l.parent_id = r.id) EXCEPT ALL (SELECT DISTINCT l.id AS left_id,r.id AS right_id FROM vkr017_s03.nodes l JOIN vkr017_s03.nodes r ON l.parent_id=r.id))) difference",
+    "observedPhase" : "select_execute_or_fetch",
+    "result" : {
+      "metadata" : [ {
+        "label" : "differences",
+        "jdbcType" : -5,
+        "typeName" : "int8",
+        "precision" : 19,
+        "scale" : 0,
+        "nullable" : 2
+      } ],
+      "nullCountsByColumn" : [ 0 ],
+      "rows" : [ [ 0 ] ],
+      "rowCount" : 1
+    },
+    "status" : "success",
+    "sqlstate" : "00000",
+    "savepointRestored" : true,
+    "connectionAliveAfterRestore" : [ {
+      "alive" : 1
+    } ]
+  },
+  "captureStatus" : "completed",
+  "transactionRolledBack" : true
+}

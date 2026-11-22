@@ -1,0 +1,93 @@
+{
+  "cycle": 50,
+  "topic": "SQL result contracts at the application consumer boundary",
+  "read_date": "2026-11-22",
+  "scope": "Three primary tool-documentation families, actual documented API/example mechanisms. No implementation audit, installation, query execution, new corpus, protocol or reopening of049 issues. This compares result consumption, not046 sqlc schema-change verification.",
+  "grounding_from_completed_evidence": {
+    "references": ["049-sql-schema-illustrations.json", "049-result-illustration-root.json"],
+    "cardinality": "The dataset-linked OpenMRS migration commit changes Java getInt handling of zero/multiple rows; its association with inaccessible TRUNK-57 remains unverified. This motivates distinguishing SQL result properties from consumer expectations, not a confirmed query-only bug label.",
+    "locale": "The Broadleaf locale illustration concerns formatting/parsing a user-facing price; an SQL numeric/text type alone does not encode that roundtrip contract. This is not reclassified as JDBC row conversion or a SELECT error."
+  },
+  "methods": [
+    {
+      "id": "SQLX-COMPILE-TIME",
+      "tool": "SQLx",
+      "version_scope": "Official docs.rs SQLx0.9.1 pages read; latest URLs resolved to0.9.1. No installed version or code/test execution checked.",
+      "sources": [
+        {"url": "https://docs.rs/sqlx/0.9.1/sqlx/macro.query_as.html", "actually_read": "Description and requirements32–43; Account example47–64; row-count table65–72; typed mismatch example102–131."},
+        {"url": "https://docs.rs/sqlx/0.9.1/sqlx/macro.query.html", "actually_read": "Requirements69–76; bind nullability110–122; output nullability128–136; override and outer-join caveats151–199; offline metadata229–239."},
+        {"url": "https://docs.rs/sqlx/0.9.1/sqlx/query/struct.Query.html#method.fetch_one", "actually_read": "fetch_one185–197 and fetch_optional200–204; not the whole API implementation."}
+      ],
+      "source_mechanism": "query_as! checks result-column names/types against a supplied Rust struct, including Option for nullable fields. Build-time checking requires a schema-connected database or prepared offline metadata and static SQL. PostgreSQL nullability uses catalog/plan reasoning with documented caveats and overrides. Parameter NULL compatibility is not statically guaranteed.",
+      "documented_example": "Account with integer id and optional name is checked against a VALUES-derived query; nullable id inference can produce a compile-time mismatch with a nonoptional field. Docs separately show a nullable override for an outer-joined catalog column.",
+      "already_covered": ["SQL-to-struct output shape/types and explicit nullable fields", "Build-time failure for incompatible declared output mapping"],
+      "cardinality_limit": "fetch_one returns the first row and errors on no row; extra rows are ignored. fetch_optional similarly ignores extras. This is not an at-most-one proof or a duplicate-row rejection contract.",
+      "data_available": "Public literal documentation queries, struct declarations, mismatch diagnostic and catalog example; no independent application-intent labels or full app reproduction read.",
+      "unverified_or_outside_scope": "No general business-meaning, currency/locale or intended entity-selection guarantee. No local runtime or compiler reproduction."
+    },
+    {
+      "id": "JOOQ-CARDINALITY",
+      "tool": "jOOQ",
+      "version_scope": "Official manual shows Latest3.21; exception page explicitly3.21. No installed IDE/library execution or implementation audit.",
+      "sources": [
+        {"url": "https://www.jooq.org/doc/latest/manual/sql-execution/fetching/", "actually_read": "Version37; fetching modes56–69 and typed field/converter overloads89–123."},
+        {"url": "https://www.jooq.org/doc/3.21/manual/sql-execution/exception-handling/", "actually_read": "DataAccessException hierarchy47–65, especially type conversion/mapping and zero/multiple rows."}
+      ],
+      "source_mechanism": "Different fetch APIs encode distinct expectations: fetchOne allows zero/one, fetchSingle requires one, and fetchAny requests the first record. Documented exceptions distinguish an empty required result from too many rows. Field/converter overloads support typed result consumption; exceptions report conversion/mapping failures separately.",
+      "documented_example": "The fetching-mode declarations explicitly contrast nullable fetchOne with nonnull fetchSingle and first-record fetchAny; exception documentation explains the empty/multiple-row cases.",
+      "already_covered": ["Explicit executable zero/one versus exactly-one consumer APIs", "Runtime rejection of cardinality violations and typed conversion entry points"],
+      "cardinality_limit": "An asserted fetch mode validates the returned result when executed; it does not establish application intent or prove uniqueness of a query for every future database state. Selection of a first record is a different contract.",
+      "data_available": "Public API-mode examples and exception definitions; no standalone app schema/data/expected business answer supplied by these pages.",
+      "unverified_or_outside_scope": "No claim that these runtime assertions repair a query, guarantee ordering of an arbitrary chosen record, or solve localized text interpretation."
+    },
+    {
+      "id": "SLONIK-RUNTIME-SCHEMA",
+      "tool": "Slonik with an explicit result-parser interceptor",
+      "version_scope": "Official repository README at fetch time; README blob SHA1 8906c2da5cea63e7873d2d0e39952304cdd9a51f. No package/release version inferred from this blob and no installation/runtime.",
+      "sources": [
+        {"url": "https://github.com/gajus/slonik#runtime-validation", "actually_read": "README1310–1422: setup, interceptor parser and person example;1430–1461: unknown-key behavior and validation-error fields. Full README fetched via GitHub connector, only these sections used."}
+      ],
+      "source_mechanism": "Declare a Zod row schema, attach it using sql.type, and install the result-parser interceptor. Returned rows are validated; failures expose SQL, offending row and schema issues. The documented default strips unknown keys; strict schemas reject them instead. Schema binding alone must not be confused with installing runtime validation.",
+      "documented_example": "A person table has identity integer id, nonnull text name and an id primary key. A query projects id/name, with a declared number/string row schema and collection retrieval.",
+      "already_covered": ["Declared per-row runtime shape/value validation and static type inference", "Inspectable mismatch tied to the actual query/row"],
+      "cardinality_limit": "This row-schema example checks each returned person's shape; it does not demonstrate a zero/one cardinality proof. Other Slonik cardinality APIs were not inspected in this bounded pass.",
+      "data_available": "Public DDL, literal projection, declaration and interceptor example; no actual inserted fixture or independently observed failure was executed/read.",
+      "unverified_or_outside_scope": "A number/string schema does not imply the correct price, locale, entity or business meaning; arbitrary refinements can only enforce supplied expectations. README validation timings were not reused as performance evidence."
+    }
+  ],
+  "cross_tool_comparison": {
+    "shape_types_nullability": "Already substantial compile-time and runtime support in SQLx/Slonik; not a new result-contract concept.",
+    "row_cardinality": "jOOQ exposes rejection contracts; SQLx's similarly named first-row methods intentionally ignore extras. Exact library/API semantics matter more than a generic single-row name.",
+    "declared_vs_inferred": "Structs, schemas and selected fetch APIs declare consumer expectations; database metadata supplies a different kind of evidence. Neither automatically discovers business intent.",
+    "static_vs_observed": "Build-time SQL/schema checking, runtime row validation and a universal semantic property are different guarantees. One does not silently substitute for another.",
+    "locale_boundary": "No inspected mechanism infers a UI price formatter/parser's locale contract from SQL types. Such a boundary may be outside SQL result production altogether.",
+    "strong_cheap_baseline": "Use the application's existing typed query API, correct cardinality fetch mode, explicit runtime schema and ordinary mapping/roundtrip tests; present their actual guarantees in a small manual checklist before proposing another engine."
+  },
+  "authored_adaptations": [
+    {
+      "id": "CALLER-AWARE-RESULT-OBLIGATION",
+      "status": "OWN_HYPOTHESIS; global novelty and usefulness UNKNOWN",
+      "user_action": "Review a SQL change against the consumer that will read its result, rather than optimizing SQL in isolation.",
+      "input": "Exact SQL and backend schema plus a supplied caller binding: library/version, fetch API and expected field schema. Explicit owner confirmation if the API only takes the first row.",
+      "representation_decision": "Separate expected, statically supported, runtime-asserted and unknown properties. Distinguish max-one/exact-one from first-row selection and distinguish row nullability from empty result. Resolve method semantics from the actual library, not its name.",
+      "developer_output": "Show the specific contract a proposed edit may affect and route to query change, caller assertion/change or missing-context refusal. Do not insert LIMIT1 as a generic duplicate fix.",
+      "current_mvp_fit": "SQL and typed RelNode can contribute output metadata and limited cardinality reasoning; consumer/library binding is a new required input. This does not require pretending current DBeaver already analyzes application code.",
+      "strong_baseline": "Native SQLx/jOOQ/Slonik checks plus the same supplied caller metadata and a direct checklist; not an untyped JDBC strawman.",
+      "available_vs_missing": "Mechanisms and documentation examples are available. A dataset of real query changes with authoritative consumer bindings, intended cardinality and independent accepted outcomes is missing;049 does not close it.",
+      "falsifier": "Native diagnostics and a simple same-input contract display already lead to the same action with no greater error/effort, or consumer bindings cannot be acquired reliably. Then reuse existing APIs instead of creating a new analyzer layer."
+    },
+    {
+      "id": "REPRESENTATION-ROUNDTRIP-BOUNDARY",
+      "status": "OWN_HYPOTHESIS; optional application-facing scope expansion, not established new method",
+      "user_action": "Diagnose a value that displays correctly but fails or changes when edited/saved.",
+      "input": "Supplied mapping of database scalar, decoded application type, formatter, parser and explicit locale/roundtrip expectation; no inference from a column name alone.",
+      "representation_decision": "Keep the SQL row/type contract separate from downstream presentation/input conversion; identify the first boundary for which an explicit roundtrip assertion is missing or violated.",
+      "developer_output": "A targeted conversion test or missing-context request, rather than a SQL rewrite blamed on an unrelated result category.",
+      "current_mvp_fit": "Mostly outside a single RelNode. A DBeaver result/type explanation can link to such a contract, but formatter/parser code and user intent are not current query inputs.",
+      "strong_baseline": "Ordinary parameterized formatter/parser roundtrip tests and existing validation libraries using the same explicit locale and examples.",
+      "available_vs_missing": "049 supplies a source illustration and uncertainty limits. No complete authoritative code+locale+data+expected roundtrip corpus is available from that bounded read.",
+      "falsifier": "The language/framework's existing roundtrip test already identifies the same boundary and action; no additional SQL-side reasoning or acquisition advantage appears. Retain a practical diagnostic explanation, not a new research mechanism."
+    }
+  ],
+  "disposition": "Reuse-ready type, nullability, shape and row-count contracts are the primary baseline. A caller-aware editor explanation remains a bounded integration/evaluation hypothesis; a general new contract system is not justified by this screen. No winner among broader050 tracks is selected."
+}

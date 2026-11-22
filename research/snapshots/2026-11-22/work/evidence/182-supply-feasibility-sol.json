@@ -1,0 +1,314 @@
+{
+  "id": "EXEC182-PUBLIC-ARTIFACT-VERIFICATION",
+  "title": "Нативная проверка публичного релиза: исходная политика отклонила, отдельная диагностика подтвердила repo+commit",
+  "cycle": 182,
+  "date": "2026-11-22",
+  "concept_ref": "evidence/181-security-supply-sol.json#P181-ARTIFACT-RELEASE-ACCEPTANCE",
+  "overall_result": "ORIGINAL_ACCEPTANCE_POLICY_REJECTED. Не accepted release. Native repository+source-commit diagnostic отдельно завершился успешно.",
+  "purpose": "Широкая техническая выполнимость готового consumer verification без токена, своей подписи и запуска publisher binary; не новый метод, user study или проверка содержательной безопасности.",
+  "predeclared_policy": {
+    "initial_file": "experiments/182/supply/criteria-before-verification.json",
+    "selected_subject_file": "experiments/182/supply/selection-before-verification.json",
+    "initial_sha256": "152a253a08d898863afb54cc02251a74b43bd91ab34e7f7b82c7f4afbb58d62e",
+    "selection_sha256": "bfa4ff5e60ab25d72641a84109e3c5ddc0c1be74f5127b8b94aecd4fbe334da8",
+    "repository": "cli/cli",
+    "source_ref": "refs/tags/v2.65.0",
+    "source_commit": "b3be16e98e1413f5bb0943c06402516cec3fd3b4",
+    "predicate_type": "https://slsa.dev/provenance/v1",
+    "timing": "Initial criterion сохранён до acquisition/verifier; exact subject/hash/commit selection сохранён2026-11-22T15:04:41.221470+00:00, первый verify начат15:04:41.303382+00:00. Policy после результата не переписывалась.",
+    "trust_scope": "Native GitHub/Sigstore trust и ожидаемый repository+exact source digest/ref. Конкретный signer workflow заранее не выбран; не утверждается проверка одного особо доверенного builder workflow.",
+    "not_checked": [
+      "SBOM completeness/content",
+      "component allow/deny requirements",
+      "functional correctness",
+      "absence of vulnerabilities",
+      "build reproducibility",
+      "human utility"
+    ]
+  },
+  "acquired_release": {
+    "repository": "cli/cli",
+    "tag": "v2.65.0",
+    "release_id": 193378675,
+    "published_at": "2025-01-06T20:43:26Z",
+    "source_commit": "b3be16e98e1413f5bb0943c06402516cec3fd3b4",
+    "commit_evidence": "Release API target_commitish и independent git ls-remote refs/tags/v2.65.0 дали одинаковый b3be16e98e1413f5bb0943c06402516cec3fd3b4. Это read-only metadata, не checkout/build.",
+    "asset_id": 218451884,
+    "asset_name": "gh_2.65.0_linux_amd64.tar.gz",
+    "asset_url": "https://github.com/cli/cli/releases/download/v2.65.0/gh_2.65.0_linux_amd64.tar.gz",
+    "bytes": 13086444,
+    "sha256": "762569efe785082b7d1feb06995efece1a9cecce16da8503ac6fdbcbea04085b",
+    "server_digest_field": "В release API asset.digest=null; local SHA вычислен для конкретных acquired bytes до verify, затем сопоставлен native verifier с signed subject. Один local hash не был принят за provenance.",
+    "asset_execution": "Archive не распаковывался и не выполнялся. Verifier взят отдельно из nixpkgs.",
+    "metadata_file": "experiments/182/supply/release.json",
+    "metadata_bytes": 44692,
+    "metadata_sha256": "a706e613a33e8f556f9b26f8be20c1a4040bd4a118dea46f99999b14902ef1ea"
+  },
+  "actual_verification": {
+    "original": {
+      "command_record": "experiments/182/supply/verify-native.command.json",
+      "exit_code": 1,
+      "duration_seconds": 7.45,
+      "stdout_bytes": 0,
+      "stderr": "\nError: expected SourceRepositoryRef to be refs/tags/v2.65.0, got refs/heads/trunk\n",
+      "interpretation": "Ожидаемый source tag-ref не совпал с attested refs/heads/trunk. Refusal обязателен по исходной политике; это не доказательство вредоносного artifact или неисправности verifier."
+    },
+    "separate_diagnostic": {
+      "question_file": "experiments/182/supply/diagnostic-question-before-output.json",
+      "question_sha256": "5a95480a20abbc36662a27f114cf5378ab940c621da34db9952dcc7fd80eb833",
+      "frozen_before_output": true,
+      "change": "Убрано только source-ref условие для отдельного вопроса о repo+exact commit. Не новое правило acceptance и не исправление исходной policy.",
+      "command_record": "experiments/182/supply/verify-repo-commit-diagnostic.command.json",
+      "exit_code": 0,
+      "duration_seconds": 6.444,
+      "verified_attestations": 1,
+      "raw_output": "experiments/182/supply/verify-repo-commit-diagnostic.stdout",
+      "raw_output_bytes": 18022,
+      "raw_output_sha256": "be888e7ab2b422f379d16294b9cedd4437fbb1860042556f15909416706322df",
+      "interpretation": "Native cryptographic provenance verification по cli/cli+точному source commit для actual archive состоялась. Не выполнен исходный tag-ref criterion и не проверены SBOM/content/behavior требования."
+    },
+    "verified_public_fields": {
+      "selected_subject": {
+        "name": "gh_2.65.0_linux_amd64.tar.gz",
+        "digest": {
+          "sha256": "762569efe785082b7d1feb06995efece1a9cecce16da8503ac6fdbcbea04085b"
+        }
+      },
+      "certificate": {
+        "subjectAlternativeName": "https://github.com/cli/cli/.github/workflows/deployment.yml@refs/heads/trunk",
+        "issuer": "https://token.actions.githubusercontent.com",
+        "sourceRepositoryURI": "https://github.com/cli/cli",
+        "sourceRepositoryDigest": "b3be16e98e1413f5bb0943c06402516cec3fd3b4",
+        "sourceRepositoryRef": "refs/heads/trunk",
+        "buildSignerURI": "https://github.com/cli/cli/.github/workflows/deployment.yml@refs/heads/trunk",
+        "runnerEnvironment": "github-hosted"
+      },
+      "predicate_type": "https://slsa.dev/provenance/v1",
+      "verified_timestamps": [
+        {
+          "type": "Tlog",
+          "uri": "https://rekor.sigstore.dev",
+          "timestamp": "2025-01-06T23:41:41+03:00"
+        }
+      ]
+    },
+    "boundary": "Workflow Deployment на refs/heads/trunk наблюдается в verified certificate; название/путь workflow и run link не исследовались дополнительно. Source commit совпадает с независимо прочитанным tag commit, но это не равенство source ref."
+  },
+  "actual_tools_and_commands": {
+    "verifier_version": "gh version 2.105.0 (2026-11-17)\nhttps://github.com/cli/cli/releases/tag/v2.105.0",
+    "verifier_immutable_path": "/nix/store/3lvq7zi7nqalfwk1b3l8bw2wy72ffg8m-gh-2.105.0/bin/gh",
+    "verifier_binary_sha256": "19bb329ad69d5e5440912fedad104c2aa5ba04c36f9ab32e0c64e527b5513445",
+    "other_versions": {
+      "nix": "nix (Nix) 2.34.8",
+      "curl": "curl 8.22.0 (x86_64-pc-linux-gnu) libcurl/8.22.0 OpenSSL/3.6.4 zlib/1.3.2 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.5 libssh2/1.11.1 nghttp2/1.69.0 ngtcp2/1.22.1 nghttp3/1.15.0 mit-krb5/1.22.2",
+      "git": "git version 2.54.0",
+      "python": "Python 3.12.14"
+    },
+    "command_records": [
+      {
+        "name": "acquire-release",
+        "started_utc": "2026-11-22T15:04:07.227934+00:00",
+        "duration_seconds": 2.274,
+        "command": [
+          "curl",
+          "-q",
+          "--fail",
+          "--location",
+          "--connect-timeout",
+          "10",
+          "--max-time",
+          "120",
+          "--output",
+          "gh_2.65.0_linux_amd64.tar.gz",
+          "--write-out",
+          "%{http_code} %{size_download}\\n",
+          "https://github.com/cli/cli/releases/download/v2.65.0/gh_2.65.0_linux_amd64.tar.gz"
+        ],
+        "cwd": "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/182/supply",
+        "exit_code": 0,
+        "terminal": true
+      },
+      {
+        "name": "release-metadata",
+        "started_utc": "2026-11-22T15:03:39.140505+00:00",
+        "duration_seconds": 0.466,
+        "command": [
+          "curl",
+          "-q",
+          "--fail",
+          "--location",
+          "--connect-timeout",
+          "10",
+          "--max-time",
+          "60",
+          "--output",
+          "release.json",
+          "--write-out",
+          "%{http_code} %{size_download}\\n",
+          "https://api.github.com/repos/cli/cli/releases/tags/v2.65.0"
+        ],
+        "cwd": "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/182/supply",
+        "exit_code": 0,
+        "terminal": true
+      },
+      {
+        "name": "release-tag",
+        "started_utc": "2026-11-22T15:03:39.141262+00:00",
+        "duration_seconds": 0.816,
+        "command": [
+          "git",
+          "ls-remote",
+          "https://github.com/cli/cli.git",
+          "refs/tags/v2.65.0",
+          "refs/tags/v2.65.0^{}"
+        ],
+        "cwd": "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/182/supply",
+        "exit_code": 0,
+        "terminal": true
+      },
+      {
+        "name": "verifier-help",
+        "started_utc": "2026-11-22T15:04:07.227982+00:00",
+        "duration_seconds": 0.265,
+        "command": [
+          "nix",
+          "shell",
+          "--no-write-lock-file",
+          "nixpkgs#gh",
+          "-c",
+          "gh",
+          "attestation",
+          "verify",
+          "--help"
+        ],
+        "cwd": "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/182/supply",
+        "exit_code": 0,
+        "terminal": true
+      },
+      {
+        "name": "verifier-path",
+        "started_utc": "2026-11-22T15:04:07.233280+00:00",
+        "duration_seconds": 0.265,
+        "command": [
+          "nix",
+          "shell",
+          "--no-write-lock-file",
+          "nixpkgs#gh",
+          "-c",
+          "which",
+          "gh"
+        ],
+        "cwd": "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/182/supply",
+        "exit_code": 0,
+        "terminal": true
+      },
+      {
+        "name": "verifier-version",
+        "started_utc": "2026-11-22T15:03:39.141519+00:00",
+        "duration_seconds": 3.224,
+        "command": [
+          "nix",
+          "shell",
+          "--no-write-lock-file",
+          "nixpkgs#gh",
+          "-c",
+          "gh",
+          "version"
+        ],
+        "cwd": "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/182/supply",
+        "exit_code": 0,
+        "terminal": true
+      },
+      {
+        "name": "verify-native",
+        "started_utc": "2026-11-22T15:04:41.303382+00:00",
+        "duration_seconds": 7.45,
+        "command": [
+          "/nix/store/3lvq7zi7nqalfwk1b3l8bw2wy72ffg8m-gh-2.105.0/bin/gh",
+          "attestation",
+          "verify",
+          "gh_2.65.0_linux_amd64.tar.gz",
+          "--repo",
+          "cli/cli",
+          "--source-ref",
+          "refs/tags/v2.65.0",
+          "--source-digest",
+          "b3be16e98e1413f5bb0943c06402516cec3fd3b4",
+          "--hostname",
+          "github.com",
+          "--format",
+          "json"
+        ],
+        "cwd": "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/182/supply",
+        "exit_code": 1,
+        "terminal": true
+      },
+      {
+        "name": "verify-repo-commit-diagnostic",
+        "started_utc": "2026-11-22T15:05:35.683510+00:00",
+        "duration_seconds": 6.444,
+        "command": [
+          "/nix/store/3lvq7zi7nqalfwk1b3l8bw2wy72ffg8m-gh-2.105.0/bin/gh",
+          "attestation",
+          "verify",
+          "gh_2.65.0_linux_amd64.tar.gz",
+          "--repo",
+          "cli/cli",
+          "--source-digest",
+          "b3be16e98e1413f5bb0943c06402516cec3fd3b4",
+          "--hostname",
+          "github.com",
+          "--format",
+          "json"
+        ],
+        "cwd": "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/182/supply",
+        "exit_code": 0,
+        "terminal": true
+      }
+    ],
+    "local_help_read": "Полный native gh attestation verify --help сохранён: actor/predicate, repo/source constraints, signed certificate vs workflow-controlled predicate, flags. Это actual tool help, не запуск publisher и не дополнительный web-chain."
+  },
+  "actual_primary_routes": [
+    {
+      "url": "https://api.github.com/repos/cli/cli/releases/tags/v2.65.0",
+      "action": "curl GET; actual metadata44692B, selected asset/revision/body прочитаны."
+    },
+    {
+      "url": "https://github.com/cli/cli.git",
+      "action": "git ls-remote только refs/tags/v2.65.0 и peeled ref; никакого clone/source execution."
+    },
+    {
+      "url": "https://github.com/cli/cli/releases/download/v2.65.0/gh_2.65.0_linux_amd64.tar.gz",
+      "action": "curl download exact archive13 086 444B; не исполнялся."
+    }
+  ],
+  "prior_official_workflow_reuse": "181 GitHub artifact attestations documentation и полученный native CLI help. Новые primary browsing routes не добавлялись; GitHub/Sigstore requests самого verifier — часть команды, не отдельный source hunt. Их полный HTTP trace не захватывался.",
+  "feasibility_and_limits": [
+    "Без API token удалось получить публичный release и выполнить native verifier. Нет auth/network/size blocker в этом конкретном случае; universal anonymous availability не выводится.",
+    "Артефакт опубликован2025-01-06, docs прочитаны181 в2026 и verifier2.105.0 от2026-11-17. Наличие/retention старой attestation заранее не предполагалось; она реально получена в диагностике. Другие releases/CLI policies могут отличаться.",
+    "Техническая выполнимость native consumer provenance core подтверждена для одного файла/заданного отдельного вопроса. Полная acceptance-концепция181 включает независимые component/behavior требования и здесь не выполнена.",
+    "Самостоятельный local checksum не выдаётся за успешную проверку подписи. Publisher не мы; own attestation/signature не создавалась. Metadata внутри statement не считается независимым oracle состава.",
+    "Результат показывает важность точного origin criterion: release tag→commit и certificate source ref — разные свойства. Это не новый алгоритм или доказательство того, какую policy обязан выбирать потребитель."
+  ],
+  "material_retention_cleanup": {
+    "directory": "experiments/182/supply/",
+    "manifest": "experiments/182/supply/manifest.json",
+    "manifest_sha256": "eb98ca38f274339984e3f7fede60af77f44157f7110485d3f53ea6e6bfb9c456",
+    "manifest_entry_count": 32,
+    "captured_total_bytes_excluding_manifest": 13172604,
+    "manifest_format": "files dict: relative filename → {bytes,sha256}. Все32 entries локально захешированы.",
+    "retained": "Exact archive, release metadata, preregistration/selection/diagnostic question, command logs/raw stdout/stderr, result and helper retained for audit.",
+    "isolation": "Own working directory и пустой GH_CONFIG_DIR. GH/GITHUB token env удалены, prompting disabled; значений credentials не читали/не записывали. Это не OS/filesystem sandbox.",
+    "cleanup": "Все tool sessions terminal, containers/ports/services не создавались. GH config directory пуст. Nix store/cache tools сохранены; global cache pruning/config/security changes не выполнялись. Произвольные tool-managed caches вне working directory не аудитились."
+  },
+  "execution_boundary": {
+    "actually_executed": "Metadata/download commands, Nix native gh version/help и2verification invocations; hash/JSON processing.",
+    "not_executed": "Downloaded publisher binary, application/domain workload, SBOM generation/verification, component policy, install profile, own signing, publication, private endpoints или human study.",
+    "writes": [
+      "experiments/182/supply/",
+      "evidence/182-supply-feasibility-sol.json"
+    ],
+    "historical_181": "Не изменён. Общие state/maps/main не менялись.",
+    "freeze": "Финальный evidence и manifest; больше native attempts в этом раунде не планируются."
+  }
+}

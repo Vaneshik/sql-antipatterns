@@ -1,0 +1,102 @@
+{
+  "scope": "Actual151 version/cache/absence/hash checks; exact docker pull commands+terminal statuses in pull-nightly.json/pull-stable.json. run.py never launched.",
+  "commands": [
+    {
+      "argv": [
+        "docker",
+        "version",
+        "--format",
+        "{{.Client.Version}} / {{.Server.Version}}"
+      ],
+      "returncode": 0,
+      "stdout": "raw/docker-version.stdout",
+      "stderr": "raw/docker-version.stderr"
+    },
+    {
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "quay.io/debezium/example-postgres:3.6"
+      ],
+      "returncode": 0,
+      "stdout": "raw/image-pg.stdout",
+      "stderr": "raw/image-pg.stderr"
+    },
+    {
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "mysql:9.1"
+      ],
+      "returncode": 0,
+      "stdout": "raw/image-mysql.stdout",
+      "stderr": "raw/image-mysql.stderr"
+    },
+    {
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "quay.io/debezium/server:nightly"
+      ],
+      "returncode": 1,
+      "stdout": "raw/image-nightly.stdout",
+      "stderr": "raw/image-nightly.stderr"
+    },
+    {
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "quay.io/debezium/server:3.6"
+      ],
+      "returncode": 1,
+      "stdout": "raw/image-stable.stdout",
+      "stderr": "raw/image-stable.stderr"
+    },
+    {
+      "argv": [
+        "docker",
+        "ps",
+        "-a",
+        "--filter",
+        "label=vkr151delivery",
+        "--format",
+        "{{.Names}}"
+      ],
+      "returncode": 0,
+      "stdout": "raw/owned-containers.stdout",
+      "stderr": "raw/owned-containers.stderr"
+    },
+    {
+      "argv": [
+        "docker",
+        "network",
+        "ls",
+        "--filter",
+        "label=vkr151delivery",
+        "--format",
+        "{{.Name}}"
+      ],
+      "returncode": 0,
+      "stdout": "raw/owned-networks.stdout",
+      "stderr": "raw/owned-networks.stderr"
+    }
+  ],
+  "log_redactions": [
+    {
+      "file": "raw/pull-server-nightly.log",
+      "scope": "Ephemeral public registry signed URL query only; endpoint/blob hash and terminal error unchanged",
+      "original_sha256": "4aaaa17c72bc4d7bac2407689aca3f74149b68382951f125adea01aa51cab87a",
+      "retained_sha256": "b506c24bcff74407772e3ec42125ea2fee2baac29733a9fcb33f565c50dce253"
+    },
+    {
+      "file": "raw/pull-server-stable.log",
+      "scope": "Ephemeral public registry signed URL query only; endpoint/blob hash and terminal error unchanged",
+      "original_sha256": "106127095205350c970a8c58a43795ec4088a28e8fbfc066d76edb4c1eb59eca",
+      "retained_sha256": "93b8a4d57c3a21c2147b42204cb137fc9cc9323314af4ba2002e1ce22c1daa54"
+    }
+  ]
+}

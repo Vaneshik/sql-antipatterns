@@ -1,0 +1,47 @@
+{
+  "id": "059-RESULT-SUFFICIENCY-DEMAND",
+  "date_utc": "2026-11-22T04:04:40.913704+00:00",
+  "scope": "One firsthand request plus one current official mechanism; no linkedPRs, code/runtime/dataset/deepening.",
+  "prior_check": "rg exactissue107197/trino758 and quantileTDigest across evidence/reports before opening returned no hits.",
+  "request": {
+    "url": "https://github.com/ClickHouse/ClickHouse/issues/107197",
+    "title": "Support additional KLL and REQ quantile algorithms",
+    "retrieval": "GitHub connector issue body+singlecomment",
+    "created_at": "2026-06-11T11:55:33Z",
+    "live_status": "Open at fetch; updated2026-09-04",
+    "actual_demand": "Developer reports benchmarking existing approximate quantiles on query-log distributions and asks for additional sketches trading central/tail accuracy, state size and merge behavior.",
+    "read_scope": "Fullbody; onlycomment links twoPRs, neitheropened. Attached benchmark deck notopened.",
+    "evidence_boundary": "Firsthand developer mechanism request, not independent analyst study. All benchmark results and guarantee claims are requester claims, not locally validated or adopted as accuracy bounds.",
+    "relation_to058": "Supports practical concern over approximation trust/error type; does NOT directly establish demand for early stopping a partial query or a threshold-decision UI."
+  },
+  "current_official_mechanism": {
+    "url": "https://clickhouse.com/docs/reference/functions/aggregate-functions/quantileTDigest",
+    "read_scope": "Functiondescription523–535 and example537–545",
+    "version_scope": "Currentdocs; introducedv1.1.0 stated; no installedbackend checked.",
+    "mechanism": "Native quantileTDigest(level)(expr) computes a t-digest approximate quantile; result is order-dependent/nondeterministic. Docs recommend quantile levels0.01–0.99 and expose an approximate scalar result.",
+    "literal_example": "SELECT quantileTDigest(number) FROM numbers(10);",
+    "documented_response": "4; example only, not reproduced and not an assertion of deterministic output.",
+    "limits": "No confidence interval or live-stopping contract is supplied by this documented function. An approximate final aggregate is not necessarily a partial execution result. Request for new sketches does not prove currentavailability/mergeguarantees of those proposed functions."
+  },
+  "required_distinctions": {
+    "estimate": "A native sketch can approximate a quantile even after processing its full input; rank error and numeric value error are different, especially in heavy tails.",
+    "interval": "A confidence/error interval needs a specific estimator/error contract; do not synthesize one from a scalar sketch result or requester benchmark table.",
+    "progress": "Progress percent measures work/rows, not aggregate accuracy.",
+    "prefix": "Fetched prefix/LIMIT does not establish a probability sample.",
+    "oracle": "User supplies intended quantity/quantile, acceptable error notion and decision loss/threshold. Source issue provides tradeoff concerns, not this independent decision oracle."
+  },
+  "revision_of058": {
+    "old_hypothesis_status": "Early-stop sufficiency remains ungrounded by this selected request and unsupported by the inspected currentfunction. Do not treat1997prototype as readybackend.",
+    "remaining_hypothesis": "A narrow method-contract explanation could distinguish exact/approximate result, rank/value error and unavailable bounds before an analyst interprets it. This is engineering/usability hypothesis only.",
+    "strongest_same_information_baseline": "CurrentClickHouse functiondocs plus manual method-selection/error-type checklist and exact computation when appropriate; use existing nativecontrols, not a new estimator.",
+    "reuse_or_gap": "Reuse-first. No verified unmet algorithmicgap or statistical guarantee.",
+    "failure_condition": "If the same correct interpretation follows from native docs/checklist with identical method metadata, added explanation mechanism has no demonstrated advantage.",
+    "missing": [
+      "Actual analyst decision/task and independently chosen accuracy requirement",
+      "Backend-version-specific error contract and any interval API",
+      "Independent correct-decision labels and representative workload data"
+    ],
+    "distance": "Backend-specific analytical result interpretation; beyond currentPostgreSQLSELECTAnalyzer and no evidencejustifiesplatformwork."
+  },
+  "conclusion": "Concrete approximation-accuracy demand exists, but this evidence narrows rather than validates058early-stopping hypothesis. No new research direction or winner selected."
+}

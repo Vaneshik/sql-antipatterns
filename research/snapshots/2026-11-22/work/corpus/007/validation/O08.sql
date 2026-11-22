@@ -1,0 +1,11 @@
+BEGIN;
+SET LOCAL statement_timeout = '15s';
+CREATE SCHEMA vkr007_08;
+CREATE TABLE vkr007_08.left_input (id integer);
+CREATE TABLE vkr007_08.right_input (id integer PRIMARY KEY);
+INSERT INTO vkr007_08.left_input (id) VALUES (1),(1),(3);
+INSERT INTO vkr007_08.right_input (id) VALUES (1),(2);
+CREATE TEMP VIEW original_capture AS SELECT r.id AS right_id FROM vkr007_08.left_input l RIGHT JOIN vkr007_08.right_input r ON l.id=r.id WHERE (l.id>0) IS TRUE;
+CREATE TEMP VIEW candidate_capture_0 AS SELECT r.id AS right_id FROM vkr007_08.left_input l INNER JOIN vkr007_08.right_input r ON l.id=r.id WHERE (l.id>0) IS TRUE;
+SELECT jsonb_build_object('case','O08','original',COALESCE((SELECT jsonb_agg(to_jsonb(z)) FROM (SELECT r.id AS right_id FROM vkr007_08.left_input l RIGHT JOIN vkr007_08.right_input r ON l.id=r.id WHERE (l.id>0) IS TRUE) z), '[]'::jsonb),'originalMetadata',(SELECT jsonb_agg(jsonb_build_object('name',attname,'type',pg_catalog.format_type(atttypid,atttypmod),'notNull',attnotnull) ORDER BY attnum) FROM pg_catalog.pg_attribute WHERE attrelid='pg_temp.original_capture'::regclass AND attnum>0 AND NOT attisdropped),'candidate_0',jsonb_build_object('id','outer_to_inner','rows',COALESCE((SELECT jsonb_agg(to_jsonb(z)) FROM (SELECT r.id AS right_id FROM vkr007_08.left_input l INNER JOIN vkr007_08.right_input r ON l.id=r.id WHERE (l.id>0) IS TRUE) z), '[]'::jsonb),'metadata',(SELECT jsonb_agg(jsonb_build_object('name',attname,'type',pg_catalog.format_type(atttypid,atttypmod),'notNull',attnotnull) ORDER BY attnum) FROM pg_catalog.pg_attribute WHERE attrelid='pg_temp.candidate_capture_0'::regclass AND attnum>0 AND NOT attisdropped),'bagDifference',(SELECT count(*) FROM (((SELECT r.id AS right_id FROM vkr007_08.left_input l RIGHT JOIN vkr007_08.right_input r ON l.id=r.id WHERE (l.id>0) IS TRUE) EXCEPT ALL (SELECT r.id AS right_id FROM vkr007_08.left_input l INNER JOIN vkr007_08.right_input r ON l.id=r.id WHERE (l.id>0) IS TRUE)) UNION ALL ((SELECT r.id AS right_id FROM vkr007_08.left_input l INNER JOIN vkr007_08.right_input r ON l.id=r.id WHERE (l.id>0) IS TRUE) EXCEPT ALL (SELECT r.id AS right_id FROM vkr007_08.left_input l RIGHT JOIN vkr007_08.right_input r ON l.id=r.id WHERE (l.id>0) IS TRUE))) diff)));
+ROLLBACK;

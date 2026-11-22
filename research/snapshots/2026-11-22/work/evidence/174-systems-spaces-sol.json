@@ -1,0 +1,63 @@
+{
+ "id": "B174-THREE-SYSTEMS-SPACES",
+ "title": "Три разных результата ВКР: корректность репликации, эффективность нагрузки и жизненный цикл данных",
+ "cycle": 174,
+ "cards": [
+  {
+   "id": "SPACE174-REPLICATION-CORRECTNESS",
+   "title": "Проверить поведение реплицированного сервиса при отказах",
+   "user_job": "Разработчик распределённого хранилища, очереди или координационного сервиса должен решить, соответствует ли конкретная версия заявленному поведению при частичных отказах, и довести наблюдаемое нарушение до пригодного исправления/проверки выпуска.",
+   "possible_thesis_result": "Самостоятельный инструмент испытания поддерживаемого класса сервисов с клиентскими адаптерами и проверяемыми историями; либо корпус/сравнительное исследование того, какие реальные нарушения обнаруживают полные способы проверки. Результат — пригодная оценка версии и воспроизводимые наблюдения, не доказательство отсутствия ошибок.",
+   "ready_whole_alternative": "Полный Jepsen: модель поведения, workload, cluster/failure setup, history checker и эксперт по системе. Для другой цели — model checking/формальная проверка с явной моделью и экспертом. Сравнивать одинаковые спецификации, доступные операции и бюджет; статическая модель и реальные бинарники имеют разные границы.",
+   "already_exists_and_borrow": "Jepsen уже генерирует конкурентные операции, испытывает реальные системы при отказах и проверяет истории относительно модели. Его published analyses показывают разнообразие систем. Можно заимствовать полный цикл, адаптеры и формат evidence; не выдавать failure injection или history checker за новое изобретение.",
+   "meaningful_original_question": "Для выбранного класса backend-сервисов поможет ли предметная автоматизация подготовки моделей/клиентов и разбора историй быстрее доводить нарушение до проверяемого изменения, чем полный Jepsen+эксперт? Это возможный инженерный/эмпирический вклад, а не обязательный новый checker. Спецификацию нельзя угадывать из того, что вернул сервис.",
+   "public_materials_readiness": "На первичной странице есть versioned список публичных analyses, включая etcd, Redis-Raft, NATS и другие. В 174 прочитан только index/techniques; linked отчёты, исходники тестов и текущая воспроизводимость не проверялись. Материалы можно отбирать из публичных проектов или независимо задавать контролируемые задачи; production access не обязателен.",
+   "scope_cost_negative": "История без найденных нарушений не proof correctness; anomaly не обязательно локализованная причина. Учесть постановку модели, клиент, fault/reset infrastructure, прогоны и triage. Native тесты+эксперт могут быть полностью достаточны; тогда результат — reuse либо отрицательная эмпирика.",
+   "overlap": "Репликация/consistency уже есть в широкой 173 карте; это REVISIT большого job, не новая family по названию Jepsen. Отличается от DB-test triage и от 171 reconstruction/search. SQL-плагин не жёсткая граница.",
+   "primary": {
+    "url": "https://jepsen.io/analyses",
+    "scope": "Официальная страница: строки3–40 versioned index и49–54 techniques. Не case audit и не свежая проверка каждого результата."
+   }
+  },
+  {
+   "id": "SPACE174-WORKLOAD-EFFICIENCY",
+   "title": "Улучшить производительность нужной работы, а не отдельную метрику",
+   "user_job": "Backend/platform-инженер должен получить требуемую пропускную способность и задержки реального сервиса или batch workflow при приемлемых CPU/RAM/I/O расходах. Законченная работа — исправленная конфигурация или реализация и пригодный workload result.",
+   "possible_thesis_result": "Инструмент полного performance investigation для выбранного стека: наблюдения → проверяемая гипотеза → изменение приложения/окружения → сравнение результата. Альтернатива — эмпирический корпус законченных оптимизационных задач и сравнение инженерных стратегий с полным учётом труда.",
+   "ready_whole_alternative": "Опытный performance-инженер с USE, workload characterization, профилированием и native tuning. Ему доступны те же application requirements, telemetry, код и право менять нагрузку/ресурс. Это не baseline «посмотреть CPU%» и не только один profiler.",
+   "already_exists_and_borrow": "USE предлагает проверять utilization/saturation/errors каждого ресурса, затем углублять анализ и решать, менять нагрузку или ресурс. Автор прямо предупреждает: первая найденная проблема может быть не главной. Можно заимствовать целый вопросно-ориентированный процесс и учитывать software/container limits; это известный метод.",
+   "meaningful_original_question": "Может ли среда, связывающая измерения с конкретными изменениями и результатом всей нагрузки, уменьшать бесполезные оптимизации в определённом backend-стеке относительно полного native процесса+эксперта? Собственная ценность может быть предметной реализацией и исследованием труда, а не новым resource controller или очередной диаграммой.",
+   "public_materials_readiness": "Прочитана авторская USE-страница с общими примерами и ссылками на OS checklists. Ссылки не открывались; готовый набор workloads/независимых результатов на этой странице не установлен. Ранние 170 build contexts — реальная мотивация ограниченных машин, не готовый benchmark. Public applications и независимо заданная работа допустимы, но сначала нужны их требования.",
+   "scope_cost_negative": "USE находит классы bottlenecks/errors, не доказывает causal effect и не решает все performance проблемы. Авторские 80%/5% заявления не наши данные и не обещание ВКР. Считать instrumentation/profiling, подготовку нагрузки, изменения, повторы и поддержку. Если native эксперт заканчивает работу не хуже, автоматизация может быть лишней.",
+   "overlap": "REVISIT performance/resource macro 173 и 170 builds; шире конкретной сборки, не развитие165 scheduler/167 ANN. По отношению к SQL это самостоятельная systems постановка, хотя требования корректного результата остаются.",
+   "primary": {
+    "url": "https://www.brendangregg.com/usemethod.html",
+    "scope": "Авторская методика:28–74 overview/definitions,162–170 cloud/strategy,191–204 boundaries. Не проверка эффективности на авторских предприятиях или полный linked-tool audit."
+   }
+  },
+  {
+   "id": "SPACE174-DATA-LIFECYCLE",
+   "title": "Управлять историей и физическими данными работающего хранилища",
+   "user_job": "Инженер lakehouse освобождает место и обслуживает таблицы, сохраняя текущие чтения и именно те возможности возврата/истории, которые нужны потребителям. Итог — пригодное хранилище после maintenance, а не просто меньше файлов.",
+   "possible_thesis_result": "Рабочий сервис подготовки и исполнения maintenance под объявленные retention/consumer требования; либо сравнительное исследование целых способов table lifecycle management и их operational ошибок. Нужны реальные действия над lifecycle, не ещё один общий status dashboard.",
+   "ready_whole_alternative": "Полные штатные Iceberg maintenance API/Spark actions или поддерживающий их engine/workflow плюс оператор, задающий retention и учитывающий writers/readers. Одинаковые требования и доступ к metadata у всех; эксперт может использовать native schedules и обычные скрипты. Object-store TTL сам по себе не равноценный whole baseline.",
+   "already_exists_and_borrow": "Iceberg уже поддерживает snapshot expiration, metadata cleanup и orphan removal; ссылки на нужные snapshots влияют на удаление файлов. Слишком ранняя orphan cleanup может удалить in-progress writes. Можно заимствовать native операции и их ограничения целиком, не изобретать ещё один GC.",
+   "meaningful_original_question": "Для выбранных типов таблиц поможет ли consumer-oriented планирование всего maintenance процесса уменьшить ошибки удаления и полный труд по сравнению с хорошо настроенным native+оператором? Это гипотеза полезности предметного средства/эмпирики. Generic dependency-aware deletion не заявляется новым.",
+   "public_materials_readiness": "Official docs 1.12.0 показывают операции и примеры. Ранее 169 Iceberg10560 прочитан как firsthand TTL failure; в 174 issue заново не открывался. Это отдельный reported случай, не готовый eval corpus. Public table examples и controlled retention tasks допустимы; actual compatible engine/build здесь не проверены.",
+   "scope_cost_negative": "Expiration намеренно убирает time travel; правильный retention должен быть задан владельцем. Удалённые внеформатно файлы native maintenance не обязана восстановить; compliance не выводится из возраста файлов. Считать listing/API/I/O, concurrency precautions, настройку и support. Готового native процесса может полностью хватить.",
+   "overlap": "Прямая старая lifecycle169 линия внутри 173, не новая family. Отличается от171 whole-machine recovery и от layout/compaction performance132–134; privacy/readiness исходных целей не закрывает.",
+   "primary": {
+    "url": "https://iceberg.apache.org/docs/latest/maintenance/",
+    "scope": "Official latest 1.12.0:1511–1587 snapshots/metadata/orphans и предупреждения;1588–1612 кратко compaction/manifests. Linked API/Javadocs не открывались."
+   }
+  }
+ ],
+ "map_read": "Выборочно прочитаны структура thesis-landscape-173.json, 17 group titles и current pointers; local169 data IDs и151 method titles. Не полный provenance audit. Готовые cores сохранены; три cards не считаются тремя новыми алгоритмами.",
+ "actual_read_urls": [
+  "https://jepsen.io/analyses",
+  "https://www.brendangregg.com/usemethod.html",
+  "https://iceberg.apache.org/docs/latest/maintenance/"
+ ],
+ "source_boundary": "Три primary URLs открыты в 174. Jepsen/USE/Iceberg — готовые известные направления, не автоматическая новизна. Ссылки на public materials только advertised, если явно не указано прежнее чтение.",
+ "execution": "Без prototype/install/runtime/fixtures/protocol/shared edits. Только этот JSON; финальный/frozen после сообщения."
+}

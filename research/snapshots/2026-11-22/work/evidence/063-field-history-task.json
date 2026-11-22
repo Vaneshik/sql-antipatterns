@@ -1,0 +1,38 @@
+{
+  "cycle": 63,
+  "date": "2026-11-22",
+  "status": "bounded_field_identity_task_screen",
+  "user_outcome": "Понять, почему новое поле со старым именем не возвращает прежние значения, и отличить восстановление исторического поля от создания нового. Это история схемы/сопровождение данных, не SQL rewrite.",
+  "selection": "Сначала rg прошлых материалов по Iceberg/stable field identity;053 уже содержит базовый механизм. Connected GitHub search:2запроса apache/iceberg drop/re-add иrename/history, topn5; выбрано одно feature request. Точный URL17773 отсутствовал в evidence/reports перед fetch. Максимум2использованных источника.",
+  "firsthand_request": {
+    "url": "https://github.com/apache/iceberg/issues/17773",
+    "title": "Restore (undelete) a dropped column under its original field ID",
+    "author_login": "aboueleyes",
+    "created_at": "2026-08-22T20:54:27Z",
+    "fetched_updated_at": "2026-08-22T20:54:27Z",
+    "fetched_state": "open",
+    "comments_fetched": 0,
+    "read_scope": "Полное тело issue и пустой comments response. Приведённые API/SQL в теле прочитаны как предложение автора. Linked issues/PR/commits/spec references не открывались, код/тесты не исследовались.",
+    "direct_request": "Автор просит supported undelete по прежнему field ID; описывает проблему drop/re-add: имя возвращается, но создаётся другой ID. Хочет сделать узкое восстановление штатной операцией и предлагает участвовать в реализации.",
+    "evidence_class": "Firsthand запрос участника на feature, не независимый customer incident с данным fixture. Упомянутые ошибки миграций/backfill/Flink — сообщения автора о внешних случаях, которые здесь не проверены.",
+    "not_promoted_to_fact": "Утверждения о rollback/current-schema-id, retention, старых approved PR и живом raw REST audit остаются claims тела. Open issue не доказывает отсутствие готового решения во всех реализациях/версиях. Мы не воспроизводили ни потерю данных, ни восстановление."
+  },
+  "ready_primary_mechanism": {
+    "url": "https://iceberg.apache.org/docs/latest/evolution/",
+    "version": "Official docs Latest1.12.0 при чтении2026-11-22; installed engine/version не проверялись.",
+    "read_scope": "Schema evolution/Correctness, lines1498–1519; source mechanism знаком по053, не новое открытие.",
+    "documented_contract": "Схема поддерживает add/drop/rename/type-widen/reorder, включая nested fields, через metadata changes. Колонки отслеживаются уникальными ID в таблице; новый add получает новый ID, чтобы не прочитать старые данные по ошибке. Повторное имя не восстанавливает прежнюю identity.",
+    "coverage_and_limit": "Native IDs уже различают продолжение поля и новое поле; это базовая гарантия хранения. Эта страница не устанавливает supported undelete workflow или его UI. Из её молчания нельзя вывести product absence. Stable ID также не доказывает неизменность бизнес-смысла значений."
+  },
+  "key_distinctions": {
+    "identity_vs_name_type": "То же имя/тип после drop+add не означает то же поле. Rename меняет label; связывать его с прежней identity можно только по authoritative history/IDs, не по string similarity.",
+    "history_vs_current_catalog": "Текущий catalog показывает разрешение нынешнего SQL, но не достаточную историю происхождения поля. Для continuity нужны table-scoped field IDs, версии схемы и последовательность изменений. Числовой ID нельзя считать глобальной identity между разными таблицами.",
+    "source_vs_observation": "Документированный контракт и предложение автора не local runtime outcome. Никаких восстановительных команд или гарантий безопасности отсюда не предлагается."
+  },
+  "possible_specific_transfer": "Read-only объяснение рядом с выбранным SQL: какое историческое/текущее поле связано с данным выходом, было ли это rename либо новое поле после удаления и какое свидетельство истории отсутствует. При недостатке history — UNKNOWN. Это помощь интерпретации continuity, не автоматическое undelete и не новый stable-ID механизм.",
+  "strong_same_information_baseline": "Native Iceberg schema IDs/history + обычный schema diff и ручная проверка зависимости SQL при тех же SQL revisions/metadata/history. Не сравнивать прототип с одним только текущим именем, если ему самому предоставлена история.",
+  "independent_oracle_and_falsifier": "Нужны independently checked schema histories и task answers: same-field continuation/new-field identity/insufficient evidence; отдельно явно заданная требуемая связь с историческими значениями. Из имён и пустого результата oracle не выводится. Если native history+manual diff дают те же правильные ответы с теми же затратами, новый механизм не нужен; ошибка уверенной continuity хуже обоснованного UNKNOWN.",
+  "missing_data": "В прочитанном request нет предоставленной нам реальной table history/data/потребительского SQL и независимого ожидаемого восстановления. Нет closure для benchmark или гарантии, что сохранена нужная metadata/history.",
+  "scope_and_overlap": "Средняя/большая дистанция: существующий RelNode/catalog может быть точкой входа, но PostgreSQL single-query MVP не импортирует Iceberg version history и persistent field IDs.053field identity и030migration/lineage уже близки; новая здесь конкретная task anchor, не ещё одна general lineage система.",
+  "disposition": "Reuse native field identity/history. Польза editor-side continuity explanation остаётся инженерной/эмпирической гипотезой, глобальная новизна не заявляется. Никакого кода, fixture mining, DB/engine/runtime, winner или следующего углубления."
+}

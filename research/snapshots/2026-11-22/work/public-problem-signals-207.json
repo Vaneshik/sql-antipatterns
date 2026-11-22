@@ -1,0 +1,361 @@
+{
+  "cycle": 207,
+  "kind": "Six version-scoped public user signals and ready paths; not six validated current gaps",
+  "cards": [
+    {
+      "id": "207-dbt-bounded-failure-sample",
+      "product": "dbt",
+      "signal_url": "https://github.com/dbt-labs/dbt-adapters/issues/373",
+      "ready_url": "https://docs.getdbt.com/reference/resource-configs/store_failures",
+      "issue_state_at_read": "open",
+      "root_status_interpretation": "Historical reporteddefect with mergedfix; firstfixedrelease/adaptercoverage unestablished.",
+      "thesis_role": "Штатное ограниченное сохранение результатов, не установлен самостоятельный thesisgap.",
+      "standalone_thesis_contribution": "not established by this signal; ready-path evidence retained, broader engineering/empirical work remains possible",
+      "source_card": {
+        "file": "evidence/207-data-problem-signals-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "207-dbt-bounded-failure-sample"
+      },
+      "opportunity": {
+        "id": "207-dbt-bounded-failure-sample",
+        "product": "dbt",
+        "signal": {
+          "url": "https://github.com/dbt-labs/dbt-adapters/issues/373",
+          "title": "[Bug] All test failures are stored even when a limit config is set",
+          "created": "2024-01-26T10:58:34Z",
+          "status_at_read": "2026-11-22T17:36:37Z: issue open, updated 2025-07-16; historical defect has merged fix #376 dated 2025-04-30T21:58:47Z.",
+          "source_type": "Публичный пользовательский bug report.",
+          "actual_read_scope": "GitHub plugin: полный body, metadata, все 6 комментариев. Отдельно #376: metadata, полный body и diff; комментарии возвращены инструментом, не использованы как отдельные сигналы.",
+          "reported_problem": "hvassard сообщает: dbt-core 1.7.6 / dbt-redshift 1.7.2 сохраняет 50 ошибочных строк при limit:20, хотя лог выглядит нормально. Это запрос ограничить материализованный диагностический набор, а не ускорить SQL вообще.",
+          "maintainer_or_resolution": "dbeatty10 отдельно объясняет разницу между CTAS без limit и подсчётом с limit, приводит воспроизведение. Его PR #376 переносит ограничение в общий источник обоих запросов; merged=true, merge SHA 603a8c45e6673891722457f403b7328d989a1f5c. Открытый issue не доказывает отсутствие исправления.",
+          "version_scope": "Исходный отчёт относится к 1.7.6/Redshift 1.7.2; первый исправленный релиз и все adapter overrides здесь не установлены."
+        },
+        "job": "После провала теста получить не более N ошибочных строк в audit relation для разбирательства, понимая, что ограниченный подсчёт не равен полному числу нарушений.",
+        "ready_path": {
+          "url": "https://docs.getdbt.com/reference/resource-configs/store_failures",
+          "actual_read_scope": "Полный текст основной страницы, Description, примеры всех уровней конфигурации, FAQ; отметка обновления 2026-07-18.",
+          "capability": "Документированы store_failures:true, limit, именованная таблица ошибок, замещение предыдущих результатов и права на audit schema. С исправлением #376 штатная материализация применяет limit до сохранения."
+        },
+        "conditional_operation": "Сначала использовать совместимый стек с исправлением, назначить N и store_failures:true нужному тесту; запустить тест, проверить COUNT(*) audit relation <= N и извлечь строки. Это реально выполняет работу; предупреждение линтера само по себе её не выполняет.",
+        "inputs": "YAML теста, версии Core/adapter, итоговый compiled/run SQL, N, доступ к audit relation и воспроизводимый набор с >N ошибками.",
+        "usable_output": "Ограниченная таблица нарушений и короткий протокол версии, лимита, фактического числа строк; данные не объявляются полной статистикой.",
+        "strong_ready_baseline": "Одинаково осведомлённый инженер получает эту документацию, сведения #376 и готовый COUNT-чек; использует штатные настройки без форка macros.",
+        "conditional_delta_or_reuse": "Reuse-only для исправленного стека. Возможная ВКР-дельта лишь при доказанном повторении: связать конфигурацию с фактическим местом LIMIT и выдать проверяемое объяснение расхождения.",
+        "falsifier": "На релевантных версиях штатный путь всегда соблюдает N, а простой COUNT-чек выявляет расхождения быстрее и дешевле анализатора.",
+        "one_person_feasibility": "Оценка, не замер: 2–4 дня на один adapter, фикстуру и сопоставление SQL; ещё 1–2 дня на обновления/документацию. Поддержка всех адаптеров и warehouse-счета за пределами такого объёма.",
+        "limits": "Runtime не выполнялся; экономия стоимости сканирования не обещается. Один отчёт не оценивает распространённость или готовность платить."
+      }
+    },
+    {
+      "id": "207-metabase-alias-field-filter",
+      "product": "Metabase",
+      "signal_url": "https://github.com/metabase/metabase/issues/12666",
+      "ready_url": "https://www.metabase.com/docs/latest/questions/native-editor/field-filters",
+      "issue_state_at_read": "closed",
+      "root_status_interpretation": "Historicalduplicate; currentv65doc explicitlysupports aliasmapping.",
+      "thesis_role": "Исправление SQL+metadata — готовый путь; отдельный aliaschecker не обоснован.",
+      "standalone_thesis_contribution": "not established by this signal; ready-path evidence retained, broader engineering/empirical work remains possible",
+      "source_card": {
+        "file": "evidence/207-data-problem-signals-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "207-metabase-alias-field-filter"
+      },
+      "opportunity": {
+        "id": "207-metabase-alias-field-filter",
+        "product": "Metabase",
+        "signal": {
+          "url": "https://github.com/metabase/metabase/issues/12666",
+          "title": "field filters unable to use alias",
+          "created": "2020-06-09T17:02:39Z",
+          "status_at_read": "2026-11-22T17:36:37Z: closed/completed; closed_at 2020-06-09T17:04:39Z, updated_at 2020-06-09T17:05:22Z.",
+          "source_type": "Исторический пользовательский bug report, закрытый как duplicate.",
+          "actual_read_scope": "GitHub plugin: полный body, metadata, единственный комментарий; issue #3324 не открывался как второй сигнал.",
+          "reported_problem": "FelixTx на v0.35.3/Redshift хочет использовать Field Filter для aliased table, получает invalid reference to FROM-clause entry. Его пример дополнительно содержит table_alias.value = {{variable}}; предположение автора о join по имени таблицы не принимается как установленная причина.",
+          "maintainer_or_resolution": "flamber отвечает: duplicate #3324 и для Field Filter нельзя вручную добавлять ссылку на колонку. Это диагноз синтаксиса в данном обсуждении, не подтверждение исправления alias-функции тогда. Нынешняя документация явно даёт alias mapping.",
+          "version_scope": "Сообщение описывает v0.35.3; прочитанная latest-документация обозначена v65. Совместимость инструкции со старой установкой не предполагается."
+        },
+        "job": "Сохранить интеллектуальный виджет фильтра в native SQL с alias таблицы и получить корректно отфильтрованный результат вместо ошибки Redshift.",
+        "ready_path": {
+          "url": "https://www.metabase.com/docs/latest/questions/native-editor/field-filters",
+          "actual_read_scope": "Основной body целиком: синтаксис, привязка поля, table/field alias, пример CTE, доступность таблицы в запросе, особенности диалектов.",
+          "capability": "Штатно поддерживаются WHERE {{variable}}, тип Field filter, mapping реального поля и Table and field alias вида p.category; сохраняются dropdown/date-range возможности."
+        },
+        "conditional_operation": "На поддерживающей настройку версии заменить ручное сравнение на [[ AND {{variable}} ]], привязать variable к реальному полю value и указать table_alias.value в alias input; запустить с пустым и выбранным значением и сверить строки.",
+        "inputs": "Native SQL, тип переменной, mapping field_id, alias input, версия Metabase, dialect и ожидаемые строки небольшой фикстуры.",
+        "usable_output": "Работающий сохранённый SQL question с фильтром; проверка пустого/одного/нескольких значений и результата. Одной подсветки текста недостаточно.",
+        "strong_ready_baseline": "Инженеру доступны та же актуальная документация и тот же SQL/metadata; он использует штатную sidebar-настройку и ручную проверку, сохраняя Field Filter вместо ухудшения до Text variable.",
+        "conditional_delta_or_reuse": "Reuse-only для самой возможности alias. Условная дельта ВКР: проверка согласованности SQL и metadata с объяснением двух отдельных ошибок — лишнего сравнения и отсутствующего alias mapping; это наше предложение, не требование автора.",
+        "falsifier": "Равный по информации baseline исправляет вопрос за одно прочтение документации; добавленная проверка не сокращает время/ошибки либо путает Field Filter и basic variables.",
+        "one_person_feasibility": "Оценка: 3–5 дней на один dialect, импорт экспортированных настроек, 6–10 фикстур и короткую оценку времени; 1–2 дня на документацию и версионные ограничения. Полная интеграция UI/API увеличит объём.",
+        "limits": "Живой Metabase не запускался. Исторический duplicate не является доказательством нынешнего дефекта, масштабного спроса или платёжеспособности; неизвестны частота ошибок и доступность metadata у пользователей."
+      }
+    },
+    {
+      "id": "207-temporal-recovery",
+      "product": "Temporal Python SDK",
+      "signal_url": "https://github.com/temporalio/sdk-python/issues/1976",
+      "ready_url": "https://github.com/temporalio/sdk-rust/pull/1640",
+      "issue_state_at_read": "closed",
+      "root_status_interpretation": "Closednotplanned, laterauthorreports newruns fixedbut oldhistories unreplayable; causalityunconfirmed.",
+      "thesis_role": "Паспорт/ручнаясверка полезны как workflowчасть; новый recoveryengine не обоснован.",
+      "standalone_thesis_contribution": "not established by this signal; ready-path evidence retained, broader engineering/empirical work remains possible",
+      "source_card": {
+        "file": "evidence/207-orchestration-problem-signals-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "207-temporal-recovery"
+      },
+      "opportunity": {
+        "id": "207-temporal-recovery",
+        "product": "Temporal Python SDK",
+        "signal": {
+          "url": "https://github.com/temporalio/sdk-python/issues/1976",
+          "title": "[Bug] Nondeterminism replaying local activity markers recorded after a FORCE_CLOSE_COMMAND workflow task failure (1.34.0)",
+          "created": "2026-10-16T02:16:51Z",
+          "status_at_read": "2026-11-22: closed, state_reason=not_planned; closed_at=2026-10-22T15:30:49Z; updated_at=2026-11-05T23:39:35Z",
+          "source_type": "Первичный публичный пользовательский bug report; исторический закрытый инцидент, не доказанная актуальная недостающая функция.",
+          "actual_read_scope": "Полный исходный body и тексты всех 5 комментариев; последний комментарий повторно прочитан отдельно без усечения. Вложения не скачивались.",
+          "reported_problem": "Автор: примерно 900 параллельных Activities, журналирование через Local Activities. После FORCE_CLOSE_COMMAND workflow остановился: 114 попыток за 16 часов, затем termination. Replay истории тем же SDK 1.34.0 дал Missing associated machine. Это боль восстановления задания.",
+          "maintainer_or_resolution": "Сопровождающие запросили историю/reproducer и версии, закрыли с предложением переоткрыть; подтвержденного диагноза исходного случая нет. Позднее автор и участник сообщили: новые исполнения 1.35.0 проходили, отдельные истории 1.32/1.34 не replay-ились после обновления. Связь с Core #1640 — их объяснение, не доказательство причины исходного инцидента.",
+          "version_scope": "Исходный production: Python SDK 1.34.0, Python 3.12, Server 1.31.1. Поздние проверки автора: 1.31,1.32,1.34,1.35, по два запуска; 1.33 не проверена."
+        },
+        "job": "После остановки массовой фоновой обработки подготовить проверяемое решение: какие исполнения можно продолжать, какие требуют ручного восстановления, как выпускать новые безопаснее.",
+        "ready_path": {
+          "url": "https://github.com/temporalio/sdk-rust/pull/1640",
+          "actual_read_scope": "Полный PR body, metadata и результат APPROVED; реализация не исследовалась. Создан 2026-10-08T20:53:58Z, merged 2026-10-14T13:54:35Z, commit 212e8150066527b57e792b80626fe0d14e7f1da1.",
+          "capability": "Merged исправление буферизует новую workflow task, пока предыдущая открыта, включая ожидание Local Activity; body содержит regression/load результаты. Оно не обещает починить ранее записанную неисполнимую историю."
+        },
+        "conditional_operation": "Условная прикладная операция: из разрешенного экспорта истории и журнала выпуска собрать паспорт инцидента с разделением старых поврежденных историй и новых запусков, затем планом сверки внешних результатов перед повторным заданием.",
+        "inputs": "История, run_id, точные SDK/server версии, worker logs, перечень уже выполненных внешних действий и их ключи идемпотентности.",
+        "usable_output": "Таблица исполнений с evidence, допустимым следующим действием и перечнем результатов для ручной сверки; воспроизводимый пакет для поддержки.",
+        "strong_ready_baseline": "Одинаково информированный инженер: изучает #1640, обновляет SDK с проверкой включения fix, пробует штатный Replayer на копии, использует обычные Activities или batching как заявленные обходы; отдельно сверяет эффекты перед новым запуском.",
+        "conditional_delta_or_reuse": "Вероятнее reuse-only: шаблон паспорта и сверки. Самостоятельный recovery engine не обоснован; выигрыш возможен лишь в уменьшении ручной сборки доказательств.",
+        "falsifier": "Если инженер с теми же экспортами и шаблоном штатных средств получает столь же полное решение быстрее, дополнительная операция лишняя.",
+        "one_person_feasibility": "Условная оценка: 2–4 недели на формат экспортов, извлечение, отчет и документацию; еще 1–2 недели на обезличивание и ручную оценку. Поддержка SDK/форматов и разбор эффектов входят в стоимость.",
+        "limits": "Один анекдот не валидирует спрос и причинность; исходная история закрыта. Никакого runtime здесь не было. Автоматическое восстановление поврежденной истории и exactly-once внешних эффектов не заявляются."
+      }
+    },
+    {
+      "id": "207-langgraph-review-queue",
+      "product": "LangGraph",
+      "signal_url": "https://github.com/langchain-ai/langgraph/issues/9075",
+      "ready_url": "https://docs.langchain.com/oss/python/langgraph/interrupts#handling-multiple-interrupts",
+      "issue_state_at_read": "open",
+      "root_status_interpretation": "OpenFunctionalAPIreport; officialStateGraphIDmap isalternative, notproof FunctionalAPI fixed.",
+      "thesis_role": "Очередь/экспорт интерфейса возможны; новый scheduler не требуется.",
+      "standalone_thesis_contribution": "not established by this signal; ready-path evidence retained, broader engineering/empirical work remains possible",
+      "source_card": {
+        "file": "evidence/207-orchestration-problem-signals-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "207-langgraph-review-queue"
+      },
+      "opportunity": {
+        "id": "207-langgraph-review-queue",
+        "product": "LangGraph",
+        "signal": {
+          "url": "https://github.com/langchain-ai/langgraph/issues/9075",
+          "title": "Functional API: parallel @task interrupts are pending but invoke/get_state surface only one",
+          "created": "2026-09-25T10:00:32Z",
+          "status_at_read": "2026-11-22: open; 4 comments; updated_at=2026-10-16T02:46:33Z, closed_at=null",
+          "source_type": "Первичный публичный пользовательский bug report; открытый статус сам по себе не подтверждает воспроизведение на текущем релизе.",
+          "actual_read_scope": "Полный body с примером и версии, все 4 комментария. Упомянутые соседние issues, fork и предложенные тесты не читались.",
+          "reported_problem": "Автор: параллельные @task Functional API оставляют несколько interrupts в checkpointer, но invoke/get_state показывает один. Scalar resume отвергается; отсутствующих ID не хватает для полной карты ответов. StateGraph+Send, по автору, показывает все. Человек не может закончить пакет согласований.",
+          "maintainer_or_resolution": "Подтвержденного решения сопровождающего нет. VivekVRobo предлагает диагноз агрегации дочерних interrupts родительским entrypoint и сообщает fix на fork без опубликованного PR; это не готовая upstream capability. Другой участник предлагает StateGraph+Send, последовательные asks либо один interrupt со списком. Их полномочия сопровождающих не установлены.",
+          "version_scope": "Автор: langgraph==1.2.12, Python 3.13. Текущий релиз и воспроизводимость не запускались; современная документация не доказывает исправление Functional API."
+        },
+        "job": "Собрать вопросы агентных ветвей, показать человеку полную очередь, связать решения с вопросами и выдать согласованный пакет ответов.",
+        "ready_path": {
+          "url": "https://docs.langchain.com/oss/python/langgraph/interrupts#handling-multiple-interrupts",
+          "actual_read_scope": "Официальная секция Handling multiple interrupts: текст и полный StateGraph пример с двумя параллельными узлами, InMemorySaver, stream_events v3, interrupt IDs и Command(resume=resume_map); 2026-11-22.",
+          "capability": "Готовый StateGraph-путь собирает параллельные Interrupt и связывает ответы через ID; пример получает итоговый vals. Это готовая оркестрация согласований, не обещание эквивалентности Functional API."
+        },
+        "conditional_operation": "Условный интерфейс над штатным StateGraph: очередь вопросов с payload, ID и решением; проверка полноты карты resume; экспорт согласованного пакета.",
+        "inputs": "Граф независимых вопросов, thread_id, payload и interrupt IDs из публичного API, ответы и ожидаемая схема результата.",
+        "usable_output": "Пакет вопрос→решение→итог ветви с отметкой оставшихся ожиданий; иной артефакт, чем паспорт аварии Temporal.",
+        "strong_ready_baseline": "Инженер с теми же знаниями сразу выбирает официальный StateGraph-паттерн и ID map, сохраняет thread_id; для маленьких анкет использует один interrupt со списком, без нового механизма. В baseline входит время миграции Functional API и настройка устойчивого checkpointer.",
+        "conditional_delta_or_reuse": "Reuse-only достаточно, если штатный UI/код уже закрывает очередь. Условная добавка — удобный экспорт и полнота отображения; собственный планировщик и исправление ядра не требуются.",
+        "falsifier": "Если официальный пример плюс простая форма дают тот же полный пакет с меньшей суммарной стоимостью, новую оболочку отклонить; если текущий Functional API уже исправлен, причина миграции исчезает.",
+        "one_person_feasibility": "Условно 2–3 недели: схема очереди, форма, экспорт, обработка частичного ответа; 1–2 недели на хранение, восстановление сессии и оценку. Учет миграции, доступа и поддержки версий обязателен.",
+        "limits": "Только сигнал одного автора; спрос, экономия и причина не валидированы. Документация использует современный v3 API; совместимость с 1.2.12 не предполагалась. Не проверялись частичные resume, multi-user гонки и production persistence. Runtime отсутствует."
+      }
+    },
+    {
+      "id": "207-otel-isolated-telemetry",
+      "product": "OpenTelemetry",
+      "signal_url": "https://github.com/open-telemetry/opentelemetry-collector/issues/11969",
+      "ready_url": "https://github.com/open-telemetry/opentelemetry-collector/blob/main/processor/memorylimiterprocessor/README.md",
+      "issue_state_at_read": "open",
+      "root_status_interpretation": "Authoracknowledged scopedmisunderstanding; currentopenstatus notimplementationbug.",
+      "thesis_role": "Collectorconfiguration/empiricalresourcepassport ratherthan newlimiter.",
+      "standalone_thesis_contribution": "not established by this signal; ready-path evidence retained, broader engineering/empirical work remains possible",
+      "source_card": {
+        "file": "evidence/207-tooling-problem-signals-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "207-otel-isolated-telemetry"
+      },
+      "opportunity": {
+        "id": "207-otel-isolated-telemetry",
+        "product": "OpenTelemetry",
+        "signal": {
+          "url": "https://github.com/open-telemetry/opentelemetry-collector/issues/11969",
+          "title": "Memory Limiter does not obey documented processor behaviour when used in multiple pipelines",
+          "created": "2024-12-20T22:36:18Z",
+          "status_at_read": "2026-11-22: open; updated 2025-10-08. Функциональную ошибку автор признал неверной интерпретацией; открытый статус не доказывает незакрытый дефект реализации.",
+          "source_type": "public GitHub user issue",
+          "actual_read_scope": "Полное тело, метаданные и все 3 комментария через GitHub plugin; даты комментариев уточнены GitHub API. Без чтения связанных issues/code.",
+          "reported_problem": "Команда автора в Kubernetes, agent 0.102.1: всплеск логов приводил к отказу одновременно logs и metrics; ожидали независимого ограничения pipeline. Это конкретный пользовательский отчёт, не оценка распространённости.",
+          "maintainer_or_resolution": "dehaansa 2025-01-03 объяснил общий измеряемый объём памяти при отдельных экземплярах processor. Автор 2025-01-14 признал отсутствие функционального бага и попросил явную документацию. Комментарий другого пользователя 2025-10-08 содержит вопросы о размещении limiter; его догадки не приняты за рекомендации.",
+          "version_scope": "Репорт 0.102.1; README main прочитан отдельно, Git blob 5b52d2ecafa1e5102c0dd224b0648de65929b842; старое наблюдение не переносится автоматически на текущую версию."
+        },
+        "job": "Получать пригодные метрики SQL-сервиса при всплеске диагностических логов и ограниченном бюджете памяти, сохраняя известную границу потери телеметрии.",
+        "ready_path": {
+          "url": "https://github.com/open-telemetry/opentelemetry-collector/blob/main/processor/memorylimiterprocessor/README.md",
+          "actual_read_scope": "Полный README: Functionality, Best Practices, Configuration, примеры; не открывались ссылки из README.",
+          "capability": "Готовый limiter возвращает retryable error выше soft limit, принуждает GC выше hard; рекомендуются первый processor, GOMEMLIMIT и запас на всплески. Документированы отказ всех receive operations и риск потери без retry; это не изоляция pipeline."
+        },
+        "conditional_operation": "Собственная условная операция ВКР: подготовить профиль сбора с двумя отдельными процессами Collector для logs/metrics, фиксированным общим бюджетом и паспортом перегрузки. Разделение процессов — проектная гипотеза, не предложенное автором issue исправление SQL.",
+        "inputs": "Согласованный лимит RAM/CPU, обезличенный профиль bursts, конфигурации и версии, целевые доля доставленных метрик и задержка.",
+        "usable_output": "Два готовых YAML/env профиля плюс таблица delivered/refused/dropped и p95 задержки по сигналам с условиями применимости.",
+        "strong_ready_baseline": "Столь же информированный инженер уже знает общий scope: правильно настраивает limiter/GOMEMLIMIT/retry и может сразу разделить процессы; получает тот же бюджет ресурсов и время настройки.",
+        "conditional_delta_or_reuse": "Первый выбор — повторное использование Collector и документации. Возможный вклад только в воспроизводимый паспорт выбранного бюджета; новый limiter не нужен.",
+        "falsifier": "Если настроенный baseline сохраняет метрики в целевых пределах либо разделение при равном бюджете не улучшает доставку/задержку, самостоятельная надстройка не оправдана.",
+        "one_person_feasibility": "Оценка, не выполненная работа: 4–7 рабочих дней на два профиля, генератор ограниченной нагрузки, счётчики доставки, разбор retry и инструкцию; затем поддержка версий и регрессия каждого изменения. Учитываются память второго процесса, CPU GC и эксплуатация.",
+        "limits": "Никакого запуска сейчас. Изоляция не гарантирует сохранность, общий хост/экспортёр остаётся общей точкой отказа. Связь с SQL условная: это обеспечение наблюдаемости, не детектор антипаттернов."
+      }
+    },
+    {
+      "id": "207-semgrep-reviewed-rule-package",
+      "product": "Semgrep",
+      "signal_url": "https://github.com/semgrep/semgrep/issues/3388",
+      "ready_url": "https://docs.semgrep.dev/writing-rules/testing-rules",
+      "issue_state_at_read": "closed",
+      "root_status_interpretation": "Historicalclaimedfix0.77 pluslater0.90counterreport; currentruntimeunverified.",
+      "thesis_role": "Native .fixed/--test готов; возможен domainrule/corpus, не новый autofixengine.",
+      "standalone_thesis_contribution": "not established by this signal; ready-path evidence retained, broader engineering/empirical work remains possible",
+      "source_card": {
+        "file": "evidence/207-tooling-problem-signals-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "207-semgrep-reviewed-rule-package"
+      },
+      "opportunity": {
+        "id": "207-semgrep-reviewed-rule-package",
+        "product": "Semgrep",
+        "signal": {
+          "url": "https://github.com/semgrep/semgrep/issues/3388",
+          "title": "Autofix overwrites wrong line with multiple multiline matches",
+          "created": "2021-06-18T17:14:32Z",
+          "status_at_read": "2026-11-22: closed/completed, closed_at 2021-12-21T22:39:17Z; updated 2022-05-02. Исторический закрытый сигнал с поздним контрпримером, не доказательство текущего gap.",
+          "source_type": "public GitHub user issue",
+          "actual_read_scope": "Полное тело и все 8 комментариев через GitHub plugin; даты комментариев уточнены API. Playground и соседний issue не открывались.",
+          "reported_problem": "Автор на 0.56.0 показал Python rule с fix: отдельные previews верны, последовательное применение многострочных замен повреждает файл. Другой пользователь сообщил аналогичное смещение нескольких замен одной строки.",
+          "maintainer_or_resolution": "colleend предупредила об alpha 2021-06-21. ievans 2021-12-21 сообщил исправление в 0.77 с тестами и закрыл issue. tino 2022-05-02 дал иной Python пример Money на 0.90, всё ещё повреждающий строку. Поздний отчёт не отменяет статус и не устанавливает дефект актуального engine.",
+          "version_scope": "Исходный 0.56.0; заявленное исправление 0.77; поздний пользовательский контрпример 0.90. Современная версия не проверялась."
+        },
+        "job": "Подготовить и сопровождать проверяемое пользовательское правило с полезным действием миграции API, получая корректный ожидаемый текст исправления вместо одного списка находок.",
+        "ready_path": {
+          "url": "https://docs.semgrep.dev/writing-rules/testing-rules",
+          "actual_read_scope": "Полное тело страницы, строки web 27–199: annotations, .fixed fixtures, --test, отдельные каталоги, validation; redirect с semgrep.dev. Связанные страницы не читались.",
+          "capability": "Готовые ruleid/ok проверяют ожидаемые находки; файл .fixed хранит ожидаемый результат fix, semgrep --test сравнивает фактический результат и печатает diff; есть --validate."
+        },
+        "conditional_operation": "Собственная условная операция: для одного узкого Python wrapper API SQL-запросов выпускать пакет rule.yaml, позитивных/негативных fixtures и вручную проверенного .fixed.py; изменение разрешено только при известных семантических предпосылках.",
+        "inputs": "Зафиксированная версия Semgrep, контракт конкретного wrapper, реальные обезличенные случаи, ожидаемый результат и исключения. Произвольная перепись SQL не предполагается.",
+        "usable_output": "Версионируемый пакет правила и CI-команда, точный diff миграции, перечень пропускаемых случаев и журнал проверки при обновлении engine.",
+        "strong_ready_baseline": "Инженер с теми же примерами, контрактом и временем использует встроенные --test/--validate и .fixed, вручную проверяет семантику и diff. В baseline включены несколько замен в строке, multiline, отсутствие совпадений и неизменяемый соседний код.",
+        "conditional_delta_or_reuse": "Reuse-only приемлем: тестовый механизм уже готов. Условная ценность — подобранный корпус случаев конкретного API и поддерживаемое правило; новый движок применения правок и генератор золотого результата не обоснованы.",
+        "falsifier": "Если встроенных fixtures достаточно и сопровождение правила вручную занимает сопоставимое время, нет основания для отдельного продукта. Несовпадение .fixed или нарушение контракта отменяет автоматическое действие.",
+        "one_person_feasibility": "Оценка 3–5 дней на одно правило: контракт, корпус, ручные golden files, CI и документация; на каждое обновление нужны повторный прогон и проверка diff. Семантическая проверка и поддержка API входят в стоимость.",
+        "limits": "Тесты не доказывают эквивалентность программ; golden нельзя принимать из autofix без независимого просмотра. Не запускается анализ домена, ничего не устанавливается; не заявляются современный баг, массовый спрос или универсальный SQL autofix."
+      }
+    }
+  ],
+  "source_routes": [
+    {
+      "url": "https://github.com/dbt-labs/dbt-adapters/issues/373",
+      "scope": "GitHub plugin full body + metadata + all 6 comments; comment timestamps absent in plugin response.",
+      "kind": "primary-user-signal",
+      "evidence": "evidence/207-data-problem-signals-sol.json"
+    },
+    {
+      "url": "https://github.com/dbt-labs/dbt-adapters/pull/376",
+      "scope": "Narrowly needed fix: full body, metadata, diff; merged_at 2025-04-30T21:58:47Z verified.",
+      "kind": "official-fix",
+      "evidence": "evidence/207-data-problem-signals-sol.json"
+    },
+    {
+      "url": "https://docs.getdbt.com/reference/resource-configs/store_failures",
+      "scope": "Web body lines 83–178 including Description, examples, FAQ; updated 2026-07-18.",
+      "kind": "official-ready-path",
+      "evidence": "evidence/207-data-problem-signals-sol.json"
+    },
+    {
+      "url": "https://github.com/metabase/metabase/issues/12666",
+      "scope": "GitHub plugin full body + metadata + sole flamber comment; comment date absent, closure date present.",
+      "kind": "primary-user-signal",
+      "evidence": "evidence/207-data-problem-signals-sol.json"
+    },
+    {
+      "url": "https://www.metabase.com/docs/latest/questions/native-editor/field-filters",
+      "scope": "Web body lines 138–250, header version v65; syntax, mapping, alias/CTE, table visibility, dialects.",
+      "kind": "official-ready-path",
+      "evidence": "evidence/207-data-problem-signals-sol.json"
+    },
+    {
+      "url": "https://github.com/temporalio/sdk-python/issues/1976",
+      "scope": "Полный body, metadata и все 5 comments; последний повторно отдельно",
+      "kind": "primary_signal",
+      "evidence": "evidence/207-orchestration-problem-signals-sol.json"
+    },
+    {
+      "url": "https://github.com/temporalio/sdk-rust/pull/1640",
+      "scope": "Полный PR body, merge metadata и approval; без анализа implementation",
+      "kind": "official_ready_fix",
+      "evidence": "evidence/207-orchestration-problem-signals-sol.json"
+    },
+    {
+      "url": "https://github.com/langchain-ai/langgraph/issues/9075",
+      "scope": "Полный body, metadata, все 4 comments",
+      "kind": "primary_signal",
+      "evidence": "evidence/207-orchestration-problem-signals-sol.json"
+    },
+    {
+      "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+      "scope": "Handling multiple interrupts, полный двухузловой StateGraph пример и ID resume mapping",
+      "kind": "official_ready_docs",
+      "evidence": "evidence/207-orchestration-problem-signals-sol.json"
+    },
+    {
+      "url": "https://github.com/open-telemetry/opentelemetry-collector/issues/11969",
+      "scope": "issue body + metadata + all 3 comments; comment dates additionally via GitHub API; read 2026-11-22",
+      "kind": "primary_user_issue",
+      "evidence": "evidence/207-tooling-problem-signals-sol.json"
+    },
+    {
+      "url": "https://github.com/open-telemetry/opentelemetry-collector/blob/main/processor/memorylimiterprocessor/README.md",
+      "scope": "Полный README: Functionality, Best Practices, Configuration, примеры; не открывались ссылки из README.",
+      "kind": "official_ready_body",
+      "evidence": "evidence/207-tooling-problem-signals-sol.json"
+    },
+    {
+      "url": "https://github.com/semgrep/semgrep/issues/3388",
+      "scope": "issue body + metadata + all 8 comments; comment dates additionally via GitHub API; read 2026-11-22",
+      "kind": "primary_user_issue",
+      "evidence": "evidence/207-tooling-problem-signals-sol.json"
+    },
+    {
+      "url": "https://docs.semgrep.dev/writing-rules/testing-rules",
+      "scope": "Полное тело страницы, строки web 27–199: annotations, .fixed fixtures, --test, отдельные каталоги, validation; redirect с semgrep.dev. Связанные страницы не читались.",
+      "kind": "official_ready_body",
+      "evidence": "evidence/207-tooling-problem-signals-sol.json"
+    }
+  ],
+  "selected": false,
+  "ranked": false,
+  "domain_runtime": false,
+  "full_retained_map": "thesis-landscape-200.json",
+  "root_review": "evidence/207-review-root.json"
+}

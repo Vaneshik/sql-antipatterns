@@ -1,0 +1,291 @@
+{
+  "experiment" : "EXP-012-CONDITIONAL-UNIQUE-SIDECAR",
+  "case" : "D11",
+  "query" : "SELECT DISTINCT ABS(k) AS magnitude FROM vkr012_d11.numbers WHERE k >= 0",
+  "server" : [ {
+    "data_directory" : "/tmp/vkr012-pg.G9y3Ol/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "36759",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+  } ],
+  "jdbcDriverVersion" : "42.7.8",
+  "setupStatus" : "success",
+  "original" : {
+    "rows" : [ [ 2 ] ],
+    "nullCountsByColumn" : [ 0 ],
+    "metadata" : [ {
+      "label" : "magnitude",
+      "jdbcType" : 4,
+      "typeName" : "int4",
+      "precision" : 10,
+      "scale" : 0,
+      "nullable" : 2
+    } ],
+    "rowCount" : 1
+  },
+  "originalExplain" : [ "HashAggregate", "  Group Key: abs(k)", "  ->  Bitmap Heap Scan on numbers", "        Recheck Cond: (k >= 0)", "        ->  Bitmap Index Scan on numbers_k_x_key", "              Index Cond: (k >= 0)" ],
+  "loadedMetadata" : [ {
+    "schema" : "vkr012_d11",
+    "table" : "numbers",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "k",
+      "attnotnull" : false
+    }, {
+      "attnum" : 2,
+      "attname" : "x",
+      "attnotnull" : false
+    } ],
+    "constraints" : [ {
+      "oid" : 16463,
+      "conname" : "numbers_k_check",
+      "contype" : "c",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    }, {
+      "oid" : 16465,
+      "conname" : "numbers_k_x_key",
+      "contype" : "u",
+      "conkey" : "{1,2}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    } ],
+    "indexes" : [ {
+      "indexrelid" : 16464,
+      "indisunique" : true,
+      "indisvalid" : true,
+      "indisready" : true,
+      "indimmediate" : true,
+      "indnullsnotdistinct" : false,
+      "indkey" : "1 2"
+    } ],
+    "loaded" : true,
+    "fields" : [ {
+      "type" : "INTEGER",
+      "nullable" : true,
+      "name" : "k"
+    }, {
+      "type" : "INTEGER",
+      "nullable" : true,
+      "name" : "x"
+    } ],
+    "keys" : [ ],
+    "experimentalConditionalMetadata" : {
+      "qualifiedName" : [ "vkr012_d11", "numbers" ],
+      "relationOid" : 16460,
+      "keys" : [ ],
+      "audit" : [ {
+        "indexrelid" : 16464,
+        "indisvalid" : true,
+        "indisready" : true,
+        "indimmediate" : true,
+        "full_index" : true,
+        "simple_columns" : true,
+        "indnkeyatts" : 2,
+        "indnatts" : 2,
+        "indnullsnotdistinct" : false,
+        "indislive" : true,
+        "indcheckxmin" : false,
+        "relkind" : "r",
+        "inherited" : false,
+        "attnum" : 1,
+        "attname" : "k",
+        "attnotnull" : false,
+        "attisdropped" : false,
+        "amname" : "btree",
+        "opcnamespace" : "pg_catalog",
+        "opcname" : "int4_ops",
+        "opcdefault" : true,
+        "collation_oid" : 0,
+        "index_option" : 0,
+        "database_name" : "postgres",
+        "server_version" : "180006",
+        "snapshot" : "762:762:",
+        "rejections" : [ "not_single_key_no_include" ],
+        "accepted" : false,
+        "qualifiedName" : [ "vkr012_d11", "numbers" ],
+        "relationOid" : 16460
+      } ]
+    }
+  } ],
+  "loaderStatus" : "success",
+  "initialRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "initialProperties" : [ {
+    "kind" : "distinct",
+    "nodeId" : 10,
+    "scopeId" : 10,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 11.014606
+  }, {
+    "kind" : "empty",
+    "nodeId" : 8,
+    "scopeId" : 8,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 1.212294
+  } ],
+  "initialPlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(magnitude=[ABS($0)])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr012_d11, numbers]])\n",
+  "initialTree" : {
+    "id" : 10,
+    "type" : "LogicalAggregate",
+    "attributes" : {
+      "group" : "{0}"
+    },
+    "fields" : [ "magnitude: INTEGER" ],
+    "inputs" : [ {
+      "id" : 9,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "magnitude" : "ABS($0)"
+      },
+      "fields" : [ "magnitude: INTEGER" ],
+      "inputs" : [ {
+        "id" : 8,
+        "type" : "LogicalFilter",
+        "attributes" : {
+          "condition" : ">=($0, 0)"
+        },
+        "fields" : [ "k: INTEGER", "x: INTEGER" ],
+        "inputs" : [ {
+          "id" : 7,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr012_d11, numbers]"
+          },
+          "fields" : [ "k: INTEGER", "x: INTEGER" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "finalRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "finalProperties" : [ {
+    "kind" : "distinct",
+    "nodeId" : 10,
+    "scopeId" : 10,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 11.014606
+  }, {
+    "kind" : "empty",
+    "nodeId" : 8,
+    "scopeId" : 8,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 1.212294
+  } ],
+  "finalPlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(magnitude=[ABS($0)])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr012_d11, numbers]])\n",
+  "finalTree" : {
+    "id" : 10,
+    "type" : "LogicalAggregate",
+    "attributes" : {
+      "group" : "{0}"
+    },
+    "fields" : [ "magnitude: INTEGER" ],
+    "inputs" : [ {
+      "id" : 9,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "magnitude" : "ABS($0)"
+      },
+      "fields" : [ "magnitude: INTEGER" ],
+      "inputs" : [ {
+        "id" : 8,
+        "type" : "LogicalFilter",
+        "attributes" : {
+          "condition" : ">=($0, 0)"
+        },
+        "fields" : [ "k: INTEGER", "x: INTEGER" ],
+        "inputs" : [ {
+          "id" : 7,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr012_d11, numbers]"
+          },
+          "fields" : [ "k: INTEGER", "x: INTEGER" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "changed" : false,
+  "emittedSql" : "SELECT DISTINCT ABS(k) AS magnitude FROM vkr012_d11.numbers WHERE k >= 0",
+  "analyzerStatus" : "success",
+  "emitted" : {
+    "rows" : [ [ 2 ] ],
+    "nullCountsByColumn" : [ 0 ],
+    "metadata" : [ {
+      "label" : "magnitude",
+      "jdbcType" : 4,
+      "typeName" : "int4",
+      "precision" : 10,
+      "scale" : 0,
+      "nullable" : 2
+    } ],
+    "rowCount" : 1
+  },
+  "emittedExplain" : [ "HashAggregate", "  Group Key: abs(k)", "  ->  Bitmap Heap Scan on numbers", "        Recheck Cond: (k >= 0)", "        ->  Bitmap Index Scan on numbers_k_x_key", "              Index Cond: (k >= 0)" ],
+  "emittedStatus" : "success",
+  "bagDifference" : [ {
+    "differences" : 0
+  } ],
+  "oracleStatus" : "success",
+  "authoredDedupRemovedSql" : "SELECT ABS(k) AS magnitude FROM vkr012_d11.numbers WHERE k >= 0",
+  "authoredDedupRemoved" : {
+    "rows" : [ [ 2 ], [ 2 ] ],
+    "nullCountsByColumn" : [ 0 ],
+    "metadata" : [ {
+      "label" : "magnitude",
+      "jdbcType" : 4,
+      "typeName" : "int4",
+      "precision" : 10,
+      "scale" : 0,
+      "nullable" : 2
+    } ],
+    "rowCount" : 2
+  },
+  "authoredDedupRemovedBagDifference" : [ {
+    "differences" : 1
+  } ],
+  "authoredReferenceStatus" : "executed",
+  "captureStatus" : "completed",
+  "transactionRolledBack" : true
+}

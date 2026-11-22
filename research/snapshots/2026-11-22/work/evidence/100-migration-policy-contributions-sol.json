@@ -1,0 +1,86 @@
+{
+  "id": "100-MIGRATION-POLICY-CONTRIBUTIONS-SOL",
+  "date_utc": "2026-11-22T07:17:36.156864+00:00",
+  "basis": [
+    "097-broader-work-reconciliation.json",
+    "099-interface-migration-sol.json",
+    "099-policy-change-sol.json",
+    "099-validation-boundary-root.json",
+    "059-query-adaptation-demand.json",
+    "041metric/sourcecontractboundary alreadyretained"
+  ],
+  "scope": "Localconstructivesynthesis2differentoperations; no newsource/runtime. Nottwoapprovalrecords orrepeat099regressionpack.",
+  "cards": [
+    {
+      "id": "M100-CONSUMER-REWRITE",
+      "title": "Завершить миграцию потребителей через явно ограниченное преобразование исходника",
+      "origin_ids": [
+        "D78-API-RELEASE-COMPATIBILITY",
+        "BQ99-INTERFACE-MIGRATION"
+      ],
+      "job_action_output": "Maintainer получает согласованныйmigrationcontract и изменяет eligible consumers. Output — concrete sourcepatch+reusable migrationrule и неохваченные sites, не только предупреждение оbreakingchange.",
+      "borrowed": {
+        "refs": [
+          "099-interface-migration-sol.json",
+          "099-coccinelle-root-check.json"
+        ],
+        "primary_urls": [
+          "https://coccinelle.gitlabpages.inria.fr/website/rules/",
+          "https://docs.kernel.org/dev-tools/coccinelle.html"
+        ],
+        "ready": "Coccinelle typedmetavariables/contextmatches alreadyproduceactualsourceedits; nativepatch/report/contextworkflow+review/compile/tests. Readscope/age/readiness inherited099, no newverification."
+      },
+      "authored_structural_change": "Перенос unit ofmigration с одиночногоAPI-name на ограниченную связку setup/use/cleanup в одном явно поддержанномscope. Контрактразделяет inferredsyntacticbinding и ownerdeclared lifetime/behavior. Typed/context patchengine преобразует целуюсвязку либооставляетеёрочномуразбору. Это известнаяsemanticpatch/typestate-inspired domainrecipe, не установленныйновыйalgorithm;099adapterвосновномсохраняется, а не искусственнообъявляетсяновымметодом.",
+      "authored_before_after_unexecuted": {
+        "before": "НейтральныйinventedAPI: x=legacy_open(opts); legacy_read(x,buf); legacy_close(x), всеоперациивзаданномlocalblock.",
+        "after": "x=new_open(convert(opts)); new_read(x,buf); new_close(x) при явно заданной допустимости convert и тойжеlifetime. Это спецификацияdesiredmigration, неsourceexternalfix/выполненныйpatch.",
+        "boundary": "Escapinghandle/alias/othercleanup не мигрировать на основаниипохожегоимени. Смещениеlifetimeнепроверяетсяоднойкомпиляцией."
+      },
+      "native_fully_sufficient": "Дляsource lockinitializationrule099nativeCoccinelleужеделаетнужныеedits. Дляinventedlocalsetup/usecontract экспертможетнаписатьтужеSmPLrule; дополнительныйplanner/UIнеобязателен.",
+      "strong_same_info_whole_workflow": "NativeCoccinelle/appropriatecodemod+expertrecipeauthoring+sourceinventory+review/compile/targetedtests, с темжеmigrationcontract, aliases/context restrictions иtestoracles. Разрешитьnativeобрабатыватьсвязки, неограничиватьегосинтаксическимrename.",
+      "contribution_eval_falsifier": "Возможныйengineeringcontribution — корректнаяпредметнаяrecipe/adapter; empirical — completedmigrationcorrectness иfullruleauthoring/debugging/scan/review/manualcases/testcost. Independentconstructedconsumerprograms+predeclaredexpectedbehaviorvalid. Еслиnativeengineдаёттежеeditsсравнойценой, reuse-only; sourcepatch/compile/testpass≠allbehaviorproof.",
+      "source_contract_overlap_distance": "059snippet task явноразделяетsharedtext/type/column/default/runtimevalue; это предостережениеagainstautomaticbinding, не доказательствоdemandналifetimecodemod. CurrentSQLdiff/applyUndoможнопереиспользоватьдляreview; cross-filemigration/typedlanguagecontract новыеinputs. Standalone developermaintenance, неautomaticSQLdialectrepair."
+    },
+    {
+      "id": "P100-DESIRED-DELTA-CHECK",
+      "title": "Проверить точное разрешённое изменение доступа вместо требования полной эквивалентности",
+      "origin_ids": [
+        "SEC79-POLICY-CHANGE",
+        "BQ99-POLICY-CHANGE"
+      ],
+      "job_action_output": "Policyowner намерен добавитьопределённыйклассдоступа. Action — сравнитьactualnewlyallowed/newlydeniedrequests с independentlydeclareddesiredchange иисправитьpolicy. Output — residualauthorizationrelation/ограниченныйcheckresult, а неgenericMorePermissivewarning илиpackнесколькихexamples.",
+      "borrowed": {
+        "refs": [
+          "099-policy-change-sol.json",
+          "099-validation-boundary-root.json"
+        ],
+        "primary_urls": [
+          "https://aws.amazon.com/blogs/opensource/introducing-cedar-analysis-open-source-tools-for-verifying-authorization-policies/",
+          "https://docs.cedarpolicy.com/policies/validation.html"
+        ],
+        "ready": "CedarSymbolicCompiler/formula comparison+schema-relativeanalysis/nativeauthorizer ужеknown. Nativewalkthroughrefactor-fix-comparefullcycle. Formalproofsandexactanalyzablefragmentnotaudited099; limitsretained."
+      },
+      "authored_structural_change": "Ownerявновыбираетinputmode: exactchangesets D+/D−, desiredpermissionrequests сdeclaredkeep-restsemantics, либополнаяtargetrelationT. Послеwellformedness/normalization вфиксированномdomainU сравнитьactualAllow_new\\Allow_old сD+ иactualAllow_old\\Allow_new сD− вкаждуюсторону; вtargetmodeсравнитьAllow_newсT. Partialrequirementsпроверятькакpartialobligations, некакполнуюtargetequality. Этоordinarysetdifference/relationalverificationcompositionнадreadyformulas, не новыйsolver. NativeCLIдляпроизвольногоintentrelationнеустановлен, отсутствиефункциинеутверждается.",
+      "authored_before_after_unexecuted": {
+        "before": "Владельцысмотрятсвоиprivatephotos; чужиеprivatephotosнедоступны.",
+        "desired_change": "Добавитьcommentдляmembersofexplicitprojectнаявноprojectsharedphotos; ownerprivateviewсохранить; foreignprivateviewнерасширять.",
+        "after_action": "Еслиpolicyразрешилаcommentнаallphotos, desired-delta residualвыделяетвыходзаdeclaredscope; ownerисправляетcondition. НикакогоactualCedarrequest/modelwitnessздесьнеполучено."
+      },
+      "native_fully_sufficient": "Preservation-onlyrefactor withD+=D−=empty вподдержанномfragment: nativeEquivalentalready достаточенпривалидныхпредпосылках. Еслиnativepolicytests/symbolicqueriesalreadyexpressdesiredrelation, использоватьих безновогоadapter.",
+      "strong_same_info_whole_workflow": "NativeCedarAnalysis+schema validation+authorizer/expert symbolicqueries илиexistingpolicytesttooling с темижеD+/D−/policies/schema/request/entities/context. Baselineможетсамвыполнитьтежеsetchecks; неограничиватьегореляционнойтаблицейизwalkthrough.",
+      "contribution_eval_falsifier": "Engineeringadapterдляdeclarativechangecontract; empiricaltask correctness/fullcontractformalization/encoding/solver/triagecost, не новыйanalysisalgorithm. Constructedindependentspecs с exactfinite-oracle или soundboundedmodel допустимы; finitecoverageневыдаватьзаunboundedproof. Еслиnativeworkflowвыражаеттожеравноилидешевле, reuse-only.",
+      "scope_limits": "D+/D−определяетowner, а неdiff/модель. Schema-relativeauthorizationнепроверяетреальныйenforcement/authentication/entityexistence; timeout/unsupportedнеproof. Неgenericconfidencescore/securityguarantee.",
+      "sql_distance": "Substantial standalonepolicytooling; CedarsemanticsнеPostgreSQLRLS/GRANT. SQL/schema/typevalidityаналогииограничены; нужныprincipals/actions/resources/contextиenforcementbinding, неимеющиесяавтоматическивRelNode.",
+      "input_wellformedness_and_normalization": {
+        "domain": "Зафиксировать один request/model domain U и одинаковые schema/authorization assumptions для old/new/intentrelations. Allow_old и Allow_new — подмножества U; outsideU, unsupported/timeout иschema/entityenforcement assumptions неустраняютсяsetalgebra.",
+        "exact_delta_mode": "Если D+ и D− уже означают точные changesets, требовать D+∩Allow_old=∅ и D−⊆Allow_old; обеrelation⊆U. При нарушении не выдавать policydefect: intentinputнесогласован/неявляетсяточнойdelta. Desiredtarget тогда T=(Allow_old\\D−)∪D+.",
+        "permissions_mode": "Еслиownerзадаётpermissiontargets/addrequests A иremoverequests R, анеexactchangesets, сначалаявноуточнитьконфликт A∩R иполитикудляостальныхrequests. Дляdeclaredkeep-restmode: D+=A\\Allow_old, D−=R∩Allow_old. Ужеallowlistedrequestнеявляетсяmissingnewpermission. Не подразумеватьkeep-restбезконтракта.",
+        "target_mode": "Альтернатива: ownerзадаётполнуюdesiredtargetrelationT⊆U; проверитьAllow_new=T (илиотдельнообъявленныеinclusionobligations). Этоотдельныйinputmode, неавтоматическоевосстановлениеTизtext.",
+        "scope_caution": "Еслиownerзадалтолькоpartialmustallow/mustdeny, неforcingequalityснезаданнойполнойT. Проверятьровноэтиobligations плюсявноуказанныеpreservationconstraints; completenessневыдумывать.",
+        "classification": "Inputnormalization/wellformedness, ordinarysetsemantics; не новыйalgorithm и не выполненныйexperiment."
+      }
+    }
+  ],
+  "contrast": "Migrationизменяетисходныесвязкиconsumercode; policycheckнеприменяетизменений, а проверяетrelationactualchangeпротивdesiredchange. Первыйartifactpatch, второйscope-definedsemanticcheck. Обеоперацииknownfullmethodscomposition, глобальнаяновизнаunestablished.",
+  "boundary": "No newsourcehunt/runtime/install/untrustedcode/fixture/prototype/study/private/outreach/sharedfiles/maps/state/report edits or winner. Examplesauthoredunexecuted. Missingdata limitsfuturereadiness, notautomaticrejection."
+}

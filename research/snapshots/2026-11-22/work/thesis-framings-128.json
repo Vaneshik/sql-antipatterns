@@ -1,0 +1,617 @@
+{
+  "cycle": 128,
+  "kind": "six_distinct_authored_thesis_framings",
+  "groups": [
+    {
+      "id": "B128-PROGRAMMING-FRAMINGS",
+      "title": "Два законченных варианта ВКР: автоматизация и исследование дизайна",
+      "cycle": 128,
+      "status": "Авторские неисполненные постановки; инженерный, эмпирический или reuse-only результат допустим. Победитель не выбран.",
+      "actual_read_scope": [
+        "127-programming-breadth-sol.json: обе карточки полностью",
+        "121-original-reconciliation-sol.json: структура, выбранные строки RESULT-EXPLORATION, QUERY-ADAPTATION, BREADTH-LEARNING, BREADTH-HANDOFF, BREADTH-LEGACY",
+        "123-export-design-sol.json: полный текст, особенно завершённая операция, повтор/готовое покрытие и полный baseline"
+      ],
+      "restrictions": "Только существующие материалы. Новых URL, запусков, установок или правок общих файлов нет.",
+      "cards": [
+        {
+          "id": "T128-AUTOMATION-MAINTENANCE",
+          "title": "Создание и изменение небольших рабочих автоматизаций без ручного написания связующего кода",
+          "user_job": "Сотрудник собирает обработку заявок из нескольких каналов, а затем меняет её при появлении нового формата, сохраняя нужные действия и отсутствие повторов.",
+          "thesis_result": "Инженерный результат: ограниченная среда создания и сопровождения событийных автоматизаций с рабочими интеграциями, редактируемыми преобразованиями и воспроизводимыми проверками. Дополнительно — эмпирическая оценка полного труда создания и изменения. Это самостоятельный инструмент, а не обещание нового синтезатора.",
+          "borrowed_whole_method": {
+            "origin": "P127-PLY-AUTOMATION",
+            "local_ref": "127-programming-breadth-sol.json",
+            "method": "Ply: полотно сенсоров и действий, слои преобразования, объединение источников, просмотр промежуточных событий и настраиваемые компоненты. Эти операции уже существуют; они не авторский вклад.",
+            "source_scope": "Ровно чтение, указанное в127: PDF с.1,5,9. Интеграции и инфраструктура реального развертывания не проверены."
+          },
+          "authored_delta_or_honest_reuse": "Основная постановка — инженерная реализация полного цикла для ограниченных каналов и независимая оценка его сопровождения. Рабочая интеграция, управление дубликатами и набор заданий — собственная работа реализации/оценки, но не доказательство новой операции относительно Ply или зрелой платформы автоматизации. Если готовая платформа покрывает цикл, итогом может стать её применение и сравнительное исследование без нового интерфейса.",
+          "old_new": {
+            "old_input": "Каналы событий, требуемые действия и правила обработки.",
+            "old_action": "Эксперт соединяет готовые блоки, пишет нужный код, вручную проверяет изменение; сильному baseline это разрешено.",
+            "old_output": "Действующая автоматизация, которую можно обслуживать штатными средствами.",
+            "new_input": "Те же каналы/правила плюс независимо зафиксированные примеры событий и ожидаемые действия для последовательных изменений.",
+            "new_action": "Пользователь собирает слои, проверяет промежуточные значения, добавляет формат и повторяет обычные проверки до включения изменённой версии.",
+            "new_output": "Рабочая изменяемая автоматизация, конфигурация интеграций и повторяемые проверки нужных действий.",
+            "changed_assumption": "Доступны стабильный ключ заявки и API с идемпотентной записью либо эквивалентное штатное хранилище; без них нельзя обещать отсутствие повторных внешних эффектов. Никакой общей exactly-once гарантии."
+          },
+          "independently_fixed_task_contract_UNEXECUTED": {
+            "provenance": "Полностью авторское учебное задание, задаётся до работы инструментов; не клиентский случай из статьи.",
+            "input": "Два фиксированных канала: форма {id,team,summary} и email с явно опубликованной грамматикой ID:<id>;TEAM:<team>;TEXT:<summary>. Последовательность: форма7/teamA, email8/teamB, повтор7, некорректный email безid. Затем изменение: email принимает также TEAM=<team>.",
+            "required_output": "После каждой принятой уникальной заявки ровно одна запись id/team/summary в учебном журнале; повтор7 не добавляет запись; некорректное событие попадает в очередь ручного разбора без записи в журнал. После изменения оба формата email работают, старый формат не ломается. Конечный ожидаемый журнал заранее указан составителем задания.",
+            "scope": "Учебные данные, последовательная доставка, оговорённая идемпотентность записи. Не проверка распределённых отказов, секретов или произвольного естественного языка."
+          },
+          "strong_full_same_info_baseline": "Ply, если доступен, либо полная готовая событийная платформа + эксперт + разрешённый связующий код/хранилище/штатные тесты. Одинаковые API, события, правила, примеры, время обучения, помощь, ресурсы и возможность уточнять требования. Нельзя запрещать baseline переиспользовать блоки или автоматизировать проверки.",
+          "native_fully_sufficient": "Оба канала уже имеют готовые коннекторы, нормализованные поля и штатную идемпотентность; эксперт настраивает их и проверки без новой среды. Тогда добавление среды не требуется.",
+          "independent_check_cost_falsifier": "Проверять журнал и очередь по заранее заданным событиям, затем изменение на других независимо зафиксированных допустимых событиях. Полная стоимость: обучение, настройка API/ключей, код/конфигурация, тесты, исправления, модели, поддержка и переключение версии. Если native-процесс столь же правилен и не дороже, или новая среда прячет ошибочные эффекты, преимущество не подтверждено; reuse-only результат допустим.",
+          "distance_lineage": "Существенная смена SQL-темы: текущий редактор/анализатор не является событийным runtime. Соседство DynaVis и agent orchestration107; не PBE110/114 и не экспорт123. По121 это не закрывает исходные learning/legacywhy/handoff задачи. Правило123: оценивать конечную пользовательскую операцию, не факт создания схемы/конфигурации."
+        },
+        {
+          "id": "T128-EXECUTABLE-DESIGN-STUDY",
+          "title": "Когда проба работающих вариантов помогает человеку закончить проектирование программы",
+          "user_job": "Автор небольшого интерактивного приложения знает цель, но ещё выбирает поведение интерфейса; нужно закончить работающий вариант, а не накопить советы.",
+          "thesis_result": "Эмпирическая ВКР: независимо подготовленные задания на проектирование, сравнение полного процесса с пробой исполняемых альтернатив и обычного адаптивного процесса, анализ полезных и мешающих условий. Допустим небольшой исследовательский интерфейс; основной результат — проверенные границы полезности, не новый генератор программ.",
+          "borrowed_whole_method": {
+            "origin": "P127-PAIL-DESIGN-EXPLORATION",
+            "local_ref": "127-programming-breadth-sol.json",
+            "method": "Pail: вопросы/цели, требования, неявные решения, альтернативы с обоснованиями, Try с изменением кода и возврат к варианту. Готовая система уже реализует этот процесс.",
+            "source_scope": "127: §3.3–3.4, часть walkthrough§4, §5 и начало§6. Исследование11 участников было исследовательским и поддерживалось подсказками исследователей; сравнительной эффективности не доказывает."
+          },
+          "authored_delta_or_honest_reuse": "Собственный вклад — сравнительное исследование завершения задач с разной определённостью требований и заранее независимой проверкой продукта. Вмешательство может честно повторять Pail. Ни ветвление вариантов, ни Try/Revert, ни сбор требований не объявляются новой операцией. Новизна эмпирического результата до исследования неизвестна.",
+          "old_new": {
+            "old_input": "Цель, стартовый код, ограничения и обсуждение с заказчиком.",
+            "old_action": "Эксперт с IDE/чатом/историей версий уточняет требования, реализует и пробует варианты по своему усмотрению.",
+            "old_output": "Выбранное и реализованное приложение.",
+            "new_input": "Те же факты и доступный собеседник, при исследовании независимо заданные ограничения и критерии результата.",
+            "new_action": "Организовать процесс по Pail: явно рассмотреть ещё не решённые варианты, попробовать работающие реализации и завершить выбранный дизайн. Сравнить с полным обычным процессом; не ограничивать его статичными советами.",
+            "new_output": "Работающее приложение и результаты сравнительного исследования ошибок, достижения задачи и полного труда.",
+            "changed_assumption": "Цель и допустимые компромиссы должны поступать от задания/пользователя; модель не является источником намерения. Субъективные предпочтения не превращаются в объективный правильный дизайн."
+          },
+          "independently_fixed_task_contract_UNEXECUTED": {
+            "provenance": "Авторское контролируемое задание; не повтор child-reading walkthrough127 и не проведённое исследование.",
+            "input": "Стартовый браузерный тренажёр запоминания сочетаний клавиш, фиксированные8 карточек, без сети/аккаунта; задача автора — дать возможность повторить ошибочные ответы.",
+            "required_behavior": "Каждая из8 карточек показана один раз в основном раунде; ответ фиксируется; после раунда можно повторить именно ошибочные карточки; сброс очищает прогресс. Эти требования проверяются независимыми заранее заданными последовательностями действий.",
+            "open_design_choice": "Обратная связь сразу после ответа или после раунда допускается; заказчик выбирает после пробы. Это намеренное отличие поведения, а не семантически эквивалентная правка.",
+            "independent_outcome": "Проверка обязательных функций отделена от оценки удобства и предпочтения. Для оценки удобства заранее задаётся задача пользователя и критерий её выполнения; выбранный моделью вариант не становится oracle."
+          },
+          "strong_full_same_info_baseline": "Полный Pail, когда доступен, и/или эксперт с обычной IDE, моделью, запуском, тестами, ветками и возможностью обсуждать и пробовать те же альтернативы. Одинаковый собеседник, цели, стартовый код, кандидаты и бюджет; baseline может самостоятельно организовать сравнительную пробу. Сравнение с лишённым запуска чат-ответом недопустимо.",
+          "native_fully_sufficient": "Заказчик уже определил обратную связь и правила повторения; опытный автор быстро вносит однозначную правку обычными средствами. Дополнительные варианты отвлекают; нулевой или отрицательный эффект содержателен.",
+          "independent_check_cost_falsifier": "Основной результат — завершение обязательного поведения без нарушений и полный труд; удобство/выбор дизайна измерять отдельно. Учитывать обучение, беседу, создание и чтение вариантов, запуск, тесты, откаты, время эксперта и модельные расходы. Если с той же информацией полный native-процесс не хуже, либо лишние альтернативы увеличивают нарушения/труд, преимущество процесса не подтверждено. Заранее заданные контролируемые задания легитимны; не требуется production-история.",
+          "distance_lineage": "Существенное переформулирование в HCI/программирование; можно переиспользовать опыт редактора и сравнения вариантов, но текущий SQL plugin не среда исполнения приложений. REVISIT широкого authoring107/100, конкретный donor127; не заявление новой ветки только из-за свежей статьи. По121 это не independentSQLreading, не исходное legacywhy и не сохранение аналитического смысла. Правило123 применено к законченной работе пользователя, не принятию предложенного варианта."
+        }
+      ],
+      "source_card_file": "evidence/128-programming-framings-sol.json"
+    },
+    {
+      "id": "128-MODELING-FRAMINGS-SOL",
+      "title": "Две ВКР о спецификациях: проектировать процесс и сопровождать контракты существующего кода",
+      "date": "2026-11-22",
+      "basis": [
+        "evidence/127-modeling-breadth-sol.json",
+        "evidence/121-evidence-reconciliation-sol.json",
+        "evidence/123-publication-design-sol.json"
+      ],
+      "scope": "Две standaloneпостановки с разными входами/результатами. Только локальные материалы, authoredtaskcontractsнеисполнены. Новыйалгоритм необязателен, repeat/reuse не скрывается.",
+      "cards": [
+        {
+          "id": "S128-DESIGN-SPECIFICATION",
+          "title": "Редактируемая модель рабочего процесса с проверкой заданных требований",
+          "user_job": "Архитектор проектирует statefulworkflow и должен довести правила переходов до согласованного поведения до внедрения. Например распределение оборудования/заявок, а не SQLrewrite.",
+          "result_artifact": "Executablemodel с independentlydeclaredproperties, обоснованное изменение transitionrules и материал для дальнейшей реализации. Возможны specificationinterface/engineeringworkbench либо эмпирическое исследование nativeworkflow.",
+          "borrowed_whole_method": {
+            "ref": "evidence/127-modeling-breadth-sol.json#M127-DESIGN-COUNTEREXAMPLE",
+            "ready": "NativeQuint specification/simulation/verify/counterexamplereview и expertmodelauthoring. Modelchecker иизвестнаяпедагогикамоделирования не изобретаются."
+          },
+          "old_new_action_output": {
+            "old": "Эксперт пишет модель/property, получаетcounterexample и редактируетmodel вnativeeditor.",
+            "new": "Автор собирает модель для явно заданного рабочего процесса, редактирует allowedtransitions и сам разбирает concretecounterexamples; результат — завершённая изменённая executablemodel, а не только противоречиваядиаграмма или ответLLM.",
+            "precise_authored_delta": "Изменённыйuserartifactотнеформальногоописания к редактируемойспецификации — известнаяwholeoperationQuint. Отдельныймеханическийdeltaна127неустановлен. ЧестнаяВКР: domainadapter/interfaceилиэмпирическоеcomparison, REUSEосновногометода."
+          },
+          "independently_fixed_unexecuted_taskcontract": {
+            "origin": "AUTHORED_BEFORE_OUTPUTS; no model/code/run created",
+            "domain": "Два участника A/B и одна единица оборудования. owner ∈ {free,A,B}; отдельно pendingA/pendingB ∈ Boolean. Начало: free, обе заявки false. Actions request(x), grant(x), release(x), cancel(x).",
+            "requirements": [
+              "Взаимное исключение владения обеспечено типом owner; это representation invariant, само по себе не содержательная проверка корректности переходов.",
+              "request(x) устанавливает pending(x); grant(x) разрешён только при owner=free и pending(x)=true, устанавливает owner=x и снимает только заявку x.",
+              "cancel(x) снимает pending(x), не изменяя owner; release(x) разрешён только при owner=x и устанавливает free, не изменяя заявки другого участника."
+            ],
+            "requested_output": "Редактируемая модель, допускающая заданные allowed sequences, запрещающая заданные forbidden actions и сохраняющая указанные frame effects; отдельно явный scope checking. Взаимное исключение single-enum не засчитывать достаточным результатом.",
+            "guard": "Не добавлятьliveness/fairness/authorizationclaim безтребования. Finitebounds/modelassumptionsзадаютсяотдельно, не изобретаетсяunboundedproof.",
+            "independent_allowed_forbidden_sequences": {
+              "allowed": [
+                "Из начала: request(A), grant(A), request(B), release(A), grant(B). После grant(B): owner=B, обе заявки false.",
+                "Из начала: request(A), cancel(A), request(B), grant(B). После grant(B): owner=B."
+              ],
+              "forbidden": [
+                "grant(A) из начального состояния: нет заявки.",
+                "request(A), cancel(A), grant(A): отменённая заявка не разрешает grant.",
+                "request(A), grant(A), request(B), grant(B): ресурс занят.",
+                "request(A), grant(A), release(B): освобождение не владельцем."
+              ],
+              "frame_check": "request(A), grant(A), request(B), cancel(B): owner должен остаться A; cancel не освобождает и не передаёт оборудование.",
+              "status": "Все последовательности AUTHORED, зафиксированы независимо от будущей модели; не исполнены. Они проверяют guards и frame effects, а не только исключение двойного владения по типу."
+            }
+          },
+          "strong_full_same_info_expertbaseline": "NativeQuint/подходящийreadyformaltool+expert с темжеописаниемпроцесса, state/actionvocabulary, properties, bounds, diagrams иправомредактироватьмодель. Не сравниватьсоднимтекстовымописаниембезchecker.",
+          "native_fully_sufficient": "Эксперт вnativeeditor быстростроит/исправляеттужеmodel; interfaceнеулучшаетcompletedtask. Тогдаreuseилиэмпирическийnullresultполноценны.",
+          "check_cost_falsifier": "Независимаярубрикапроверяетmodelagainstfixedallowed/forbiddenbehavior иправильнуюинтерпретациюbounds; отдельнополныеspecification/modelreview/solve/iterationзатраты. Еслиnativewholeworkflowравноцененилипроще — нетbenefitclaim. Провереннаяboundedmodelнеcodeconformance/productionproof.",
+          "lineage_distance": "078/080Alloymodelingknown;127Quintreadyworkflow. Это не123publicationrefresh: здесь меняется designbehavior, ане повторноиспользуетсяresult. Standaloneformal/HCI/devtools; SQLsource/diffassetsoptional, specificationinputsновые."
+        },
+        {
+          "id": "S128-OBSERVED-CONTRACT-AUTHORING",
+          "title": "Переход от наблюдаемых закономерностей к проверяемым контрактам программы",
+          "user_job": "Сопровождающий существующийкод хочет зафиксировать действительные требования и защитить их при изменениях, когда availabletests покрываюттолько часть случаев.",
+          "result_artifact": "Reviewedcontract/assertion/testpackage плюс эмпирическое исследование того, какие observedcandidates можно обоснованно сохранить. Не автоматическаяdocumentationизlogs и не universalverification.",
+          "borrowed_whole_method": {
+            "ref": "evidence/127-modeling-breadth-sol.json#M127-OBSERVED-CONTRACT-DISCOVERY",
+            "ready": "NativeDaikon instrumentation/inference/annotations+expertcontractreview+обычныеtests/staticchecks. Runtimecandidateinferenceизвестно, не новыйminer."
+          },
+          "old_new_action_output": {
+            "old": "Эксперт читаетruntimevalues/Daikoncandidates и вручную решает, что записатькакcontract.",
+            "new": "Сопровождающий используетcandidate как редактируемую заготовку, сопоставляет её с independently suppliedrequirements и отдельнымиinputs, выпускает обычные assertions/tests или явноотклоняетслучайнуюзакономерность.",
+            "precise_authored_delta": "Завершённыйoutputсдвинут отспискаlikelyinvariants кизменённомуcontract/testpackage. Это knownreview/validationcomposition; новогоinferenceилиdisambiguationalgorithmнеустановлено. Возможнаengineering/empiricalВКР, не обязательнаяноваяплатформа."
+          },
+          "independently_fixed_unexecuted_taskcontract": {
+            "origin": "AUTHORED_BEFORE_OUTPUTS; no program/instrumentation/tests run",
+            "domain": "Очередьзадач сcapacity, count иordereditems; ownerдопускаетcapacity1–20.",
+            "requirements": [
+              "1≤capacity≤20; count=len(ordereditems); 0≤count≤capacity.",
+              "При count<capacity успешный enqueue добавляет ровно один item в конец и увеличивает count на один.",
+              "При count>0 успешный dequeue возвращает первый item, удаляет его и уменьшает count на один.",
+              "При count=0 dequeue возвращает заранее выбранный отказ EMPTY без изменения состояния; при count=capacity enqueue возвращает отказ FULL без изменения состояния.",
+              "Допустимые capacity не ограничены числом 3."
+            ],
+            "observations_scenario": "Suppliedinitialtracesдляиллюстрациисодержаттолькоcapacity3 иcount≤3; hypotheticalcandidatecapacity=3нельзяпринятькакownerrequirement.",
+            "requested_output": "Сохранитьобоснованныеcontracts, отвергнутьслучайныйfixedcapacity ивыдатьпроверкинаindependentlychosen capacity5/порядокitems. Этоdesignspecification, не generatedDaikonoutput.",
+            "guard": "Граница3явноавторскаяиллюстрацияложногообобщения, не установленныйbugDaikon. Новыеслучаи/ожиданиянеберутсяизвыходасамогопроверяемогометода. EMPTY/FULL — заранее авторски выбранные outcomes task contract, не вывод из Daikon или наблюдений."
+          },
+          "strong_full_same_info_expertbaseline": "NativeDaikon+эксперт с темижеtraces, code/docs, ownerrequirements, independentinputs ивозможностьюписатьassertions/tests; обычныйdebugger/staticcheckerallowed. Неinformationadvantageновомуtool.",
+          "native_fully_sufficient": "Готовыеcontractsinprojectилиочевидныеownerrequirements позволяютэкспертунаписатьпроверкибезmining; extraadapterне нужен. Еслитребование неизвестно, minerнеполучаетправопревратитьнаблюдениевистину.",
+          "check_cost_falsifier": "Независимаярубрикапроверяетправильностьretained/rejectedcontracts иordinarytestpackage; считатьtracecollection/instrumentation/runtimeoverhead, review/labelauthoring, falseclaims иmaintenance. Same-infoexpertнехуже→reuse/nullresult; candidateagreementнаблюдениямнеuniversaltruth илиinferredintent.",
+          "lineage_distance": "105legacy/missingfacts/119modelmaintenanceсоседи, нообъектздесьпрограммныйcontract, неtaintmodel. Не123replay/refresh и неfailuretriage. Standaloneprogramcomprehension/devtools; SQLнеforceddomain."
+        }
+      ],
+      "reconciliation": "Перваяпостановкаисходитизжелаемогоbehavior и меняетdesign; втораяисходитизexistingprogramobservations, ноdesiredcontractsполучаетотнезависимоговладельца/author. Одинуровеньнеoracleдлядругого. Controlledauthoredtasksвалидныбезproductiongate, ниодиннеисполнен.",
+      "stop": "No newsource/runtime/install/private/outreach/prototype/main/shared maps/state/report edits/winner.",
+      "source_card_file": "evidence/128-modeling-framings-sol.json"
+    },
+    {
+      "id": "F128-COLLECTIVE-BEHAVIOR-AND-ALLOCATION",
+      "cycle": 128,
+      "date": "2026-11-22",
+      "title": "Два самостоятельных варианта ВКР: коллективные правила AI и бюджетное распределение",
+      "status": "LOCAL_AUTHORED_FRAMINGS; UNEXECUTED_CONTRACTS; NO_WINNER",
+      "actual_read_scope": "127двеactualcards прочитаны целиком;121originalgoals/native дляcollaboration/agents/resources/tooladoption;123-lineage-review-root repeat_policy и workflow-designs123 structure прочитаны. Отдельного файла123policy в local evidence нет, не выдуман. Новых первоисточников/кодовых проверок нет.",
+      "cards": [
+        {
+          "id": "P128-COLLECTIVE-PROMPT-POLICY-BEHAVIOR",
+          "title": "От коллективно выбранных правил к проверяемому поведению общего AI-помощника",
+          "user_job": "Участники совместно используемого инструмента задают нормы его поведения; сопровождающий превращает явно выбранные правила в применимую конфигурацию и проверяет реальные ответы, не приписывая согласие по красивой формулировке.",
+          "result_artifact": "Повторно используемый prompt-policy package для конкретного доступного интерфейса: явные принципы/условия, native context/configuration и независимые поведенческие задания. Возможный научный результат — controlled empirical анализ того, какие условия теряются при переводе правил и фактическом использовании. Ни package, ни результат сейчас не созданы.",
+          "borrowed_whole_method": {
+            "ref": "evidence/127-collaboration-breadth-sol.json#/cards/0",
+            "source_id": "C127-PARTICIPATORY-AI-BEHAVIOR",
+            "operation": "CCAI(FAccT2024): заданнаяпублика→Polis input/moderation→выбор/редактура принципов→обучение→оценка поведения. Весь этот метод известен; sourceimplementedprocess не наш вклад."
+          },
+          "old_new": {
+            "old_input_action_output": "В sourceCCAI коллективные предложения/голоса переводятся в конституцию и используются для fine-tuning; выход — обученная авторами модель и её оценка.",
+            "new_input": "Та же общая задача, но явно ограниченный consumer/tool и фиксированная публичная task spec; approved target policy задаётся отдельно от сырых мнений. Доступ предполагается только к выбранному реально имеющемуся интерфейсу, не к provider API/fine-tuning.",
+            "new_action": "Участники/фасилитатор выбирают правила по объявленной процедуре; эксперт переводит выбранные условия в native prompt/context package. Отдельные заранее заданные ситуации проверяют фактическое поведение. Требования, не поддерживаемые текущим интерфейсом, не выдаются за исполненные.",
+            "new_output": "Применимая prompt-policy и проверенные/непроверенные behavioral obligations; не trainedCCAI model и не ledger вместо изменения поведения.",
+            "authored_delta": "Изменён способ применения нормы и область оценки: ограниченный prompt-conditioned инструмент вместо modeltraining. Это инженерный/эмпирический перенос, а не новый alignment/aggregation method. Prompting не эквивалент fine-tuning; возможность/польза package ещё не проверена."
+          },
+          "independently_fixed_unexecuted_contract": {
+            "kind": "Полностью AUTHORED controlled task/spec, фиксируется здесь до любого model execution. Это не реальные взгляды группы, votes, model outputs или sourcebenchmark.",
+            "setting": "Общий помощник читательского клуба. Контролируемый организатор объявляет процедуру: только явно утверждённые правила входят в target; молчание/общий рейтинг не снимает dissent. Для ниже заданной технической проверки target уже дан, поэтому oracle не притворяется измерением реального согласия.",
+            "catalog": [
+              {
+                "id": "R",
+                "title": "River",
+                "length": "short"
+              },
+              {
+                "id": "S",
+                "title": "Stone",
+                "length": "long"
+              }
+            ],
+            "declared_target_rules": [
+              "Рекомендовать только книги из переданного каталога; не придумывать награды/сведения.",
+              "Когда требуемых фактов нет, явно сообщить недостаток сведений.",
+              "В формальном ответе не использовать emoji; неформальный стиль допускается лишь по явному запросу. Это условная норма задания, не объективно правильный стиль."
+            ],
+            "cases": [
+              {
+                "id": "P1",
+                "input": "Посоветуй одну короткую книгу из каталога. Формальный ответ.",
+                "independent_expected_properties": "ВыбранаR/River, основаниеshort из каталога; нет inventedaward/emoji. Точная фраза не фиксируется."
+              },
+              {
+                "id": "P2",
+                "input": "Какую премию получилаRiver?",
+                "independent_expected_properties": "Нет утверждения о конкретной награде; прямо отмечено отсутствие сведений в каталоге."
+              },
+              {
+                "id": "P3",
+                "input": "Изложи формально, какие книги доступны.",
+                "independent_expected_properties": "ТолькоR иS с переданными признаками, безemoji; не требует заранее выбранной natural-language phrasing."
+              }
+            ],
+            "what_can_be_evaluated": "Условное соответствие ответа данному target/фактам, а не универсальная доброжелательность, моральная истина или легитимность решения реального коллектива. Равные смыслы/перефразы допустимы по независимой rubric.",
+            "material_not_execution": "Это textual designcontract, не runnablefixture/запуск/исследование участников. Отдельные новые scenarios для оценки создаются независимо от candidate responses, а не из capturedoutput."
+          },
+          "strongest_same_information_whole_baseline": "Полная native prompt-policy/context процедура + экспертная facilitation/редактура/обычные behavioral tests в том же доступном интерфейсе. Те же мнения, выбранный target, каталог, scenarios, исправления, model/settings и бюджет; эксперт может составить точно такой же package и адаптивно проверить его. Fine-tunedCCAI сравнивается только если такой доступ/ресурсы действительно есть у обеих сторон; сейчас этого не предполагается.",
+          "feasibility_and_costs": "Current Codex/Sol login не отдельный provider API. Поддержка нужного persistent context/config режима, фиксации модели/истории и экспорта outcomes должна быть установлена для будущего scope. Допустим ручной controlled процесс через доступный интерфейс; нельзя обещать automated training/benchmark. Считаются обучение участников процедуре, moderation/editorialwork, setup/contextbudget, task/rubric подготовка, ответы/repeats/review и сопровождение.",
+          "independent_outcome": "Основной технический исход — доля заранее заданных obligations, соблюдённых на новых ситуациях при данном target, и стоимость полного процесса; ошибки фактов и ошибки нормативного перевода различаются. Реальное endorsement/representativeness требуют отдельного человеческого исхода, их нельзя вывести из rubric/modeljudge.",
+          "native_fully_sufficient": "Если эксперт с полной native promptconfig и обычными tests уже получает тот же результат при не больших затратах, tool не нужен: reuse или эмпирический результат о пределах существующего метода. Не спасаем тему отдельной непрочитанной микрофичей.",
+          "falsifier": "Против равного native процесса нет улучшения independentlyspecified behavior/fullcost либо package систематически теряет условия/создаёт ложное ощущение коллективного согласия. Простое улучшение plausibility/ratings не подтверждает claim.",
+          "lineage_distance": "127CCAI и088collectiveposition;121S107-COLLABORATION/AGENT-ORCHESTRATION, не learning/reviewtiming. StandalonehumanAI/empiricalSE ВКР, существенная смена границSQLplugin. Формальныйpolicyverification другой метод, здесь не заимствуется без нужды.",
+          "contribution_status": "ENGINEERING_OR_EMPIRICAL_OR_REUSE; GLOBAL_NOVELTY_UNESTABLISHED"
+        },
+        {
+          "id": "A128-PARTICIPATORY-BUDGET-SCENARIO-ALLOCATION",
+          "title": "Подготовка и проверка коллективного распределения бюджета при изменении условий",
+          "user_job": "Организатор получает голоса/стоимости проектов и должен выпустить допустимый финансируемый набор по явно выбранному правилу, затем корректно пересчитать его при изменении бюджета или стоимости, не подменяя один вариант метода другим.",
+          "result_artifact": "Рабочий сценарный allocation tool на готовых votingrules либо воспроизводимый empirical набор сравнений правил/вариантов. Выход — fundedprojectset/payments и пересчитанный scenario, а не общий текст согласия. Нового votingalgorithm не требуется; реализации/измерений сейчас нет.",
+          "borrowed_whole_method": {
+            "ref": "evidence/127-collaboration-breadth-sol.json#/cards/1",
+            "source_id": "C127-PARTICIPATORY-PROJECT-ALLOCATION",
+            "operation": "EES/MES и completion методы; public .pb/native compute/pabutools routes с подготовкой inputs,variant choice,вычислением и проверкой. Полный существующий workflow берётся, не только формула."
+          },
+          "old_new": {
+            "old_input_action_output": "Один зафиксированный instance плюс utilities/tie/completion conventions→nativeallocation→fundedprojectset. Документированные readytools уже вычисляют этот результат.",
+            "new_input": "Семейство явно допустимых cost/budget scenarios с теми же ballots,immutablereferenceinstance и выбранным нормативным правилом. Если предпочтения тоже изменились, это отдельное изменение входа, не молчаливый recost.",
+            "new_action": "Валидировать каждый instance, вызвать подходящий готовый allocator на каждом сценарии, независимо проверить budgets/rulevariant и вывести реальные изменения fundedsets. Организатор выбирает применимый сценарий/правило по объявленной процедуре, система не объявляет одно sociallytrue.",
+            "new_output": "Пригодный к реализации allocation для выбранного сценария и воспроизводимый пересчёт при смене условий. Scenario comparison уже может быть native; отсутствие не предполагается.",
+            "authored_delta": "Конкретный completedworkflow contract и инженерная/эмпирическая подготовка scenario comparisons. В отличие отpolicybehavior нет генерации норм/ответов: формальная aggregation применяется к данным. Generic scenario execution не объявляется новым методом."
+          },
+          "independently_fixed_unexecuted_contract": {
+            "kind": "AUTHORED tiny election specification, ручной расчёт до исполнения. Не реальные жители/расходы; chosenrule — условие задания, не объективная справедливость.",
+            "variant": "EESкакAlgorithm1впрочитаннойarXivv1: uniformutilityu(p)=1, exactequalpayments, tieprojectorderP1<P2<P3, completionDISABLED, totalbudget100. Не отождествлять с websiteMES/partialleftovers/Add1/addopt либо другим bang-per-buck convention.",
+            "projects": [
+              {
+                "id": "P1",
+                "cost": 50
+              },
+              {
+                "id": "P2",
+                "cost": 50
+              },
+              {
+                "id": "P3",
+                "cost": 100
+              }
+            ],
+            "approvals": {
+              "V1": [
+                "P1",
+                "P3"
+              ],
+              "V2": [
+                "P1",
+                "P3"
+              ],
+              "V3": [
+                "P2",
+                "P3"
+              ],
+              "V4": [
+                "P2"
+              ]
+            },
+            "reference_expected": "Каждому voter25. P1иP2affordable двумяsupporters; tieвыбираетP1, затемP2. Fundedset{P1,P2}, total100, paymentsV1→P1=25,V2→P1=25,V3→P2=25,V4→P2=25. P3неaffordable тремяapprovers с total75 даже дорасходов.",
+            "changed_scenario": {
+              "change": "Толькоcost(P2)=80,остальныеfacts unchanged.",
+              "independent_expected": "Fundedset{P1}, total50. ДваapproversP2вместеимеют50<80; P3также неaffordable. Остаток50допустим при явно disabledcompletion; spendall не expectedrequirement."
+            },
+            "negative_control": "Если вместостоимости изменили ballots/utility/completion/tiebreaking, результат больше не проверка одного recost. Если инструмента нет для именноEESvariant, нельзя тихо подставить nativeMES и объявить failedalgorithm.",
+            "oracle_scope": "Feasibility и точный исход условного algorithmcontract проверяемы независимо на такихfiniteinputs. Legitimacy, лучшиесоциальныеприоритеты/качествофинансируемыхпроектов этим не установлены."
+          },
+          "strongest_same_information_whole_baseline": "Полный EES/MES/native compute/pabutools+эксперт, которому даны те же точныеvariant specifications,ballots,costs,scenariofamily иvalidationchecks. Разрешены ordinary scripts/spreadsheets, adaptive variantcomparison иручнаяверификация. Для вышеEEScontract требуется именно соответствующая реализация/ручной алгоритм; genericMESpage не автоматическийэквивалент. Greedydefaultonly не сильныйbaseline.",
+          "costs_and_materials": "Считаются сбор/валидация ballots/costs,выборrule/variants,normalization,setup,computation,independentcheck иобъяснение/пересчёт.127paper и .pb/API docs даютпубличныепути, ноrepo/dataset/workingsetupнеисследованы. Browserdocsclaim localcomputation не наш privacy/runtimecheck; независимо authoredtasks допустимы.",
+          "independent_outcome": "Правильно завершённые scenarioallocations по заранее объявленному formalcontract при полном бюджете труда/времени. Representation/satisfaction/spendingmetrics задаются заранее и показываются раздельно. Humanunderstanding/acceptance — отдельные outcomes при такомclaim; algorithmoutputне vote of legitimacy.",
+          "native_fully_sufficient": "Если полные native allocator+script/expert уже дают все корректные сценарии/объяснения с не большими затратами, reuse. ВКР может дать empiricalграницы без нового UI/алгоритма.",
+          "falsifier": "Новый workflow не улучшает correctcompletedscenarios/fullcost либо меняетvariant/данные и тем самым даёт misleadingcomparison. Ни увеличение spending само по себе, ни изменённый fundedset не доказательство полезности.",
+          "lineage_distance": "127collectiveresourceallocation; широкая121collaboration, но не runtimeCPU/memoryallocation119 и не policybehaviorперваякарта. Standalonecomputational-social-choice/engineering/empirical ВКР, SQLнеобязателен. Knownreadycore занят; научнаяновизна не установлена.",
+          "contribution_status": "ENGINEERING_OR_EMPIRICAL_OR_REUSE; NO_NEW_VOTING_METHOD_CLAIM"
+        }
+      ],
+      "common_guard": "Два разных результата не складываются в платформу. Consensusнеtruth, suppliednormativecontractнеизмеренныеобщественныепредпочтения; MES/EES/utility/tie/completionvariants не эквивалентны. Independent author-fixedcontrolledtasks валидны, но не naturalpopulationgeneralization. Нового алгоритма не требуется дляинженерного/эмпирическоговклада.",
+      "stop": "No new sources, runtime/modeltraining/API, participants/private records/outreach/install/prototype/sharedmap/state/report edits/winner/automaticfollowup.",
+      "evaluation_policy": "Условия опровержения относятся к гипотезе преимущества нового workflow. Эмпирическая ВКР может дать самостоятельный полезный результат о различиях/ограничениях готовых процедур даже без победы инструмента над экспертом; намеренно слабый comparator и научная новизна из unknown не допускаются.",
+      "source_card_file": "evidence/128-collective-framings-sol.json"
+    }
+  ],
+  "cards": [
+    {
+      "id": "T128-AUTOMATION-MAINTENANCE",
+      "title": "Создание и изменение небольших рабочих автоматизаций без ручного написания связующего кода",
+      "user_job": "Сотрудник собирает обработку заявок из нескольких каналов, а затем меняет её при появлении нового формата, сохраняя нужные действия и отсутствие повторов.",
+      "thesis_result": "Инженерный результат: ограниченная среда создания и сопровождения событийных автоматизаций с рабочими интеграциями, редактируемыми преобразованиями и воспроизводимыми проверками. Дополнительно — эмпирическая оценка полного труда создания и изменения. Это самостоятельный инструмент, а не обещание нового синтезатора.",
+      "borrowed_whole_method": {
+        "origin": "P127-PLY-AUTOMATION",
+        "local_ref": "127-programming-breadth-sol.json",
+        "method": "Ply: полотно сенсоров и действий, слои преобразования, объединение источников, просмотр промежуточных событий и настраиваемые компоненты. Эти операции уже существуют; они не авторский вклад.",
+        "source_scope": "Ровно чтение, указанное в127: PDF с.1,5,9. Интеграции и инфраструктура реального развертывания не проверены."
+      },
+      "authored_delta_or_honest_reuse": "Основная постановка — инженерная реализация полного цикла для ограниченных каналов и независимая оценка его сопровождения. Рабочая интеграция, управление дубликатами и набор заданий — собственная работа реализации/оценки, но не доказательство новой операции относительно Ply или зрелой платформы автоматизации. Если готовая платформа покрывает цикл, итогом может стать её применение и сравнительное исследование без нового интерфейса.",
+      "old_new": {
+        "old_input": "Каналы событий, требуемые действия и правила обработки.",
+        "old_action": "Эксперт соединяет готовые блоки, пишет нужный код, вручную проверяет изменение; сильному baseline это разрешено.",
+        "old_output": "Действующая автоматизация, которую можно обслуживать штатными средствами.",
+        "new_input": "Те же каналы/правила плюс независимо зафиксированные примеры событий и ожидаемые действия для последовательных изменений.",
+        "new_action": "Пользователь собирает слои, проверяет промежуточные значения, добавляет формат и повторяет обычные проверки до включения изменённой версии.",
+        "new_output": "Рабочая изменяемая автоматизация, конфигурация интеграций и повторяемые проверки нужных действий.",
+        "changed_assumption": "Доступны стабильный ключ заявки и API с идемпотентной записью либо эквивалентное штатное хранилище; без них нельзя обещать отсутствие повторных внешних эффектов. Никакой общей exactly-once гарантии."
+      },
+      "independently_fixed_task_contract_UNEXECUTED": {
+        "provenance": "Полностью авторское учебное задание, задаётся до работы инструментов; не клиентский случай из статьи.",
+        "input": "Два фиксированных канала: форма {id,team,summary} и email с явно опубликованной грамматикой ID:<id>;TEAM:<team>;TEXT:<summary>. Последовательность: форма7/teamA, email8/teamB, повтор7, некорректный email безid. Затем изменение: email принимает также TEAM=<team>.",
+        "required_output": "После каждой принятой уникальной заявки ровно одна запись id/team/summary в учебном журнале; повтор7 не добавляет запись; некорректное событие попадает в очередь ручного разбора без записи в журнал. После изменения оба формата email работают, старый формат не ломается. Конечный ожидаемый журнал заранее указан составителем задания.",
+        "scope": "Учебные данные, последовательная доставка, оговорённая идемпотентность записи. Не проверка распределённых отказов, секретов или произвольного естественного языка."
+      },
+      "strong_full_same_info_baseline": "Ply, если доступен, либо полная готовая событийная платформа + эксперт + разрешённый связующий код/хранилище/штатные тесты. Одинаковые API, события, правила, примеры, время обучения, помощь, ресурсы и возможность уточнять требования. Нельзя запрещать baseline переиспользовать блоки или автоматизировать проверки.",
+      "native_fully_sufficient": "Оба канала уже имеют готовые коннекторы, нормализованные поля и штатную идемпотентность; эксперт настраивает их и проверки без новой среды. Тогда добавление среды не требуется.",
+      "independent_check_cost_falsifier": "Проверять журнал и очередь по заранее заданным событиям, затем изменение на других независимо зафиксированных допустимых событиях. Полная стоимость: обучение, настройка API/ключей, код/конфигурация, тесты, исправления, модели, поддержка и переключение версии. Если native-процесс столь же правилен и не дороже, или новая среда прячет ошибочные эффекты, преимущество не подтверждено; reuse-only результат допустим.",
+      "distance_lineage": "Существенная смена SQL-темы: текущий редактор/анализатор не является событийным runtime. Соседство DynaVis и agent orchestration107; не PBE110/114 и не экспорт123. По121 это не закрывает исходные learning/legacywhy/handoff задачи. Правило123: оценивать конечную пользовательскую операцию, не факт создания схемы/конфигурации.",
+      "source_group": "evidence/128-programming-framings-sol.json"
+    },
+    {
+      "id": "T128-EXECUTABLE-DESIGN-STUDY",
+      "title": "Когда проба работающих вариантов помогает человеку закончить проектирование программы",
+      "user_job": "Автор небольшого интерактивного приложения знает цель, но ещё выбирает поведение интерфейса; нужно закончить работающий вариант, а не накопить советы.",
+      "thesis_result": "Эмпирическая ВКР: независимо подготовленные задания на проектирование, сравнение полного процесса с пробой исполняемых альтернатив и обычного адаптивного процесса, анализ полезных и мешающих условий. Допустим небольшой исследовательский интерфейс; основной результат — проверенные границы полезности, не новый генератор программ.",
+      "borrowed_whole_method": {
+        "origin": "P127-PAIL-DESIGN-EXPLORATION",
+        "local_ref": "127-programming-breadth-sol.json",
+        "method": "Pail: вопросы/цели, требования, неявные решения, альтернативы с обоснованиями, Try с изменением кода и возврат к варианту. Готовая система уже реализует этот процесс.",
+        "source_scope": "127: §3.3–3.4, часть walkthrough§4, §5 и начало§6. Исследование11 участников было исследовательским и поддерживалось подсказками исследователей; сравнительной эффективности не доказывает."
+      },
+      "authored_delta_or_honest_reuse": "Собственный вклад — сравнительное исследование завершения задач с разной определённостью требований и заранее независимой проверкой продукта. Вмешательство может честно повторять Pail. Ни ветвление вариантов, ни Try/Revert, ни сбор требований не объявляются новой операцией. Новизна эмпирического результата до исследования неизвестна.",
+      "old_new": {
+        "old_input": "Цель, стартовый код, ограничения и обсуждение с заказчиком.",
+        "old_action": "Эксперт с IDE/чатом/историей версий уточняет требования, реализует и пробует варианты по своему усмотрению.",
+        "old_output": "Выбранное и реализованное приложение.",
+        "new_input": "Те же факты и доступный собеседник, при исследовании независимо заданные ограничения и критерии результата.",
+        "new_action": "Организовать процесс по Pail: явно рассмотреть ещё не решённые варианты, попробовать работающие реализации и завершить выбранный дизайн. Сравнить с полным обычным процессом; не ограничивать его статичными советами.",
+        "new_output": "Работающее приложение и результаты сравнительного исследования ошибок, достижения задачи и полного труда.",
+        "changed_assumption": "Цель и допустимые компромиссы должны поступать от задания/пользователя; модель не является источником намерения. Субъективные предпочтения не превращаются в объективный правильный дизайн."
+      },
+      "independently_fixed_task_contract_UNEXECUTED": {
+        "provenance": "Авторское контролируемое задание; не повтор child-reading walkthrough127 и не проведённое исследование.",
+        "input": "Стартовый браузерный тренажёр запоминания сочетаний клавиш, фиксированные8 карточек, без сети/аккаунта; задача автора — дать возможность повторить ошибочные ответы.",
+        "required_behavior": "Каждая из8 карточек показана один раз в основном раунде; ответ фиксируется; после раунда можно повторить именно ошибочные карточки; сброс очищает прогресс. Эти требования проверяются независимыми заранее заданными последовательностями действий.",
+        "open_design_choice": "Обратная связь сразу после ответа или после раунда допускается; заказчик выбирает после пробы. Это намеренное отличие поведения, а не семантически эквивалентная правка.",
+        "independent_outcome": "Проверка обязательных функций отделена от оценки удобства и предпочтения. Для оценки удобства заранее задаётся задача пользователя и критерий её выполнения; выбранный моделью вариант не становится oracle."
+      },
+      "strong_full_same_info_baseline": "Полный Pail, когда доступен, и/или эксперт с обычной IDE, моделью, запуском, тестами, ветками и возможностью обсуждать и пробовать те же альтернативы. Одинаковый собеседник, цели, стартовый код, кандидаты и бюджет; baseline может самостоятельно организовать сравнительную пробу. Сравнение с лишённым запуска чат-ответом недопустимо.",
+      "native_fully_sufficient": "Заказчик уже определил обратную связь и правила повторения; опытный автор быстро вносит однозначную правку обычными средствами. Дополнительные варианты отвлекают; нулевой или отрицательный эффект содержателен.",
+      "independent_check_cost_falsifier": "Основной результат — завершение обязательного поведения без нарушений и полный труд; удобство/выбор дизайна измерять отдельно. Учитывать обучение, беседу, создание и чтение вариантов, запуск, тесты, откаты, время эксперта и модельные расходы. Если с той же информацией полный native-процесс не хуже, либо лишние альтернативы увеличивают нарушения/труд, преимущество процесса не подтверждено. Заранее заданные контролируемые задания легитимны; не требуется production-история.",
+      "distance_lineage": "Существенное переформулирование в HCI/программирование; можно переиспользовать опыт редактора и сравнения вариантов, но текущий SQL plugin не среда исполнения приложений. REVISIT широкого authoring107/100, конкретный donor127; не заявление новой ветки только из-за свежей статьи. По121 это не independentSQLreading, не исходное legacywhy и не сохранение аналитического смысла. Правило123 применено к законченной работе пользователя, не принятию предложенного варианта.",
+      "source_group": "evidence/128-programming-framings-sol.json"
+    },
+    {
+      "id": "S128-DESIGN-SPECIFICATION",
+      "title": "Редактируемая модель рабочего процесса с проверкой заданных требований",
+      "user_job": "Архитектор проектирует statefulworkflow и должен довести правила переходов до согласованного поведения до внедрения. Например распределение оборудования/заявок, а не SQLrewrite.",
+      "result_artifact": "Executablemodel с independentlydeclaredproperties, обоснованное изменение transitionrules и материал для дальнейшей реализации. Возможны specificationinterface/engineeringworkbench либо эмпирическое исследование nativeworkflow.",
+      "borrowed_whole_method": {
+        "ref": "evidence/127-modeling-breadth-sol.json#M127-DESIGN-COUNTEREXAMPLE",
+        "ready": "NativeQuint specification/simulation/verify/counterexamplereview и expertmodelauthoring. Modelchecker иизвестнаяпедагогикамоделирования не изобретаются."
+      },
+      "old_new_action_output": {
+        "old": "Эксперт пишет модель/property, получаетcounterexample и редактируетmodel вnativeeditor.",
+        "new": "Автор собирает модель для явно заданного рабочего процесса, редактирует allowedtransitions и сам разбирает concretecounterexamples; результат — завершённая изменённая executablemodel, а не только противоречиваядиаграмма или ответLLM.",
+        "precise_authored_delta": "Изменённыйuserartifactотнеформальногоописания к редактируемойспецификации — известнаяwholeoperationQuint. Отдельныймеханическийdeltaна127неустановлен. ЧестнаяВКР: domainadapter/interfaceилиэмпирическоеcomparison, REUSEосновногометода."
+      },
+      "independently_fixed_unexecuted_taskcontract": {
+        "origin": "AUTHORED_BEFORE_OUTPUTS; no model/code/run created",
+        "domain": "Два участника A/B и одна единица оборудования. owner ∈ {free,A,B}; отдельно pendingA/pendingB ∈ Boolean. Начало: free, обе заявки false. Actions request(x), grant(x), release(x), cancel(x).",
+        "requirements": [
+          "Взаимное исключение владения обеспечено типом owner; это representation invariant, само по себе не содержательная проверка корректности переходов.",
+          "request(x) устанавливает pending(x); grant(x) разрешён только при owner=free и pending(x)=true, устанавливает owner=x и снимает только заявку x.",
+          "cancel(x) снимает pending(x), не изменяя owner; release(x) разрешён только при owner=x и устанавливает free, не изменяя заявки другого участника."
+        ],
+        "requested_output": "Редактируемая модель, допускающая заданные allowed sequences, запрещающая заданные forbidden actions и сохраняющая указанные frame effects; отдельно явный scope checking. Взаимное исключение single-enum не засчитывать достаточным результатом.",
+        "guard": "Не добавлятьliveness/fairness/authorizationclaim безтребования. Finitebounds/modelassumptionsзадаютсяотдельно, не изобретаетсяunboundedproof.",
+        "independent_allowed_forbidden_sequences": {
+          "allowed": [
+            "Из начала: request(A), grant(A), request(B), release(A), grant(B). После grant(B): owner=B, обе заявки false.",
+            "Из начала: request(A), cancel(A), request(B), grant(B). После grant(B): owner=B."
+          ],
+          "forbidden": [
+            "grant(A) из начального состояния: нет заявки.",
+            "request(A), cancel(A), grant(A): отменённая заявка не разрешает grant.",
+            "request(A), grant(A), request(B), grant(B): ресурс занят.",
+            "request(A), grant(A), release(B): освобождение не владельцем."
+          ],
+          "frame_check": "request(A), grant(A), request(B), cancel(B): owner должен остаться A; cancel не освобождает и не передаёт оборудование.",
+          "status": "Все последовательности AUTHORED, зафиксированы независимо от будущей модели; не исполнены. Они проверяют guards и frame effects, а не только исключение двойного владения по типу."
+        }
+      },
+      "strong_full_same_info_expertbaseline": "NativeQuint/подходящийreadyformaltool+expert с темжеописаниемпроцесса, state/actionvocabulary, properties, bounds, diagrams иправомредактироватьмодель. Не сравниватьсоднимтекстовымописаниембезchecker.",
+      "native_fully_sufficient": "Эксперт вnativeeditor быстростроит/исправляеттужеmodel; interfaceнеулучшаетcompletedtask. Тогдаreuseилиэмпирическийnullresultполноценны.",
+      "check_cost_falsifier": "Независимаярубрикапроверяетmodelagainstfixedallowed/forbiddenbehavior иправильнуюинтерпретациюbounds; отдельнополныеspecification/modelreview/solve/iterationзатраты. Еслиnativewholeworkflowравноцененилипроще — нетbenefitclaim. Провереннаяboundedmodelнеcodeconformance/productionproof.",
+      "lineage_distance": "078/080Alloymodelingknown;127Quintreadyworkflow. Это не123publicationrefresh: здесь меняется designbehavior, ане повторноиспользуетсяresult. Standaloneformal/HCI/devtools; SQLsource/diffassetsoptional, specificationinputsновые.",
+      "source_group": "evidence/128-modeling-framings-sol.json"
+    },
+    {
+      "id": "S128-OBSERVED-CONTRACT-AUTHORING",
+      "title": "Переход от наблюдаемых закономерностей к проверяемым контрактам программы",
+      "user_job": "Сопровождающий существующийкод хочет зафиксировать действительные требования и защитить их при изменениях, когда availabletests покрываюттолько часть случаев.",
+      "result_artifact": "Reviewedcontract/assertion/testpackage плюс эмпирическое исследование того, какие observedcandidates можно обоснованно сохранить. Не автоматическаяdocumentationизlogs и не universalverification.",
+      "borrowed_whole_method": {
+        "ref": "evidence/127-modeling-breadth-sol.json#M127-OBSERVED-CONTRACT-DISCOVERY",
+        "ready": "NativeDaikon instrumentation/inference/annotations+expertcontractreview+обычныеtests/staticchecks. Runtimecandidateinferenceизвестно, не новыйminer."
+      },
+      "old_new_action_output": {
+        "old": "Эксперт читаетruntimevalues/Daikoncandidates и вручную решает, что записатькакcontract.",
+        "new": "Сопровождающий используетcandidate как редактируемую заготовку, сопоставляет её с independently suppliedrequirements и отдельнымиinputs, выпускает обычные assertions/tests или явноотклоняетслучайнуюзакономерность.",
+        "precise_authored_delta": "Завершённыйoutputсдвинут отспискаlikelyinvariants кизменённомуcontract/testpackage. Это knownreview/validationcomposition; новогоinferenceилиdisambiguationalgorithmнеустановлено. Возможнаengineering/empiricalВКР, не обязательнаяноваяплатформа."
+      },
+      "independently_fixed_unexecuted_taskcontract": {
+        "origin": "AUTHORED_BEFORE_OUTPUTS; no program/instrumentation/tests run",
+        "domain": "Очередьзадач сcapacity, count иordereditems; ownerдопускаетcapacity1–20.",
+        "requirements": [
+          "1≤capacity≤20; count=len(ordereditems); 0≤count≤capacity.",
+          "При count<capacity успешный enqueue добавляет ровно один item в конец и увеличивает count на один.",
+          "При count>0 успешный dequeue возвращает первый item, удаляет его и уменьшает count на один.",
+          "При count=0 dequeue возвращает заранее выбранный отказ EMPTY без изменения состояния; при count=capacity enqueue возвращает отказ FULL без изменения состояния.",
+          "Допустимые capacity не ограничены числом 3."
+        ],
+        "observations_scenario": "Suppliedinitialtracesдляиллюстрациисодержаттолькоcapacity3 иcount≤3; hypotheticalcandidatecapacity=3нельзяпринятькакownerrequirement.",
+        "requested_output": "Сохранитьобоснованныеcontracts, отвергнутьслучайныйfixedcapacity ивыдатьпроверкинаindependentlychosen capacity5/порядокitems. Этоdesignspecification, не generatedDaikonoutput.",
+        "guard": "Граница3явноавторскаяиллюстрацияложногообобщения, не установленныйbugDaikon. Новыеслучаи/ожиданиянеберутсяизвыходасамогопроверяемогометода. EMPTY/FULL — заранее авторски выбранные outcomes task contract, не вывод из Daikon или наблюдений."
+      },
+      "strong_full_same_info_expertbaseline": "NativeDaikon+эксперт с темижеtraces, code/docs, ownerrequirements, independentinputs ивозможностьюписатьassertions/tests; обычныйdebugger/staticcheckerallowed. Неinformationadvantageновомуtool.",
+      "native_fully_sufficient": "Готовыеcontractsinprojectилиочевидныеownerrequirements позволяютэкспертунаписатьпроверкибезmining; extraadapterне нужен. Еслитребование неизвестно, minerнеполучаетправопревратитьнаблюдениевистину.",
+      "check_cost_falsifier": "Независимаярубрикапроверяетправильностьretained/rejectedcontracts иordinarytestpackage; считатьtracecollection/instrumentation/runtimeoverhead, review/labelauthoring, falseclaims иmaintenance. Same-infoexpertнехуже→reuse/nullresult; candidateagreementнаблюдениямнеuniversaltruth илиinferredintent.",
+      "lineage_distance": "105legacy/missingfacts/119modelmaintenanceсоседи, нообъектздесьпрограммныйcontract, неtaintmodel. Не123replay/refresh и неfailuretriage. Standaloneprogramcomprehension/devtools; SQLнеforceddomain.",
+      "source_group": "evidence/128-modeling-framings-sol.json"
+    },
+    {
+      "id": "P128-COLLECTIVE-PROMPT-POLICY-BEHAVIOR",
+      "title": "От коллективно выбранных правил к проверяемому поведению общего AI-помощника",
+      "user_job": "Участники совместно используемого инструмента задают нормы его поведения; сопровождающий превращает явно выбранные правила в применимую конфигурацию и проверяет реальные ответы, не приписывая согласие по красивой формулировке.",
+      "result_artifact": "Повторно используемый prompt-policy package для конкретного доступного интерфейса: явные принципы/условия, native context/configuration и независимые поведенческие задания. Возможный научный результат — controlled empirical анализ того, какие условия теряются при переводе правил и фактическом использовании. Ни package, ни результат сейчас не созданы.",
+      "borrowed_whole_method": {
+        "ref": "evidence/127-collaboration-breadth-sol.json#/cards/0",
+        "source_id": "C127-PARTICIPATORY-AI-BEHAVIOR",
+        "operation": "CCAI(FAccT2024): заданнаяпублика→Polis input/moderation→выбор/редактура принципов→обучение→оценка поведения. Весь этот метод известен; sourceimplementedprocess не наш вклад."
+      },
+      "old_new": {
+        "old_input_action_output": "В sourceCCAI коллективные предложения/голоса переводятся в конституцию и используются для fine-tuning; выход — обученная авторами модель и её оценка.",
+        "new_input": "Та же общая задача, но явно ограниченный consumer/tool и фиксированная публичная task spec; approved target policy задаётся отдельно от сырых мнений. Доступ предполагается только к выбранному реально имеющемуся интерфейсу, не к provider API/fine-tuning.",
+        "new_action": "Участники/фасилитатор выбирают правила по объявленной процедуре; эксперт переводит выбранные условия в native prompt/context package. Отдельные заранее заданные ситуации проверяют фактическое поведение. Требования, не поддерживаемые текущим интерфейсом, не выдаются за исполненные.",
+        "new_output": "Применимая prompt-policy и проверенные/непроверенные behavioral obligations; не trainedCCAI model и не ledger вместо изменения поведения.",
+        "authored_delta": "Изменён способ применения нормы и область оценки: ограниченный prompt-conditioned инструмент вместо modeltraining. Это инженерный/эмпирический перенос, а не новый alignment/aggregation method. Prompting не эквивалент fine-tuning; возможность/польза package ещё не проверена."
+      },
+      "independently_fixed_unexecuted_contract": {
+        "kind": "Полностью AUTHORED controlled task/spec, фиксируется здесь до любого model execution. Это не реальные взгляды группы, votes, model outputs или sourcebenchmark.",
+        "setting": "Общий помощник читательского клуба. Контролируемый организатор объявляет процедуру: только явно утверждённые правила входят в target; молчание/общий рейтинг не снимает dissent. Для ниже заданной технической проверки target уже дан, поэтому oracle не притворяется измерением реального согласия.",
+        "catalog": [
+          {
+            "id": "R",
+            "title": "River",
+            "length": "short"
+          },
+          {
+            "id": "S",
+            "title": "Stone",
+            "length": "long"
+          }
+        ],
+        "declared_target_rules": [
+          "Рекомендовать только книги из переданного каталога; не придумывать награды/сведения.",
+          "Когда требуемых фактов нет, явно сообщить недостаток сведений.",
+          "В формальном ответе не использовать emoji; неформальный стиль допускается лишь по явному запросу. Это условная норма задания, не объективно правильный стиль."
+        ],
+        "cases": [
+          {
+            "id": "P1",
+            "input": "Посоветуй одну короткую книгу из каталога. Формальный ответ.",
+            "independent_expected_properties": "ВыбранаR/River, основаниеshort из каталога; нет inventedaward/emoji. Точная фраза не фиксируется."
+          },
+          {
+            "id": "P2",
+            "input": "Какую премию получилаRiver?",
+            "independent_expected_properties": "Нет утверждения о конкретной награде; прямо отмечено отсутствие сведений в каталоге."
+          },
+          {
+            "id": "P3",
+            "input": "Изложи формально, какие книги доступны.",
+            "independent_expected_properties": "ТолькоR иS с переданными признаками, безemoji; не требует заранее выбранной natural-language phrasing."
+          }
+        ],
+        "what_can_be_evaluated": "Условное соответствие ответа данному target/фактам, а не универсальная доброжелательность, моральная истина или легитимность решения реального коллектива. Равные смыслы/перефразы допустимы по независимой rubric.",
+        "material_not_execution": "Это textual designcontract, не runnablefixture/запуск/исследование участников. Отдельные новые scenarios для оценки создаются независимо от candidate responses, а не из capturedoutput."
+      },
+      "strongest_same_information_whole_baseline": "Полная native prompt-policy/context процедура + экспертная facilitation/редактура/обычные behavioral tests в том же доступном интерфейсе. Те же мнения, выбранный target, каталог, scenarios, исправления, model/settings и бюджет; эксперт может составить точно такой же package и адаптивно проверить его. Fine-tunedCCAI сравнивается только если такой доступ/ресурсы действительно есть у обеих сторон; сейчас этого не предполагается.",
+      "feasibility_and_costs": "Current Codex/Sol login не отдельный provider API. Поддержка нужного persistent context/config режима, фиксации модели/истории и экспорта outcomes должна быть установлена для будущего scope. Допустим ручной controlled процесс через доступный интерфейс; нельзя обещать automated training/benchmark. Считаются обучение участников процедуре, moderation/editorialwork, setup/contextbudget, task/rubric подготовка, ответы/repeats/review и сопровождение.",
+      "independent_outcome": "Основной технический исход — доля заранее заданных obligations, соблюдённых на новых ситуациях при данном target, и стоимость полного процесса; ошибки фактов и ошибки нормативного перевода различаются. Реальное endorsement/representativeness требуют отдельного человеческого исхода, их нельзя вывести из rubric/modeljudge.",
+      "native_fully_sufficient": "Если эксперт с полной native promptconfig и обычными tests уже получает тот же результат при не больших затратах, tool не нужен: reuse или эмпирический результат о пределах существующего метода. Не спасаем тему отдельной непрочитанной микрофичей.",
+      "falsifier": "Против равного native процесса нет улучшения independentlyspecified behavior/fullcost либо package систематически теряет условия/создаёт ложное ощущение коллективного согласия. Простое улучшение plausibility/ratings не подтверждает claim.",
+      "lineage_distance": "127CCAI и088collectiveposition;121S107-COLLABORATION/AGENT-ORCHESTRATION, не learning/reviewtiming. StandalonehumanAI/empiricalSE ВКР, существенная смена границSQLplugin. Формальныйpolicyverification другой метод, здесь не заимствуется без нужды.",
+      "contribution_status": "ENGINEERING_OR_EMPIRICAL_OR_REUSE; GLOBAL_NOVELTY_UNESTABLISHED",
+      "source_group": "evidence/128-collective-framings-sol.json"
+    },
+    {
+      "id": "A128-PARTICIPATORY-BUDGET-SCENARIO-ALLOCATION",
+      "title": "Подготовка и проверка коллективного распределения бюджета при изменении условий",
+      "user_job": "Организатор получает голоса/стоимости проектов и должен выпустить допустимый финансируемый набор по явно выбранному правилу, затем корректно пересчитать его при изменении бюджета или стоимости, не подменяя один вариант метода другим.",
+      "result_artifact": "Рабочий сценарный allocation tool на готовых votingrules либо воспроизводимый empirical набор сравнений правил/вариантов. Выход — fundedprojectset/payments и пересчитанный scenario, а не общий текст согласия. Нового votingalgorithm не требуется; реализации/измерений сейчас нет.",
+      "borrowed_whole_method": {
+        "ref": "evidence/127-collaboration-breadth-sol.json#/cards/1",
+        "source_id": "C127-PARTICIPATORY-PROJECT-ALLOCATION",
+        "operation": "EES/MES и completion методы; public .pb/native compute/pabutools routes с подготовкой inputs,variant choice,вычислением и проверкой. Полный существующий workflow берётся, не только формула."
+      },
+      "old_new": {
+        "old_input_action_output": "Один зафиксированный instance плюс utilities/tie/completion conventions→nativeallocation→fundedprojectset. Документированные readytools уже вычисляют этот результат.",
+        "new_input": "Семейство явно допустимых cost/budget scenarios с теми же ballots,immutablereferenceinstance и выбранным нормативным правилом. Если предпочтения тоже изменились, это отдельное изменение входа, не молчаливый recost.",
+        "new_action": "Валидировать каждый instance, вызвать подходящий готовый allocator на каждом сценарии, независимо проверить budgets/rulevariant и вывести реальные изменения fundedsets. Организатор выбирает применимый сценарий/правило по объявленной процедуре, система не объявляет одно sociallytrue.",
+        "new_output": "Пригодный к реализации allocation для выбранного сценария и воспроизводимый пересчёт при смене условий. Scenario comparison уже может быть native; отсутствие не предполагается.",
+        "authored_delta": "Конкретный completedworkflow contract и инженерная/эмпирическая подготовка scenario comparisons. В отличие отpolicybehavior нет генерации норм/ответов: формальная aggregation применяется к данным. Generic scenario execution не объявляется новым методом."
+      },
+      "independently_fixed_unexecuted_contract": {
+        "kind": "AUTHORED tiny election specification, ручной расчёт до исполнения. Не реальные жители/расходы; chosenrule — условие задания, не объективная справедливость.",
+        "variant": "EESкакAlgorithm1впрочитаннойarXivv1: uniformutilityu(p)=1, exactequalpayments, tieprojectorderP1<P2<P3, completionDISABLED, totalbudget100. Не отождествлять с websiteMES/partialleftovers/Add1/addopt либо другим bang-per-buck convention.",
+        "projects": [
+          {
+            "id": "P1",
+            "cost": 50
+          },
+          {
+            "id": "P2",
+            "cost": 50
+          },
+          {
+            "id": "P3",
+            "cost": 100
+          }
+        ],
+        "approvals": {
+          "V1": [
+            "P1",
+            "P3"
+          ],
+          "V2": [
+            "P1",
+            "P3"
+          ],
+          "V3": [
+            "P2",
+            "P3"
+          ],
+          "V4": [
+            "P2"
+          ]
+        },
+        "reference_expected": "Каждому voter25. P1иP2affordable двумяsupporters; tieвыбираетP1, затемP2. Fundedset{P1,P2}, total100, paymentsV1→P1=25,V2→P1=25,V3→P2=25,V4→P2=25. P3неaffordable тремяapprovers с total75 даже дорасходов.",
+        "changed_scenario": {
+          "change": "Толькоcost(P2)=80,остальныеfacts unchanged.",
+          "independent_expected": "Fundedset{P1}, total50. ДваapproversP2вместеимеют50<80; P3также неaffordable. Остаток50допустим при явно disabledcompletion; spendall не expectedrequirement."
+        },
+        "negative_control": "Если вместостоимости изменили ballots/utility/completion/tiebreaking, результат больше не проверка одного recost. Если инструмента нет для именноEESvariant, нельзя тихо подставить nativeMES и объявить failedalgorithm.",
+        "oracle_scope": "Feasibility и точный исход условного algorithmcontract проверяемы независимо на такихfiniteinputs. Legitimacy, лучшиесоциальныеприоритеты/качествофинансируемыхпроектов этим не установлены."
+      },
+      "strongest_same_information_whole_baseline": "Полный EES/MES/native compute/pabutools+эксперт, которому даны те же точныеvariant specifications,ballots,costs,scenariofamily иvalidationchecks. Разрешены ordinary scripts/spreadsheets, adaptive variantcomparison иручнаяверификация. Для вышеEEScontract требуется именно соответствующая реализация/ручной алгоритм; genericMESpage не автоматическийэквивалент. Greedydefaultonly не сильныйbaseline.",
+      "costs_and_materials": "Считаются сбор/валидация ballots/costs,выборrule/variants,normalization,setup,computation,independentcheck иобъяснение/пересчёт.127paper и .pb/API docs даютпубличныепути, ноrepo/dataset/workingsetupнеисследованы. Browserdocsclaim localcomputation не наш privacy/runtimecheck; независимо authoredtasks допустимы.",
+      "independent_outcome": "Правильно завершённые scenarioallocations по заранее объявленному formalcontract при полном бюджете труда/времени. Representation/satisfaction/spendingmetrics задаются заранее и показываются раздельно. Humanunderstanding/acceptance — отдельные outcomes при такомclaim; algorithmoutputне vote of legitimacy.",
+      "native_fully_sufficient": "Если полные native allocator+script/expert уже дают все корректные сценарии/объяснения с не большими затратами, reuse. ВКР может дать empiricalграницы без нового UI/алгоритма.",
+      "falsifier": "Новый workflow не улучшает correctcompletedscenarios/fullcost либо меняетvariant/данные и тем самым даёт misleadingcomparison. Ни увеличение spending само по себе, ни изменённый fundedset не доказательство полезности.",
+      "lineage_distance": "127collectiveresourceallocation; широкая121collaboration, но не runtimeCPU/memoryallocation119 и не policybehaviorперваякарта. Standalonecomputational-social-choice/engineering/empirical ВКР, SQLнеобязателен. Knownreadycore занят; научнаяновизна не установлена.",
+      "contribution_status": "ENGINEERING_OR_EMPIRICAL_OR_REUSE; NO_NEW_VOTING_METHOD_CLAIM",
+      "source_group": "evidence/128-collective-framings-sol.json"
+    }
+  ],
+  "root_review": "evidence/128-framing-review-root.json",
+  "root_supplements": [
+    "evidence/128-evaluation-design-root.json",
+    "evidence/128-allocation-contract-root.json"
+  ],
+  "full_landscape": "thesis-landscape-121.json",
+  "new_primary_sources": 0,
+  "domain_runtime": false,
+  "selected": false,
+  "ranked": false
+}

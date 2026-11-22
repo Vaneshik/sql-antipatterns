@@ -1,0 +1,235 @@
+{
+  "cycle": 75,
+  "updated_at": "2026-11-22T05:21:28.729848+00:00",
+  "purpose": "Six materially different task outcomes for review, with direct prior-art limits and current-project distance. Not exhaustive taxonomy, six inventions or automatic selection.",
+  "selected": null,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "THESIS-INDEPENDENT-SQL-UNDERSTANDING",
+      "source_evidence": "evidence/075-portfolio-understanding.json",
+      "details": {
+        "id": "THESIS-INDEPENDENT-SQL-UNDERSTANDING",
+        "title": "Контрастное объяснение SQL и самостоятельный перенос навыка чтения запросов",
+        "user_task_outcome": "После учебного разбора понять другой SQL без viewer/advice: предсказать участвующие строки и выходные группы, объяснить связи этапов. Это освоение навыка, а не правильный assisted ответ или переписывание запроса.",
+        "demand_fit": "062 historical StackOverflow379062 прямо сообщает трудность удерживать части сложного SQL и ручное прохождение записей. Это не current prevalence, не запрос на teaching agent.067 NVDA/JAWS reports относятся к доступу к результатам и сами не обосновывают semantic learning intervention.",
+        "local_evidence": "068 задаёт teachable-model adaptation, но069 показывает, что student modelling/feedback уже давно SQL-Tutor.072 прочитан CHI2025 predicted-foil method.073 подтверждает paper prompts и один non-SQL example, не ready SQL assessment package.074 predeclared training/new-query/negative fixtures проверены PostgreSQL: ref/foil различаются в training, но совпадают на negative. Это conceptual witness, не learner diagnosis:0participants,0learning scores,0method implementations.",
+        "ready_method_and_strong_baseline": "SQL-Tutor занимает adaptive SQL diagnosis; Betty — learning by teaching; CHI2025 — human-foil contrasts. Основной same-info comparator: готовый step trace+self-explanation и экспертная contrast card либо actual-answer foil, с теми же SQL/data/reference facts/practice/time. Не сравнивать только с пассивным текстом. Learned predicted foil требует отдельных labels и не обязателен для полезной простой версии.",
+        "feasible_own_contribution": {
+          "engineering": "Небольшая привязка reference/foil к исходному SQL-этапу и проверенным строкам, поверх существующих source/plan surfaces. Не универсальный tutor и не модель неизвестного business intent.",
+          "empirical": "Основной защищаемый вклад-гипотеза — оценить, где такой контраст улучшает unassisted new-query reading относительно сильного объяснения, и где он бесполезен/ошибочно диагностирует learner. Отрицательный результат тоже содержателен.",
+          "not_method_novelty": "Не называть новым сам student model, contrast, initial prediction или teachable agent. Если отдельная learner recipe только заменяет ввод SQL другим редактором, отдельного mechanism delta не показано."
+        },
+        "scope_and_distance": "Близкая предметная область, но заметное расширение pedagogical UI и assessment assets. Начать с поддержанного reading subset, фиксированного original SQL и explicit reference facts; optimized physical order не объявлять обязательным порядком семантики. Бизнес-намерение не выводится.",
+        "smallest_valid_evaluation": "Сначала независимо фиксированный набор training и новых reading tasks с рубриками, включая non-diagnostic cases;074 — development seed, не весь instrument. Затем matched learner study/pilot с контролем initial skill/exposure и одинаковой practice. Primary: самостоятельный new-query score; отдельно bag-only accuracy, ошибочное приписывание misconception, время и подготовка. Без участников допускается только проверка conceptual fidelity, не learning conclusion.",
+        "oracle_and_missing": "Controlled author rubrics допустимы, если независимы от proposed outputs. Нужны проверенные новые задания, люди, grading и supported execution/trace; reference/foil нельзя объявлять learner ground truth. Нет данных для claimed personalization или retention.",
+        "falsifier_and_reject_reason": "Экспертная карточка/trace/actual-answer foil не хуже и дешевле; улучшен только training ответ; contrast навязывает ошибку на non-diagnostic fixture. Самая сильная причина отказаться — нет возможности валидно измерить learning outcome, а разработка tutoring инфраструктуры вытесняет исследовательскую оценку.",
+        "status": "Empirical/engineering alternative, utility UNKNOWN; no winner or automatic experiment."
+      }
+    },
+    {
+      "id": "THESIS-SQL-RECOMMENDATION-REVIEW",
+      "source_evidence": "evidence/075-portfolio-understanding.json",
+      "details": {
+        "id": "THESIS-SQL-RECOMMENDATION-REVIEW",
+        "title": "Обоснованность решений при проверке SQL-рекомендаций в редакторе",
+        "user_task_outcome": "Сейчас принять применимую рекомендацию, отклонить неподходящую либо запросить конкретно недостающий контекст. Primary outcome — правильное review decision, не будущий навык и не сходство выбора с советом.",
+        "demand_fit": "056 опирается на существующий preview/review workflow и054 donor intervention, но прямой user request о вредной зависимости SQL reviewer от советов не найден. Deepnote comments/versioning показывают готовую поддержку совместного review, не доказанный SQL-specific cognitive failure. dbt2955 config request не оправдывает semantic SQL merge.",
+        "local_evidence": "Текущий исходник содержит рекомендации, объяснения, original/candidate preview, highlighting и Undo; это конкретная точка reuse. Ранние bounded correctness cases дают material для task-oracle design, не частоту ошибочных советов в продукте.074 показывает, как явное counting requirement отвергает DISTINCT-amount candidate; это проверка applicability одного authored task, а не human harmful-adoption measurement. Current UI decision effects не измерены.",
+        "ready_method_and_strong_baseline": "054 Buçinca2021 already studies initial independent decision/advice reveal.057 Rani software-engineering preprint уже сравнивает human-first/AI-first; measured similarity без quality oracle не доказывает улучшение. Immediate same-info recommendation+requirements+diff+explanation+checklist — обязательный comparator. Native plain review без совета может быть дополнительным контролем.",
+        "feasible_own_contribution": {
+          "engineering": "Optional research treatment вокруг готового preview: initial applicability judgment перед тем же советом. Не обязательный approval gate и не собственная collaboration platform.",
+          "empirical": "Узкая оценка известного treatment по независимо заданной SQL applicability, включая wrong-advice adoption, false rejection и нужду в контексте. Может уточнить практический UI-дизайн; новый causal/task result возможен, но не обещан.",
+          "not_method_novelty": "Не заявлять новый порядок взаимодействия или новый способ calibration. Initial recording, deliberation и delay могут быть пакетом воздействий; без разделения нельзя приписать эффект одному timing."
+        },
+        "scope_and_distance": "Ближе к текущему MVP, чем учебный tutor: переиспользуются advice/diff/apply/Undo, можно ограничиться SELECT и заданными требованиями. Но корректная оценка требует отдельного task/participant design; наличие Undo не отменяет вредного решения и не доказывает безопасность execution.",
+        "smallest_valid_evaluation": "Небольшой независимо фиксированный набор recommendation tasks: применимые, неподходящие и genuinely insufficient-context; те же SQL/requirements/preview всем conditions. Контролируемый randomized/counterbalanced pilot с experienced/appropriate reviewers, учётом participant и task. Primary: доля harmful acceptance; отдельно correct acceptance, false rejection, justified need-context и full review time. Need-context нельзя автоматически считать успехом.",
+        "oracle_and_missing": "Явные task requirements и независимая applicability rubric фиксируются до treatment; правило/LLM, дающее совет, не собственный judge. Controlled tasks допустимы, но не отражают natural product error prevalence. Нужны reviewers, правдоподобные tasks и реально измеренные decisions; их пока нет.",
+        "falsifier_and_reject_reason": "Immediate advice+checklist не хуже либо initial judgment снижает harmful acceptance неприемлемой ценой времени/false rejection. Самая сильная причина отказаться — reviewers и без treatment хорошо проверяют советы, а предварительный шаг добавляет friction/закрепляет первоначальную ошибку; без участников это не проверить.",
+        "status": "Task-specific empirical extension of known treatment, utility UNKNOWN; no winner or compulsory product workflow."
+      },
+      "demand_fit_076": {
+        "portfolio_id": "THESIS-SQL-RECOMMENDATION-REVIEW",
+        "evidence": "evidence/076-review-demand-fit.json",
+        "observed_task": "General maintainer review between alternative fixes is present; accepted application-SQL changes are task seeds.",
+        "exact_fit": "PARTIAL: editor recommendation accept/reject/context decision not directly reconstructed.",
+        "not_established": "Harmful-adoption episode/prevalence and human-first benefit.",
+        "material": "Source requirements/patch/assertions available, no linked adviser/reviewer/exposure/action record.",
+        "claim_change": "Retain real review task; do not convert broad technical review or wrong tool output into measured overreliance.",
+        "cycle": 76,
+        "utility_measured": false,
+        "runtime": false
+      }
+    },
+    {
+      "id": "REPRO",
+      "source_evidence": "evidence/075-portfolio-developer.json",
+      "details": {
+        "id": "REPRO",
+        "title": "Подготовка воспроизводимого отчёта о SQL или клиентском сбое с сохранением симптома",
+        "task": "Передать maintainer меньший пакет, на котором повторяется заранее определённый сбой: SQL, необходимый setup, версия/параметры и, если нужно, последовательность действий клиента. Не обещать анонимность данных или сохранение всей исходной бизнес-семантики.",
+        "demand_and_provenance": "064QuickFeed подтверждает потребность отказаться от production-derived dev data, но не готовый минимальный сбой.065Observable/Framework1470 даёт более точный public repro: автор не мог делиться исходным Parquet, затем сообщил о том же видимом No results на публичном weather.parquet после навигации. Это reporter-defined expectation; maintainer не воспроизвёл, принятый causal fix не установлен. Публичная замена не доказательство эквивалентности приватному оригиналу.",
+        "evidence": [
+          "045P45-REPRODUCTION",
+          "064-sanitized-repro-task.json",
+          "065-substitution-materials.json",
+          "068-evidence-selection-mechanism.json",
+          "069-sql-reducer-baseline.json"
+        ],
+        "actually_checked": "Прочитаны публичный issue/комментарии, текст двух страниц и package.json reporter repo; Parquet только inventory.069прочитан pinned SQLreduce568c8a9a…: структурные преобразования, сравнение первой строки ошибки либо SQLSTATE, новая PGconnection для кандидата, cache кандидатов. Собственный reduction/client repro runtime по этой ветке НЕ выполнялся.",
+        "ready_mechanism_and_baseline": "SQLreduce уже сокращает PGerror-query; generic ddmin уже выбирает последовательные удаления. Для browser/cache симптома нужен подходящий клиентский evaluator и reset/replay; PGerror predicate не заменяет его. Сильный baseline — готовый reducer с теми же группами/setup/predicate/cache/budget + adaptive manual bisection и обычный repro checklist.",
+        "contribution_types": {
+          "method": "Отдельный новый алгоритм не установлен. Dependency grouping и последовательный выбор уже имеют готовые методы; сравнение должно давать baseline те же зависимости.",
+          "engineering": "Экспорт связанного recipe SQL+setup+action/environment и интеграция готового reducer с конкретным evaluator.",
+          "empirical": "Проверяемый результат — какие части контекста нужны для сохранения указанного симптома и сколько стоит сокращение относительно прямого ready/manual workflow."
+        },
+        "project_fit": "Можно переиспользовать выбранный SQL/source identity и диагностическое представление. Новый слой — приложение, fixture, reset, жизненный цикл клиента и исполнение; это заметно дальше одного RelNode. Минимальный export-only вариант ближе, но не демонстрирует автоматическое сокращение.",
+        "minimal_valid_evaluation": "Один закрытый публичный repro или independently authored controlled task с заранее фиксированным симптомом. Сначала подтвердить initial replay, затем сравнить готовый/manual и proposed workflow на одинаковых данных/действиях. Отдельно измерять final symptom retention, размер, число invalid/different-error tests и полные setup/reset/replay/review затраты. Authored oracle допустим, если независим от output.",
+        "falsifier": "Готовый reducer+тот же evaluator/manual recipe дают такой же полезный пакет не дороже; либо исходный сбой не воспроизводится стабильно. Тогда reuse/no-gap, а не новая reduction theory.",
+        "gaps": "Для065нет independently verified runtime, pinned browser/dependencies/cache lifecycle, regression oracle implementation и проверенной лицензии повторного использования; нет оснований для privacy guarantee."
+      }
+    },
+    {
+      "id": "INVESTIGATE",
+      "source_evidence": "evidence/075-portfolio-developer.json",
+      "details": {
+        "id": "INVESTIGATE",
+        "title": "Расследование состояния БД без незаметной подмены смысла рабочей нагрузки",
+        "task": "При жалобе на ожидание или деградацию выбрать следующее диагностическое наблюдение либо обоснованное изменение окружения, сохранив исходную задачу SQL. Различать наблюдаемый wait, причинное объяснение, действие ремонта и более дешёвый, но другой результат.",
+        "demand_and_provenance": "064DBeaver1525: автор часто анализирует production/dev locks; комментарий просит помощь beyond killing bad actor. Native Lock Manager уже реализован. Это спрос на investigation, но thread не содержит закрытый incident trace/root cause.062 — отдельный query-budget запрос, не wait case и не самостоятельное подтверждение этой задачи.072DiagDBench — исследовательский benchmark, не firsthand продуктовый спрос.",
+        "evidence": [
+          "064-production-wait-task.json",
+          "072-recent-operations-method.json",
+          "073-diagnosis-artifact-readiness.json",
+          "074-operations-transfer-contract.json"
+        ],
+        "actually_checked": "Прочитаны DBeaver demand/current docs; DiagDBench arXiv2611.07339v1 sectionsmechanism/evaluator; pinned repo ea2c0259… docs и один public anomaly-definition/retrieval JSON, не executable sample.074до outputs задал authored paid-sales oracle и DISTINCT-amount отрицательный контроль. Собственный DBdiagnosis/repair/performance runtime в этой ветке НЕ выполнялся. Root completeness note:074 native PostgreSQL18.6 did execute the frozen finite workload witness, capturing original north2/20 versus DISTINCT amount north1/10, unchanged data and stopped/removed cluster. This remains distinct from an unexecuted stateful diagnosis/repair/performance experiment.",
+        "ready_mechanism_and_baseline": "Native Lock Manager/session/history + expert adaptive runbook и обычные workload regression assertions. DiagDBench уже задаёт stateful observations/actions/remediation, но model-judged semantics не definitive equivalence. Comparator получает тот же original workload, contract, plan/state/history, права и возможность запрашивать следующие факты. Не сравнивать только со static linter.",
+        "contribution_types": {
+          "method": "Новый action-selection/causal algorithm пока не установлен. Сохранение original workload и отдельный review proposed changes — обычные методы.",
+          "engineering": "Связать историю наблюдений с неизменяемой исходной нагрузкой и явно разделёнными proposed diagnostic/environment/query actions в SQLeditor.",
+          "empirical": "Проверить, уменьшает ли такой workflow ошибочные смысловые изменения и неподдержанные causal claims относительно same-information native adaptive runbook, с учётом effort."
+        },
+        "project_fit": "SQL/RelNode и existing proof/result information можно использовать для query-change review. Эти проверенные single-query артефакты сами не предоставляют session/transaction history или application incident state; полного absence-аудита проекта не было. Это диагностический workflow extension, не сокращение repro и не flaky-test triage.",
+        "minimal_valid_evaluation": "074finite fixture заранее различает output preservation: COUNT/SUM paid records versus COUNT/SUM DISTINCT amount. Это только conformance witness. Для investigationbenefit нужен отдельно закрытый controlled stateful anomaly с независимым ожидаемым next-action/repair contract и тем же native adaptive baseline. Output correctness, symptom restoration/repair causality и total efficiency оценивать раздельно; одинаковые строки не доказывают причинность.",
+        "falsifier": "Native adaptive runbook+ordinary assertions обнаруживают те же смысловые подмены при не большей полной стоимости, либо нужное состояние/аномалия недоступны. Тогда интеграция или reuse достаточны.",
+        "gaps": "073не получил actual task/workload/setup/oracle из внешних больших архивов; protected injections/private incidents не читались.074не содержит наблюдаемой деградации/плана/latency. Нет причин утверждать исправление, ускорение или преимущество по опубликованным benchmark scores."
+      },
+      "demand_fit_076": {
+        "portfolio_id": "INVESTIGATE",
+        "evidence": "evidence/076-investigation-demand-fit.json",
+        "observed_task": "PG17540 reporter investigates application prepared execution differing from direct EXPLAIN and tests planning-mode workaround.",
+        "exact_fit": "DIRECT stateful diagnostic action support; stronger than generic lock-demand thread.",
+        "not_established": "Complete replay/oracle, verified cause, general optimal repair or proposed-workflow benefit.",
+        "material": "Literal query and reported execution context; full environment/population/trace not closed.",
+        "claim_change": "Strengthen task/action grounding; preserve native adaptive prepared-execution baseline, no static-EXPLAIN strawman.",
+        "cycle": 76,
+        "utility_measured": false,
+        "runtime": false
+      }
+    },
+    {
+      "id": "P-POPULATION",
+      "source_evidence": "evidence/075-portfolio-analyst.json",
+      "details": {
+        "id": "P-POPULATION",
+        "title": "Выбор основания сравнения аналитических данных под вопрос пользователя",
+        "user_outcome": "Аналитик получает и выбирает явно названное сравнение: изменение всей фактической популяции либо изменение в заданной сопоставимой когорте/окне. Исходный RAW и альтернативный COMPARABLE сохраняются отдельно.",
+        "demand_provenance": "063: https://github.com/evidentlyai/evidently/issues/171 — пользователь считал одинаковый исходный dataset достаточным основанием отсутствия drift; принял объяснение сезонного subset/window. Это прямой спрос на интерпретацию основания сравнения, но не запрос/валидация предложенной interaction и не доказанная ошибка SQL.",
+        "concrete_mechanism": "Явный вопрос+две выборки+cohort/window rules→сохранить RAW, создать отдельную пару extraction recipes для выбранной сопоставимой области или оставить фактическую популяцию→native diff/profile и выбранная подписанная recipe. Не выбирать смысл вопроса и не нормализовать когорту молча.",
+        "ready_baseline": "064/070Datafold paired queries/filters/mappings/time inputs и native saved comparisons; Evidently distributions+separate missingness; обычный SQL/GROUP BY и ручной cohort/window/timezone checklist. Все получают одинаковые snapshots, вопрос и определения.",
+        "contribution_classification": {
+          "method": "Новый статистический или причинный метод не установлен; comparison inputs уже готовы.",
+          "engineering": "Interaction сохраняет две recipes и делает выбор области явным. Это локальная адаптация, пока не показано преимущество над native workflow.",
+          "empirical": "Возможный самостоятельный результат — выяснить, когда явный выбор области предотвращает неверную интерпретацию и когда автоматическое выравнивание удаляет интересующее изменение. Нужны реальные задачи, а не ещё один toy count."
+        },
+        "actual_local_execution": "070cohort-witness-result.json: выполнена конечная авторская арифметика. Established20/100 в обоих периодах, новый location80/100: RAWdelta3/10, common-locationdelta0. Подтверждены два разных descriptive task contracts; интерфейс/автовыбор/seasonal adjustment не реализованы, пользовательская польза не измерена.",
+        "current_project_reuse_distance": "Root static scope: AnalyzeHandler26–62,Analyzer42–118,AnalysisView141–156/230–265/309–321 supplies selectedSQL+JDBCschema,original/optimizedplan/tree/rules/properties,beforeafterDiffNode and apply/Undo. Это конкретные reusable pieces; paired snapshots, explicit question/cohort policy и extraction actions — дополнительные необходимые входы, не доказанное глобальное отсутствие модулей. Дистанция средняя–большая, аналитический workflow, не новое antipattern rule.",
+        "minimum_valid_evaluation": "Единица — независимо сформулированный вопрос с допустимой областью, разрешёнными исключениями и paired data. Один и тот же набор фактов для native+manual и новой interaction. Главный исход — правильная выбранная recipe/популяция; отдельно время/усилия, abstention и факт успешного выполнения. Oracle задаётся вопросом владельца задачи, не drift-флагом.",
+        "falsifier_and_gaps": "Если native saved comparison+checklist даёт те же choices столь же удобно, отдельный метод не нужен. Нет независимых реальных пар вопросов/выборок, готовых критериев acceptance, разрешённого доступа и доказательства слабости baseline. RAW/COMPARABLE не устанавливают причину или intervention effect.",
+        "reject_reason": "Исходная трудность может полностью решаться корректной постановкой вопроса и существующими фильтрами; ещё одна панель не оправдывает ВКР."
+      }
+    },
+    {
+      "id": "P-DOWNSTREAM-QUALITY",
+      "source_evidence": "evidence/075-portfolio-analyst.json",
+      "details": {
+        "id": "P-DOWNSTREAM-QUALITY",
+        "title": "Проверка качества цепочки «документы → записи → аналитический агрегат»",
+        "user_outcome": "Автор аналитики выбирает вариант обработки по выполнению полного требования к записям и итоговому агрегату, не принимая поддержку отдельных строк или совпавший count за правильность всей таблицы.",
+        "demand_provenance": "072MOAR описывает реальные задачи авторских пользователей, но public workloads — похожие substitutes; это method-paper grounding, не наш прямой firsthand request на SQL-consumer interaction.073учебная extraction configuration — документационный пример, не reported application bug.074полностью авторский neutral registration contract.",
+        "concrete_mechanism": "Явные record identity/status labels+downstream requirement+фиксированные варианты pipeline→оценить конечные identity set, неподдержанные assertions, пропуски/дубликаты и агрегат, отдельно от proxy/cost→выбор допустимого результата с сохранением source evidence. Никакого inferred intent или автоматической замены SQL.",
+        "ready_baseline": "MOAR уже оценивает whole pipelines и предлагает empirical cost/quality alternatives. Для малого набора сильнее дешёвая fixed complete-pipeline enumeration плюс тот же независимый evaluator/manual inspection. Одинаковые labels, документы, варианты, модели и budget; нельзя лишать baseline разметки.",
+        "contribution_classification": {
+          "method": "Whole-pipeline evaluation/search уже donor capability; новый optimizer, evaluator или гарантия не представлены.",
+          "engineering": "Привязать проверку identity/status и выбранного downstream aggregate к source records. Простые set/count checks уже доступны.",
+          "empirical": "Возможный вклад — на независимых задачах установить, какие extraction-quality proxies меняют выбор корректного аналитического pipeline, и сравнить конечную task evaluation с этими proxies. Сам факт несовпадения proxy и задачи давно не новый алгоритм."
+        },
+        "actual_local_execution": "074data-result.json: standardlib checker на3авторских документах/4фиксированных candidate outputs. AиC имеют proxy3 против2у корректногоB, но ошибочный aggregate; Dимеет count2, но неверный identityset. Все frozen expectations совпали. Это конечная арифметика, не MOAR evaluator/model/pipeline execution, не реальный bug/search gain/utility.",
+        "artifact_readiness": "073repo pinned63c49b96…: tutorial config/evaluator/MITsoftware действительно прочитаны; tutorial substringcount не независимые labels. Root073Drive inventory видит6pipelineYAML metadata и папкиdata/searchlogs, содержимое не прочитано. Поэтому ранний web failure не означает отсутствия public artifacts; task/data/oracle closure и external data terms ещё не закрыты.",
+        "current_project_reuse_distance": "Root static scope confirms selectedSQL/JDBCschema,original/optimizedplan tree/rules/properties,beforeafterDiffNode,apply/Undo reusable editor actions. Document records,identity/status labels,downstream acceptance и actual pipeline outputs — дополнительные необходимые входы. Дистанция большая: upstream data-production quality. Full module absence/support audit не заявлен.",
+        "minimum_valid_evaluation": "Единица — public/разрешённая document-to-table задача с source-authored независимыми labels, identity semantics и downstream acceptance. Фиксировать до outputs; отделять optimization sample от held-out. Главный исход — выбранный pipeline выполняет full task, а не лишь count; отдельно стоимость и coverage. Comparator — native MOAR либо fixed enumeration с теми же facts/budget.",
+        "falsifier_and_gaps": "Если одинаково информированный native evaluator/manual setcheck уже выбирает правильный вариант без дополнительных усилий, остаётся reuse. Нет независимо размеченных downstream tasks, реальных candidate outputs/costs и доказанной слабости baseline; toy contracts их не заменяют.",
+        "reject_reason": "Тема может превратиться в пересказ MOAR или тривиальную проверку set/count; для самостоятельного эмпирического вклада пока нет независимых материалов."
+      },
+      "demand_fit_076": {
+        "portfolio_id": "P-DOWNSTREAM-QUALITY",
+        "evidence": "evidence/076-downstream-demand-fit.json",
+        "observed_task": "FireflyIII12664 requests external-versus-stored aggregate reconciliation after record import.",
+        "exact_fit": "DIRECT for broader import→aggregate check; PARTIAL for unstructured document extraction and MOAR-specific pipeline choice.",
+        "not_established": "Concrete duplicated record, actual paired reference values, complete record correctness or method efficacy.",
+        "material": "Source acceptance idea available; no private records/balances read or independent data pair.",
+        "claim_change": "Add direct broad task demand while keeping exact document pipeline claim partial and native reconciliation baseline.",
+        "cycle": 76,
+        "utility_measured": false,
+        "runtime": false
+      }
+    }
+  ],
+  "current_project_reuse": "evidence/075-project-reuse-root.json",
+  "relationship_to_existing_detailed_options": {
+    "THESIS-DB-TEST-TRIAGE": {
+      "relation": "adjacent_not_replaced",
+      "portfolio_card": "INVESTIGATE",
+      "note": "Flaky integration-test triage and stateful incident investigation are different outcomes. CANNIER057 null/gap limits remain."
+    },
+    "THESIS-REVIEW-DECISION-ORDER": {
+      "relation": "updated_same_task",
+      "portfolio_card": "THESIS-SQL-RECOMMENDATION-REVIEW",
+      "note": "Known timing treatment reframed as task-specific empirical applicability review, no new interaction ordering claim."
+    },
+    "CONTEXT-TRANSFER": {
+      "relation": "adjacent_not_replaced",
+      "portfolio_card": "P-POPULATION",
+      "note": "Cross-view filter/context transfer is not population/window question selection. Tableau057 direct baseline retained."
+    },
+    "DECISION-LINK-REVIEW": {
+      "relation": "retained_outside_six",
+      "note": "070component review/stability option preserved with known Roomba/QDA baseline; not rejected."
+    },
+    "SANITIZED-REPRO": {
+      "relation": "related_scope_separated",
+      "portfolio_card": "REPRO",
+      "note": "Portfolio card concerns symptom-preserving repro. Privacy-preserving data substitution remains a distinct stronger task; no anonymization guarantee inherited."
+    },
+    "RESULT-EXPLORATION": {
+      "relation": "retained_outside_six",
+      "note": "MMR/diverse examples remains provisional with missing direct task demand; not rejected."
+    },
+    "QUERY-ADAPTATION": {
+      "relation": "retained_outside_six",
+      "note": "CUE/default and parameter definition transfer remains separate; known native baseline retained."
+    },
+    "PARTIAL-RESULT-SUFFICIENCY": {
+      "relation": "retained_outside_six",
+      "note": "Approximation guarantee compatibility remains separate from population comparison/data production; HAC/AQP baseline retained."
+    },
+    "REPORT-INPUT-READINESS": {
+      "relation": "retained_outside_six",
+      "note": "071candidate-period policy selection remains separate from other six and native orchestration; not rejected."
+    }
+  },
+  "retention": "All original detailed options and ten-family register retained. A branch outside these six is neither rejected nor low priority solely for missing ready data.",
+  "execution_scope": "Synthesis/static source inspection only; prior runtime evidence cited with its original finite scope.",
+  "latest_demand_fit": "demand-fit-076.json"
+}

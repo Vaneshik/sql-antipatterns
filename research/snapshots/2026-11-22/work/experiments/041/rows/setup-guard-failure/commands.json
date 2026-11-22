@@ -1,0 +1,157 @@
+[
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/initdb",
+      "-D",
+      "/tmp/vkr041-rows-z4t8yeau/data",
+      "-U",
+      "vkr041",
+      "-A",
+      "trust",
+      "--no-locale",
+      "--encoding=UTF8"
+    ],
+    "exit": 0,
+    "stdout": "The files belonging to this database system will be owned by user \"vnshk\".\nThis user must also own the server process.\n\nThe database cluster will be initialized with locale \"C\".\nThe default text search configuration will be set to \"english\".\n\nData page checksums are enabled.\n\ncreating directory /tmp/vkr041-rows-z4t8yeau/data ... ok\ncreating subdirectories ... ok\nselecting dynamic shared memory implementation ... posix\nselecting default \"max_connections\" ... 100\nselecting default \"shared_buffers\" ... 128MB\nselecting default time zone ... Europe/Moscow\ncreating configuration files ... ok\nrunning bootstrap script ... ok\nperforming post-bootstrap initialization ... ok\nsyncing data to disk ... ok\n\nSuccess. You can now start the database server using:\n\n    /nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/pg_ctl -D /tmp/vkr041-rows-z4t8yeau/data -l logfile start\n\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/pg_ctl",
+      "-D",
+      "/tmp/vkr041-rows-z4t8yeau/data",
+      "-l",
+      "/tmp/vkr041-rows-z4t8yeau/server.log",
+      "-w",
+      "start"
+    ],
+    "exit": 0,
+    "stdout": "waiting for server to start.... done\nserver started\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/psql",
+      "-X",
+      "-q",
+      "-A",
+      "-t",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-v",
+      "VERBOSITY=verbose",
+      "-h",
+      "/tmp/vkr041-rows-z4t8yeau/socket",
+      "-p",
+      "56441",
+      "-U",
+      "vkr041",
+      "-d",
+      "postgres",
+      "-f",
+      "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/041/rows/server-context.sql"
+    ],
+    "exit": 0,
+    "stdout": "{\"version\" : \"PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit\", \"listen_addresses\" : \"\", \"socket\" : \"/tmp/vkr041-rows-z4t8yeau/socket\", \"isolation\" : \"read committed\", \"server_addr\" : null}\n",
+    "stderr": "",
+    "sqlstate": "00000",
+    "value": {
+      "version": "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit",
+      "listen_addresses": "",
+      "socket": "/tmp/vkr041-rows-z4t8yeau/socket",
+      "isolation": "read committed",
+      "server_addr": null
+    }
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/psql",
+      "-X",
+      "-q",
+      "-A",
+      "-t",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-v",
+      "VERBOSITY=verbose",
+      "-h",
+      "/tmp/vkr041-rows-z4t8yeau/socket",
+      "-p",
+      "56441",
+      "-U",
+      "vkr041",
+      "-d",
+      "postgres",
+      "-f",
+      "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/041/rows/setup.sql"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sqlstate": "00000"
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/psql",
+      "-X",
+      "-q",
+      "-A",
+      "-t",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-v",
+      "VERBOSITY=verbose",
+      "-h",
+      "/tmp/vkr041-rows-z4t8yeau/socket",
+      "-p",
+      "56441",
+      "-U",
+      "vkr041",
+      "-d",
+      "postgres",
+      "-f",
+      "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/041/rows/identity-catalog.sql"
+    ],
+    "exit": 0,
+    "stdout": "{\"table_oid\" : \"16384\", \"relkind\" : \"r\", \"id_attnum\" : 1, \"id_not_null\" : true, \"primary_key\" : true, \"validated\" : true, \"immediate\" : true, \"key_attnums\" : [1]}\n",
+    "stderr": "",
+    "sqlstate": "00000",
+    "value": {
+      "table_oid": "16384",
+      "relkind": "r",
+      "id_attnum": 1,
+      "id_not_null": true,
+      "primary_key": true,
+      "validated": true,
+      "immediate": true,
+      "key_attnums": [
+        1
+      ]
+    }
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/pg_ctl",
+      "-D",
+      "/tmp/vkr041-rows-z4t8yeau/data",
+      "-m",
+      "fast",
+      "-w",
+      "stop"
+    ],
+    "exit": 0,
+    "stdout": "waiting for server to shut down.... done\nserver stopped\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/pg_ctl",
+      "-D",
+      "/tmp/vkr041-rows-z4t8yeau/data",
+      "status"
+    ],
+    "exit": 3,
+    "stdout": "pg_ctl: no server running\n",
+    "stderr": ""
+  }
+]

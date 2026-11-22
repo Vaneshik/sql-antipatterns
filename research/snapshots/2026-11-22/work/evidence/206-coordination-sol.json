@@ -1,0 +1,70 @@
+{
+  "cycle": 206,
+  "cards": [
+    {
+      "id": "206-escrow-admission",
+      "donor": "Escrow / Bounded Counter CRDT",
+      "primary": {
+        "title": "Extending Eventually Consistent Cloud Databases for Enforcing Numeric Invariants",
+        "url": "https://asc.di.fct.unl.pt/~nmp/pubs/srds-2015.pdf",
+        "version": "SRDS 2015, авторский PDF; проверено 2026-11-22",
+        "actual_read_scope": "§II–IV, Fig.1: модель отказов, localRights, decrement/transfer/merge, локальная сериализация и durability; §VI только ограниченный просмотр начала related work; доказательство TLA не читалось"
+      },
+      "source_native_core": "Разность значения и границы распределяется как права. Матрица переводов и вектор расходов растут монотонно, merge берёт покомпонентный максимум. Расход/перевод допустим лишь при достаточных локальных правах. Операции одной логической реплики сериализуются; завершённая операция сохраняется до ответа. Во время разделения доступны собственные права; права недоступной реплики автоматически не возвращаются.",
+      "target_job": "Допуск распределённых сборочных задач в общий оплаченный лимит одновременных исполнителей при временной потере межплощадочной связи. Это отдельная работа admission-controller, а не анализ SQL.",
+      "transfer_operation": "Заменить синхронное уменьшение глобального остатка на durable grant(job_id, slots) у площадки с собственными правами. При завершении освобождать только соответствующее подтверждённое выделение. Выпускать исполняемый протокол контроллера и журнал выделений, пригодные для реального планировщика; transfer остаётся отдельной операцией.",
+      "inputs": "Фиксированный состав площадок, общий лимит, начальное распределение, идентификаторы задач, события запуска/завершения, ожидаемое распределение спроса и длительности.",
+      "usable_output": "Решение admit/wait с уникальным grant_id, сохранённый реестр занятых слотов и воспроизводимый профиль задержек/неиспользованных прав при разрывах связи.",
+      "conditional_own_delta": "Сам bounded counter и перенос на квоты — известное применение, не новизна. Условная собственная часть: политика выдачи пакетов прав по распределению длительностей задач, уменьшающая stranded capacity при заданном бюджете transfer-трафика; пока только гипотеза, без заявления оригинальности.",
+      "strong_ready_baseline": "Готовый bounded counter AntidoteDB с настроенным обменом прав плюс тот же журнал job_id и одинаковая durability. Дополнительно центральная транзакционная квота с пакетной предварительной выдачей, одинаковыми размерами пакетов и информацией о нагрузке. Нельзя сравнивать только с WAN round-trip на каждый слот.",
+      "nearest_art_check": "Живой bounded check: поисковая выдача официального AntidoteDB Quickstart https://antidotedb.gitbook.io/documentation/quickstart подтверждает bounded counter и автоматическое получение permissions после отказа decrement; полный код не читался. Первичная статья уже содержит proactive redistribution. Memory не использовалась; уникальность политики не установлена.",
+      "falsifier": "При одинаковой безопасности, трафике и durability настроенный baseline даёт не худшие p95 допуска и долю доступной мощности на перекошенных/меняющихся нагрузках. Любой повторный запуск по одному grant_id или превышение лимита отвергает протокол.",
+      "one_person_feasibility": "Один разработчик: 4–6 недель на контроллер, durable ledger, дедупликацию, генератор нагрузки и анализ; затем ещё 2–3 недели на recovery и документацию. Полная стоимость включает мониторинг зависших задач, ручное восстановление и обслуживание идентичности реплик; production HA существенно шире ВКР.",
+      "limits": "Crash с сохранённым состоянием, не Byzantine. Нельзя клонировать identity реплики или возвращать права по одному таймауту: задача могла продолжать работать. Запуск внешней задачи требует идемпотентного executor либо отдельного fencing-протокола. Несколько ресурсов и изменение состава реплик не решены."
+    },
+    {
+      "id": "206-saga-delegated-effects",
+      "donor": "Saga / compensating service activities",
+      "primary": {
+        "title": "Saga Pattern — Temporal official documentation",
+        "url": "https://github.com/temporalio/documentation/blob/main/docs/design-patterns/saga-pattern.mdx",
+        "version": "main, просмотр 2026-11-22; commit SHA страницы не получен",
+        "actual_read_scope": "Solution, Python implementation, registration, trade-offs, best practices/pitfalls. Princeton 1987 PDF загружен как скан, method body не прочитан; заменён официальной документацией по указанию родительского агента."
+      },
+      "source_native_core": "Последовательность сервисных действий дополняется компенсациями, выполняемыми в обратном порядке. Регистрация до Activity закрывает случай эффекта без успешного ответа; компенсация должна допускать повтор и отсутствие исходного эффекта. Durable orchestration не превращает внешние действия в атомарную транзакцию; промежуточные результаты видимы.",
+      "target_job": "Исполнитель делегированной подготовки демонстрационной среды: создать sandbox, выделить DNS-имя, настроить доступ. Выдать работоспособный адрес либо устранить ресурсы и перечислить остаточные эффекты.",
+      "transfer_operation": "Из структурированного утверждённого плана построить durable workflow с заранее зарегистрированными компенсациями delete-owned-sandbox, release-owned-name, revoke-specific-grant. Каждый шаг сохраняет remote resource ID и ownership token; неоднозначный ответ сначала сверяется с сервисом. Выход — рабочая среда или продолжимый recovery-job, а не рекомендация агенту повторить весь план.",
+      "inputs": "План шагов, версии сервисных адаптеров, разрешённые действия и срок делегации, идемпотентные ключи, ссылки на созданные ресурсы, правила допустимого остаточного состояния.",
+      "usable_output": "Исполняемый workflow-шаблон и service adapters; на каждый запуск — receipt с адресом среды либо recovery queue с точным ресурсом, владельцем, последней попыткой и действием для оператора.",
+      "conditional_own_delta": "Saga, durable журнал, идемпотентность и предварительная регистрация уже готовые концепции. Самостоятельная гипотеза ограничена сохранением возможности компенсации после истечения делегации: минимальный заранее выданный cleanup-capability на конкретный созданный ресурс. Без безопасного API для такой capability результат reuse-only; обещание новых гарантий не делается.",
+      "strong_ready_baseline": "Temporal Saga с предварительной регистрацией, стабильными idempotency keys, ограниченными cleanup credentials, retry/backoff, query-before-retry и ручной очередью постоянных отказов. Baseline получает те же сведения о владельце, срокаx и ошибках; сравнивается стоимость интеграции и остаточные ресурсы, а не наличие try/catch.",
+      "nearest_art_check": "Живое чтение официального method body: before-registration, idempotency, disconnected context и manual intervention уже документированы. Официальный Java HelloSaga найден поиском, отдельно не читался. Capability security отдельно не проверена; novelty и безопасность расширения не подтверждены. Memory не использовалась.",
+      "falsifier": "Настроенный baseline с теми же cleanup permissions устраняет столько же ресурсов с тем же числом ручных вмешательств; либо cleanup-capability позволяет удалить чужой/переиспользованный ресурс. В обоих случаях самостоятельный вклад отвергается.",
+      "one_person_feasibility": "Один человек: 4–5 недель на три адаптера и workflow, 2–3 недели на recovery receipts, сценарии неизвестного результата и сравнение. Полная стоимость включает изменение API авторизации, lifecycle секретов, версионирование компенсаций и дежурство; без поддержки сервиса capability ограничиться учебными адаптерами, не обещая production.",
+      "limits": "Компенсация не rollback и не exactly-once. Внешние наблюдения, отправленные уведомления и утечки данных необратимы. Истёкшая авторизация, недоступный сервис, повторное использование имени и постоянный отказ удаления оставляют residual state; требуется владелец recovery. Исходная статья Sagas не считается прочитанной."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://asc.di.fct.unl.pt/~nmp/pubs/srds-2015.pdf",
+      "scope": "primary method body §II–IV/Fig.1; bounded §VI glance"
+    },
+    {
+      "url": "https://github.com/temporalio/documentation/blob/main/docs/design-patterns/saga-pattern.mdx",
+      "scope": "replacement primary official method body and bounded nearest-art"
+    },
+    {
+      "url": "https://www.cs.princeton.edu/techreports/1987/070.pdf",
+      "scope": "failed browser fetch; scanned PDF downloaded; no method body read; replaced, not a third primary read"
+    },
+    {
+      "url": "https://antidotedb.gitbook.io/documentation/quickstart",
+      "scope": "bounded nearest-art search excerpt only"
+    },
+    {
+      "url": "https://github.com/temporalio/samples-java/blob/main/core/src/main/java/io/temporal/samples/hello/HelloSaga.java",
+      "scope": "bounded nearest-art search excerpt only"
+    }
+  ],
+  "domain_runtime": false
+}

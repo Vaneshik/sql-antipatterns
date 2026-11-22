@@ -1,0 +1,99 @@
+{
+  "id": "BREADTH201-APPROXIMATION-FIELD-HISTORY",
+  "title": "Достаточность приближённого ответа и история полей: две самостоятельные цели",
+  "policy": "evidence/197-breadth-policy-root.json: возвращены две менее обновлённые исходные задачи; не продолжается196fixture и не выбирается победитель.",
+  "local_read_scope": "В200-original-review-root.json прочитаны обе полные исходные строки с exact goals/baselines/overlays.197breadthpolicy прочитана полностью; выбранные179HAC/189Datomic refs и sources.json проверены на повтор. Не повторное чтение всего200 или primary corpus.",
+  "cards": [
+    {
+      "id": "B201-ANALYST-REQUIREMENT-SUFFICIENCY",
+      "canonical_goal_id": "PARTIAL-RESULT-SUFFICIENCY",
+      "original_goal": "Сохранён: требование аналитика сопоставить контракту аппроксимации.",
+      "full_ready_baseline": "OnlineAggregation/HAC/BlinkDB с targets/fallback и тем же checklist; native progressive steering отдельно.",
+      "title": "Получить достаточно точный ответ для отдельно заданной аналитической задачи",
+      "whole_job": "Аналитик должен завершить определённый расчёт/выбор при ограниченных ресурсах: не просто увидеть estimate и error, а обоснованно решить, достаточно ли ответа, требуется ли ещё вычисление или точный результат. Требование к смыслу, единицам и допустимому риску задано независимо.",
+      "primary": {
+        "title": "VerdictDB: Universalizing Approximate Query Processing",
+        "url": "https://arxiv.org/pdf/1804.00770v6",
+        "date_status": "SIGMOD2018; прочитанныйv6 — extended technical report, не current product release.",
+        "actual_body_scope": "§2.1–2.4 architecture/query scope/workflow/HAC;§5.2 actual nested-query rewriting;§6opening/setup и selected error-estimation evaluation. Proof/implementation не audited.",
+        "known_operation": "Driver middleware готовит samples и переписывает SQL; возвращает approximate answer/error estimates. Есть I/O budget, optional accuracy target и exact base-table rerun при нарушении target. Неподдержанные запросы передаются исходному engine.",
+        "source_evidence": "Авторские experiments на SQL engines проверяют speed/error estimation, не правильность человеческого решения. Встречаются query restrictions и statistical assumptions; старые engine versions не сегодняшняя совместимость.",
+        "availability": "Paper открыт; current runner/license/dependencies/installability не проверены. Историческое system coverage известно независимо от нынешнего lifecycle."
+      },
+      "conditional_changed_operation": {
+        "donors": [
+          "evidence/070-entity-review-mechanism.json: decision stability over admitted alternatives — known principle, не новый robust solver.",
+          "broad-generative-concepts-192.json#H192-LINK-DECISION-SENSITIVITY: совместные matching scenarios и decision outcomes; statistical independence/loss assumptions не переносятся автоматически."
+        ],
+        "input": "Точный смысл query/популяции и snapshot, явно заданный analyst requirement/decision function, готовый AQP contract с применимыми bounds и допустимый exact route.",
+        "action": "Вывести, какие компоненты ответа действительно нужны для указанной задачи. При допустимом uncertainty contract определить, меняется ли требуемый вывод внутри него; если меняется, сформировать дополнительный native exact/более точный расчёт для недостающей части либо выполнить полный exact fallback. Численный target и задача аналитика сохраняются раздельно.",
+        "artifact": "Пригодный итоговый анализ и конкретная программа расчёта, где приближённые части действительно допустимы, а неопределяющие решение части уточнены. Это авторская unexecuted возможность, не обещание нового AQP engine.",
+        "hard_choice": "Требуется численная точность каждой ячейки либо только корректность отдельно заданного выбора? Второе не разрешает игнорировать выданный numeric requirement. Если groupwise intervals не дают нужной joint/adaptive guarantee, нельзя объявлять весь выбор95%надёжным; допустим exact fallback."
+      },
+      "full_native_equal_expert": "Полный VerdictDB/HAC/BlinkDB/online aggregation процесс с samples, targets/fallback и equally informed adaptive analyst; он может выбирать precision, exact subset/full query и писать те же helpers. Watermarks/progress/progressive steering — другая информация. Наша операция может целиком оказаться известной requirement-to-query integration, а не отсутствующей функцией.",
+      "hypothesis_and_overlap": "Условная engineering/empirical гипотеза: явное различение numerical target и finished analyst job меняет выбор расчёта и экономит полный труд без нарушения требований. Ближайшие179HAC/BlinkDB и190Theta уже сохранены; general stability/sensitivity принцип070/192 известен. Не заявляется новый алгоритм или новый класс по названию VerdictDB.",
+      "independent_outcome_materials": "Нужны отдельно заданные analyst task/acceptance, reproducible snapshots и independently computed exact answers. Paper queries/dataset routes не acquired whole analyst task package. Проверять fulfillment численного контракта, правильность конечного вывода и стоимость раздельно; авторские controlled whole tasks допустимы. Error estimate/coverage одной ячейки не semantic oracle.",
+      "feasibility_cost_negative": "Одному человеку посилен adapter/empirical study на одном поддержанном engine и разных законченных расчётах, без собственного статистического estimator и без отдельного model API. Считать sample preparation/storage, clarification, query execution/fallback, exact oracle, review и maintenance. Если full native analyst уже принимает те же решения дешевле, reuse достаточен. Exact database answer не устраняет неверную популяцию/смысл.",
+      "distance": "Near/adjacent SQL-client thesis возможна; задача шире warning/preview и не новая anti-pattern rule."
+    },
+    {
+      "id": "B201-VERSIONED-FIELD-CONTINUATION",
+      "canonical_goal_id": "BREADTH-FIELD-IDENTITY",
+      "original_goal": "Сохранён: история соответствия полей через изменения.",
+      "full_ready_baseline": "Native serialization/history+владелец с явным old→new mapping.",
+      "title": "Проследить поле через версии и продолжить работу с правильным историческим соответствием",
+      "whole_job": "Data engineer или maintainer должен определить судьбу старой ссылки после rename/drop/readd/nested evolution и получить пригодный запрос/view/consumer change для нужной версии. История одного поля во времени не заменяется одновременным matching двух sources.",
+      "primary": {
+        "title": "Apache Iceberg Table Specification — Schema Evolution / Table Metadata",
+        "url": "https://iceberg.apache.org/spec/",
+        "date_status": "Living spec, просмотр2026-11-22. Навигация показывает1.12.0; выбранная таблица разделяет format versions. Это не проверенная installed version/implementation support.",
+        "actual_body_scope": "2010–2053: schema IDs/evolution/field-ID projection;2888–2918: metadata commit, schemas/current schema, last-column-id, snapshot/metadata logs. Остальная огромная спецификация не заявляется прочитанной.",
+        "known_operation": "Rename сохраняет field ID; add выдаёт новый ID. Projection использует IDs. Schema evolution создаёт новую schema ID; metadata хранит schemas/current-schema-id. Предыдущие metadata links дают историю, но retention может удалять старые записи.",
+        "source_boundary": "Физическая identity/version resolution уже native. Спецификация не задаёт true business meaning, историческую owner motivation или mapping между разными tables/пересозданиями. Field ID не автоматический semantic oracle.",
+        "availability": "Public spec прочитан; metadata/data/versioned task bundle не acquired, engine/license/retention deployment не проверены. Наличие format rule не runtime test."
+      },
+      "conditional_changed_operation": {
+        "donors": [
+          "evidence/193-language-performance-ready-sol.json#READY193-DSL-WORKBENCH: version-indexed linking/symbol resolution и генерация actual consumer artifact.",
+          "evidence/189-entity-fieldhistory-sol.json#X189-TEMPORAL-FIELD-BINDING: история ссылки в нужной версии, с внешним meaning mapping."
+        ],
+        "input": "Old consumer query/reference и нужная schema/table version, доступная непрерывная metadata history, current schema, independently declared correspondence/meaning changes и требования конечной работы.",
+        "action": "Разрешить старую ссылку сначала в её версии и field ID, затем пройти реально сохранённые schema versions, различая rename, delete и новое поле с прежним именем. Из declared допустимых соответствий создать реальное обновление query/view или version-bound reader; при split/meaning change требуется новое правило владельца, а не ближайшее имя.",
+        "artifact": "Пригодный consumer artifact и проверяемая история его привязок через нужный диапазон версий. Если история оборвана или смысла недостаточно, неполное соответствие не выдаётся за finished migration.",
+        "hard_choice": "Сохранить физическое продолжение старого поля или перейти к новому бизнес-определению? Даже при стабильном ID это разные задачи. Метаданные не выбирают их за человека."
+      },
+      "full_native_equal_expert": "Full Iceberg schema evolution/history/reader plus version-controlled consumer definitions и equally informed owner/data expert; native serialization/history baseline сохранён. Эксперт имеет те же IDs, все retained metadata, mappings и права писать versioned views/helpers. Для declared rename этот процесс уже может полностью завершить работу; новый history framework не требуется.",
+      "hypothesis_and_overlap": "Условная интеграция compiler-style versioned linking с native table history может уменьшить неверный rebinding старых references и полный труд сопровождения. Ближайший189Datomic вариант уже ставил temporal binding; Iceberg даёт другой конкретный ready mechanism, не новую generic идею.104Metabase serialization и185category merge остаются соседними, не доказательством full field history.",
+      "independent_outcome_materials": "Нужен настоящий сохранённый version chain с independently declared old→new correspondences и правильными outputs исторических/текущих consumer jobs. Spec даёт формат/правила, не такой benchmark. Author-fixed changes допустимы, но смысл должен быть задан отдельно до outputs. Проверять не только schema-valid query, а верное продолжение требуемой работы.",
+      "feasibility_cost_negative": "Один автор может ограничить таблицы одним форматом и поддержанными changes, используя готовый reader. Считать acquisition/retention, interpretation, owner mapping, query authoring, execution/review и maintenance. При expired metadata полный путь может быть невосстановим; архивирование — отдельное условие, не существующее доказательство. Если native reader+expert уже надёжен/дешевле, результат reuse. Никакого вероятностного вывода semantics из названия.",
+      "distance": "SQL/DBeaver client integration возможна, но это отдельная data evolution работа, не cross-source closest-name matching."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://arxiv.org/pdf/1804.00770v6",
+      "role": "Primary author extended report; selected method/workflow/evaluation scopes в карточке. Title metadata указывает SIGMOD2018, не текущий product."
+    },
+    {
+      "url": "https://iceberg.apache.org/spec/",
+      "role": "Primary official living product specification; targeted bodies, не чтение4073lines полностью."
+    }
+  ],
+  "failed_routes": [
+    {
+      "url": "https://barzanmozafari.com/files/papers/sigmod_2018_verdictdb.pdf",
+      "result": "Web tool Internal Error/inaccessible, content не прочитан. Один переход к author arxivv6, без retry chain."
+    }
+  ],
+  "discovery_only": "Search также дал VerdictDBdemo, mirrors, authors publication pages, Iceberg evolution/view docs и Reddit contexts. Они не открывались как actual task/body evidence. Search snippets не доказывают новые функции/пользу.",
+  "dedup": "Exact selected title/URL/DOI scan в sources.json и selected179/189 не дал direct hit; полный корпус в этом проходе не аудирован. Обе исходные семьи — явные REVISIT; отсутствие hit не novelty.",
+  "execution": {
+    "domain_runs": 0,
+    "installs": 0,
+    "provider_calls": 0,
+    "fixtures_or_captures": 0,
+    "only_new_file": "evidence/201-approximation-fieldhistory-breadth-sol.json",
+    "shared_or_main_edits": false
+  },
+  "freeze": "Финальные две broad cards; без выбора темы и автоматической цепочки native fixtures."
+}

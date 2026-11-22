@@ -1,0 +1,44 @@
+{
+  "id": "085-EXAMPLE-PREPARATION-HYPOTHESIS",
+  "date_utc": "2026-11-22T06:01:30.355368+00:00",
+  "status": "AUTHORED method hypothesis, no implementation or novelty claim",
+  "source_component": {
+    "basis": "084-interactive-specification-method.json",
+    "url": "https://web.eecs.umich.edu/~michjc/papers/jin_foofah_sigmod17.pdf",
+    "read_scope_reused": "084 actual §4.1–4.2,4.5 and5.6; no new primary read.",
+    "donor": "Foofah searches operator sequences between input/output tables; finite example agreement does not establish generalization. Proposed operator effects and obligations below are not attributed to Foofah."
+  },
+  "job": "AUTHORED table-preparation task: produce a reusable transformation from a small target example while retaining explicitly declared record identity and multiplicity. Not observed Zotero transfer demand; no permissions, linked-object graph or edit-history semantics.",
+  "proposed_mechanism": {
+    "name": "Constraint-indexed operator search with unresolved-obligation disambiguation",
+    "inputs": [
+      "Input/output example tables.",
+      "Explicit owner declaration of record-unit/key and required output multiplicity, e.g one output row per distinct declared record key; missing/nullable key policy must be supplied. A key declaration is a task contract, not inferred database PK.",
+      "Small typed operator grammar with separately supplied, validated effect summaries. No arbitrary Python/UDF or inferred effects."
+    ],
+    "internal_representation": "Each search state has table expression, schema, symbolic lineage to declared record key and an obligation state for preserved identity/multiplicity. Example values and contract obligations remain distinct.",
+    "steps": [
+      "Construct candidate programs using the ordinary PBE operator library. Carry effect summaries compositionally: projection can retain/drop key lineage; filter changes coverage; aggregation declares grouping keys; unpivot changes row multiplicity. These are proposed summaries whose soundness must be checked, not runtime facts.",
+      "Prune a branch only when the available summaries establish violation of a hard supplied contract for every permitted continuation in the remaining grammar/budget, or the operator is explicitly forbidden by policy. A temporary key loss or row expansion alone is not automatically irreversible: later operators may recover/aggregate. UNKNOWN obligations keep the branch rather than masquerading as safe.",
+      "Among programs that match the finite example, separate discharged, refuted and unresolved contract obligations. Return a recipe with scoped justification only for discharged obligations; refuse generalization claims for unresolved effects.",
+      "If multiple retained recipes disagree on an available input pattern, request a targeted target-output example chosen from that disagreement, then filter candidates. The request is a proposal to the user, not an automatically valid oracle or unique-intent proof.",
+      "Output a recipe or a named unresolved choice and retained contracts. No automatic application to a private/full dataset."
+    ],
+    "changed_operation": "Contracts change search eligibility and the example requested, rather than merely annotating the selected recipe. A mechanical advantage over post-hoc enumeration exists only if sound summaries remove enough candidate space or reduce required examples; otherwise same-info PBE already covers it."
+  },
+  "authored_positive": {
+    "facts": "Small export example contains one row for each record A/B; new inputs may contain several tag rows for one record. Owner explicitly wants one result row per declared record key and all tag values retained in a list.",
+    "action": "A plain flatten/unpivot recipe may match the simple example but violate the declared output unit on repeated tags. Search can reject a completed incompatible recipe, while retaining an explicit group-by-record/list-collection path if grammar supports it.",
+    "boundary": "Exact list order/duplicate tag policy and missing-key behavior remain additional contracts; not inferred from column names. This scenario is not an actual source bug or executed witness."
+  },
+  "authored_native_enough_control": {
+    "facts": "Owner only requests splitting a delimited field into two columns; key stays present, no row expansion/deletion, all operators have simple declared effects.",
+    "action": "Native PBE plus the same preservation constraints or a manual split already suffices. Additional obligation search should not be expected to help and may add setup cost."
+  },
+  "strongest_same_info_comparator": "Native PBE enumerator/search given exactly the same grammar, effect summaries, hard constraints and example budget, allowed to perform ordinary constraint propagation/pruning and to ask distinguishing examples; plus manual transformation builder with the same rules. Do not compare against a deliberately constraint-blind PBE. If this baseline is functionally identical, the mechanism is reuse of constrained synthesis, not a new algorithm.",
+  "distinguishing_condition": "Potential engineering value only where a reusable, sound effect vocabulary captures meaningful record-unit requirements cheaper than writing full reference transformations and where many example-matching recipes differ on these requirements. A new method claim would require a demonstrably different pruning/disambiguation policy, not merely adding constraints. None established here.",
+  "rq_and_falsifier": "At equal grammar/contracts/examples, can the proposed obligation-indexed policy reduce candidate exploration or user examples while preserving accepted-program correctness and including setup effort? If ordinary constrained PBE performs the same pruning/queries, or summaries are unsound/too weak/too costly, algorithmic delta is absent; use existing synthesis/manual tooling. No measurements or claimed gain.",
+  "contribution_type": "Currently explicit constrained-synthesis adaptation to a preparation task; possible typed grammar/effect adapter and empirical comparison. Not a proven new inference/pruning algorithm.",
+  "overlap": "084PBE, old SCYTHE/CUE/intent synthesis and041metric contracts overlap. Difference in task is constructing a preparation program; adding retained requirements is not itself novel. No graph migration/permission/temporal-history claim.",
+  "limits": "No new source, runtime, fixture generation, prototype, audit, participants, dataset, shared maps/report edits or winner. Finite example agreement, supplied contracts and effect-summary soundness are separate obligations."
+}

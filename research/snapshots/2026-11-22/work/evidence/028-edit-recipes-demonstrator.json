@@ -1,0 +1,119 @@
+{
+  "id": "028-EDIT-RECIPES-DEMONSTRATOR",
+  "at": "2026-11-22T01:40:20.880Z",
+  "status": "Completed authored static paper recipes; no parser, editor, SQL, Analyzer or solver execution.",
+  "basis": [
+    "evidence/breadth-small-test-portfolio-027.json:T27-EDITS",
+    "evidence/breadth-screen-ide-edits-001.json",
+    "Pinned source SqlRewrite.java, AnalysisView.java, EditorSnapshot.java reviewed in026."
+  ],
+  "globalInputBoundary": "Examples below are new authored illustrations of existing edit families. They are not actual Analyzer outputs, captured editor changes or externally labeled bugs. All spans are symbolic AST/token roles; numeric offsets are deliberately not invented.",
+  "recipes": [
+    {
+      "id": "E28-KEYWORD",
+      "family": "Null-rejecting filter permits LEFT JOIN to INNER JOIN",
+      "before": "-- approved detail report\nSELECT l.id\nFROM demo.left_rows AS l\nLEFT JOIN demo.right_rows AS r /* detail source */\n  ON r.left_id = l.id\nWHERE r.status = 1; -- approved details\n",
+      "afterIllustration": "-- approved detail report\nSELECT l.id\nFROM demo.left_rows AS l\nINNER JOIN demo.right_rows AS r /* detail source */\n  ON r.left_id = l.id\nWHERE r.status = 1; -- approved details\n",
+      "assumptions": "Ordinary builtin int4 join/status comparisons, no volatile expressions or external semantics; WHERE r.status=1 rejects the NULL-extended rows. Matching right rows retain their original multiplicity. No right-side uniqueness premise is required for this join-strength change.",
+      "operations": [
+        {
+          "id": "k1",
+          "region": "join kind of the resolved r input",
+          "delta": "LEFT token -> INNER token",
+          "commentOwnership": "Adjacent neutral detail-source comment remains in place."
+        }
+      ],
+      "atomicBundles": [
+        [
+          "k1"
+        ]
+      ],
+      "allowedSelection": "Select k1 after semantic eligibility and a verified original token span.",
+      "forbiddenSelection": "Edit an arbitrary text match of LEFT, or reuse an offset after the document changes. These are source-mapping failures, not evidence that this semantic transformation is wrong.",
+      "fallback": "Current inputs provide no verified token offsets. Actual execution must use an already validated whole-query candidate or refuse; the paper illustration is not an executable TextEdit.",
+      "baseline": "One ordinary token-aware code action expresses exactly the same change. Existing document snapshot check already rejects stale text.",
+      "result": "One conceptual keyword bundle; no demonstrated advantage over ordinary code actions."
+    },
+    {
+      "id": "E28-CLAUSE",
+      "family": "Move one ordinary grouping-key conjunct from HAVING to WHERE",
+      "before": "SELECT region, COUNT(*) AS n\nFROM demo.sales\nWHERE active = TRUE /* existing criterion */\nGROUP BY region\nHAVING region > 10 /* key criterion */\n   AND COUNT(*) > 1; -- group size criterion\n",
+      "afterIllustration": "SELECT region, COUNT(*) AS n\nFROM demo.sales\nWHERE (active = TRUE /* existing criterion */)\n  AND (region > 10 /* key criterion */)\nGROUP BY region\nHAVING COUNT(*) > 1; -- group size criterion\n",
+      "assumptions": "Single ordinary nonempty GROUP BY region, builtin int4/bool comparisons, no windows, grouping sets or partial/volatile expressions. Region is the grouping key; COUNT condition remains an aggregate-level condition.",
+      "operations": [
+        {
+          "id": "c1",
+          "region": "WHERE expression",
+          "delta": "Conjoin the moved region>10 predicate, preserving precedence.",
+          "commentOwnership": "The key-criterion comment moves with its predicate; the existing-criterion comment stays."
+        },
+        {
+          "id": "c2",
+          "region": "HAVING conjunction",
+          "delta": "Remove region>10 and its connecting AND; retain COUNT(*)>1 and the HAVING clause.",
+          "commentOwnership": "Group-size comment stays with COUNT."
+        }
+      ],
+      "atomicBundles": [
+        [
+          "c1",
+          "c2"
+        ]
+      ],
+      "allowedSelection": "Choose the complete move bundle; independently keep or decline that recommendation.",
+      "forbiddenSelection": "c2 alone drops the region constraint and can admit additional groups. Moving COUNT(*)>1 into WHERE is a different, invalid transformation in this shape.",
+      "partialNuance": "c1 alone may preserve results here because the original HAVING condition remains, but does not complete the proposed move. Do not falsely claim every incomplete selection changes results.",
+      "fallback": "If predicate/separator/comment spans or source-to-validated term correspondence are ambiguous, do not guess text offsets. Show the complete validated candidate instead.",
+      "baseline": "A standard grouped clause code action expresses the same two edits and precedence requirements.",
+      "result": "One conceptual clause bundle; comment preservation is proposed, not tested."
+    },
+    {
+      "id": "E28-STRUCTURAL",
+      "family": "Existence-only DISTINCT JOIN to EXISTS",
+      "before": "SELECT DISTINCT c.id, c.name /* customer label */\nFROM demo.customers AS c\nJOIN demo.orders AS o\n  ON o.customer_id = c.id\nWHERE o.status = 1; -- qualifying orders\n",
+      "afterIllustration": "SELECT c.id, c.name /* customer label */\nFROM demo.customers AS c\nWHERE EXISTS (\n  SELECT 1\n  FROM demo.orders AS o\n  WHERE o.customer_id = c.id\n    AND o.status = 1\n); -- qualifying orders\n",
+      "assumptions": "c.id is a trusted nonnull unique key and is projected unchanged. Only customer columns are exported. The right-side conditions are the shown builtin comparisons; no pagination, windows, UDFs or outer references beyond the explicitly correlated c.id. This is a stated illustrative frame, not actual catalog verification.",
+      "operations": [
+        {
+          "id": "s1",
+          "region": "SELECT keyword list",
+          "delta": "Remove DISTINCT."
+        },
+        {
+          "id": "s2",
+          "region": "FROM",
+          "delta": "Keep only customers c; remove the outer orders join."
+        },
+        {
+          "id": "s3",
+          "region": "WHERE",
+          "delta": "Create correlated EXISTS over orders, retaining both the original join equality and status criterion."
+        }
+      ],
+      "atomicBundles": [
+        [
+          "s1",
+          "s2",
+          "s3"
+        ]
+      ],
+      "allowedSelection": "Choose the coherent structural recommendation with all required regions and validated bindings.",
+      "forbiddenSelection": "s1 alone can duplicate customers with multiple qualifying orders. s2 alone leaves the outer WHERE referencing removed alias o. Do not expose these as independent fixes.",
+      "partialNuance": "Other incomplete combinations can be equivalent yet redundant on this simple example; semantic grouping does not imply that every possible subset is unsafe.",
+      "fallback": "Without per-step binding, correlation and region information, use the complete validated SQL diff. Do not patch aliases by string matching.",
+      "baseline": "An ordinary compound AST code action or whole-query replacement already represents this atomic transformation.",
+      "result": "One conceptual structural bundle; no extra expressive power over ordinary grouped edits demonstrated."
+    }
+  ],
+  "selectionSummary": {
+    "conceptualBundles": 3,
+    "families": 3,
+    "verifiedExecutableSourcePreservingRecipes": 0,
+    "commentPreservationTested": false,
+    "sameInputBaselineDifference": "No additional action sets or correctness guarantees demonstrated. Ordinary token/clause/compound code actions encode all three conceptual bundles.",
+    "existingProtection": "Current EditorSnapshot already checks the source document/context snapshot, replaces only the selected/current SQL slice and groups Undo. These are baseline capabilities.",
+    "ownership": "ORM source/loader ownership is UNKNOWN for these handwritten illustrations. Full relational result preservation already protects deterministic consumption of the preserved interface; no extra ORM correctness claim."
+  },
+  "nextDecision": "A reusable per-step edit description might still be an integration opportunity, but this paper screen supplies no reason to build a general hypergraph engine. A later isolated source-mapping experiment would need actual token spans and comment-rich parser/editor checks before claiming preservation or UX benefit.",
+  "goalBoundary": "One completed breadth demonstrator, no chosen winner, no production modification or publishing. ED1 remains deferred."
+}

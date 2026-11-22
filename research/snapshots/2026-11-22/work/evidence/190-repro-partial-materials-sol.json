@@ -1,0 +1,94 @@
+{
+  "id": "190-REPRO-PARTIAL-MATERIALS-SOL",
+  "status": "final/frozen",
+  "title": "Два исходных результата: передаваемый воспроизводитель и достаточный приближённый ответ",
+  "cards": [
+    {
+      "id": "M190-SYMPTOM-PRESERVING-REPRO",
+      "original_id": "SANITIZED-REPRO",
+      "title": "Дать получателю разрешённый воспроизводитель, сохранив заданный симптом",
+      "primary": {
+        "url": "https://postgresql-anonymizer.readthedocs.io/en/stable/",
+        "kind": "Официальный stable quickstart PostgreSQL Anonymizer, moving documentation; version/commit не закреплён.",
+        "actual_read_scope": "Introduction7–22: методы; actual Quick Start28–89: SQL setup, one-row table, masked role/rules и показанный SELECT. Testimonials не используются как доказательство полезности.",
+        "license_read": "Отдельный license документ не читался; лицензия data sample и право частного владельца на release не выводятся."
+      },
+      "actual_material": "Прочитан сам setup/fixture и source output, а не только название проекта: создана таблица people с одной строкой, роль и masking labels, показан результат через masked user. Это конкретный synthetic documentation example, не incident corpus. Dynamic masked view не равен готовому передаваемому dump.",
+      "inputs_and_external_expectations": {
+        "source": "https://postgresql-anonymizer.readthedocs.io/en/stable/",
+        "actual_fixture": "One people row with id/firstname/lastname/phone; explicit masked role and column labels; source shows original and masked SELECT.",
+        "independent_properties": "ID and firstname remain; lastname replaced; phone retains first/last two characters with six masking characters. Source output illustrates one generated surname, not a required deterministic surname.",
+        "missing": "No failure symptom, client replay script, private source dataset or release authorization."
+      },
+      "constraints_missing": "Нет независимо заданного failure contract, client/environment replay, чувствительной исходной базы или разрешения её передать. Общая маскировка PII не устанавливает privacy threat model, отсутствие leakage через связи/запросы и сохранение багового поведения. Публичная fixture сама не даёт authority на confidential release.",
+      "full_native_equal_expert": "Полный consistent masking/generation либо подходящая публичная replacement fixture, экспорт разрешённого материала, client reset/replay и независимые проверки privacy, симптома и пригодности получателю. Эксперт получает те же failure steps, требования раскрытия, данные/связи и окружение; может выбрать public substitution, написать хорошие helpers и адаптивно проверять результат. Не ограничивать baseline одним mask command.",
+      "conditional_idea": "Из такого материала возможна инженерная среда подготовки конкретных recipient repro bundles: человек задаёт симптом и существенные действия, выбирает native masking/replacement, средство собирает поддержанный setup+replay и проверяемые внешние expectations. Полезный выход — получатель действительно продолжает расследование на разрешённом материале. Это условный whole workflow из старой семьи, не новый anonymizer; этот one-row quickstart подтверждает лишь доступность masking-компонента.",
+      "independent_outcome_readiness": "Нужно заранее определить разрешённое раскрытие и внешний symptom/oracle, затем отдельно проверить replay и выполнение следующего шага получателем. Допустимы независимо авторски подготовленные controlled private-like/public пары без реальных персональных данных. Здесь прочитан достаточный материал для понимания setup/masking outputs, но whole symptom-preserving task closure отсутствует. Source masked surname — пример генерации, не детерминированный expected string.",
+      "fullcost_native_enough_negative": "Считать постановку privacy/symptom требований, подготовку/маскирование связей, экспорт, environment setup, recipient replay и исправление потери симптома. Если публичная fixture+обычная инструкция уже воспроизводит требуемое поведение, достаточно native reuse. Если маска устранила существенное свойство или раскрытие не разрешено, передача не завершена даже при успешном SELECT.",
+      "overlap": "REVISIT064/065/178 sanitized repro и исходного103joint recipe. Не новая privacy family; не утверждаем, что documentation example сам сохраняет чей-либо реальный баг.",
+      "original_goal": "Сохранён: приватный материал заменить пригодным recipient repro.",
+      "full_ready_baseline": "Полный consistent masking/generation+client replay+независимые privacy/symptom/recipient checks;103joint recipe."
+    },
+    {
+      "id": "M190-APPROXIMATION-REQUIREMENT",
+      "original_id": "PARTIAL-RESULT-SUFFICIENCY",
+      "title": "Сопоставить требование аналитика с контрактом приближённого ответа",
+      "primary": {
+        "url": "https://datasketches.apache.org/docs/Theta/ThetaJavaExample.html",
+        "kind": "Официальный Apache DataSketches Java Theta worked example; moving docs, release exact example не закреплён. Навигационные версии разных библиотек не считаются версией выполненного примера.",
+        "actual_read_scope": "Example108–176: loops, serialization/deserialization, union/intersection и calls bounds; displayed outputs179–214; footer215.",
+        "license_read": "На прочитанной странице footer явно Apache License2.0 для сайта. Отдельные LICENSE/source package не читались; не выводим license любого внешнего dataset."
+      },
+      "actual_material": "Прочитаны фактические входные loops и обработка: два перекрывающихся integer множества, sketch serialization, union/intersection и source printed estimates/bounds. Самостоятельно из диапазонов определяются exact counts150000/50000; они не взяты из approximate output. Бинарные sketch files не скачаны и не создавались.",
+      "inputs_and_independent_expectations": {
+        "source": "https://datasketches.apache.org/docs/Theta/ThetaJavaExample.html",
+        "input_specification": {
+          "setA": "integers0..99999",
+          "setB": "integers50000..149999"
+        },
+        "independently_derived_cardinalities": {
+          "A": 100000,
+          "B": 100000,
+          "union": 150000,
+          "intersection": 50000
+        },
+        "source_observed_example_estimates": {
+          "union": 149586.73149344584,
+          "intersection": 48249.113729035394
+        },
+        "derivation": "Finite intervals: union0..149999 has150000 values; overlap50000..99999 has50000. Derived from source loops, not from sketch estimate.",
+        "missing": "No independently supplied analyst requirement, runnable project pin or acquired serialized sketch files."
+      },
+      "constraints_missing": "Нет независимо заданной задачи аналитика, требуемого error notion/confidence, decision threshold, fallback policy или готового приложения. Source labels95% относятся к показанным bound calls, не universal coverage proof всех запросов/популяций. Одна демонстрация интервала, содержащего exact count, не доказывает coverage distribution или достаточность для решения.",
+      "full_native_equal_expert": "Полный OnlineAggregation/HAC/BlinkDB targets/fallback и равно информированный эксперт остаются исходным baseline. Для конкретного distinct/set job — native Theta sketch computation с documented estimate/bounds, точный set calculation и эксперт с тем же требованием, конфигурацией/данными и правом выбрать exact fallback. Готовый reader не сравнивается с голым point estimate.",
+      "conditional_idea": "Материал позволяет условную среду выбора законченного пути ответа на set-cardinality задачу: аналитик задаёт вопрос и требуемую точность/решение, выбирает native approximate bounds либо exact computation, получает ответ или конкретный fallback. Авторская гипотеза — связывание реального требования с доступной операцией/выходом уменьшает неверное принятие приблизительного ответа; это не новая sketch theory или generic verifier. Если контракт уже понятен native+эксперту, дополнительного слоя не требуется.",
+      "authored_contrast": "UNEXECUTED illustration: вопрос «какова численность пересечения?» не определяет допустимую ошибку. Если владелец требует exact count, source approximate estimate и CI не заменяют50000; нужен exact путь. Если independently supplied requirement допускает конкретный error contract, ещё надо проверить соответствие поддержанной операции/условий, а не объявить sufficiency по тому, что source95% interval в одном примере включает50000.",
+      "independent_outcome_readiness": "Finite source loops дают прозрачный exact arithmetic oracle для count, но не oracle аналитической достаточности. Последний задаётся отдельно до выбора метода. Можно подготовить controlled задачи с разными set operations/перекрытием и требованиями, затем проверять контрактное соответствие, фактическую numerical error и правильность решения раздельно. Готовый runnable bundle/версии/install не проверены; исторические HAC/BlinkDB не объявляются сейчас доступными.",
+      "fullcost_native_enough_negative": "Считать specification/read-contract/configuration, sketch build/storage/merge, exact fallback, интерпретацию и сопровождение версий. Lower latency или меньшая память не успех при невыполненном требовании; bound шире нужного может потребовать другой путь. Если native settings и эксперт уже обеспечивают правильный выбор дешевле, reuse.",
+      "overlap": "REVISIT179 approximation/096progressive boundaries, новая190material lens — explicit exact set inputs, не новая семья/теория. Approximate cardinality и ещё не полностью доставленные данные — разные формы partial result.",
+      "original_goal": "Сохранён: требование аналитика сопоставить контракту аппроксимации.",
+      "full_ready_baseline": "OnlineAggregation/HAC/BlinkDB с targets/fallback и тем же checklist; native progressive steering отдельно."
+    }
+  ],
+  "actual_selected_read_urls": [
+    "https://postgresql-anonymizer.readthedocs.io/en/stable/",
+    "https://datasketches.apache.org/docs/Theta/ThetaJavaExample.html"
+  ],
+  "other_opened_content": [
+    {
+      "url": "https://raw.githubusercontent.com/jeffreylancaster/game-of-thrones/master/data/characters.json",
+      "scope": "Открыт начальный фрагмент JSON, fields/first records; отвергнут как несвязанный с требуемым symptom/privacy или approximation task. Не используется как evidence и не скачан."
+    }
+  ],
+  "failed_routes": [
+    "https://raw.githubusercontent.com/uber/aresdb/master/examples/queries.sql:404",
+    "https://datasketches.apache.org/docs/Theta/ThetaPython.html:tool inaccessible"
+  ],
+  "discovery_only": "Web search Theta examples/API used to find actual Java worked example; остальные search results не считались прочитанными материалами.",
+  "local_read_scope": "Exact186 original_goal/full_ready_baseline for two canonical goals; saved own inventory and hashes.",
+  "material_paths": [
+    "experiments/190/repro-partial/material-inventory.json",
+    "experiments/190/repro-partial/manifest.json"
+  ],
+  "execution": "Только primary content чтение и authored inventory. Ни SQL/Java/runtime, ни скачивание исходного dataset/binary sketches, ни install/private/contact/main/shared edits. Source outputs — авторские examples, не наши результаты."
+}

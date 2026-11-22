@@ -1,0 +1,90 @@
+--- pinned/src/main/java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java
++++ patched/src/main/java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java
+@@ -5,6 +5,9 @@
+ import java.util.ArrayList;
+ import java.util.LinkedHashSet;
+ import java.util.List;
++import java.util.Map;
++import java.util.LinkedHashMap;
++import java.util.UUID;
+ import java.util.Set;
+ import org.apache.calcite.avatica.util.Casing;
+ import org.apache.calcite.rel.type.RelDataType;
+@@ -53,6 +56,14 @@
+             }
+         });
+         SchemaPlus root = Frameworks.createRootSchema(true);
++        String loadScope=UUID.randomUUID().toString();String database,serverVersion,snapshot;int backendPid;
++        try (var statement=connection.createStatement()) {
++            statement.setQueryTimeout(15);
++            try(var result=statement.executeQuery("SELECT current_database(),current_setting('server_version_num'),pg_backend_pid(),pg_current_snapshot()::text")) {
++                result.next();database=result.getString(1);serverVersion=result.getString(2);backendPid=result.getInt(3);snapshot=result.getString(4);
++            }
++        }
++        Map<Long,BindingTable> resolved=new LinkedHashMap<>();
+         for (List<String> name : tables) {
+             if (Thread.currentThread().isInterrupted()) {
+                 throw new IllegalStateException("Анализ отменён.");
+@@ -147,21 +158,17 @@
+                     }
+                 }
+             }
+-            var table = new AbstractTable() {
+-                @Override
+-                public RelDataType getRowType(RelDataTypeFactory factory) {
+-                    var builder = factory.builder();
+-                    for (Column column : columns) {
+-                        builder.add(column.name(), column.type(factory)).nullable(!column.notNull());
+-                    }
+-                    return builder.build();
+-                }
+-
+-                @Override
+-                public Statistic getStatistic() {
+-                    return Statistics.of(null, keys, List.of(), List.of());
+-                }
+-            };
++            var columnsBinding=columns.stream().map(c -> new ColumnBinding(c.number(),c.name(),c.postgresType(),c.modifier(),c.notNull())).toList();
++            var binding=new RelationBinding(loadScope,database,serverVersion,backendPid,snapshot,oid,
++                    List.of(schemaName,tableName),List.of(List.copyOf(name)),columnsBinding);
++            BindingTable table=resolved.get(oid);
++            if (table==null) { table=new BindingTable(columns,keys,binding);resolved.put(oid,table); }
++            else {
++                if (!table.binding.resolvedName().equals(binding.resolvedName()) || !table.binding.columns().equals(binding.columns()) || !table.keys.equals(keys)) {
++                    throw new SQLException("EXP017 conflicting resolved binding/column/key metadata");
++                }
++                table.addSpelling(name);
++            }
+             SchemaPlus schema = root.getSubSchema(schemaName);
+             if (schema == null) {
+                 schema = root.add(schemaName, new AbstractSchema());
+@@ -172,6 +179,29 @@
+             }
+         }
+         return root;
++    }
++
++    public record ColumnBinding(int attributeNumber,String name,String postgresType,int modifier,boolean notNull) {}
++    public record RelationBinding(String loadScope,String database,String serverVersion,int backendPid,String snapshot,
++            long relationOid,List<String> resolvedName,List<List<String>> requestedSpellings,List<ColumnBinding> columns) {
++        public RelDataType expectedRowType(RelDataTypeFactory factory) {
++            var builder=factory.builder();
++            for (ColumnBinding c:columns) builder.add(c.name(),new Column(c.name(),c.postgresType(),c.notNull(),c.attributeNumber(),c.modifier()).type(factory)).nullable(!c.notNull());
++            return builder.build();
++        }
++    }
++    private static final class BindingTable extends AbstractTable {
++        final List<Column> columns;final List<ImmutableBitSet> keys;RelationBinding binding;
++        BindingTable(List<Column> columns,List<ImmutableBitSet> keys,RelationBinding binding) { this.columns=List.copyOf(columns);this.keys=List.copyOf(keys);this.binding=binding; }
++        void addSpelling(List<String> spelling) {
++            var spellings=new ArrayList<>(binding.requestedSpellings());if (!spellings.contains(spelling)) spellings.add(List.copyOf(spelling));
++            binding=new RelationBinding(binding.loadScope(),binding.database(),binding.serverVersion(),binding.backendPid(),binding.snapshot(),binding.relationOid(),binding.resolvedName(),List.copyOf(spellings),binding.columns());
++        }
++        @Override public RelDataType getRowType(RelDataTypeFactory factory) {
++            var builder=factory.builder();for(Column c:columns) builder.add(c.name(),c.type(factory)).nullable(!c.notNull());return builder.build();
++        }
++        @Override public Statistic getStatistic() { return Statistics.of(null,keys,List.of(),List.of()); }
++        @Override public <T> T unwrap(Class<T> type) { return type==RelationBinding.class ? type.cast(binding) : super.unwrap(type); }
+     }
+ 
+     private static void collectTables(SqlNode node, Set<List<String>> tables) {

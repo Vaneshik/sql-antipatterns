@@ -1,0 +1,28 @@
+{
+  "kind": "READ_ONLY_MATERIAL_INVENTORY_NOT_EXECUTED",
+  "repro": {
+    "source": "https://postgresql-anonymizer.readthedocs.io/en/stable/",
+    "actual_fixture": "One people row with id/firstname/lastname/phone; explicit masked role and column labels; source shows original and masked SELECT.",
+    "independent_properties": "ID and firstname remain; lastname replaced; phone retains first/last two characters with six masking characters. Source output illustrates one generated surname, not a required deterministic surname.",
+    "missing": "No failure symptom, client replay script, private source dataset or release authorization."
+  },
+  "partial": {
+    "source": "https://datasketches.apache.org/docs/Theta/ThetaJavaExample.html",
+    "input_specification": {
+      "setA": "integers0..99999",
+      "setB": "integers50000..149999"
+    },
+    "independently_derived_cardinalities": {
+      "A": 100000,
+      "B": 100000,
+      "union": 150000,
+      "intersection": 50000
+    },
+    "source_observed_example_estimates": {
+      "union": 149586.73149344584,
+      "intersection": 48249.113729035394
+    },
+    "derivation": "Finite intervals: union0..149999 has150000 values; overlap50000..99999 has50000. Derived from source loops, not from sketch estimate.",
+    "missing": "No independently supplied analyst requirement, runnable project pin or acquired serialized sketch files."
+  }
+}

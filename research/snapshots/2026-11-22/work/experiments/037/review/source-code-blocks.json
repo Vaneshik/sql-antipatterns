@@ -1,0 +1,15 @@
+{
+  "source": {
+    "url": "https://sqlmesh.readthedocs.io/en/stable/concepts/tests/#testing-ctes",
+    "repository_url": "https://github.com/SQLMesh/sqlmesh/blob/main/docs/concepts/tests.md",
+    "blob_sha1": "8bf0fe0cbf0190cc089948243c1ca34166500383",
+    "read_lines": [
+      55,
+      137
+    ],
+    "source_retrieval": "GitHub connector after direct documentation urllib403; exact selected code blocks only retained",
+    "source_default_branch_not_release_pin": true
+  },
+  "query": "WITH filtered_orders_cte AS (\n  SELECT\n    id,\n    item_id\n  FROM\n    sqlmesh_example.incremental_model\n  WHERE\n    item_id = 1\n)\nSELECT\n  item_id,\n  COUNT(DISTINCT id) AS num_orders,\nFROM\n  filtered_orders_cte\nGROUP BY item_id\n",
+  "yaml": "test_example_full_model:\n  model: sqlmesh_example.full_model\n  inputs:\n    sqlmesh_example.incremental_model:\n        rows:\n        - id: 1\n          item_id: 1\n        - id: 2\n          item_id: 1\n        - id: 3\n          item_id: 2\n  outputs:\n    ctes:\n      filtered_orders_cte:\n        rows:\n          - id: 1\n            item_id: 1\n          - id: 2\n            item_id: 1\n    query:\n      rows:\n      - item_id: 1\n        num_orders: 2\n"
+}

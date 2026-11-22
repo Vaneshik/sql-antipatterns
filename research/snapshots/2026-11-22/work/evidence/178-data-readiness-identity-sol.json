@@ -1,0 +1,103 @@
+{
+  "id": "B178-READINESS-ENTITY-ROTATION",
+  "title": "Две исходные цели: пригодные входы для результата и сущности между системами",
+  "cycle": 178,
+  "date": "2026-11-22",
+  "basis": "Широтное возвращение к двум точным целям173 из исходных19; не продолжение SQL/CI-концепций176. Без выбора темы и новых алгоритмических claims.",
+  "cards": [
+    {
+      "id": "P178-REPORT-INPUT-READINESS",
+      "canonical_goal_id": "REPORT-INPUT-READINESS",
+      "title": "Довести входные данные до пригодного отчёта по заданной политике",
+      "exact173_goal": "Сохранён: готовность обработки по явной политике/периоду.",
+      "exact173_baseline": "Configured Airflow/Dagster+report recipe/template и эксперт с той же политикой, bindings и evidence.",
+      "person_finished_job": "Аналитик или data engineer должен получить отчёт за требуемый период с подходящими источниками, составом и ограничениями. Проверка схемы, свежая строка или успешный job по отдельности не означают, что входы подходят для этого результата.",
+      "useful_thesis_artifact": "Конкретный процесс подготовки и выпуска отчёта: выбранные допустимые входы, исполняемая report recipe и сам результат с фактическим периодом/составом. Если требования не выполнены — исполнимый следующий шаг подготовки или явная невозможность выпуска. Это не только карточка статусов.",
+      "ready_whole_process": "Настроенные Airflow/Dagster, явные проверки нужных источников/периодов, report template/SQL и эксперт, который выбирает разрешённые входы и выполняет обычную подготовку/отчёт. Обе стороны получают одинаковые правила пригодности, cutoff/timezone, связи источников, сигналы и разрешённые альтернативы; native custom checks и helpers полностью разрешены.",
+      "primary_live_revisit": {
+        "url": "https://dagster.io/docs/api/dagster/asset-checks",
+        "kind": "Official API reference; REVISIT061, не новый метод.",
+        "version": "На странице Latest1.13.31; установленная версия не проверялась.",
+        "actual_read_scope": "48–123: asset_check/Result/Spec, параметры и два actual examples;5versionlabel. Source links, freshness replacement и deployment не открывались.",
+        "known": "Документированы checks с описаниями/metadata, partitions и blocking ERROR. Пример проверяет условие количества строк. Spec прямо допускает downstream execution с warning, если результат check не выдан. Успех относится к заданному условию, не любой бизнес-полноте.",
+        "limits": "Это reference и примеры, не независимая оценка пользовательской пользы или замкнутый runnable report."
+      },
+      "attributed_borrowing": [
+        {
+          "ref": "evidence/071-report-readiness-mechanism.json#071-REPORT-READINESS-MECHANISM",
+          "borrow": "Выбор допустимого периода и явная связь report policy с входами; native состояние сохраняется отдельно от интерпретации."
+        },
+        {
+          "ref": "evidence/059-data-readiness-demand.json",
+          "borrow": "Исторический firsthand запрос о wait/retry перед T-1 processing. Он не доказывает потребность публикации отчёта или новой платформы."
+        },
+        {
+          "ref": "evidence/061-readiness-prior-art.json",
+          "borrow": "Готовые dependency/check/gate механизмы; не изобретаем новую freshness/complete-state логику."
+        }
+      ],
+      "conditional_contribution": "Инженерная ВКР может довести конкретный reporting job до поддерживаемой интеграции с готовым оркестратором. Эмпирическая гипотеза: явное связывание требования к выходу с подготовкой входов уменьшает выпуск отчётов с неподходящим scope или общие усилия относительно настроенного native-процесса. Это вопрос пользы whole workflow, не новой логики состояний и не доказанная missing feature.",
+      "independent_criteria_materials": "Требования к выходу, допустимые периоды/источники, полнота и ограничения задаются владельцем задачи независимо от системы. Controlled author tasks допустимы. Прочитаны API/examples и прежняя формулировка политики; готового публичного report bundle с данными, completion policy и ожидаемым выходом здесь нет. Отсутствие такого bundle — текущая readiness-граница, не запрет темы.",
+      "full_cost_and_native_enough": "Проверять пригодность и правильность готового отчёта, ложные выпуски/отказы и полные затраты на формулировку политики, настройку, ожидание, подготовку, вычисление и сопровождение. Если configured native checks+template+эксперт дают тот же результат дешевле, достаточно reuse. Новая оболочка не исправляет неизвестную семантику источника.",
+      "distance_and_non_substitution": "Смежный/самостоятельный data-engineering проект: текущий SQL-анализатор может помочь с частью report SQL, но не даёт upstream completion, report-source bindings и правил пригодности. Готовность данных не подменяется schema pass, восстановлением backup или свежестью."
+    },
+    {
+      "id": "P178-CROSS-SYSTEM-ENTITY",
+      "canonical_goal_id": "BREADTH-ENTITY",
+      "title": "Собрать пригодное соответствие сущностей между системами, сохранив события",
+      "exact173_goal": "Сохранён: сопоставить реальные сущности, отделяя события.",
+      "exact173_baseline": "Splink production lookup/OpenRefine reconciliation+SQL/ETL и экспертные правила.",
+      "person_finished_job": "Data engineer или аналитик связывает записи разных систем об одних людях/организациях и получает пригодные аналитические отношения: какие сущности представлены и какие отдельные события с ними связаны. Одинаковые имена полей, доступ к объекту и один stable ID не определяют реальную identity.",
+      "useful_thesis_artifact": "Поддерживаемый entity lookup и связанные с исходными данными представления для аналитических задач; либо публичный материал/эмпирическая оценка того, как разные целые linkage-процессы влияют на правильность итоговых подсчётов и стоимость сопровождения. Нельзя заменять все записи одной строкой и считать задачу выполненной.",
+      "ready_whole_process": "Полный Splink linkage pipeline с подготовкой источников, моделями, review, публикацией lookup и SQL/ETL downstream; OpenRefine reconciliation там, где подходит задача. Равно осведомлённый эксперт получает те же source IDs, entity/event определения, labels, версии и требования и может написать views/assertions. Baseline не ограничен score chart или flat dedup.",
+      "primary_live_revisit": {
+        "url": "https://moj-analytical-services.github.io/splink4_legacy_docs/blog/2026/01/29/running-splink-in-production.html",
+        "title": "Running Splink in Production at the Ministry of Justice",
+        "kind": "First-party practitioner account Tom Hepworth/Sam Lindsay; REVISIT101.",
+        "date_version": "2026-01-29; Splink4 legacy documentation, не обещание latest API parity.",
+        "actual_read_scope": "235–285 scope/pipeline;307–338 config/checkpoints/publishing;365–406 source/nodes;440–503 edges/clusters/published person table. Остальные linked materials/code/data не открывались.",
+        "known": "Авторы описывают повторяемый source→nodes→edges→clusters→published lookup процесс. Публикация отделена; consumers join source data по source_id/source_database. person_id оценочный, указан snapshot; source IDs и взаимодействия не заменяются одной строкой.",
+        "limits": "Статья исключает evaluation strategy/threshold selection и governance. Это опыт авторов, не наш запуск и не независимое доказательство accuracy. source_id — record ID, не универсальный event ID."
+      },
+      "attributed_borrowing": [
+        {
+          "ref": "evidence/101-learning-data-ready-challenge-sol.json#D100-UNIT-PRESERVING-ENTITY-RECIPE",
+          "borrow": "Production lookup+join уже целиком покрывает базовую структурную операцию100. Сохранение событий нельзя переобъявить новым алгоритмом."
+        },
+        {
+          "ref": "evidence/173-original-goals-sol.json#BREADTH-ENTITY",
+          "borrow": "Исходная цель entity/event identity, отдельная от authorization, field matching и поиска datasets."
+        },
+        {
+          "ref": "evidence/173-original-goals-sol.json#DECISION-LINK-REVIEW",
+          "borrow": "Соседняя задача выбора неоднозначных links уже имеет Roomba/QDA baseline; не считаем её новым методом этой карточки."
+        }
+      ],
+      "conditional_contribution": "Полезен domain-specific data product с явными entity/event отношениями и проверками потребительских результатов либо эмпирическая ВКР: когда ошибки linkage меняют законченный аналитический результат и какой полный процесс даёт лучший компромисс качества/усилий? Готовая публикация lookup заимствуется полностью; научная новизна не установлена, инженерный результат допустим.",
+      "independent_criteria_materials": "Нужны независимо фиксированные labels/соответствия, определения сущности и события, правила повторной загрузки и ожидаемые аналитические выходы. Вероятность модели, стабильность ID и согласие пользователей не ground truth. Авторские controlled cases валидны. Публично прочитаны workflow, output schema и конфигурационный подход, но внутренние MoJ данные/config/полный deploy не получены; runnable task package здесь не замкнут.",
+      "full_cost_and_native_enough": "Считать неверные слияния/разделения, потери/дубли событий и ошибки итогового результата; отдельно — подготовку labels, normalisation, обучение, review, execution, publication и сопровождение. Если эксперт строит нужные lookup/views native средствами не хуже и дешевле, достаточно reuse. Правильность произвольного event join не следует автоматически из lookup.",
+      "distance_and_non_substitution": "Смежный или самостоятельный data-integration проект. SQL/plan-интерфейс частично переиспользуем, но сведения о реальных сущностях и linkage pipeline не возникают из одного запроса. Это восстановление старого широкого пространства, не новый SQL-rule или access-control проект."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://dagster.io/docs/api/dagster/asset-checks",
+      "scope": "Live178 selected48–123+version5; REVISIT061."
+    },
+    {
+      "url": "https://moj-analytical-services.github.io/splink4_legacy_docs/blog/2026/01/29/running-splink-in-production.html",
+      "scope": "Live178 selected sections, перечисленные в карточке; REVISIT101."
+    }
+  ],
+  "actual_local_scope": "173-original-goals-sol.json все19строк/базовые правила;101 entity card;071 readiness mechanism;061 readiness prior art;059 readiness demand. Канонические IDs сохранены, исходные цели не заменены брендами методов.",
+  "execution": {
+    "own_runtime": false,
+    "prototype_install_or_domain_run": false,
+    "private_data_or_contact": false,
+    "own_benefit_evidence": false,
+    "changed_files": [
+      "evidence/178-data-readiness-identity-sol.json"
+    ],
+    "freeze": "Финальный JSON; после выдачи не переписывать."
+  }
+}

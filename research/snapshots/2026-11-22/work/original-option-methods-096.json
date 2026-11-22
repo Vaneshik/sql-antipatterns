@@ -1,0 +1,233 @@
+{
+  "cycle": 96,
+  "updated_at": "2026-11-22T06:59:18.827793+00:00",
+  "cards": [
+    {
+      "origin_id": "THESIS-DB-TEST-TRIAGE",
+      "source_evidence": "evidence/096-db-test-method-breadth.json",
+      "details": {
+        "cycle": 96,
+        "date": "2026-11-22",
+        "status": "completed_bounded_primary_method_rotation_not_selected",
+        "family_id": "THESIS-DB-TEST-TRIAGE",
+        "title": "От повторения нестабильного теста к управляемому возмущению наблюдаемого состояния",
+        "scope": "Один исторический первичный метод, не новая подборка случаев. Только чтение статьи и страницы публикации; без исполнения, установки, исходников, fixture, corpus и изменений общих карт.",
+        "dedup": {
+          "local_inputs": [
+            "evidence/056-thesis-developer.json",
+            "evidence/057-prior-art-developer.json",
+            "evidence/087-original-landscape-review.json"
+          ],
+          "check": "rg по evidence/reports: Sieve, Automatic Reliability Testing For Cluster Management Controllers, osdi22-sun — совпадений до выбора не найдено.",
+          "known_not_new": [
+            "iDFlakies — порядок/повторы и классы нестабильности",
+            "CANNIER — сочетание классификатора и повторов",
+            "Адаптивные runbooks и прежний выбор next check"
+          ],
+          "material_difference": "Меняется исполняемое воздействие: точка возмущения выводится из событий опорного выполнения, а результат проверяется по состоянию и эффектам. Это не ещё одна политика экономии одинаковых reruns."
+        },
+        "primary": {
+          "title": "Automatic Reliability Testing For Cluster Management Controllers",
+          "method": "Sieve",
+          "authors": "Xudong Sun, Wenqing Luo, Jiawei Tyler Gu, Aishwarya Ganesan, Ramnatthan Alagappan, Michael Gasch, Lalith Suresh, Tianyin Xu",
+          "publication": "OSDI 2022, pp.143–159, USENIX; конференция 11–13 июля 2022. Это опубликованная историческая работа, не работа 2025–2026.",
+          "landing_url": "https://www.usenix.org/conference/osdi22/presentation/sun",
+          "primary_pdf": "https://www.usenix.org/system/files/osdi22-sun.pdf",
+          "fetched_on": "2026-11-22",
+          "read_scope": [
+            "Страница USENIX: библиографические сведения и ссылка на основной PDF.",
+            "Основной PDF: abstract; §3 overview и §3.1, строки web extraction 300–427; §3.2 и начало §3.3, 558–587; правила stale/unobserved и начало causality pruning, 630–696.",
+            "§3.6.1–3.6.2 и §3.7, 772–857; §5 introduction/Table2, 897–934; §5.3, 1185–1197; §7, 1231–1252. Это выбранные фрагменты, не полное чтение всех алгоритмических правил или всей оценки."
+          ],
+          "source_facts": {
+            "task_and_operation": "Разработчик контроллера задаёт manifest и end-to-end workloads. Sieve записывает опорные API-события и изменения cluster state; из них создаёт планы с условием срабатывания и вмешательством. Промежуточное, устаревшее или пропущенное наблюдение создаётся остановкой/перезапуском, задержкой либо изменением соединения. Неэффективные планы отсеиваются.",
+            "oracle_and_representation": "Сравниваются конечные объекты/поля и сводки создающих/удаляющих операций; точный порядок событий не требуется. Несколько опорных запусков выявляют недетерминированные поля для маскирования; объекты с нестабильной идентификацией исключаются.",
+            "evaluation": "Авторы изучили 10 Kubernetes-контроллеров, по 2–5 workloads: сообщили 46 новых bugs, 35 подтверждений и 22 исправления на момент статьи. В §5.3: 8 ложных тревог из 227 test failures, а не 3.5% всех возможных дефектов.",
+            "limits": "Метод зависит от state-reconciliation и наблюдаемого интерфейса. Авторы признают false positives/negatives; маски и невидимые application states могут скрывать ошибки. Охват зависит от workloads."
+          },
+          "artifact_visibility": "Статья указывает публичный https://github.com/sieve-project/sieve . Репозиторий и текущая исполняемость здесь не проверялись; не утверждается готовность локального runtime."
+        },
+        "source_to_target": {
+          "actual_source_task": "Проверка устойчивости Kubernetes-контроллеров, а не поиск причины произвольного pytest/DB-сбоя.",
+          "what_it_does_not_establish": "Результат дифференциального checker не является автоматически root-cause diagnosis, правильным бизнес-результатом или доказательством дефекта DB engine. Источник не проверяет demand anchor pytest-django1197.",
+          "old_claim_revision": "Контекстные проверки и активная диагностика уже известны. Полезный другой ракурс — какие допустимые наблюдаемые состояния тест вообще охватывает, а не обещание нового универсального селектора reruns.",
+          "current_project_distance": "Существенная смена границ ВКР: одиночный SQL/RelNode и preview не дают управление процессом, историю интерфейсных событий, reset и oracle восстановления. Существующие SQL/plan объяснения могли бы быть вспомогательными; это не прямое новое правило анализатора."
+        },
+        "authored_transfer_hypothesis": {
+          "status": "Конструктивная адаптация известного механизма; не установлен новый алгоритм и не предложена обязательная инфраструктура.",
+          "user_outcome": "Получить исполняемый сценарий, показывающий, после какого допустимого прерывания жизненного цикла состояние приложения расходится с явно заданным контрактом восстановления.",
+          "admission": "Только тест компонента с явно объявленными границами прерывания/восстановления и допустимыми последствиями. Нельзя считать произвольный abort SQL, потерю уведомления или stale read допустимыми для любого приложения. Для обычного order-dependent suite без такого контракта остаются готовые порядок/reset/process проверки.",
+          "input": "Workload и reset; опорные события интерфейса; стабильные идентификаторы наблюдаемых объектов; объявленные допустимые прерывания; независимо заданные требования к восстановлению и сравниваемой проекции состояния.",
+          "changed_operation": [
+            "Из опорного выполнения получить точки событий, в которых разрешено прерывание, вместо случайной перестановки целых тестов.",
+            "Построить конкретный план interruption→restart/retry; сохранить начальное состояние и условия срабатывания.",
+            "После исполнения сопоставить разрешённую проекцию конечного состояния и объявленные lifecycle effects; выводить различие и план replay.",
+            "Считать это свидетельством нарушения конкретного контракта, пока независимая проверка не установит причину."
+          ],
+          "output_artifact": "План воспроизведения вмешательства + привязанный diff состояния/эффектов, не карточка уверенной причины и не автоматическое исправление.",
+          "authored_contrast_unexecuted": "Если сервис по контракту обязан после перезапуска завершить уже зафиксированную операцию, прерывание между записью её статуса и следующим внешним действием даёт содержательный recovery test. Если тест лишь зависит от оставшейся записи предыдущего теста и не имеет recovery semantics, обычная изоляция/перестановка уместнее. Это иллюстрации, не внешние дефекты и не созданные fixtures."
+        },
+        "strong_comparison_and_falsifier": {
+          "same_information_baseline": "Готовый Sieve для соответствующего контроллера либо обычный event-triggered fault-injection runner с экспертно составленными планами и теми же допустимыми точками, reset, masks, наблюдениями и контрактом. iDFlakies/CANNIER остаются опорой для совпадающей задачи flaky detection, но не слабым единственным comparator для recovery testing.",
+          "question": "Может ли небольшой adapter автоматически получать полезные допустимые interruption plans и различимые нарушения контракта с меньшей полной подготовкой, чем столь же информированный готовый runner плюс эксперт?",
+          "evaluation_goal": "Правильность сформированных планов и обнаружение независимо заданных нарушений recovery-контракта при сопоставимых полной стоимости и ложных тревогах; root-cause localization — отдельный outcome.",
+          "valid_material": "Контролируемые авторские задачи с заранее фиксированными контрактами, допустимыми прерываниями и oracle допустимы; естественные independently confirmed incidents нужны для отдельной проверки переноса, а не как условие права начать оценку.",
+          "all_costs": "Включать instrumentation, создание workloads/contracts/masks, reference runs, reset, выполнение планов и разбор benign differences.",
+          "negative_outcome": "Если готовый runner с тем же контрактом и экспертным планом даёт те же полезные сценарии и не больше полных затрат/ложных тревог, рекомендовать reuse. Если приложение не обещает восстановление в выбранной точке, такой alarm не успех. Не искать более узкую микрофичу ради сохранения гипотезы.",
+          "contribution_boundary": "Возможен инженерный adapter или эмпирическое сравнение трудозатрат/охвата. Основная алгоритмика управляемых возмущений и differential state checking заимствована. Отсутствие текущих материалов не является самостоятельным опровержением идеи."
+        },
+        "execution": "Ничего не исполнялось; исходники/артефакты не скачивались, общий state/maps/product не менялись. Победитель направления не выбран."
+      }
+    },
+    {
+      "origin_id": "PARTIAL-RESULT-SUFFICIENCY",
+      "source_evidence": "evidence/096-partial-answer-method-breadth.json",
+      "details": {
+        "cycle": "096",
+        "scope": "One primary family, conceptual progressive-guidance method with concrete case analyses. No runtime/install/fixture/corpus/code audit/deep chain/winner.",
+        "dedup": "Exact title, DOIcgf.70115 and Guidance for Progressiveness searched evidence: no prior substantive hit.087PARTIAL-RESULT-SUFFICIENCY and earlier AQP/OnlineAggregation/HAC/BlinkDB known; this is not a renamed estimator or new native limit.",
+        "card": {
+          "id": "P96-PROGRESSIVE-GUIDANCE",
+          "origin_family": "PARTIAL-RESULT-SUFFICIENCY",
+          "title": "Изменять форму помощи и направление анализа по мере появления неполного ответа",
+          "primary": {
+            "title": "Coupling Guidance and Progressiveness in Visual Analytics",
+            "authors": "Pérez-Messina,Angelini,Ceneda,Tominski,Miksch",
+            "url": "https://onlinelibrary.wiley.com/doi/full/10.1111/cgf.70115",
+            "publication": "Computer Graphics Forum44(3),e70115; first published24May2025.",
+            "read_scope": "§1–2representation;§3.3MDSteer;§4.4DoRIAH;§5limitations. Author PDF timed out; publisher full text read.",
+            "representation_and_steps": "Separate a user, a progressive computation and guidance. Relate guidance degrees (orienting/directing/prescribing) to progression maturity. In MDSteer, selected bins receive ongoing MDS computation while other regions become inactive; maturity becomes local. DoRIAH uses greedy image-set construction with user accept/reject constraints. The proposed DoRIAH+ moves from early interest cues to candidate images to complete selection, allowing adjustment of guidance strength.",
+            "task_example": "Experts curate archival-image sets covering area/time under limited resources. This differs from estimating an aggregate with a fixed confidence interval.",
+            "evaluation_scope": "Conceptual model illustrated through two system case analyses/design applications, not a new controlled user-benefit experiment. DoRIAH+ is proposed redesign; source notes calibration/interpretability risks. No statistical error guarantee, SQL fragment support or deployable adapter established."
+          },
+          "user_job_outcome": "Аналитик продолжает содержательную работу, пока ответ ещё формируется: сначала замечает перспективную область, затем меняет фокус обработки или уточняет выбираемый набор. Выход — изменённое направление вычисления/состав аналитического результата, а не обязательное бинарное принятие partial answer.",
+          "source_provenance": "Author methodological/design work applied to named systems, not firsthand request or our observed workflow. Original system operation and proposed redesign kept separate; claimed helpfulness not transferred to current project.",
+          "ready_reuse": "Steerable progressive computation and staged guidance are already prior mechanisms. The donor contributes a design representation; not an off-the-shelf universal uncertainty engine. Native progressive visualization with manual steering is the strongest operational basis.",
+          "authored_transfer": "An exploratory analytical workbench could keep the current partial result visible while letting the analyst explicitly redirect future computation toward a selected region and compare local versus global progress. Guidance may expose where the current result is informative rather than prescribing a final conclusion. This is an authored domain/UI adaptation, not automatic sufficiency inference.",
+          "boundaries": "Processed fraction, visual stability, model maturity and statistical uncertainty are different. Directed focus can bias what has been seen; a locally mature region is not a representative global answer. A cursor page or truncated SQL result is not automatically a valid statistical sample. Do not import confidence intervals, independence, monotone improvement or SQL-supportedness from AQP/HAC/BlinkDB.",
+          "strongest_same_information_baseline": "Existing steerable progressive visualization with identical partial states, task, progress/uncertainty information and manual region selection; expert can change focus and choose how much advice to use. Compare staged guidance against native cues/manual steering, not an unresponsive wait-for-all screen. Include model/guidance computation, interruption/reorientation and interpretation costs.",
+          "possible_contribution": "Engineering: supported data/analysis backend with explicit local/global progression and steering semantics. Empirical: whether progressive guidance improves completion of a specified exploration/curation task without hiding coverage gaps compared with same-info manual steering. No new sampling/sufficiency algorithm established.",
+          "falsifier": "Native progressive cues/manual steering achieve equivalent useful output with less effort, or guidance causes premature fixation/missed regions. A heuristic maturity label that users mistake for global accuracy is a negative outcome, not proof of improved confidence.",
+          "project_distance": "Large reframe toward interactive data exploration rather than static one-query analysis. Existing result/source views optional; computation-progress stream and steerable backend are additional requirements. No installation/data gate imposed.",
+          "evaluation_aim": "Independent task requirements and coverage/selection criteria before interface outputs; controlled authored tasks legitimate. Measure actual selected/overlooked items or relevant task answer plus full effort, separately from user confidence. No experiment initiated."
+        },
+        "conclusion": "Materially different representation/action from AQP confidence-target selection, with strong ready native-steering overlap. Retain engineering/empirical option; no algorithmic novelty claim or next depth chain."
+      }
+    },
+    {
+      "origin_id": "CONTEXT-TRANSFER",
+      "source_evidence": "evidence/096-context-transfer-method-breadth.json",
+      "details": {
+        "id": "096-CONTEXT-TRANSFER-METHOD-BREADTH",
+        "date_utc": "2026-11-22T06:56:31.180444+00:00",
+        "early_origin": "CONTEXT-TRANSFER,056/057Tableaufilteractions/CUE/mappings; not093queryadaptation or onboarding.",
+        "dedup": "Bounded exactname/phrase rg B2/bridgingcode/selection APIs found no prior substantive B2card; incidental B2arm IDs ignored. Fullregister known Tableau/CUE/DataFormulator/provenance/replay remain overlaps. This is local dedup, not novelty.",
+        "primary": {
+          "title": "B2: Bridging Code and Interactive Visualization in Computational Notebooks",
+          "url": "https://vis.csail.mit.edu/pubs/b2.pdf",
+          "official_companion": "https://vis.csail.mit.edu/pubs/b2/",
+          "date_status": "UIST2020 October20–23; DOI10.1145/3379337.3415851 printedpaper. Historical2020method, notrecentcrawlerdate.",
+          "read_scope": "Actual14-pagePDF: systemdesign481–586/Listings1–2, reactivecells668–682, study683–738 and selected qualitative754–769; introductorywildfiredemo context. No supplementalalgorithm/codeaudit.",
+          "actual_mechanism_task_eval": "Instrumented dataframe queryAST is shared representation. Common-parent lineage links views; selection becomes filter on base rows, then target grouping reapplies. APIs return selected dataframe, querycode and selectionhistory; reactivecells recompute. Study:7first-useparticipants (6students,1industry),30min tutorial,3analysis tasks, logs/thinkaloud/ratings; no randomizednativebaseline comparison established here. Source participant reused selecteddata for customcode/plots.",
+          "readiness_limit": "Research notebookextension advertisedopen-source; currentinstallation/APIcompatibility not checked. Datascience-library wrapper is described; arbitraryPandas/SQL/UDF lineage not established. Supplementarytechnicalscope not read.",
+          "source_claim_scope": "Lineage-drivenselection transfer is implemented mechanism. Paperdemo is illustrative; study taskactivity is observedsourceevidence. No claim recoveringbusinessintent or statisticalrepresentativeness."
+        },
+        "card": {
+          "id": "CTX96-QUERY-AS-SHARED-REPRESENTATION",
+          "job_outcome": "Аналитик выделил областьнаchart и хочет продолжитьcustomcodeanalysis точнонадвыбраннымиданными, сохранив связь с исходными преобразованиями. Выход — executablequery/dataframe для дальнейшегодействия, не savedfilterlabel/summary/approval.",
+          "representation_and_units": "Состояниеinteraction представлено predicate над явно связаннымbaseframe; target агрегаты пересчитываются над filteredbase. Это различаетвыборисходныхнаблюдений ивыборготовыхaggregategroups. Колонкапохожегоимени в unrelatedframe неустанавливаетmapping.",
+          "source_example": "Listing1: brushing size/time view filters firesbase, then regroups causeview. Это source computing mechanism; не universal guarantee олюбомmany-to-manyjoin/aggregate.",
+          "ready_reuse": "Вподдержанномlineagefragment использоватьB2/native linkedviews+selection-to-code. Не строитьновуюselectionhistoryплатформу радиповтораизвестногоAPI.",
+          "authored_transfer": "Optional SQL/result tool: сохранитьselectedpredicate вместе с relation/querylineage и materialization boundary, затем передатьего в существующийquerybuilder/notebook какявный input. Unsupportedjoins/UDFs/unknownorigin требуютручногомappingилиотказа; неугадыватьsemanticrelationsпоимени. Этоengineeringbridge, непридуманныйновыйtransferalgorithm.",
+          "strong_same_info_baseline": "NativeB2/directselection-to-code, либо nativeBIlinkedfilter/drillthrough+explicitmanualSQL с теми же schemas/lineage/selection/query. Baseline получает source-rowmapping и можетпересчитатьtargetaggregate; неограничиватьеготолькоcopyvisiblevalues.",
+          "authored_rq_falsifier": "Уменьшаетлиlineage-boundselectionbridge ошибкискрытойсменыunit при переходекcustomcode, относительноnativeworkflow с темиметаданными? ЕслиnativeB2/BI export ужедаёттежеprogram/data иусилия, reuse-only. Нужныtask-specificexpectedselectionsemantics дляоценки, неnewdatasetgate.",
+          "negative_boundary": "Приunrelatedtables,потеряннойlineage,произвольномUDF или сменеunit несуществуетавтоматическивалидногопереноса. Materializedsnapshotнеравенживомупредикатунабудущихданных; никакойэквивалентности/полнотыилиcausalclaim.",
+          "overlap": "056/057Tableaufilter/mappings прямойстарыйtask; новаялокальнаядонорскаяrepresentation queryAST+codebridge, не новаяглобальнаяfamily.068/069replay и078DataFormulator overlapcode/visualauthoring.",
+          "distance": "Adjacentdatawork илиstandalonenotebooktool; текущийSQL/schema/RelNode можетдатьчастьstructure, ноactualresultrowlineage/selectionbinding неследуютизодногоплана. Никакогоcurrentmoduleabsenceaudit."
+        },
+        "disposition": "Useful ready-method reuse for context-preserving action; no newalgorithm claim. One boundedfamily read, no narrowrescuehypothesis.",
+        "boundary": "No runtime/install/corpus/model/sourceaudit/prototype/supplementdeepchain/sharedmaps/state/report edits/winner. Existing tasks retained with honest overlap.",
+        "early_origin_original_before_root": "BREADTH-CONTEXT-TRANSFER,056/057Tableaufilteractions/CUE/mappings; not093queryadaptation or onboarding.",
+        "root_id_correction": "Canonical original option ID is CONTEXT-TRANSFER; no BREADTH-CONTEXT-TRANSFER family exists in087index."
+      }
+    }
+  ],
+  "primary_sources": [
+    {
+      "title": "Automatic Reliability Testing For Cluster Management Controllers",
+      "method": "Sieve",
+      "authors": "Xudong Sun, Wenqing Luo, Jiawei Tyler Gu, Aishwarya Ganesan, Ramnatthan Alagappan, Michael Gasch, Lalith Suresh, Tianyin Xu",
+      "publication": "OSDI 2022, pp.143–159, USENIX; конференция 11–13 июля 2022. Это опубликованная историческая работа, не работа 2025–2026.",
+      "landing_url": "https://www.usenix.org/conference/osdi22/presentation/sun",
+      "primary_pdf": "https://www.usenix.org/system/files/osdi22-sun.pdf",
+      "fetched_on": "2026-11-22",
+      "read_scope": [
+        "Страница USENIX: библиографические сведения и ссылка на основной PDF.",
+        "Основной PDF: abstract; §3 overview и §3.1, строки web extraction 300–427; §3.2 и начало §3.3, 558–587; правила stale/unobserved и начало causality pruning, 630–696.",
+        "§3.6.1–3.6.2 и §3.7, 772–857; §5 introduction/Table2, 897–934; §5.3, 1185–1197; §7, 1231–1252. Это выбранные фрагменты, не полное чтение всех алгоритмических правил или всей оценки."
+      ],
+      "source_facts": {
+        "task_and_operation": "Разработчик контроллера задаёт manifest и end-to-end workloads. Sieve записывает опорные API-события и изменения cluster state; из них создаёт планы с условием срабатывания и вмешательством. Промежуточное, устаревшее или пропущенное наблюдение создаётся остановкой/перезапуском, задержкой либо изменением соединения. Неэффективные планы отсеиваются.",
+        "oracle_and_representation": "Сравниваются конечные объекты/поля и сводки создающих/удаляющих операций; точный порядок событий не требуется. Несколько опорных запусков выявляют недетерминированные поля для маскирования; объекты с нестабильной идентификацией исключаются.",
+        "evaluation": "Авторы изучили 10 Kubernetes-контроллеров, по 2–5 workloads: сообщили 46 новых bugs, 35 подтверждений и 22 исправления на момент статьи. В §5.3: 8 ложных тревог из 227 test failures, а не 3.5% всех возможных дефектов.",
+        "limits": "Метод зависит от state-reconciliation и наблюдаемого интерфейса. Авторы признают false positives/negatives; маски и невидимые application states могут скрывать ошибки. Охват зависит от workloads."
+      },
+      "artifact_visibility": "Статья указывает публичный https://github.com/sieve-project/sieve . Репозиторий и текущая исполняемость здесь не проверялись; не утверждается готовность локального runtime."
+    },
+    {
+      "title": "Coupling Guidance and Progressiveness in Visual Analytics",
+      "authors": "Pérez-Messina,Angelini,Ceneda,Tominski,Miksch",
+      "url": "https://onlinelibrary.wiley.com/doi/full/10.1111/cgf.70115",
+      "publication": "Computer Graphics Forum44(3),e70115; first published24May2025.",
+      "read_scope": "§1–2representation;§3.3MDSteer;§4.4DoRIAH;§5limitations. Author PDF timed out; publisher full text read.",
+      "representation_and_steps": "Separate a user, a progressive computation and guidance. Relate guidance degrees (orienting/directing/prescribing) to progression maturity. In MDSteer, selected bins receive ongoing MDS computation while other regions become inactive; maturity becomes local. DoRIAH uses greedy image-set construction with user accept/reject constraints. The proposed DoRIAH+ moves from early interest cues to candidate images to complete selection, allowing adjustment of guidance strength.",
+      "task_example": "Experts curate archival-image sets covering area/time under limited resources. This differs from estimating an aggregate with a fixed confidence interval.",
+      "evaluation_scope": "Conceptual model illustrated through two system case analyses/design applications, not a new controlled user-benefit experiment. DoRIAH+ is proposed redesign; source notes calibration/interpretability risks. No statistical error guarantee, SQL fragment support or deployable adapter established."
+    },
+    {
+      "title": "B2: Bridging Code and Interactive Visualization in Computational Notebooks",
+      "url": "https://vis.csail.mit.edu/pubs/b2.pdf",
+      "official_companion": "https://vis.csail.mit.edu/pubs/b2/",
+      "date_status": "UIST2020 October20–23; DOI10.1145/3379337.3415851 printedpaper. Historical2020method, notrecentcrawlerdate.",
+      "read_scope": "Actual14-pagePDF: systemdesign481–586/Listings1–2, reactivecells668–682, study683–738 and selected qualitative754–769; introductorywildfiredemo context. No supplementalalgorithm/codeaudit.",
+      "actual_mechanism_task_eval": "Instrumented dataframe queryAST is shared representation. Common-parent lineage links views; selection becomes filter on base rows, then target grouping reapplies. APIs return selected dataframe, querycode and selectionhistory; reactivecells recompute. Study:7first-useparticipants (6students,1industry),30min tutorial,3analysis tasks, logs/thinkaloud/ratings; no randomizednativebaseline comparison established here. Source participant reused selecteddata for customcode/plots.",
+      "readiness_limit": "Research notebookextension advertisedopen-source; currentinstallation/APIcompatibility not checked. Datascience-library wrapper is described; arbitraryPandas/SQL/UDF lineage not established. Supplementarytechnicalscope not read.",
+      "source_claim_scope": "Lineage-drivenselection transfer is implemented mechanism. Paperdemo is illustrative; study taskactivity is observedsourceevidence. No claim recoveringbusinessintent or statisticalrepresentativeness."
+    }
+  ],
+  "comparison": [
+    {
+      "task": "DB-test triage / соседнее recovery testing",
+      "source": "Sieve,OSDI2022",
+      "mechanism": "Из опорных событий получить допустимые perturbation plans и сравнить состояние/эффекты после вмешательства.",
+      "transfer_limit": "Только при явном interruption/recovery contract. Это соседний механизм тестирования, не подтверждённая причина произвольного flaky DB-test.",
+      "strong_baseline": "Готовый event-triggered fault runner с теми же точками, состоянием, masks и требованиями."
+    },
+    {
+      "task": "Работа с неполным ответом",
+      "source": "Coupling Guidance and Progressiveness,CGF2025",
+      "mechanism": "По мере появления результатов менять направление вычисления и степень помощи; различать local/global progress.",
+      "transfer_limit": "Conceptual model и case analyses, не новый controlled benefit study. Локальная зрелость/visual stability не статистическая точность.",
+      "strong_baseline": "Готовая steerable progressive visualization с теми же partial states и manual region selection."
+    },
+    {
+      "task": "Перенос контекста между видами и кодом",
+      "source": "B2,UIST2020",
+      "mechanism": "Shared queryAST/lineage превращает brushing в base filter, пересчитывает target grouping и отдаёт selected data/query code.",
+      "transfer_limit": "Поддержанный lineage fragment, не arbitrary SQL/UDF или связывание одноимённых колонок. Study не рандомизированное сравнение с native workflow.",
+      "strong_baseline": "Прямой B2/BI selection-to-code или ручной query с теми же mapping и lineage."
+    }
+  ],
+  "evidence": [
+    "evidence/096-db-test-method-breadth.json",
+    "evidence/096-partial-answer-method-breadth.json",
+    "evidence/096-context-transfer-method-breadth.json",
+    "evidence/096-rotation-review-root.json",
+    "evidence/096-evaluation-gate-correction-root.json"
+  ],
+  "selected": null,
+  "ranked": false,
+  "experimental_execution": "None",
+  "source_age_note": "2022,2025,2020; all locally additional sources, not all recent work.",
+  "next_action": "Refresh the readable broad087 landscape with088–096 evidence, keeping original9option/10family IDs and historical overlaps. Incorporate new human/scientific/retrieval/synthesis/progressive/testing mechanisms,095actual task fit/misfit,091ready coverage and096controlled-evaluation correction. Preserve direct-current-project vs adjacent vs substantial reframe, documented source job vs authored transfer, ready method vs unverified artifact and empirical benefit. Do not treat latestthree or number of sources as shortlist/novelty. Produce concise user-facing comparison with trace links, derive any record counts from actual selected origin scope rather than inventing a theme count. No new source hunt, winner, topic change or automatic runtime/prototype/depth chain; choose next broad gap only after integration."
+}

@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-22T00:17:26.722122+00:00",
+  "scope": "Static TokenProbe and reused GuardProbe review; runtime not inferred",
+  "integrity": {
+    "harness_hashes_match": true,
+    "source_hashes_match": true,
+    "019_helpers_identical": true
+  },
+  "reviewed_properties": [
+    "Immutable record with defensively copied relation tuple and IdentityHashMap token-to-owner registry.",
+    "Generation obtained from granted target lock holding virtualtransaction.",
+    "C03 preserves exact initial token reference, commits, observes via second connection, then first owner SQL is LOCK.",
+    "consume returns before dispatch branch on explicit token REJECT; counter increments occur after per-phase ADMIT.",
+    "C02 guard and issuance precede control savepoint.",
+    "Fresh C03 recovery invokes actual analyze again and issues distinct token."
+  ],
+  "limits": [
+    "Missing lock or malformed catalog may throw before structured REJECT; not a universal rejection API.",
+    "dispatch accepts internal sql argument separate from hashed original/candidate; fixed internal caller builds original/candidate/bag SQL. Not an exposed arbitrary-SQL execution API.",
+    "State is static and schedule serial, one owner per JVM; no claim concurrent connection consumers.",
+    "Only generation mismatch is deliberately exercised as token rejection; other field checks are not independent negative controls."
+  ]
+}

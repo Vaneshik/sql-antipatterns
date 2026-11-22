@@ -1,0 +1,1 @@
+Superseded setup attempt: JDK-only PATH intentionally made python3 unavailable before the task clarification. Preserved for bookkeeping. Do not count its property-worker failure as an Analyzer feature/admission failure. Exact inputs unchanged; rerun normal image environment follows.

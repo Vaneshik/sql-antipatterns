@@ -1,0 +1,39 @@
+{
+  "repository": "https://github.com/declare-lab/IDEAgent",
+  "pin": "86ff58ff9065600f4bd81eb415a1b3565130b11b",
+  "selected_file_limit": 8,
+  "selected_file_count": 8,
+  "method": "Connected GitHub search_commits/fetch_file; git ls-remote read-only HEAD/main verification; public GitHub git-tree API fallback because connector lacks repository tree endpoint. No repository clone.",
+  "actual_observation_commands": [
+    {
+      "argv": [
+        "git",
+        "ls-remote",
+        "https://github.com/declare-lab/IDEAgent.git",
+        "HEAD",
+        "refs/heads/main"
+      ],
+      "exit_code": 0,
+      "record": "revision-observation.json"
+    },
+    {
+      "http_get": "https://api.github.com/repos/declare-lab/IDEAgent/git/trees/86ff58ff9065600f4bd81eb415a1b3565130b11b?recursive=1",
+      "record": "tree.json",
+      "truncated": false,
+      "entries": 101
+    },
+    {
+      "action": "Python stdlib SHA256 and git-blob SHA1 over8captured files; compare connector SHA and pinned tree SHA",
+      "record": "manifest.json",
+      "all_match": true
+    }
+  ],
+  "not_executed": [
+    "pip install -e .",
+    "python scripts/run_ideagent.py --config configs/ideagent.yaml",
+    "python scripts/eval_ideas.py ...",
+    "any captured Python module or provider SDK",
+    "any external benchmark program"
+  ],
+  "private_materials": "No environment/secret files read, no keys inspected/requested, no provider calls."
+}

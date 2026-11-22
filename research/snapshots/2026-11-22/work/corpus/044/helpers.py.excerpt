@@ -1,0 +1,59 @@
+1317:     ) -> list[Any]:
+1318:         # denormalize column name before querying for values
+1319:         # unless disabled in the dataset configuration
+1320:         db_dialect = self.database.get_dialect()
+1321:         column_name_ = (
+1322:             self.database.db_engine_spec.denormalize_name(db_dialect, column_name)
+1323:             if denormalize_column
+1324:             else column_name
+1325:         )
+1326:         cols = {col.column_name: col for col in self.columns}
+1327:         target_col = cols[column_name_]
+1328:         tp = self.get_template_processor()
+1329:         tbl, cte = self.get_from_clause(tp)
+1330: 
+1331:         qry = (
+1332:             sa.select(
+1333:                 # The alias (label) here is important because some dialects will
+1334:                 # automatically add a random alias to the projection because of the
+1335:                 # call to DISTINCT; others will uppercase the column names. This
+1336:                 # gives us a deterministic column name in the dataframe.
+1337:                 [target_col.get_sqla_col(template_processor=tp).label("column_values")]
+1338:             )
+1339:             .select_from(tbl)
+1340:             .distinct()
+1341:         )
+1342:         if limit:
+1343:             qry = qry.limit(limit)
+1344: 
+1345:         if self.fetch_values_predicate:
+1346:             qry = qry.where(self.get_fetch_values_predicate(template_processor=tp))
+1347: 
+1348:         rls_filters = self.get_sqla_row_level_filters(template_processor=tp)
+1349:         qry = qry.where(and_(*rls_filters))
+1350: 
+1351:         with self.database.get_sqla_engine() as engine:
+1352:             sql = str(qry.compile(engine, compile_kwargs={"literal_binds": True}))
+1353:             sql = self._apply_cte(sql, cte)
+1354:             sql = self.database.mutate_sql_based_on_config(sql)
+1355: 
+1356:             # pylint: disable=protected-access
+1357:             if engine.dialect.identifier_preparer._double_percents:
+1358:                 sql = sql.replace("%%", "%")
+1359: 
+1360:             df = pd.read_sql_query(sql=sql, con=engine)
+1361:             # replace NaN with None to ensure it can be serialized to JSON
+1362:             df = df.replace({np.nan: None})
+1363:             return df["column_values"].to_list()
+1364: 
+1365:     def get_timestamp_expression(
+1366:         self,
+1367:         column: dict[str, Any],
+1368:         time_grain: Optional[str],
+1369:         label: Optional[str] = None,
+1370:         template_processor: Optional[BaseTemplateProcessor] = None,
+1371:     ) -> Union[TimestampExpression, Label]:
+1372:         """
+1373:         Return a SQLAlchemy Core element representation of self to be used in a query.
+1374: 
+1375:         :param column: column object

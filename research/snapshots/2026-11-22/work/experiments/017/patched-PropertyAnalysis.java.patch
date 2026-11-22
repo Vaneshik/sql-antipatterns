@@ -1,0 +1,86 @@
+--- pinned/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java
++++ patched/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java
+@@ -33,13 +33,21 @@
+ 
+     private static final ObjectMapper JSON = new ObjectMapper();
+     private static final Path WORKER = extractWorker();
++    private static final java.util.concurrent.atomic.AtomicInteger CAPTURE_SEQUENCE=new java.util.concurrent.atomic.AtomicInteger();
+ 
+     static List<Result> analyze(String sql, RelNode plan) {
+         Map<String, Object> nodes = new LinkedHashMap<>();
+         Map<String, Object> schema = new LinkedHashMap<>();
+-        export(plan, nodes, schema);
++        export(plan, nodes, schema, new RelationRegistry());
+         Map<String, Object> request = Map.of("sql", sql, "schema", schema,
+                 "analysis", Map.of("root", plan.getId(), "nodes", nodes));
++        String captureDirectory=System.getProperty("vkr017.requestDir");
++        if (captureDirectory!=null) {
++            try {
++                Files.createDirectories(Path.of(captureDirectory));
++                JSON.writeValue(Path.of(captureDirectory,String.format("request-%03d.json",CAPTURE_SEQUENCE.getAndIncrement())).toFile(),request);
++            } catch (IOException failure) { throw new IllegalStateException("EXP017 actual-request capture failed",failure); }
++        }
+         Process process = null;
+         Path output = null;
+         try {
+@@ -117,7 +125,33 @@
+         return result;
+     }
+ 
+-    private static void export(RelNode rel, Map<String, Object> nodes, Map<String, Object> schema) {
++    private record Registered(String id,PostgresSchema.RelationBinding binding,List<Map<String,Object>> fields,List<List<Integer>> strict) {}
++    private static final class RelationRegistry {
++        private final Map<Long,Registered> byOid=new LinkedHashMap<>();
++        private final Map<List<String>,Long> byName=new LinkedHashMap<>();
++        private String scope,database;
++        Registered bind(TableScan scan,List<Map<String,Object>> fields,List<List<Integer>> strict,Map<String,Object> schema) {
++            var binding=scan.getTable().unwrap(PostgresSchema.RelationBinding.class);
++            if (binding==null) throw new IllegalArgumentException("EXP017 missing actual PostgreSQL relation binding");
++            if (!binding.expectedRowType(scan.getCluster().getTypeFactory()).getFullTypeString().equals(scan.getRowType().getFullTypeString())) throw new IllegalArgumentException("EXP017 binding/scan column shape mismatch");
++            if (scope==null) { scope=binding.loadScope();database=binding.database(); }
++            if (!scope.equals(binding.loadScope()) || !database.equals(binding.database())) throw new IllegalArgumentException("EXP017 mixed binding contexts");
++            Long previousOid=byName.putIfAbsent(binding.resolvedName(),binding.relationOid());
++            if (previousOid!=null && previousOid!=binding.relationOid()) throw new IllegalArgumentException("EXP017 conflicting tuple/OID binding");
++            Registered old=byOid.get(binding.relationOid());
++            if (old!=null) {
++                if (!old.binding().resolvedName().equals(binding.resolvedName()) || !old.binding().columns().equals(binding.columns()) || !old.fields().equals(fields) || !old.strict().equals(strict)) throw new IllegalArgumentException("EXP017 conflicting registry identity/shape/keys");
++                return old;
++            }
++            String id="relation-"+byOid.size();var registered=new Registered(id,binding,List.copyOf(fields),List.copyOf(strict));byOid.put(binding.relationOid(),registered);
++            var identity=new LinkedHashMap<String,Object>();identity.put("relation_id",id);identity.put("binding_scope",binding.loadScope());identity.put("database",binding.database());
++            identity.put("resolved_name",binding.resolvedName());identity.put("relation_oid",binding.relationOid());identity.put("fields",fields);identity.put("columns",binding.columns());
++            identity.put("requested_spellings",binding.requestedSpellings());identity.put("server_version",binding.serverVersion());identity.put("backend_pid",binding.backendPid());identity.put("snapshot",binding.snapshot());
++            schema.put(id,Map.of("strict",strict,"nullable_unique",List.of(),"identity",identity));return registered;
++        }
++    }
++
++    private static void export(RelNode rel, Map<String, Object> nodes, Map<String, Object> schema, RelationRegistry registry) {
+         String id = Integer.toString(rel.getId());
+         if (nodes.containsKey(id)) {
+             return;
+@@ -133,10 +167,13 @@
+             List<String> name = scan.getTable().getQualifiedName();
+             node.put("table", name);
+             List<ImmutableBitSet> keys = scan.getTable().getKeys();
+-            schema.put(name.getLast(), Map.of("strict", keys == null ? List.of() : keys.stream()
+-                    .filter(key -> key.stream().allMatch(index -> !scan.getRowType().getFieldList()
+-                            .get(index).getType().isNullable())).map(ImmutableBitSet::asList).toList(),
+-                    "nullable_unique", List.of()));
++            List<List<Integer>> strict=keys==null ? List.of() : keys.stream()
++                    .filter(key -> key.stream().allMatch(index -> !scan.getRowType().getFieldList().get(index).getType().isNullable())).map(ImmutableBitSet::asList).toList();
++            @SuppressWarnings("unchecked") var fields=(List<Map<String,Object>>)node.get("fields");
++            var registered=registry.bind(scan,fields,strict,schema);var binding=registered.binding();
++            node.put("relation_id",registered.id());node.put("resolved_table",binding.resolvedName());
++            node.put("binding_scope",binding.loadScope());node.put("relation_oid",binding.relationOid());node.put("database",binding.database());
++
+         }
+         if (rel instanceof Project project) {
+             node.put("projects", project.getProjects().stream().map(PropertyAnalysis::expression).toList());
+@@ -161,6 +198,6 @@
+             node.put("all", set.all);
+         }
+         nodes.put(id, node);
+-        rel.getInputs().forEach(input -> export(input, nodes, schema));
++        rel.getInputs().forEach(input -> export(input, nodes, schema, registry));
+     }
+ }

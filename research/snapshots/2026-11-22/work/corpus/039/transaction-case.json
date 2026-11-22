@@ -1,0 +1,66 @@
+{
+  "id": "039-TRANSACTION-DJANGO-29499",
+  "classification": "Accepted ORM concurrency bug; not independent application production incident or SQL rewrite bug",
+  "status": "SOURCE_CHAIN_CLOSED_WITH_PATCH_AND_TEST_READING; NO_LOCAL_RUNTIME",
+  "sources": [
+    {
+      "url": "https://code.djangoproject.com/ticket/29499",
+      "scope_read": "Full report/suggested fix and comments1–13",
+      "facts": "Accepted closed/fixed ticket. Missing-row creation can race with another creator; IntegrityError recovery read did not lock the row before the later save. This allowed a competing update to be overwritten. Maintainers accepted lock consistency as the intended behavior. Historical fix, not a claim current Django is affected."
+    },
+    {
+      "url": "https://github.com/django/django/pull/10252",
+      "scope_read": "Merged status and conversation including author Postgres test claim and reviewer scheduling discussion",
+      "facts": "Merged2018-08-02. Author reports local Postgres test pass and SQLite skip; this is not our runtime. Reviewer discusses limits of sleep-based schedule control."
+    },
+    {
+      "url": "https://github.com/django/django/commit/271542dad1686c438f658aa6220982495db09797",
+      "pin": "271542dad1686c438f658aa6220982495db09797",
+      "scope_read": "query.py diff, Person model unique constraint, new test_creation_in_transaction and release-note diffs",
+      "facts": "Adds lock=True to update_or_create recovery helper invocation; helper uses select_for_update when requested while preserving unlocked default for get_or_create. Test adds unique first_name, concurrent thread and forced creation-conflict path; checks birthday, competing last_name and blocking interval. Backend feature guards required."
+    },
+    {
+      "url": "https://github.com/django/django/commit/6cfe00ee438111af38f1e414bd01976e23b39715",
+      "pin": "6cfe00ee438111af38f1e414bd01976e23b39715",
+      "scope_read": "Complete one-file test diff, test_creation_in_transaction synchronization",
+      "facts": "Later correction uses Event gates and patched Person.save to force branch order despite slow connection creation. Timer still releases save after0.5seconds and a blocking-time assertion remains. Therefore more explicitly coordinated does not mean completely timing-free."
+    }
+  ],
+  "before_after": {
+    "before": "Initial locking read finds no row; another transaction inserts; create fails uniquely; recovery performs ordinary get; rival update may happen before save.",
+    "accepted_change": "Recovery path obtains a row lock and keeps it through save, so the rival update waits and can be the final update.",
+    "actual_layer": "ORM exception/recovery control flow and transaction scope; same-name API paths do not imply same locking obligations.",
+    "not_change": "Not a proposal to mark every IntegrityError retryable or to add FOR UPDATE to all get_or_create calls."
+  },
+  "closure": {
+    "available": [
+      "accepted issue narrative and intended behavior",
+      "merged production patch",
+      "source model/uniqueness and regression-test body",
+      "later test synchronization correction"
+    ],
+    "missing": [
+      "No current local Django test checkout/runtime established",
+      "No independent application dataset or production trace",
+      "No benchmark or developer-effort measurements"
+    ],
+    "source_runtime_claim": "Author reported Postgres test success; tests were read here and not executed.",
+    "sql_fixture": "No byte-for-byte SQL trace published in this record; reconstructing a SQL-only schedule would be AUTHORED adaptation, not exact ORM reproduction."
+  },
+  "consequence_for_038": {
+    "existing_resolution": "Upgrade/use corrected ORM implementation and its regression test; manual two-session schedule remains a strong diagnostic baseline.",
+    "optional_own_extension": "For explicitly supplied transaction/recovery trace, annotate which control-flow branch returned the row and whether the lock survives to save; link a witness to a regression test. This is a proposed context aid, not an implemented checker.",
+    "required_inputs": [
+      "branch-level ORM trace or source API mapping",
+      "transaction/savepoint boundaries and outcomes",
+      "uniqueness constraints",
+      "competing writes and explicit field-preservation expectation"
+    ],
+    "single_query_limit": "One RelNode cannot reveal the missing-row exception branch, intervening competing write or subsequent ORM save.",
+    "incremental_gap": "UNKNOWN: the upstream regression test and manual trace may already provide the same useful action. No global novelty/utility inferred.",
+    "borrowable_test_mechanism": "Explicit synchronization at meaningful create/recovery/save stages, rather than treating a lucky sleep schedule as coverage. Existing prior art, optional future fixture design.",
+    "falsifier": "If identical trace plus upstream test lets reviewers identify the same branch/next action with no additional burden, do not build a new analyzer just to restate the issue."
+  },
+  "no_runtime": true,
+  "product_source_changed": false
+}

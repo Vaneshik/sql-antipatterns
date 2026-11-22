@@ -1,0 +1,21 @@
+{
+  "status": "prefrozen018 contract/corpus independently reviewed; implementation/runtime pending",
+  "checks": {
+    "corpus_hash_matches": true,
+    "contract_hash_matches": true,
+    "cases_T01_T02_T03": true,
+    "T01_no_change": true,
+    "T02_mutates_only_B": true,
+    "T03_path_changes_only_A": true
+  },
+  "oracle_requirements": [
+    "Capture emitted SQL before mutation; compare literal stored output, not regenerated candidate.",
+    "Both variants evaluated on postchange state; no old-row versus new-row comparison.",
+    "Fresh analysis is separate observation, not proof revalidation eliminates all races.",
+    "T03 changes A session path explicitly; B cannot change another session setting."
+  ],
+  "limits": [
+    "This is conditional reuse after an explicitly changed premise, not an unsound proof under its original assumptions.",
+    "No current UI reproduction or general transaction remedy."
+  ]
+}

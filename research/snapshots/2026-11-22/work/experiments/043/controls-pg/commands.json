@@ -1,0 +1,97 @@
+[
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/initdb",
+      "-D",
+      "/tmp/vkr043-controls-4gdgpkxo/data",
+      "-U",
+      "Vkr043MixedCase",
+      "-A",
+      "trust",
+      "--no-locale",
+      "--encoding=UTF8"
+    ],
+    "exit": 0,
+    "capture": "initdb"
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/pg_ctl",
+      "-D",
+      "/tmp/vkr043-controls-4gdgpkxo/data",
+      "-l",
+      "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/043/controls-pg/server.log",
+      "-w",
+      "start"
+    ],
+    "exit": 0,
+    "capture": "start"
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/psql",
+      "-X",
+      "-A",
+      "-t",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-h",
+      "/tmp/vkr043-controls-4gdgpkxo/socket",
+      "-p",
+      "56443",
+      "-U",
+      "Vkr043MixedCase",
+      "-d",
+      "postgres",
+      "-c",
+      "SELECT version(),current_setting('listen_addresses');"
+    ],
+    "exit": 0,
+    "capture": "version"
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/psql",
+      "-X",
+      "-A",
+      "-t",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-h",
+      "/tmp/vkr043-controls-4gdgpkxo/socket",
+      "-p",
+      "56443",
+      "-U",
+      "Vkr043MixedCase",
+      "-d",
+      "postgres",
+      "-f",
+      "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/043/controls-pg/controls.sql"
+    ],
+    "exit": 0,
+    "capture": "controls"
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/pg_ctl",
+      "-D",
+      "/tmp/vkr043-controls-4gdgpkxo/data",
+      "-m",
+      "fast",
+      "-w",
+      "stop"
+    ],
+    "exit": 0,
+    "capture": "stop"
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/pg_ctl",
+      "-D",
+      "/tmp/vkr043-controls-4gdgpkxo/data",
+      "status"
+    ],
+    "exit": 3,
+    "capture": "stopped-status"
+  }
+]

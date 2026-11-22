@@ -1,0 +1,77 @@
+{
+  "at": "2026-11-22T01:13:05.587688+00:00",
+  "idea": "IDEA003 admissibility-horizon utility",
+  "status": "Bounded primary-source challenge: no concrete new mechanism established; useful evaluation question, not yet method contribution",
+  "scope": "Five close sources max; no runtime, heldout SQL, main/state/source changes",
+  "sources": [
+    {
+      "id": "S1-PG-PREPARE",
+      "url": "https://www.postgresql.org/docs/18/sql-prepare.html",
+      "read_scope": "Fresh Description27–32 and Notes48–63",
+      "supported": "Custom/generic plan tradeoff amortizes replanning against execution quality. Automatic policy samples five custom executions then compares estimated costs; DDL/statistics/search_path can force reparsing/replanning.",
+      "comparison": "Planning overhead/reuse lifetime already operational concerns. Source does not describe external proof-cost horizon optimization, but this absence in docs is no global absence result."
+    },
+    {
+      "id": "S2-SEMANTIC-OPT-COST",
+      "url": "https://experts.umn.edu/en/publications/a-formal-model-of-trade-off-between-optimization-and-execution-co/",
+      "doi": "https://doi.org/10.1016/0169-023X(92)90034-9",
+      "read_scope": "Author institution primary publication record abstract31–33 and metadata/keywords; full21pagearticle not read",
+      "supported": "1992 work explicitly studies optimization versus execution costs for semantic integrity constraints and a heuristic minimizing their weighted sum; stopping rule listed.",
+      "comparison": "Adding constraint/proof reasoning time to optimization objective is not by itself a new idea. Cannot assert exact mathematical stopping policy from abstract."
+    },
+    {
+      "id": "S3-BUDGET-AWARE-QT",
+      "url": "https://arxiv.org/html/2404.00137v1",
+      "read_scope": "Fresh §§2.1–2.2,3.1–3.2, introduction68 and evaluation159–177",
+      "supported": "Explicit tuning/workload budgets; strategies include round robin, cost prioritization, bandits and improvement rate; duplicate-plan cache and early stopping avoid wasted evaluation. Authors motivate recurring workloads to amortize tuning.",
+      "comparison": "Budget allocation, repeated-use amortization and early termination established. Evaluated tuning budget counts trial execution time; cannot pretend it already directly evaluates external SQL proof/certificate invalidation."
+    },
+    {
+      "id": "S4-VERIFICATION-CACHE",
+      "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/12/krml245.pdf",
+      "title": "Fine-grained Caching of Verification Results",
+      "read_scope": "Fresh abstract/intro,§2.2 priorities physicalpage6,§3.0 statement/dependency checksums physicalpage7–8",
+      "supported": "Caches verification outcomes with dependency tracking, prioritizes obligations after edits and reuses unaffected results to reduce proof work.",
+      "comparison": "Proof-cost reduction and invalidation-aware reuse are established mechanisms. Read sections do not optimize expected SQL execution savings before transaction expiry; not evidence nobody does."
+    },
+    {
+      "id": "S5-DYNAMIC-PLANS",
+      "url": "https://doi.org/10.1145/67544.66960",
+      "title": "Dynamic query evaluation plans, Graefe/Ward1989",
+      "read_scope": "Publisher primary search-result abstract and metadata only; direct DOI open403 so no full-paper reading claimed",
+      "supported": "Abstract explicitly connects plan optimality to validity of parameter/resource/data assumptions over repeated use and seeks criteria for reoptimization.",
+      "comparison": "Assumption lifetime and reoptimization timing are longstanding topics. Exact algorithm and any stochastic horizon model not audited."
+    }
+  ],
+  "formal_accounting_baseline": {
+    "constant_case": "If setupA and per-usevalidationV are paid, candidateexecutionC versus originalO over n valid uses: net=n*(O-C-V)-A. Simple break-even is n*(O-C)>A+Vtotal; count only uses before admission expiry.",
+    "explicit_components": "A includes catalog load, frontend, worker startup, property/proof, source rewrite, measurement/preflight as actually paid. Vtotal includes repeated eligibility/context/token checks. Separate cold/warm lifecycle and failed analysis.",
+    "random_horizon": "A survival-weighted expectation E[sum over admitted uses before H of (Oi-Ci-Vi)]-A is a direct extension of cost accounting, not alone a novel algorithm. State distribution and conditioning assumptions; no invented execution count after COMMIT.",
+    "safety_boundary": "Utility never permits using a rewrite outside its correctness/admission contract. Invalidation hazard affects expected benefit, not probability of safely ignoring invalidation.",
+    "endogeneity": "Do not treat added lock holding time as free extra horizon: it can block DDL and consume transaction/resources. Validation/proof latency can itself consume horizon or alter workload timing."
+  },
+  "closest_simple_baselines": [
+    "Never analyze; execute original. Relevant conditionally when actual matched setup/validation costs dominate admissible execution savings;023 was not a timing study and does not establish such costs.",
+    "Always analyze once per valid epoch then validate every use; same cache and invalidation policy for all arms.",
+    "Oracle-known horizon break-even with measured setup/validation/savings, lower bound reference not deployable policy.",
+    "Conservative known remaining transaction-use count break-even; unknown horizon => abstain or explicit fixed-budget rule.",
+    "Empirical plug-in horizon prediction from past epoch lengths plus lower-confidence savings bound, same features/cache as candidate; expose prediction errors and cold start.",
+    "Budget-aware prioritization/early-stop plus dependency-aware proof cache (S3/S4 components), so proposed advantage cannot merely come from caching or limiting search."
+  ],
+  "challenge_conclusion": {
+    "negative": "Current IDEA003 specifies a payoff inequality and an expiry boundary. Those combine established optimization/execution cost tradeoffs, budget-aware tuning and invalidation-aware reuse. No source-backed distinct algorithm or guarantee found in the current proposal.",
+    "not_proven": "No claim all five sources jointly implement exact externalSQL certificate horizon policy; incomplete reading cannot establish absence or novelty.",
+    "concrete_mechanism_bar": "A genuine candidate would need an implementable policy for scheduling/aborting specific proof or metadata tasks under uncertain admissibility horizons, using task-dependent proof success/cost and dependency-specific invalidation, with a demonstrable advantage or guarantee over the same-feature horizon-awarebreak-even baseline. Merely naming hazard prediction or adding E[n] is insufficient.",
+    "current_evidence_gap": "No measured predictable horizon process, heterogeneous task choice, reliable task success/cost model, or strong-baseline failure currently established. Therefore do not build such scheduler solely to manufacture novelty."
+  },
+  "potential_killing_checks": [
+    "Write candidate pseudocode with available observations only. If its choice is exactly thresholding n or E[n] times measured savings against setup+validation, classify as baseline implementation/evaluation rather than new method.",
+    "Give both candidate and simple plug-in baseline identical horizon information, proof cache, lifecycle and per-use validation. If different decisions disappear, any previous benefit was feature/cache confounding.",
+    "If at most one analysis task exists and horizon is known, threshold already solves the elementary decision. Demonstrate a nontrivial task-choice/cancellation setting before claiming scheduling innovation.",
+    "If transaction boundary implies one/few uses and measuredA exceeds maximum attainable savings, report dominated utility; do not extend lock/epoch or assume many executions to force positive result.",
+    "If forecasts use future schema/session changes, actual totalepoch length or heldout timing outcomes unavailable at decision time, result is oracle leakage.",
+    "If claimed savings omit failures/timeouts, initial measurement, invalidation-triggeredreanalysis or extra lock delay, utility claim unsupported."
+  ],
+  "recommended_next_step": "Freeze a small decision-only specification using already measured costs and explicit valid-use counts; challenge it against deterministic break-even before any new runtime. On current evidence, retain IDEA003 as practical utility evaluation with negative novelty status. Resume mechanism research only after a specific baseline failure is identified.",
+  "limits": "Primary scope is frozen above; no extra broad scouting. SourceS2 abstract-only andS5 abstract-only openly limited; numerical competitor results are not reproduced or transferred."
+}

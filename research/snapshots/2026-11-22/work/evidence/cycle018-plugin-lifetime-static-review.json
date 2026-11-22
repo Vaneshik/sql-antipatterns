@@ -1,0 +1,38 @@
+{
+  "status": "static plugin call-path audit; no live DBeaver execution",
+  "source_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "source_hashes": {
+    "EditorSnapshot.java": "608c742eeb5b0652f9a711a0c92fa676eb801d3089f98e064c2dc82d122eb60c",
+    "AnalysisView.java": "e9275f4bdf582c3a92e3246060b17adc4783abc58dfee22ec25af8d874f4714f",
+    "AnalyzeHandler.java": "cbcaf4e6e466e4adb22c8ce83f4bc1d6a660c3770689c84fc92d947e6fc7df79"
+  },
+  "observations": [
+    {
+      "file": "EditorSnapshot.java",
+      "method": "isCurrent",
+      "fact": "Checks editor/document/full text, execution context object identity, connectivity and default catalog/schema object identities."
+    },
+    {
+      "file": "EditorSnapshot.java",
+      "method": "apply",
+      "fact": "Calls isCurrent before replacing document text inside undo compound change; no catalog query or Analyzer invocation in this method."
+    },
+    {
+      "file": "AnalysisView.java",
+      "method": "apply selection listener",
+      "fact": "Passes stored advice.optimized().sql() to source.apply; replacement does not execute SQL."
+    },
+    {
+      "file": "AnalyzeHandler.java",
+      "method": "background job run",
+      "fact": "Opens META JDBC session, loads PostgresSchema, analyzes source SQL and asynchronously publishes advice."
+    }
+  ],
+  "inference": "The inspected apply path rechecks editor/context freshness but does not itself revalidate database key constraints. This makes lifetime experiments relevant to the recommendation contract.",
+  "limits": [
+    "No proof that DBeaver live context objects stay unchanged after external DDL or SQL SET search_path.",
+    "No live stale-advice application or wrong-result execution demonstrated.",
+    "Do not claim absence of platform listeners outside the inspected code, or automatic SQL execution.",
+    "Cycle018 remains JDBC lifetime experiment; UI reproduction would require separate evidence."
+  ]
+}

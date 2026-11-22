@@ -1,0 +1,136 @@
+{
+  "case" : "O03",
+  "program" : "P1-aggregate-removal",
+  "programsSha256" : "f505b17c17351fd2248255dab098ba27898874d76cf68fb510c5ea43c2088c71",
+  "sql" : "SELECT ABS(k) AS magnitude FROM vkr007_03.numbers WHERE k >= 0 GROUP BY ABS(k)",
+  "baselineSha256" : "050ab6e3fea2b231d8bbad5070c990f745729d73747035606ad6be05c805a02b",
+  "calciteBinaryPath" : "/root/.m2/repository/org/apache/calcite/calcite-core/1.42.0/calcite-core-1.42.0.jar",
+  "calciteBinarySha256" : "2ed5489201baab842001c95f939a0829849cf3cdaed9cdbf4b9078633c35792b",
+  "metadataParity" : [ {
+    "schema" : "vkr007_03",
+    "table" : "numbers",
+    "equal" : true,
+    "rowType" : "RecordType(INTEGER NOT NULL k) NOT NULL",
+    "keys" : [ [ 0 ] ]
+  } ],
+  "beforePlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(magnitude=[ABS($0)])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_03, numbers]])\n",
+  "initialPlanParity008" : true,
+  "beforeMetadata" : {
+    "nodes" : [ {
+      "id" : 10,
+      "type" : "LogicalAggregate",
+      "rowType" : "RecordType(INTEGER NOT NULL magnitude) NOT NULL",
+      "fields" : [ "magnitude" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ],
+      "groupSet" : [ 0 ],
+      "inputGroupColumnsUnique" : false,
+      "aggCalls" : [ ]
+    }, {
+      "id" : 9,
+      "type" : "LogicalProject",
+      "rowType" : "RecordType(INTEGER NOT NULL magnitude) NOT NULL",
+      "fields" : [ "magnitude" ],
+      "allColumnsUnique" : false,
+      "uniqueKeys" : [ ],
+      "predicates" : [ ],
+      "projects" : [ "ABS($0)" ]
+    }, {
+      "id" : 8,
+      "type" : "LogicalFilter",
+      "rowType" : "RecordType(INTEGER NOT NULL k) NOT NULL",
+      "fields" : [ "k" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ">=($0, 0)" ]
+    }, {
+      "id" : 7,
+      "type" : "LogicalTableScan",
+      "rowType" : "RecordType(INTEGER NOT NULL k) NOT NULL",
+      "fields" : [ "k" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ]
+    } ]
+  },
+  "ruleConfigs" : [ {
+    "selectedId" : "AGGREGATE_REMOVE",
+    "rule" : "AggregateRemoveRule",
+    "class" : "org.apache.calcite.rel.rules.AggregateRemoveRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  }, {
+    "selectedId" : "PROJECT_MERGE",
+    "rule" : "ProjectMergeRule",
+    "class" : "org.apache.calcite.rel.rules.ProjectMergeRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  }, {
+    "selectedId" : "PROJECT_REMOVE",
+    "rule" : "ProjectRemoveRule",
+    "class" : "org.apache.calcite.rel.rules.ProjectRemoveRule",
+    "builderAggregateUnique" : false,
+    "builderSimplify" : true,
+    "builderConfig" : "Config{bloat=100, dedupAggregateCalls=true, pruneInputOfAggregate=true, preventEmptyFieldList=true, pushJoinCondition=false, simplify=true, simplifyLimit=true, simplifyValues=true, aggregateUnique=false, convertCorrelateToJoin=true, removeRedundantDistinct=false}"
+  } ],
+  "selectedProgram" : {
+    "id" : "P1-aggregate-removal",
+    "ordered_rules" : [ "AGGREGATE_REMOVE", "PROJECT_MERGE", "PROJECT_REMOVE" ],
+    "purpose" : "direct metadata-based removal baseline"
+  },
+  "attemptEvents" : [ {
+    "rule" : "AggregateRemoveRule",
+    "before" : true,
+    "matchedRootType" : "LogicalAggregate"
+  }, {
+    "rule" : "AggregateRemoveRule",
+    "before" : false,
+    "matchedRootType" : "LogicalAggregate"
+  } ],
+  "productionEvents" : [ ],
+  "afterPlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(magnitude=[ABS($0)])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_03, numbers]])\n",
+  "afterMetadata" : {
+    "nodes" : [ {
+      "id" : 16,
+      "type" : "LogicalAggregate",
+      "rowType" : "RecordType(INTEGER NOT NULL magnitude) NOT NULL",
+      "fields" : [ "magnitude" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ],
+      "groupSet" : [ 0 ],
+      "inputGroupColumnsUnique" : false,
+      "aggCalls" : [ ]
+    }, {
+      "id" : 14,
+      "type" : "LogicalProject",
+      "rowType" : "RecordType(INTEGER NOT NULL magnitude) NOT NULL",
+      "fields" : [ "magnitude" ],
+      "allColumnsUnique" : false,
+      "uniqueKeys" : [ ],
+      "predicates" : [ ],
+      "projects" : [ "ABS($0)" ]
+    }, {
+      "id" : 12,
+      "type" : "LogicalFilter",
+      "rowType" : "RecordType(INTEGER NOT NULL k) NOT NULL",
+      "fields" : [ "k" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ">=($0, 0)" ]
+    }, {
+      "id" : 7,
+      "type" : "LogicalTableScan",
+      "rowType" : "RecordType(INTEGER NOT NULL k) NOT NULL",
+      "fields" : [ "k" ],
+      "allColumnsUnique" : true,
+      "uniqueKeys" : [ [ 0 ] ],
+      "predicates" : [ ]
+    } ]
+  },
+  "planTextChanged" : false,
+  "status" : "completed"
+}

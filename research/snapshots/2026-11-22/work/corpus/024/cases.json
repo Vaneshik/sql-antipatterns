@@ -1,0 +1,55 @@
+{
+  "source_repo_sha": "f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4",
+  "source_tsv_sha": "2e28747213589da7dd74bbe637c92aea9d07e7917fcb13ce2e870f00a8b1b28b",
+  "selection_unchanged": true,
+  "cases": [
+    {
+      "id": "redmine:64",
+      "app": "redmine",
+      "split": "heldout",
+      "source_description": "Predicate pushdown",
+      "commit_url": "https://github.com/redmine/redmine/commit/402d73914634e0e0a2ec06cc94e7b3ec13275546",
+      "before_sql": "SELECT * FROM projects WHERE projects.status <> 'ARCHIVED' AND projects.id IN (SELECT em.project_id FROM enabled_modules em WHERE em.name = 'default')",
+      "after_sql": "SELECT * FROM projects WHERE projects.status <> 'ARCHIVED' AND EXISTS (SELECT 1 AS one FROM enabled_modules em WHERE em.project_id = projects.id AND em.name = 'default')",
+      "before_sha256": "740ca72292cbc93e71a99a87e9aafa119fc9569be9bea47a99023abbc3c3aabc",
+      "after_sha256": "130222bacc37846594daa7f8a880cc0dff44097a9fa71fa5c33e070286b900f0",
+      "semantic_label_origin": "sourcepairprovenanceonly;agent/rawcontextadjudicationseparate"
+    },
+    {
+      "id": "diaspora:57",
+      "app": "diaspora",
+      "split": "heldout",
+      "source_description": "Join Elimination",
+      "commit_url": "https://github.com/diaspora/diaspora/commit/24fffc022096da41ac0dccc1ceae0ed59839ad76",
+      "before_sql": "SELECT posts.* FROM people INNER JOIN posts ON posts.author_id = people.id INNER JOIN aspect_visibilities ON aspect_visibilities.shareable_id = posts.id INNER JOIN aspects ON aspects.id = aspect_visibilities.aspect_id WHERE people.id = 1 AND aspects.id IN (1)",
+      "after_sql": "SELECT posts.* FROM people INNER JOIN posts ON posts.author_id = people.id INNER JOIN aspect_visibilities ON aspect_visibilities.shareable_id = posts.id WHERE people.id = 1 AND aspect_visibilities.aspect_id IN (1)",
+      "before_sha256": "8a78ec326afc0e8b27b0138057492d8dee81f16006283d5995f335e860869b71",
+      "after_sha256": "17ea5b644e73605faf51469c26df4488051163cd16f6ec307e0d0ae296d4b6be",
+      "semantic_label_origin": "sourcepairprovenanceonly;agent/rawcontextadjudicationseparate"
+    },
+    {
+      "id": "redmine:65",
+      "app": "redmine",
+      "split": "heldout",
+      "source_description": "Subquery to join",
+      "commit_url": "https://github.com/redmine/redmine/commit/10b3e3e32394216fd8700635e71fd25ea52dfda1",
+      "before_sql": "SELECT * FROM issues WHERE root_id IN (SELECT root_id FROM issues WHERE id IN (1)) ORDER BY id",
+      "after_sql": "SELECT DISTINCT * FROM issues i1 INNER JOIN (SELECT root_id FROM issues WHERE id IN (1)) i2 ON i1.root_id = i2.root_id ORDER BY id",
+      "before_sha256": "3a83415413affdb42fc4f48555792123cca1531d64e504d1edb6c4b052f568fb",
+      "after_sha256": "8610f1f8742b19ae9d81e7987dbd68c7b173eb2f5d84a11ce402f363f18aef72",
+      "semantic_label_origin": "sourcepairprovenanceonly;agent/rawcontextadjudicationseparate"
+    },
+    {
+      "id": "solidus:79",
+      "app": "solidus",
+      "split": "development",
+      "source_description": "Join Elimination",
+      "commit_url": "https://github.com/solidusio/solidus/commit/6a5f22c054fa3f0e6ef9a6bbc47502191336a170",
+      "before_sql": "SELECT DISTINCT p.* FROM spree_promotions p INNER JOIN spree_orders_promotions op ON p.id = op.promotion_id INNER JOIN spree_orders o ON op.order_id = o.id",
+      "after_sql": "SELECT DISTINCT p.* FROM spree_promotions p INNER JOIN spree_orders_promotions op ON p.id = op.promotion_id",
+      "before_sha256": "a4f7a2d063ee5a63cef80f5659f3c4733dfa945e9fc3926261cf35ac9ccd7ef4",
+      "after_sha256": "18bd2d2d1e03c84fae0fc58977aeef163f20965934d6a56a9fbd743ecae6b29d",
+      "semantic_label_origin": "sourcepairprovenanceonly;agent/rawcontextadjudicationseparate"
+    }
+  ]
+}

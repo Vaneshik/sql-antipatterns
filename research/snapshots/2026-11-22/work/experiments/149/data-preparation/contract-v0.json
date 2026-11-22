@@ -1,0 +1,17 @@
+{
+  "status": "AUTHORED independently fixed before execution outputs",
+  "schema": [["id","int64"],["region","string"],["day","string"],["amount","int64"],["value","double"],["category","string"]],
+  "rows": [[1,"N","2026-01-01",10,1.25,"A"],[2,"S","2026-01-01",20,2.5,"B"],[3,"N","2026-01-02",30,null,"A"],[4,"S","2026-01-02",null,4.0,"B"],[1,"N","2026-01-01",10,1.25,"A"],[5,"N","2026-01-02",null,5.0,"C"],[6,"S","2026-01-03",-5,-0.5,null],[7,"S","2026-01-03",15,3.0,"C"]],
+  "expected": {
+    "region_aggregate": [["N",4,50,2],["S",4,30,3]],
+    "day_aggregate": [["2026-01-01",3,40],["2026-01-02",3,30],["2026-01-03",2,10]],
+    "filtered": [[3,"N",30],[7,"S",15]],
+    "joined": [["N",100],["S",120]],
+    "null_counts": [[2,1,1]],
+    "row_count": 8,
+    "duplicate_id1_count": 2
+  },
+  "dimension": [["A",2],["B",3],["C",4]],
+  "ordering": "Bag preservation. Consumer outputs explicitly ORDER BY; physical file order is not required.",
+  "scope": "Immutable authored snapshot. No live ingestion, publication, privacy, benchmark or performance claim. region_aggregate final column is count(value)."
+}

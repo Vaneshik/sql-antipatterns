@@ -1,0 +1,121 @@
+{
+  "id": "B177-DEVELOPER-CONTEXTS",
+  "title": "Два публичных контекста для личной проверки SQL и командного анализа",
+  "cycle": 177,
+  "read_at": "2026-11-22",
+  "scope": "Два firsthand контекста и одна текущая official documentation page. Это проверка соответствия концепциям176, без нового метода, выбора темы или утверждения распространённости проблем.",
+  "cards": [
+    {
+      "id": "CTX177-SQL-PROJECT-REGRESSION",
+      "title": "Разработчик проверяет конечный результат SQL-преобразований на тестовых входах",
+      "concept_ref": "evidence/176-developer-concepts-sol.json#C176-SQL-CHANGE-WITH-REGRESSION",
+      "source": {
+        "url": "https://github.com/dbt-labs/dbt/discussions/10681",
+        "title": "E2E tests in dbt: can unit test framework do it?",
+        "kind": "Публичный вопрос разработчика и его собственный последующий отчёт об реализации.",
+        "person": "IliaOzhmegov; отвечающий b-per.",
+        "date": "Вопрос2024-09-09; отчёт автора2024-09-11; последние прочитанные ответы2024-09-12.",
+        "status": "При открытии страница показывает Unanswered; updated timestamp отдельно не получен. Это не доказательство отсутствия рабочего решения.",
+        "actual_read_scope": "Body144–145; основной ответ162–165; видимые ответы179–199,210–287,295–306,316,326. Страница сообщает1comment+6replies, один предыдущий reply скрыт и не прочитан."
+      },
+      "source_person_task_facts": {
+        "wanted_job": "Автор хочет подменить источники или staging, провести несколько промежуточных преобразований и проверить конечную fact table.",
+        "observed_report": "Он сообщает о реализации через переключение источников переменной, input/output business cases, сборку seeds скриптом, equality-проверку и dbt build. Отдельно перечисляет неудобства подготовки и неизолированности случаев. Это отчёт автора, не наш запуск.",
+        "response": "b-per сначала предлагает подход, прямо предупреждая, что весь код не тестировал. Позднее предлагает условно отключать E2E-тест вне нужного режима; автор принимает совет, но ещё спрашивает об изоляции случаев."
+      },
+      "relation_to_176": {
+        "supported": "Прямо подтверждена реальная задача получить проверяемый конечный результат SQL-проекта с заданными входами и ожидаемым выходом.",
+        "partial": "Это многомодельный pipeline dbt, а не одиночный запрос DBeaver. Нет наблюдаемого применения нашего анализатора, IDE-рекомендации или конкретного before/after SQL-изменения.",
+        "unknown": "Не установлены польза нашей интеграции, текущая нерешённость изоляции и полный runnable проект автора."
+      },
+      "whole_ready_alternative": "Полный dbt-процесс с явными тестовыми источниками/seeds, build, финальной equality/data-проверкой, обычным runner и равно осведомлённым экспертом. Для отдельной SQL-модели native unit tests уже поддерживают статические given/expect. Эксперт получает те же требования, ожидаемые результаты, schema, данные и право написать удобные helpers; сравнение не ограничено ручным просмотром строк.",
+      "official_material_read": {
+        "url": "https://docs.getdbt.com/docs/build/unit-tests",
+        "date_boundary": "Live177; page Last updated2026-09-14, разделы различают v1.8+ и v2.0. Пример логов относится к1.8.0-a1, не к нашей установленной версии.",
+        "scope": "112–164 prerequisites/dev-CI;169–229 experimental local runtime;230–414 реальная SQL-модель, given/expect, варианты форматов и пример failure→correction→pass;415–487 границы incremental testing;506–513 exit codes.",
+        "known": "Документирован готовый unit-test процесс для SQL-модели; fixtures могут быть inline или отдельными. Его incremental expectation — вставляемый/сливаемый результат, не вся конечная таблица. Экспериментальное local execution ограничено указанными платформами и переводимостью SQL.",
+        "boundary": "Не превращаем vendor example и показанные логи в наш запуск. Unit model test не равен whole pipeline E2E."
+      },
+      "materials_and_independent_outcome": {
+        "actually_read": "В обсуждении прочитаны фрагменты конфигурации, структура случаев и команды. Реальные файлы input/output business cases, assembler и полный проект не опубликованы в прочитанном тексте. В docs прочитан конкретный SQL и заранее объявленные given/expect, но проект не приобретался и не выполнялся.",
+        "readiness": "Есть внешняя постановка задачи и иллюстрация спецификации; нет замкнутого independently runnable E2E bundle автора. Статус сохранности/доступности его проекта неизвестен.",
+        "oracle": "Нужны независимо фиксированные требования/выходы. Author-designed controlled tasks валидны; пересохранённый actual output сам по себе не ожидаемый результат."
+      },
+      "concept_implication": "Сохранить176 как инженерную/эмпирическую возможность, но не выдавать E2E-задачу за полное соответствие одиночному RelNode-анализу. Изучаемый результат — завершённое проверяемое SQL-изменение в реальном тестовом процессе. Если выбрана dbt-ветка, целый native pipeline входит в baseline; нет основания строить отдельный E2E framework ради этого эпизода.",
+      "costs_native_enough_negative": "Учитывать определение ожиданий, подготовку случаев, окружение, сборку/изоляцию, исправление SQL и сопровождение. Native dbt+эксперт может полностью закрыть работу; без улучшения правильности или общих затрат новая IDE-связка не получает преимущества. Исторический вопрос не доказывает потребность в нашем UI."
+    },
+    {
+      "id": "CTX177-SQL-LOCAL-CI-CONTEXT",
+      "title": "Команда запускает SQL-анализ локально и в CI с нужным контекстом dbt",
+      "concept_ref": "evidence/176-developer-concepts-sol.json#C176-TEAM-ANALYSIS-ROLLOUT",
+      "source": {
+        "url": "https://github.com/sqlfluff/sqlfluff/issues/1708",
+        "title": "Allow selection of dbt profile target from command line or ENV var",
+        "kind": "Firsthand public request и дополнительные firsthand комментарии пользователей SQLFluff.",
+        "person": "gnilrets; комментарии BeadW, johalnes, vglocus, ota2000.",
+        "created_at": "2021-10-19T17:19:11Z",
+        "updated_at": "2026-04-05T08:24:31Z",
+        "status": "open на177 через GitHub connector;4comments. Старый open не устанавливает текущий product gap.",
+        "actual_read_scope": "Полный body и все4comments, полученные connector. В выдаче timestamps отдельных comments null, поэтому даты им не приписываются. Linked PR/code/docs не открывались."
+      },
+      "source_person_task_facts": {
+        "wanted_job": "Автор применяет SQLFluff при разработке с dev target и в CI с test target; хочет выбирать нужный target через CLI или environment, сохраняя привычный процесс анализа.",
+        "reported_existing_work": "BeadW сообщает о замене target через sed в CI. ota2000 сообщает о двух почти одинаковых config files и выборе через --config; предлагает общий override flag. Это reported workaround и proposal, не проверенная нами новая функция.",
+        "additional_context": "vglocus описывает зависимость макросов/логики от profile/target и желание менять partition vars без правки общего config. Следовательно, различие результатов локально и в CI может быть намеренным; требование не сводится к равенству SQL при любых targets."
+      },
+      "relation_to_176": {
+        "supported": "Прямой SQL/dev-CI контекст: люди уже используют анализатор на двух этапах и хотят управлять его входным окружением.",
+        "partial": "В body нет задачи внедрить новый анализатор, политики старого долга, review-решения или доказанного результата выпуска. Это основание для части концепции, не всей rollout-тезы.",
+        "unknown": "Текущая поддержка CLI/env override, принятие предложенного изменения и экономия сопровождения не установлены. Нет причин выводить их из open status."
+      },
+      "whole_ready_alternative": "Существующий SQLFluff/dbt workflow с явно выбранными configs и CI environment, project DB-tests, VCS и равно осведомлённым экспертом. В прочитанных comments такой full process уже используется, хотя неудобства сообщены. Для более общего migration-review job — полноценно настроенный Bytebase Review CI/release плюс требуемые проектные проверки; это ранее прочитанный whole competitor, не заявленная замена dbt templater.",
+      "prior_ready_refs": [
+        {
+          "ref": "evidence/175-bytebase-root.json#R175-BYTEBASE-SQL-REVIEW-CI",
+          "role": "REUSE root175: migration CI/policy/release; FAIL_ON_ERROR/WARNING и required check, а не слабый default SKIP. Произвольная SELECT-equivalence не обещана."
+        },
+        {
+          "ref": "evidence/083-adoption-recomputation-opportunities.json#OP83-SQL-ANALYZER-ADOPTION",
+          "role": "REUSE Sonar/new-code/baseline: готовый способ допуска старого долга. Это отдельное более раннее adjacent основание, не фактissue1708."
+        }
+      ],
+      "materials_and_independent_outcome": {
+        "actually_read": "Текст dev/CI-use и config workaround; показан только предлагаемый override command. Actual profiles, SQL-модели, CI-config и результаты прогонов не предоставлены в прочитанных сообщениях.",
+        "readiness": "Task anchor доступен; full runnable material и независимый oracle выбора контекста не получены. Не выполнялись команды и не проверялся последний релиз SQLFluff.",
+        "oracle": "Команда/автор задачи заранее задаёт правильные target, переменные, политику допуска и ожидаемое поведение изменения. Локальный и CI-результаты не обязаны совпадать при намеренно разных контекстах."
+      },
+      "concept_implication": "Уточнить176: общность ядра не означает одинаковый контекст или одинаковый вывод. Проектная интеграция должна поддерживать явно разные dev/CI inputs; это обычная конфигурационная инженерия. Возможная эмпирическая тема — помогает ли конкретный целый процесс выпускать требуемые изменения с меньшими ошибками и затратами против поддерживаемых native configs. Этот issue не обосновывает новый механизм debt tracking или необходимость новой платформы.",
+      "costs_native_enough_negative": "Считать настройку и сопровождение профилей, проверок и CI, действия автора/reviewer и исправления ошибочного контекста. Если два native configs и эксперт уже закрывают путь надёжнее/дешевле, достаточно reuse. Нельзя спасать тему одним override flag; полезность широкого внедрения остаётся отдельным вопросом."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://github.com/dbt-labs/dbt/discussions/10681",
+      "scope": "Body и перечисленные видимые comments/replies. Один collapsed reply не прочитан."
+    },
+    {
+      "url": "https://github.com/sqlfluff/sqlfluff/issues/1708",
+      "scope": "GitHub fetch_issue metadata/body и fetch_issue_comments все4; comment anchors считаются частью одного источника."
+    },
+    {
+      "url": "https://docs.getdbt.com/docs/build/unit-tests",
+      "scope": "Selected substantive sections112–513 по scopes первой карточки; ссылки на другие reference/artifact pages не открывались."
+    }
+  ],
+  "dedup_and_discovery": {
+    "local_exact_url_scan": "До выбранных чтений exact URL dbt10681 (старое dbt-core и нынешнее dbt) и SQLFluff1708 не найдены в evidence/sources.json. Это локальный dedup, не novelty claim.",
+    "discovery_only": "Поиск GitHub SQLFluff issues и web dbt unit testing; прочие search results не использованы как task evidence. GitHub search по старому repo dbt-labs/dbt-core дал422; выбранная canonical discussion открыта через web.",
+    "primary_budget": "Три выбранных primary URLs, без linked fixes или новых competitor chains."
+  },
+  "preservation": "Остальные концепции176 и девять пространств174 не исключаются. Actual demand не обязателен для валидного инженерного результата или controlled tasks; здесь проверялся source fit, а не право на тему.",
+  "execution": {
+    "own_runtime": false,
+    "install_or_prototype": false,
+    "own_user_study": false,
+    "private_data_or_contact": false,
+    "changed_files": [
+      "evidence/177-developer-contexts-sol.json"
+    ],
+    "freeze": "Финальная запись; после выдачи не переписывать."
+  }
+}

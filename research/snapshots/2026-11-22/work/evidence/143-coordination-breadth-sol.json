@@ -1,0 +1,57 @@
+{
+  "id": "143-COORDINATION-BREADTH-SOL",
+  "title": "Два результата командной координации: назначить ответственных за изменение и выпустить понятный релиз",
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "C143-REVIEW-RESPONSIBILITY",
+      "actor_job": "Сопровождающие репозитория распределяют ответственность за изменения и доводят PR до требуемого review. Результат — реально применяемое правило routing/approval, а не список активных committers.",
+      "source": {
+        "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+        "kind": "Current official workflow documentation; не firsthand complaint или эмпирическое наблюдение команды.",
+        "actual_scope": "20–59 permissions/location/basebranch/request lifecycle;65–80 syntax/errors;151–163 approval/protection.",
+        "ready_operation": "Path patterns + явно назначенные имеющие права люди/teams → CODEOWNERS base branch → automatic review request и optional protected-branch approval requirement. Approval одного из нескольких owners достаточно.",
+        "limits": "Declaration не реальная компетентность/готовность принять работу; invalid/missing-access owner не назначается. Docs не measured response/knowledge retention."
+      },
+      "input_action_output": "Заданные зоны ответственности, repository paths и права → команда конфигурирует/проверяет native ownership и routing → изменения получают нужных reviewers по согласованному процессу.",
+      "borrow_hypothesis": "ВКР как эмпирическое исследование передачи ответственности при реорганизации команды: сопоставить явно согласованные responsibilities с routing и фактическим завершением review/maintenance задач. Возможен инженерный процесс настройки, но CODEOWNERS/routing не новый метод. Не infer owner intent из commits.",
+      "whole_same_info_native_expert": "GitHub CODEOWNERS + branch protection/rulesets + experienced maintainers с теми же agreed responsibilities/permissions и правом ручного назначения/обсуждения. Не сравнение с отсутствующей ownership configuration.",
+      "independent_outcome_falsifier": "Независимо зафиксировать, кто вправе и согласен review конкретные change classes; проверить completed review/coverage и полный review/reassignment/admin труд. Если native workflow уже достаточен, reuse. Automatic request не knowledge transfer; field outcomes требуют будущих наблюдений.",
+      "material_unknowns_costs": "Публичные docs доступны; реальной team/access data, configured repo и longitudinal measurements нет. Учитывать negotiations, права, handoff, substitutions и maintenance, а не только rule generation.",
+      "overlap": "G09handoff/legacy,G10shared artifacts,team lifecycle known. Отличается от worktrees/parallel-agent integration: результат responsibility/review completion, не merged feature. SQL optional."
+    },
+    {
+      "id": "C143-RELEASE-COMMUNICATION",
+      "actor_job": "Release maintainer собирает изменения нескольких авторов в выпуск, с версиями и понятными потребителю release notes; test-channel и production communication могут иметь разные требования.",
+      "source_task": {
+        "url": "https://github.com/changesets/changesets/issues/2332",
+        "created": "2026-10-13T01:48:22Z",
+        "updated": "2026-10-13T09:00:16Z",
+        "status": "open,1comment at fetch2026-11-22",
+        "kind": "Firsthand developer samuel-pp: Electron project needs prerelease versions for updater, но хочет сохранить development changes для следующего production changelog без prerelease entries.",
+        "scope": "Full body/metadata и единственный comment6142033444: beeequeue сообщает, что такой возможности сейчас нет. Роль commenter/acceptedfix не проверены; это source response, не global current absence proof."
+      },
+      "ready": {
+        "url": "https://github.com/changesets/changesets/blob/704f329e541deebb6a39674ac6ef83c997bf5552/docs/guide/versioning-and-publishing.md",
+        "blob_sha": "0f818bf93ad30078df57bad258ac5b0d912fc3b7",
+        "scope": "Полный actual versioning/publishing guide; не linked prerelease/automation/backport implementation.",
+        "operation": "Accumulated changesets → version updates/changelogs → human review/commit → publish packages/tags. Permissions/registry setup нужны; ничего не published.",
+        "limit": "Это полный обычный release route, не доказанное решение2332 test/prod requirement. Exact channel-aware extension остаётся unknown, не изобретается маленький changelog fix."
+      },
+      "input_action_output": "Согласованные changesets и release/channel intent → maintainer проверяет состав и consumer messages, выпускает выбранные versions → опубликованный release с согласованными notes. Здесь только conceptual workflow, не выпуск.",
+      "borrow_hypothesis": "Широкая инженерная/эмпирическая ВКР о переводе developer changes в consumer-facing release: исследовать полноту/понятность инструкций обновления и согласованность release artifacts по разным каналам. Не новый SemVer algorithm, не API migration consumers или dependency rollup. Source2332 grounding касается только одного ограничения, не спроса на нашу систему.",
+      "whole_same_info_native_expert": "Полные Changesets/native release scripts + experienced maintainer/editor с теми же commits/change intent/channel policy/test evidence; разрешены ручная редактура, существующие versioning tools и CI.",
+      "independent_outcome_falsifier": "До сравнения согласовать intended included changes/versions/channel audiences; независимо проверить release artifacts и выполнение потребительской update задачи. Если native maintainer процесс делает то же дешевле, отдельный artifact не нужен. Нельзя выводить правильность SemVer/meaning только из generated notes.",
+      "material_unknowns_costs": "Публичные docs/request доступны, runnable repository/release tasks/consumer expectations не собраны. Считать preparation, author coordination, notes review, channel operations, registry/access и correction costs; author-fixed controlled tasks допустимы.",
+      "overlap": "G10shared artifact evolution и106–138 maintenance known; новое constraint channel-specific communication, не новая macrofamily. Не продолжать tiny2332 feature как обязательную новизну."
+    }
+  ],
+  "actual_read_urls": [
+    "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+    "https://github.com/changesets/changesets/issues/2332",
+    "https://github.com/changesets/changesets/blob/704f329e541deebb6a39674ac6ef83c997bf5552/docs/guide/versioning-and-publishing.md"
+  ],
+  "dedup_readscope": "138levels и139–142retained accessibility/ideation constraints учтены. rg CODEOWNERS/Changesets/release-please/mergequeue вsources не дал hits; local first read не novelty. Documents sourced tasks отдельно от firsthand2332.",
+  "discovery_only": "Web overview/search snippets и issue2375 не selected. GitHubfeedback discussion search422; guessed old Changesets docs paths404; tree metadata located current guide. Эти failures не отсутствие функций. Комментарий2332 часть того же canonical issue, не новый метод.",
+  "execution": "Only this JSON;no runtime/install/private/main/shared/externalwrites. No winner, prototype, globalnovelty or own benefit."
+}

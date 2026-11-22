@@ -1,0 +1,85 @@
+{
+  "id": "047-EXECUTION-SAFETY",
+  "date_utc": "2026-11-22T03:12:31.386064+00:00",
+  "scope": "Problem-led screen; three source families (DBeaver, PostgreSQL18, BigQuery); no audit/runtime/benchmark. No automatic deepening.",
+  "user_reports": [
+    {
+      "url": "https://github.com/dbeaver/dbeaver/issues/39200",
+      "date": "2025-09-13",
+      "read_scope": "Body142–174 and maintainer reply193–201",
+      "environment": "Reporter DBeaver25.2.0 / Windows10 / Oracle11g",
+      "reported_task_and_failure": "Stop a complex/large-result exploratory query; cancellation times out, closing tab leaves background tasks and reconnect does not clear them. Maintainer distinguishes invalidate/reconnect from disconnect/reconnect.",
+      "evidence_status": "Concrete public user report, not locally reproduced. No exact SQL or complete fixture; no verified accepted patch. Open at read time."
+    },
+    {
+      "url": "https://github.com/dbeaver/dbeaver/issues/6755",
+      "read_scope": "Request body and comments161–243",
+      "reported_task_and_failure": "Recover editor control after ordinary cancellation stalls; user proposes an explicit force-disconnect action while acknowledging server query may continue.",
+      "existing_resolution": "Maintainer says connection cancellation after a configurable delay already exists; issue closed completed2020-04-21. Comment describes old disabled default; do not transfer that default to current versions.",
+      "evidence_status": "Historical user need plus existing-capability response, not proof of reliable current backend termination. No SQL fixture."
+    }
+  ],
+  "existing_mechanisms": [
+    {
+      "family": "DBeaver",
+      "url": "https://github.com/dbeaver/dbeaver/wiki/SQL-Execution",
+      "read_scope": "SQL execution settings233–239; issue6755 cancellation discussion",
+      "capability": "Statement timeout passed to JDBC driver; zero means no timeout. Historical issue documents escalation to closing connection.",
+      "boundary": "Driver request and connection closure are not independent evidence that server work ended; do not promise backend cancellation or infer current implementation from old comments."
+    },
+    {
+      "family": "PostgreSQL18",
+      "url": "https://www.postgresql.org/docs/18/runtime-config-client.html",
+      "read_scope": "statement_timeout113–117; transaction_timeout119–126; lock_timeout128–132",
+      "capability": "Server statement_timeout aborts over-time statements; lock_timeout bounds each lock acquisition wait; transaction_timeout terminates overlong transactions/sessions as documented. Zero disables these limits.",
+      "boundary": "These are different scopes, not scan-byte/currency budgets. Documented timeouts are enforcement mechanisms, not a precise resource-consumption cap or instantaneous termination guarantee. Do not confuse idle timeout with running-query timeout."
+    },
+    {
+      "family": "BigQuery",
+      "url": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs",
+      "read_scope": "Estimate/dry-run432–478; costmodel664–669; preview697–700; maxbytes701–734",
+      "capability": "Dry run/validator estimates bytes; on-demand maximumBytesBilled rejects estimates above threshold before paid execution. Preview/tabledata.list can inspect table data. LIMIT on nonclustered tables does not limit bytes read.",
+      "boundary": "Clustered-table estimates may be conservative; RLS-masked targets can yield zero-byte dry-run estimates. Capacity pricing is not exactly predicted by a per-query byte estimate. No universal CPU/time/spend guarantee."
+    }
+  ],
+  "decision_distinctions": [
+    {
+      "kind": "Estimated budget",
+      "input": "Backend estimate, pricing model, table/layout/security context and user threshold",
+      "action": "Compare estimate against threshold; use native enforced budget if supported; unavailable/unreliable estimate remains UNKNOWN."
+    },
+    {
+      "kind": "Runtime limit",
+      "input": "Effective server/session limit and driver capabilities",
+      "action": "Set or inspect backend-native timeout in the intended session/scope; separate cancellation requested from termination confirmed."
+    },
+    {
+      "kind": "Result limit or preview",
+      "input": "Fetch cap, SQL LIMIT, or native preview operation",
+      "action": "Limit displayed/transferred data; do not label it a compute-cost guarantee. Preview may not evaluate the selected query semantics."
+    }
+  ],
+  "one_residual_question": {
+    "status": "Engineering/usability hypothesis, novelty UNKNOWN",
+    "user_task": "Before executing exploratory SQL, determine which resource safeguards actually apply to this selected statement and connection.",
+    "input_to_action": "Exact selected SQL and backend/driver identity, effective native timeout/budget/fetch settings, optional native estimate → compact safeguard summary with scope and UNKNOWN fields → developer chooses native preview, bounded execution, or edits settings. No automatic SQL rewrite or forced connection action proposed.",
+    "already_covered": "Native timeout, cost-budget, preview and cancellation controls already exist; adding another timeout knob is not a new method.",
+    "possible_residual": "Does a statement-specific explanation prevent confusion between result-row limits, driver cancellation and server/billing limits better than ordinary settings/docs? No feature absence in DBeaver established.",
+    "cheapest_existing_baseline": "Use existing DBeaver timeout settings and backend-native limits/preview, plus a short manual checklist with the same facts. For BigQuery use native validator/dry-run+maximumBytesBilled directly.",
+    "cheap_falsifier": "Paper-map the two public reports to the proposed summary: if the required effective backend facts are unavailable, or existing settings/checklist communicate the same actionable distinction, stop rather than build an estimator. Later utility testing would need independent users; none performed.",
+    "data_readiness": "Two real problem reports support cancellation/control pain, not preflight-design effectiveness. Docs provide concrete native operations, but no closed query/schema/driver replay fixture or observed budget outcome is available here.",
+    "missing": [
+      "Exact statement and reproducible resource conditions",
+      "Effective per-connection/backend settings and permissions",
+      "Reliable server completion/status evidence after cancel",
+      "Independent user understanding/action outcomes"
+    ]
+  },
+  "conclusion": "Resource-safety assistance is a different developer task from query optimization. Most mechanisms are already native; remaining hypothesis concerns exposing effective scope and uncertainty before execution, with a very strong manual/native baseline.",
+  "nonclaims": [
+    "No global novelty or safety/security guarantee",
+    "No runtime/cost measurements, validated cancellation or patch claim",
+    "No result LIMIT equated to work bound",
+    "No product/main/state changes"
+  ]
+}

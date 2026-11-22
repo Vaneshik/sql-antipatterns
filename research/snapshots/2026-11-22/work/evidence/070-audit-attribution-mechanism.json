@@ -1,0 +1,54 @@
+{
+  "cycle": "070",
+  "task": "Trace an observed database job to the recorded application action/account, or request the exact missing correlation evidence",
+  "sources_reused": [
+    "evidence/063-audit-attribution-task.json",
+    "evidence/066-access-collaboration.json"
+  ],
+  "primary_urls": [
+    "https://github.com/metabase/metabase/issues/18485",
+    "https://docs.cloud.google.com/bigquery/docs/reference/auditlogs"
+  ],
+  "new_sources": false,
+  "source_grounding": "063 supplies actual demand for end-user attribution behind shared service credentials. Native logs already expose job/table/caller evidence and parent-child links, subject to coverage limits.066 distinguishes view/run/edit rights and forbids revealing author-visible context to an unauthorized recipient. No actual customer correlation records were published.",
+  "changed_decision": "Investigator either follows a verified job-to-request link to the responsible application account/action, requests the specific missing record from its authorized owner, or classifies attribution as unresolved. This does not decide whether access was permitted or who physically operated the account.",
+  "input": [
+    "Observed job identifier with project/location/time and raw audit provenance; parent-job identifier where present.",
+    "Application-side authenticated request/event record that explicitly stores returned job identity, application account and action; its logging/trust contract and exact identifier scope. These records are REQUIRED INPUTS, not features asserted to exist in the reported Metabase case.",
+    "Retry/child-job mapping where available, time/retention/collection coverage, account delegation/shared-account information and viewer permissions."
+  ],
+  "mechanism": {
+    "step1": "Normalize fully scoped job identifiers without merging by SQL text or proximity in time. Preserve separate observed native principal and application account. Follow native child-to-parent job links when applicable.",
+    "step2": "Look up exact job identity in the supplied application submission records. A single verified event yields an evidenced relation; multiple matching events remain a set rather than selecting the nearest timestamp. Retries remain separate jobs linked to their explicit common action.",
+    "step3": "If mapping is missing, choose the next evidence request by missing edge: request submission receipt containing job ID, parent-job mapping, or account-authentication provenance. Do not broaden into a scan of private logs or execute requests automatically.",
+    "step4": "Incorporate an authorized returned record, recompute links and report which ambiguity was resolved. If no explicit link exists, stop attribution at the service principal; absent logs never imply no access.",
+    "output": "An inspectable chain job→submission event→recorded application account/action, each edge with source/identifier/time/trust scope, or the exact remaining competing links and missing evidence. Redact inaccessible details for recipient; no inferred human identity, result-view claim or automatic access grant."
+  },
+  "two_authored_contrasts": [
+    {
+      "id": "A-native-enough",
+      "origin": "AUTHORED hypothetical, not measured customer case",
+      "situation": "Native job log records an individual principal and the existing application audit screen already links that job to one authenticated action.",
+      "decision": "Use native job/app links; another correlation view has no established benefit. Even here report account identity rather than asserting physical-person proof."
+    },
+    {
+      "id": "B-possible-value",
+      "origin": "AUTHORED hypothetical",
+      "situation": "Several actions use one service account and identical SQL near the same time. One trusted application submission receipt explicitly records the observed fully scoped job ID and originating request.",
+      "decision": "Exact link separates that recorded action from the others; SQL/time matching would not. If the receipt is unavailable, the mechanism requests that evidence rather than naming an account. A manual exact-ID join can do the same."
+    }
+  ],
+  "delta_classification": "Explicit identifier correlation, provenance and missing-edge traversal are ordinary engineering methods. Potential contribution is a bounded investigator workflow/evaluation, not a new inference algorithm or three-valued logic. The reported case may instead require native credential delegation, which this view does not implement.",
+  "strong_same_information_comparator": "Native Cloud Logging/job links and application audit search, plus exact-ID manual joins and an identity/trust checklist. Both arms receive the same receipts, parent links, authorization/redaction policy, coverage and retention; baseline may adapt its evidence requests. Do not compare against timestamp-only correlation.",
+  "independent_oracle": "Before either view, declare job/request/account mappings in a controlled permitted task or independent submission ledger, including ambiguous/unmapped/shared-account cases. Authored contracts are legitimate if fixed independently of proposed outputs. Known account attribution is not permission to expose it to every recipient.",
+  "outcomes_and_costs": "Primary: correct evidenced action/account attribution with false attribution separately reported. Secondary: evidence requests, investigator time and total setup/receipt instrumentation/join maintenance/redaction costs. Count missing-record cases; never claim a gain from facts withheld from comparator. No values measured.",
+  "falsifier": "Native manual exact-ID correlation is equally accurate/efficient after setup, instrumentation/trust overhead dominates, or job-to-request receipts are unavailable/unreliable. Then native reuse or credential-architecture change is sufficient; no retrospective attribution can be conjured.",
+  "missing_material": "Published issue has no job/event receipts, trust schema, retention configuration or evaluation tasks. Current single-query Analyzer lacks application identity/request lifecycle and viewer permissions. A visual summary alone does not close this gap.",
+  "scope": "Paper mechanism only; no runtime/private logs, implementation, external requests/messages, security tests, shared maps/report/state edits, winner or novelty claim.",
+  "trust_and_counterexample": {
+    "untrusted_tags": "User-supplied query comments, job labels or claimed user names are assertions, not authenticated identity bindings. A correlation key alone proves neither identity nor authorization.",
+    "trusted_issuance": "An application issuance record must bind authenticated account/request to the actual returned job identifier under a separately specified integrity/access contract. Creating such records now is source instrumentation, not recovery of missing historical evidence.",
+    "ambiguous_key": "AUTHORED: two application records share a client-supplied key and the DB job contains only that key. Both remain candidates; matching timestamps or SQL must not select one. A unique trusted returned-job binding is needed.",
+    "missing_key": "AUTHORED: shared-principal job exists but no submission receipt survives retention. Attribute only to that principal; do not infer a person or conclude no other action occurred."
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "artifact": "043-fix-mining-priorart",
+  "date_utc": "2026-11-22T02:54:59.069107+00:00",
+  "status": "bounded primary-paper and implementation inspection; no runtime",
+  "selection": "Two complementary mechanisms: warning-conditioned repair ranking and open-ended frequent edit discovery. Existing WeTune work is not repeated. Three initial targeted searches plus one Getafix code-availability search; no broad corpus harvest.",
+  "sources": [
+    {
+      "id": "Getafix",
+      "url": "https://arxiv.org/pdf/1902.06111",
+      "version_scope": "Downloaded 19-page arXiv PDF, not the 27-page OOPSLA final; do not mix section numbering or evaluation figures.",
+      "read_scope": [
+        "Introduction/Figure 1",
+        "Sections 4.1–4.3, Figures 4–8",
+        "Section 5.1–5.3, Example 5.2"
+      ],
+      "mechanism": "AST edits become a hierarchy through anti-unification, preserving shared holes across before/after trees. Unchanged code and analyzer error variables constrain application and bind ingredients. Candidate ranking multiplies prevalence, warning-relative location and specialization scores. Validation checks warning removal.",
+      "example": "Figure 1 presents real anonymized null-dereference fixes: extending a condition, adding early return, or conditional expression. Figure 8 illustrates inserting an early return before mListView.clearListeners().",
+      "negative_examples": "The inspected algorithm learns positive fixes; specialization penalizes broad matching. Neither is a labelled safe-negative SQL classifier.",
+      "code_availability": "Paper contains executable-looking Java examples and pseudocode; no official runnable Getafix source repository verified in this bounded search.",
+      "limit": "An analyzer already identifies a bug category/location; ranking human-like fixes does not establish SQL intent or universal semantic correctness.",
+      "download_sha256": "feeee10fc6057f737a9973a51bfa91f33f8f9637f44748bb53d34ae0be477625"
+    },
+    {
+      "id": "REVISAR",
+      "url": "https://www.microsoft.com/en-us/research/uploads/prod/2021/09/ACCEPTED___SBES__2021___Research_Track-1.pdf",
+      "version_scope": "2021 SBES accepted paper; no evaluation claims transferred from 2018 version.",
+      "read_scope": [
+        "Introduction/Figure 1 Apache Ant donor commit b7d1e9b",
+        "Section 2.1 AST edit extraction",
+        "Section 2.2 clustering/d-caps",
+        "Section 2.3 least-general templates and shared-hole consistency"
+      ],
+      "mechanism": "GumTree extracts consecutive-revision AST edits, enriched with partial JDT types. d-cap indexing restricts candidate clusters. Greedy clustering prefers smaller anti-unification substitution cost. Before/after templates must share consistent substitutions; output holes must be supplied by input. Frequent cross-project patterns are manually inspected as candidate quick fixes.",
+      "example": "Apache Ant donor b7d1e9b swaps receiver/argument in String equality: variable.equals(literal) to literal.equals(variable).",
+      "negative_examples": "Consistency rejects incompatible donor edits; that is not safe-negative training. Cross-project frequency prioritizes inspection, not correctness.",
+      "code_availability": "https://github.com/reudismam/Revisar/tree/9d31ddcfa4f6605ab781ff9bba2b90b41743df05",
+      "limit": "Java expression edit mining; manual usefulness assessment remains. SQL dialect, schema/cardinality and intended output are not inferred."
+    }
+  ],
+  "implementation_read": [
+    {
+      "url": "https://github.com/reudismam/Revisar/blob/9d31ddcfa4f6605ab781ff9bba2b90b41743df05/src/main/java/br/ufcg/spg/cluster/ClusterUnifier.java",
+      "sha256": "cb989e664cf760a679cc7b1225f5d0aff42e1bd04b0865f9a7ad883f8380c601",
+      "read_scope": "114–128 d-cap grouping; 306–329 summed before/after costs and ascending sort; 333–345 transformation consistency",
+      "executed": false
+    },
+    {
+      "url": "https://github.com/reudismam/Revisar/blob/9d31ddcfa4f6605ab781ff9bba2b90b41743df05/src/main/java/br/ufcg/spg/validator/template/MappingTemplateValidator.java",
+      "sha256": "d2836222dbe3c659c76806e325f146cea3328f95b8439f6d5a87dbc0c89e237f",
+      "read_scope": "52–61 joins anti-unification and requires beforeHoles.containsAll(afterHoles); deprecated methods excluded",
+      "executed": false
+    }
+  ],
+  "license_boundary": "No donor source copied into product. REVISAR repository licence not established by these file reads; public availability is not copying permission. Getafix paper example availability is not an implementation licence.",
+  "key_distinction": {
+    "compiler_fix": "Accepted ORM/compiler patch can justify a compiler regression symptom and donor transformation, with its own tests.",
+    "application_misuse": "It does not label an application query as wrong; generated SQL may be unavailable, and a repair can change rather than preserve intended results.",
+    "catalog_status": "Mine candidate diagnostic families or remediation alternatives, not automatically trusted rewrite rules."
+  },
+  "own_transfer": {
+    "status": "AUTHORED adaptation, new-to-project possibility; global novelty UNKNOWN",
+    "name": "Donor-context boundary cards",
+    "input": "Issue-linked before/after literal SQL where available, donor test assertion, AST edits, dialect/version and explicit schema snapshot; otherwise record unavailable rather than synthesize external SQL.",
+    "representation": "Pair of edit templates with shared holes plus separate evidence fields: compiler/application layer, donor expected result, required schema facts and intent unanswered. Preserve specific and general donor contexts instead of collapsing to one frequent template.",
+    "decision": "Match selected SQL structurally; return ranked inspection cards only when donor context is available. Missing semantic context produces a question/UNKNOWN, never a correctness label from frequency.",
+    "developer_action": "Inspect exact donor case and its test; supply missing intent/schema fact before any adaptation is recommended.",
+    "concrete_existing_input": "032 has Twenty cursor precision fix and Django window OuterRef rejection. They belong to different bug layers and should not be pooled as two positive instances of one SQL misuse rule. 026 D metadata alone lacks verified before/after/test closure, so cannot train this step.",
+    "strongest_simple_baseline": "Manual donor review plus normalized AST edit grouping, frequency ranking and explicit dialect/schema checklist, using identical inputs. Getafix-style context ranking is an established stronger competitor, not an original contribution here.",
+    "possible_increment": "Expose which donor-specific premise is absent in the current query and retain compiler-layer provenance in the developer explanation; this is an engineering hypothesis, not demonstrated novelty.",
+    "falsifier": "On a fixed held-out donor set with explicit test assertions, if context cards offer no additional actionable abstentions or correct donor matches over the manual checklist/AST grouping, drop the added mechanism. If contexts are mostly unavailable, data-readiness fails before usefulness testing.",
+    "missing_data": [
+      "Enough independent application-level literal SQL fix pairs with setup and before/after outcomes",
+      "Safe unchanged query examples, not inferred from absence of a patch",
+      "Developer intent judgments independent of donor-patch acceptance",
+      "Permission to redistribute or reuse donor code"
+    ]
+  },
+  "conclusion": "Useful established machinery for candidate discovery and ranking, not evidence that SQL misuse rules can be learned from accepted compiler fixes. Current donor availability does not yet justify implementing a learned rule system.",
+  "boundaries": [
+    "No code installation, parser/SQL/solver execution, or product changes",
+    "No mining precision, human utility, semantic correctness or global novelty claim",
+    "No official Getafix repository availability claim from search absence"
+  ]
+}

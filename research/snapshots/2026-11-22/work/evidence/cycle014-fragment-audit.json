@@ -1,0 +1,33 @@
+{
+  "source": "demo/src/main/resources/analysis/symbolic.py",
+  "sha256": "9cf41207502824cf15baa387550c0126b77b76e2aabffe5825a387605083d174",
+  "scope": "Static fragment audit before EXP014; not execution evidence",
+  "observations": [
+    {
+      "lines": [
+        113,
+        150
+      ],
+      "finding": "Property scalar validator explicitly limits accepted operations; division, general arithmetic and CASE are not in allowed list."
+    },
+    {
+      "lines": [
+        258,
+        260
+      ],
+      "finding": "ABS modeled by sign conditional on mathematical value and carries input null flag; no SQL error cell is represented here."
+    },
+    {
+      "lines": [
+        105,
+        106
+      ],
+      "finding": "Supported integer cell values use Z3 Int, not a fixed-width bitvector."
+    }
+  ],
+  "implications": [
+    "Unsupported property analysis must be separated from named-rule applicability.",
+    "An ABS error-state mismatch is a hypothesis; actual emitted rewrite and original/emitted behavior must be inspected.",
+    "A proof of uniqueness is not by itself a proof of preserved PostgreSQL error behavior."
+  ]
+}

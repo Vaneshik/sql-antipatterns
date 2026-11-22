@@ -1,0 +1,1 @@
+Read-only cycle190. This folder contains authored inventory and independently derived finite-set counts only. No downloaded data, build, generated sketch, DB query or replay. Source outputs are author examples, not our execution. No redistribution/license inference for private data.

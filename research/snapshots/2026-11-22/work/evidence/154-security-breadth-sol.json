@@ -1,0 +1,112 @@
+{
+  "id": "154-SECURITY-PRIVACY-BREADTH-SOL",
+  "title": "Шесть разных законченных задач безопасности, приватности и устойчивости",
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "S154-RESTRICTED-ANALYSIS",
+      "title": "Получить полезный анализ без выдачи исходных закрытых данных",
+      "problem": "Владелец данных и внешний аналитик хотят выполнить исследование, не передавая raw dataset.",
+      "provenance": "Авторская постановка работы на основе official mechanism, не firsthand complaint или наш наблюдённый incident.",
+      "ready_analogue": "PySyft",
+      "primary": {
+        "url": "https://docs.openmined.org/en/docs-pysyft-0.9/",
+        "actual_read_scope": "4,75–102,187–219:0.9(2024), несмотря на headerRelease2026.09; Datasite/code request/result."
+      },
+      "known_native": "Готовая цепочка: remote assets→code request→approved execution→результат. Demo автоматически принимает все запросы: это НЕ демонстрация confidentiality guarantee.",
+      "authored_hypothesis": "Инженерная/эмпирическая ВКР о законченной совместной аналитической задаче: связать полезность допустимого результата с проверкой владельцем того, что раскрывается. Не новый privacy algorithm.",
+      "utility_check": "Заранее задать разрешённые раскрытия и требуемый ответ на синтетических данных; сравнить полный native PySyft+владельца/аналитика. Если native достаточно, reuse. Проверка finite outputs не reidentification proof.",
+      "overlap_limits": "143DataSHIELD/107privacy известны; другой вариант whole remote execution, не новая family."
+    },
+    {
+      "id": "S154-ACCESS-RETIREMENT",
+      "title": "Закончить использование приложения и отозвать оставшийся доступ",
+      "problem": "Пользователь перестал пользоваться интеграцией, но она всё ещё действует от его имени.",
+      "provenance": "Авторская постановка работы на основе official mechanism, не firsthand complaint или наш наблюдённый incident.",
+      "ready_analogue": "GitHub Apps review/revoke",
+      "primary": {
+        "url": "https://docs.github.com/en/apps/using-github-apps/reviewing-and-revoking-authorization-of-github-apps",
+        "actual_read_scope": "19–44: полномочия, review/revoke и отличие userauthorization от orginstallation."
+      },
+      "known_native": "Native позволяет владельцу authorization отозвать его; orgowner может uninstall app в своём аккаунте, но не revoke чужую личную authorization.",
+      "authored_hypothesis": "Standalone инженерная/эмпирическая задача завершения цифровой связи: сопоставить организационное offboarding и личные authorization actions, не угадывать ненужность по редкому использованию.",
+      "utility_check": "Независимо заданные роли/требуемые сохранившиеся связи; проверить завершённое прекращение выбранного доступа и отсутствие ненужных потерь против native admin+user workflow.",
+      "overlap_limits": "038access/082roles/100policyknown; это lifecycle termination, не ещё authorization detector."
+    },
+    {
+      "id": "S154-RECOVERY",
+      "title": "Восстановить пригодную рабочую среду после потери файлов",
+      "problem": "Пользователю нужен работающий результат восстановления, а не сообщение «backup создан».",
+      "provenance": "Авторская постановка работы на основе official mechanism, не firsthand complaint или наш наблюдённый incident.",
+      "ready_analogue": "restic restore",
+      "primary": {
+        "url": "https://restic.readthedocs.io/en/stable/050_restore.html",
+        "actual_read_scope": "6–29: snapshot selection, target, host/path filters, include/exclude; docs0.20.0."
+      },
+      "known_native": "Native восстанавливает выбранный snapshot/поднабор в target; pathfilter выбирает snapshot, а не ограничивает файлы. Это восстановление bytes, не доказательство работоспособности приложения.",
+      "authored_hypothesis": "ВКР как инженерный комплект/корпус и эмпирика восстановления законченных рабочих задач после потери: backup+restore+независимая проверка использования.",
+      "utility_check": "На авторских безопасных задачах проверить работоспособный artifact и полную цену backup/ключей/restore/reconfiguration против полного restic+эксперт. Recovery guarantee для всех аварий не следует.",
+      "overlap_limits": "136recovery/MARTEreplayknown; возвращение broad resiliencejob, не новый backup tool."
+    },
+    {
+      "id": "S154-RELEASE-AUTHENTICITY",
+      "title": "Принять правильный программный выпуск от ожидаемого издателя",
+      "problem": "Получатель должен отличить нужные bytes/издателя от просто доступного файла.",
+      "provenance": "Авторская постановка работы на основе official mechanism, не firsthand complaint или наш наблюдённый incident.",
+      "ready_analogue": "Sigstore Cosign",
+      "primary": {
+        "url": "https://docs.sigstore.dev/cosign/verifying/verify/",
+        "actual_read_scope": "385–410,418–440: identity/issuer, blob bundle, digestclaims и localverification."
+      },
+      "known_native": "Native проверяет подпись, identity/issuer и по умолчанию containerdigest claim; отключение claims меняет проверяемое утверждение. Подпись не отсутствие уязвимостей или пригодность версии.",
+      "authored_hypothesis": "ВКР-интеграция consumer release workflow: связать выбор ожидаемого издателя/версии с независимой прикладной проверкой полученного выпуска. Не новый signature algorithm.",
+      "utility_check": "Фиксированные expectedpublisher/digest и consumer tasks; сравнить с native Cosign+releaseexpert, считать неправильное принятие/отклонение и setup. Если native полностью покрывает, reuse.",
+      "overlap_limits": "108/135supplychain/144deliveryknown; provenance и semantic correctness раздельны."
+    },
+    {
+      "id": "S154-SUBJECT-DATA-ACCESS",
+      "title": "Получить понятную копию сведений о себе у организации",
+      "problem": "Человек хочет узнать, что о нём хранится, и получить нужные сведения, а не только отправить форму.",
+      "provenance": "Авторская постановка работы на основе official mechanism, не firsthand complaint или наш наблюдённый incident.",
+      "ready_analogue": "ICO subject access request process",
+      "primary": {
+        "url": "https://ico.org.uk/for-the-public/getting-copies-of-your-information-subject-access-request/",
+        "actual_read_scope": "17–59: request/response route, requestdetails; updated17April2024; notice guidanceunderreview."
+      },
+      "known_native": "Готовый регуляторный процесс запроса копии, ответа/отказа/жалобы. Это UK-specific guidance с явным pendingchange, не универсальный юридический вывод или installed software.",
+      "authored_hypothesis": "ВКР как интерфейс/эмпирика понятного запроса и пригодного ответа: помочь человеку обозначить нужную информацию и проверить понятность ответа без автоматического legalcompliance verdict.",
+      "utility_check": "Независимые авторские records/identitypermissions и taskquestions; сравнить с полным officialtemplate+qualifiedhumanworkflow. Проверять получение нужных сведений, лишнее раскрытие и стоимость.",
+      "overlap_limits": "143subjectaccessknown, честный revisit; отличается от удаления доступа приложения и от anonymization."
+    },
+    {
+      "id": "S154-DESIGN-RISK",
+      "title": "Выбрать меры защиты при проектировании продукта",
+      "problem": "Команда должна выбрать реалистичные меры под конкретные активы/потоки и стоимость, а не собрать список угроз.",
+      "provenance": "Авторская постановка работы на основе official mechanism, не firsthand complaint или наш наблюдённый incident.",
+      "ready_analogue": "OWASP threat modeling process",
+      "primary": {
+        "url": "https://community.owasp.org/Threat_Modeling_Process",
+        "actual_read_scope": "13–18,42–69: historicalcommunitypage, scope→threats→countermeasures→assessment; не currenttoolaudit."
+      },
+      "known_native": "Полный процесс связывает границы доверия/DFD с угрозами и приоритетами мер; приоритет зависит от риска и стоимости. Это expert design method, не автоматическая полнота обнаружения.",
+      "authored_hypothesis": "Самостоятельная ВКР-корпус/эмпирика проектных решений защиты: связать mitigation options с независимо заданной пользовательской работой и проверить, что выбранная защита не уничтожает её выполнимость.",
+      "utility_check": "Сравнить с полным threatmodeling+security/domainexpert, одинаковыми facts/options. Независимо проверить ограничения задачи и пропущенные declaredrisks; acceptanceриска выбирает владелец.",
+      "overlap_limits": "146KAOS/129normative revision/118securityknown; это designchoice, не новый taintscanner или forcedAI."
+    }
+  ],
+  "actual_read_urls": [
+    "https://docs.openmined.org/en/docs-pysyft-0.9/",
+    "https://docs.github.com/en/apps/using-github-apps/reviewing-and-revoking-authorization-of-github-apps",
+    "https://restic.readthedocs.io/en/stable/050_restore.html",
+    "https://docs.sigstore.dev/cosign/verifying/verify/",
+    "https://ico.org.uk/for-the-public/getting-copies-of-your-information-subject-access-request/",
+    "https://community.owasp.org/Threat_Modeling_Process"
+  ],
+  "dedup": "Bounded150map и153прочитаны ранее; rgPySyft/restic/ThreatModeling/Cosign/revoke вsources/evidence130–150 далregistryhit. Familyoverlaps сохранены явно: новыеanchors не новыеfamilies.153sharedfullenvironmentaccess не privacyguarantee.",
+  "discovery_only": [
+    "GitLab securityapprovals route retrievalerror; не используется как capability evidence."
+  ],
+  "whole_baseline_rule": "Каждый comparator — полный native процесс с одинаково информированными людьми, целями/полномочиями/материалами, не одиночная команда. Учитывать setup, поддержку, обучение, recovery и человеческое решение; nativeenough/null допустимы.",
+  "material_limits": "Прочитаны6primary pages; не проверялись subscription/entitlement/deployment/currentbuild. Source docs не prevalence или comparative efficacy. Контролируемые авторские задачи допустимы без private/production data. Новизна и наша польза не установлены.",
+  "execution": "Только чтение и этотJSON. Никаких атак, секретов, доступа к данным/аккаунтам, install/runtime/participants/main/shared/externalwrites. Темы не выбраны и не сведены к SQL/agentsecurity."
+}

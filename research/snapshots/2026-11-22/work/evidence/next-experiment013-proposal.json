@@ -1,0 +1,21 @@
+{
+  "id": "EXP-013-PERFORMANCE-PILOT-PROPOSAL",
+  "question_id": "RQ-005",
+  "status": "proposal_not_executed",
+  "scope": "small correctness-passed subset; no broad benchmark claim",
+  "input": "evidence/performance-method-preflight.json",
+  "before_runtime_freeze": [
+    "SQL pairs and Analyzer version/arm (stock pinned vs012experimental), schema/index/catalog constraints",
+    "dataset sizes, selectivity, sign domains, NULL fraction, distribution/skew, seed/generation hash",
+    "exact warmup/repeat count and alternating paired order, PG settings, hardware, timeout, all output handling"
+  ],
+  "candidate_cases": [
+    "PK ABS sign case from011",
+    "nullable UNIQUE sign positive from012, markedexperimental",
+    "planner-already-fixes redundant DISTINCT/key control"
+  ],
+  "correctness_gate": "Execute original and candidate on each scaled fixture; bidirectional EXCEPT ALL and labels/types before timing; errors/differences exclude correctness pass and are reported",
+  "measurement": "EXPLAIN (ANALYZE, BUFFERS, TIMING OFF, FORMAT JSON); executor Execution Time and Planning Time separate; not client/end-to-end; no summing inclusive parent/child buffers",
+  "reporting": "paired absolute times/distributions and row counts, all raw runs including slowdowns/timeouts; warm cache explicit, no cold-cache claim; no semantic inference from timing",
+  "authorization_boundary": "await parent review/task; not run in012"
+}

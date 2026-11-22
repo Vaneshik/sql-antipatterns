@@ -1,0 +1,60 @@
+{
+  "id": "B161-TWO-SYSTEMS-METHODS",
+  "title": "Ресурсы и причинная диагностика: два метода и два переноса",
+  "cycle": 161,
+  "cards": [
+    {
+      "id": "M161-BILEVEL-RESOURCE-CONTROL",
+      "title": "Autothrottle: связать общий latency SLO с локальным распределением CPU",
+      "primary": "https://www.usenix.org/system/files/nsdi24-wang-zibo.pdf",
+      "date": "NSDI2024,16–18April2024; venue verified по титулу, не ASPLOS.",
+      "scope": "Method254–321 и339–348, contextualbandit452–508; evaluation596–611 и table1353–1354. Не полныйcode/artifactaudit.",
+      "mechanism": "Tower учится выбирать CPU throttle targets по application feedback; локальные Captain controllers меняют quota по usage/throttling и могут откатывать неудачный scale-down. Разделены медленная общая цель и быстрый локальный control.",
+      "actual_evidence": "Авторы проверяют три microservice applications с workload traces; таблица поясняет scalingRPS до насыщения кластера. Abstract сообщает CPU savings. Это эксперимент авторов, не данные нашего сервиса, hard SLO guarantee или доказательство лучшего costfunction.",
+      "limits": "CPU throttle proxy зависит от workload/runtime; partialobservability и смена requestmix важны. Learnedchoice не гарантирует сохранение всех пользовательских функций.",
+      "authored_opportunity": {
+        "id": "H161-SERVICE-RESOURCE-ENGINEERING",
+        "big_job": "160resource management: получить работающий backend с приемлемым SLO и затратами.",
+        "changed_action_output": "Вместо отдельной настройки CPU thresholds команда использует готовый двухуровневый controller и доводит его до собственного service deployment с наблюдаемой полной стоимостью. Итог — пригодная эксплуатационная конфигурация и эмпирический результат, не новое имя контроллера.",
+        "whole_comparator": "Полный Autothrottle, правильно настроенные nativeautoscaling/resourcepolicies и Karpenter160 плюс эксперт с одинаковыми нагрузками, SLO и доступными knobs. Nodecapacity и CPUquota — разные уровни; их совместное применение уже может покрываться готовой системой.",
+        "contribution": "Инженерная интеграция либо эмпирика переноса между workload classes; новое двухуровневое управление не заявлено.",
+        "usefulness": "Независимо заданное service behavior/SLO, полная стоимость настройки/изучения/эксплуатации и нарушения цели. Если native эксперт даёт то же проще, reuse. Не переносить paper savings."
+      }
+    },
+    {
+      "id": "M161-COUNTERFACTUAL-PERFORMANCE-DIAGNOSIS",
+      "title": "Sage: проверять предполагаемые причины деградации через модель альтернативного состояния",
+      "primary": "https://people.csail.mit.edu/delimitrou/papers/2021.asplos.sage.pdf",
+      "date": "ASPLOS2021,19–23April2021; DOI10.1145/3445814.3446700. Историческая работа.",
+      "scope": "Counterfactualmethod748–770; monitoring924–953; reportederrorboundaries1323–1338; limitation1743–1747.",
+      "mechanism": "RPC topology и telemetry входят в causalBayesian/generative model. Модель вычисляет, восстановился бы QoS при другом состоянии service/resource; actuator меняет ресурсы. Это модельные counterfactuals, а не независимое фактическое вмешательство на каждый прогноз.",
+      "actual_evidence": "Авторы сравнивают diagnosis на synthetic и end-to-end applications с внесёнными performance faults. Codebug считается найденным при указании service, не строки кода. Concurrent independent causes ухудшают detection; возможны spuriouscorrelations. Не наши diagnosisaccuracy или общая гарантия causalidentification.",
+      "limits": "Нужны пригодные tracing/history и модельные предпосылки; невиданная похожая ситуация ограничивает diagnosis. Численная модель не oracle intendedbehavior и не замена проверке действия.",
+      "authored_opportunity": {
+        "id": "H161-INCIDENT-INVESTIGATION-ENGINEERING",
+        "big_job": "159incidentwork: довести расследование деградации до обоснованного восстановления.",
+        "changed_action_output": "Команда строит competingservice/resource explanations по полному nativeпроцессу, использует model-based counterfactuals для выбора разрешённого следующего действия и затем проверяет реальное восстановление. Итог — завершённое operationalдействие и independentlychecked service outcome, не ещё summary.",
+        "whole_comparator": "Полный Sage+tracing/actuator и адаптивный SRErunbook/Grafana159 с одинаковыми telemetry, topology, permissions и interventionbudget. Нельзя сравнить модель с одной корреляционной панелью и запретить эксперту менять ресурсы.",
+        "contribution": "Инженерное внедрение либо эмпирика того, когда модель помогает и когда вводит в заблуждение. Само counterfactual-guided recovery уже donorcore; дополнительный механизм не установлен.",
+        "usefulness": "Независимо заданные причины/разрешённые действия в контролируемых задачах, фактический service outcome и полные tracing/training/inference/intervention/triagecosts. Ошибочный resourceaction или преимущество nativeexpert опровергает пользу. Это другая цель, чем непрерывная минимизацияCPU."
+      }
+    }
+  ],
+  "actual_read_urls": [
+    "https://www.usenix.org/system/files/nsdi24-wang-zibo.pdf",
+    "https://people.csail.mit.edu/delimitrou/papers/2021.asplos.sage.pdf"
+  ],
+  "discovery_only": [
+    "Поисковые metadata/Arxiv/repo не использованы как substantive evidence."
+  ],
+  "local_overlap": "Bounded exacttitle rgпоevidence безmatches. Coz/OtterTune137 и исходные resource/incident macrospaces известны; новые источники не новые семьи/marketgaps. Ни одна authoredopportunity не объявлена новой алгоритмикой.",
+  "execution": {
+    "runtime": false,
+    "implementation": false,
+    "installation": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "own_benefit_measured": false,
+    "ranked": false
+  }
+}

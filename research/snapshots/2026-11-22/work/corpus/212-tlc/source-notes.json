@@ -1,0 +1,53 @@
+{
+  "source": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+  "read_urls": [
+    {
+      "url": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+      "scope": "Web extraction lines 17\u201342 and 156\u2013162 read; official provenance, format caveat, lookup and January 2024 links. Direct HTTP GET 403; no landing HTML acquired.",
+      "kind": "primary documentation"
+    },
+    {
+      "url": "https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf",
+      "scope": "Web PDF extraction lines 0\u201355, one page; dictionary date March 18 2025. Direct HEAD/GET 403; no PDF bytes acquired.",
+      "kind": "primary dictionary text"
+    },
+    {
+      "url": "https://www.nyc.gov/assets/tlc/downloads/pdf/trip_record_user_guide.pdf",
+      "scope": "Web extraction lines 0\u201387 read (pages 1\u20133 excerpts), not full six-page document. September 23 2019 guide; direct HEAD/GET 403; no PDF bytes acquired.",
+      "kind": "primary guide excerpts"
+    },
+    {
+      "url": "https://www.nyc.gov/home/terms-of-use.page",
+      "scope": "Web extraction terms sections IV and VI (lines 82\u2013107) read, redirect https://www.nyc.gov/main/terms-of-use. Direct HEAD/GET 403; no HTML bytes acquired.",
+      "kind": "primary terms excerpts"
+    },
+    {
+      "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet",
+      "scope": "HEAD and complete bounded GET; all bytes hashed. Static boundary inspection only; Parquet first/trailing magic and footer length, CSV header only.",
+      "kind": "actual material bytes acquired"
+    },
+    {
+      "url": "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv",
+      "scope": "HEAD and complete bounded GET; all bytes hashed. Static boundary inspection only; Parquet first/trailing magic and footer length, CSV header only.",
+      "kind": "actual material bytes acquired"
+    }
+  ],
+  "provenance": "Landing attributes yellow/green records to authorized technology providers and disclaims accuracy; monthly publication and possible schema standardization are documented. January yellow and lookup links were followed before download.",
+  "dictionary_semantics": "March 18 2025 dictionary describes meter engagement/disengagement timestamps and TLC taxi-zone location identifiers. It postdates January 2024 and includes 2025 congestion fee; exact 2024 schema compatibility is unverified. Time zone, DST treatment, calendar boundaries, anomalous timestamps and membership of records in the named month remain unresolved. Field descriptions do not establish truth, completeness or quality.",
+  "guide_scope": "2019 guide says each row represents one licensed-vehicle trip, identifies provider provenance and distinguishes yellow operations. Its CSV format and six-month schedule are historical and conflict with current landing Parquet/monthly publication, so current transport follows landing. Zone-join portion beyond read scope was not read.",
+  "terms": "Generic NYC.gov terms reserve intellectual-property rights and disclaim warranties. No dataset-specific permissive redistribution license was established from read sources. Official public download availability is not a blanket license conclusion; future redistribution/reuse needs an applicable terms check.",
+  "structure": {
+    "parquet_magic_start": "PAR1",
+    "parquet_magic_end": "PAR1",
+    "footer_length_bytes": 6357,
+    "footer_schema_rows": "Not decoded; pyarrow unavailable, no dependency installed. No rows or row-group statistics read.",
+    "lookup_header": [
+      "LocationID",
+      "Borough",
+      "Zone",
+      "service_zone"
+    ],
+    "lookup_scope": "First header line only; no join or uniqueness/coverage validation."
+  },
+  "boundary": "No SQL, ETL, CSV conversion, aggregates, domain runtime, downloaded code execution, installation, cloud services or external model API."
+}

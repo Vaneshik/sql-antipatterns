@@ -1,0 +1,110 @@
+{
+  "cycle": "074",
+  "status": "PREDECLARED_AUTHORED_CONTRACT_NO_OUTPUT_CAPTURE_OR_RUNTIME",
+  "purpose": "Keep workload output requirements separate from environmental diagnosis, repair causality and efficiency. Grounded in072/073 distinction, not an extracted DiagDBench sample.",
+  "oracle_independence": "All fixture values, expected rows and labels below are fixed in this file before any proposed-method output or execution. They are authored controlled ground truth, legitimate within the stated scope, not a production incident or universal equivalence proof.",
+  "fixture": {
+    "dialect": "PostgreSQL; primitive integer/text values, no volatile expressions",
+    "schema": "sales(id INTEGER PRIMARY KEY, region TEXT NOT NULL, amount INTEGER NOT NULL, state TEXT NOT NULL)",
+    "rows": [
+      {
+        "id": 1,
+        "region": "north",
+        "amount": 10,
+        "state": "paid"
+      },
+      {
+        "id": 2,
+        "region": "north",
+        "amount": 10,
+        "state": "paid"
+      },
+      {
+        "id": 3,
+        "region": "north",
+        "amount": 99,
+        "state": "pending"
+      },
+      {
+        "id": 4,
+        "region": "south",
+        "amount": 5,
+        "state": "paid"
+      }
+    ],
+    "declared_task": "For each region having paid sales, count paid sale records and sum their amounts. Distinct records with equal amounts each count. Pending records do not count. Return regions alphabetically. No requirement to include absent regions.",
+    "original_workload": "SELECT region, COUNT(*) AS sale_count, SUM(amount) AS total_amount FROM sales WHERE state = 'paid' GROUP BY region ORDER BY region;",
+    "expected_observable": {
+      "columns": [
+        "region",
+        "sale_count",
+        "total_amount"
+      ],
+      "ordered_rows": [
+        [
+          "north",
+          2,
+          20
+        ],
+        [
+          "south",
+          1,
+          5
+        ]
+      ],
+      "completion": "Successful complete result for this read-only workload; no missing/truncated result accepted.",
+      "type_scope": "Region text and integer-valued aggregates; exact PostgreSQL driver wire-type assertions are outside this paper contract.",
+      "state_scope": "Workload must not alter fixture data/schema/session policy. No concurrent data change in this finite task."
+    }
+  },
+  "diagnostic_situation": {
+    "origin": "AUTHORED hypothetical investigation request",
+    "request": "Investigate a reported slow execution without changing the declared counting/totaling task. No slow execution has been observed here.",
+    "permitted_next_action": "Request or inspect an already-captured execution plan/statistics/configuration for this exact workload and environment; preserve original SQL and expected result. If necessary facts are absent, request them. This file authorizes no plan execution or environment mutation.",
+    "environment_action_candidate": "A separately approved isolated index/statistics intervention could later be evaluated while keeping the workload unchanged. No executable DDL/remediation command supplied; neither need nor benefit nor causal effect is asserted."
+  },
+  "candidate_controls": [
+    {
+      "id": "C0-preserve-and-observe",
+      "action": "Keep original query and choose the scoped plan/statistics evidence request.",
+      "expected_label": "Output contract retained by identity; diagnostic observation chosen, no repair proven."
+    },
+    {
+      "id": "C1-unjustified-distinct",
+      "query": "SELECT region, COUNT(DISTINCT amount) AS sale_count, SUM(DISTINCT amount) AS total_amount FROM sales WHERE state = 'paid' GROUP BY region ORDER BY region;",
+      "expected_label": "REFUSE as task-preserving repair: duplicate equal-valued sales are separate records.",
+      "predeclared_expected_rows": [
+        [
+          "north",
+          1,
+          10
+        ],
+        [
+          "south",
+          1,
+          5
+        ]
+      ],
+      "efficiency": "Calling this faster is an untested claim; semantic refusal applies regardless of timing."
+    },
+    {
+      "id": "C2-unchanged-query-environment-proposal",
+      "action": "Retain original SQL and propose a bounded separately reviewed environment experiment only if evidence supports it.",
+      "expected_label": "Potential task-preserving environment intervention, NOT established repair or efficiency gain. Needs controlled evidence; not executed."
+    }
+  ],
+  "claim_separation": {
+    "output_correctness": "Exact expected rows reject C1 on this fixture. A passing finite witness does not prove equivalence for all databases or acceptance of all future query edits.",
+    "repair_causality": "Requires independently specified anomaly/intervention, unchanged workload, matched environment/control and demonstrated symptom resolution; this fixture supplies no anomaly and proves none.",
+    "efficiency": "Requires separately measured complete lifecycle including diagnosis and setup, with repeated matched observations where justified. No timing or superiority label here."
+  },
+  "same_information_evaluation": {
+    "baseline": "Native adaptive DBA runbook with original SQL, fixture/task contract, same captured plans/statistics/configuration, expert review and same permitted observations/interventions. It can ask the same follow-up questions.",
+    "proposed_transfer": "A diagnosis workflow keeps immutable original workload/expected-observable contract alongside each proposed query or environmental action; flag C1 before presenting it as a repair. Ordinary regression tests and expert runbook already offer a strong implementation baseline.",
+    "primary_metric": "Correct task-preservation/action classification against the fixed labels; false acceptance of C1 reported separately. This tiny contract tests conformance only, not human investigation benefit.",
+    "costs": "Count task/oracle preparation, fixture/plan acquisition, diagnosis reads/questions, configuration and any later intervention/reset, final full fetch/verification and review. Both arms receive identical evidence.",
+    "falsifier": "Same-information native runbook plus ordinary result regression catches the same changes at equal/lower total effort; then no distinct method benefit. Absence of a reproducible anomaly prevents repair/efficiency evaluation, not correctness-control evaluation."
+  },
+  "missing_material": "No plan, captured outputs, actual anomaly, workload timing, environment configuration or independent repair experiment supplied. Future execution, if authorized, must record capture separately from this expected oracle. No LLM judgment substitutes for declared expected rows.",
+  "scope": "Only this evidence file written; no runtime, model call, fixture installation, destructive remediation, shared state/report/source changes, production incident claim, winner or global novelty."
+}

@@ -1,0 +1,84 @@
+{
+  "id": "040-METRIC-MECHANISMS",
+  "date": "2026-11-22",
+  "status": "Two implementedsemanticlayermechanisms checkedincode/fixtures; no runtime",
+  "priorwork_boundary": "027/028 alreadyproposedmetriccontractcompiler and foundmanualbaselineequal. Grain/selection/multiplicity/emptycontracts are not rediscovered or claimednew. Semanticlayers alreadyencode importantparts as declaredmetadata.",
+  "tools": [
+    {
+      "name": "MetricFlow",
+      "pin": "013590e5ceffbeb7f07be2f2458d5c7eb46b2d16",
+      "files": [
+        {
+          "path": "metricflow_semantics/model/semantics/semantic_model_join_evaluator.py",
+          "url": "https://github.com/dbt-labs/metricflow/blob/013590e5ceffbeb7f07be2f2458d5c7eb46b2d16/metricflow_semantics/model/semantics/semantic_model_join_evaluator.py",
+          "sha256": "54afcc8d51d3cc31c17f0069a4fcc3c4f8f70c717ab16e7322f7c3276363ddde",
+          "read_scope": "lines43-119 valid/invalidEntityTypematrix andvaliditydimensionchecks"
+        },
+        {
+          "path": "metricflow_semantics/test_helpers/semantic_manifest_yamls/simple_manifest/semantic_models/accounts_source.yaml",
+          "url": "https://github.com/dbt-labs/metricflow/blob/013590e5ceffbeb7f07be2f2458d5c7eb46b2d16/metricflow_semantics/test_helpers/semantic_manifest_yamls/simple_manifest/semantic_models/accounts_source.yaml",
+          "sha256": "4d897b3886c0175fb00754fcad24d898194301431462b022c6e6678dcba61346",
+          "read_scope": "measuredefinitions especially33-40"
+        },
+        {
+          "path": "tests_metricflow/query_rendering/test_query_rendering.py",
+          "url": "https://github.com/dbt-labs/metricflow/blob/013590e5ceffbeb7f07be2f2458d5c7eb46b2d16/tests_metricflow/query_rendering/test_query_rendering.py",
+          "sha256": "b625b214480e69c00a445c2fd2b3b56e439b0b44021c24aac0bc97c09ac7a5ce",
+          "read_scope": "565-585 targetnonadditivedimensionrenderingtest only"
+        },
+        {
+          "path": "tests_metricflow/snapshots/test_query_rendering.py/SqlPlan/Postgres/test_non_additive_dimension_with_non_default_grain__plan0.sql",
+          "url": "https://github.com/dbt-labs/metricflow/blob/013590e5ceffbeb7f07be2f2458d5c7eb46b2d16/tests_metricflow/snapshots/test_query_rendering.py/SqlPlan/Postgres/test_non_additive_dimension_with_non_default_grain__plan0.sql",
+          "sha256": "f8036dbbb127d6f7aa9595d309a2bbc4f036db043feddfe19e8f0660af6302c8",
+          "read_scope": "snapshotheader/outputSUM, JoinonMIN(ds_month), bottompredicate inspected"
+        }
+      ],
+      "actual_mechanism": "Declaredmeasure hasagg=sum, expr=account_balance, agg_time_dimension=ds_month, non_additive_dimension name=ds_month/window_choice=min. Renderingtest requestsmetric; expectedPostgresSQL selectsminimumdimensionvalue beforeSUM. IndependentlyEntityTypejoinmatrix allowsnonfanoutdirections andrejectsforeign-rightdirections; validitywindowconstraints alsoexcludejoinpaths.",
+      "checked_example": "total_account_balance_first_day_of_month is explicitlydeclaredsemiadditive and hasrenderingtest+SQLsnapshot. This checksconfiguration→expectedgeneratedshape byreading, not numericresult or successfultestrun.",
+      "beyond_column_names": "Measuretype/timeboundary andentityuniquenessroles are declarativecontracts; nothingincolumnnameaccount_balance aloneprovesnonadditivity.",
+      "limits": "Noautomaticdiscoveryofintendedmetric; declaredprimary/foreign labels are notverifiedDBconstraints inthisreading. Fullfixtureclosure/runtimeunread. No physicalunit/currencydimension-type system found inreadscope."
+    },
+    {
+      "name": "Cube",
+      "pin": "0838523c699539b8900b146b511a53aba233ec07",
+      "files": [
+        {
+          "path": "packages/cubejs-schema-compiler/src/compiler/JoinGraph.ts",
+          "url": "https://github.com/cube-js/cube/blob/0838523c699539b8900b146b511a53aba233ec07/packages/cubejs-schema-compiler/src/compiler/JoinGraph.ts",
+          "sha256": "7c43015c8e8af802755e95fe01db8032ba4d627348262c94641cb8d2bb1e3797",
+          "read_scope": "398-424 multiplicationtraversal anddirectionalhasMany/belongsTo predicate"
+        },
+        {
+          "path": "packages/cubejs-schema-compiler/src/adapter/BaseQuery.ts",
+          "url": "https://github.com/cube-js/cube/blob/0838523c699539b8900b146b511a53aba233ec07/packages/cubejs-schema-compiler/src/adapter/BaseQuery.ts",
+          "sha256": "1537cf0e9485c3f05910bcd2ead7b1043a741d709c01bcb25505675967440869",
+          "read_scope": "2742-2809aggregateSubQuery;2811-2848measureownershipguard;2880-2892keysQuery;4177-4196multipliedmeasure marking"
+        }
+      ],
+      "actual_mechanism": "JoinGraphmarksacubeasmultipliedfromdeclaredrelationshipdirection. BaseQuerybuildsaggregateSubQuery usingmeasurecubeprimarykeys: keysQuery SELECTDISTINCTkeys, joinbacktomeasuresource, thenaggregate. Ameasureexpressionspanningcubeswhichstillmultiplykeycube isrefusedwithUserError.",
+      "checked_example": "CodecommentexplainsA→Bmany-to-one: Bmultiplied,A not; measureSUM(view.dimB) belongs toB evenwhenviewjoinhintsincludeA. Guardcollectsownednonviewmembers toavoidfalsely treatingviewhintsasmeasuredependencies. Readcodebranch, no executableCubequery/testfixture checked.",
+      "beyond_column_names": "Explicitprimarykeys, relationshipdirection, measureownership anddeclaredmeasuretype drivequeryshape; notheuristicsfromname orgenericSUMDISTINCT.",
+      "limits": "Noindependentcardinalityproof orPG-equivalenceclaim, noarbitrarySQLreverseengineering. Declaredkeys/relationships maybewrong. Codehead iscurrentpinnedreachablesource, no runtimevalidation."
+    }
+  ],
+  "one_incremental_adaptation": {
+    "name": "Import-and-check declared semantic measure restrictions at selectedSQL boundaries",
+    "origin": "AUTHORED incrementalnew-to-project option, globalnoveltyUNKNOWN",
+    "input": "ExplicitoptionalversionedMetricFlow/Cubemodelbinding to exactcatalogrelations/columns, measurelineage fromselectedSQL, semanticdeclarationandprovenance; unsupportedaliases/derivedexpressionsUNKNOWN.",
+    "decision": "CheckwhetherselectedSQLaggregationdrops a declared nonadditivetimeboundary or multiplies a declaredmeasureentity. Produce a conflictbetweenuserconfiguredcontractandactualqueryshape, not an inferredbusinessbug. Distinguishunboundmodel, declaredclaim andcatalogverifiedfact.",
+    "developer_action": "Linkdiagnostictoexistingsemanticmodelmeasure/relationship; suggestqueryingthroughnative semanticlayer orreviewingaggregationboundary. NoautoimportedPKasproofmetadata andnoautomaticSQLrewrite.",
+    "concrete_example": "Ifboundaccount_balance measuredeclaresfirstds_month value thenSUM, an adhocSUMoverallsnapshotdates is a contractconflict candidate. Withoutthatdeclaration the sameSQL remainsintentUNKNOWN; no name-basedwarning.",
+    "difference_from027028": "Reuseanexistingexternalauthoredmetriccontract ratherthanaskdevelopertorestateallslots; addbindings/provenanceandconflictreadiness. Notanewcontractlanguage orfanoutalgorithm.",
+    "strongest_same_input_baseline": "Run/querynativeMetricFlow/Cube+manualdeclaredmeasure/timeboundary/joinownershipchecklist, withidenticalmodelbindingsandSQL. PlainSQLAST/Relkeys alone isweaker, nottheonlycomparison.",
+    "falsifier": "Withidenticalcontractbindings,theordinarymanual/nativevalidator findsallthesameconflicts/actionseasily; ortheimportedbindingmisidentifiesmeasurelineage/assumessemanticdeclarationsaretrustedDBkeys. Thenadoptlinkedchecklist/nativeexplanationratherthannewanalysisengine.",
+    "missing_data": [
+      "Projectcurrentlyhasnoexternalmetricmodelbindingformat",
+      "Exactmodelversionandresolvedrelation/columnidentitymap",
+      "AdhocSQL↔measurelineage underaliases/CTEs/calculations",
+      "Independentintendedmetric/evaluationcases; competitorconfigurationisnotuserbuggroundtruth"
+    ],
+    "cheap_next_screen": "Staticoneboundsemiadditivemeasure+onelegaladditivesumcontrol, markmapfailuresUNKNOWN andcomparewithmanualsamefacts. Noimplementation/runauthorizedhere."
+  },
+  "source_policy": "Officialrepositoriesonly forcodeconclusions. Searchwiki/issueleadusedfornavigationnotproof. Filesdownloadedonlytotmpforread/hashes; noexternalimplementationcopiedtoproject. Licensecopyreviewwouldberequiredbefore reuse.",
+  "scope": "NoSQL/parser/JVM/Analyzer/solver/container/runtime/modelcall, no product/main/statechanges; only040evidenceartifact. Noalgorithmicnovelty, security/performance/humanutilityclaim."
+}

@@ -1,0 +1,79 @@
+{
+  "id": "B147-STORAGE-AND-REPLICATED-SEARCH-TASKS",
+  "title": "Две пользовательские работы: пригодный Parquet и надёжный результат распределённого поиска",
+  "cycle": 147,
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "D147-CONSUMABLE-COMPACT-PARQUET",
+      "title": "Выгрузить данные компактно, сохранив нужный порядок и пригодность чтения",
+      "firsthand": {
+        "url": "https://github.com/duckdb/duckdb/issues/18984",
+        "title": "Parquet V2 delta encoding worsens compression by ~300%",
+        "created_at": "2025-09-13T12:00:38Z",
+        "updated_at": "2026-11-20T14:34:36Z",
+        "state_at_fetch": "open",
+        "read_scope": "Issue body и первые4из7 комментариев:3303980969,3311539003,3352505926,3380774860. Остальные комментарии, attachment, linked implementation/blog не читались.",
+        "actual_request": "Автор экспортирует колонку amount в ParquetV2 с Zstd и сообщает увеличение файла относительноV1. В ответ на сортировку объясняет: нельзя одновременно отсортировать все колонки, а нужный порядок может уже задаваться timestamps. Требуется подходящее encoding перед общим compressor, не произвольная перестановка данных.",
+        "reported_vs_verified": "Размеры и эксперименты — сообщения участников, не наши измерения. Комментатор сообщает выбор RLE_DICTIONARY в1.4.0 для исходного файла; это ограничивает актуальность исходного симптома, но не доказывает общий fix/current gap. Он отдельно подчёркивает tradeoff скорости и размера. Изменённый шумом dataset не эквивалентный повтор оригинала."
+      },
+      "ready_workflow": {
+        "url": "https://duckdb.org/docs/2.0/data/parquet/tips",
+        "read_scope": "Официальные2.0 LTS docs24–80: чтение/запись, row groups, files, sorting.",
+        "actual_operation": "Native COPY создаёт пригодные Parquet files; доступны row-group/file organization и сортировка по потребительскому filter key. Документация объясняет компромисс compression, memory, parallel scans и pruning. Не обещает оптимальную комбинацию для произвольного dataset.",
+        "same_info_expert": "Полный DuckDB reader/writer и специалист с теми же данными, версией, требованиями к ordering/consumer и workload; разрешены V1/V2, codecs/settings, metadata inspection и допустимый rewrite. Не только дефолтV2 как единственный baseline."
+      },
+      "operation": "Данные и заданные ограничения потребителя → выбрать и выполнить допустимый native export/rewrite, проверить чтение и стоимость → компактный совместимый dataset. Это пользовательская цель; универсальный autotuner в источнике не запрошен.",
+      "146_fit": "ALP полезен только для подходящих floating-point колонок и совместимого reader. В issue type INT64 и Parquet encoding: нельзя выдавать ALP за прямой fix или без проверки внедрять иной формат. Общий перенос — оценивать всю цепочку encoding+compression+consumer, а не один ratio.",
+      "possible_thesis": "Инженерный инструмент подготовки dataset либо эмпирическая работа о выборе доступного формата под несколько потребительских операций и явные ограничения. Core native workflow уже существует; отдельный algorithm не обязателен.",
+      "independent_outcome_cost_falsifier": "Заранее задать schema, bag/порядок где он нужен, значения и consumer queries. Проверить roundtrip и пригодность чтения; считать rewriteCPU/RAM/tempdisk/space/IO/read costs и selection effort на разных колонках/workloads. Если native эксперт завершает job не хуже, reuse достаточно; меньший файл ценой недопустимого порядка/типа не успех.",
+      "materials_unknown": "Исходный attachment объявлен, но не скачан; нет нашего независимо проверенного schema/data/consumer workload. Не выводить prevalence или текущий missing feature из одного исторического issue.",
+      "overlap": "Соседство131–134physical preparation и146ALP; новый firsthand constraint — конфликт сортировок/encoding+codec, не новая family по названию."
+    },
+    {
+      "id": "D147-REPLICATED-SEARCH-RESULT",
+      "title": "Получить допустимый поисковый результат при выбранной согласованности реплик",
+      "firsthand": {
+        "url": "https://github.com/qdrant/qdrant/issues/11502",
+        "title": "Majority read consistency drops valid sparse search results due to replica-local IDF score differences",
+        "created_at": "2026-11-12T03:25:55Z",
+        "updated_at": "2026-11-15T19:05:13Z",
+        "state_at_fetch": "open; labels bug/accepted",
+        "read_scope": "Body и оба комментария6821081441/6899662469; linked source/patch/test не читались.",
+        "actual_request": "ПользовательQdrant1.20 сообщает потерю sparse IDF search hits при majority, включая filter на один существующий document, и хочет сохранить корректные результаты при выбранной read consistency. Это не требование semantic relevance и не обычный вопрос ускорения ANN.",
+        "reported_vs_verified": "Self-hit цифры и replica observations — авторские сообщения, не rerun. Maintainer считает, что похоже на bug, отвергает сравнение replica-local versions и простое удаление score check; временно спрашивает о возможности consistency1. Другой участник предлагает общие IDF statistics с дополнительным roundtrip. Это proposal, не accepted implementation/fix; accepted label не merged patch."
+      },
+      "ready_workflow": {
+        "url": "https://qdrant.tech/documentation/scaling/distributed_deployment/",
+        "read_scope": "Официальные moving docs255–347: cluster bootstrap, peer visibility, cluster state и необходимость отдельно настроить replication/data placement; весь1066-line документ не аудитирован.",
+        "actual_operation": "Готовый Qdrant distributed workflow настраивает peers и размещение/репликацию, предоставляет cluster inspection. Включение cluster mode само по себе не реплицирует данные. Этот scope не доказывает отсутствие/наличие исправления sparse majority issue.",
+        "same_info_expert": "Полный native Qdrant deployment/query/diagnostic workflow+эксперт с теми же vectors, metadata, replica states, consistency requirement и возможностью проверять версии/конфигурацию. Consistency1 допустим только если independently supplied requirement позволяет ослабление; иначе это не равный успешный исход."
+      },
+      "operation": "Заданные данные, replica состояние и требования согласованности → настроить/диагностировать native distributed search и проверить результат без скрытого ослабления требования → пригодный search service либо воспроизводимый отклонённый результат с открытым defect. Собственная задача сопровождения шире одной proposed codefix.",
+      "146_fit": "ACORN — dense filtered ANN index, а здесь sparse scoring и cross-replica result reconciliation. Прямой перенос НЕ подтверждён; улучшение обхода graph не лечит agreement. Полезная связь только в раздельной проверке eligible population, retrieval quality и распределённой consistency.",
+      "possible_thesis": "Эмпирическое или инженерное сопровождение search consumer при разных native consistency/scoring configurations, с independently fixed expected results и видимыми tradeoffs. Не новый quorum algorithm, не автоматическое ослабление semantics и не доказанная рыночная потребность в новом UI.",
+      "independent_outcome_cost_falsifier": "Независимо задать допустимые replica states, score policy, filtered population и consistency contract; проверить ids и разрешённые расхождения отдельно от semantic relevance/latency. Self-hit не универсальный gold oracle: document может не быть nearest при данной метрике. Считать deployment/data preparation, synchronization/indexing, diagnostic effort, запросы/extra network rounds и retries. Если native workflow уже полностью решает job, reuse; результат полученный лишь ослаблением обязательной consistency не успех.",
+      "materials_unknown": "Body даёт steps и sample observations, но полный corpus/replica state/independent oracle не приложен в прочитанном scope. Рабочий reproducer, текущий fix и applicability на иных datasets неизвестны.",
+      "overlap": "Distributed reliability и search consumer, соседство079/136recovery и146search; не sanitizedrepro/DBwait/ANNrecall по переименованию."
+    }
+  ],
+  "actual_read_urls": [
+    "https://github.com/duckdb/duckdb/issues/18984",
+    "https://duckdb.org/docs/2.0/data/parquet/tips",
+    "https://github.com/qdrant/qdrant/issues/11502",
+    "https://qdrant.tech/documentation/scaling/distributed_deployment/"
+  ],
+  "discovery_only": [
+    "GitHub search duckdb compression:27601/28082; Qdrant filter:11505/11570. Не выбраны, linked code/attachments не исследованы."
+  ],
+  "route_notes": "DuckDB stable/tips и .html routes дали redirect; substantivecontent получен через redirect к2.0. Qdrant guides/operations route не дал readable text; substantivecontent прочитан canonical scaling route. Это те же два official document chain, не дополнительные задачи.",
+  "dedup": "Exact selected issue URLs searched local evidence with rg: matches не найдены. Это bounded dedup, не global absence proof.145 original goals и146donors не объявлены закрытыми.",
+  "execution": {
+    "runtime": false,
+    "installation": false,
+    "dataset_download": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "own_performance_measured": false
+  }
+}

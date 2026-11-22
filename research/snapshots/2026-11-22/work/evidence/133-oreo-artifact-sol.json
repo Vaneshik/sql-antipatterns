@@ -1,0 +1,89 @@
+{
+  "id": "A133-OREO-ARTIFACT",
+  "title": "OReO: доступен код симуляции и Spark-replay, готовый запуск не проверен",
+  "cycle": 133,
+  "read_on": "2026-11-22",
+  "association": {
+    "repo": "https://github.com/d2i-lab/oreo",
+    "evidence": "Pinned README содержит точное название132, четырёх авторов и ссылку arXiv2405.04984. Commit metadata связывает текущий commit с Kexin Rong. Это author-associated repository, не независимый reproduction fork.",
+    "pin": "c1150d01882d4eb3c412b4fb214f553517af6c73",
+    "commit_date": "2024-05-15T22:55:25Z",
+    "exact_paper_experiment_revision": "Не установлен; текущий pinned HEAD не автоматически ревизия опубликованного эксперимента."
+  },
+  "actually_read": [
+    {
+      "path": "README.md",
+      "blob": "1ffc6334e7892b433683dc3446093ab828ee971d",
+      "size": 1293,
+      "scope": "Полностью: authors/paper, Python dependency setup, config categories, simulation commands, replay invocation."
+    },
+    {
+      "path": "main/resources/params/denorm-tpch1-qd.json",
+      "blob": "b98afa0f36492f3219a82b5322514f4b91fa2ff6",
+      "size": 218,
+      "scope": "Один полный небольшой parameter example."
+    },
+    {
+      "path": "requirements.txt",
+      "blob": "dcd32195c8b83ca4bf289abf2745e23f19d0e94b",
+      "size": 34,
+      "scope": "Полный короткий dependency list."
+    },
+    {
+      "path": "main/replay_main.py",
+      "blob": "6f5efe080d6b511300ec0a098cf4701995eb62a1",
+      "size": 6435,
+      "scope": "Один небольшой interface/usage implementation: CLI/main, reorg/query/run. Вызванные helper реализации не читались; не full code audit."
+    }
+  ],
+  "inventory_scope": "Root listing и recursive tree pinned commit, truncated=false. Имена/размеры — доступность entries, не чтение содержимого. Большие query SQL/pickle blobs не скачивались; pickle не десериализовался.",
+  "actual_interfaces": {
+    "simulation": "README отдельно перечисляет layout candidate generation и offline/periodic/regret/random scripts. Это готовые author entrypoints, не только текст алгоритма. Внутренние реализации в этом проходе не проверены.",
+    "physical_replay": "README предлагает replay_main.py с config, rewrite, root, alg. Прочитанный script загружает заранее полученные move/query schedules и label pickle, вызывает PartitionManager для записи layout, затем run_query для sampled queries. Создаёт Spark local[4] с driver memory4g. Это реальный код физического пути, не гарантия правильной работы окружения.",
+    "outputs": "Script записывает pickle с idx/time в results/e2e для query и reorg; печатает Query/Movement. Он масштабирует среднее время выборки на длину расписания, а не непосредственно измеряет весь исходный поток. Содержимое готового captured output не читалось.",
+    "timing_boundary": "Перестройки вызываются до этапа query replay; это replay заранее рассчитанного schedule, не проверка живой concurrent background swap. Начальное создание layout находится вне отдельного timed reorg блока. Код может переиспользовать уже существующий output directory; cold/fresh setup надо фиксировать отдельно. В132 paper время generation layouts исключалось; здесь pipeline нужно считать полностью, если оценивается полный user job."
+  },
+  "small_example": {
+    "path": "main/resources/params/denorm-tpch1-qd.json",
+    "values": {
+      "method": "qd",
+      "config": "denorm",
+      "q": "tpch1",
+      "k": 40,
+      "alpha": 80,
+      "eps": 0.08,
+      "gamma": 1,
+      "policy": "sw",
+      "interval": 200,
+      "res": 1000,
+      "lag": 0,
+      "seed": 42,
+      "equal": 1,
+      "load": 1
+    },
+    "scope": "Это supplied parameter input, не oracle результата. Значение alpha80 не наша калибровка и не универсальная стоимость; точные интерпретации всех флагов без Args/helper audit не утверждаются.",
+    "independent_expected_output": "Нет independently supplied expected schedule/query answer в прочитанном примере. Future logical contract из132 должен быть зафиксирован отдельно; нельзя признать output pickle правильным по одному факту появления."
+  },
+  "material_readiness": {
+    "available": "В tree есть небольшие data config/params и большие query SQL/predicate pickle для tpch/tpcds/chunk. Source entrypoints доступны.",
+    "not_closed": "Непрочитанные dataset path/config и фактические исходные data files, генерация labels/schedules, установка Spark/Java и совместимость зависимостей, права/диск/root directory, current working build. Отсутствие отдельного entry в выбранном tree не утверждение об отсутствии ресурса во всех author routes.",
+    "readme_path_mismatch": "README упоминает query pickle как resources/config/*.p; tree располагает query pickle в main/resources/query. Replay также читает resources/query. Это документируемое различие путей, не установленный runtime defect.",
+    "dependencies": "requirements перечисляет pyspark,pandas,numpy,sklearn,tqdm без version pins; README требует Python3. Ничего не устанавливалось.",
+    "license": "Root license text не прочитан и license grant не установлен. В root/tree listing не обнаружено LICENSE entry; это не доказательство отсутствия прав или другого author licensing route."
+  },
+  "whole_ready_baseline": "Полный author OReO workflow плюс expert data preparation/Spark environment/candidate generation и обычные проверки. Тот же dataset/query stream/metadata/initial layout и только прошлое workload knowledge; baseline может использовать native layout tools и адаптивно оставить layout без изменения. Нельзя сравнивать нашу полную систему только с simulation counter или называть readme command готовым продакшн сервисом.",
+  "independent_outcome_full_cost": "Перед оценкой отдельно задать неизменность bag/schema и допустимый pruning из132, независимо получить ожидаемые reader outputs. Учесть data preparation, dependency/environment setup, metadata/sampling, candidate generation, schedule creation, initial rewrite, subsequent IO/compression, snapshots/cleanup, query sampling uncertainty, storage/time и труд эксперта. Timing pickle не correctness oracle и не user benefit.",
+  "lineage_nontransfer": "130 сохраняет исходные SQL meaning/privacy/owner/learning/DBwait/scanbudget.131 continuous CSV ingestion/custom Add+Remove commit не готовая задача для static-dataset132. Этот artifact добавляет actual source interface, но не подтверждает transactional deployment, SQL consumer compatibility или выигрыш автора нашей ВКР. Native reuse и инженерная/эмпирическая работа легитимны.",
+  "actually_opened_new_urls": [
+    "https://api.github.com/repos/d2i-lab/oreo/commits?per_page=1",
+    "https://api.github.com/repos/d2i-lab/oreo/contents/",
+    "https://api.github.com/repos/d2i-lab/oreo/git/trees/c1150d01882d4eb3c412b4fb214f553517af6c73?recursive=1",
+    "https://github.com/d2i-lab/oreo/blob/c1150d01882d4eb3c412b4fb214f553517af6c73/README.md",
+    "https://github.com/d2i-lab/oreo/blob/c1150d01882d4eb3c412b4fb214f553517af6c73/main/resources/params/denorm-tpch1-qd.json",
+    "https://github.com/d2i-lab/oreo/blob/c1150d01882d4eb3c412b4fb214f553517af6c73/requirements.txt",
+    "https://github.com/d2i-lab/oreo/blob/c1150d01882d4eb3c412b4fb214f553517af6c73/main/replay_main.py"
+  ],
+  "discovery_only": "Web query OReO title/author/github показал d2i-lab repository, author slides/lab page и независимый Dhixerz reproduction. Slides/lab page/fork не открывались и не подменяют фактический scope.",
+  "failures": [],
+  "restrictions": "Только чтение публичных metadata/text. Без install, dataset download, workload traffic, Spark/DB/algorithm runtime, benchmark, pickle execution, private access или shared edits. Записан только evidence/133-oreo-artifact-sol.json."
+}

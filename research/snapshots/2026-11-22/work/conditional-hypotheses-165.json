@@ -1,0 +1,196 @@
+{
+  "cycle": 165,
+  "cards": [
+    {
+      "id": "H165-PROGRESS-BEFORE-RELOCATION",
+      "source_card_file": "evidence/165-systems-hypothesis-sol.json",
+      "record_role": "authored_conditional_method_hypothesis",
+      "hypothesis": {
+        "id": "H165-PROGRESS-BEFORE-RELOCATION",
+        "title": "Совместный выбор полезного этапа и переноса вычислений",
+        "cycle": 165,
+        "actor_job": "Оператор освобождает дорогие узлы, сохраняя результаты и сроки длительных вычислений.",
+        "actual_history": [
+          {
+            "step": "draft",
+            "text": "Превратить сохранённый прогресс workflow в динамическую цену disruption."
+          },
+          {
+            "step": "critique_nearest_whole",
+            "text": "Karpenter Balanced уже учитывает экономию и веса disruption; Slurm даёт приоритеты, отсрочку, requeue/suspend. Ещё один вес — возможно обычная настройка. Checkpoint-aware scheduling известен."
+          },
+          {
+            "step": "one_revision",
+            "text": "Выбирать следующий полезный этап вместе с переносом: продвинуться до durable-границы, сохранить сейчас либо восстановиться с последней границы. Работа меняет будущую цену переноса."
+          }
+        ],
+        "donors": [
+          {
+            "ref": "159-systems-landscape-sol.json#SYS159-DISTRIBUTED-WORK",
+            "operation": "Восстановление координации и заданные durable-границы; история оркестратора не checkpoint памяти процесса."
+          },
+          {
+            "ref": "160-performance-storage-sol.json#P160-RESOURCE-CONSOLIDATION",
+            "operation": "Выбор освобождения ресурсов по экономии и disruption."
+          },
+          {
+            "ref": "163-systems-demand-sol.json#T163-WORKLOAD-DISRUPTION",
+            "operation": "Мотивация цены прерывания; не спрос на нашу политику."
+          }
+        ],
+        "input_action_output": {
+          "input": "Допустимые этапы и durable-границы, сохранённые результаты, разрешённые эффекты/повторения, диапазоны времени работы и восстановления, ресурсы, сроки и цены. Сведения supplied или отдельно измерены; смысл из CPU не угадывается.",
+          "action": "Сравнить перенос сейчас с полезным продвижением до следующей границы; выбрать «этап → сохранение → перенос». Пересматривать по фактическому завершению, не принимать прогноз за факт.",
+          "output": "Изменённый план выполнения и освобождения узлов, завершённые результаты и учёт повторной работы; не список рекомендаций."
+        },
+        "interaction_not_sum": "Прогресс — управляемая переменная: выбор полезного этапа меняет будущую цену и порядок освобождения узлов. Если это полностью выражается готовыми динамическими весами и workflow-кодом, отдельный метод не нужен.",
+        "substantive_hypothesis": "Для смешанных работ с разными естественными durable-границами совместный выбор следующего этапа и переноса снизит полную стоимость получения заданных результатов в срок относительно раздельных адаптивных решений. Информация и допустимые действия одинаковы. Предполагаемый источник выигрыша — управление будущей ценой переноса через выбор работы.",
+        "closest_whole_same_info": "Полные Karpenter/Kubernetes Balanced, динамические веса, budgets, graceful shutdown и durable workflow плюс адаптивный эксперт с правом задержать перенос и переставить этапы. Для batch — Slurm с application checkpoint/restart. Сведения и действия одинаковы; эксперт может воспроизвести решение.",
+        "contrasts": {
+          "possible_value_AUTHORED_UNEXECUTED": "Один этап быстро создаёт переносимый результат, другой долго идёт до границы. Короткий полезный этап перед освобождением может изменить выгодный порядок переноса. Выигрыш не доказан.",
+          "native_enough_AUTHORED_UNEXECUTED": "Частые короткие сохранения или почти постоянная цена переноса: native policy и обычные retries достаточны."
+        },
+        "evaluation_falsifier_cost": "Независимо задать результаты, эффекты и сроки для разных графов/смесей. Считать работу, повторения, checkpoint/storage/restore, запас мощности, задержки, сбор данных, расчёт и настройку. Опровержение: раздельный адаптивный native-процесс не хуже после всех затрат либо выигрыш исчезает вне выбранных графов. Корректность и сроки проверять отдельно.",
+        "limits_status": "Joint планировщик может уже существовать: два чтения не доказывают пробел. Дельта сверх динамических весов и эксперта и новизна неизвестны. Нет exactly-once внешних эффектов; нужны restart и разрешённая перестановка этапов. Существенная смена темы относительно SQL.",
+        "actual_read_urls": [
+          {
+            "url": "https://karpenter.sh/docs/concepts/disruption/",
+            "scope": "Moving official docs: 41–67 control/termination и108–155 consolidation/Balanced; веса, scheduling simulation, drain. Без аудита кода/замеров."
+          },
+          {
+            "url": "https://slurm.schedmd.com/preempt.html",
+            "scope": "Moving official docs: 3–18,22–41,55–67; режимы, grace time, eligibility, выбор жертв. Requeue не восстановление памяти."
+          }
+        ],
+        "local_read_scope": "Выборочно raw162/163/135 и rg checkpoint/Slurm; не полный аудит.",
+        "execution": "Без runtime, установки и shared edits."
+      },
+      "normalized_donor_refs": [
+        "evidence/159-systems-landscape-sol.json#SYS159-DISTRIBUTED-WORK",
+        "evidence/160-performance-storage-sol.json#P160-RESOURCE-CONSOLIDATION",
+        "evidence/163-systems-demand-sol.json#T163-WORKLOAD-DISRUPTION"
+      ]
+    },
+    {
+      "id": "H165-RELATION-FOCUSED-CONTRACT-AUTHORING",
+      "source_card_file": "evidence/165-program-data-hypothesis-sol.json",
+      "record_role": "authored_conditional_method_hypothesis",
+      "hypothesis": {
+        "id": "H165-RELATION-FOCUSED-CONTRACT-AUTHORING",
+        "title": "Невизуальная доводка контрактов и тестов",
+        "actual_history": [
+          {
+            "step": "draft",
+            "text": "Автоматически получать контракты из примеров, используя невизуальное представление структур."
+          },
+          {
+            "step": "nearest_whole_critique",
+            "text": "Повтор PBE/161; требования нельзя вывести из примеров. CrossHair уже ищет контрпримеры к редактируемым контрактам.164 — reasoning с human assistance, не доказанное authoring."
+          },
+          {
+            "step": "one_revision",
+            "text": "Независимые требования → контрпример → навигация по отношениям → изменение настоящего контракта. Исследовать условие полезности, не новый solver."
+          }
+        ],
+        "revision_count": 1,
+        "execution": "Только ручная идеация и чтение; без runtime/install/участников/shared-правок.",
+        "finished_job": "Довести независимые требования к обработке структурированных данных до сопровождаемых контрактов и тестов.",
+        "donors": [
+          {
+            "ref": "evidence/164-accessibility-collaboration-sol.json#M164-NONVISUAL-STRUCTURAL-REASONING",
+            "borrow": "Навигация по структуре/отношениям вместо линейного описания. Источник частично прочитан: formative Wizard-of-Oz, не готовое самостоятельное authoring."
+          },
+          {
+            "ref": "evidence/161-program-data-methods-sol.json#M161-INTERPRETER-TO-SEMANTICS",
+            "borrow": "Кандидат правила → контрпример → пересмотр. CEGIS известен; approximate Verify не независимое намерение."
+          }
+        ],
+        "operation": {
+          "input": "Программа, независимые требования, структура данных и черновые контракты. Не вывод требований из поведения кода.",
+          "action": "Native backend ищет контрпример. Пользователь навигирует его объекты/связи и результат от нарушенной части контракта, сравнивает с требованием и редактирует предикат либо сообщает дефект программы. Обновлённый контракт направляет следующий поиск.",
+          "output": "Редактируемые контракты, regression inputs и property tests. Настоящий дефект не устраняется ослаблением правильного требования.",
+          "interaction": "Поиск выбирает конкретную структуру для исследования; навигация ведёт к изменению предиката, которое меняет следующий поиск. Не две независимые панели."
+        },
+        "testable_hypothesis": "Если требование связывает удалённые части входа/выхода, такой цикл снижает ошибочное ослабление контрактов и полную цену завершения тестов. Для локального скалярного условия преимущества может не быть. Эффект не установлен.",
+        "whole_comparison": {
+          "known_core": "CrossHair contracts/watch/check уже дают редактируемые условия и поиск, targeting и diagnostics. Hypothesis/debugger — готовые testing/exploration средства.",
+          "same_info": "Полный доступный редактор, screen reader/структурные таблицы, CrossHair/Hypothesis/debugger и эксперт с теми же требованиями, контрпримерами и связями. Можно вручную исследовать и менять код/контракт.",
+          "ours": "Авторская связка — контрпример как навигируемая структура для изменения контракта. Представления и refinement известны; отсутствие whole аналога и глобальная новизна не доказаны."
+        },
+        "independent_utility": "Независимо заданные задачи: готовый контракт допускает требуемые и отвергает запрещённые поведения, пользователь продолжает разработку. Controlled author tasks допустимы. Измерять правильное завершение, время и помощь, не уверенность/число озвученных узлов.",
+        "costs_falsifier": "Считать подготовку структуры, AT-обучение, поиск/совместимость, навигацию и сопровождение. Нет преимущества на relational задачах при равной информации или больше неверных ослаблений — опровержение. Native может полностью хватать.",
+        "boundaries": "Контрпример не выбирает между неверным кодом, условием и внешним требованием. Связь не причина; no-counterexample не proof. Data-library compatibility неизвестна. Access не learning; автономность не следует из Wizard-of-Oz. Firsthand запроса на наш интерфейс нет.",
+        "overlap": "B159 testing; M164 structural reasoning;094 EXQUISITE и157 Zest известны. Не 160DSL/161PBE/162export.",
+        "actual_read_urls": [
+          {
+            "url": "https://crosshair.readthedocs.io/en/latest/contracts.html",
+            "scope": "2026-11-22, docs0.0.114:10–62 contracts/targeting;63–117 watch/check/results;137–189 limits/symbolic execution. Не установка."
+          }
+        ],
+        "failed_routes": [
+          {
+            "url": "https://hypothesis.readthedocs.io/en/latest/reference/ghostwriter.html",
+            "result": "Tool недоступен; Ghostwriter не прочитан."
+          }
+        ],
+        "local_read_scope": "164:2cards/18records;159/161–163 в сохранённых пределах.",
+        "contribution": "Эмпирическая гипотеза и интерфейс на ready backend, без заявления нового алгоритма."
+      },
+      "normalized_donor_refs": [
+        "accessibility-collaboration-164.json#M164-NONVISUAL-STRUCTURAL-REASONING",
+        "evidence/161-program-data-methods-sol.json#M161-INTERPRETER-TO-SEMANTICS"
+      ]
+    },
+    {
+      "id": "165-STRUCTURE-PRESERVING-COLLABORATIVE-EXPLANATION",
+      "source_card_file": "evidence/165-human-knowledge-hypothesis-sol.json",
+      "record_role": "authored_conditional_method_hypothesis",
+      "hypothesis": {
+        "id": "165-STRUCTURE-PRESERVING-COLLABORATIVE-EXPLANATION",
+        "title": "Совместно переработать структурное объяснение, сохраняя предмет обсуждения при смене представления",
+        "date": "2026-11-22",
+        "job": "Преподаватель и невизуальный читатель совместно исправляют структурное учебное объяснение. Выход — материал, по которому читатель самостоятельно прослеживает отношения и решает задачу. Это авторская постановка, не source-demand.",
+        "donors": [
+          {
+            "ref": "evidence/164-accessibility-collaboration-sol.json /M164-NONVISUAL-STRUCTURAL-REASONING",
+            "mechanism": "Структура диаграммы, а не её внешность, лежит в основе complementary табличного/навигационного/tactile представлений. Это source-access/readreasoning, не доказанная совместнаяauthoringmethod.",
+            "boundary": "Arboretum source — reasoning, не authoringstudy. RootadditionalarXivreading:8analysisparticipants/ownedpreviewonly; атрибуцияroot, не изменениеraw164scope."
+          },
+          {
+            "ref": "evidence/164-accessibility-collaboration-sol.json /M164-DECENTRALIZED-RICH-TEXT-EDITING",
+            "mechanism": "Peritext отделяет содержание/marks и привязывает spans к устойчивым characterIDs, чтобы concurrentediting не разрушало формализованную связь форматирования с текстом.",
+            "boundary": "InlineCRDT не graphidentity и не semanticoracle; structuralobjectidentity надо задать отдельно."
+          }
+        ],
+        "draft": "Общая structuralmodel даёт доступные представления, а замечания привязаны к объектам.",
+        "nearest_whole_critique": "Umwelt/accessiblestructuraleditors и CRDT/OT уже дают большую часть multimodal/commonstate/editcore. StableIDs не новый метод; generic «Arboretum+Peritext» не обоснованная новизна. Integratedauthoring/ATcompatibility неизвестны.",
+        "one_revision": "Проверять операцию пересмотра объяснения: читатель выбирает отношение в доступном представлении; автор меняет структуру; оба проверяют предмет замечания. Удаление/замена объекта требует нового выбора, не молчаливого переноса по похожей подписи.",
+        "operation": {
+          "input": "Структура с objects/relations, доступные представления, замечание и предлагаемое изменение. Дополнительные inputs — identity/replacementrules и accessibleediting; доноры не дают их автоматически.",
+          "action": "Читатель указывает непонятое отношение; автор меняет материал; оба переходят к той же сущности либо выбирают новый предмет после replacement и завершают исправление.",
+          "output": "Общий исправленный учебный материал с доступным объяснением изменений. Согласие не factualcorrectness."
+        },
+        "testable_hypothesis": "Когда смысл замечания зависит от конкретного отношения структуры, а совместные изменения меняют текст/порядок его описания, представление с явной objectbinding и возможностью проверить изменённое отношение уменьшит ошибочное отнесение замечания к другому объекту и незавершённые исправления по сравнению с полноценным native textcomment/editworkflow. Польза должна проявиться в законченной самостоятельной reasoningtask получателя, а не только в меньшем числе навигационных шагов.",
+        "interaction_not_just_products": "Representations помогают различать отношения; anchors сохраняют предмет междуedits; reselectionотделяет replacement от technicalconvergence. Доноры не доказывают эту человеческуюцепочку; readyeditor может уже покрывать её.",
+        "whole_same_info_baseline": "Полный пригодный accessible structuraleditor/Umwelt, sharedtext/CRDTeditor, AT/tactileматериалы и опытные преподаватель/читатель. Те же model/identityrules/remarks/time; обычные contextcomments разрешены. Native может полностью покрыватьjob.",
+        "native_enough_countercase": "Материал почти не меняется, объекты однозначно называются, а обычные anchoredcomments и устное обсуждение сохраняют предмет. Nativeworkflow полностью достаточен; дополнительное переключение представлений только мешает. При принципиальной смене понятия stableID может даже закрепить ложную непрерывность.",
+        "independent_utility_and_falsifier": "Независимая структура и reasoningtask проверяют итоговые отношения/понимание, не единственный стиль объяснения. Реальная ATдоступность требует отдельной проверки; sourceparticipants не наши. Равный nativeoutcome дешевле или больше ложных bindings опровергают пользу.",
+        "costs_unknowns": "Считать подготовку representations, tactileproduction, identitymaintenance, ATобучение, общение/recovery и switching. Integratedartifact отсутствует в прочитанномscope; learnergain не установлен.",
+        "lineage": "KnownG04/G10/G01;overlap141/142authoring/104identity. StandaloneHCIlearning, внеSQL. Не новаяmacrofamily и не156creativehandover.",
+        "actual_history": "Прочитаны164cards/155boundaries. Rootдобавочное чтение атрибутировано. Одна revision.",
+        "actual_read_urls": [],
+        "execution": "ТолькоэтотJSON. Нетruntime/fixtures/protocol/participants/sharedwrites/winner. Новизна/польза неизвестны."
+      },
+      "normalized_donor_refs": [
+        "accessibility-collaboration-164.json#M164-NONVISUAL-STRUCTURAL-REASONING",
+        "accessibility-collaboration-164.json#M164-DECENTRALIZED-RICH-TEXT-EDITING"
+      ]
+    }
+  ],
+  "root_review": "evidence/165-hypothesis-review-root.json",
+  "full_map": "thesis-landscape-164.json",
+  "count_boundary": "3conditionalhypotheses withdifferentfinishedjobs, not3establishednewmethods or3independentsourcefamilies. Twononvisualhypotheses shareArboretumdonor. Actualdraft/critique/onerevision textrecords, notIDEAgent/nativeprototype/study.",
+  "selected": false,
+  "ranked": false,
+  "own_runtime": false
+}

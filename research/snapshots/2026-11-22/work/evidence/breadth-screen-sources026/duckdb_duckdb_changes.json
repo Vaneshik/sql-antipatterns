@@ -1,0 +1,77 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "commits": [
+      {
+        "sha": "88e3335d44244bd84771a57f2c0ee5a40885f92d",
+        "message": "Support TRY over uncorrelated scalar subqueries\n\nScalar subqueries are flattened into the plan of the outer query, so an\nerror raised while computing one surfaces in the operator tree, where\nthe expression-level TRY catch never sees it. The binder therefore used\nto reject any subquery below TRY.\n\nAn uncorrelated scalar subquery executes exactly once, which makes its\nerror attribution well defined. The planner now wraps the plan of such\na subquery in a TRY error boundary. The boundary operator executes the\nsubquery plan in a nested executor and converts execution errors into a\nsingle NULL row, mirroring the error classes the expression-level TRY\ncatch accepts. Every other error, including binder errors, interrupts\nand internal errors, is rethrown.\n\nCorrelated subqueries, EXISTS/IN/ANY subqueries and subqueries that\nreference a materialized or recursive CTE defined outside the subquery\nremain rejected, because the nested executor cannot resolve references\ninto the plan of the outer query.\n\nThe statistics propagator marks the boundary columns as nullable, since\nan error turns the result into a NULL row.",
+        "url": "https://api.github.com/repos/duckdb/duckdb/commits/88e3335d44244bd84771a57f2c0ee5a40885f92d",
+        "html_url": "https://github.com/duckdb/duckdb/commit/88e3335d44244bd84771a57f2c0ee5a40885f92d",
+        "diff": null,
+        "files": null,
+        "repository_full_name": "duckdb/duckdb",
+        "comments": null,
+        "author": null,
+        "committer": null,
+        "created_at": "2026-10-21T09:11:52.000Z",
+        "git_author_email": null,
+        "display_url": "https://github.com/duckdb/duckdb/commit/88e3335d44244bd84771a57f2c0ee5a40885f92d",
+        "display_title": "Support TRY over uncorrelated scalar subqueries"
+      },
+      {
+        "sha": "ea1cb393c8990a0ac32ad770253c6fd032e10813",
+        "message": "Lift the direct-argument restriction for scalar subqueries under TRY\n\nA scalar subquery nested deeper inside a TRY or HAS_ERROR argument, such\nas TRY(1 + (SELECT ...)), was rejected because the flattened subquery\nevaluates in the outer plan where the capture cannot observe its errors.\nFollowing the reviewer suggestion, such subqueries are now lowered like a\ndirect TRY subquery, with the plan output extended to a struct of the\nmasked value and the error flag. Subquery flattening replaces the use\nsite with CASE WHEN error THEN error(...) ELSE value END, so captured\nerrors are re-raised inside the enclosing TRY/HAS_ERROR argument and\nconsumed there per row.\n\nThe BoundSubqueryExpression keeps the value type during binding, so\noverload resolution of the surrounding expression is unchanged. The\nstruct type is applied when the subquery is planned and unpacked by the\nrethrow wrapper. Errors outside the subquery's maskable positions\n(WHERE, the cardinality check, nested subqueries) are raised in the\nflattened subplan and still propagate, and without an enclosing TRY the\nsubquery binds normally and throws at execution.\n\nThe re-raised error carries a fixed message. HAS_ERROR captures only\nthat an error occurred, and the raised error is always consumed by the\nenclosing TRY or HAS_ERROR, so the original message is not observable.\nVolatile subquery plans stay rejected through the existing volatile\ncheck. HAS_ERROR over scalar subqueries now works through the same\nmechanism.",
+        "url": "https://api.github.com/repos/duckdb/duckdb/commits/ea1cb393c8990a0ac32ad770253c6fd032e10813",
+        "html_url": "https://github.com/duckdb/duckdb/commit/ea1cb393c8990a0ac32ad770253c6fd032e10813",
+        "diff": null,
+        "files": null,
+        "repository_full_name": "duckdb/duckdb",
+        "comments": null,
+        "author": null,
+        "committer": null,
+        "created_at": "2026-10-21T09:12:29.000Z",
+        "git_author_email": null,
+        "display_url": "https://github.com/duckdb/duckdb/commit/ea1cb393c8990a0ac32ad770253c6fd032e10813",
+        "display_title": "Lift the direct-argument restriction for scalar subqueries under TRY"
+      },
+      {
+        "sha": "b9ed6cf87249a0d54ba102d0de8108b7f7c38133",
+        "message": "Extend TRY subquery tests\n\nCover the empty subquery, a TRY boundary nested inside a correlated\nsubquery that is flattened, and a protection test showing that common\nsubplan extraction still fires for plain subqueries.",
+        "url": "https://api.github.com/repos/duckdb/duckdb/commits/b9ed6cf87249a0d54ba102d0de8108b7f7c38133",
+        "html_url": "https://github.com/duckdb/duckdb/commit/b9ed6cf87249a0d54ba102d0de8108b7f7c38133",
+        "diff": null,
+        "files": null,
+        "repository_full_name": "duckdb/duckdb",
+        "comments": null,
+        "author": null,
+        "committer": null,
+        "created_at": "2026-10-21T09:12:11.000Z",
+        "git_author_email": null,
+        "display_url": "https://github.com/duckdb/duckdb/commit/b9ed6cf87249a0d54ba102d0de8108b7f7c38133",
+        "display_title": "Extend TRY subquery tests"
+      },
+      {
+        "sha": "7d28053d975aad09acdb5c81f40889997545176b",
+        "message": "Consume the TRY subquery marker at subquery bind entry\n\nThe marker is one-shot: BindTrySubquery sets it for the subquery it binds\nnext. Consuming it at the entry of BindExpression(SubqueryExpression)\nkeeps it from leaking to another subquery if an exception interrupts the\nbind and the expression is re-bound. Also update two comments that still\ndescribed the parse-level rewrite.",
+        "url": "https://api.github.com/repos/duckdb/duckdb/commits/7d28053d975aad09acdb5c81f40889997545176b",
+        "html_url": "https://github.com/duckdb/duckdb/commit/7d28053d975aad09acdb5c81f40889997545176b",
+        "diff": null,
+        "files": null,
+        "repository_full_name": "duckdb/duckdb",
+        "comments": null,
+        "author": null,
+        "committer": null,
+        "created_at": "2026-10-21T09:12:28.000Z",
+        "git_author_email": null,
+        "display_url": "https://github.com/duckdb/duckdb/commit/7d28053d975aad09acdb5c81f40889997545176b",
+        "display_title": "Consume the TRY subquery marker at subquery bind entry"
+      }
+    ]
+  },
+  "isError": false
+}

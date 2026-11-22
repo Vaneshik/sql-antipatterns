@@ -1,0 +1,93 @@
+{
+  "kind": "direct_worker_replay",
+  "arm": "patched",
+  "case": "S03",
+  "forced_representation": "mux",
+  "request_source": "requests/patched/S03/request-000.json",
+  "request_sha256": "a6faaae6facc13cc7871a2e36d8737c1e7b6aab039118938e51bab927798b2b8",
+  "mutation": "none",
+  "not_actual_analyzer_dispatch": true,
+  "sql_runtime_performed": false,
+  "results": [
+    {
+      "kind": "distinct",
+      "nodeId": 13,
+      "scopeId": 13,
+      "status": "PROVED",
+      "reason": "",
+      "obligations": 1,
+      "representation": "guarded DAG",
+      "elapsedMillis": 15.273323
+    }
+  ],
+  "invariants": {
+    "kind": "direct_symbolic_constraint_check_not_sql_oracle",
+    "engine": "SymbolicMux",
+    "occurrences": [
+      {
+        "node": 9,
+        "path": [
+          0,
+          0,
+          0
+        ],
+        "tableID": "relation-0",
+        "rid": "identity_invariant_9_(0, 0, 0)_rid",
+        "role": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "node": 10,
+        "path": [
+          0,
+          0,
+          1
+        ],
+        "tableID": "relation-0",
+        "rid": "identity_invariant_10_(0, 0, 1)_rid",
+        "role": [
+          0,
+          0,
+          1
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "name": "distinct_fixture_keys",
+        "left_values": [
+          3,
+          2
+        ],
+        "right_values": [
+          2,
+          1
+        ],
+        "condition": "rid_left != rid_right",
+        "expected": "sat",
+        "actual": "sat",
+        "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |identity_invariant_10_(0, 0, 1)_1| () Int)\n(declare-fun |identity_invariant_9_(0, 0, 0)_1| () Int)\n(declare-fun |identity_invariant_10_(0, 0, 1)_0| () Int)\n(declare-fun |identity_invariant_9_(0, 0, 0)_0| () Int)\n(declare-fun |identity_invariant_10_(0, 0, 1)_rid| () Int)\n(declare-fun |identity_invariant_9_(0, 0, 0)_rid| () Int)\n(assert\n (let (($x23 (= |identity_invariant_9_(0, 0, 0)_1| |identity_invariant_10_(0, 0, 1)_1|)))\n (let (($x13 (= false false)))\n (let (($x16 (= |identity_invariant_9_(0, 0, 0)_0| |identity_invariant_10_(0, 0, 1)_0|)))\n (let (($x7 (= |identity_invariant_9_(0, 0, 0)_rid| |identity_invariant_10_(0, 0, 1)_rid|)))\n (let (($x11 (and true true)))\n (=> (and $x11 $x7) (and (and $x13 (or false $x16)) (and $x13 (or false $x23))))))))))\n(assert\n (let (($x7 (= |identity_invariant_9_(0, 0, 0)_rid| |identity_invariant_10_(0, 0, 1)_rid|)))\n (let (($x16 (= |identity_invariant_9_(0, 0, 0)_0| |identity_invariant_10_(0, 0, 1)_0|)))\n (let (($x26 (not false)))\n (let (($x11 (and true true)))\n (=> (and $x11 (and (and $x26 $x26 $x16))) $x7))))))\n(assert\n (and (distinct |identity_invariant_9_(0, 0, 0)_rid| |identity_invariant_10_(0, 0, 1)_rid|) true))\n(assert\n true)\n(assert\n (not false))\n(assert\n (= |identity_invariant_9_(0, 0, 0)_0| 3))\n(assert\n (not false))\n(assert\n (= |identity_invariant_9_(0, 0, 0)_1| 2))\n(assert\n true)\n(assert\n (not false))\n(assert\n (= |identity_invariant_10_(0, 0, 1)_0| 2))\n(assert\n (not false))\n(assert\n (= |identity_invariant_10_(0, 0, 1)_1| 1))\n(check-sat)\n",
+        "model": "[identity_invariant_9_(0, 0, 0)_rid = 1,\n identity_invariant_10_(0, 0, 1)_rid = 0,\n identity_invariant_9_(0, 0, 0)_0 = 3,\n identity_invariant_10_(0, 0, 1)_0 = 2,\n identity_invariant_9_(0, 0, 0)_1 = 2,\n identity_invariant_10_(0, 0, 1)_1 = 1]"
+      },
+      {
+        "name": "equal_nonnull_strict_key",
+        "left_values": [
+          1,
+          1
+        ],
+        "right_values": [
+          1,
+          1
+        ],
+        "condition": "rid_left != rid_right",
+        "expected": "unsat",
+        "actual": "unsat",
+        "smt2": "; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |identity_invariant_10_(0, 0, 1)_1| () Int)\n(declare-fun |identity_invariant_9_(0, 0, 0)_1| () Int)\n(declare-fun |identity_invariant_10_(0, 0, 1)_0| () Int)\n(declare-fun |identity_invariant_9_(0, 0, 0)_0| () Int)\n(declare-fun |identity_invariant_10_(0, 0, 1)_rid| () Int)\n(declare-fun |identity_invariant_9_(0, 0, 0)_rid| () Int)\n(assert\n (let (($x16 (= |identity_invariant_9_(0, 0, 0)_1| |identity_invariant_10_(0, 0, 1)_1|)))\n (let (($x53 (= false false)))\n (let (($x51 (= |identity_invariant_9_(0, 0, 0)_0| |identity_invariant_10_(0, 0, 1)_0|)))\n (let (($x26 (= |identity_invariant_9_(0, 0, 0)_rid| |identity_invariant_10_(0, 0, 1)_rid|)))\n (let (($x55 (and true true)))\n (=> (and $x55 $x26) (and (and $x53 (or false $x51)) (and $x53 (or false $x16))))))))))\n(assert\n (let (($x26 (= |identity_invariant_9_(0, 0, 0)_rid| |identity_invariant_10_(0, 0, 1)_rid|)))\n (let (($x51 (= |identity_invariant_9_(0, 0, 0)_0| |identity_invariant_10_(0, 0, 1)_0|)))\n (let (($x30 (not false)))\n (let (($x55 (and true true)))\n (=> (and $x55 (and (and $x30 $x30 $x51))) $x26))))))\n(assert\n (and (distinct |identity_invariant_9_(0, 0, 0)_rid| |identity_invariant_10_(0, 0, 1)_rid|) true))\n(assert\n true)\n(assert\n (not false))\n(assert\n (= |identity_invariant_9_(0, 0, 0)_0| 1))\n(assert\n (not false))\n(assert\n (= |identity_invariant_9_(0, 0, 0)_1| 1))\n(assert\n true)\n(assert\n (not false))\n(assert\n (= |identity_invariant_10_(0, 0, 1)_0| 1))\n(assert\n (not false))\n(assert\n (= |identity_invariant_10_(0, 0, 1)_1| 1))\n(check-sat)\n"
+      }
+    ]
+  },
+  "capture_status": "completed"
+}

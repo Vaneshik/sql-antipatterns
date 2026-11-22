@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-22T01:27:52.259042+00:00",
+  "id": "BREADTH-SCREEN-IDE-EDITS-001",
+  "opportunity": "WIDE-C / project:B07, source-aware developer interaction; one portfolio screen, not a chosen implementation branch",
+  "operation": "Read-only static source audit across three different existing edit families; no UI, SQL, parser, Analyzer or solver run.",
+  "current_verified_source_behavior": [
+    "AnalysisView exposes one action applying all optimizedSQL changes and shows a two-sided source/replacementdiff.",
+    "SqlRewrite mutates the AST, then uses SqlPrettyWriter to format the entire query. No source-text edit recipe is exported in the reviewed path.",
+    "EditorSnapshot replaces only the selected/current SQL slice, preserves document text outside that range, rejects a changed document/connection-default snapshot and groups the edit for Undo.",
+    "Current UI therefore already supplies preview/Undo/stale-document protection. Those are baselines, not proposed new capabilities."
+  ],
+  "cards": [
+    {
+      "family": "LEFT JOIN with null-rejecting filter \u2192 INNER JOIN",
+      "existing_source": "SqlRewrite.java:143\u2013149; namedleft-join-filter",
+      "source_edit_opportunity": "A proven eligible join-kind change could be represented as a bounded keyword edit, leaving surrounding comments/layout unchanged.",
+      "required_information": "Exact original join keyword token range and sourcebinding to the selected finding; semantic eligibility remains the existing analyzer obligation.",
+      "baseline": "Current AST regeneration + wholeselectedSQLdiff; ordinary token-aware code action.",
+      "screen_result": "Plausible small source-preserving action, but no token-to-document editpath is implemented or tested here. Static source review does not demonstrate comment loss or user preference."
+    },
+    {
+      "family": "Movable GROUP BY-key predicate from HAVING to WHERE",
+      "existing_source": "SqlRewrite.java:131\u2013142; group-filter handling",
+      "source_edit_opportunity": "Show one movable conjunct and its destination rather than silently applying every available rewrite.",
+      "required_information": "Source spans for selected conjunct and separators, precedence/parentheses, existing WHERE/HAVING structure, commentownership and source\u2194validated termmapping.",
+      "baseline": "Regenerate whole query or selected affected clauses; standard source-aware AST refactoring.",
+      "screen_result": "More than a keyword patch. Existing code pairs flattened original/validated terms by index, but exports no textspan/dependency contract. Need a bounded feasibilitycase before promising stable minimal edits."
+    },
+    {
+      "family": "DISTINCT+JOIN used for existence \u2192 EXISTS",
+      "existing_source": "SqlRewrite.java:108\u2013122; initial distinct-join route",
+      "source_edit_opportunity": "Present one explanation and a grouped multi-region edit with explicit affected clauses.",
+      "required_information": "Projection/key conditions and scope binding plus coordinated SELECT/FROM/WHERE edits, subqueryalias resolution and comment placement.",
+      "baseline": "Current complete AST-generated candidate and diff, or wholeclause replacement.",
+      "screen_result": "No reason to promise a tiny edit: this structurally changes multiple clauses. A source-aware system should declare grouped edits or fall back to current wholequerypreview instead of pretending all fixes are independent."
+    }
+  ],
+  "candidate_hypothesis": "Different recommendation families need different edit granularity: token edits, clause edits or grouped structural rewrites. Per-finding action with explicit grouping could reduce review noise while retaining a full generatedSQL fallback.",
+  "strong_baseline": "The existing fullquerypreview/Undo plus standard IDE code actions. Sourcepreservation alone is established refactoring engineering, not a globally novel algorithm.",
+  "next_cheap_screen": "Static mockups for the three families on comment-rich SQL, comparing changed source ranges and whether onefinding can be applied without another. Any later parser/editorcheck must use a frozen corpus; comprehension/adoption requires actual users.",
+  "falsifiers": [
+    "If every safe edit still replaces most of the statement or depends on the fullrewritechain, a minimaledit engine adds little.",
+    "If selected edits cannot be mapped to trustworthy source ranges, retain wholequerypreview and do not guess stringmatches.",
+    "Smaller diffs do not establish semantic correctness, faster user comprehension or greater adoption."
+  ],
+  "scope_fit": "Directly fits DBeaver developer workflow and can be studied independently of new SQL rulefamilies or physical optimization.",
+  "source_hashes": {
+    "demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java": "e34156567c41e6520dea700e0c02144cf5ff166b61574878daaf39c6d4b515d2",
+    "dbeaver/src/main/java/io/github/vaneshik/sqlantipatterns/dbeaver/AnalysisView.java": "e9275f4bdf582c3a92e3246060b17adc4783abc58dfee22ec25af8d874f4714f",
+    "dbeaver/src/main/java/io/github/vaneshik/sqlantipatterns/dbeaver/EditorSnapshot.java": "608c742eeb5b0652f9a711a0c92fa676eb801d3089f98e064c2dc82d122eb60c"
+  },
+  "global_novelty": "Unestablished; practical integration opportunity only.",
+  "no_runtime": true
+}

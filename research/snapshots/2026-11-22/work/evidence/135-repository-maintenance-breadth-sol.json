@@ -1,0 +1,104 @@
+{
+  "id": "B135-REPOSITORY-MAINTENANCE-AND-AI-DEVELOPMENT",
+  "title": "Две большие возможности: миграция потребителей API и завершение параллельной AI-разработки",
+  "cycle": 135,
+  "date": "2026-11-22",
+  "status": "Широкий task-led обзор двух направлений. Четыре primary источника прочитаны; ничего не запускалось",
+  "local_dedup_and_read_scope": {
+    "basis": [
+      "thesis-landscape-130.json: kind, index_count_note и whole_map_corrections",
+      "evidence/101-migration-policy-ready-challenge-sol.json: Coccinelle card и strongest native baseline",
+      "evidence/113-tool-lifecycle-tasks-sol.json: Ruff incremental adoption и rule ownership/feedback",
+      "evidence/118-security-methods-sol.json: IRIS и SAN2PATCH whole-workflow comparison/transfer",
+      "evidence/120-devtools-ready-sol.json: native custom-model/test-pack workflow и revised contribution"
+    ],
+    "scope_honesty": "Читались выбранные relevant fields; первый объединённый вывод был truncated и не считается новым полным чтением всех четырёх файлов. Нужные118/120 поля затем выведены отдельно. Не проводился аудит всего продукта или всех266 provenance pointers.",
+    "exact_url_check": "До подробного fetch точные issue1603/346467 и выбранные docs URLs проверены rg по sources.json/evidence/reports; совпадений не найдено. Локальный no-hit не доказывает новизну задачи или метода.",
+    "common_guard": "Новые task anchors не превращают старые механизмы в новые семьи. Historical/current requests, native documentation, рабочая установка и наша измеренная польза раздельны."
+  },
+  "cards": [
+    {
+      "id": "B135-HETEROGENEOUS-REPOSITORY-MIGRATION",
+      "title": "Довести массовую миграцию API до результата при разных допустимых путях для потребителей",
+      "user_job_and_completed_result": "Сопровождающий большой кодовой базы меняет API/типы, обновляет потребителей и сохраняет обоснованные временные исключения. Результат — изменённый репозиторий, поддерживаемые migration recipes и проверки, а не только список совпадений или одна предлагаемая правка.",
+      "firsthand_task": {
+        "url": "https://github.com/ast-grep/ast-grep/issues/1603",
+        "title": "[feature] Named fixes and multiple selections",
+        "author": "arlyon",
+        "created_at": "2024-11-22T11:10:34Z",
+        "updated_and_closed_at": "2025-06-01T23:31:49Z",
+        "state_at_fetch": "closed, reason completed",
+        "read_scope": "Полное тело/metadata и все3comments:2495364553,2545863160,2868994424. Playground, PR, commits и код Turbopack не открывались.",
+        "actual_demand": "Автор выполняет миграцию Turbopack и хочет выбирать между обновлением типа и комментарием-обоснованием определённого формата. Он отдельно отмечает выбор default для blanket rewrites. В уточнении допускает проверку формата комментария самим lint. Maintainer просит уточнить задачу; другой участник описывает свою Angular-практику с несколькими допустимыми исправлениями.",
+        "limits": "Это реальные авторские задачи, не наблюдавшаяся нами завершённая migration campaign. Closed/completed не устанавливает конкретную реализацию или качество миграции. Current support нескольких named fixes этим чтением не подтверждён и не опровергнут."
+      },
+      "ready_primary": {
+        "url": "https://ast-grep.github.io/guide/rewrite-code.html",
+        "kind_and_version": "Официальная moving documentation, прочитана2026-11-22; release/commit не закреплён",
+        "read_scope": "Content207–410: CLI/YAML rewriting, function-definition/call example, metavariables, indentation и fix range expansion. Linked pages/playground не читались.",
+        "actual_mechanism": "Native pattern+rewrite показывает diff; interactive mode даёт выбор применения, update-all принимает массово. YAML объединяет связанные rules; пример меняет definition и calls. FixConfig расширяет заменяемый диапазон. Документация сама показывает, что синтаксическая подстановка может дать бессмысленный код: rewrite не является semantic guarantee."
+      },
+      "whole_ready_workflow": "Полный ast-grep/Coccinelle/OpenRewrite-подход с экспертными recipes, явной политикой исключений, review, compiler/build, тестами потребителей и CI уже может выполнить миграцию. Из локального101 особенно важны контекстные SmPL recipes: это не regex-only baseline. Выбор нескольких отдельных rules и обычная ручная работа допустимы, даже если UI выбора конкретного инструмента не исследован.",
+      "borrowable_operation": "Отделить поиск подходящих consumers от выбора допустимого преобразования; сохранять recipes и проверяемые условия исключений вместе с обычным исходным кодом и тестами.",
+      "authored_thesis_option": {
+        "classification": "Инженерная среда миграционных кампаний либо эмпирическая ВКР, не новый rewrite algorithm",
+        "input_action_output": "Вход — целевая версия API, repository, явно разрешённые migration routes и обязательства потребителей. Команда группирует случаи, применяет native recipes или согласованное временное исключение, проверяет изменённые consumers и выпускает сопровождаемый migration patch. Автоматически выводить допустимость исключения из комментария или сигнатуры нельзя.",
+        "possible_combination": "Связать готовый codemod engine с проектными build/test targets и жизненным циклом исключений: изменение исходников должно доводиться до проверенного состояния потребителей, а не заканчиваться применённым diff. Это авторская комбинация известных операций; nearest native expert workflow может уже делать всё то же.",
+        "not_a_microfeature": "Предмет — завершение неоднородной migration campaign и стоимость её сопровождения, а не кнопка named fix или проверка одного комментария.",
+        "independent_check_and_falsifier": "На независимо заданных migration tasks сравнить достижение целевого API, сохранение требуемого поведения и только разрешённых исключений, включая время recipe authoring/review/tests/manual cases. Если native tools плюс эксперт дают тот же результат с сопоставимыми усилиями, новый слой не нужен. Авторские controlled repositories/specifications допустимы; текущий issue не даёт готового набора таких задач.",
+        "native_fully_sufficient": "Понятная замена всех consumers, точные native recipes и обычные build/tests уже полностью завершают миграцию. Рекомендуется reuse, не искать меньший незанятый checkbox."
+      },
+      "overlap_and_distance": "REVISIT большой области108API migration,101Coccinelle и113Ruff adoption. Новый anchor добавляет явно разные допустимые действия при реальной миграции; это не новая базовая идея codemod. В отличие от118/120 цель — изменённое приложение, не поддержанный taint model. Самостоятельная repository-wide ВКР; текущий SQL plugin — возможный объект миграции, не обязательная платформа."
+    },
+    {
+      "id": "B135-COMPLETING-PARALLEL-AI-FEATURE-WORK",
+      "title": "Завершать несколько AI-задач как согласованное изменение приложения",
+      "user_job_and_completed_result": "Разработчик ведёт несколько крупных feature-веток, делегирует части агентам, запускает нужную версию приложения и собирает результаты в правильную ветку. Результат — работающий интегрированный feature/PR с сохранёнными изменениями, а не число активных агентов, окон или завершённых ответов.",
+      "firsthand_task": {
+        "url": "https://github.com/microsoft/vscode/issues/346467",
+        "title": "Agents window: feature-branch lanes with nested worktree sessions that branch from, merge into, and run alongside their parent",
+        "author": "joshcodes",
+        "created_at": "2026-11-06T06:12:23Z",
+        "updated_at": "2026-11-13T08:18:29Z",
+        "state_at_fetch": "open",
+        "read_scope": "Полное тело/metadata; comments endpoint вернул0comments. Related issues, source snippets, attachments и linked code не открывались.",
+        "actual_demand": "Автор работает над несколькими большими features и хочет, чтобы дочерние implementation runs начинались от нужной локальной feature-ветки, вливались обратно в неё и позволяли запускать/отлаживать выбранный worktree. Он описывает свои workaround scripts и неудобство запуска через отдельные окна. Его целевой результат — feature→PR после стабилизации.",
+        "limits": "Поведение описано автором для VSCode1.144/macOS/Copilot harness. Заявленные причины base-branch выбора не проверены по коду. Хотя начало тела упоминает одновременные запуски, дальше автор уточняет, что достаточно одной работающей копии с выбором worktree. Open status не доказывает current gap."
+      },
+      "ready_primary": {
+        "url": "https://code.visualstudio.com/docs/agents/guides/delegate-two-tasks",
+        "kind_and_version": "Официальная moving documentation на2026-11-22, не проверенная локальная установка",
+        "read_scope": "Body241–388: task independence/acceptance, isolation, preparation/delegation, monitoring, review, integration/retest. Полный навигационный каталог и linked guides не считаются прочитанными.",
+        "actual_mechanism": "Готовый workflow задаёт независимые задачи и acceptance criteria, общий известный base commit, отдельные worktrees, review и validation каждого результата, затем merge в configured base branch и проверки комбинации. Shared dependencies нужно закончить раньше; разные files не доказывают независимость. Worktrees не изолируют общие ports/services и не дают security sandbox."
+      },
+      "whole_ready_workflow": "Native VSCode Agents window плюс Git/worktrees, отдельные окна/launch configurations, экспертные task briefs, review и project tests уже дают сильную полную альтернативу. Эксперт вправе вручную организовать feature→child branches, выбрать корректные starting commits, интегрировать и запускать нужную ветку. Страница про независимые задачи не устанавливает все детали иерархического сценария issue, но неизвестность не доказывает отсутствующую функцию.",
+      "borrowable_operation": "Разделять разговоры, рабочие деревья и зависимости задач; проверять не только отдельные agent patches, но и собранное приложение в нужном destination workspace.",
+      "authored_thesis_option": {
+        "classification": "Прежде всего эмпирическая ВКР о способах завершения AI-assisted maintenance; возможен инженерный инструмент организации работы",
+        "concrete_question": "Как зависимость между задачами и структура feature-веток меняют полную стоимость и корректность параллельной AI-разработки по сравнению с последовательной и экспертно организованной native работой? Это вопрос результата работы, не новый multi-agent backend.",
+        "input_action_output": "Вход — repository, backlog нескольких задач, явно заданные acceptance/preservation criteria и доступные агенты. Разработчик выбирает staged/parallel decomposition и целевые ветки, выполняет изменения, проверяет отдельные и combined results. Выход — интегрированное приложение/PR и эмпирические данные о времени, потерянных изменениях, повторной работе и нарушениях требований.",
+        "possible_combination": "Исследовать task dependency planning вместе с native worktree isolation и combined validation как единый законченный процесс. Этот состав уже содержится в ready expert practice; возможный вклад — валидная оценка условий, trade-offs и usable support, а не заявление нового scheduler.",
+        "same_info_comparator": "Native agent workflow плюс опытный разработчик с тем же repo, моделями/доступом, требованиями, known dependencies, ветками, compute budget и tests. Он вправе выбирать последовательный порядок, параллельность, ручные branches и обычный retest. Не сравнивать с необдуманным запуском всех агентов в одном каталоге.",
+        "independent_check_and_falsifier": "На заранее заданных законченных repository tasks проверять combined behavioral outcomes независимыми acceptance checks, полноту сохранения обоих изменений и все preparation/integration/repair costs. Если преимущество исчезает после учёта настройки и объединения либо растёт число ошибочных/утраченных изменений, полезность предложенного процесса не подтверждена. Controlled author-fixed tasks валидны; source request не является готовым benchmark или независимым тестом его реализации.",
+        "native_fully_sufficient": "Независимые задачи из готового руководства уже корректно выполняются и объединяются штатными средствами; либо экспертная последовательная работа дешевле. Тогда достаточно ready reuse/эмпирического вывода, без нового слоя интерфейса."
+      },
+      "overlap_and_distance": "Перекрытие078AI work,088coordination,113tool lifecycle и115/116program maintenance признаётся. Это не118IRIS taint augmentation,120custom CodeQL test pack и не старое review timing: целевой исход — завершённое совместимое изменение приложения. Возможная самостоятельная empirical software-engineering ВКР; SQL/DBeaver может быть предметом задач, не обязательной границей."
+    }
+  ],
+  "source_urls_actually_read": [
+    "https://github.com/ast-grep/ast-grep/issues/1603",
+    "https://github.com/ast-grep/ast-grep/issues/1603#issuecomment-2495364553",
+    "https://github.com/ast-grep/ast-grep/issues/1603#issuecomment-2545863160",
+    "https://github.com/ast-grep/ast-grep/issues/1603#issuecomment-2868994424",
+    "https://ast-grep.github.io/guide/rewrite-code.html",
+    "https://github.com/microsoft/vscode/issues/346467",
+    "https://code.visualstudio.com/docs/agents/guides/delegate-two-tasks"
+  ],
+  "discovery_only": [
+    "https://github.com/ast-grep/ast-grep/issues/1300",
+    "https://github.com/microsoft/vscode/issues/349089",
+    "https://github.com/microsoft/vscode/issues/332991",
+    "Другие VSCode search-result docs не открывались как выбранные источники; отдельной доказательной цепочки по ним нет."
+  ],
+  "stop": "Две разные большие задачи и четыре прочитанных primary источника, без углубления до patches/fixtures или превращения UI microfeature в thesis. Новые алгоритмы/преимущество не заявлены; winner не выбран. Нет runtime, installs, external writes, private data, правок основного проекта и shared files."
+}

@@ -1,0 +1,184 @@
+{
+  "cycle": 119,
+  "kind": "three_thesis_scale_alternatives",
+  "selected": false,
+  "ranked": false,
+  "concepts": [
+    {
+      "cycle": "119",
+      "id": "OS119-COLOCATED-RUNTIME-EFFECTS",
+      "title": "Когда оптимизация одного приложения ухудшает работу соседних нагрузок",
+      "status": "Законченная концепция эмпирической systems ВКР, не реализованная система и не новый алгоритм распределения ресурсов.",
+      "basis": [
+        "118-os-runtime-sol.json#OS118-PAGEFLEX",
+        "118-os-runtime-sol.json#OS118-AFAAS",
+        "112-broad-reconciliation-sol.json#S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+        "112-broad-reconciliation-sol.json#S107-INCIDENT-RELIABILITY",
+        "110-data-systems-ideas-sol.json#I110-ADAPTIVE-RESOURCE-CONTROL",
+        "114-construction-ideas-sol.json"
+      ],
+      "scope": "Только существующие материалы. Без источников, установки, runtime, прототипа, shared edits или выбора победителя. Все примеры авторские и неисполненные.",
+      "consumer_task": "Инженер платформы должен решить, допустимо ли включать оптимизацию подкачки или подготовки исполняемых сред на общем сервере, где работают разные приложения. Требуемый результат — рабочая конфигурация, которая сохраняет заданные функции и ограничения соседних нагрузок, а не только ускоряет демонстрационную функцию.",
+      "old_to_new": {
+        "old_input": "Профиль одного приложения, выбранная готовая оптимизация, измерение собственных latency/memory в изоляции. Это упрощённая исходная практика для постановки, не утверждение, что авторы118 игнорировали конкуренцию.",
+        "old_action_output": "Настроить механизм и получить его локальный результат. Статья AFaaS уже рассматривает concurrency, PageFlex — разные workloads; отсутствие co-location возможностей в их полных системах не установлено.",
+        "new_input": "Несколько явно заданных нагрузок, их независимые функциональные проверки и требования обслуживания; профиль совмещения/фаз, общий host и набор допустимых native конфигураций.",
+        "new_action": "Испытать штатные варианты и сочетания при разных составах соседей; определить, какие наблюдаемые улучшения сопровождаются ухудшением обязательных свойств других задач; проверить вывод на ранее не использованных сочетаниях/фазах. Никакой автоматический контроллер не требуется.",
+        "new_output": "Воспроизводимый набор смешанных задач и эмпирический отчёт с допустимыми конфигурациями, условиями применимости и контрпримерами ошибочного выбора. При наличии подтверждения — обычные настройки запуска, а не новый scheduler."
+      },
+      "exact_authored_change": "Меняется единица эмпирической оценки и выбора: от результата отдельной оптимизированной задачи к завершению нескольких разных работ на общем host. Новизна самого co-location/interference research НЕ заявлена. Предлагаемый вклад — конкретный воспроизводимый экспериментальный материал и проверяемые выводы для выбранного стека. Если стандартный workload benchmark и экспертная настройка уже дают весь результат, итог reuse/replication, не искусственное изобретение политики.",
+      "borrowed_mechanisms": "Из118 берутся разные готовые операции: PageFlex меняет paging работающих процессов; AFaaS использует seeds/fork/pooling при создании sandbox. Для концепции не обязательно портировать или одновременно запускать обе реализации. Выбираются доступные совместимые native механизмы; нельзя объявить необходимым готовый cross-system adapter.",
+      "distinct_from_old": "I110-ADAPTIVE-RESOURCE-CONTROL предлагает исполнитель allocation; здесь такого контроллера нет, изучается совместимость готовых вариантов.114physicalcopy меняет layout dataset;119не копирует данные и не выбирает chunks. PageFlex/AFaaS wrapper сам по себе не результат ВКР.",
+      "authored_illustrative_workloads": [
+        "Короткие обработчики с общей тяжёлой инициализацией: полезная работа — корректный ответ каждому запросу, startup и очередь учитываются вместе.",
+        "Долгоживущий сервис с меняющимся горячим набором: полезная работа — чтение/обновление объектов с заданным поведением, отдельно tail latency.",
+        "Пакетная обработка с фазами чтения/преобразования: полезная работа — правильный завершённый результат, а не только throughput одного этапа."
+      ],
+      "authored_contrast": "Изолированно подготовленные seeds сокращают запуск обработчиков. При другом составе соседей удерживаемая память может усилить paging долгоживущего сервиса; обратная политика offload может удорожить частые старты. Это проверяемая гипотеза, НЕ установленный эффект или предсказанная величина. В другом составе свободной памяти достаточно и обе настройки мирно сосуществуют.",
+      "strong_same_information_competitor": "Эксперт с готовым Linux/runtime/container stack, всеми теми же traces, целями, инструментами наблюдения, вариантами конфигурации и правом адаптировать настройки. Допускаются полные native isolation/resource controls и готовые co-location benchmarks. Сравнение не с одним default и не с baseline, которому запретили видеть соседей. Существующие native методы могут покрыть всю задачу.",
+      "available_material_and_limits": {
+        "actually_read": "118primary papers: PageFlex перечисляет Redis/Memcached/KV workload families, часть traces proprietary; AFaaS описывает serverless evaluation и сообщает о trace repository. Это просмотренные описания, не приобретённые executable workloads.",
+        "not_established": "Совместный runnable artifact, возможность поставить оба механизма на один kernel/hardware, права/стоимость hosts и лицензии нужных traces не проверены. Нельзя назвать будущий эксперимент ready-to-run.",
+        "independent_authored_material": "Допустимы самостоятельно подготовленные небольшие сервисы/обработчики/пакетные задачи с независимо заданными функциями и фазами. Это законные controlled tasks, но не реальные production incidents и не репрезентативность всей облачной нагрузки."
+      },
+      "independent_evaluation": {
+        "correctness": "До измерений отдельно задать допустимые операции/ответы и проверить их на всех вариантах. Снижение числа обслуженных запросов, изменение результата или пропуск части пакетной задачи не считаются ускорением.",
+        "performance": "Раздельно измерять выполнение каждой работы и совместный результат: tail/queue latency, завершение batch, память/CPU и сбои. Разные смеси, интенсивности и смены фаз; не один удобный microcase. Значения результатов не предсказываются.",
+        "cost": "Весь путь включает получение/портирование механизмов, подготовку seeds и прогрев, профилирование, eBPF/scanning/agent, настройку эксперта, память/диск, повторные старты, миграцию и сопровождение конфигураций. Hardware/kernel ограничения и отсутствие совместимости могут ограничить сравнение."
+      },
+      "native_fully_sufficient": "Готовая изоляция и экспертный native workflow уже сохраняют функции и требования всех задач при той же или меньшей полной стоимости. Тогда нет основания разрабатывать дополнительную политику; полезный итог может быть воспроизводимая проверка границ готовых решений.",
+      "falsifier": "Если предполагаемое взаимодействие не воспроизводится вне одного выбранного сочетания, исчезает после стандартной настройки либо выводы не помогают выбрать допустимую конфигурацию лучше того же полного native процесса, заявленный дополнительный практический эффект не подтверждён. Отрицательный результат допустим; нельзя спасать идею подбором специальной микрозадачи.",
+      "project_distance": "Существенная смена темы на OS/runtime/performance engineering. SQL может быть одной нагрузкой, но текущий анализатор не даёт kernel events, runtime control или инфраструктуру нагрузок. Использование DBeaver не требуется.",
+      "claim_boundary": "Источник118 подтверждает существование разных операций, не пользу нашего их сочетания. Co-location, interference и полная стоимость известные проблемы; глобальная новизна не установлена. Это одна широкая эмпирическая концепция без обязательного нового алгоритма.",
+      "engineering_result_allowed": "Интеграционный интерфейс также допустим как инженерная ВКР: запуск готовых конфигураций/наблюдений и экспорт воспроизводимого сравнения нескольких работ. Его нужно назвать именно интеграцией и сравнить с полным готовым workflow; отсутствие нового алгоритма не основание отвергать. Текущая карточка выбирает эмпирический результат, а не устанавливает novelty gate.",
+      "evidence": "evidence/119-runtime-concept-sol.json"
+    },
+    {
+      "id": "C119-NETWORK-CONSTRAINED-PLACEMENT",
+      "title": "Размещение распределённых вычислений с проверкой сетевых ограничений",
+      "actor_and_completed_job": "Инженер платформы размещает stateful pipeline/service на нескольких машинах: использует свободные CPU/память и получает завершённую полезную работу, не выбирая план, который нарушает явно заданные ограничения сети.",
+      "thesis_artifact": "Ограниченный планировщик/инструмент подготовки и применения размещения для выбранного runtime плюс воспроизводимые сравнения. Выход — выбранное размещение и допустимая последовательность перемещений, связанная с executor, либо сохранение текущего плана. Это design concept: инструмент и исполнимый adapter пока не созданы.",
+      "old_operation": "Quicksand предоставляет resource proclets, раздельное размещение state/compute и миграцию. Velo отдельно проверяет loads по заданной routing/traffic/failure модели. Эксперт уже может использовать оба метода и вручную пересматривать решение.",
+      "new_operation": {
+        "input": "Приложение и доступные units, допустимые варианты размещения, CPU/память/ресурсный бюджет, топология и forwarding model, traffic по communication edges и фазам, разрешённые failures/route changes, явные network thresholds и требования результата.",
+        "action": [
+          "Предложить размещения готовыми средствами runtime/поиска. Для каждого получить явно заданную или проверенную traffic model, включая фазу переноса; не выводить её из одного счётчика памяти.",
+          "Применить готовую network-checking операцию к той же модели. План, не проходящий declared constraints, исключить из допустимых, а не просто показать его на отдельной диаграмме.",
+          "Из оставшихся выбрать по заранее объявленной цели и сформировать применимый runtime plan. Если ресурсный или сетевой контракт не подтверждён, оставить текущее размещение либо вернуть конкретно отсутствующий вход.",
+          "После будущего исполнения независимо проверить результат приложения и выбранные ограничения; наблюдения могут уточнить следующую модель, но не превращают модельный bound в безусловную гарантию."
+        ],
+        "output": "Изменённое допустимое размещение и исполненный результат приложения в проверяемом эксперименте; если допустимого улучшения нет — сохранённый корректный baseline. Предлагаемое ограничение feasibility реально меняет выбор действия, а не только UI."
+      },
+      "borrowed_whole_methods": [
+        {
+          "donor": "N118-QUICKSAND",
+          "operation": "Полный port приложения на granular state/compute units, runtime placement/split/merge/migration, а не набор виртуальных requests.",
+          "local_ref": "evidence/118-network-infra-sol.json#N118-QUICKSAND",
+          "source_url": "https://www.usenix.org/system/files/nsdi25-ruan.pdf"
+        },
+        {
+          "donor": "N118-VELO",
+          "operation": "Полный modeling workflow configs/routes/traffic/scenarios→per-link loads/witnesses; используемые пределы строго внутри выбранной модели.",
+          "local_ref": "evidence/118-network-infra-sol.json#N118-VELO",
+          "source_url": "https://www.usenix.org/system/files/nsdi25-schneider.pdf"
+        }
+      ],
+      "exact_authored_delta": "Связать решение о размещении с изменением порождённого им сетевого traffic и включить результат готовой проверки в условия допустимости candidate/migration. Generic constrained placement, использование готовых checkers и ручная экспертная проверка не объявляются новыми. Наличие этой конкретной операции в текущих системах не исследовано; отсутствие не предполагается.",
+      "contribution_classification": {
+        "engineering": "Реализованный корректный bridge приложение→traffic model→network constraints→применимый runtime plan и удобная подготовка такого решения могут быть самостоятельным результатом ВКР.",
+        "empirical": "Сравнение полного процесса с native+expert: полезная работа, ограничения, затраты port/modeling/analysis/migration. Отрицательный результат достаточности ready workflow содержателен.",
+        "method": "Новый algorithm не обязательный gate. Методический вклад/научная новизна на текущем материале не установлены; точное составление constrained decision само по себе их не доказывает."
+      },
+      "authored_contrast_unexecuted": {
+        "potential_value": "В кластере есть CPU-rich и memory-rich машины по разные стороны ограниченного uplink. Ресурсно удобное разнесение создаёт много RPC/передачи данных; network-constrained выбор может оставить часть units рядом или отклонить перенос, даже если resource-only оценка привлекательна. Это авторский сценарий, не наблюдённый результат Quicksand/Velo.",
+        "native_enough": "Сеть имеет достаточный запас либо native runtime с экспертом уже выбирает подходящее размещение по тем же данным. Новый анализ только увеличивает затраты; reuse лучше.",
+        "negative_nontransfer": "Если workload требует аппаратной локальности или нельзя обоснованно моделировать traffic/миграции, обещать такой end-to-end эффект нельзя. Это граница применимости концепции, не повод изобретать маленький missing feature."
+      },
+      "strongest_same_information_whole_baseline": "Полный готовый granular/runtime workflow с port и экспертной настройкой, плюс тот же Velo/подходящий network model checker и экспертная проверка кандидатов. Разрешены обычный constrained optimizer, network-aware placement и ручное исключение недопустимых планов; baseline получает все profiles, thresholds, witnesses и executor controls. Нельзя сравнить с resource-only defaults и выдать доступ к новой traffic информации за эффект интерфейса.",
+      "material_and_oracle": {
+        "actually_available_now": "В118 реально прочитаны два опубликованных NSDI2025 метода, examples и bounded evaluation/limits. Есть full112macro/goal map и113task accounts. Код, hardware compatibility, runtime APIs/artifacts и готовый совместный стенд не проверялись. Никакого нового исполнения119 нет.",
+        "source_task_fit": "Quicksand даёт авторскую постановку resource stranding, Velo — operator worst-load задачу.113mitmproxy flow investigation иPinot late-updates не являются спросом на этот combined placement tool;109VPAfleet соседний allocation job, не доказательство востребованности нового bridge.",
+        "independent_controlled_material": "Допустим заранее фиксированный набор приложений/топологий/traffic phases и целей с отдельно заданными результатами. На малых конечных случаях допустимость размещений можно проверить exhaustive reference; более крупные workloads дают отдельный empirical слой. Это план материала, не созданный корпус.",
+        "functional_oracle": "Независимый expected result/invariant приложения; завершение runtime или высокая utilization его не заменяют.",
+        "network_oracle": "Declared model+independent finite reference/trace validation для выбранного сценария. Per-link maxima могут относиться к разным scenarios. Статический Velo run не доказывает очередь/latency или корректность всех переходных состояний миграции.",
+        "primary_outcome": "При одинаковом полном бюджете — доля завершённых работ, соблюдающих independently fixed functional/resource/network requirements; отдельно время и ресурсы, а не один utilization score.",
+        "full_costs": "Port приложения, traffic instrumentation/спецификация, подготовка network model, checker/search time, связь/serialization, startup, миграция/повторные вычисления, экспертный review и сопровождение учитываются у обеих сторон."
+      },
+      "major_preconditions": [
+        "Выбранный runtime позволяет выразить/применить placement constraints и миграции; actualAPI bridge не проверен. Это инженерная проверка будущего scope, не готовая capability.",
+        "Traffic matrices для steady и migration phases задаются обоснованно. Нельзя без доказанной связи приравнять proclet placement к BGP egress change.",
+        "Модель forwarding соответствует системе. Для внутрикластерного случая может использоваться ограниченный fixed-route режим; перенос всей Internet-routing модели не обязателен.",
+        "Network overhead и высокая пропускная способность важны для granular runtime. Не переносить paper benchmarks на обычный host/сеть или заявлять общий recovery/consistency результат.",
+        "Допустимые сбои, traffic uncertainty и пороги определяет задача. Проверка заданных сценариев не предсказывает все будущие нагрузки."
+      ],
+      "falsifier_and_reuse": "Если native+expert с теми же facts/checkers уже даёт такие же или лучшие допустимые планы и completed outcomes при меньших/равных полных затратах, новый tool не нужен. Если network model систематически не отражает реальные ограничения, заявленное practical преимущество опровергнуто/применимость не подтверждена. Это не отменяет честную инженерную реализацию или эмпирический результат и не требует сужать задачу ради победы.",
+      "full_map_relation": "Прямые origins: S107-PERFORMANCE-RESOURCE-MANAGEMENT и S108-NETWORK;110resource controller известный соседний дизайн. Новое уточнение — влияние placement на network-feasibility; не переименование Quicksand и не UI Velo. Исходные9options/10families из112 остаются: DB-wait, report readiness, legacywhy, learning иprivacy здесь не закрываются. SQL-проект не граница: концепция — существенная самостоятельная distributed-systems ВКР.",
+      "evidence": "evidence/119-infra-concept-sol.json"
+    },
+    {
+      "id": "119-DEVTOOLS-CONCEPT-SOL",
+      "date": "2026-11-22",
+      "title": "Проверяемое сопровождение моделей безопасности приложения при изменении API",
+      "contribution_type": "Прежде всего инженерная и эмпирическая ВКР: предметные модели анализа, независимые задачи и сравнение целых процессов. Новый taint/repairalgorithm не заявлен.",
+      "scope": "Одна широкая developer/securitytools концепция из118 и полной112карты. Локальный синтез, не sourcehunt/реализация/выборпобедителя.",
+      "user_job_and_consumer": "Сопровождающий приложения или платформенной команды меняет framework/API и должен довести используемые securitychecks до нового кода: какие API являются источниками/приёмниками данных, какие пути действительно требуют внимания и какие модели анализа нужно изменить. Потребитель результата — владелец securityanalysis/кодовойбазы, не конечный пользователь приложения.",
+      "grounding_and_fit": "118IRIS даёт реальный метод infermodels→staticpaths, а не firsthandrequest на предлагаемый продукт.109migration подтверждает координированное обновление зависимостей;113практика описывает сопровождение rules. Их объединение в задачу изменения taintmodels — наша постановка, не один наблюдённый sourceincident. Применимость к конкретному стеку требует отдельного подтверждения.",
+      "old_new_operation": {
+        "old": "IRIS: исходный repo/CWE→inferredspecifications→candidatepaths. Обычный expertworkflow: вручную добавить/обновить custommodels, запустить CodeQL и разобрать findings. SAN2PATCH — отдельный log-to-patchworkflow, не требуется для каждого finding.",
+        "new_input": "Две версии разрешённого приложения/его API, явно выбранный CWEscope, текущие nativecustommodels, независимо заданные примеры допустимого и недопустимого прохождения данных, build/analysisconfiguration и ownerdeclarations о изменившемся trustboundary.",
+        "new_action": [
+          "Извлечь модельные изменения-кандидаты для API, которых коснулась миграция; специалист редактирует конкретные custommodeldefinitions, не просто принимает alert.",
+          "Использовать готовый анализатор с baseline и изменёнными моделями на заданных версиях; проверить каждый modelchange по независимым expectedflows и посмотреть, какие реальные findings появились/исчезли.",
+          "Выпустить reviewablemodelpatch и проверки для обычного toolrepository. Не подавлять путь только потому, что LLMназвал егоfalsepositive; неполные expectations оставить явно ограниченными."
+        ],
+        "new_output": "Версионируемый patch к nativeanalysismodels вместе с независимыми modelregressionchecks и разбором изменений результатов. Это исполнимый для готового инструмента артефакт сопровождения, не новая диаграмма/approvalledger/ещё scanner.",
+        "authored_structural_delta": "Единица работы — изменение и проверка переиспользуемой модели инструмента после эволюции приложения, а не отдельный vulnerabilityreport или programrepairpatch. Однако custommodelauthoring+regression известны: отличительный новый алгоритм не установлен. Инженерная связка и эмпирическое сравнение остаются честными вариантами."
+      },
+      "borrowed_whole_methods": [
+        {
+          "ref": "evidence/118-security-methods-sol.json#S118-SPEC-TO-SECURITY-PATH",
+          "borrow": "IRIScandidateAPI/specauthoring и CodeQLwhole-repopaths; learnedspecs как редактируемые кандидаты, не authoritativefacts."
+        },
+        {
+          "ref": "evidence/101-migration-policy-ready-challenge-sol.json",
+          "borrow": "Сильный wholeworkflow model/referencecontract+expert+checks; partialintent не автоматическиcompletecontract. CedarиCodeQLнеобъявляютсявзаимозаменяемыми."
+        },
+        {
+          "ref": "evidence/113-tool-lifecycle-tasks-sol.json#T113-RULE-MAINTENANCE",
+          "borrow": "Реальный owner/triage/modelorcheckrevision; clicks/acceptedchange не correctnessoracle."
+        },
+        {
+          "ref": "evidence/112-evidence-reconciliation-sol.json",
+          "borrow": "Разделять sourceavailability/task/execution/effect, schema/meaning и model/deploymentguarantees."
+        },
+        {
+          "ref": "evidence/118-security-methods-sol.json#S118-LOG-TO-CANDIDATE-PATCH",
+          "borrow": "Independentvalidationoutsidegeneration; не переноситьSAN2PATCHgeneration-onlyinputclaim на wholemodelworkflow и не запускатьrepairпоумолчанию."
+        }
+      ],
+      "authored_unexecuted_example": "При переходе на новый webframework старый custommodel распознавал requestparameterAPI, а новый API ещё не описан. Owner задаёт, какие входы недоверенные, и отдельные примеры sanitization/допустимого использования. Предлагаемый результат — изменённая nativeмодель с проверками ожидаемых flows. Совпадение имён старого/newметода не устанавливает одинаковыйtrustboundary. Пример не реконструкция реального118case; код и fixtures не создавались.",
+      "strong_same_information_whole_baseline": "CodeQL с экспертно написанными customsource/sink/sanitizermodels и теми же old/newrepos, docs, ownerdeclarations, expectedflows и buildconfiguration; обычные querytests/review/CI и полный triage. РазрешеныIRISкакготовыйпомощник и существующие modelauthoringtools. Не сравнивать с одними builtinmodels или слепым LLMprompt. Nativeexpert вправе создать ровно тот же patch/testpackage.",
+      "native_fully_sufficient": "Framework уже поддержан точными nativeмоделями либо эксперт быстро обновляет один понятный model и готовые tests. В этом случае никакой новый инструмент не нужен; допустим результат сравнения, подтверждающийreuse.",
+      "material_readiness": {
+        "available": "118прочитанныеprimarymethods/benchmarkdescriptions; локальные selectedSQL/schema/plan/diffassets как возможная UIопора;113сохранённые task/practitioneraccounts.",
+        "unknown_or_extra": "Actualpermittedold/newapplicationtasks, authoritativetrustboundaryspecifications, независимые expectedflows, поддержанная currentCodeQL/custommodelAPI и runnablebuilds. Artifactrepos/licenses/setup118неаудировались. CurrentCodex/SolнеравенотдельномуproviderAPI; такого доступа не предполагается.",
+        "not_gate": "Независимо созданные controlledmodelmigrationtasks допустимы, productiondataset не обязателен. Но сейчас corpus/modelpatch/testimplementation отсутствуют."
+      },
+      "evaluation_idea": {
+        "independent_expectations": "До outputs зафиксировать разрешённые trustboundary/expectedflowobligations и допустимые modelchanges; владелец/автор taskspecification отдельно от generatedmodel. Incompleteexpectations проверяют только заявленное, не всю securitypolicy.",
+        "correctness": "Modelpatch и анализ удовлетворяют independentpositive/negativeflowtests и не теряют заранее объявленные нужные findings. Нет securityproofизfinitepass и нет exploittruthизstaticpath.",
+        "outcome": "Законченный пригодный к nativeimport/review modelpatch+regressionchecks и правильный разбор результатов; human/tooladoptionbenefit отдельно.",
+        "full_costs": "Получениеversions/docs/ownerrequirements; build/modelencoding/testauthoring; generatedcandidates/analysis/triage; false-negativeinvestigation; review/integration и дальнейшее сопровождение. Не считать labels/expertknowledge бесплатными.",
+        "falsifier": "Same-infoexpert/nativeworkflow выпускает столь же корректные модели и проверки с равными/меньшими полными затратами; либо proposedadapter скрывает потерянные findings/навязывает inferredtrustboundary. Тогдаreuse/отрицательный empiricalresult, без новогоtinyexceptionдляспасенияновизны."
+      },
+      "boundaries_distance_overlap": "Standaloneapplicationsecurity/devtools ВКР, SQLнеforceddomain. Близость к112toolmaintenance/108migration/110corpus и старымrulecontracts отмечена: не новыйmodelinference или regressionprinciple. Sourcecompile/AST/metadata не purpose/authority/securityguarantee; matchingdeveloperpatch не единственный oracle.",
+      "conclusion": "Возможна содержательная engineering/empiricalработа о сопровождении моделей анализа, даже если сами generation/taint/testingоперации уже готовые. Глобальная новизна и собственная польза не установлены; альтернативы карты остаются открыты.",
+      "stop": "No newsource/install/runtime/scan/attack/private/outreach/prototype/shared maps/state/report edits/winner.",
+      "evidence": "evidence/119-devtools-concept-sol.json"
+    }
+  ],
+  "root_review": "evidence/119-concept-review-root.json",
+  "full_landscape": "thesis-landscape-112.json",
+  "new_runtime": false,
+  "novelty_or_user_benefit_established": false
+}

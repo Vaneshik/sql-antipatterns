@@ -1,0 +1,109 @@
+{
+  "id": "MIGRATION39-PGROLL583",
+  "created_at": "2026-11-22T02:33:13.740924+00:00",
+  "kind": "ACTUAL_PUBLIC_DEVELOPER_REPORT_ACCEPTED_MIGRATION_ENGINE_FIX",
+  "bug_layer": "Migration tool backfill enrollment/progress under concurrent insert workload; not a manuallywrittenSELECTantipattern or provenproductionincident.",
+  "issue": {
+    "url": "https://github.com/xataio/pgroll/issues/583",
+    "title": "Backfill process never completes during periods of high INSERT query rates",
+    "created_at": "2025-01-10T12:11:27Z",
+    "closed_at": "2025-02-18T18:50:27Z",
+    "state_reason": "completed",
+    "body_read": true,
+    "all_issue_comments_read": 3,
+    "reported_before": "Reporter seeded50k dummyreviews, started example18ratingtypechange whilepgbench -c1 repeatedlyinserted10krows perstatement; reports backfill continuingpast6millionrows instead offinishing. Screenshot notindependentlyinspected; no runtime here.",
+    "reported_intent": "Finish migration while continuingwrites; reporter asks whetherblockingINSERTswouldbenecessary. That question is not promoted to recommendedremediation."
+  },
+  "accepted_chain": {
+    "maintainer_analysis_url": "https://github.com/xataio/pgroll/issues/583#issuecomment-2587341337",
+    "analysis": "Need to preventbackfill touchingnewrows afterstart; suggestedtxid/snapshot approaches.",
+    "decision_url": "https://github.com/xataio/pgroll/issues/583#issuecomment-2662530666",
+    "decision": "Maintainer says threeimplementations considered:634wraparounddrawback,648longtransactiondrawback,652extracolumntradeoff;652preferred. OtherPRs notread, thesearemaintainerassessments.",
+    "fix_pr": "https://github.com/xataio/pgroll/pull/652",
+    "merged": true,
+    "merged_at": "2025-02-18T18:46:54Z",
+    "merge_commit": "3e21e4d358587eb0298dcfa30bc060477e3b8b1f",
+    "head_commit": "cb46baa2e1b916d8dea4f718e724a581f03ae224",
+    "base_commit": "ab567b618d9caac82408606a1892974a85361a66",
+    "reporter_confirmation_url": "https://github.com/xataio/pgroll/issues/583#issuecomment-2975421177",
+    "reporter_confirmation": "2025-06-16 reporter says finalsolutionworkswell. Thisisreportedconfirmation, notlocalreplication."
+  },
+  "before_after": {
+    "before_code": "Backfillbatchselects byprimarykey/lastvalue without needs_backfillpredicate; newlyinsertedhigherkeys cancontinueenteringbatchpopulation.",
+    "after_code": "Add _pgroll_needs_backfill boolean DEFAULTtrue duringtriggercreation; up/downtrigger templates setfalsewhensynchronizingrow; batch SELECT requiresflag=true pluslastkeycondition. Dropmarkeroncomplete/rollback.",
+    "important_limit_from_PR": "PR explicitly notes backfill stillreadsrows includingpoststartinserts/updates; it restrictsupdates, notallscanning. Extra column is a tradeoff. No boundonruntime/allworkloadsproved.",
+    "actual_action": "Accepted toolimplementationchange tocohorteligibility; historicaluseraction is useversioncontainingfix/checkupstream. Neither blockwrites nor rewriteapplicationSELECT is established as the requiredsolution."
+  },
+  "what_read": [
+    {
+      "url": "https://api.github.com/repos/xataio/pgroll/issues/583",
+      "scope": "Fullissuebody/metadata; all3comments fromcommentsendpoint."
+    },
+    {
+      "url": "https://api.github.com/repos/xataio/pgroll/pulls/652",
+      "scope": "FullPRbody/mergedmetadata."
+    },
+    {
+      "url": "https://api.github.com/repos/xataio/pgroll/pulls/652/files?per_page=100",
+      "scope": "Allreturned16filepatches materiallyread; relevantalgorithm+testsnotjustfilenames. Pathsbelowidentifyevidence."
+    }
+  ],
+  "patch_test_evidence": [
+    {
+      "path": "pkg/backfill/templates/sql.go",
+      "url": "https://github.com/xataio/pgroll/blob/cb46baa2e1b916d8dea4f718e724a581f03ae224/pkg/backfill/templates/sql.go",
+      "read": "PRpatch addsWHEREneeds_backfill=true; priorWHERElastkey becomesAND."
+    },
+    {
+      "path": "pkg/backfill/templates/build_test.go",
+      "read": "PRpatch updates4SQLbuilderexpectedstrings forsingle/multipleidentitycolumns andwith/withoutlastvalue toincludeflagpredicate. Testsreadnotrun."
+    },
+    {
+      "path": "pkg/migrations/templates/function.go and pkg/migrations/trigger.go",
+      "read": "PRpatch addsfalseassignment andmarkercolumncreationinretryabletransactionwrapper. Wrapperinternalsnottraced; noatomicityproof."
+    },
+    {
+      "path": "pkg/migrations/trigger_test.go",
+      "read": "PRpatch expectedup/downtriggerSQL includesfalseassignment; testsreadnotrun."
+    },
+    {
+      "path": "pkg/migrations/op_common_test.go plus operationcomplete/rollback patches",
+      "read": "Cleanuphelper gainsassertionmarkercolumndoesnotexist; add/alter/createconstraint/dropoperationscleanupchanged. No newdedicatedconcurrentINSERTterminationintegrationtestobserved inthisPRdiff."
+    }
+  ],
+  "available_fixture": {
+    "source_examples_at_fixed_PR_head": [
+      {
+        "path": "examples/14_add_reviews_table.json",
+        "url": "https://github.com/xataio/pgroll/blob/cb46baa2e1b916d8dea4f718e724a581f03ae224/examples/14_add_reviews_table.json",
+        "blob_sha1": "81c610e9d69f02979b5434b0b0560f3b471066c3",
+        "read": "FullsmallJSON;reviewsserialPK,username/producttext,reviewnullabletext."
+      },
+      {
+        "path": "examples/17_add_rating_column.json",
+        "url": "https://github.com/xataio/pgroll/blob/cb46baa2e1b916d8dea4f718e724a581f03ae224/examples/17_add_rating_column.json",
+        "blob_sha1": "3666c5b083cda4dcacbb1a93be839413d89df2e7",
+        "read": "FullsmallJSON; addratingtextdefault0."
+      },
+      {
+        "path": "examples/18_change_column_type.json",
+        "url": "https://github.com/xataio/pgroll/blob/cb46baa2e1b916d8dea4f718e724a581f03ae224/examples/18_change_column_type.json",
+        "blob_sha1": "8249c0ebc45e8228410462a575b7b2fbef5b9dc6",
+        "read": "FullsmallJSON; alterratinginteger,upCASTratingASinteger/downCASTratingAStext."
+      }
+    ],
+    "reporter_insert_sql_available": true,
+    "reporter_command": "pgbench -f insert_script.sql -c 1 -T 2147483647 postgres",
+    "closure": "PARTIAL_SOURCE_REPRODUCTION_INPUTS; exactreportedpgrollbinary/PGversion/settings/schedule/initial50kseedcommands notgiven. Headpinnedexamplesareretrievedevidence, notproofreporterranexactheadfiles. No standalonehistoricalruntimeclosure."
+  },
+  "diagnostic_inputs_vs_intent": {
+    "intent": "Reporterexplicitlywantsmigrationcompletionundercontinuinginserts; statementfromsource, notinferredfromschema.",
+    "needed_inputs": "pgrollversion/generatedbatchSQL, migrationoperation/phase, triggerdefinition/installation, marker/cohorteligibility and continuingwrite/progressobservations.",
+    "not_in_single_query": "SelectedDDLoroneRelNode cannotestablishgeneratedbackfillenrollment, concurrentworkload orwhetherrowsalreadydualsynchronized.",
+    "scope_of_existing_tool": "Fixalreadyimplementedbyupstream; toolsstatus/sourceversion review andsameinputmanualcohortcheck arestrongexistingbaseline.",
+    "own_extension_gap": "OptionalDBeaverphase-sheet couldexposecohortboundary/ongoingwrites/generatedrunnerSQLandpointupstreamwhencontextknown. Benefitbeyondexistingpgrollstatus/releaseissue+manualreviewUNKNOWN; do notreimplementfixasnewSQLantipatternrule."
+  },
+  "falsifier": "Ifsameinputupstreamversion/status/manualbatch+triggerreview givesidenticalnextactionwithsameeffort, noadditionalreasoning/utility. Missinghistoricalversionorworkloadcannotbeinventedtoforcea diagnosis.",
+  "local_execution": "None: noSQLMesh/pgroll/PG/pgbench/tests/Analyzer/solver/parser runs in039; noinstall orproductedits.",
+  "labels": "Oneacceptedmigration-enginefixepisode,notoneapplicationSQLmisusepositive; historicalnotclaimcurrentbug."
+}

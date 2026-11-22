@@ -1,0 +1,121 @@
+{
+  "id": "B183-DEVELOPER-CONCEPTS",
+  "title": "Эволюция языка и исправление регрессии приложения",
+  "cycle": 183,
+  "status": "Финальные две концепции после draft→самокритика Sol→одна revision каждой. Не внешнее рецензирование, реализация или выбор темы.",
+  "cards": [
+    {
+      "id": "C183-LANGUAGE-EVOLUTION-RELEASE",
+      "history": {
+        "draft": "Создать предметный язык с редактором, диагностикой и генерацией кода, чтобы пользователи могли описывать работу без ручного программирования на языке общего назначения.",
+        "critique": "MPS/Xtext уже дают создание языка, редактор и диагностику; MPS также покрывает version tracking, migration scripts, проверки, automation и history. Равно осведомлённый эксперт может закончить весь процесс. Значит, исходный draft лишь повторяет готовый workbench, а полезность нового языка ещё не установлена.",
+        "revision": "Сделать единицей работы выпуск изменённого языка вместе с существующими программами, а не генерацию редактора. Автор выбирает migration или поддержку старых версий, доводит программы до независимо заданного поведения и выпускает поддерживаемую версию. Предметный продукт и сравнение цены этих стратегий могут быть вкладом; общий migration core полностью заимствуется."
+      },
+      "macro_id": "L108-COMPILERS-LANGUAGES-DSL",
+      "title": "Выпуск новой версии предметного языка вместе с обновлением пользовательских программ",
+      "original180_goal": "Создать пригодный язык и инструменты для написания, исполнения и сопровождения программ.",
+      "person_finished_job": "Автор языка меняет конструкции/семантику и выпускает пригодную новую версию, а существующие пользователи продолжают редактировать и исполнять свои программы с объявленным сохранением либо изменением поведения.",
+      "input_action_output": {
+        "input": "Определение языка и runtime, сохранённые пользовательские модели/программы, требуемое изменение и независимые требования к старому/новому поведению.",
+        "changed_actions": "Вместо создания ещё одного редактора автор проводит целый evolution release: меняет язык и инструменты, выбирает стратегию совместимости, создаёт/применяет миграции там, где они нужны, исправляет модели и доводит их до принятого поведения в новой версии.",
+        "finished_artifact": "Поддерживаемая версия языка с редактором/runtime, пригодными пользовательскими программами и проверками объявленного изменения. Не только grammar или список несовместимостей."
+      },
+      "hard_design_choice": "Мигрировать существующие программы в новую семантику или сохранить исполнение старых версий и временное сосуществование. Первый путь требует корректного преобразования, второй увеличивает стоимость поддержки; универсально правильного выбора нет. Structural validity после migration не заменяет смысловые требования.",
+      "primary_read": {
+        "url": "https://www.jetbrains.com/help/mps/migrations.html",
+        "kind": "Official substantive MPS workflow, live183; MPS2026.2 Help, дата06August2026.",
+        "scope": "2–44 задача/version tracking/assistant;50–105 scripts/checks/data/reference mapping;119–129 deprecation/project boundaries;155–190 automated migration testing/examples/history/revert. Linked samples/branching/source не читались.",
+        "known": "Native MPS уже отслеживает версии, запускает авторские migration scripts, проверяет применимость/остатки, переносит references через mappings/IDs, поддерживает automation и review/revert. Generic language→migration→test pipeline занят готовым решением.",
+        "boundary": "Это projectional/model-based workflow. Применимость к конкретному текстовому compiler и сохранение предметной семантики должны быть заданы отдельно; runnable install не проверен."
+      },
+      "attributed_borrowing": [
+        {
+          "ref": "evidence/174-dev-data-spaces-sol.json#SPACE174-LANGUAGE-MAINTENANCE",
+          "borrow": "Whole Xtext/языковые инструменты и компетентный автор уже baseline."
+        },
+        {
+          "ref": "evidence/139-languages-methods-sol.json#L139-DECLARATIVE-SPECIALIZING-INTERPRETER",
+          "borrow": "Truffle DSL/runtime generation — готовая альтернативная часть стека в поддержанном домене, не новый interpreter algorithm."
+        },
+        {
+          "ref": "evidence/170-user-assets-root.json",
+          "borrow": "Публичные VT-Labs compiler README/pyproject captured170 — возможный starting material. Документация не проверенная реализация, не MPS-модели и не обещание готовой migration базы."
+        }
+      ],
+      "whole_ready_expert": "Полный MPS с versioned migrations/checks/automation/history и адаптивный language expert; для текстового языка — подходящие Xtext/LLVM/Truffle/IDE и обычные AST migration/testing средства. Эксперт получает те же программы, требования и право выбрать обе стратегии совместимости; сравнение не с ручным редактированием без инструментов.",
+      "conditional_contribution": "Предметная реализация целого evolution release и/или эмпирическое сравнение стратегий совместимости. Конкретный вопрос: при каких изменениях языка миграция всех программ уменьшает суммарные ошибки/труд по сравнению с поддержкой старых версий, а когда добавляет риск? Это возможный полезный результат на известных whole methods, не claim нового migration механизма.",
+      "independent_outcome_materials": "Нужны достаточно разнообразные сохранённые программы, версии языка и независимо объявленные сохраняемые/новые результаты предметных задач. Допустимы заранее заданные авторские задачи; одного parser pass недостаточно. Прочитаны workflow и реальный пример conversion в docs, но sample project лишь advertised, не скачан. VT-Labs runtime/совместимость/корпус не проверены.",
+      "full_cost_native_enough_negative": "Учитывать изменение языка/runtime/editor, написание миграций, исправление программ, обучение пользователей и дальнейшую поддержку версий. Если native workbench+эксперт закрывает выпуск без дополнительной системы, достаточно reuse/предметной инженерии. Исследование может показать, что поддержка старой версии проще, чем migration-first.",
+      "lineage_and_distance": "Самостоятельная language-engineering тема или развитие личного compiler после проверки его исходников. Это refinement174maintenance, не новое пространство. Не T171product variants (конфигурации), не T171application portability и не C176consumer schema transition: здесь меняется сам язык и его программы. Это не весь macro toolchain."
+    },
+    {
+      "id": "C183-APPLICATION-PERFORMANCE-REPAIR",
+      "history": {
+        "draft": "Сделать среду, которая собирает профили приложения, ранжирует дорогие места и предлагает оптимизации, помогая разработчику восстановить производительность после обновления.",
+        "critique": "Coz/native profilers и эксперт уже ранжируют optimization potential, выбирают progress points, предлагают изменения и проверяют реальный результат. Current Coz README даже содержит AI suggestions и diff/apply. Ещё одна панель повторяет known core; профиль плохой версии не доказывает причину regression и не сохраняет нужные функции.",
+        "revision": "Перейти от панели оптимизаций к завершению regression repair: сопоставить good/bad версии и условия, найти полезное реальное изменение, сохранить обязательные функции и закончить пригодным fix с проектным performance guard. Вклад может быть материалом и эмпирикой порядка действий isolation-first против полного адаптивного native процесса; нового profiler не требуется."
+      },
+      "macro_id": "S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+      "title": "От подтверждённой регрессии приложения до исправления и проектной проверки скорости/ресурсов",
+      "original180_goal": "Выполнить нагрузку при заданных SLO, стоимости и ограничениях ресурсов.",
+      "person_finished_job": "Разработчик получает новую версию, которая хуже завершает нужную нагрузку. Он должен вернуть допустимые задержки/расход ресурсов, сохранив требуемые функции, и передать сопровождаемое исправление, а не просто найти горячую функцию.",
+      "input_action_output": {
+        "input": "Известные good/bad revisions, требуемая нагрузка и её функциональные результаты, ограничения latency/throughput/resources и сведения об окружении. Регрессия сначала проверяется, а не предполагается по одному профилю.",
+        "changed_actions": "Вместо нового ranking dashboard разработчик сопоставляет версии/условия, проверяет кандидатов причины и реальные изменения кода/конфигурации, затем измеряет целую работу и сохраняет проектный regression guard. Профили/virtual speedups используются как готовые средства выбора действий.",
+        "finished_artifact": "Исправленное приложение/конфигурация с проектной проверкой и сравнимыми результатами полной нагрузки; возможный исследовательский продукт — материал законченных regression-repair задач и сравнение процессов."
+      },
+      "hard_design_choice": "Сначала изолировать вклад изменения версии/окружения либо сразу оптимизировать текущую версию по профилю. Дополнительная изоляция стоит времени, но может предотвратить исправление не той причины. Быстрый rollback допустим лишь если требования позволяют отказаться от нового поведения.",
+      "primary_read": {
+        "url": "https://github.com/plasma-umass/coz/blob/master/README.md",
+        "kind": "Author-associated Coz README через GitHub connector, live183. REVISIT causal profiling136/137; README — изменяемая default branch, не paper snapshot.",
+        "blob_sha": "544dd02b39bcce0a7adbace99d043633ee5716fd",
+        "scope": "Прочитан README: задачи/requirements, Using Coz/progress points throughput+latency, suggest-points, processing/sample applications/limitations; installation commands только прочитаны. Linked source/paper/providers не открывались.",
+        "known": "Coz уже связывает выбранную единицу работы с профилированием optimization potential; native README описывает AI suggestions и suggest-points с diff/apply. Нельзя объявлять их нашей новой операцией.",
+        "boundary": "Основной scope C/C++/Rust native code; wrappers лишь упомянуты. Virtual speedup/average-latency prediction не actual patch, не tail-SLO и не гарантия ресурсоэффективности всего distributed workflow. Установка/provider calls не проверены."
+      },
+      "attributed_borrowing": [
+        {
+          "ref": "evidence/137-intervention-nearest-sol.json#N137-COZ",
+          "borrow": "Готовая последовательность progress points→virtual experiment→реальный patch/measurement; уже известное ядро."
+        },
+        {
+          "ref": "evidence/174-systems-spaces-sol.json#SPACE174-WORKLOAD-EFFICIENCY",
+          "borrow": "USE/native profiler+эксперт и ориентация на результат всей работы."
+        },
+        {
+          "ref": "evidence/180-wide-portfolio-sol.json#S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+          "borrow": "Коррекция: profiler/tuner/pools/autoscalers/OS controls выбираются по задаче; ни один не весь resource management."
+        }
+      ],
+      "whole_ready_expert": "Полный native benchmark/regression процесс: Git/bisect, приложение и репрезентативная нагрузка, profiler/perf/Coz где применимы, OS/resource controls, functional tests, review и адаптивный эксперт. У него те же версии, environment facts, бюджеты и право менять код/конфигурацию и порядок экспериментов. Для JVM/распределённого приложения используются подходящие native средства, без обещания прямого Coz transfer.",
+      "conditional_contribution": "Инженерный процесс сопровождения приложения либо корпус и эмпирическое исследование законченных regression repairs. Проверяемая гипотеза: isolation-first снижает долю ложных «исправлений» и суммарный труд там, где меняются и код, и окружение; для стабильного окружения может проигрывать expert profiling-first. Общие bisection/profiling/measurement известны; новая научная ценность условна и может быть результатом сравнения, а не новым profiler.",
+      "independent_outcome_materials": "Нужны самостоятельные workload/SLO/resource и функциональные критерии, сравнимые версии/окружения и пригодные repair cases. Авторские контролируемые изменения с заранее заданным outcome допустимы. README рекламирует sample programs и внешние datasets, но они не скачаны и не являются готовым корпусом whole-application regression repairs. EFCore177 — reported context, не наш performance benchmark.",
+      "full_cost_native_enough_negative": "Считать настройку/инструментирование, воспроизведение нагрузки, проверки версии/окружения, compute, реальную правку, повторные измерения и поддержку guards. Если адаптивный native эксперт уже заканчивает работу не хуже, новой среды не нужно. Ускорение выбранной строки без улучшения приложения либо ценой неправильных результатов — отрицательный итог.",
+      "lineage_and_distance": "Refinement performance/recovery пространства, не новое macro. Отличается от C176-APPLICATION-DATA-PATH-VARIANTS: там проактивно строятся альтернативы доступа к данным; здесь восстанавливается требуемая работа после regression и исследуется путь до сопровождаемого fix. Возможен overlap со старым workload tooling; SQL не обязателен. Это частный job, не весь180SLO/cost/resources macro."
+    }
+  ],
+  "date": "2026-11-22",
+  "scope": "Две частные законченные работы внутри широких макроцелей180. Остальные21пространство/19целей сохраняются; этим чтением они не закрыты.",
+  "read_scope": {
+    "local": "Corrected180 две строки+important_ready_corrections;139 language donors,137 Coz comparison,174 anchors и171/176 ограничения по parent reminder. Нет нового source audit основного проекта.",
+    "actual_read_urls": [
+      {
+        "url": "https://www.jetbrains.com/help/mps/migrations.html",
+        "scope": "Selected substantive workflow/example sections в карточке; MPS2026.2,06August2026."
+      },
+      {
+        "url": "https://github.com/plasma-umass/coz/blob/master/README.md",
+        "scope": "Полный author README через connector, blob544dd02b39bcce0a7adbace99d043633ee5716fd. Paper2015 не выдаётся за новые2026features."
+      }
+    ],
+    "new_source_families": "MPS migration workflow добавлен как ready comparator; Coz — явный REVISIT, не новая family."
+  },
+  "execution": {
+    "actual": "Локальные draft→самокритика→одна revision каждого и JSON validation.",
+    "not_done": "Нет prototype/install/domainrun, tests/fixtures, provider calls, private data/contact/main/shared edits. Source examples и source features не наши результаты.",
+    "changed_files": [
+      "evidence/183-developer-concepts-sol.json"
+    ],
+    "freeze": "Финальная запись; после выдачи не переписывать."
+  }
+}

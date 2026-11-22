@@ -1,0 +1,177 @@
+{
+  "cycle": 91,
+  "date": "2026-11-22",
+  "status": "READY_WHOLE_WORKFLOWS_COMPARED_NO_EXECUTION",
+  "basis": [
+    "evidence/090-current-project-contributions.json",
+    "evidence/089-sensemaking-breadth.json",
+    "evidence/081-release-automation-closest.json",
+    "evidence/075-project-reuse-root.json"
+  ],
+  "comparison_policy": "Сравнивается целое действие с готовым native+expert workflow, а не отдельная визуальная feature. Одинаковые факты, schemas, keys, requirements и setup costs. Непрочитанная capability не становится отсутствующей.",
+  "cards": [
+    {
+      "id": "T90-SQL-RESULT-EXPLORATION",
+      "title": "Воспроизводимое интерактивное исследование подгрупп результата SQL-запроса",
+      "whole_job": "От исходного query/result перейти к нужной подгруппе, исследовать её объекты/атрибуты и повторить применённый отбор. Ограниченный preview и полный выбранный результат различаются.",
+      "sources_and_read_scope": [
+        {
+          "url": "https://dbeaver.com/docs/dbeaver/Data-Filters/",
+          "new_primary_read_in_091": true,
+          "version": "Live official docs retrieved2026-11-22; page does not pin a product release. Installed edition/runtime not checked.",
+          "read_scope": "Filtering574–630; saved/history filters632–645; result-set criteria646–666; custom WHERE/ORDER745–760. No linked pages/code/UI read.",
+          "actual_operation": "Native SQL criteria, cell-value/preset filters, custom WHERE/ORDER; save/reuse/rename/manage filters and navigate filter history. Thus defining, applying and reusing subset criteria are already documented native actions."
+        },
+        {
+          "url": "https://vdl.sci.utah.edu/upset2/docs/upset2-features/query-by-sets/",
+          "new_primary_read_in_091": false,
+          "prior_evidence": "evidence/089-sensemaking-breadth.json",
+          "version": "UpSet2 docs captured089 on2026-11-22, not rerun/re-fetched091.",
+          "read_scope": "Captured22–65: No/May/Yes constraints, query naming, size preview, matching/nonmatching intersection display.",
+          "boundary": "May is unconstrained set membership, not unknown data. This operation takes supplied membership, not automatically derived SQL semantics."
+        },
+        {
+          "url": "https://upset.app/advanced/",
+          "new_primary_read_in_091": false,
+          "prior_evidence": "evidence/089-sensemaking-breadth.json",
+          "version": "Author page captured089, update date2026-04-29.",
+          "read_scope": "Captured attributes/aggregation/data-formats and explicit implementation limits.",
+          "boundary": "Tabular membership can retain entities/attributes; counts-only set expressions cannot. Advanced page explicitly warns some item-query features are broken in cited web implementations; no universal availability claim."
+        }
+      ],
+      "ready_whole_workflow": [
+        "Expert defines the actual object/row unit and membership/filter criteria from the same task requirements.",
+        "DBeaver applies SQL/cell/custom criteria to the data view, with native sorting and result settings.",
+        "Native filter saving/history allows returning to and reusing the chosen criteria. An expert can inspect the same source query and save the required SQL/context alongside it.",
+        "Where multiple overlapping groups are relevant, a prepared entity-membership table feeds existing UpSet; Boolean query composition and linked entity/attribute inspection use the ready implementation or a notebook.",
+        "Exact task-specific counts/reproduction use the same supplied snapshot and SQL/notebook facts in both arms. Neither filter saving nor a plot alone certifies snapshot immutability or complete data."
+      ],
+      "ready_operation_mapping": [
+        {
+          "090_operation": "Compose/refine a subset instead of showing another example card.",
+          "comparison": "Already native filtering/WHERE and ready UpSet query composition."
+        },
+        {
+          "090_operation": "Save and reproduce selection criteria.",
+          "comparison": "Native saved filters/history already cover criteria reuse; this is not a new export/state mechanism."
+        },
+        {
+          "090_operation": "Bind selected entities, count grain and preview to the query/snapshot.",
+          "comparison": "An explicit metadata adapter/manual sidecar can express these supplied facts. Read docs do not establish complete delivery of every binding; no missing-feature or novelty conclusion follows."
+        },
+        {
+          "090_operation": "Mechanically export an executable selection recipe.",
+          "comparison": "Ordinary SQL conditions and saved source already provide the basic artifact. Reliable transport across grouped/subquery outputs requires explicit bindings; current plugin assets do not make that automatically valid."
+        }
+      ],
+      "engineering_bridge_if_chosen": "Reuse native filter state/query context and a ready membership visualisation; add only the concrete adapter for declared entity grain, authorized snapshot identity and supported source-predicate binding. Do not rebuild a filter/history engine or infer keys/complete counts from a partial preview.",
+      "contribution_revised": {
+        "ready_reuse": "Core exploration and reusable criteria workflow is already available. Directly reuse native DBeaver/UpSet/notebook where it meets the task.",
+        "engineering": "A query/result-context adapter may be a legitimate deliverable. Its feasibility needs actual native API/binding checks later; no code audit here establishes it.",
+        "empirical_question": "With identical full data, membership/keys, source context and filter-saving capability, does the integrated operation improve intended-subset recovery/reproduction effort over the best native+expert workflow?",
+        "algorithmic": "No new subset selector, representation, MMR or query semantics established."
+      },
+      "strong_same_information_baseline": "Well-configured DBeaver filters/custom WHERE/ORDER/saved history plus native query/context saving and expert recipe construction; optional best ready UpSet/notebook for the exact overlapping-set task. Same snapshots, complete counts, bindings, allowed actions and time, including integration preparation.",
+      "evaluation_goal": "Independently fixed intended row/entity set and reproducibility task; controlled author specifications valid. Correctness/coverage, multiplicity errors and total effort are separate from number of displayed facets. No utility trial performed.",
+      "no_gap_outcome": "If this ready workflow returns/reproduces the intended subsets with comparable effort, reuse it. The proposal need not survive as a narrower novelty claim about one metadata field.",
+      "scope_unknown": [
+        "Whether chosen DBeaver APIs expose enough state for the adapter.",
+        "Snapshot/full-result guarantees and output-to-source predicate transport for each admitted query shape.",
+        "Whether integration yields a task benefit beyond expert native use."
+      ],
+      "historical_boundary": "089/090method and task framing are prior local evidence, not executed product functionality. Only the single official Data Filters page is newly verified as documentation in091."
+    },
+    {
+      "id": "T90-ANALYZER-RULE-CONTRACTS",
+      "title": "Контрактная регрессионная проверка поведения SQL-анализатора при изменении каталога правил",
+      "whole_job": "Maintainer declares intended change and preservation requirements, executes checks on old/new behavior, diagnoses failures and updates only intentionally changed assertions.",
+      "sources_and_read_scope": [
+        {
+          "url": "https://eslint.org/docs/latest/integrate/nodejs-api#ruletester",
+          "new_primary_read_in_091": false,
+          "prior_evidence": "evidence/081-release-automation-closest.json",
+          "version": "Official latest docs captured081 on2026-11-22; installed/released API parity not checked091.",
+          "read_scope": "Captured expected-errors1478–1549 and fixes/suggestions1550–1642; diagnostic identity/message/location plus expected fixed code and suggestion outputs.",
+          "boundary": "JavaScript API donor; SQL adapter required. Supplied test expectations are specifications, not automatically inferred truth."
+        },
+        {
+          "url": "https://jestjs.io/docs/snapshot-testing",
+          "new_primary_read_in_091": false,
+          "prior_evidence": "evidence/081-release-automation-closest.json",
+          "version": "Docs version30.5 captured081; not reopened or installed091.",
+          "read_scope": "Captured63–120,153–169: serializable snapshot comparison, selected interactive update/skip and warnings about approving buggy outputs.",
+          "boundary": "Structured fields/custom helpers are available baseline choices; do not restrict the baseline to raw strings."
+        },
+        {
+          "local": "evidence/075-project-reuse-root.json",
+          "new_primary_read_in_091": false,
+          "read_scope": "Static Analyzer/Handler/View asset inventory at7924e9dbd3fd9c8572492f7208144d6aec8e822d.",
+          "boundary": "Rule IDs/status/reasons, candidate SQL and plan/tree data are reusable; full per-check negative observability and old/new compatibility are not automatically supplied."
+        }
+      ],
+      "ready_whole_workflow": [
+        "Expert writes rule-specific fixtures/assertions and declared expected diagnostic or fix behavior before accepting candidate output.",
+        "A standard test runner executes each analyzer version or compares changed implementation against preserved contracts in the same fixed environment.",
+        "Structured snapshots/assertions produce per-case failures with actual/expected differences; custom helpers may classify status, scope and fix fields.",
+        "Maintainer reviews the changed cases and updates only selected expectations when the independently declared behavior change justifies them.",
+        "Unchanged preservation tests still execute. Test names/selectors, Git review and ordinary helper logic can encode the intended rule-contract scope."
+      ],
+      "ready_operation_mapping": [
+        {
+          "090_operation": "Execute contracts for diagnostic/fix behavior.",
+          "comparison": "Directly covered by ready rule-test/assertion workflows; no new operation claimed."
+        },
+        {
+          "090_operation": "Compare structured old/new state rather than only SQL text.",
+          "comparison": "Ordinary structured-output snapshots/test helpers can store the same statuses/reasons/SQL. Native baseline is not text-only."
+        },
+        {
+          "090_operation": "Restrict assertion updates to the declared intended change.",
+          "comparison": "Selective test updates and same-info maintainer checklist already perform this job. A scope adapter can help integration but does not establish a new acceptance mechanism."
+        },
+        {
+          "090_operation": "Keep unobserved/unsupported checks distinct from passed checks.",
+          "comparison": "The adapter must expose and assert the observation status; ordinary tests can represent the same distinction. Empty warning list is not enough to infer check completion."
+        }
+      ],
+      "engineering_bridge_if_chosen": "A small SQL-analyzer test adapter/serializer binds query+schema setup to stable rule assertions and supported fix properties; explicit handling of version-local node IDs and missing observations. Reuse the project’s runner/framework rather than replacing it with a compatibility platform.",
+      "contribution_revised": {
+        "ready_reuse": "Diagnostic/fix contracts, structured deltas and intentional selected updates already form a complete ready workflow.",
+        "engineering": "A tested SQL-specific adapter/fixture convention can be a useful project deliverable even if no new method is justified.",
+        "empirical_question": "Against existing rule assertions, structured snapshots and an expert with the same declared changes/contracts, does the adapter reduce missed behavioral regressions or failure-diagnosis effort?",
+        "algorithmic": "No new regression detection, snapshot review, test selection or finding-tracking algorithm established;085/086capacity-policy work is not imported as novelty."
+      },
+      "strong_same_information_baseline": "Best ordinary unit/regression assertions + custom typed serializer/test helpers + selective snapshot update/Git review, receiving identical fixtures, schemas, old/new versions, contracts, normalization and declared intended changes. Count initial test writing and adaptation costs.",
+      "evaluation_goal": "An independently specified maintainer change task with preservation contracts; controlled authored changes fixed before outputs are valid. Primary missed/incorrectly passed violated contracts at a fixed effort budget, plus false alarms and triage cost. Accepting the new output or merged PR is not the oracle.",
+      "no_gap_outcome": "Use the ready tests/helpers directly if they give equivalent detection and diagnosis with equal or lower effort. Do not carve a tiny status/UI discrepancy into a new research claim.",
+      "scope_unknown": [
+        "Exact existing project test adapters and their available observation granularity were not audited.",
+        "Stable cross-version serialization and supported rule contracts need implementation-specific engineering if later selected.",
+        "No maintainer study or measured regression-task advantage yet."
+      ],
+      "historical_boundary": "081actual documentation reads provide the ready baseline.091is a whole-job synthesis of those observations, not a current-release capability refresh or executed test harness."
+    }
+  ],
+  "synthesis": {
+    "decision": "Both090orientations remain viable engineering/empirical thesis formulations, with strong complete ready workflows. No distinct algorithmic method established.",
+    "different_jobs": [
+      "Analyst subset exploration/reproduction",
+      "Maintainer rule-behavior regression checking"
+    ],
+    "selected": null,
+    "ranked": false,
+    "automatic_depth_followup": false
+  },
+  "execution_boundary": {
+    "new_primary_reads": {
+      "T90-SQL-RESULT-EXPLORATION": 1,
+      "T90-ANALYZER-RULE-CONTRACTS": 0
+    },
+    "runtime": false,
+    "source_audit": false,
+    "new_fixture": false,
+    "implementation": false,
+    "study": false,
+    "shared_maps_state_reports_edited": false
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "cycle": 94,
+  "updated_at": "2026-11-22T06:44:39.716474+00:00",
+  "cards": [
+    {
+      "id": "D94-PARTIAL-TEST-MODEL-DIAGNOSIS",
+      "job_outcome": "Автор вычислительного документа обнаруживает неверный итог, умеет указать некоторые ожидаемые промежуточные значения и хочет сузить множество потенциально ошибочных формул. Результат — проверяемые candidate component sets и следующий различающий test/question, не автоматическое исправление или утверждение причины.",
+      "selected_primary_source": {
+        "title": "An AI-based Interactive Tool for Spreadsheet Debugging",
+        "authors": [
+          "Thomas Schmitz",
+          "Dietmar Jannach"
+        ],
+        "venue": "IEEE Symposium on Visual Languages and Human-Centric Computing2017",
+        "pages": "333–334",
+        "url": "https://web-ainf.aau.at/pub/jannach/files/Conference_VLHCC_2017.pdf",
+        "date_boundary": "2017 tool/demo paper; not a recent2025–2026 mechanism or evidence about current Excel capabilities.",
+        "actual_read_scope": "Both pages: IIdebugging workflow; IIIpartial/fragment test cases; IVarchitecture; Vprototype status; cited-study statements and references only as reported here.",
+        "source_facts_ru": "EXQUISITE описан как Excel add-in. Пользователь задаёт неверные outputs/expected values и отмечает correct values/formulas. Spreadsheet переводится в CSP, engine на HS-Tree вычисляет candidate sets формул. Пользователь инспектирует их, добавляет tests либо отвечает на вопросы. Частичные tests задаются для fragments. Paper называет систему research prototype и сообщает о прежних user studies; их исходные материалы здесь не читались.",
+        "formal_read_limit": "The two pages state CSP/HS-Tree and the interaction but give no full encoding, pseudocode, query-optimality proof or user-study design/effect sizes. Those are not claimed read or independently validated.",
+        "availability": "Historical implemented add-in is documented. Current installability, source/release availability and present Excel feature parity not verified."
+      },
+      "recent_discovery_boundary": {
+        "title": "Choosing abstraction levels for model-based software debugging: A theoretical and empirical analysis for spreadsheet programs",
+        "doi": "10.1016/j.artint.2025.104399",
+        "metadata_url": "https://tugraz.elsevierpure.com/en/publications/choosing-abstraction-levels-for-model-based-software-debugging-a-/",
+        "publisher_url": "https://www.sciencedirect.com/science/article/pii/S0004370225001183",
+        "observed": "Institutional record states Artificial Intelligence348:104399, published Nov2025. Publisher full page returned403; abstract/metadata were readable. Author publication-page route also inaccessible.",
+        "not_used_as_method_evidence": "Recent abstraction-model algorithms/evaluation were not materially read. No claimed2025method result or speed/quality advantage supports this card. This is a discovery route within the same family, not a second selected method or a reason to continue hunting."
+      },
+      "computational_representation_actions": {
+        "input": "Component/formula model, observed inputs/outputs, user-supplied expected values and assertions of known-correct components or values.",
+        "representation": "Constraints describing component behaviour plus candidate sets of formulas whose assumed faultiness can accommodate the observations. Exact encoding/minimality details are outside this source read.",
+        "system_actions": [
+          "Translate the supported computation into a constraint problem and obtain alternative fault-candidate sets.",
+          "Offer component inspection, additional full/fragment test cases, or system-selected correctness questions.",
+          "Recompute/prune candidates after actual additional observations."
+        ],
+        "user_actions": [
+          "Specify an expected result/partial test from domain knowledge.",
+          "Inspect one proposed component set or answer a correctness question.",
+          "Keep multiple explanations if the supplied observations do not distinguish them."
+        ],
+        "output": "Narrowed model-consistent candidate components and remaining alternatives. Consistency is not root-cause confirmation, actual repair or proof the user expectations are correct."
+      },
+      "empirical_scope_and_limits": "The2017paper reports prior between-subject fault-location studies and fragment-testing benefits, but this pass did not read their primary studies or participant/task measures. Treat them as source-reported motivation, not independently verified effect or transferable SQL utility. No local evaluation happened.",
+      "ready_reuse": "Reuse model-based diagnosis/CSP/HS-Tree and existing fragment-test ideas where the computation is adequately modelled. Native spreadsheet formula evaluation/precedent tracing plus the same expected values and manual component inspection are strong simple workflows. A ready diagnosis engine is the algorithmic comparator, not an uninformed static warning list.",
+      "authored_transfer": {
+        "status": "Optional engineering/empirical hypothesis; not an algorithmic novelty claim.",
+        "target_job": "Investigate a wrong result in a small supported analytical computation where the owner can supply independently meaningful intermediate expectations, rather than asking the system to infer intent from SQL.",
+        "changed_operation": "Translate a supported calculation/dependency fragment into component constraints, attach the owner’s partial tests and generate candidate faulty-stage sets; choose an additional observable fragment output that would discriminate still-compatible sets, then collect the actual observation.",
+        "artifact": "An executable or inspectable constrained fragment-test request plus candidate component sets. It changes the next investigation action; it is not merely an accepted-decision record.",
+        "why_coherent": "Current query structures may identify computation boundaries; the borrowed diagnosis model relates them to observations. Partial tests let the owner state knowledge at a smaller boundary instead of writing the full intended query.",
+        "native_enough_contrast": "AUTHORED_UNEXECUTED: one clearly wrong formula has one local precedent and an expected scalar; ordinary trace/evaluate/test already isolates it.",
+        "possible_use_contrast": "AUTHORED_UNEXECUTED: several dependent transformations remain compatible with the same wrong final total; the owner can independently specify one intermediate result. A candidate-set model can make the next test explicit without assuming a unique cause.",
+        "scope_limit": "No general SQL translation is assumed. Bags, aggregation, NULL/errors, state and external data correctness require a valid explicit model; a Calcite plan is not that model by itself. This is not a new tiny SQL bug grid.",
+        "old_overlap": "Overlaps early DB-test/operational diagnosis tasks and known active diagnosis; differs from DiagDBench/runbook policy by the explicit logical candidate model. It does not revive a new generic query-selection claim."
+      },
+      "strongest_same_information_baseline": {
+        "ready_method": "Existing model-based diagnosis engine over the identical component model and full/partial tests, including known query strategies; expert may select the same additional test.",
+        "native_simple": "Native evaluation/precedent tracing or domain debugger plus adaptive expert test checklist with identical expected values, candidate-component information and allowed observations.",
+        "fairness": "Charge model extraction/encoding, expectation authoring, inspecting candidates, oracle mistakes and collecting each new observation. A new adapter must not get richer expected values than the baseline.",
+        "comparator_boundary": "Winning only against an original final-output error message would not establish additional value over the ready workflow."
+      },
+      "research_question_and_falsifier": {
+        "rq": "For explicitly modelled supported analytical fragments, does preparing partial-test diagnosis actions reduce incorrect component localization or investigation effort compared with equally informed native/ready-engine use?",
+        "valid_evaluation": "Independently fixed constructed tasks with known component faults, observations and expected intermediate outcomes are legitimate. Measure localization and cost separately from repair correctness and causal claims; broader natural tasks may later assess transfer.",
+        "falsifier": "The ready engine/native adaptive expert reaches the same component discrimination with equal or less total effort, or encoding/oracle burden overwhelms the benefit. Then reuse is enough; do not carve a narrower SQL exception into novelty.",
+        "missing_not_rejection": "No current runnable artifact, trustworthy SQL component encoding or independent task set was acquired. These remain scope/evaluation requirements, not automatic rejection or an excuse for a deep follow-up chain."
+      },
+      "project_distance": "ADJACENT_OR_STANDALONE diagnostic tool. Current SQL/RelNode/source anchors can assist supported boundary extraction; result observations, expected values, component semantics and diagnosis engine are additional inputs. Excel add-in availability does not establish a DBeaver integration.",
+      "contribution_types": {
+        "ready_algorithm": "Model-based diagnosis/constraint solving and interactive narrowing already exist.",
+        "engineering": "A supported analytical-fragment model/test adapter could be useful.",
+        "empirical": "A fair investigation-task study can yield a legitimate contribution.",
+        "global_novelty": "Not established."
+      },
+      "source_evidence": "evidence/094-diagnosis-method-breadth.json"
+    },
+    {
+      "id": "D94-COMPUTATION-DEMONSTRATION",
+      "title": "Задать аналитический запрос через частичный способ вычисления ячеек",
+      "primary": {
+        "title": "Synthesizing Analytical SQL Queries from Computation Demonstration",
+        "authors": "Xiangyu Zhou,Rastislav Bodik,Alvin Cheung,Chenglong Wang",
+        "url": "https://arxiv.org/html/2204.07102v1",
+        "metadata_url": "https://arxiv.org/abs/2204.07102",
+        "publication": "PLDI2022 June13–17;DOI10.1145/3519939.3523712. Read v1 dated14Apr2022; metadata lists v2 22Apr2022, not silently treated as read. Historical, not2025–2026.",
+        "read_scope": "§2.1 representation/consistency;§4Algorithm1 and abstraction discussion;§5.3 user-study design/limits, ranking failure paragraphs.",
+        "representation": "Input tables plus partial output-cell computation expressions referencing input cells, with permitted omissions. Candidate provenance must generalize the demonstrated expressions in a matching output subtable.",
+        "algorithm": "Enumerate bounded query skeletons with holes. Abstract provenance rules reject infeasible partial candidates; otherwise instantiate a hole’s inferred domain. Check concrete candidates against provenance consistency and return up toN. Undetermined abstraction does not establish a solution.",
+        "evaluation_scope": "Authors evaluate80tasks and a13-participant,6-task specification-creation study. Participants fill three spreadsheet rows using values/full/partial expressions; disambiguation and query understanding are intentionally hidden. Ranking can favor direct examples. One-group input caused generalization ambiguity. No local rerun or user-benefit transfer.",
+        "availability": "Implementation stated by paper; repository/build/supplement/task material not inspected."
+      },
+      "job_outcome": "Аналитик, которому трудно вручную получить полный output сложного grouped/windowed расчёта, показывает несколько вычислений с конкретными входными ячейками. Выход готового метода — candidate SQL set; не только NL-пояснение, визуализация плана или конфигурационный wrapper.",
+      "actual_vs_authored": "Source provides author-designed synthesis method and controlled study, legitimate evaluation but not firsthand request/current adoption evidence. Its example computes cumulative enrollment percentage by city/quarter. No new task demand inferred from publication alone.",
+      "why_different_but_not_new_by_name": "Morpheus already constrains component synthesis with specs; SCYTHE already synthesizes SQL from examples. Here specification exposes a partial computation/provenance trace rather than only final values or component type effects. This is a substantive ready prior mechanism, not our invention or a new family merely because named Sickle.",
+      "ready_reuse": "Use existing computation-demonstration language, provenance consistency and abstraction-guided enumerator where supported. Example-mediated SQL specification and provenance pruning already occupied; ordinary extension with another editor is engineering.",
+      "authored_transfer": {
+        "status": "Hypothesis only; no implementation or new pruning algorithm.",
+        "operation": "In an authored analytical workbench, let the analyst attach a small cell-computation demonstration to an incomplete query task, invoke a ready synthesizer, and open returned candidates with their sample computation correspondence. The analyst can correct the demonstration or inspect alternatives. Existing SQL editor assets could host candidate source/plan previews.",
+        "boundary": "Do not assume demonstration is correct, infer business intent from observed outputs, or certify a unique/general query. A review/repair use for existing SQL would be an adaptation beyond the paper’s evaluated specification-creation task, not an established benefit."
+      },
+      "strongest_same_information_baseline": "Ready Sickle/computation-demonstration interface and expert spreadsheet-to-SQL authoring with identical tables, task description, schema, partial computation facts, supported operator library and time budget. SCYTHE/Morpheus-style synthesis receives equivalent available specifications where expressible. Comparing only to NL prompts or manually calculated complete outputs would hide the donor’s direct capability.",
+      "possible_contribution": "Engineering: a supported demonstration-to-query/candidate-preview adapter with explicit provenance anchors. Empirical: test complete task success/effort when authoring and resolving candidate ambiguity, beyond the donor’s intentionally isolated specification study. New specification/pruning method not established.",
+      "falsifier_and_negative": "Native Sickle plus spreadsheet/candidate inspection produces the same usable query with equal or less total effort; ambiguity dominates any saved demonstration effort; or difficult rank/omission tasks are easier with direct examples. Then reuse/empirical negative result. Missing current task package alone does not reject the direction.",
+      "distance": "Moderate-to-large query-authoring reframe, closer to SQL than latest standalone scientific tasks. Current selectedSQL/schema/diff/Rel preview can be reused, but input data cells, demonstration semantics and synthesis backend are extra explicit inputs. No claim the existing analyzer provides them.",
+      "evaluation_boundary": "Independently specified intended task and permissible results before outputs; controlled authored tasks legitimate. Distinguish demonstration correctness, candidate consistency, whole-task query correctness and user effort. Do not treat sample agreement, provenance matching or confidence as the full oracle.",
+      "source_evidence": "evidence/094-demonstration-method-breadth.json"
+    },
+    {
+      "id": "D94-ENTITY-TUPLE-DISCOVERY",
+      "job_outcome": "Исследователь данных знает примеры предметных объектов, но не названия таблиц/колонок и ищет релевантные источники для анализа. Результат — выбранные candidate tables, а не generatedsummary/approval/configuration. Source example демонстрационный, не firsthand incident.",
+      "representation_difference": "Табличный content связан с KG entities/types/embeddings; querytuple→column mapping сохраняет совместную структуру нескольких примеров. Это retrieval representation, не callgraph/lineage и не поиск назначения legacySQL.",
+      "ready_reuse": "Переиспользовать semantic table search/ranking как retrievalbackend; рядом native keyword/catalogsearch. Нельзя считать table relevance доказательством PK/FK, юридической доступности, нужнойpopulation или пригодностиbusinessmetric.",
+      "authored_transfer": "Из явно разрешённого SQLresult пользователь выбирает несколько examples и открывает поиск дополнительных тематически связанных таблиц, не автоматически JOIN/rewrite. В candidatecard можно показать mapping queryentity→column и происхождение KGlink, чтобы пользователь уточнил querytuple или выбрал другую table. Это authored integration/interaction, не новыйrankingalgorithm.",
+      "authored_rq": "Помогает ли editable tuple/column mapping выбрать полезный источник для independentlyspecified data-discoverytask против directThetis/rankedresults+manualmapping при равномдоступе к KG/таблицам? Native retrieval может уже полностью покрыть; featureomission не gap.",
+      "strong_same_info_baseline": "ПрямойThetis search с тем же KG/entitylinks/tuples, BM25+catalogfilters и same-info manualinspection; стандартные union/join retrieval только там, гдеtaskимсоответствует. При сравнении не давать только proposedarm entitylinkingmetadata.",
+      "falsifier": "Если tupleinputs трудно задать, KGcoverage неверна, rankings не соответствуют task relevance либо directsearch стольжеэффективен, использовать nativecatalog/search без новойinteraction. Положительныйbenchmarkrecall не доказывает developerbenefit.",
+      "overlap": "Olddata/entitylinkage broadlyoverlap, but outcome discovering new tables differs from resolving recordidentity/downstreamdecisionreview. KnownDataHubcatalog can be comparator, not absenceproof. Query-by-example идея известна; новая для локальной карты family не globalnovelty.",
+      "distance": "Adjacent standalone data discovery либо optionalDBeaver result→search. ТекущийSQL/JDBC/schema недостаточен: нужен разрешённыйtablecorpus, KG/entitylinks и task relevance. Missinginputs futureevaluationneeds, не причина отвергнутьjob.",
+      "source_evidence": "evidence/094-discovery-method-breadth.json"
+    }
+  ],
+  "primary_sources": [
+    {
+      "title": "An AI-based Interactive Tool for Spreadsheet Debugging",
+      "authors": [
+        "Thomas Schmitz",
+        "Dietmar Jannach"
+      ],
+      "venue": "IEEE Symposium on Visual Languages and Human-Centric Computing2017",
+      "pages": "333–334",
+      "url": "https://web-ainf.aau.at/pub/jannach/files/Conference_VLHCC_2017.pdf",
+      "date_boundary": "2017 tool/demo paper; not a recent2025–2026 mechanism or evidence about current Excel capabilities.",
+      "actual_read_scope": "Both pages: IIdebugging workflow; IIIpartial/fragment test cases; IVarchitecture; Vprototype status; cited-study statements and references only as reported here.",
+      "source_facts_ru": "EXQUISITE описан как Excel add-in. Пользователь задаёт неверные outputs/expected values и отмечает correct values/formulas. Spreadsheet переводится в CSP, engine на HS-Tree вычисляет candidate sets формул. Пользователь инспектирует их, добавляет tests либо отвечает на вопросы. Частичные tests задаются для fragments. Paper называет систему research prototype и сообщает о прежних user studies; их исходные материалы здесь не читались.",
+      "formal_read_limit": "The two pages state CSP/HS-Tree and the interaction but give no full encoding, pseudocode, query-optimality proof or user-study design/effect sizes. Those are not claimed read or independently validated.",
+      "availability": "Historical implemented add-in is documented. Current installability, source/release availability and present Excel feature parity not verified."
+    },
+    {
+      "title": "Synthesizing Analytical SQL Queries from Computation Demonstration",
+      "authors": "Xiangyu Zhou,Rastislav Bodik,Alvin Cheung,Chenglong Wang",
+      "url": "https://arxiv.org/html/2204.07102v1",
+      "metadata_url": "https://arxiv.org/abs/2204.07102",
+      "publication": "PLDI2022 June13–17;DOI10.1145/3519939.3523712. Read v1 dated14Apr2022; metadata lists v2 22Apr2022, not silently treated as read. Historical, not2025–2026.",
+      "read_scope": "§2.1 representation/consistency;§4Algorithm1 and abstraction discussion;§5.3 user-study design/limits, ranking failure paragraphs.",
+      "representation": "Input tables plus partial output-cell computation expressions referencing input cells, with permitted omissions. Candidate provenance must generalize the demonstrated expressions in a matching output subtable.",
+      "algorithm": "Enumerate bounded query skeletons with holes. Abstract provenance rules reject infeasible partial candidates; otherwise instantiate a hole’s inferred domain. Check concrete candidates against provenance consistency and return up toN. Undetermined abstraction does not establish a solution.",
+      "evaluation_scope": "Authors evaluate80tasks and a13-participant,6-task specification-creation study. Participants fill three spreadsheet rows using values/full/partial expressions; disambiguation and query understanding are intentionally hidden. Ranking can favor direct examples. One-group input caused generalization ambiguity. No local rerun or user-benefit transfer.",
+      "availability": "Implementation stated by paper; repository/build/supplement/task material not inspected."
+    },
+    {
+      "title": "Fantastic Tables and Where to Find Them: Table Search in Semantic Data Lakes",
+      "system": "Thetis",
+      "url": "https://www.openproceedings.org/2025/conf/edbt/paper-108.pdf",
+      "status": "PublishedEDBT March25–28,2025, DOI10.48786/edbt.2025.32 printedPDF; not2026preprint.",
+      "read_scope": "Actual14-pagePDF: example/metadata0–103;§5.1mapping686–818;§5.2/Algorithm1/§5.3 821–997;§6overview1004–1095;§7.1setup1107–1188. Not fullpaper/artifact audit.",
+      "method_and_evaluation": "Вход — несколько entity tuples и таблицы, связанные с KG. Query entities сопоставляются различным колонкам Hungarian assignment; сходство использует KG types либо embeddings. Row/tuple scores агрегируются в table ranking; LSH предварительно сокращает поиск. Пользователь ищет релевантные таблицы, не обязательно joinable/unionable. Оценка качества: Wikipedia2015/2019 с rankings из категорий/ссылок; BM25,SANTOS,Starmie,D3L,TURL comparisons. GitTables используется для scalability, без relevance labels. DBpedia2021 — основной KG. Эти groundtruth — benchmarkproxy, не все цели аналитика.",
+      "availability": "Paper advertises https://github.com/EDAO-Project/TableSearch; repo not opened, not claimed ready-to-run. Algorithm/prototype described, no install/runtime.",
+      "interaction_limit": "Query-by-entity tuples→ranked tables; no rich conversational interaction or firsthand user-demand study established by readscope. Entity linking quality is an input dependency, not solved here."
+    }
+  ],
+  "comparison": [
+    {
+      "job": "Диагностика ошибочного вычисления",
+      "source": "EXQUISITE,2017",
+      "mechanism": "Ожидаемые и верные значения → constraint model → наборы подозрительных формул; уточняющие вопросы и fragment tests.",
+      "authored_transfer": "Для ограниченного analytical fragment использовать partial tests, чтобы выбрать следующее наблюдение.",
+      "boundary": "Кандидаты согласованы с моделью, но это не подтверждённая причина. Прочитан2-page tool paper, не encoding/optimality proof или первичные материалы цитируемых исследований."
+    },
+    {
+      "job": "Задание аналитического SQL",
+      "source": "Sickle,PLDI2022",
+      "mechanism": "Пользователь показывает часть вычисления ячейки; synthesis использует provenance consistency и abstract-provenance pruning.",
+      "authored_transfer": "Связать demonstration и кандидаты SQL с редактором/просмотром вычислений.",
+      "boundary": "User study изолирует specification creation, скрывая disambiguation и query understanding. Согласованный пример не устанавливает единственный или правильный для всей задачи SQL."
+    },
+    {
+      "job": "Поиск релевантных таблиц",
+      "source": "Thetis,EDBT2025",
+      "mechanism": "Entity tuples → mapping к разным колонкам → KG type/embedding similarities → table ranking, с LSH prefilter.",
+      "authored_transfer": "Из выбранных разрешённых объектов результата искать дополнительные источники и уточнять mapping.",
+      "boundary": "Semantic relevance не означает joinability, правильную population или business metric. Wikipedia benchmark proxy и GitTables scalability нельзя подменять измеренной пользой аналитика."
+    }
+  ],
+  "evidence": [
+    "evidence/094-diagnosis-method-breadth.json",
+    "evidence/094-demonstration-method-breadth.json",
+    "evidence/094-discovery-method-breadth.json",
+    "evidence/094-primary-checks-root.json",
+    "evidence/094-breadth-review-root.json"
+  ],
+  "selected": null,
+  "ranked": false,
+  "new_global_families_claimed": false,
+  "source_scope": "Three selected primary families materially read at stated scope;2017/2022/2025. Additional2025diagnosis abstract is a discovery lead only, not a fourth method.",
+  "experimental_execution": "None",
+  "next_action": "Broad primary real-task scouting to ground possible transfers without letting the methods dictate demand. Three different desired user actions across analytical diagnosis, data/source discovery or specification, and one other retained087 family outside recent093/094; at most two anchors aligned with094. First deduplicate062–082 real cases and current registry; reuse only when it changes a current claim. For each selected public issue/discussion/field-study anchor, actually read bounded task context and provenance (direct/relayed/research scenario), distinguish desired outcome from our hypothetical UI, and compare a strong existing native workflow if documented. A source may disconfirm exact fit. No frequency/current-unmet-gap inference from one old/open request, no outreach/private data, implementation/runtime/dataset download/winner or automatic deeper chain."
+}

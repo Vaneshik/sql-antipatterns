@@ -1,0 +1,60 @@
+{
+  "cycle": "079",
+  "purpose": "Три разные reliabilityзадачи, механизма и итоговых артефакта; breadth, не новый список incidentdiagnosis tools.",
+  "dedup": "Прочитан breadth-reset-078 policy и старый breadth-register; exact tool/URL rg MongoDBcausalconcerns/ArgoRollouts/Velero по evidence не дал совпадений. Это ограниченная проверка, не глобальная novelty. Старые wait/rootcause/repro/budget/inputreadiness остаются отдельными задачами.",
+  "directions": [
+    {
+      "id": "CONSISTENCY-CONTRACT",
+      "title": "Выбрать гарантии чтения и записи для пользовательского сценария",
+      "documented_user_job": "Разработчик распределённого приложения хочет, чтобы пользователь видел свои записи и не наблюдал откат последовательности чтений, учитывая отказ/partition. Это документированный configurationjob, не найденный firsthandissue.",
+      "source": {
+        "url": "https://www.mongodb.com/docs/manual/core/causal-consistency-read-write-concerns/",
+        "read_scope": "Current official guarantee matrix and partition example12–42; no deployed version/config tested.",
+        "mechanism": "Causally consistent client sessions combine read/write concerns. Matrix distinguishes read-own-writes, monotonic reads/writes and writes-follow-reads; majority/majority covers all four with durability. Partition example shows different completion/rollback behavior for majority versus w1.",
+        "boundary": "Session and durability assumptions matter. Matrix is not blanket linearizability or protection against every application anomaly."
+      },
+      "borrowable_idea": "Translate an explicitly stated interaction contract into required session/consistency settings, and show a small allowed-history contrast where a weaker choice fails the stated need. Reuse native guarantees, do not invent a consistencychecker.",
+      "thesis_application": "Standalone scenario-to-consistency decision aid; DBclient integration optional. Existing SQL/type-analysis assets may help name operations, but cross-request history is a broader input.",
+      "artifact": "Interaction consistency contract + configuration choices/history examples.",
+      "distinctness": "Not diagnosing a present wait, proving metadata freshness, repairing a query or selecting a budget. It designs permitted observable histories before execution; overlaps broad formalmodel direction078 but has a concrete distributed applicationjob.",
+      "authored_rq": "Can scenario-level contract elicitation reduce inappropriate consistency choices compared with the same native matrix and expert checklist?",
+      "baseline_limit": "Official configured sessions/concerns plus manual history reasoning. If matrix+checklist suffices, integration/reuse; cannot infer desired tradeoffs from code alone."
+    },
+    {
+      "id": "RELEASE-RESILIENCE",
+      "title": "Решить, продолжать ли постепенное развёртывание новой версии",
+      "documented_user_job": "Releaseengineer ограничивает exposure новой версии и принимает promote/pause/abort по заранее заданным метрикам. Не rootcauseanalysis и не обещание безопасного deployment.",
+      "source": {
+        "url": "https://argoproj.github.io/argo-rollouts/features/analysis/",
+        "read_scope": "Current Analysis overview, failureLimit/consecutiveSuccessLimit910–951, dryRun960–966, inconclusive1214–1235. No pinned release/install.",
+        "mechanism": "Analysis templates evaluate metric conditions. Failure and consecutive-success limits drive outcomes; inconclusive analysis pauses for manual intervention. Dry-run metrics do not affect rollout outcome.",
+        "boundary": "Configured metric success is not correctness of all user behaviors; thresholds/canary population and telemetry must be meaningful."
+      },
+      "borrowable_idea": "Before release, connect a declared user-visible reliability claim to its canary measurement and a concrete promotion decision; expose metrics that are observed-only rather than gating. Native rollout control remains the executor.",
+      "thesis_application": "Review tool for release-analysis configuration or experiment plan, possibly wholly separate from DBeaver. SQL could supply a metricquery, but is not mandatory.",
+      "artifact": "A rollout decision specification linking version/cohort, metric, acceptance region and action.",
+      "distinctness": "Different from querybudget and inputreadiness: it controls version exposure over stages, not queryspend or sourcecompletion. Reuses decisionpolicy ideas but changes job/action/artifact.",
+      "authored_rq": "Does reviewing claim-to-metric coverage before rollout reveal misleading promotion policies beyond native validation plus expert review on identical information?",
+      "baseline_limit": "ArgoRollouts analysis templates/dryrun/inconclusive handling plus expert releasechecklist. No new three-valued logic; if native configreview already finds the same faults, reuse is sufficient."
+    },
+    {
+      "id": "RECOVERY-CONTRACT",
+      "title": "Определить, что действительно восстановится из резервной копии",
+      "documented_user_job": "Оператор восстанавливает приложение в существующий или новый cluster и должен различить восстановление resourceobjects, volume data и готовность сервиса. Это recoveryplanning, не уменьшение repro.",
+      "source": {
+        "url": "https://velero.io/docs/v1.19/restore-reference/",
+        "read_scope": "Stable v1.19 workflow127–162 and existing-resource/volume-policy320–336. Initial main page explicitly marked unstable and replaced with release URL.",
+        "mechanism": "Restore processes filtered resources with dependency-sensitive ordering. Existing resources normally skipped, ServiceAccounts merged; update policy is best effort. Kubernetesresource update and existing-volume data restoration have separate policies.",
+        "boundary": "Restore completion/resource creation does not establish application-level recovery, data consistency or a declared RPO/RTO. No backup/crossvolume guarantee inferred."
+      },
+      "borrowable_idea": "Plan a recovery as an explicit mapping of required application capabilities to backup objects, data and post-restore checks; warn when operator expects data overwrite from resource-only update. Reuse Velero execution.",
+      "thesis_application": "Standalone recoveryplan reviewer/dry walkthrough rather than SQLplugin requirement. DBassets can contribute schema/queries as application checks, not certify restore correctness.",
+      "artifact": "Recovery scope/dependency plan plus explicit post-restore acceptance checklist.",
+      "distinctness": "Aims to regain service after loss, not explain current incident, reproduce a bug, refresh report inputs or tune performance. Some078workflowdependency technique overlap; different operational outcome.",
+      "authored_rq": "Can a resource/data/application-layer recovery model reduce wrong recovery expectations versus native Velero config/logs and expert runbook with the same backup inventory?",
+      "baseline_limit": "Velero documentation/config/restorepreview where available and ordinary expert disaster-recovery runbook. Dependency modelling alone is not a new method; ready tools may suffice."
+    }
+  ],
+  "breadth_summary": "Три разных решения: какие истории разрешены; сколько новой версии допустить; что и как восстановить. SQLanalysis — возможный reuseasset, не граница темы. Документированные jobs не выдаются за подтверждённый независимый спрос или measured benefit.",
+  "scope": "Только primaryreading и authored RQs, без deepcode, deployment/cluster/DB/runtime, экспериментов/корпуса, sharedmaps/state/report edits или победителя."
+}

@@ -1,0 +1,170 @@
+{
+  "artifact": "breadth-screen-intent-cards-001",
+  "date": "2026-11-22",
+  "status": "three authored conceptual cards; no runtime or human study",
+  "source_budget": "Three new primary documentation pages total, one assigned to each card; SQLRepair intent/education motivation reused from breadth-method-landscape-001.",
+  "cards": [
+    {
+      "id": "I01",
+      "task": "SUM fanout through two detail joins",
+      "sql": "SELECT p.id, SUM(a.amount) FROM parent p JOIN a ON a.parent_id=p.id JOIN b ON b.parent_id=p.id GROUP BY p.id",
+      "assumptions": "parent.id, a.id, b.id are non-null primary keys; both detail FKs permit multiple rows per parent; amounts are non-null integers.",
+      "two_lawful_intents": [
+        {
+          "intent": "Independent amount total per parent, counting each a row once; b only establishes eligibility.",
+          "advice": "For this inner-join example use EXISTS for b eligibility and sum a once; if totals from both detail tables are needed, aggregate each separately before joining. Preserve intended exclusion of parents with no b."
+        },
+        {
+          "intent": "Total amount over every eligible a–b pairing (each b occurrence represents another charge/event).",
+          "advice": "Keep pair multiplicity; describe the result as a pairing-weighted total. Do not replace b with EXISTS or preaggregate away that multiplicity."
+        }
+      ],
+      "unexecuted_discriminator": {
+        "parent": [
+          {
+            "id": 1
+          }
+        ],
+        "a": [
+          {
+            "id": 10,
+            "parent_id": 1,
+            "amount": 7
+          }
+        ],
+        "b": [
+          {
+            "id": 20,
+            "parent_id": 1
+          },
+          {
+            "id": 21,
+            "parent_id": 1
+          }
+        ],
+        "mental_prediction": {
+          "current_query": 14,
+          "independent_total": 7,
+          "pair_weighted_total": 14
+        }
+      },
+      "one_question": "For parent 1, should the one amount 7 count once (7), or once for each of the two b rows (14)?",
+      "plan_schema_can_establish": "The aggregate consumes the joined bag; absent a uniqueness constraint on b.parent_id, this join can repeat a amounts. A verified unique b.parent_id could rule out this fanout. FKs alone do not. No plan or schema reveals whether weighting is intended.",
+      "fixed_checklist_baseline": "Check aggregate grain, detail cardinality, both join keys, and whether each measure should count once or per combination.",
+      "first_screen_verdict": "Pass as an action-discriminating prompt: the two answers choose EXISTS/preaggregation versus preserving the original pair bag. No advantage over a well-written grain checklist demonstrated.",
+      "primary_source": {
+        "url": "https://www.postgresql.org/docs/18/queries-table-expressions.html",
+        "read_scope": "7.2.1.1 joined tables; 7.2 table pipeline. Source establishes join multiplicity, not a business-meaning label."
+      }
+    },
+    {
+      "id": "I02",
+      "task": "NOT IN and NULL suppress unmatched rows",
+      "sql": "SELECT c.id FROM candidate c WHERE c.id NOT IN (SELECT blocked.id FROM blocked)",
+      "assumptions": "candidate.id is non-null; blocked.id is nullable.",
+      "two_lawful_intents": [
+        {
+          "intent": "Exclude known blocked IDs; an unknown blocked ID should not exclude other known candidates.",
+          "advice": "Use a correlated NOT EXISTS equality check, or filter RHS NULL explicitly. Under the stated non-null LHS frame these implement the chosen policy."
+        },
+        {
+          "intent": "Fail closed: any unknown blocked ID makes the exclusion list incomplete, so release no candidate until resolved.",
+          "advice": "Keep conservative suppression or express an explicit global NULL/completeness guard for readability. Do not silently replace with NOT EXISTS."
+        }
+      ],
+      "unexecuted_discriminator": {
+        "candidate": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          }
+        ],
+        "blocked": [
+          {
+            "id": 1
+          },
+          {
+            "id": null
+          }
+        ],
+        "mental_prediction": {
+          "current_NOT_IN": [],
+          "ignore_unknown_entry": [
+            2
+          ],
+          "fail_closed": []
+        }
+      },
+      "one_question": "If the blocklist contains one unknown ID, should known unblocked candidate 2 still be returned?",
+      "plan_schema_can_establish": "Nullable RHS allows an unmatched NOT IN comparison to yield UNKNOWN and be filtered out. Verified non-nullness on both sides removes this particular ambiguity. The schema cannot establish whether fail-closed handling is intended.",
+      "fixed_checklist_baseline": "Check both operand nullabilities and decide explicitly whether unknown IDs mean ignore, match, or fail closed.",
+      "first_screen_verdict": "Pass: yes leads to NOT EXISTS/RHS NULL filtering; no preserves suppression with explicit policy. It adds a concrete policy choice, but the semantic distinction is standard NULL-checklist material.",
+      "primary_source": {
+        "url": "https://www.postgresql.org/docs/18/functions-subquery.html",
+        "read_scope": "9.24.1 EXISTS, 9.24.2 IN, 9.24.3 NOT IN. No result executed."
+      }
+    },
+    {
+      "id": "I03",
+      "task": "COUNT(*) versus COUNT(child.id) after LEFT JOIN",
+      "sql": "SELECT p.id, COUNT(*) FROM parent p LEFT JOIN child c ON c.parent_id=p.id GROUP BY p.id",
+      "assumptions": "parent.id and child.id are non-null primary keys; grouping per parent; no other joins or filters.",
+      "two_lawful_intents": [
+        {
+          "intent": "Count actual matching children; a parent with none must show zero.",
+          "advice": "Use COUNT(c.id), relying on its non-null matched-row key; keep parent row via LEFT JOIN."
+        },
+        {
+          "intent": "Count report slots, with one placeholder slot when a parent has no child.",
+          "advice": "Keep COUNT(*) under this simple join frame; document the minimum-one slot policy. Do not call this count of actual children."
+        }
+      ],
+      "unexecuted_discriminator": {
+        "parent": [
+          {
+            "id": 1
+          },
+          {
+            "id": 2
+          }
+        ],
+        "child": [
+          {
+            "id": 10,
+            "parent_id": 2
+          }
+        ],
+        "mental_prediction": {
+          "COUNT_star": {
+            "1": 1,
+            "2": 1
+          },
+          "COUNT_child_id": {
+            "1": 0,
+            "2": 1
+          }
+        }
+      },
+      "one_question": "For a parent with no children, should this report show 0 actual children or 1 placeholder slot?",
+      "plan_schema_can_establish": "LEFT JOIN introduces a null-extended row for an unmatched parent; COUNT(*) counts that row while COUNT(c.id) skips its NULL. A non-null child key distinguishes actual matches, but does not prove every parent has one. No schema identifies the desired report unit.",
+      "fixed_checklist_baseline": "Check aggregate unit, outer-join null extension, and whether the counted expression is guaranteed non-null on real matches.",
+      "first_screen_verdict": "Pass: zero chooses COUNT(c.id), one chooses COUNT(*). The slot intent is legitimate only if confirmed, not an invented label explaining away a bug. No improvement over the checklist demonstrated.",
+      "primary_source": {
+        "url": "https://www.postgresql.org/docs/18/functions-aggregate.html",
+        "read_scope": "Table9.62 COUNT(*) versus COUNT(any). LEFT JOIN behavior reused from I01 source, no second new source for this card."
+      }
+    }
+  ],
+  "screen_conclusion": "All three questions change a concrete recommendation rather than merely renaming a smell. They expose a useful analyzer interaction design; this is not evidence of an algorithmic contribution, user comprehension gain, real-world intent prevalence, or superiority to a fixed checklist.",
+  "negative_controls": [
+    "If schema already eliminates the relevant ambiguity (e.g. unique b.parent_id or proven non-null blocked.id), suppress the corresponding scary example or explain why it is excluded.",
+    "Do not ask a question if both answers lead to the same emitted advice.",
+    "Use explicit non-null matched child.id; counting a nullable child attribute can also skip real children and would make the example misleading.",
+    "Do not use SUM(DISTINCT amount) as generic fanout repair: equal-valued independent detail rows can be collapsed.",
+    "Do not generalize NOT EXISTS substitution to nullable LHS without choosing NULL candidate policy."
+  ],
+  "evaluation_next_step": "Compare card against the stated checklist on unseen development examples and collect independently elicited developer intent before selecting advice. Do not retroactively define expected intent from the proposed fix.",
+  "boundaries": "SQL text and datasets are authored illustrations, mentally reasoned, not executed. No heldout SQL, analyzer, solver, container or benchmark runs. No main source/state edits. Global novelty not claimed."
+}

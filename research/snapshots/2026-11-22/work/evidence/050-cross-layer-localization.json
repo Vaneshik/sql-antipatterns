@@ -1,0 +1,78 @@
+{
+  "id": "050-CROSS-LAYER-LOCALIZATION",
+  "date_utc": "2026-11-22T03:26:33.982862+00:00",
+  "scope": "Two primary mechanisms, bounded paper/tutorial/specification read; reuse049case summaries without reopening issues; no runtime/corpus/framework.",
+  "grounding": [
+    {
+      "source": "049-sql-schema-illustrations.json, BROADLEAF-364",
+      "observed_boundary": "FK exception is the visible endpoint; accepted PR365 changes committed persistence events and stale HTTP-session customer state.",
+      "missing_for_localization": "Correlated session-object identity/version, transaction commit, ORM merge and DB operation events. A SQL exception alone does not establish upstream stale-state cause."
+    },
+    {
+      "source": "049-api-illustration.json",
+      "observed_boundary": "Criteria association allProducts fails before generated SQL is captured; maintainer attributes embedded-join limitation.",
+      "missing_for_localization": "ORM mapping/version and query-construction events; absence of SQL span alone cannot prove SQL was never attempted."
+    },
+    {
+      "source": "049-config-illustration.json",
+      "observed_boundary": "Netezza driver handshake NullPointerException before successful connection; alternative driver author-confirmed operational outcome.",
+      "missing_for_localization": "Exact driver artifacts/configuration and connection attempt event; no query-level diagnosis from this trace excerpt."
+    }
+  ],
+  "mechanisms": [
+    {
+      "name": "OpenTelemetry database client spans",
+      "primary_url": "https://opentelemetry.io/docs/specs/semconv/db/database-spans/",
+      "version_scope": "Current page labels semantic conventions1.45.0 at read time; no installed instrumentation audited.",
+      "read_scope": "Operation attributes449–482; querysummary495–507; parameter handling522–528; name/target373–390",
+      "observed_input": "Database operation span, db.response.status_code/error.type, operation/target/query summary, and optionally sanitized parameterized text.",
+      "inference": "Normalize the failed operation and original error class, correlate with surrounding application trace when that instrumentation exists. A recorded DB operation distinguishes reached boundary from merely application-visible wrapper.",
+      "developer_action": "Navigate from application failure to actual DB call and compare operation/error/environment; for no captured DB call investigate trace coverage before asserting a pre-SQL failure.",
+      "already_solved": "Existing standardized telemetry fields and client/server context conventions; basic span navigation is not a new SQL-analysis mechanism.",
+      "assumptions": "Instrumentation hooks and propagated context are present; sampling/limits/wrapping can remove relevant evidence. Session object lifecycle and exact transaction ordering are not guaranteed by these database conventions.",
+      "available_example": "Spec documents wrapped exceptions should prefer original exception type and query parameters are opt-in; no actual049trace export exists.",
+      "strong_baseline": "Existing APM trace viewer plus application/driver/DB logs and explicit correlation IDs.",
+      "limits": "Telemetry classification is not root-cause proof; this read does not establish a built-in ORM lifecycle detector."
+    },
+    {
+      "name": "Pivot Tracing happened-before joins",
+      "primary_url": "https://cs.brown.edu/people/jcmace/papers/mace15pivot.pdf",
+      "tutorial_url": "https://brownsys.github.io/tracing-framework/docs/tutorials/pivottracing.html",
+      "repo_url": "https://github.com/brownsys/tracing-framework",
+      "version_scope": "SOSP2015 16-page author paper; not2018TOCS version (author link returned404).",
+      "read_scope": "Paper introduction68–83 and Table1 query operators; official tutorial20–69 concrete query and compiled advice",
+      "observed_input": "Tracepoint tuples at different components, propagated request baggage and dynamically installed instrumentation.",
+      "inference": "Join downstream events to causally preceding upstream events in the same execution; carry selected fields along the path and aggregate inline.",
+      "developer_action": "Select upstream attribution for a downstream symptom/resource observation; install a focused monitoring query for a future reproduction rather than guess from unrelated logs.",
+      "source_example": "Tutorial attributes DataNode bytes read to NameNode source filename via GetBlockLocations happened-before incrBytesRead, then groups by host/file.",
+      "already_solved": "Cross-component event attribution and dynamic observation selection are established; source is not SQL-specific.",
+      "assumptions": "Tracepoints, context propagation across relevant boundaries and future reproductions are available. Thread/request causality is not enough to explain stale session state across separate requests without explicit object/version linkage.",
+      "availability": "Official tutorial query, compiled PACK/UNPACK advice and public framework repo; source not built/audited. No049instrumenteddata.",
+      "strong_baseline": "Manually selected structured lifecycle logs with shared request/session/entity IDs and transaction IDs; ordinary trace joins.",
+      "limits": "Happened-before does not prove an event is a fault cause, and attribution does not infer intended SQL semantics."
+    }
+  ],
+  "own_transfer": {
+    "status": "Hypothesis only, global novelty UNKNOWN",
+    "name": "Inspect the observed database boundary before attempting query repair",
+    "input_to_action": "Existing correlated application/ORM/connection/DB events plus selectedSQL if it exists → show actually observed boundary transitions and missing coverage, retaining original error/provenance → developer chooses mapping review, driver setup or transaction/session-state investigation instead of unrelated SQL edits.",
+    "concrete_added_question": "For the stale-customer illustration, can explicit post-commit/session-refresh/entity-version correlation expose a discrepancy that ordinary error spans do not show? This requires extra domain instrumentation, not merely a router label.",
+    "overlap": "027 evidence router already chooses tools from available evidence;045Whyline already offers dependency explanations and045Synoptic event histories. This proposal is not a new router or HCI paradigm: the only possible added mechanism is acquiring/correlating concrete ORM/session/commit events from existing tracing hooks. No framework is justified yet.",
+    "strongest_manual_baseline": "Same-event timeline and object/transaction IDs inspected in an existing trace/log viewer; read exception and known issue guidance.",
+    "cheap_falsifier": "Paper-fill the three049illustrations using only available evidence. They currently lack correlated runtime traces: if no additional observed event can discriminate competing layers beyond the manual timeline, stop. No missing spans treated as negative evidence.",
+    "missing_data": [
+      "Actual correlated events for049cases",
+      "Coverage/sampling completeness and asynchronous context linkage",
+      "Session/entity identity across requests and afterCommit ordering",
+      "Independent diagnosis expectation beyond source label/patch acceptance"
+    ],
+    "scope_fit": "Optional application-side observability integration, outside current SELECT-only Analyzer. DBeaver-side SQL alone cannot reconstruct app session lifecycle."
+  },
+  "conclusion": "Established tracing can acquire stronger cross-layer evidence, but the present049records do not supply that data. Useful boundary discipline; no demonstrated new fault-localization algorithm or advantage over trace viewers/manual correlation.",
+  "nonclaims": [
+    "No current feature absence inferred from search",
+    "No causal correctness/security/utility guarantee",
+    "No product/source/main/state changes",
+    "No issue reopening or new fixtures"
+  ]
+}

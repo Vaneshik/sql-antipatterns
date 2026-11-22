@@ -1,0 +1,340 @@
+{
+  "id": "CORPUS-031-EXTERNAL-BREADTH",
+  "created_at": "2026-11-22T01:54:20.487023+00:00",
+  "kind": "source_availability_inventory_not_labeled_bug_benchmark",
+  "examples": [
+    {
+      "id": "WP31-01",
+      "family": "Window RANGE peers and equivalent zero boundaries",
+      "source_index": 2,
+      "excerpt": {
+        "path": "evidence/031-source-captures/duckdb-range-peers.excerpt",
+        "original_lines": [
+          120,
+          145
+        ],
+        "sha256": "b81ea0e2c80a7d3f84362875c959dd37f4d53f725034b4f0bd5aab0da8d17b3e"
+      },
+      "literal_sql": "WITH t(id, k) AS (\n  VALUES\n    (1, 1),\n    (2, 1)\n)\nSELECT\n  id,\n  SUM(1) OVER (\n    ORDER BY k\n    RANGE BETWEEN CURRENT ROW AND CURRENT ROW\n  ) AS current_row_frame,\n  SUM(1) OVER (\n    ORDER BY k\n    RANGE BETWEEN 0 PRECEDING AND 0 PRECEDING\n  ) AS zero_preceding_frame,\n  SUM(1) OVER (\n    ORDER BY k\n    RANGE BETWEEN 0 FOLLOWING AND 0 FOLLOWING\n  ) AS zero_following_frame\nFROM t\nORDER BY id;",
+      "setup": "Inline CTE t(id,k) VALUES(1,1),(2,1); no external tables or inserted data required.",
+      "expected_outcome": [
+        [
+          1,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          2,
+          2
+        ]
+      ],
+      "meaning": "The two tied k values belong to the RANGE peer frame. CURRENT ROW,0PRECEDING and0FOLLOWING boundaries agree in this source regression.",
+      "intent_status": "Source-authored legal semantic expectation; not a demonstrated user query bug.",
+      "potential_diagnostic": "Distinguish peer-group RANGE from physical-row expectations; do not automatically change RANGE to ROWS.",
+      "missing": "No business intent, production frequency, targetPG runtime or analyzer support checked.",
+      "broad_family": "window",
+      "origin": "EXTERNAL_REGRESSION_SOURCE",
+      "source": {
+        "capture_name": "duckdb-test_boundary_expr.test",
+        "path": "test/sql/window/test_boundary_expr.test",
+        "repo": "duckdb/duckdb",
+        "commit": "87d96b7773a10356b11cc15c352125acdc58a9ce",
+        "blob_sha1": "ab37a6fb955b6d3cd6e9b498f1fcbc7752061117",
+        "full_file_sha256": "c31d2e9fe1ba1aed935eb7a9c705d0020fe54cb75d7af0de0f31971946f8161d",
+        "bytes_fetched": 6305,
+        "url": "https://github.com/duckdb/duckdb/blob/87d96b7773a10356b11cc15c352125acdc58a9ce/test/sql/window/test_boundary_expr.test",
+        "retention": "Only exact selected excerpts retained; full file removed after bounded reading."
+      },
+      "literal_input_and_source_expected": true,
+      "local_execution": false,
+      "independent_application_bug_label": null,
+      "collector_artifact": "evidence/031-window-pagination-cases.json"
+    },
+    {
+      "id": "WP31-02",
+      "family": "Window dynamic frame NULL error contract",
+      "source_index": 2,
+      "excerpt": {
+        "path": "evidence/031-source-captures/duckdb-null-frame.excerpt",
+        "original_lines": [
+          147,
+          154
+        ],
+        "sha256": "c01645b599dd337378c0c4e391d864c7bc0c7f1db564a03ad4bdff98d52b3b69"
+      },
+      "literal_sql": "SELECT COUNT(*) OVER (\n  ORDER BY id ROWS BETWEEN off PRECEDING AND CURRENT ROW\n)\nFROM (VALUES (1, NULL::INTEGER)) AS src(id, off);",
+      "setup": "Inline VALUES(1,NULL::INTEGER) provides id and off; no external schema.",
+      "expected_outcome": "Invalid Input Error: Window ROWS PRECEDING expression cannot be NULL",
+      "meaning": "A nullable runtime frame offset has an error contract; silently converting NULL to0 changes that contract. Source links issue24632, but issue/fix history not read.",
+      "intent_status": "Source regression error expectation; linked historical defect not independently reconstructed; no local bug reproduction.",
+      "potential_diagnostic": "Explain a potentially NULL frame-offset expression and require an explicit application policy before suggesting COALESCE.",
+      "missing": "Whether user intends rejection or fallback; PostgreSQL compatibility; issue evidence beyond source comment.",
+      "broad_family": "window",
+      "origin": "EXTERNAL_REGRESSION_SOURCE",
+      "source": {
+        "capture_name": "duckdb-test_boundary_expr.test",
+        "path": "test/sql/window/test_boundary_expr.test",
+        "repo": "duckdb/duckdb",
+        "commit": "87d96b7773a10356b11cc15c352125acdc58a9ce",
+        "blob_sha1": "ab37a6fb955b6d3cd6e9b498f1fcbc7752061117",
+        "full_file_sha256": "c31d2e9fe1ba1aed935eb7a9c705d0020fe54cb75d7af0de0f31971946f8161d",
+        "bytes_fetched": 6305,
+        "url": "https://github.com/duckdb/duckdb/blob/87d96b7773a10356b11cc15c352125acdc58a9ce/test/sql/window/test_boundary_expr.test",
+        "retention": "Only exact selected excerpts retained; full file removed after bounded reading."
+      },
+      "literal_input_and_source_expected": true,
+      "local_execution": false,
+      "independent_application_bug_label": null,
+      "collector_artifact": "evidence/031-window-pagination-cases.json"
+    },
+    {
+      "id": "WP31-03",
+      "family": "Pagination variable OFFSET with ordered bounded result",
+      "source_index": 0,
+      "excerpt": {
+        "path": "evidence/031-source-captures/postgres-variable-offset.excerpt",
+        "original_lines": [
+          86,
+          93
+        ],
+        "sha256": "141abf09998d992b5f365b4ffd56a93cde0eb97aaf3a21fa2b4ff4af79d24b57"
+      },
+      "expected_excerpt": {
+        "path": "evidence/031-source-captures/postgres-variable-offset-expected.excerpt",
+        "original_lines": [
+          342,
+          361
+        ],
+        "sha256": "c6c22a59793b2bf49fb5fc9f360b57d361895964d2b59389225c746bda4e0e1e"
+      },
+      "literal_sql": "SELECT\n  (SELECT n\n     FROM (VALUES (1)) AS x,\n          (SELECT n FROM generate_series(1,10) AS n\n             ORDER BY n LIMIT 1 OFFSET s-1) AS y) AS z\n  FROM generate_series(1,10) AS s;",
+      "setup": "generate_series(1,10) and inline VALUES(1); self-contained builtin input, no test database table dependency.",
+      "expected_outcome": {
+        "column": "z",
+        "rows": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "meaning": "Each outer s selects the ordered n row at OFFSET s-1 with LIMIT1; source describes bounded-heap sorting stress. It is an external legal variable-pagination control, not evidence of unsafe pagination.",
+      "intent_status": "Official expected regression result; no broken user intent or new issue demonstrated.",
+      "potential_diagnostic": "An analyzer must preserve correlated offset scope and ordered subset semantics; not warn that every LIMIT is nondeterministic.",
+      "missing": "No concurrent-update/page-stability scenario, unordered-tie failure, or runtime measurement.",
+      "broad_family": "pagination",
+      "origin": "EXTERNAL_REGRESSION_SOURCE",
+      "source": {
+        "capture_name": "postgres-limit.sql",
+        "path": "src/test/regress/sql/limit.sql",
+        "repo": "postgres/postgres",
+        "commit": "724edf9bde9d356724ad384a2e196edc3c9f80f7",
+        "blob_sha1": "603910fe6d11c10350a0f6e148a1f50b52504268",
+        "full_file_sha256": "c025bb8b7eb9c2806c0cad66b0511d3bbf3791b4a3c0cae85c36d2f69ce40e51",
+        "bytes_fetched": 6241,
+        "url": "https://github.com/postgres/postgres/blob/724edf9bde9d356724ad384a2e196edc3c9f80f7/src/test/regress/sql/limit.sql",
+        "retention": "Only exact selected excerpts retained; full file removed after bounded reading."
+      },
+      "literal_input_and_source_expected": true,
+      "local_execution": false,
+      "independent_application_bug_label": null,
+      "collector_artifact": "evidence/031-window-pagination-cases.json"
+    },
+    {
+      "id": "EXT31-CTE-MULTIREF",
+      "family": "CTE materialization and predicate pushdown",
+      "classification": "Documentedlegaloptimizertradeoff, notlabeledbug",
+      "source": {
+        "url": "https://www.postgresql.org/docs/18/queries-with.html",
+        "version": "PostgreSQL18",
+        "read_scope": "7.8.3, lines233-271 inreadpage: multi-reference big_table example and expensivefunction countercase",
+        "repo_commit_or_blob": "NOT_APPLICABLE_versioneddocumentationpage; no repositoryfilecopied"
+      },
+      "exact_source_described_contrast": {
+        "common_query_structure": {
+          "cte_name": "w",
+          "cte_body": "All columns from big_table",
+          "references": [
+            "w AS w1",
+            "w AS w2"
+          ],
+          "join_condition": "w1.key = w2.ref",
+          "restriction": "w2.key = 123"
+        },
+        "default": "The multiply-referencedCTE ismaterialized; source describes a temporarycopyjoinedtoitself withoutthebasetableindexbenefit.",
+        "alternative": "The sameexampledeclareswNOTMATERIALIZED, enablingparentrestrictionstoinformscansofbig_table.",
+        "negative_scope_control": "The same subsection warnsthatduplicatinganexpensivecomputedfunctionacrosstwoCTEreferencesmaymakeNOTMATERIALIZEDundesirable. No blanketalways-inlineadvice."
+      },
+      "setup_or_result_closure": "Plancontrast isexplicitlysource-described; noDDL,rowcount,indexDDL,data,actualEXPLAINJSONorlatencygivenforbig_table. Thereforethisisnotaself-containedexecutablebenchmarkorameasuredprojectresult.",
+      "practical_question": "Shoulddeveloperinline/materializetheCTE,leaveautomaticchoice,orfirstinspectrepeatedcomputation/selectivity? Materializationisnotintrinsicallyanantipattern.",
+      "project_relevance": "AddsCTEreuse/evaluationcostfamilybeyondjoins/ABS; requiresreferencecount,volatility/costandbackendphysicalevidence. Syntaxalonecannotchoose.",
+      "strong_baseline": "PostgreSQLnativeCTEfolding/materializationpolicyandplainEXPLAIN, withtheofficialexpensivefunctiontradeoffexplained.",
+      "not_claimed": "Noexactoutputequivalenceorperformancebenefitverifiedhere. MissingDDL/data/functioncostmustnotbefilledwithfavorableinventedfixtures.",
+      "broad_family": "CTE",
+      "origin": "EXTERNAL_VERSIONED_DOCUMENTATION",
+      "literal_input_and_source_expected": false,
+      "local_execution": false,
+      "independent_application_bug_label": null,
+      "collector_artifact": "evidence/031-cte-json-cases.json"
+    },
+    {
+      "id": "EXT31-JSON-TOPLEVEL-EXPANSION",
+      "family": "JSON array-to-row shape",
+      "classification": "Documentedlegalset-returningbehavior; intent-sensitiveshapetrap, notactualbug",
+      "source": {
+        "url": "https://www.postgresql.org/docs/18/functions-json.html",
+        "version": "PostgreSQL18",
+        "read_scope": "9.16.1 Table9.51 json_array_elements example, page lines143-149",
+        "repo_commit_or_blob": "NOT_APPLICABLE_versioneddocumentationpage"
+      },
+      "literal_sql": "select * from json_array_elements('[1,true, [2,false]]')",
+      "external_expected_result": {
+        "column": "value",
+        "rows_as_json_values": [
+          1,
+          true,
+          [
+            2,
+            false
+          ]
+        ],
+        "interpretation": "Threejsonvalues; nestedarrayremainsonevalue. Thisisnottwolevelrecursiveflattening.",
+        "order_contract": "Documentationdisplayorderrecorded; noadditionalSQLORDERBYcontractasserted."
+      },
+      "setup_or_result_closure": "Self-containedliteralinputqueryandexpectedoutputinprimarysource; noexternalDDL/datarequiredforstatedcase. NoPGexecutiondone. Generalnullable/nonarray/error/correlationbehaviornotcoveredbythisoneexample.",
+      "practical_question": "Doesdeveloperwanttop-levelJSONelementsorascalarmember/recursiveflattening? Arrayexpansionchangesrowgrain; annotatethedeclaredshapeinsteadofcallingitinefficientorwrong.",
+      "project_relevance": "PotentialdiagnosticforunintendedrowexpansionorwrongassumedJSONshape, butbusinessintentunknown; needsfunction/returntypeandscopebeyondcurrentrelationalrules.",
+      "strong_baseline": "OfficialfunctionsignatureandonecanonicalJSONshapeexample; no newrewritemethodneeded.",
+      "not_claimed": "NoproposedreplacementSQLorequivalence; noruntimebug/performanceclaim. Wouldneedexternalappquery/intentbeforelabelingexpansionanantipattern.",
+      "broad_family": "JSON",
+      "origin": "EXTERNAL_VERSIONED_DOCUMENTATION",
+      "literal_input_and_source_expected": true,
+      "local_execution": false,
+      "independent_application_bug_label": null,
+      "collector_artifact": "evidence/031-cte-json-cases.json"
+    },
+    {
+      "id": "EXT31-ARRAY-ZIP-PADDING",
+      "family": "Multiple-array expansion, zip semantics and NULL padding",
+      "classification": "Documentedlegalbehavior; potentialintenttrap, notlabeledbug",
+      "source": {
+        "url": "https://www.postgresql.org/docs/18/functions-array.html",
+        "version": "PostgreSQL18",
+        "read_scope": "9.19 Table9.57 multiargumentunnest, page lines69-75",
+        "repo_commit_or_blob": "NOT_APPLICABLE_versioneddocumentationpage"
+      },
+      "literal_sql": "select * from unnest(ARRAY[1,2], ARRAY['foo','bar','baz']) as x(a,b)",
+      "external_expected_result": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          [
+            1,
+            "foo"
+          ],
+          [
+            2,
+            "bar"
+          ],
+          [
+            null,
+            "baz"
+          ]
+        ],
+        "null_meaning": "LastafieldisSQLNULLfromshorterarraypadding.",
+        "order_contract": "Sourceoutputdisplayrecorded; noextraORDERBYpromiseinvented."
+      },
+      "setup_or_result_closure": "Self-containedarraysandprimaryexpectedoutput; noDDL/datahistoryneeded. Generalempty/NULLarrays,ordinality,multidimensionalorcorrelatedcontextsnotestablishedbythisexample.",
+      "practical_question": "Arearrayspositionallypaired,orareindependentcombinationsintended? Multiargumentunnestiszip-likeandpads; replacingitwithindependentexpansionisnotasafeautomaticcleanupwithoutintent.",
+      "project_relevance": "Distinctrow-multiplicity/shapeandpaddingfamilyforadvisoryeducationorrobustnessscreen; notanotherconstraintguardmicrocase.",
+      "strong_baseline": "Nativeunnestcontract+simplelength/shapecheck, withintentunknown.",
+      "not_claimed": "Noalternativequeryexecutedandnobefore-afterequivalenceasserted. Unequallengthaloneisnotbug; paddingmaybedesired.",
+      "broad_family": "array_zip",
+      "origin": "EXTERNAL_VERSIONED_DOCUMENTATION",
+      "literal_input_and_source_expected": true,
+      "local_execution": false,
+      "independent_application_bug_label": null,
+      "collector_artifact": "evidence/031-cte-json-cases.json"
+    },
+    {
+      "id": "TEMP31-DST-DAY-HOURS",
+      "broad_family": "temporal",
+      "family": "Temporal calendar interval versus elapsed interval across DST",
+      "origin": "EXTERNAL_REGRESSION_SOURCE",
+      "source": {
+        "path": "src/test/regress/sql/horology.sql",
+        "blob": "8978249a5dc1edabee673f23a3bcc349421172da",
+        "url": "https://github.com/postgres/postgres/blob/9b5d4e3331753b3399e84965093109cac8f364bf/src/test/regress/sql/horology.sql",
+        "start_line": 199,
+        "end_line": 204,
+        "exact_sql": "SET TIME ZONE 'CST7CDT,M4.1.0,M10.5.0';\nSELECT timestamp with time zone '2005-04-02 12:00-07' + interval '1 day' as \"Apr 3, 12:00\";\nSELECT timestamp with time zone '2005-04-02 12:00-07' + interval '24 hours' as \"Apr 3, 13:00\";\nSELECT timestamp with time zone '2005-04-03 12:00-06' - interval '1 day' as \"Apr 2, 12:00\";\nSELECT timestamp with time zone '2005-04-03 12:00-06' - interval '24 hours' as \"Apr 2, 11:00\";\nRESET TIME ZONE;\n"
+      },
+      "expected_source": {
+        "path": "src/test/regress/expected/horology.out",
+        "blob": "32cf62b6741793113a3017cbe7c3ba9e825f4177",
+        "url": "https://github.com/postgres/postgres/blob/9b5d4e3331753b3399e84965093109cac8f364bf/src/test/regress/expected/horology.out",
+        "start_line": 949,
+        "end_line": 974,
+        "exact_excerpt": "SET TIME ZONE 'CST7CDT,M4.1.0,M10.5.0';\nSELECT timestamp with time zone '2005-04-02 12:00-07' + interval '1 day' as \"Apr 3, 12:00\";\n         Apr 3, 12:00         \n------------------------------\n Sun Apr 03 12:00:00 2005 CDT\n(1 row)\n\nSELECT timestamp with time zone '2005-04-02 12:00-07' + interval '24 hours' as \"Apr 3, 13:00\";\n         Apr 3, 13:00         \n------------------------------\n Sun Apr 03 13:00:00 2005 CDT\n(1 row)\n\nSELECT timestamp with time zone '2005-04-03 12:00-06' - interval '1 day' as \"Apr 2, 12:00\";\n         Apr 2, 12:00         \n------------------------------\n Sat Apr 02 12:00:00 2005 CST\n(1 row)\n\nSELECT timestamp with time zone '2005-04-03 12:00-06' - interval '24 hours' as \"Apr 2, 11:00\";\n         Apr 2, 11:00         \n------------------------------\n Sat Apr 02 11:00:00 2005 CST\n(1 row)\n\nRESET TIME ZONE;\n",
+        "display_context": "File SHOW DateStyle reports Postgres, MDY; exact display strings depend on style, value difference does not."
+      },
+      "source_ref": "9b5d4e3331753b3399e84965093109cac8f364bf",
+      "ref_scope": "Repository commit returned by current GitHub code search; not claimed PostgreSQL18 release pin",
+      "literal_sql": "SET TIME ZONE 'CST7CDT,M4.1.0,M10.5.0';\nSELECT timestamp with time zone '2005-04-02 12:00-07' + interval '1 day' as \"Apr 3, 12:00\";\nSELECT timestamp with time zone '2005-04-02 12:00-07' + interval '24 hours' as \"Apr 3, 13:00\";\nSELECT timestamp with time zone '2005-04-03 12:00-06' - interval '1 day' as \"Apr 2, 12:00\";\nSELECT timestamp with time zone '2005-04-03 12:00-06' - interval '24 hours' as \"Apr 2, 11:00\";\nRESET TIME ZONE;\n",
+      "source_expected_values": {
+        "add_day": "2005-04-03 12:00 CDT",
+        "add_24hours": "2005-04-03 13:00 CDT",
+        "subtract_day": "2005-04-02 12:00 CST",
+        "subtract_24hours": "2005-04-02 11:00 CST"
+      },
+      "setup": "Explicit intentionally nonstandard POSIX TZ specification in original test. Constant queries; no table/schema/row data dependencies. Session DateStyle needed only to reproduce exact display.",
+      "literal_input_and_source_expected": true,
+      "local_execution": false,
+      "independent_application_bug_label": null,
+      "query_count_within_record": 4,
+      "counting_note": "Fourqueries(twoaddition/twosubtractioncontrasts)areoneexternalexample/family,notfourbugs.",
+      "possible_adaptation": "Preserve temporal unit/type/session context in diagnostics and generate an explanatory example only for an applicable warning; require intent before recommending repair.",
+      "baseline": "Documented type/interval/timezone checklist, plus explicit no-equivalence warning. No need learned model or new formal framework to demonstrate distinction.",
+      "unknown": [
+        "application intended calendar or elapsed time",
+        "whether any current analyzer rule performs this rewrite",
+        "Calcite representation/support",
+        "performance"
+      ],
+      "collector_artifact": "evidence/031-temporal-case-root.json"
+    }
+  ],
+  "counts": {
+    "source_examples": 7,
+    "broad_families": 6,
+    "literal_input_and_source_expected_examples": 6,
+    "source_plan_contrast_missing_setup": 1,
+    "independent_application_bug_labels": 0,
+    "local_SQL_parser_Analyzer_solver_ORM_runs": 0
+  },
+  "dependencies_and_versions": [
+    "WP31-01/WP31-02shareoneDuckDBfile/commit;notindependentapplications.",
+    "TEMP31-DST-DAY-HOURSgroups4queriesintoonefamily.",
+    "PGpaginationandtemporaluseexactdifferentrepositoryrefs;neitherimplicitlyPG18release.",
+    "CTE/JSON/arraydocumentationexamplesarePG18versionedpages;notmeasuredlocaloutputs."
+  ],
+  "boundaries": [
+    "Sourceexpectedrows/errorsaredocumentedcontracts,notlocallyobservedresults.",
+    "DocdisplayorderisnotanextraSQLORDERBYguarantee.",
+    "Noauthorapplicationintentornewproductbuginferred.",
+    "CTEhasnoselfcontainedDDL/index/data/EXPLAIN;missingcontextnotfilled.",
+    "AllSQLandSETstatementsaretextonly;nocode/runtimeorservicechangesperformed."
+  ],
+  "next_action": "Seeksmallindependentlyauthoreddeveloperfixeswithintent/testcontextfor2-3differentnewfamilies;do notstart032orbenchmarkautomatically."
+}

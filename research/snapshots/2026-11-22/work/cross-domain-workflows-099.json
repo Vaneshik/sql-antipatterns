@@ -1,0 +1,66 @@
+{
+  "cycle": 99,
+  "selected": false,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "J99-AUTHORIZATION-CHANGE",
+      "retained_origins": [
+        "SEC79-POLICY-CHANGE"
+      ],
+      "job": "Изменить права, сохранив нужные разрешения и запреты",
+      "ready": "Cedar Analysis: old/new policies+schema→semantic relation→редактирование→повтор compare; authorizer/tests отдельно.",
+      "source_url": "https://aws.amazon.com/blogs/opensource/introducing-cedar-analysis-open-source-tools-for-verifying-authorization-policies/",
+      "authored_action": "Из independently declared must-allow/must-deny scenarios сформировать исполняемые запросы/assertions и команду native compare.",
+      "output": "Authorization regression pack с привязкой policy/schema/context и отдельно ожидаемой relation.",
+      "native_sufficient": "Preservation refactor в поддержанном scope уже проверяется native compare; готовые tests покрывают intentional delta.",
+      "limits": "Equivalent не исправляет старую политику; More/Less Permissive не good/bad без требований. Полнота анализируемого фрагмента и текущая совместимость CLI не проверены.",
+      "distance": "Security-tooling reframe; Cedar не PostgreSQL GRANT/RLS.",
+      "evidence": "evidence/099-policy-change-sol.json"
+    },
+    {
+      "id": "J99-CONSUMER-MIGRATION",
+      "retained_origins": [
+        "D78-API-RELEASE-COMPATIBILITY"
+      ],
+      "job": "Обновить код потребителей после изменения API",
+      "ready": "Coccinelle semantic patch→scoped source edits→review/manual exceptions→compile/tests.",
+      "source_url": "https://coccinelle.gitlabpages.inria.fr/website/rules/",
+      "authored_action": "Доменный migration recipe задаёт допустимые контексты; готовый engine меняет поддержанные sites, остальные оставляет для ручного переноса.",
+      "output": "Реальный source diff, reusable rule и явно нетронутые места; не только compatibility warning.",
+      "native_sufficient": "Поддержанные deprecated spin-lock initialization patterns уже преобразуются готовым правилом; адаптер не нужен.",
+      "limits": "Применение патча не доказывает intended behavior; compile/test проверяют свои условия. Документация не empirical migration-success study.",
+      "distance": "Repository/language migration reframe; C SmPL не arbitrary SQL/dialect migration.",
+      "evidence": "evidence/099-interface-migration-sol.json"
+    },
+    {
+      "id": "J99-RESEARCH-RESULT-USE",
+      "retained_origins": [
+        "SEC79-SOFTWARE-ARTIFACT-TRUST",
+        "SCIENTIFIC-WORKFLOW",
+        "REPRO"
+      ],
+      "job": "Получить из чужого артефакта конкретный проверяемый результат",
+      "ready": "ReproZip: trace/dependency bundle/workflow→inspect runs/I/O/provenance→compatible unpack/run→retrieve/compare outputs.",
+      "source_url": "https://www.usenix.org/system/files/conference/tapp13/tapp13-final16.pdf",
+      "authored_action": "Связать declared claim с named run/output/reference relation; изменённые inputs отделить как exploration.",
+      "output": "Scoped result для конкретного comparison: pass/mismatch/not-executed; отдельный exploration result.",
+      "native_sufficient": "Bundle уже содержит named run, expected output/check script и инструкции — native workflow достаточен.",
+      "limits": "Происхождение не воспроизводимость, совпадение вывода не истинность научного утверждения. Захват зависимостей одного run не закрывает все branches.",
+      "distance": "Scientific reproducibility reframe; SQL лишь один возможный шаг.",
+      "evidence": "evidence/099-artifact-use-sol.json"
+    }
+  ],
+  "basis": "Queue098 rotation beyond notebook/HCI",
+  "claim": "Three job/donor overlays, not three new families or algorithms; proposed integrations unexecuted.",
+  "evidence": [
+    "evidence/099-policy-change-sol.json",
+    "evidence/099-interface-migration-sol.json",
+    "evidence/099-artifact-use-sol.json",
+    "evidence/099-validation-boundary-root.json",
+    "evidence/099-coccinelle-root-check.json"
+  ],
+  "availability": "Primary methods/docs read; no local CLI/package/artifact runtime or proof audit.",
+  "next_action": "Construct a broad set of contrasting thesis contributions from the full retained landscape, not another source-only round or latest099 shortlist. Include independent learning, data semantics/quality, collaborative research continuation, code/visual authoring, consumer migration and policy-change checking as contrasting illustrations, allowing substitutions based on overlap. For each: concrete new user action/artifact, borrowed mechanism, exact authored structural change, strongest native whole workflow, native-sufficient countercase, independent evaluation and falsifier, current-project distance. Compare combinations against known full methods before novelty claims; new algorithm not prerequisite. No automatic implementation, topic selection, rigid natural-data gate or microcase depth.",
+  "experimental_execution": "None"
+}

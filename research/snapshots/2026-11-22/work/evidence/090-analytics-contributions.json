@@ -1,0 +1,81 @@
+{
+  "cycle": "090",
+  "scope": "Local synthesis only; two alternative thesis outcomes, one early lineage063–075 and one mainly089. No sources/runtime/prototype/ranking/winner/shared-map edits.",
+  "cards": [
+    {
+      "id": "A90-COMPARISON-RECIPES",
+      "title": "Конструктор сопоставимых аналитических выборок с сохранением исходной картины",
+      "exact_origins": [
+        {
+          "file": "075-portfolio-analyst.json",
+          "id": "P-POPULATION"
+        },
+        {
+          "file": "087-task-outcome-reconciliation.json",
+          "origin_id": "P-POPULATION"
+        },
+        {
+          "file": "063-population-change-task.json",
+          "role": "early demand lineage"
+        },
+        {
+          "file": "070-population-change-mechanism.json",
+          "role": "earlier concrete operation"
+        }
+      ],
+      "user_action_and_result": "Аналитик превращает вопрос о двух периодах/группах в пару исполнимых extraction recipes. Создаёт нужную область сравнения и получает её данные, сохраняя RAW как отдельный результат. Это построение аналитического артефакта, не запись о принятии рекомендации.",
+      "concrete_operation": [
+        "Привязать два явных источника/снимка, поля и временные границы к независимо сформулированному вопросу. Пользователь задаёт сравниваемую единицу и допустимые исключения; инструмент не угадывает смысл.",
+        "Собрать две recipes: неизменённую фактическую популяцию RAW и выбранную сопоставимую область COMPARABLE с явными cohort/window/timezone правилами. Не создавать COMPARABLE автоматически, если вопрос относится ко всей фактической популяции.",
+        "Экспортировать query/parameter/filter/mapping bundle для готового comparison engine или обычного SQL, включая состав включённой/исключённой области и названия периодов. Запрошенное исполнение в будущей реализации выдаёт две пары результатов, не подменяя исходные.",
+        "Разрешить изменение области и пересборку recipes, показывая, какие группы/периоды были включены или исключены. Ни одинаковые агрегаты, ни aligned cohort не означают causal explanation."
+      ],
+      "artifact": "Versioned paired extraction bundle+RAW/COMPARABLE data outputs and explicit inclusion/exclusion definitions; optional DBeaver integration, not another acceptance ledger.",
+      "ready_reuse_and_best_baseline": "Datafold paired queries/filters/mappings/time inputs, Evidently profiles и обычный SQL уже выполняют сравнения. Сильный same-info baseline — native saved comparisons+экспертный cohort/window checklist с тем же вопросом, снимками, определениями и правом создавать обе recipes. Не сравнивать с ошибочно выбранной единственной популяцией.",
+      "contribution_status": {
+        "engineering": "Связать авторский вопрос, явные population choices и готовый exporter/executor так, чтобы альтернативная область не уничтожала RAW. Новый статистический метод не предложен.",
+        "empirical": "Проверить, помогает ли этот способ построения правильно выбирать область и интерпретацию при одинаковой информации относительно native recipes+checklist.",
+        "method": "Новый алгоритм matching/cohort adjustment не установлен. Двухrecipe workflow может полностью оказаться ready reuse."
+      },
+      "actual_evidence": "063firsthand Evidently171 supports confusion about seasonal subset/window, not requested interface.070finite authored arithmetic executed and distinguishes descriptive contracts. No UI implementation, user benefit, causal or seasonal-adjustment claim established.",
+      "independent_evaluation_aim": "До результата независимо задать вопрос и допустимую область/исключения, включая задачи, где composition change является искомым эффектом и его нельзя удалять. Controlled authored tasks допустимы. Проверять фактические included/excluded sets и соответствие recipes вопросу; отдельно корректность интерпретации, полные setup/review/execution усилия. Ground truth не берётся из drift flag или output proposed interface.",
+      "negative_or_reuse_only": "Native comparison+same checklist создают те же правильные recipes с не большими усилиями; тогда использовать native tools и документировать ограниченный adapter/negative empirical result. Missing natural dataset не причина автоматически отвергать постановку.",
+      "project_distance": "Средняя–большая: reusable selected SQL/schema/diff surfaces есть, но нужны paired data/context и пользовательский вопрос. Это аналитический workflow; можно standalone. Не возвращаться к optimizer microcase."
+    },
+    {
+      "id": "A90-ANNOTATION-COLLECTION",
+      "title": "Рабочее место подготовки неоднозначной разметки и следующей партии суждений",
+      "exact_origins": [
+        {
+          "file": "089-measurement-breadth.json",
+          "id": "M89-ANNOTATION-AMBIGUITY"
+        },
+        {
+          "file": "087-task-outcome-reconciliation.json",
+          "origin_id": "P-DOWNSTREAM-QUALITY",
+          "role": "adjacent earlier outcome, not same task"
+        }
+      ],
+      "user_action_and_result": "Организатор разметки изменяет способ сбора суждений и выпускает пригодную для использования версию аннотаций, сохраняя спорные ответы. Выход — annotation dataset и следующая collection batch с конкретными заданиями, а не выбор объясняющей модели или совет принять policy.",
+      "concrete_operation": [
+        "Импортировать per-item/per-rater selections с версией инструкции и доступным контекстом; хранить raw judgments отдельно от агрегата.",
+        "Вычислить готовые CrowdTruth scores либо импортировать их; показать реальные ответные распределения. Организатор явно выбирает для затронутых items: дополнительные независимые суждения по той же инструкции, новую версию инструкции с повторной разметкой либо сохранение нескольких интерпретаций. Никакого вывода причины разногласия только из scores.",
+        "Сформировать экспортируемую batch-конфигурацию: items, версии инструкций, требуемое число новых judgments и связи с исходными itemIDs. Старые ответы не перезаписываются новой инструкцией. Отправка людям не выполняется здесь и не предполагается автоматической.",
+        "Выпустить новую версию dataset с raw selections, weighted annotations и явно отмеченной областью неоднозначности. Сравнить её с предыдущей и учесть стоимость дополнительной разметки; единственный label не фабрикуется для каждого item."
+      ],
+      "artifact": "Versioned ambiguity-preserving annotation dataset + executable/importable collection-task batch for an existing annotation platform; concrete collection operation rather than summary/worklist alone.",
+      "ready_reuse_and_best_baseline": "CrowdTruth2.0 already supplies the representation/aggregation; annotation platforms and tables already support collection/export. Same-info baseline — эти готовые scores, raw responses, инструкция/version history, ordinary task-batch creation и expert triage с тем же бюджетом. Majority vote only не является достаточным сильным comparator.",
+      "contribution_status": {
+        "engineering": "Adapter между existing aggregation, versioned instructions и native collection/export. Generic versioning/batching и новые uncertainty metrics не заявляются.",
+        "empirical": "Проверить, улучшает ли workflow пригодность выпущенной разметки и снижает ли ненужную повторную работу/необоснованное исключение ответов против того же native/manual процесса.",
+        "method": "Отдельная action-selection policy не разработана. Если обычный platform workflow уже делает всё это, вклад reuse/integration."
+      },
+      "actual_evidence": "089actually read author workshop method/formulas, not firsthand user complaint or local comparative study. Published application references not independently inspected. No proof that score attributes ambiguity to worker/item/schema correctly.",
+      "independent_evaluation_aim": "Независимо задать назначение разметки и допустимые неоднозначные ответы; для контролируемых задач заранее сформулировать дефект инструкции или необходимую сохраняемую интерпретацию. Не считать disagreement score истинным диагнозом. Оценивать выпущенный dataset по отдельной expert rubric/пригодности для заданной задачи, отдельно адекватность batch, потери интерпретаций и полную стоимость. Если единственной правильной интерпретации нет, оценка не должна её навязывать.",
+      "negative_or_reuse_only": "Готовая platform+CrowdTruth+same-info table достигают того же качества/стоимости или proposed workflow добавляет versioning friction. Тогда reuse/engineering без нового метода. Высокое согласие может скрывать общую ошибку; дополнительные голоса могут не решить плохую постановку.",
+      "project_distance": "Большая: standalone annotation/data-acquisition thesis. SQL recommendations могут стать одним доменом разметки, но это не обязательная граница и не продолжение pipeline-quality075."
+    }
+  ],
+  "why_two_different_theses": "A90-COMPARISON-RECIPES строит выборки и аналитическое сравнение из уже имеющихся данных. A90-ANNOTATION-COLLECTION организует получение новых человеческих измерений и выпускает набор аннотаций. Разные пользовательские действия, исполнимые артефакты и критерии результата; общий versioning не превращает их в один framework.",
+  "evaluation_policy": "Controlled independently authored tasks legitimate; natural production provenance not mandatory. Dataset/participant readiness affects later execution, not automatic candidate rejection. Source capability proves reusable machinery, not our user benefit. No ranking or winner."
+}

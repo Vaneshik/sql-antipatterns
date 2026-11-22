@@ -1,0 +1,41 @@
+{
+  "id": "082-HUMAN-AI-NEEDS",
+  "fetched_utc": "2026-11-22T05:43:34.928361+00:00",
+  "selection": "Два bounded searches: browser-use HITL и Zotero library operations; сохранены два разных результата работы, не выбор победителя. Exact URL rg в evidence/reports перед fetch не дал совпадений.078/080/081 и старые provenance/handoff/replay темы остаются пересечениями, не novelty proof.",
+  "cards": [
+    {
+      "id": "WAIT-FOR-HUMAN",
+      "url": "https://github.com/browser-use/browser-use/issues/4798",
+      "title": "Feature Request: Support agent.pause() within tool calls",
+      "created_at": "2026-05-06T23:04:59Z",
+      "updated_at": "2026-11-15T05:44:01Z",
+      "state_at_fetch": "open",
+      "read_scope": "Полное тело; connector вернул20comments, содержательно прочитаны первые3 (4416995892,4480463522,4507026796) и поздний6889757488. Остальные не использованы; полный audit дискуссии не заявлен.",
+      "firsthand_pain": "Автор сообщает об интеграции browser-use0.12.6: ожидание внешнего ответа внутри tool исчерпывает step timeout, поздний ответ теряется. Их workaround выносит ожидание в on_step_end и подменяет last_result; глобальное увеличение timeout ослабляет контроль реального зависания. Это утверждения интегратора, код/версия здесь не проверены.",
+      "desired_action": "Приостановить активное выполнение ради уточнения/сигнала, затем продолжить тот же tool result, сохранив отдельную границу времени активной работы. Выход — корректно продолженный run, а не новая automation recipe.",
+      "response_and_ready_status": "В комментарии4507026796 участник предлагает phased PauseResult, ожидание вне step wrapper и resume/cancel tokens. Это proposal, не принятый/доступный release. Действующий workaround — reported hook/state mutation. Никаких linked PR или кода не читали; open не означает отсутствия иных готовых средств.",
+      "authored_transfer": "Явный lifecycle внешнего ожидания: active→waiting→resumed/cancelled/expired; отдельные active/wait budgets и проверка актуальности pending action после изменения контекста. Последняя проблема прямо поднята commenter6889757488, но её решение здесь не установлено. Возможная постановка — исполняемый контракт сотрудничества человека и агента, не PbD UI.",
+      "strong_baseline": "Обычный durable workflow/HITL wait с явным resume/cancel и теми же timeout/context requirements; конкретная готовая реализация в этом scout не проверялась. Reported workaround — дополнительный практический baseline, не предпочтительная архитектура.",
+      "overlap_limits": "Пересечение080AUTOMATION и старых operational/session validity веток, но task иной: продолжение текущей совместной работы. Не прямое подтверждение спроса на нашу contrast-maintenance interaction. Частный запрос, не prevalence/security guarantee.",
+      "hypothesis_outcome": "AUTHORED RQ: снижает ли отдельный wait lifecycle потерю/ошибочную привязку ответов против существующего same-info workflow? Исход — корректное resume/cancel по независимому контракту, не скорость модели. Готовый механизм может полностью закрыть задачу."
+    },
+    {
+      "id": "TRANSFER-LIBRARY",
+      "url": "https://github.com/zotero/zotero/issues/3045",
+      "title": "Make it easier to copy an entire library to another library",
+      "created_at": "2023-03-25T07:58:29Z",
+      "updated_at": "2025-11-12T18:49:04Z",
+      "state_at_fetch": "open",
+      "read_scope": "Полное maintainer-authored тело и6comments; содержательно прочитаны2632144579,2632152325,3321585840,3329484911,3358351205,3523425483. Связанный forum103877, PR и videos не открывались.",
+      "firsthand_pain": "Maintainer прямо описывает неудобство переноса целой библиотеки из-за невозможности выделить несколько коллекций; просит library-level copy command. Это firsthand product-maintenance request; исходный researcher forum не прочитан, не выдаётся за отдельное интервью.",
+      "desired_action": "Перенести организованную библиотеку в другую библиотеку/группу, включая коллекции и неразложенные записи; повторный перенос должен иметь понятное отношение к уже существующим объектам. Выход — обновлённая целевая библиотека, не новая ветка литературы или summary.",
+      "response_and_ready_status": "Комментарии сообщают о существующих collection Copy to/Move to. Maintainer3329484911 объясняет отсутствие pre-change copies/delete logs для настоящего cross-library sync; предлагает преимущественно additive semantics либо явное replacement.3358351205 описывает разрабатываемые additive/destructive options; это не проверенный released feature. Issue open; PR/implementation не исследованы.",
+      "authored_transfer": "Переформулировка — перенос исследовательского рабочего набора с явной операцией add-only или replace, сохраняющей границу того, что можно выводить без истории изменений. Возможный артефакт — transfer plan по типам объектов и объявленной политике; не новый sync algorithm и не автоматический конфликтный merge.",
+      "strong_baseline": "Native collection Copy to/Move to и ручной перенос всех коллекций/неразложенных объектов с теми же add/replace instructions; существующий versioned merge/sync при наличии истории тоже допустим comparator. Ручной checklist может дать тот же результат.",
+      "overlap_limits": "Пересечение старых handoff/RefMerge/replay и079collection navigation явно есть. Отличается действием физического переноса и membership/child-object semantics; не считать новой семьёй только из-за Zotero. Авторские рассуждения о передаче ассистенту не подтверждают конкретный observed use.",
+      "hypothesis_outcome": "AUTHORED RQ: помогает ли policy-explicit transfer plan избежать непреднамеренных потерь/перезаписей при повторном копировании по сравнению с native operations+same-info checklist? Независимый target-state contract нужен для проверки, не новая dataset сейчас. Если native copy уже достаточно, reuse-only."
+    }
+  ],
+  "distinction": "Два исхода: продолжить незавершённую human–agent операцию; перенести организованный research collection. Не две вариации review/intent-question UI.",
+  "boundary": "Public issue bodies/comments only; no code audit, runtime, models, private collections, corpus, study, fixtures, accepted-fix claims, global novelty or winner. Комментарии — источник запросов/предложений, не исполненный oracle."
+}

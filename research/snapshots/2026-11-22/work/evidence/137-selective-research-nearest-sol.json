@@ -1,0 +1,95 @@
+{
+  "id": "C137-SELECTIVE-RESEARCH-REPAIR-READY-COMPARISON",
+  "title": "Выборочный пересмотр исследовательских выводов: готовые системы и границы переноса",
+  "cycle": 137,
+  "date": "2026-11-22",
+  "target": "breadth-rotation-136.json#X136-SELECTIVE-RESEARCH-REPAIR",
+  "target_job": "После опровержения источника пересмотреть зависимые исследовательские результаты, сохранив независимую полезную работу. Это завершённое обновление рабочей базы/выводов, а не только визуализация DAG или сообщение об устаревшей цитате.",
+  "local_context": {
+    "read": [
+      "breadth-rotation-136.json: точная карточка X136-SELECTIVE-RESEARCH-REPAIR",
+      "evidence/136-breadth-review-root.json и136-nearest-solution-root.json",
+      "evidence/084-incremental-dependency-method.json: весь bounded method/transfer/baseline текст",
+      "thesis-landscape-130.json: corrections/retention, прочитанные в предыдущих циклах, не новый полный аудит всех266pointers"
+    ],
+    "dedup": "До чтения exact Whyis/TMS/retraction URLs и titles проверены rg по sources.json и relevant local evidence. Совпадений выбранных источников не найдено; это локальный dedup, не научная новизна.",
+    "overlap": "084named incremental computation уже умеет повторное вычисление после изменения входов.136RETRO/Ray заимствуют recovery/replay. Здесь проверяется более близкий слой: поддержание оснований утверждений, их версий и контекстов, а не новый вид cache invalidation."
+  },
+  "comparisons": [
+    {
+      "id": "C137-WHYIS-WHOLE-KNOWLEDGE-WORKFLOW",
+      "primary_url": "https://tetherless-world.github.io/whyis/usecases.html",
+      "kind_date_version": "Официальная документация исследовательского knowledge graph framework; страница без verified publication date или release pin, прочитана2026-11-22",
+      "actual_read_scope": "Knowledge Curation28–45, Explanation68–72, Inference78–107. Особенно Revision34–39 и Truth Maintenance104–107; связанные code/setup/agent pages не открывались.",
+      "actual_operation": "SETL scripts преобразуют внешние данные в RDF/nanopublications. Revision задаётся через prov:wasRevisionOf; provenance должен перечислять используемые nanopublications. При retirement снимаются транзитивно derived nanopublications. Добавление revision запускает inference agents и перерасчёт; старые материалы сохраняются в архиве. Agent связывает SPARQL body с Python head и может выпускать новые nanopublications.",
+      "whole_target_overlap": "Это уже research knowledge publishing/curation/inference workflow с provenance-based пересмотром, а не просто DAG executor. Общая операция X136 «снять зависимое, сохранить независимое, пересчитать» существенно покрыта.",
+      "not_established": "Не проверены нынешняя сборка, installation, конкретное LLM приложение или экспериментальное качество. Полнота provenance, правила формирования claims и корректность agents остаются входными обязательствами. Read docs не доказывают конкретную политику всех альтернативных оснований одного natural-language claim.",
+      "disposition": "REUSE сильного whole-workflow baseline; не придумывать новый механизм из неизвестной детали реализации."
+    },
+    {
+      "id": "C137-NANOPUBLICATION-REVISION-AUTHORITY",
+      "primary_url": "https://nanopub.net/docs/handbook/nanopublication-versions-and-retractions/",
+      "kind_date_version": "Официальный handbook, указан update2026-09-10; moving content, не pinned/runtime verification",
+      "actual_read_scope": "Полное substantive содержание31–96: immutable publication, supersedes/retracts, same-key authority, identity, derive/override, forks/current-version resolution. Linked examples/Nanodash не открывались.",
+      "actual_operation": "Публикации immutable: замена/отзыв — новый связанный объект; прежний сохраняется. Supersede/retract учитываются при той же signing key. Derive создаёт отдельную работу без замены исходной; override зависит от community convention. Nanodash предлагает формы supersede/derive; forks требуют разрешения, не имеют автоматически единственного current head.",
+      "whole_target_overlap": "Уже заданы реальные действия для исправления/отзыва научных assertion objects с историей и полномочиями. Нельзя считать простое сохранение source versions или кнопку retraction новой частью X136.",
+      "not_established": "Прочитанный handbook не устанавливает автоматически корректный пересмотр каждого внешнего citing claim или вычисленного artefact. Publisher retraction обычной статьи не тождественен same-key nanopublication action без явного mapping. Отсутствие описания не означает отсутствие функции.",
+      "disposition": "REUSE version/authority protocol; domain mapping и policy задаются явно."
+    },
+    {
+      "id": "C137-ATMS-ALTERNATIVE-SUPPORT-CONTEXTS",
+      "primary_url": "https://www.dekleer.org/Publications/An%20Assumption-Based%20TMS.pdf",
+      "title": "An Assumption-based TMS",
+      "author": "Johan de Kleer",
+      "publication": "Artificial Intelligence28(2),127–162, March1986; historical foundation, DOI10.1016/0004-3702(86)90080-9",
+      "actual_read_scope": "§1.1/context example94–118; §4.1–4.7 definitions/label algorithm519–861; §4.9 retractable justifications896–913. Не вся36-page статья, proof или implementation audit.",
+      "actual_operation": "Problem solver подаёт assumptions и justifications; ATMS хранит минимальные consistent environments для каждого datum. Добавление justification обновляет labels: объединяются основания antecedents, исключаются inconsistent/subsumed environments, изменения распространяются дальше. Смена context сохраняет выводы с оставшимися основаниями. Defeasible justification можно включить через отдельное assumption; прямое удаление автор описывает как дорогое.",
+      "whole_target_overlap": "Сохранить claim при наличии другого независимого основания и не обрушить всю работу после contradiction — известная задача truth maintenance. Это ближе X136, чем граф обязательного повторного исполнения.",
+      "not_established": "Это reasoning component, не готовый научный assistant. Datum атомарен для ATMS: содержание и правила предоставляет problem solver. Formal support не означает научную истинность. Независимого исследования research users или текущей installed implementation этим чтением не установлено.",
+      "disposition": "Готовая механика support/context management; новое название selective research repair не даёт algorithmic delta."
+    }
+  ],
+  "three_different_change_operations": [
+    {
+      "kind": "Изменился входной материал",
+      "input": "Новая версия таблицы, документа или параметра при прежней задаче и правилах вывода",
+      "action_output": "Обновить versioned input и пересчитать реально зависимые outputs, сохранив остальные. Это знакомый incremental/provenance workflow.",
+      "guard": "Изменённые bytes сами по себе не означают опровержение claim. Идентичность вычисления и полнота dependencies должны быть заданы."
+    },
+    {
+      "kind": "Отозван источник или конкретное основание",
+      "input": "Проверенное сообщение об отзыве с его authority/scope и явными связями support",
+      "action_output": "Пересмотреть конкретное основание; сохранить claim, если достаточно других допустимых supports, иначе снять/переформулировать и обновить зависимые результаты.",
+      "guard": "Retraction статьи не логическое отрицание каждого её предложения. Citation/background relation не равна обязательному support. Новая неподтверждённая LLM формулировка не исправляет потерянное основание."
+    },
+    {
+      "kind": "Изменилось нормативное допущение исследования",
+      "input": "Исследователь явно меняет критерий включения, допустимость вида evidence или правила обобщения",
+      "action_output": "Сменить заданный policy/context, заново определить допустимые supports и пересмотреть результаты в этом контексте.",
+      "guard": "Ни источник, ни его bytes могут не измениться. Правильность нового критерия — не вывод dependency engine; consensus и логическая непротиворечивость не научная истина."
+    }
+  ],
+  "whole_workflow_verdict": {
+    "status": "CORE KNOWN / READY REUSE; scientific novelty UNKNOWN",
+    "already_ready": "Whyis предоставляет связанный publishing→revision→retirement→inference процесс; nanopublications — version/authority operations; ATMS — альтернативные основания и contexts. X136 нельзя обосновывать как впервые предложенное выборочное снятие/пересчитывание выводов.",
+    "strong_same_info_baseline": "Полностью настроенный native Whyis/похожая research KG система с expert curation, соответствующим support/context engine, versioned inputs, agents/scripts, обычной проверкой обновлённого текста и результатов. Эксперт получает те же source notices, authority, claims, support alternatives, policies, prompts, compute budget и право редактировать workflow. Также допустим обычный curated research process с теми же связями и адаптивным ручным пересмотром, а не blind reset baseline.",
+    "native_fully_sufficient": "Утверждения уже формализованы, provenance полон, правила/agents готовы, а новое событие имеет однозначное действие в принятой policy. Тогда native revision/retirement/reasoning и куратор полностью выполняют работу; новая система не требуется.",
+    "remaining_legitimate_work": "Возможны инженерная подготовка конкретного research workflow и эмпирическая проверка полного завершения пересмотра относительно готовой системы. Не установлен отдельный новый метод, и не следует спасать концепцию более узкой UI-функцией или неописанной возможностью.",
+    "unperformed_by_this_reading": "Не собран и не обновлён реальный research project; не проверены current builds и поведение сочетания систем. Не установлены semantic support mapping свободного текста, достаточность remaining evidence, LLM replay equivalence, external-effect rollback или полезность для исследователей. Это ограничения проверки, не доказанные пробелы готовых продуктов.",
+    "independent_outcome_and_costs": "Controlled author-fixed research tasks допустимы: заранее задать основание, альтернативные supports, событие и требуемые изменения результата. Оценивать ошибочно сохранённые неподдержанные claims, ошибочно удалённую независимую работу и завершённый обновлённый результат; учитывать разметку/curation, mapping, review, storage, regeneration и исправления. Capture provenance и качественный semantic mapping не бесплатны.",
+    "cheap_falsifier": "С теми же заранее заданными supports/policy native system плюс эксперт получает тот же корректно обновлённый результат без больших затрат. Тогда вывод — reuse/engineering-only или эмпирический null result, не новый алгоритм.",
+    "distance": "Исследовательский knowledge-management/reasoning workflow, существенная standalone постановка. Не закрывает автоматически исходные SQL-analysis, privacy, learning или legacy-purpose goals карты130."
+  },
+  "actual_read_urls": [
+    "https://tetherless-world.github.io/whyis/usecases.html",
+    "https://nanopub.net/docs/handbook/nanopublication-versions-and-retractions/",
+    "https://www.dekleer.org/Publications/An%20Assumption-Based%20TMS.pdf"
+  ],
+  "discovery_only": [
+    "https://whyis.readthedocs.io/en/latest/",
+    "https://www.sciencedirect.com/science/article/pii/0004370286900809",
+    "https://dekleer.org/Publications/Corrected%20AAAI88.pdf",
+    "Whyis code/setup pages и Nanodash examples, связанные с выбранными docs, не открывались. Неотобранные secondary обзоры/news не использовались как основания."
+  ],
+  "execution": "Только три primary readings, локальное чтение/дедуп и этот JSON. Нет runtime, installs, публикации/retraction, частных research materials, outbound messages, main/shared edits. Source method/capability не означает работающую локальную установку или нашу измеренную пользу."
+}

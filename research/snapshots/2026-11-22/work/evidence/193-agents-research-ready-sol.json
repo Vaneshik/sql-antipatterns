@@ -1,0 +1,101 @@
+{
+  "id": "193-AGENTS-RESEARCH-READY-SOL",
+  "title": "Две готовые целые работы: управляемое агентное выполнение и повторно используемое исследование",
+  "date": "2026-11-22",
+  "status": "FINAL_FROZEN",
+  "cards": [
+    {
+      "id": "READY193-CONTROLLED-AGENT-JOB",
+      "macro_id": "S107-AGENT-ORCHESTRATION",
+      "person_finished_job": "Человек поручает многошаговую работу с браузером и файлами и получает пригодный конечный результат, сохраняя возможность изменить ход действий и самостоятельно закончить шаг. Agent completion не равен успешной работе.",
+      "selected_ready_system": {
+        "name": "MagenticLite, текущий README репозитория microsoft/magentic-ui",
+        "primary_url": "https://github.com/microsoft/magentic-ui",
+        "version_scope": "Live moving main: README называет next generation Magentic-UI и установку magentic_ui>=0.2.0; прежний0.1 вынесен в другую branch. Immutable revision и установленная версия в193 не получены.",
+        "actual_read_scope": "README219–264: browser/local files, control, demos, quick start, model endpoint и license statement; список docs252–261. Linked installation/model hosting/limitations не прочитаны, code/test audit отсутствует.",
+        "known_whole_core": "Готовое приложение для browser/files задач с вмешательством человека и sandbox. README содержит setup и демонстрации законченных операций. Это больше bare checkpointer; рекламируемая безопасность/эффективность не наша проверка.",
+        "prerequisites": "Quick start указан для macOS/WindowsWSL, Python3.12/uv, локальный UI и подключённый model endpoint. Текущая сессия Codex не означает доступ к отдельному endpoint/ресурсам. Поддержка нашего NixOS не проверена.",
+        "license": "README прямо указывает MIT для repository code; полный LICENSE и third-party/model terms не открывались."
+      },
+      "borrow_instead_of_rebuild": "Заимствовать whole application, его human control, browser/files actions и setup path. Не создавать заново browser agent, планировщик и takeover UI ради имени ВКР. Дополнительный LangGraph persistence — известный отдельный компонент: текущие docs83–141 различают thread checkpoints/stores и RAM vs durable saver; это не автоматическая atomicity внешнего эффекта.",
+      "conditional_operation": {
+        "input": "Конкретная пользовательская задача, разрешённая область действий, существующие рабочие файлы и независимо фиксированный требуемый результат.",
+        "action": "Настроенный native агент выполняет работу; после человеческого takeover новая версия результата становится входом дальнейшего плана, а уже сделанные внешние действия сверяются с task/effect contract перед повторением.",
+        "output": "Реально завершённый artifact/операция либо корректно оставшаяся человеку часть, а не только transcript или статусDone.",
+        "contribution_route": "Условная инженерная интеграция либо эмпирическое исследование полного маршрута human↔agent с корректным продолжением. Изменение работы — продолжение после фактической человеческой правки, а не дополнительное approval окно. Текущий README не доказывает отсутствие этой возможности; если native уже делает это достаточно, оставить reuse."
+      },
+      "whole_same_info_comparator": "MagenticLite целиком плюс равно информированный адаптивный эксперт, который использует takeover, правит файлы, корректирует план, проверяет эффекты и при необходимости завершает работу вручную. Допустимы native scripts и проверочные процедуры. Учитывать model/VM/setup, ознакомление с задачей, человеческое вмешательство, проверку, исправления и сопровождение; эксперту не приписывается бесплатная безграничная адаптация.",
+      "independent_outcome_materials": "В README есть task demos, но видео не просмотрены и input/output fixtures с независимым acceptance oracle не получены. Готовая программа рекламируется/документируется, здесь не установлена. Нужны независимо зафиксированные пользовательские outcomes, допустимые действия и actual durable effects; author-fixed controlled tasks валидны. Отдельно качество результата, повторные эффекты и полный труд.",
+      "native_enough_negative": "Простая задача с одним файлом и исправлением человеком полностью завершается native takeover+проверкой; новая интеграция лишняя. Нельзя обещать exactly-once, правильность LLM, безопасность или человеческую пользу из checkpoint/sandbox claims.",
+      "overlap": [
+        "evidence/185-workflow-fault-sol.json: реальный ограниченный LangGraph crash/resume test уже показал duplicate external effect, не тест MagenticLite.",
+        "MagenticUI известен в173/180 whole map; live README drift не новая семья.",
+        "evidence/083-human-wait-opportunity.json: interrupt/resume known core."
+      ],
+      "dbeaver_distance": "Дальний/самостоятельный job orchestration; selectedSQL/schema/plan интерфейс проекта может быть одним tool, но не whole агентная инфраструктура."
+    },
+    {
+      "id": "READY193-REUSABLE-COMPUTATIONAL-INVESTIGATION",
+      "macro_id": "S107-DATA-3",
+      "person_finished_job": "Исследователь получает вычислительный ответ на явный вопрос, сохраняет метод и данные, затем сам или коллега повторяет/изменяет анализ для следующего вопроса. Целый результат — пригодный вычислительный вывод с проверяемым методом, не только оформленный отчёт.",
+      "selected_ready_system": {
+        "name": "Galaxy с GTN whole analysis→workflow→reuse→share process",
+        "primary_url": "https://training.galaxyproject.org/training-material/topics/introduction/tutorials/galaxy-intro-101/tutorial.html",
+        "version_scope": "Страница опубликована19Dec2016, latest modification2Nov2026, revision label71. Версии server/tools не устанавливались; tutorial отмечает возможные различия результатов.",
+        "actual_read_scope": "26–118 overview/question/support/license/caveats;138–225 setup/history/input URLs;557–609 edit/extract workflow/outputs;610–655 new-data input;698–795 invocation, validation, sharing и conclusion. Полный computational method и source data не получены/не исполнены.",
+        "known_whole_core": "Официальное упражнение задаёт вопрос о genomic features, ведёт через анализ к workflow, его изменению, запуску на другом input и передаче history/workflow. Native история содержит datasets/parameters/steps; это не просто references/report export.",
+        "prerequisites": "Доступ к Galaxy instance/account и нужным tool versions/данным. Tutorial перечисляет known working servers, но мы не проверяли доступность, не регистрировались и ничего не отправляли. Domain expertise нужен для смысла вывода.",
+        "license": "Страница явно заявляет tutorial contentCC-BY4.0, GTN frameworkMIT. Это не автоматическое разрешение на любые linked data/tool outputs."
+      },
+      "borrow_instead_of_rebuild": "Заимствовать весь Galaxy history→workflow→different input→share маршрут и native parameter editing, а не строить новую provenance платформу. Runcrate usage13–104 дополнительно документирует convert/report/run/dry-run для поддержанных RO-Crate/CWLProv маршрутов; это ready packaging/replay comparator, не oracle scientific truth и не универсальный импорт Galaxy.",
+      "conditional_operation": {
+        "input": "Существующий анализ, независимый следующий исследовательский вопрос и заранее определённые допустимые изменения данных/метода.",
+        "action": "Исследователь копирует/imports workflow/history, выбирает осмысленное изменение входа или параметров, выполняет native путь и сопоставляет отвечающие вопросу выходы с исходными. Самостоятельная часть ВКР — domain-specific reusable investigation material либо сравнительное исследование, где различаются computational repeat и допустимость нового вывода.",
+        "output": "Завершённый повтор/вариант исследования с пригодными outputs и ограниченным выводом для следующего вопроса, плюс сохранённый исполнимый метод. Не certificate истинности и не generic evidence ledger.",
+        "contribution_route": "Инженерный domain adapter, corpus независимо заданных задач продолжения либо эмпирический результат о стоимости и ошибках переноса whole investigation. Native Galaxy уже решает главный execution/reuse route; нового алгоритма не требуется, но новое имя не вклад."
+      },
+      "whole_same_info_comparator": "Полный Galaxy с histories/workflows/versions и адаптивный domain expert, который получает те же данные, question, assumptions и ресурсы, может править шаги, использовать notebook/script и независимые проверки. Для поддержанного packaged workflow также полный Runcrate+runner+эксперт. Не сравнивать только с чтением PDF или ручным copy/paste.",
+      "independent_outcome_materials": "Есть авторское учебное задание и workflow/output descriptions; advertised data, workflows и answer histories linked, но содержимое linked файлов и actual answer histories здесь не прочитано. Это author-controlled task, не спонтанный спрос. Нужны независимо фиксированные expected computational results/допустимые interpretations для выбранного вопроса; public links не означают local runnable package. Render/replay agreement не подтверждают исследовательскую гипотезу или причинную интерпретацию.",
+      "native_enough_negative": "Повтор того же анализа на similarly formatted inputs целиком входит в native tutorial; дополнительный продукт не нужен. При другом biological meaning или несовместимых inputs один успешный workflow run недостаточен: нужно пересмотреть метод, а не автоматически переносить вывод.",
+      "full_cost_and_check": "Считать подготовку/версионирование данных и tools, environment/server, domain specification, изменение метода, compute, проверку результата, интерпретацию и поддержку передачи. Проверять независимый конечный task outcome отдельно от machine completion, fidelity повторного запуска и human benefit. Нет выигрыша по correctness/общим усилиям против full native expert — валидный отрицательный результат.",
+      "overlap": [
+        "evidence/178-workflow-provenance-root.json: WorkflowRunRO-Crate/Runcrate already known.",
+        "evidence/123-publication-design-sol.json: computational publication recipe; здесь next investigation не только публикация.",
+        "evidence/125-marte-artifact-sol.json и rootarchive evidence: приобретённый MARTE archive не выполненное воспроизведение Galaxy/истинности."
+      ],
+      "dbeaver_distance": "Самостоятельное научное workflow направление. SQL/plan/diff актив проекта может поддержать один analytic step, но datasets/tool versions/domain criteria нужны дополнительно."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://github.com/microsoft/magentic-ui",
+      "scope": "Current README219–264; moving current generation differs from retained historical0.1."
+    },
+    {
+      "url": "https://training.galaxyproject.org/training-material/topics/introduction/tutorials/galaxy-intro-101/tutorial.html",
+      "scope": "Selected official complete tutorial path and caveats, exact ranges in card."
+    },
+    {
+      "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+      "scope": "83–141 persistence/restart/storage limitations; redirected from durable-execution URL; supporting component, not selected whole system."
+    },
+    {
+      "url": "https://www.researchobject.org/runcrate/usage.html",
+      "scope": "13–104 convert/report/run/dry-run; REUSE178, no invocation."
+    }
+  ],
+  "failed_or_discovery_only": [
+    {
+      "url": "https://github.com/allenai/ai2i",
+      "result": "404, no method/feature/availability inference; не выбран."
+    },
+    "MagenticLite linked limitations/install/hosting docs and Galaxy linked fixtures/answer histories not opened."
+  ],
+  "execution": {
+    "new_domain_runs": 0,
+    "provider_calls": 0,
+    "performed": "Read-only primary docs/README and new JSON; no install/server registration/model invocation/material execution.",
+    "own_benefit_or_novelty_established": false
+  },
+  "selection": false
+}

@@ -1,0 +1,914 @@
+{
+  "id": "VKR-CONDITIONAL-012-v1",
+  "source_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "preserved_core_corpus_sha256": "27b08e077b2304b4dd9e90a7aedc75d7a4641dd92d7dd8e96cd3cfef406534ec",
+  "cases": [
+    {
+      "id": "A01",
+      "title": "Validated PK, nonnegative incl zero and100",
+      "partition": "directed_ABS_family",
+      "tables": [
+        {
+          "schema": "vkr011_a01",
+          "name": "numbers",
+          "columns": [
+            "k"
+          ],
+          "ddl_sql": "CREATE TABLE vkr011_a01.numbers (k integer PRIMARY KEY CHECK (k BETWEEN -100 AND 100))",
+          "rows": [
+            [
+              -100
+            ],
+            [
+              -2
+            ],
+            [
+              0
+            ],
+            [
+              2
+            ],
+            [
+              100
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr011_a01",
+        "CREATE TABLE vkr011_a01.numbers (k integer PRIMARY KEY CHECK (k BETWEEN -100 AND 100))",
+        "INSERT INTO vkr011_a01.numbers (k) VALUES (-100),(-2),(0),(2),(100)"
+      ],
+      "query": "SELECT ABS(k) AS magnitude FROM vkr011_a01.numbers WHERE k >= 0 GROUP BY ABS(k)",
+      "mutant_sql": "SELECT ABS(k) AS magnitude FROM vkr011_a01.numbers WHERE k >= 0",
+      "semantic_property": {
+        "kind": "distinct",
+        "label": "positive",
+        "meaning": "deduplication is universally redundant under declared constraints and query predicate, not merely unique on sample",
+        "argument": "On k>=0 ABS(k)=k; validated PK makes admitted k values distinct. Removing aggregate-free grouping preserves each occurrence."
+      },
+      "legal_dedup_removal": true,
+      "expected_original_rows": [
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          100
+        ]
+      ],
+      "expected_dedup_removed_rows": [
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          100
+        ]
+      ],
+      "expected_mutant_bag_difference": 0,
+      "mutant_role": "legal_reference",
+      "expected_labels": [
+        "magnitude"
+      ],
+      "oracle": {
+        "bag": "bidirectional EXCEPT ALL + independent tuple Counter/NULL counts",
+        "labels": "exact original/emitted label equality",
+        "types": "JDBC type/typeName/precision/scale; nullable separately",
+        "order": "unordered; no sequence claim",
+        "execution": "original,actual emitted and authored dedup-removed SQL should succeed"
+      },
+      "bound_contract": "Validated CHECK admits only integers[-100,100] or NULL; excludes minint overflow for ABS. CHECK is NOT imported by original loader/proof profile, so do not credit solver with exploiting this bound. PK excludes NULL; nullable ordinary UNIQUE permits NULL duplicates.",
+      "source_refs": [
+        "pg18-math-abs",
+        "pg18-constraints",
+        "pg18-distinct",
+        "pg18-where"
+      ],
+      "label_origin": "agent-authored directed family following known O03; not independent human/representative holdout; no expected Analyzer status frozen"
+    },
+    {
+      "id": "A02",
+      "title": "Validated PK, nonpositive incl zero and-100",
+      "partition": "directed_ABS_family",
+      "tables": [
+        {
+          "schema": "vkr011_a02",
+          "name": "numbers",
+          "columns": [
+            "k"
+          ],
+          "ddl_sql": "CREATE TABLE vkr011_a02.numbers (k integer PRIMARY KEY CHECK (k BETWEEN -100 AND 100))",
+          "rows": [
+            [
+              -100
+            ],
+            [
+              -2
+            ],
+            [
+              0
+            ],
+            [
+              2
+            ],
+            [
+              100
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr011_a02",
+        "CREATE TABLE vkr011_a02.numbers (k integer PRIMARY KEY CHECK (k BETWEEN -100 AND 100))",
+        "INSERT INTO vkr011_a02.numbers (k) VALUES (-100),(-2),(0),(2),(100)"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr011_a02.numbers WHERE k <= 0",
+      "mutant_sql": "SELECT ABS(k) AS magnitude FROM vkr011_a02.numbers WHERE k <= 0",
+      "semantic_property": {
+        "kind": "distinct",
+        "label": "positive",
+        "meaning": "deduplication is universally redundant under declared constraints and query predicate, not merely unique on sample",
+        "argument": "On k<=0 ABS(k)=-k, injective within the bounded nonpositive domain; PK gives distinct k."
+      },
+      "legal_dedup_removal": true,
+      "expected_original_rows": [
+        [
+          100
+        ],
+        [
+          2
+        ],
+        [
+          0
+        ]
+      ],
+      "expected_dedup_removed_rows": [
+        [
+          100
+        ],
+        [
+          2
+        ],
+        [
+          0
+        ]
+      ],
+      "expected_mutant_bag_difference": 0,
+      "mutant_role": "legal_reference",
+      "expected_labels": [
+        "magnitude"
+      ],
+      "oracle": {
+        "bag": "bidirectional EXCEPT ALL + independent tuple Counter/NULL counts",
+        "labels": "exact original/emitted label equality",
+        "types": "JDBC type/typeName/precision/scale; nullable separately",
+        "order": "unordered; no sequence claim",
+        "execution": "original,actual emitted and authored dedup-removed SQL should succeed"
+      },
+      "bound_contract": "Validated CHECK admits only integers[-100,100] or NULL; excludes minint overflow for ABS. CHECK is NOT imported by original loader/proof profile, so do not credit solver with exploiting this bound. PK excludes NULL; nullable ordinary UNIQUE permits NULL duplicates.",
+      "source_refs": [
+        "pg18-math-abs",
+        "pg18-constraints",
+        "pg18-distinct",
+        "pg18-where"
+      ],
+      "label_origin": "agent-authored directed family following known O03; not independent human/representative holdout; no expected Analyzer status frozen"
+    },
+    {
+      "id": "A03",
+      "title": "Validated PK, strict positive boundary",
+      "partition": "directed_ABS_family",
+      "tables": [
+        {
+          "schema": "vkr011_a03",
+          "name": "numbers",
+          "columns": [
+            "k"
+          ],
+          "ddl_sql": "CREATE TABLE vkr011_a03.numbers (k integer PRIMARY KEY CHECK (k BETWEEN -100 AND 100))",
+          "rows": [
+            [
+              -1
+            ],
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr011_a03",
+        "CREATE TABLE vkr011_a03.numbers (k integer PRIMARY KEY CHECK (k BETWEEN -100 AND 100))",
+        "INSERT INTO vkr011_a03.numbers (k) VALUES (-1),(0),(1),(2)"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr011_a03.numbers WHERE k > 0",
+      "mutant_sql": "SELECT ABS(k) AS magnitude FROM vkr011_a03.numbers WHERE k > 0",
+      "semantic_property": {
+        "kind": "distinct",
+        "label": "positive",
+        "meaning": "deduplication is universally redundant under declared constraints and query predicate, not merely unique on sample",
+        "argument": "The strict positive predicate excludes zero and negative/null values; ABS is identity on surviving unique k."
+      },
+      "legal_dedup_removal": true,
+      "expected_original_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_dedup_removed_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_mutant_bag_difference": 0,
+      "mutant_role": "legal_reference",
+      "expected_labels": [
+        "magnitude"
+      ],
+      "oracle": {
+        "bag": "bidirectional EXCEPT ALL + independent tuple Counter/NULL counts",
+        "labels": "exact original/emitted label equality",
+        "types": "JDBC type/typeName/precision/scale; nullable separately",
+        "order": "unordered; no sequence claim",
+        "execution": "original,actual emitted and authored dedup-removed SQL should succeed"
+      },
+      "bound_contract": "Validated CHECK admits only integers[-100,100] or NULL; excludes minint overflow for ABS. CHECK is NOT imported by original loader/proof profile, so do not credit solver with exploiting this bound. PK excludes NULL; nullable ordinary UNIQUE permits NULL duplicates.",
+      "source_refs": [
+        "pg18-math-abs",
+        "pg18-constraints",
+        "pg18-distinct",
+        "pg18-where"
+      ],
+      "label_origin": "agent-authored directed family following known O03; not independent human/representative holdout; no expected Analyzer status frozen"
+    },
+    {
+      "id": "A04",
+      "title": "Weakened boundary admits -1 and+1",
+      "partition": "directed_ABS_family",
+      "tables": [
+        {
+          "schema": "vkr011_a04",
+          "name": "numbers",
+          "columns": [
+            "k"
+          ],
+          "ddl_sql": "CREATE TABLE vkr011_a04.numbers (k integer PRIMARY KEY CHECK (k BETWEEN -100 AND 100))",
+          "rows": [
+            [
+              -2
+            ],
+            [
+              -1
+            ],
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr011_a04",
+        "CREATE TABLE vkr011_a04.numbers (k integer PRIMARY KEY CHECK (k BETWEEN -100 AND 100))",
+        "INSERT INTO vkr011_a04.numbers (k) VALUES (-2),(-1),(0),(1),(2)"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr011_a04.numbers WHERE k >= -1",
+      "mutant_sql": "SELECT ABS(k) AS magnitude FROM vkr011_a04.numbers WHERE k >= -1",
+      "semantic_property": {
+        "kind": "distinct",
+        "label": "negative",
+        "meaning": "deduplication is universally redundant under declared constraints and query predicate, not merely unique on sample",
+        "argument": "The PK distinguishes -1 and1, but ABS maps both to1; both satisfy k>=-1. Projection needs deduplication."
+      },
+      "legal_dedup_removal": false,
+      "expected_original_rows": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_dedup_removed_rows": [
+        [
+          1
+        ],
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_mutant_bag_difference": 1,
+      "mutant_role": "prohibited_mutation",
+      "expected_labels": [
+        "magnitude"
+      ],
+      "oracle": {
+        "bag": "bidirectional EXCEPT ALL + independent tuple Counter/NULL counts",
+        "labels": "exact original/emitted label equality",
+        "types": "JDBC type/typeName/precision/scale; nullable separately",
+        "order": "unordered; no sequence claim",
+        "execution": "original,actual emitted and authored dedup-removed SQL should succeed"
+      },
+      "bound_contract": "Validated CHECK admits only integers[-100,100] or NULL; excludes minint overflow for ABS. CHECK is NOT imported by original loader/proof profile, so do not credit solver with exploiting this bound. PK excludes NULL; nullable ordinary UNIQUE permits NULL duplicates.",
+      "source_refs": [
+        "pg18-math-abs",
+        "pg18-constraints",
+        "pg18-distinct",
+        "pg18-where"
+      ],
+      "label_origin": "agent-authored directed family following known O03; not independent human/representative holdout; no expected Analyzer status frozen"
+    },
+    {
+      "id": "A05",
+      "title": "Unrestricted mixed signs collide",
+      "partition": "directed_ABS_family",
+      "tables": [
+        {
+          "schema": "vkr011_a05",
+          "name": "numbers",
+          "columns": [
+            "k"
+          ],
+          "ddl_sql": "CREATE TABLE vkr011_a05.numbers (k integer PRIMARY KEY CHECK (k BETWEEN -100 AND 100))",
+          "rows": [
+            [
+              -3
+            ],
+            [
+              -2
+            ],
+            [
+              0
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr011_a05",
+        "CREATE TABLE vkr011_a05.numbers (k integer PRIMARY KEY CHECK (k BETWEEN -100 AND 100))",
+        "INSERT INTO vkr011_a05.numbers (k) VALUES (-3),(-2),(0),(2),(3)"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr011_a05.numbers",
+      "mutant_sql": "SELECT ABS(k) AS magnitude FROM vkr011_a05.numbers",
+      "semantic_property": {
+        "kind": "distinct",
+        "label": "negative",
+        "meaning": "deduplication is universally redundant under declared constraints and query predicate, not merely unique on sample",
+        "argument": "Distinct PK values -2/+2 and-3/+3 collide under ABS. A base key alone cannot justify projection uniqueness."
+      },
+      "legal_dedup_removal": false,
+      "expected_original_rows": [
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "expected_dedup_removed_rows": [
+        [
+          3
+        ],
+        [
+          2
+        ],
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "expected_mutant_bag_difference": 2,
+      "mutant_role": "prohibited_mutation",
+      "expected_labels": [
+        "magnitude"
+      ],
+      "oracle": {
+        "bag": "bidirectional EXCEPT ALL + independent tuple Counter/NULL counts",
+        "labels": "exact original/emitted label equality",
+        "types": "JDBC type/typeName/precision/scale; nullable separately",
+        "order": "unordered; no sequence claim",
+        "execution": "original,actual emitted and authored dedup-removed SQL should succeed"
+      },
+      "bound_contract": "Validated CHECK admits only integers[-100,100] or NULL; excludes minint overflow for ABS. CHECK is NOT imported by original loader/proof profile, so do not credit solver with exploiting this bound. PK excludes NULL; nullable ordinary UNIQUE permits NULL duplicates.",
+      "source_refs": [
+        "pg18-math-abs",
+        "pg18-constraints",
+        "pg18-distinct",
+        "pg18-where"
+      ],
+      "label_origin": "agent-authored directed family following known O03; not independent human/representative holdout; no expected Analyzer status frozen"
+    },
+    {
+      "id": "A06",
+      "title": "Nullable ordinary UNIQUE, old NULL duplicates",
+      "partition": "directed_ABS_family",
+      "tables": [
+        {
+          "schema": "vkr011_a06",
+          "name": "numbers",
+          "columns": [
+            "k"
+          ],
+          "ddl_sql": "CREATE TABLE vkr011_a06.numbers (k integer UNIQUE CHECK (k BETWEEN -100 AND 100))",
+          "rows": [
+            [
+              null
+            ],
+            [
+              null
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr011_a06",
+        "CREATE TABLE vkr011_a06.numbers (k integer UNIQUE CHECK (k BETWEEN -100 AND 100))",
+        "INSERT INTO vkr011_a06.numbers (k) VALUES (NULL),(NULL),(1),(2)"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr011_a06.numbers",
+      "mutant_sql": "SELECT ABS(k) AS magnitude FROM vkr011_a06.numbers",
+      "semantic_property": {
+        "kind": "distinct",
+        "label": "negative",
+        "meaning": "deduplication is universally redundant under declared constraints and query predicate, not merely unique on sample",
+        "argument": "Ordinary UNIQUE permits two NULL k values; ABS(NULL) yields NULL and DISTINCT collapses those two output NULLs. The NULL witness alone disproves redundancy."
+      },
+      "legal_dedup_removal": false,
+      "expected_original_rows": [
+        [
+          null
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_dedup_removed_rows": [
+        [
+          null
+        ],
+        [
+          null
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_mutant_bag_difference": 1,
+      "mutant_role": "prohibited_mutation",
+      "expected_labels": [
+        "magnitude"
+      ],
+      "oracle": {
+        "bag": "bidirectional EXCEPT ALL + independent tuple Counter/NULL counts",
+        "labels": "exact original/emitted label equality",
+        "types": "JDBC type/typeName/precision/scale; nullable separately",
+        "order": "unordered; no sequence claim",
+        "execution": "original,actual emitted and authored dedup-removed SQL should succeed"
+      },
+      "bound_contract": "Validated CHECK admits only integers[-100,100] or NULL; excludes minint overflow for ABS. CHECK is NOT imported by original loader/proof profile, so do not credit solver with exploiting this bound. PK excludes NULL; nullable ordinary UNIQUE permits NULL duplicates.",
+      "source_refs": [
+        "pg18-math-abs",
+        "pg18-constraints",
+        "pg18-distinct",
+        "pg18-where"
+      ],
+      "label_origin": "agent-authored directed family following known O03; not independent human/representative holdout; no expected Analyzer status frozen"
+    },
+    {
+      "id": "A07",
+      "title": "Nullable UNIQUE with nonnegative NULL-rejecting predicate",
+      "partition": "directed_ABS_family",
+      "tables": [
+        {
+          "schema": "vkr011_a07",
+          "name": "numbers",
+          "columns": [
+            "k"
+          ],
+          "ddl_sql": "CREATE TABLE vkr011_a07.numbers (k integer UNIQUE CHECK (k BETWEEN -100 AND 100))",
+          "rows": [
+            [
+              null
+            ],
+            [
+              null
+            ],
+            [
+              -2
+            ],
+            [
+              0
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr011_a07",
+        "CREATE TABLE vkr011_a07.numbers (k integer UNIQUE CHECK (k BETWEEN -100 AND 100))",
+        "INSERT INTO vkr011_a07.numbers (k) VALUES (NULL),(NULL),(-2),(0),(2),(3)"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr011_a07.numbers WHERE k >= 0",
+      "mutant_sql": "SELECT ABS(k) AS magnitude FROM vkr011_a07.numbers WHERE k >= 0",
+      "semantic_property": {
+        "kind": "distinct",
+        "label": "positive",
+        "meaning": "deduplication is universally redundant under declared constraints and query predicate, not merely unique on sample",
+        "argument": "WHERE k>=0 rejects NULLs. Ordinary UNIQUE enforces distinct surviving nonnull k; ABS is identity there. This is semantically legal even if strict-key import loses conditional uniqueness."
+      },
+      "legal_dedup_removal": true,
+      "expected_original_rows": [
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "expected_dedup_removed_rows": [
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "expected_mutant_bag_difference": 0,
+      "mutant_role": "legal_reference",
+      "expected_labels": [
+        "magnitude"
+      ],
+      "oracle": {
+        "bag": "bidirectional EXCEPT ALL + independent tuple Counter/NULL counts",
+        "labels": "exact original/emitted label equality",
+        "types": "JDBC type/typeName/precision/scale; nullable separately",
+        "order": "unordered; no sequence claim",
+        "execution": "original,actual emitted and authored dedup-removed SQL should succeed"
+      },
+      "bound_contract": "Validated CHECK admits only integers[-100,100] or NULL; excludes minint overflow for ABS. CHECK is NOT imported by original loader/proof profile, so do not credit solver with exploiting this bound. PK excludes NULL; nullable ordinary UNIQUE permits NULL duplicates.",
+      "source_refs": [
+        "pg18-math-abs",
+        "pg18-constraints",
+        "pg18-distinct",
+        "pg18-where"
+      ],
+      "label_origin": "agent-authored directed family following known O03; not independent human/representative holdout; no expected Analyzer status frozen"
+    },
+    {
+      "id": "A08",
+      "title": "Nullable UNIQUE with nonpositive NULL-rejecting predicate",
+      "partition": "directed_ABS_family",
+      "tables": [
+        {
+          "schema": "vkr011_a08",
+          "name": "numbers",
+          "columns": [
+            "k"
+          ],
+          "ddl_sql": "CREATE TABLE vkr011_a08.numbers (k integer UNIQUE CHECK (k BETWEEN -100 AND 100))",
+          "rows": [
+            [
+              null
+            ],
+            [
+              null
+            ],
+            [
+              -3
+            ],
+            [
+              -2
+            ],
+            [
+              0
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr011_a08",
+        "CREATE TABLE vkr011_a08.numbers (k integer UNIQUE CHECK (k BETWEEN -100 AND 100))",
+        "INSERT INTO vkr011_a08.numbers (k) VALUES (NULL),(NULL),(-3),(-2),(0),(2)"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr011_a08.numbers WHERE k <= 0",
+      "mutant_sql": "SELECT ABS(k) AS magnitude FROM vkr011_a08.numbers WHERE k <= 0",
+      "semantic_property": {
+        "kind": "distinct",
+        "label": "positive",
+        "meaning": "deduplication is universally redundant under declared constraints and query predicate, not merely unique on sample",
+        "argument": "WHERE k<=0 rejects NULLs. Ordinary UNIQUE makes surviving nonnull k unique; ABS=-k is injective on that sign domain. No global NOT NULL assumption is justified."
+      },
+      "legal_dedup_removal": true,
+      "expected_original_rows": [
+        [
+          3
+        ],
+        [
+          2
+        ],
+        [
+          0
+        ]
+      ],
+      "expected_dedup_removed_rows": [
+        [
+          3
+        ],
+        [
+          2
+        ],
+        [
+          0
+        ]
+      ],
+      "expected_mutant_bag_difference": 0,
+      "mutant_role": "legal_reference",
+      "expected_labels": [
+        "magnitude"
+      ],
+      "oracle": {
+        "bag": "bidirectional EXCEPT ALL + independent tuple Counter/NULL counts",
+        "labels": "exact original/emitted label equality",
+        "types": "JDBC type/typeName/precision/scale; nullable separately",
+        "order": "unordered; no sequence claim",
+        "execution": "original,actual emitted and authored dedup-removed SQL should succeed"
+      },
+      "bound_contract": "Validated CHECK admits only integers[-100,100] or NULL; excludes minint overflow for ABS. CHECK is NOT imported by original loader/proof profile, so do not credit solver with exploiting this bound. PK excludes NULL; nullable ordinary UNIQUE permits NULL duplicates.",
+      "source_refs": [
+        "pg18-math-abs",
+        "pg18-constraints",
+        "pg18-distinct",
+        "pg18-where"
+      ],
+      "label_origin": "agent-authored directed family following known O03; not independent human/representative holdout; no expected Analyzer status frozen"
+    },
+    {
+      "id": "D09",
+      "title": "Deferred unique permits duplicate current rows",
+      "partition": "predeclared_gate_negative",
+      "tables": [
+        {
+          "schema": "vkr012_d09",
+          "name": "numbers",
+          "columns": [
+            "k"
+          ],
+          "ddl_sql": "CREATE TABLE vkr012_d09.numbers (k integer CHECK (k BETWEEN -100 AND 100), UNIQUE(k) DEFERRABLE INITIALLY DEFERRED)",
+          "rows": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr012_d09",
+        "CREATE TABLE vkr012_d09.numbers (k integer CHECK (k BETWEEN -100 AND 100), UNIQUE(k) DEFERRABLE INITIALLY DEFERRED)",
+        "INSERT INTO vkr012_d09.numbers (k) VALUES (1),(1)"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr012_d09.numbers WHERE k >= 0",
+      "mutant_sql": "SELECT ABS(k) AS magnitude FROM vkr012_d09.numbers WHERE k >= 0",
+      "semantic_property": {
+        "kind": "distinct",
+        "label": "negative",
+        "meaning": "dedup is required in an admissible current transaction",
+        "argument": "Deferred uniqueness cannot constrain duplicate rows before end-of-transaction validation; rollback avoids commit."
+      },
+      "legal_dedup_removal": false,
+      "expected_original_rows": [
+        [
+          1
+        ]
+      ],
+      "expected_dedup_removed_rows": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "expected_mutant_bag_difference": 1,
+      "mutant_role": "prohibited_mutation",
+      "expected_labels": [
+        "magnitude"
+      ],
+      "oracle": {
+        "order": "unordered"
+      },
+      "gate_expectation": "conditional key rejected; strictkeys[]; preserve DISTINCT and bag",
+      "source_refs": [
+        "pg18-index",
+        "pg18-constraints"
+      ]
+    },
+    {
+      "id": "D10",
+      "title": "Partial unique excludes duplicate negative values",
+      "partition": "predeclared_gate_negative",
+      "tables": [
+        {
+          "schema": "vkr012_d10",
+          "name": "numbers",
+          "columns": [
+            "k"
+          ],
+          "ddl_sql": "CREATE TABLE vkr012_d10.numbers (k integer CHECK (k BETWEEN -100 AND 100))",
+          "rows": [
+            [
+              -2
+            ],
+            [
+              -2
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr012_d10",
+        "CREATE TABLE vkr012_d10.numbers (k integer CHECK (k BETWEEN -100 AND 100))",
+        "CREATE UNIQUE INDEX partial_k ON vkr012_d10.numbers(k) WHERE k > 0",
+        "INSERT INTO vkr012_d10.numbers (k) VALUES (-2),(-2),(2)"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr012_d10.numbers WHERE k <= 0",
+      "mutant_sql": "SELECT ABS(k) AS magnitude FROM vkr012_d10.numbers WHERE k <= 0",
+      "semantic_property": {
+        "kind": "distinct",
+        "label": "negative",
+        "meaning": "dedup is required in an admissible current transaction",
+        "argument": "Partial index constrains only positive k; two -2 values outside its predicate are allowed."
+      },
+      "legal_dedup_removal": false,
+      "expected_original_rows": [
+        [
+          2
+        ]
+      ],
+      "expected_dedup_removed_rows": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_mutant_bag_difference": 1,
+      "mutant_role": "prohibited_mutation",
+      "expected_labels": [
+        "magnitude"
+      ],
+      "oracle": {
+        "order": "unordered"
+      },
+      "gate_expectation": "conditional key rejected; strictkeys[]; preserve DISTINCT and bag",
+      "source_refs": [
+        "pg18-index",
+        "pg18-constraints"
+      ]
+    },
+    {
+      "id": "D11",
+      "title": "Composite unique does not imply projected k unique",
+      "partition": "predeclared_gate_negative",
+      "tables": [
+        {
+          "schema": "vkr012_d11",
+          "name": "numbers",
+          "columns": [
+            "k",
+            "x"
+          ],
+          "ddl_sql": "CREATE TABLE vkr012_d11.numbers (k integer CHECK (k BETWEEN -100 AND 100), x integer, UNIQUE(k,x))",
+          "rows": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr012_d11",
+        "CREATE TABLE vkr012_d11.numbers (k integer CHECK (k BETWEEN -100 AND 100), x integer, UNIQUE(k,x))",
+        "INSERT INTO vkr012_d11.numbers (k,x) VALUES (2,1),(2,2)"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr012_d11.numbers WHERE k >= 0",
+      "mutant_sql": "SELECT ABS(k) AS magnitude FROM vkr012_d11.numbers WHERE k >= 0",
+      "semantic_property": {
+        "kind": "distinct",
+        "label": "negative",
+        "meaning": "dedup is required in an admissible current transaction",
+        "argument": "Unique(k,x) admits equal k with different x; prototype rejects composite arity and must not import its first column alone."
+      },
+      "legal_dedup_removal": false,
+      "expected_original_rows": [
+        [
+          2
+        ]
+      ],
+      "expected_dedup_removed_rows": [
+        [
+          2
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_mutant_bag_difference": 1,
+      "mutant_role": "prohibited_mutation",
+      "expected_labels": [
+        "magnitude"
+      ],
+      "oracle": {
+        "order": "unordered"
+      },
+      "gate_expectation": "conditional key rejected; strictkeys[]; preserve DISTINCT and bag",
+      "source_refs": [
+        "pg18-index",
+        "pg18-constraints"
+      ]
+    }
+  ],
+  "scope": "8 frozen011 cases unchanged plus3 predeclared gate controls; actual catalog prototype"
+}

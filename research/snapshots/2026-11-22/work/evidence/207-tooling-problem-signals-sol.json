@@ -1,0 +1,86 @@
+{
+  "cycle": 207,
+  "cards": [
+    {
+      "id": "207-otel-isolated-telemetry",
+      "product": "OpenTelemetry",
+      "signal": {
+        "url": "https://github.com/open-telemetry/opentelemetry-collector/issues/11969",
+        "title": "Memory Limiter does not obey documented processor behaviour when used in multiple pipelines",
+        "created": "2024-12-20T22:36:18Z",
+        "status_at_read": "2026-11-22: open; updated 2025-10-08. Функциональную ошибку автор признал неверной интерпретацией; открытый статус не доказывает незакрытый дефект реализации.",
+        "source_type": "public GitHub user issue",
+        "actual_read_scope": "Полное тело, метаданные и все 3 комментария через GitHub plugin; даты комментариев уточнены GitHub API. Без чтения связанных issues/code.",
+        "reported_problem": "Команда автора в Kubernetes, agent 0.102.1: всплеск логов приводил к отказу одновременно logs и metrics; ожидали независимого ограничения pipeline. Это конкретный пользовательский отчёт, не оценка распространённости.",
+        "maintainer_or_resolution": "dehaansa 2025-01-03 объяснил общий измеряемый объём памяти при отдельных экземплярах processor. Автор 2025-01-14 признал отсутствие функционального бага и попросил явную документацию. Комментарий другого пользователя 2025-10-08 содержит вопросы о размещении limiter; его догадки не приняты за рекомендации.",
+        "version_scope": "Репорт 0.102.1; README main прочитан отдельно, Git blob 5b52d2ecafa1e5102c0dd224b0648de65929b842; старое наблюдение не переносится автоматически на текущую версию."
+      },
+      "job": "Получать пригодные метрики SQL-сервиса при всплеске диагностических логов и ограниченном бюджете памяти, сохраняя известную границу потери телеметрии.",
+      "ready_path": {
+        "url": "https://github.com/open-telemetry/opentelemetry-collector/blob/main/processor/memorylimiterprocessor/README.md",
+        "actual_read_scope": "Полный README: Functionality, Best Practices, Configuration, примеры; не открывались ссылки из README.",
+        "capability": "Готовый limiter возвращает retryable error выше soft limit, принуждает GC выше hard; рекомендуются первый processor, GOMEMLIMIT и запас на всплески. Документированы отказ всех receive operations и риск потери без retry; это не изоляция pipeline."
+      },
+      "conditional_operation": "Собственная условная операция ВКР: подготовить профиль сбора с двумя отдельными процессами Collector для logs/metrics, фиксированным общим бюджетом и паспортом перегрузки. Разделение процессов — проектная гипотеза, не предложенное автором issue исправление SQL.",
+      "inputs": "Согласованный лимит RAM/CPU, обезличенный профиль bursts, конфигурации и версии, целевые доля доставленных метрик и задержка.",
+      "usable_output": "Два готовых YAML/env профиля плюс таблица delivered/refused/dropped и p95 задержки по сигналам с условиями применимости.",
+      "strong_ready_baseline": "Столь же информированный инженер уже знает общий scope: правильно настраивает limiter/GOMEMLIMIT/retry и может сразу разделить процессы; получает тот же бюджет ресурсов и время настройки.",
+      "conditional_delta_or_reuse": "Первый выбор — повторное использование Collector и документации. Возможный вклад только в воспроизводимый паспорт выбранного бюджета; новый limiter не нужен.",
+      "falsifier": "Если настроенный baseline сохраняет метрики в целевых пределах либо разделение при равном бюджете не улучшает доставку/задержку, самостоятельная надстройка не оправдана.",
+      "one_person_feasibility": "Оценка, не выполненная работа: 4–7 рабочих дней на два профиля, генератор ограниченной нагрузки, счётчики доставки, разбор retry и инструкцию; затем поддержка версий и регрессия каждого изменения. Учитываются память второго процесса, CPU GC и эксплуатация.",
+      "limits": "Никакого запуска сейчас. Изоляция не гарантирует сохранность, общий хост/экспортёр остаётся общей точкой отказа. Связь с SQL условная: это обеспечение наблюдаемости, не детектор антипаттернов."
+    },
+    {
+      "id": "207-semgrep-reviewed-rule-package",
+      "product": "Semgrep",
+      "signal": {
+        "url": "https://github.com/semgrep/semgrep/issues/3388",
+        "title": "Autofix overwrites wrong line with multiple multiline matches",
+        "created": "2021-06-18T17:14:32Z",
+        "status_at_read": "2026-11-22: closed/completed, closed_at 2021-12-21T22:39:17Z; updated 2022-05-02. Исторический закрытый сигнал с поздним контрпримером, не доказательство текущего gap.",
+        "source_type": "public GitHub user issue",
+        "actual_read_scope": "Полное тело и все 8 комментариев через GitHub plugin; даты комментариев уточнены API. Playground и соседний issue не открывались.",
+        "reported_problem": "Автор на 0.56.0 показал Python rule с fix: отдельные previews верны, последовательное применение многострочных замен повреждает файл. Другой пользователь сообщил аналогичное смещение нескольких замен одной строки.",
+        "maintainer_or_resolution": "colleend предупредила об alpha 2021-06-21. ievans 2021-12-21 сообщил исправление в 0.77 с тестами и закрыл issue. tino 2022-05-02 дал иной Python пример Money на 0.90, всё ещё повреждающий строку. Поздний отчёт не отменяет статус и не устанавливает дефект актуального engine.",
+        "version_scope": "Исходный 0.56.0; заявленное исправление 0.77; поздний пользовательский контрпример 0.90. Современная версия не проверялась."
+      },
+      "job": "Подготовить и сопровождать проверяемое пользовательское правило с полезным действием миграции API, получая корректный ожидаемый текст исправления вместо одного списка находок.",
+      "ready_path": {
+        "url": "https://docs.semgrep.dev/writing-rules/testing-rules",
+        "actual_read_scope": "Полное тело страницы, строки web 27–199: annotations, .fixed fixtures, --test, отдельные каталоги, validation; redirect с semgrep.dev. Связанные страницы не читались.",
+        "capability": "Готовые ruleid/ok проверяют ожидаемые находки; файл .fixed хранит ожидаемый результат fix, semgrep --test сравнивает фактический результат и печатает diff; есть --validate."
+      },
+      "conditional_operation": "Собственная условная операция: для одного узкого Python wrapper API SQL-запросов выпускать пакет rule.yaml, позитивных/негативных fixtures и вручную проверенного .fixed.py; изменение разрешено только при известных семантических предпосылках.",
+      "inputs": "Зафиксированная версия Semgrep, контракт конкретного wrapper, реальные обезличенные случаи, ожидаемый результат и исключения. Произвольная перепись SQL не предполагается.",
+      "usable_output": "Версионируемый пакет правила и CI-команда, точный diff миграции, перечень пропускаемых случаев и журнал проверки при обновлении engine.",
+      "strong_ready_baseline": "Инженер с теми же примерами, контрактом и временем использует встроенные --test/--validate и .fixed, вручную проверяет семантику и diff. В baseline включены несколько замен в строке, multiline, отсутствие совпадений и неизменяемый соседний код.",
+      "conditional_delta_or_reuse": "Reuse-only приемлем: тестовый механизм уже готов. Условная ценность — подобранный корпус случаев конкретного API и поддерживаемое правило; новый движок применения правок и генератор золотого результата не обоснованы.",
+      "falsifier": "Если встроенных fixtures достаточно и сопровождение правила вручную занимает сопоставимое время, нет основания для отдельного продукта. Несовпадение .fixed или нарушение контракта отменяет автоматическое действие.",
+      "one_person_feasibility": "Оценка 3–5 дней на одно правило: контракт, корпус, ручные golden files, CI и документация; на каждое обновление нужны повторный прогон и проверка diff. Семантическая проверка и поддержка API входят в стоимость.",
+      "limits": "Тесты не доказывают эквивалентность программ; golden нельзя принимать из autofix без независимого просмотра. Не запускается анализ домена, ничего не устанавливается; не заявляются современный баг, массовый спрос или универсальный SQL autofix."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://github.com/open-telemetry/opentelemetry-collector/issues/11969",
+      "scope": "issue body + metadata + all 3 comments; comment dates additionally via GitHub API; read 2026-11-22",
+      "kind": "primary_user_issue"
+    },
+    {
+      "url": "https://github.com/open-telemetry/opentelemetry-collector/blob/main/processor/memorylimiterprocessor/README.md",
+      "scope": "Полный README: Functionality, Best Practices, Configuration, примеры; не открывались ссылки из README.",
+      "kind": "official_ready_body"
+    },
+    {
+      "url": "https://github.com/semgrep/semgrep/issues/3388",
+      "scope": "issue body + metadata + all 8 comments; comment dates additionally via GitHub API; read 2026-11-22",
+      "kind": "primary_user_issue"
+    },
+    {
+      "url": "https://docs.semgrep.dev/writing-rules/testing-rules",
+      "scope": "Полное тело страницы, строки web 27–199: annotations, .fixed fixtures, --test, отдельные каталоги, validation; redirect с semgrep.dev. Связанные страницы не читались.",
+      "kind": "official_ready_body"
+    }
+  ],
+  "domain_runtime": false
+}

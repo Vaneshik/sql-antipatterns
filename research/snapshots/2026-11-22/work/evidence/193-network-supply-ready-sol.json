@@ -1,0 +1,63 @@
+{
+  "id": "193-NETWORK-SUPPLY-READY-SOL",
+  "status": "final/frozen",
+  "title": "Два готовых целых процесса: сетевой разбор и сопровождение состава релиза",
+  "cards": [
+    {
+      "id": "READY193-NETWORK-ZEEK",
+      "macro_id": "S108-NETWORK",
+      "title": "Готовая среда разбора сетевого обмена на основе Zeek",
+      "whole_user_job": "Инженер исследует запись сетевого взаимодействия, связывает соединения и протокольные события и передаёт обоснованный материал владельцу проблемы. Полученный anomaly label не равен причине сбоя.",
+      "actual_ready_workflow": "Zeek читает PCAP и выдаёт conn/http/weird logs, связываемые через UID. Инженер переходит от соединения к запросу и отмеченному событию, при необходимости задаёт собственный event handler; ZeekControl управляет deployment/logs и масштабированием. Вместе с Wireshark, протокольными требованиями и специалистом это готовый полный путь расследования, а не bare parser.",
+      "primary": {
+        "url": "https://docs.zeek.org/en/current/quickstart.html",
+        "version": "Book of Zeek9.0.1 по заголовку; moving current docs, runtime не проверен.",
+        "scope": "Offline worked example7–70; live capture prerequisites/checksum87–88 только чтение; scripting89–118; ZeekControl119–173; selected cluster explanation174–176,240.",
+        "source_facts": "Показан PCAP с двумя HTTP requests, GET и WEIRD, и связь logs по UID. Native script получает HTTP event; ZeekControl настраивает interface/local scripts и хранит rotated logs. Unix support и бинарный/source installation routes указаны, но нами не проверены. Live capture обычно требует root; checksum offload влияет на видимость пакетов.",
+        "license": "Отдельная лицензия системы/capture не читалась; не предполагается разрешение на произвольное раскрытие трафика."
+      },
+      "borrow_whole_instead_of_invention": "Целиком использовать protocol/event processing, logs, UID correlation, scripting и deployment. Не строить новый packet analyzer, event bus или cluster manager. Ready fixture/examples — основа освоения, не независимый incident oracle.",
+      "conditional_modification": "Условная инженерная возможность — превращать выбранный расследуемый обмен в проверяемое regression задание для владельца протокольного клиента: инженер указывает требуемое поведение и разрешённый traffic subset; готовые Zeek события связываются с исходной записью и поддержанным client test/replay, выход — реально применимый reproduction/test artifact. Генерация произвольного replay из PCAP не обещается; неподдержанный диалог требует ручного adapter. Это REVISIT181/183investigation→repair, не заявленная новая операция глобально.",
+      "strong_whole_equal_expert": "Полный Zeek+Wireshark+native scripts/export, application test tools и равно информированный инженер с тем же capture, требованиями, logs и правом написать adapters. Он вправе выбрать обычный разбор и ручной test вместо предлагаемого продукта. Нельзя ограничить baseline просмотром одного weird.log.",
+      "materials_and_independent_outcome": "Прочитаны actual source commands, event handler и показанные результаты; quickstart.pcap рекламируется ссылкой, но не скачан. Нет приложения, полного defect/replay contract и отдельного expected fix. Требуемый exchange/result задаётся независимо; проверять объяснение и пригодность переданного regression artifact отдельно. Controlled authored задачи допустимы;182фрагментация не wholeincident.",
+      "cost_native_enough_negative": "Считать доступ/разрешение на capture, storage, parsing/scripting, analyst review, replay adapters и работу получателя. Если Zeek+Wireshark+expert уже дают достаточный материал и test дешевле, reuse полностью достаточно. Шифрование/неполный capture и неизвестная спецификация ограничивают вывод, а weird не обязательно ошибка приложения.",
+      "distance_overlap": "Самостоятельный network/devtools проект, существенно дальше DBeaver SQL RelNode. Ранее108/154/181network workflows известны; Zeek не объявляется новой family или доказанной current gap."
+    },
+    {
+      "id": "READY193-SUPPLY-DEPENDENCYTRACK",
+      "macro_id": "S108-SUPPLY-CHAIN",
+      "title": "Готовый процесс наблюдения за зависимостями версий продукта через Dependency-Track",
+      "whole_user_job": "Команда backend-релиза знает состав конкретных версий приложения, отслеживает известные уязвимости зависимостей и доводит выбранное обновление до проверенного выпуска. Это конкретный supply-chain подвид; он не равен доказательству происхождения бинарника или безопасности всего кода.",
+      "actual_ready_workflow": "Генератор CycloneDX на CI/final assembly передаёт BOM в versioned project Dependency-Track через Jenkins/GitHub integration или API. Платформа анализирует новые/изменённые компоненты и повторно все компоненты ежедневно. Команда использует результаты вместе с native dependency updater, project tests, review/release и экспертом. Документированные ingestion/monitoring готовы; автоматическое исправление/полный triage по этим страницам не утверждается.",
+      "primaries": [
+        {
+          "url": "https://docs.dependencytrack.org/usage/cicd/",
+          "scope": "v4.14 marker; CI/BOM9–20, PUT/POST upload structure22–37, project name/version/autoCreate47–68. Примерные API-key строки не копировались и не использовались.",
+          "known": "Документированы CycloneDX ingestion и continuous component analysis. Это данные состава для анализа known vulnerabilities, не attestation authenticity или complete reachability proof."
+        },
+        {
+          "url": "https://docs.dependencytrack.org/getting-started/deploy-docker/",
+          "scope": "v4.14; prerequisites/resources10–25; Compose26–35; bundled limitation47–60; production external DB advice59–60. Пример configuration body не аудировался.",
+          "known": "Заданы Docker setup, API/front-end resource requirements; bundled container не поддерживает OIDC, production предпочитает отдельную DB. Latest tag mutable. Deployment не выполнялся, installability неизвестна."
+        }
+      ],
+      "license": "На прочитанных scopes лицензия не установлена; отдельный LICENSE не открывался.",
+      "borrow_whole_instead_of_invention": "Целиком заимствовать versioned BOM ingestion, component inventory, recurring known-vulnerability analysis и штатную project integration. Не изобретать новый SBOM store/scanner под своим названием. Полная release acceptance также использует отдельные тесты, права и provenance verification при требовании задачи.",
+      "conditional_modification": "Возможная ВКР — продуктовая интеграция «из обновлённого состава в пригодный release branch»: пользователь задаёт версии приложения, обязательные consumers и допустимые изменения; native findings связываются с поддержанными dependency-update вариантами, создаётся branch с project checks и явным статусом оставшихся findings. Выход — проверяемое изменение приложения, а не ещё список CVE. Это knowncore соседство140release evolution/183repair; новое преимущество не установлено и готовые updater workflows могут покрыть всё.",
+      "strong_whole_equal_expert": "Dependency-Track/CycloneDX+Dependabot/Renovate или native package manager, CI/tests/review/release и равно информированный security/backend expert. Все имеют одинаковые BOM completeness, advisory versions, application context, requirements, права и возможность писать adapters. Эксперт может отклонить нерелевантный finding по доступным evidence или выбрать штатный upgrade; comparison не с пассивным dashboard.",
+      "materials_and_independent_outcome": "Прочитаны actual upload examples и setup requirements, но BOM, реальные paired app versions, independent consumer expectations и accepted repair bundle не получены. Нужны independently fixed application behavior/release policy и публичные либо authored dependency-change projects. Проверять required behavior и обоснованный handling findings отдельно от SBOM upload success и scanner counts. Build provenance/подлинность — отдельный oracle, эта платформа их не заменяет.",
+      "cost_native_enough_negative": "Считать генерацию/полноту BOM, API/DB hosting, feeds/analysis lag, triage, update/build/test/review, regressions и поддержку integrations. Daily monitoring не мгновенная полнота угроз; отсутствующий known finding не безопасность. Если готовые платформы/updater+эксперт уже выпускают нужное изменение дешевле, reuse — полноценный результат. Не выводить gap из неоткрытой triage страницы.",
+      "distance_overlap": "Самостоятельная backend/security engineering постановка, SQL plugin — необязательный asset. REVISIT108/113/135/140supplychain/release, не новое пространство по названию системы. Authenticity, permission и vulnerability absence явно различаются."
+    }
+  ],
+  "actual_read_urls": [
+    "https://docs.zeek.org/en/current/quickstart.html",
+    "https://docs.dependencytrack.org/usage/cicd/",
+    "https://docs.dependencytrack.org/getting-started/deploy-docker/"
+  ],
+  "failed_routes": [
+    "https://docs.dependencytrack.org/triage/analysis/:tool inaccessible; no claims from unseen content"
+  ],
+  "local_dedup_scope": "Bounded rg Zeek/Dependency.Track в выбранных evidence135–193 subsets не дал hits; не полный registry audit и не global absence/novelty evidence. Known network/supplychain macro lineages сохранены.",
+  "execution": "Только три substantive official pages read и собственный JSON. Ни live traffic, ни API uploads, install/runtime/prototype/contact/private/main/shared edits. Source commands/examples — не наши выполненные результаты."
+}

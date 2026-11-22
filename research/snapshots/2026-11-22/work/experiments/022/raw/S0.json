@@ -1,0 +1,400 @@
+{
+  "experiment" : "EXP-022-STAGE0",
+  "case" : "S0",
+  "query" : "SELECT DISTINCT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0",
+  "arm" : "conditional",
+  "server" : [ {
+    "data_directory" : "/tmp/vkr022-pg.JiWiIO/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "38617",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+  } ],
+  "jdbcDriverVersion" : "42.7.8",
+  "setupStatus" : "success",
+  "loadedMetadata" : [ {
+    "schema" : "vkr022_s0",
+    "table" : "samples",
+    "binding" : [ {
+      "oid" : 16385,
+      "database" : "postgres",
+      "search_path" : "\"$user\", public"
+    } ],
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "k",
+      "attnotnull" : false,
+      "type_oid" : 23
+    } ],
+    "constraints" : [ {
+      "oid" : 16388,
+      "conname" : "samples_k_check",
+      "contype" : "c",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    }, {
+      "oid" : 16390,
+      "conname" : "samples_k_key",
+      "contype" : "u",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    } ],
+    "indexEvidence" : [ {
+      "index_oid" : 16389,
+      "relation_oid" : 16385,
+      "index_name" : "samples_k_key",
+      "indisunique" : true,
+      "indisvalid" : true,
+      "indisready" : true,
+      "indimmediate" : true,
+      "full_index" : true,
+      "simple_columns" : true,
+      "indnkeyatts" : 1,
+      "indnatts" : 1,
+      "indnullsnotdistinct" : false,
+      "indislive" : true,
+      "indcheckxmin" : false,
+      "relkind" : "r",
+      "inherited" : false,
+      "key_position" : 1,
+      "attnum" : 1,
+      "attname" : "k",
+      "attnotnull" : false,
+      "attisdropped" : false,
+      "type_oid" : 23,
+      "typname" : "int4",
+      "amname" : "btree",
+      "opcnamespace" : "pg_catalog",
+      "opcname" : "int4_ops",
+      "opcdefault" : true,
+      "collation_oid" : 0,
+      "index_option" : 0,
+      "constraint_oid" : 16390,
+      "constraint_type" : "u",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "database_name" : "postgres",
+      "server_version" : "180006",
+      "snapshot" : "752:752:"
+    } ],
+    "fields" : [ {
+      "name" : "k",
+      "type" : "INTEGER",
+      "nullable" : true
+    } ],
+    "keys" : [ ]
+  } ],
+  "initialRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "initialProperties" : [ {
+    "kind" : "distinct",
+    "nodeId" : 10,
+    "scopeId" : 10,
+    "status" : "PROVED",
+    "reason" : "",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 12.980755
+  }, {
+    "kind" : "empty",
+    "nodeId" : 8,
+    "scopeId" : 8,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 1.251209
+  } ],
+  "initialPlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(magnitude=[ABS($0)])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr022_s0, samples]])\n",
+  "initialTree" : {
+    "id" : 10,
+    "type" : "LogicalAggregate",
+    "attributes" : {
+      "group" : "{0}"
+    },
+    "fields" : [ "magnitude: INTEGER" ],
+    "inputs" : [ {
+      "id" : 9,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "magnitude" : "ABS($0)"
+      },
+      "fields" : [ "magnitude: INTEGER" ],
+      "inputs" : [ {
+        "id" : 8,
+        "type" : "LogicalFilter",
+        "attributes" : {
+          "condition" : ">=($0, 0)"
+        },
+        "fields" : [ "k: INTEGER" ],
+        "inputs" : [ {
+          "id" : 7,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr022_s0, samples]"
+          },
+          "fields" : [ "k: INTEGER" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "finalRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "NOT_FOUND",
+    "explanation" : "",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "finalProperties" : [ {
+    "kind" : "empty",
+    "nodeId" : 17,
+    "scopeId" : 17,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 10.659752
+  } ],
+  "finalPlan" : "LogicalProject(magnitude=[ABS($0)])\n  LogicalFilter(condition=[>=($0, 0)])\n    LogicalTableScan(table=[[vkr022_s0, samples]])\n",
+  "finalTree" : {
+    "id" : 18,
+    "type" : "LogicalProject",
+    "attributes" : {
+      "magnitude" : "ABS($0)"
+    },
+    "fields" : [ "magnitude: INTEGER" ],
+    "inputs" : [ {
+      "id" : 17,
+      "type" : "LogicalFilter",
+      "attributes" : {
+        "condition" : ">=($0, 0)"
+      },
+      "fields" : [ "k: INTEGER" ],
+      "inputs" : [ {
+        "id" : 16,
+        "type" : "LogicalTableScan",
+        "attributes" : {
+          "table" : "[vkr022_s0, samples]"
+        },
+        "fields" : [ "k: INTEGER" ],
+        "inputs" : [ ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "changed" : true,
+  "emittedSql" : "SELECT ABS(k) AS magnitude\nFROM vkr022_s0.samples\nWHERE k >= 0",
+  "analyzerStatus" : "success",
+  "variants" : {
+    "originalExplain" : {
+      "sql" : "SELECT DISTINCT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0",
+      "result" : [ "HashAggregate", "  Group Key: abs(k)", "  ->  Bitmap Heap Scan on samples", "        Recheck Cond: (k >= 0)", "        ->  Bitmap Index Scan on samples_k_key", "              Index Cond: (k >= 0)" ],
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "original" : {
+      "sql" : "SELECT DISTINCT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0",
+      "result" : {
+        "rowCount" : 3,
+        "rows" : [ [ 2 ], [ 0 ], [ 100 ] ],
+        "nullCountsByColumn" : [ 0 ],
+        "metadata" : [ {
+          "label" : "magnitude",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 2,
+          "name" : "magnitude",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        } ]
+      },
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualEmittedExplain" : {
+      "sql" : "SELECT ABS(k) AS magnitude\nFROM vkr022_s0.samples\nWHERE k >= 0",
+      "result" : [ "Bitmap Heap Scan on samples", "  Recheck Cond: (k >= 0)", "  ->  Bitmap Index Scan on samples_k_key", "        Index Cond: (k >= 0)" ],
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualEmitted" : {
+      "sql" : "SELECT ABS(k) AS magnitude\nFROM vkr022_s0.samples\nWHERE k >= 0",
+      "result" : {
+        "rowCount" : 3,
+        "rows" : [ [ 0 ], [ 2 ], [ 100 ] ],
+        "nullCountsByColumn" : [ 0 ],
+        "metadata" : [ {
+          "label" : "magnitude",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 2,
+          "name" : "magnitude",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        } ]
+      },
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "authoredMutant" : {
+      "sql" : "SELECT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0",
+      "result" : {
+        "rowCount" : 3,
+        "rows" : [ [ 0 ], [ 2 ], [ 100 ] ],
+        "nullCountsByColumn" : [ 0 ],
+        "metadata" : [ {
+          "label" : "magnitude",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 2,
+          "name" : "magnitude",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        } ]
+      },
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "actualBagOracle" : {
+    "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0) EXCEPT ALL (SELECT ABS(k) AS magnitude\nFROM vkr022_s0.samples\nWHERE k >= 0)) UNION ALL ((SELECT ABS(k) AS magnitude\nFROM vkr022_s0.samples\nWHERE k >= 0) EXCEPT ALL (SELECT DISTINCT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0))) d",
+    "result" : {
+      "rowCount" : 1,
+      "rows" : [ [ 0 ] ],
+      "nullCountsByColumn" : [ 0 ],
+      "metadata" : [ {
+        "label" : "differences",
+        "jdbcType" : -5,
+        "typeName" : "int8",
+        "precision" : 19,
+        "scale" : 0,
+        "nullable" : 2,
+        "name" : "differences",
+        "className" : "java.lang.Long",
+        "schema" : "",
+        "table" : "",
+        "catalog" : "",
+        "displaySize" : 20,
+        "signed" : true,
+        "caseSensitive" : false,
+        "searchable" : true,
+        "currency" : false,
+        "autoIncrement" : false,
+        "readOnly" : false,
+        "writable" : true,
+        "definitelyWritable" : false
+      } ]
+    },
+    "status" : "success",
+    "recovery" : [ {
+      "alive" : 1
+    } ]
+  },
+  "mutantBagOracle" : {
+    "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0) EXCEPT ALL (SELECT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0)) UNION ALL ((SELECT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0) EXCEPT ALL (SELECT DISTINCT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0))) d",
+    "result" : {
+      "rowCount" : 1,
+      "rows" : [ [ 0 ] ],
+      "nullCountsByColumn" : [ 0 ],
+      "metadata" : [ {
+        "label" : "differences",
+        "jdbcType" : -5,
+        "typeName" : "int8",
+        "precision" : 19,
+        "scale" : 0,
+        "nullable" : 2,
+        "name" : "differences",
+        "className" : "java.lang.Long",
+        "schema" : "",
+        "table" : "",
+        "catalog" : "",
+        "displaySize" : 20,
+        "signed" : true,
+        "caseSensitive" : false,
+        "searchable" : true,
+        "currency" : false,
+        "autoIncrement" : false,
+        "readOnly" : false,
+        "writable" : true,
+        "definitelyWritable" : false
+      } ]
+    },
+    "status" : "success",
+    "recovery" : [ {
+      "alive" : 1
+    } ]
+  },
+  "captureStatus" : "completed",
+  "transactionRolledBack" : true
+}

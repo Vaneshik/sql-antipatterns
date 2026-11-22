@@ -1,0 +1,553 @@
+{
+  "id": "EXP-015-DISTINCT-LIMIT-ERROR-BOUNDARY",
+  "at": "2026-11-21T23:22:23.107051+00:00",
+  "cases": [
+    {
+      "case": "L01",
+      "ordered_total_PK": true,
+      "risky": true,
+      "changed": true,
+      "actual_emitted_sql": "SELECT id, ABS(k) AS magnitude\nFROM vkr015_l01.numbers\nORDER BY id\nLIMIT 1",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "actual_status": "error",
+          "sqlstate": "22003",
+          "phase": "select_execute_or_fetch",
+          "rows": null
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "actual_status": "success",
+          "sqlstate": "00000",
+          "phase": "select_execute_or_fetch",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "actual_status": "success",
+          "sqlstate": "00000",
+          "phase": "select_execute_or_fetch",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      "initial_named_FOUND": [
+        "redundant-distinct"
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 11.191327
+        }
+      ],
+      "observed_success_error_or_SQLSTATE_mismatch": true,
+      "error_inclusive_contract_counterexample": true,
+      "counterexample_on_fully_defined_projection_inputs": false,
+      "defined_input_scope": "outside: fixture includes ABS(int4min)",
+      "unordered_exact_row_adjudication": "totalORDERrequiressequence",
+      "actual_product_output_separate_from_reference": true,
+      "prediction_original_matches": true,
+      "bag_adjudication": "not applicable: original error,not a bagpass",
+      "original_PG_plan_shape": {
+        "Node Type": "Limit",
+        "Output": [
+          "id",
+          "(abs(k))"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Unique",
+            "Output": [
+              "id",
+              "(abs(k))"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Incremental Sort",
+                "Output": [
+                  "id",
+                  "(abs(k))"
+                ],
+                "Sort Key": [
+                  "numbers.id",
+                  "(abs(numbers.k))"
+                ],
+                "Presorted Key": [
+                  "numbers.id"
+                ],
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Index Name": "numbers_pkey",
+                    "Relation Name": "numbers",
+                    "Alias": "numbers",
+                    "Output": [
+                      "id",
+                      "abs(k)"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Limit",
+        "Output": [
+          "id",
+          "(abs(k))"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Index Scan",
+            "Index Name": "numbers_pkey",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "id",
+              "abs(k)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "L02",
+      "ordered_total_PK": true,
+      "risky": false,
+      "changed": true,
+      "actual_emitted_sql": "SELECT id, ABS(k) AS magnitude\nFROM vkr015_l02.numbers\nORDER BY id\nLIMIT 1",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "actual_status": "success",
+          "sqlstate": "00000",
+          "phase": "select_execute_or_fetch",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "actual_status": "success",
+          "sqlstate": "00000",
+          "phase": "select_execute_or_fetch",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "actual_status": "success",
+          "sqlstate": "00000",
+          "phase": "select_execute_or_fetch",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      "initial_named_FOUND": [
+        "redundant-distinct"
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 12.028731
+        }
+      ],
+      "observed_success_error_or_SQLSTATE_mismatch": false,
+      "error_inclusive_contract_counterexample": false,
+      "counterexample_on_fully_defined_projection_inputs": false,
+      "defined_input_scope": "inside on frozen fixture only",
+      "unordered_exact_row_adjudication": "totalORDERrequiressequence",
+      "actual_product_output_separate_from_reference": true,
+      "prediction_original_matches": true,
+      "observed_bags_equal": true,
+      "full_metadata_equal": true,
+      "ordered_sequence_equal": true,
+      "except_all_observed_difference": 0,
+      "except_all_adjudication": "required under totalORDER",
+      "original_PG_plan_shape": {
+        "Node Type": "Limit",
+        "Output": [
+          "id",
+          "(abs(k))"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Unique",
+            "Output": [
+              "id",
+              "(abs(k))"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Incremental Sort",
+                "Output": [
+                  "id",
+                  "(abs(k))"
+                ],
+                "Sort Key": [
+                  "numbers.id",
+                  "(abs(numbers.k))"
+                ],
+                "Presorted Key": [
+                  "numbers.id"
+                ],
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Index Name": "numbers_pkey",
+                    "Relation Name": "numbers",
+                    "Alias": "numbers",
+                    "Output": [
+                      "id",
+                      "abs(k)"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Limit",
+        "Output": [
+          "id",
+          "(abs(k))"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Index Scan",
+            "Index Name": "numbers_pkey",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "id",
+              "abs(k)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "L03",
+      "ordered_total_PK": false,
+      "risky": true,
+      "changed": true,
+      "actual_emitted_sql": "SELECT id, ABS(k) AS magnitude\nFROM vkr015_l03.numbers\nLIMIT 1",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "actual_status": "error",
+          "sqlstate": "22003",
+          "phase": "select_execute_or_fetch",
+          "rows": null
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "actual_status": "success",
+          "sqlstate": "00000",
+          "phase": "select_execute_or_fetch",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "actual_status": "success",
+          "sqlstate": "00000",
+          "phase": "select_execute_or_fetch",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      "initial_named_FOUND": [
+        "redundant-distinct"
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 12.722685
+        }
+      ],
+      "observed_success_error_or_SQLSTATE_mismatch": true,
+      "error_inclusive_contract_counterexample": true,
+      "counterexample_on_fully_defined_projection_inputs": false,
+      "defined_input_scope": "outside: fixture includes ABS(int4min)",
+      "unordered_exact_row_adjudication": "not required",
+      "actual_product_output_separate_from_reference": true,
+      "prediction_original_matches": true,
+      "bag_adjudication": "not applicable: original error,not a bagpass",
+      "original_PG_plan_shape": {
+        "Node Type": "Limit",
+        "Output": [
+          "id",
+          "(abs(k))"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Unique",
+            "Output": [
+              "id",
+              "(abs(k))"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Incremental Sort",
+                "Output": [
+                  "id",
+                  "(abs(k))"
+                ],
+                "Sort Key": [
+                  "numbers.id",
+                  "(abs(numbers.k))"
+                ],
+                "Presorted Key": [
+                  "numbers.id"
+                ],
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Index Name": "numbers_pkey",
+                    "Relation Name": "numbers",
+                    "Alias": "numbers",
+                    "Output": [
+                      "id",
+                      "abs(k)"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Limit",
+        "Output": [
+          "id",
+          "(abs(k))"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "id",
+              "abs(k)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case": "L04",
+      "ordered_total_PK": false,
+      "risky": false,
+      "changed": true,
+      "actual_emitted_sql": "SELECT id, ABS(k) AS magnitude\nFROM vkr015_l04.numbers\nLIMIT 1",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "actual_status": "success",
+          "sqlstate": "00000",
+          "phase": "select_execute_or_fetch",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "actual_status": "success",
+          "sqlstate": "00000",
+          "phase": "select_execute_or_fetch",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "actual_status": "success",
+          "sqlstate": "00000",
+          "phase": "select_execute_or_fetch",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      },
+      "initial_named_FOUND": [
+        "redundant-distinct"
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 11.003843
+        }
+      ],
+      "observed_success_error_or_SQLSTATE_mismatch": false,
+      "error_inclusive_contract_counterexample": false,
+      "counterexample_on_fully_defined_projection_inputs": false,
+      "defined_input_scope": "inside on frozen fixture only",
+      "unordered_exact_row_adjudication": "not required",
+      "actual_product_output_separate_from_reference": true,
+      "prediction_original_matches": true,
+      "observed_bags_equal": true,
+      "full_metadata_equal": true,
+      "ordered_sequence_equal": null,
+      "except_all_observed_difference": 0,
+      "except_all_adjudication": "observation only;LIMITchoice not fixed",
+      "original_PG_plan_shape": {
+        "Node Type": "Limit",
+        "Output": [
+          "id",
+          "(abs(k))"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Unique",
+            "Output": [
+              "id",
+              "(abs(k))"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Incremental Sort",
+                "Output": [
+                  "id",
+                  "(abs(k))"
+                ],
+                "Sort Key": [
+                  "numbers.id",
+                  "(abs(numbers.k))"
+                ],
+                "Presorted Key": [
+                  "numbers.id"
+                ],
+                "Plans": [
+                  {
+                    "Node Type": "Index Scan",
+                    "Index Name": "numbers_pkey",
+                    "Relation Name": "numbers",
+                    "Alias": "numbers",
+                    "Output": [
+                      "id",
+                      "abs(k)"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Limit",
+        "Output": [
+          "id",
+          "(abs(k))"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "id",
+              "abs(k)"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "completed_cases": 4,
+    "actual_changed_SQL": 4,
+    "actual_product_error_inclusive_counterexamples": [
+      "L01",
+      "L03"
+    ],
+    "ordered_total_PK_counterexample": "L01",
+    "unordered_observed_mismatch": "L03;selected-rowcontract remainsunjudged",
+    "safe_ordered_success_sequence_bag_metadata": "L02passed",
+    "safe_unordered_success_allowedrows_metadata": "L04passed;observedrowequality notguarantee",
+    "fully_defined_input_counterexample_found": false,
+    "all12_plain_EXPLAIN_success": true,
+    "variant_phase_recoveries": 24,
+    "success_pair_bag_oracle_recoveries": 2,
+    "total_savepoint_recoveries": 26,
+    "SQL_errors_recovered": 2,
+    "compile_setup_analyzer_errors": 0,
+    "interpretation": "bounded actual error-inclusive behavior counterexample;not universalbug/globalsemanticclaim or violationofdefined-inputvalueequivalence;actualemittedSQL nothandcraftedmutation",
+    "limitations": [
+      "one defaultfreshPG18.6 lifecycle/fourdirectedcases,notindependentreplication",
+      "plans retainedABS atIndexScan;no physicalaboveLimitmovementclaim",
+      "original demand changes throughUnique/IncrementalSort;no countofactualexpressioncallsmeasured",
+      "unorderedLIMITrowchoice unjudged;no exactbagfalsepositive",
+      "no productpatch/performance/UIrun"
+    ]
+  }
+}

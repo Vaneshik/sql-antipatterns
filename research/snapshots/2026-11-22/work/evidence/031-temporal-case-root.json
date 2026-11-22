@@ -1,0 +1,55 @@
+{
+  "id": "031-TEMPORAL-EXTERNAL-CASE",
+  "status": "EXTERNAL_REGRESSION_SOURCE_READ_ONLY_NOT_RUN",
+  "repository": "postgres/postgres",
+  "ref": "9b5d4e3331753b3399e84965093109cac8f364bf",
+  "ref_scope": "Repository commit returned by current GitHub code search; not claimed PostgreSQL18 release pin",
+  "source": {
+    "path": "src/test/regress/sql/horology.sql",
+    "blob": "8978249a5dc1edabee673f23a3bcc349421172da",
+    "url": "https://github.com/postgres/postgres/blob/9b5d4e3331753b3399e84965093109cac8f364bf/src/test/regress/sql/horology.sql",
+    "start_line": 199,
+    "end_line": 204,
+    "exact_sql": "SET TIME ZONE 'CST7CDT,M4.1.0,M10.5.0';\nSELECT timestamp with time zone '2005-04-02 12:00-07' + interval '1 day' as \"Apr 3, 12:00\";\nSELECT timestamp with time zone '2005-04-02 12:00-07' + interval '24 hours' as \"Apr 3, 13:00\";\nSELECT timestamp with time zone '2005-04-03 12:00-06' - interval '1 day' as \"Apr 2, 12:00\";\nSELECT timestamp with time zone '2005-04-03 12:00-06' - interval '24 hours' as \"Apr 2, 11:00\";\nRESET TIME ZONE;\n"
+  },
+  "expected": {
+    "path": "src/test/regress/expected/horology.out",
+    "blob": "32cf62b6741793113a3017cbe7c3ba9e825f4177",
+    "url": "https://github.com/postgres/postgres/blob/9b5d4e3331753b3399e84965093109cac8f364bf/src/test/regress/expected/horology.out",
+    "start_line": 949,
+    "end_line": 974,
+    "exact_excerpt": "SET TIME ZONE 'CST7CDT,M4.1.0,M10.5.0';\nSELECT timestamp with time zone '2005-04-02 12:00-07' + interval '1 day' as \"Apr 3, 12:00\";\n         Apr 3, 12:00         \n------------------------------\n Sun Apr 03 12:00:00 2005 CDT\n(1 row)\n\nSELECT timestamp with time zone '2005-04-02 12:00-07' + interval '24 hours' as \"Apr 3, 13:00\";\n         Apr 3, 13:00         \n------------------------------\n Sun Apr 03 13:00:00 2005 CDT\n(1 row)\n\nSELECT timestamp with time zone '2005-04-03 12:00-06' - interval '1 day' as \"Apr 2, 12:00\";\n         Apr 2, 12:00         \n------------------------------\n Sat Apr 02 12:00:00 2005 CST\n(1 row)\n\nSELECT timestamp with time zone '2005-04-03 12:00-06' - interval '24 hours' as \"Apr 2, 11:00\";\n         Apr 2, 11:00         \n------------------------------\n Sat Apr 02 11:00:00 2005 CST\n(1 row)\n\nRESET TIME ZONE;\n",
+    "display_context": "File SHOW DateStyle reports Postgres, MDY; exact display strings depend on style, value difference does not."
+  },
+  "case": {
+    "family": "Temporal calendar interval versus elapsed interval across DST",
+    "count": "One independent family, two directional controls (addition/subtraction); not four independent bugs.",
+    "setup": "Explicit intentionally nonstandard POSIX TZ specification in original test. Constant queries; no table/schema/row data dependencies. Session DateStyle needed only to reproduce exact display.",
+    "source_expected_values": {
+      "add_day": "2005-04-03 12:00 CDT",
+      "add_24hours": "2005-04-03 13:00 CDT",
+      "subtract_day": "2005-04-02 12:00 CST",
+      "subtract_24hours": "2005-04-02 11:00 CST"
+    },
+    "problem_candidate": "A simplistic rewrite equating calendar day and elapsed24hours can change results. Existing source illustrates legal distinct semantics; does not label either query a defect.",
+    "detectable_inputs": [
+      "timestamptz operand type",
+      "calendar-day versus hour interval literal",
+      "effective TimeZone context"
+    ],
+    "unknown": [
+      "application intended calendar or elapsed time",
+      "whether any current analyzer rule performs this rewrite",
+      "Calcite representation/support",
+      "performance"
+    ],
+    "baseline": "Documented type/interval/timezone checklist, plus explicit no-equivalence warning. No need learned model or new formal framework to demonstrate distinction.",
+    "possible_adaptation": "Preserve temporal unit/type/session context in diagnostics and generate an explanatory example only for an applicable warning; require intent before recommending repair.",
+    "limits": [
+      "No query execution, parser, solver, analyzer, database or container run.",
+      "Source SQL and matching expected file checked at identical repository ref.",
+      "Historical regression example is not representative prevalence or a labeled application bug.",
+      "Current PG18 runtime reproduction still unperformed; source repository branch may be development version."
+    ]
+  }
+}

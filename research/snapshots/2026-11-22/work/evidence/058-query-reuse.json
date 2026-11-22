@@ -1,0 +1,36 @@
+{
+  "cycle": 58,
+  "date": "2026-11-22",
+  "status": "bounded_reuse_screen_complete",
+  "user_outcome": "Адаптировать уже написанный другим человеком SQL под новый вопрос: выбрать, что сохранять как общую ссылку, что изменить в отдельной копии и где задать параметры. Это задача авторинга/переиспользования, а не поиска запроса, lineage, исправления исходного бага или доказательства эквивалентности.",
+  "overlap_check": "Сначала rg evidence/reports по SQL snippets, query reuse/adaptation/composition, saved questions, Malloy. 053 уже отмечает предварительное чтение Metabase snippets;047 — сохранённые SQL-проекции в другом контексте доступа. Поэтому базовые snippets не называются новым открытием; legacy-navigation/metric-contract/review линии частично пересекаются.",
+  "sources": [
+    {
+      "url": "https://www.metabase.com/docs/latest/questions/native-editor/referencing-saved-questions-in-queries",
+      "version": "Официальная Metabase documentation v65, прочитана2026-11-22; не проверка локально установленного релиза.",
+      "read_scope": "Разделы Referencing models and saved questions / typeahead / CTE / Limitations, web lines138–183.",
+      "materially_read_mechanism": "Saved question/model используется в новом SQL через ID-ссылку; при исполнении подставляется исходный SQL в скобках, включая вариант CTE. Доступны результаты, а не внутренние variables; для изменения внутренней фильтрации документация предлагает обновить или дублировать исходную question. Требуется та же database.",
+      "concrete_source_scenario": "Документированный gizmo orders in2019 результат используется как CTE нового count query. Это законный пример переиспользования из документации, не пользовательский баг и не test fixture."
+    },
+    {
+      "url": "https://www.metabase.com/docs/latest/questions/native-editor/snippets",
+      "version": "Официальная Metabase documentation v65, прочитана2026-11-22; повторное чтение знакомого по053 инструмента.",
+      "read_scope": "Create/use/preview/edit snippets lines138–217; параметры/table variables/shared parameters248–268. Код/тесты продукта не читались.",
+      "materially_read_mechanism": "Snippet сохраняет общий SQL-фрагмент и подставляется по ссылке. Expanded preview показывает SQL отправки. Параметры настраиваются в использующей question, а не глобально в snippet; одинаковые имена внутри одной question связываются. Изменение snippet распространяется на все использующие его questions. Документированы и table variables.",
+      "scope_limit": "Это reuse/parameterization и документированная зависимость shared definitions, не формальный контракт бизнес-смысла, автоматическая безопасная адаптация на другую схему или гарантия эквивалентности."
+    }
+  ],
+  "authored_task_scenario": {
+    "origin": "AUTHORED продолжение официального примера; firsthand issue/реальный запрос пользователя в этом цикле не искался.",
+    "situation": "Аналитик получает сохранённую question коллеги с товарами Gizmo за2019. Нужен отчёт за2020 с прежним определением категории.",
+    "action_choice": "Для нового агрегата по той же исходной популяции достаточно reference. Для другого года нужно дублировать/изменить внутреннюю question либо использовать явно параметризованный snippet; внешний фильтр не даёт доступ к внутренней переменной и не возвращает ранее исключённые строки. Редактирование общей question/snippet и частная копия имеют разные последствия для других пользователей.",
+    "what_is_not_assumed": "Источник не объявлен неправильным. Намерение нового года дано автором сценария, а не выведено из имён; перенос на другую database не обещан."
+  },
+  "ready_solution": "Native model/question references, duplicate/edit, snippets с query-local parameter settings и expanded preview уже дают основные действия. Для этого сценария reuse готового workflow — полноценный исход, новая платформа не нужна.",
+  "possible_remaining_task_distinction": "Условная помощь именно при адаптации: показать унаследованные ограничения исходной question и различить изменение общей definition от локальной копии/parameter setting до редактирования. Собственная гипотеза — это уменьшит ошибки выбора места изменения. Полноценное отсутствие такой помощи в текущем Metabase не установлено; это не заявленная feature gap.",
+  "strongest_same_information_baseline": "Те же original SQL/expanded SQL, описание исходной question, новый явный requirement, database identity и ссылки на использующие definitions; обычный native duplicate/reference/snippet workflow плюс короткий checklist: inherited filters, parameter ownership, shared-vs-local edit. Нельзя дать прототипу hidden context, недоступный baseline.",
+  "why_not_novel": "Saved queries/views/CTEs, parameterized fragments, clone-vs-reference и зависимые shared definitions давно существуют и документированы этим инструментом. Адаптация по явному требованию также пересекается с visual query builders/предыдущими authoring maps. Нового inference/selection преимущества здесь нет.",
+  "falsifier_and_readiness": "Если native preview+checklist дают те же правильные варианты с теми же усилиями, достаточно reuse/инструкции. Для отдельной проверки нужны реальные задачи повторного использования, явно заданные новые требования и независимые допустимые способы изменения; их этот документационный пример не предоставляет.",
+  "scope_vs_project": "Средняя дистанция: текущий selected-SQL parser/source preview можно переиспользовать для сравнения original/adapted SQL. Но требуются saved-definition identity, раскрытие references, параметры и явная цель нового вопроса; один RelNode их не восстанавливает. Никакого нового proof/repair engine, catalog/search platform или автоматической смены схемы не предлагается.",
+  "disposition": "Основной механизм уже покрыт: reuse first. Отдельная исследовательская ниша пока не установлена; остаётся возможная task-specific utility гипотеза. Новых источников сверх двух страниц, кода, fixtures, runtime, протокола или выбранного победителя нет."
+}

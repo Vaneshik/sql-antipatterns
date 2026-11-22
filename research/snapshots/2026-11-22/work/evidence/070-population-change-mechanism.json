@@ -1,0 +1,66 @@
+{
+  "id": "070-POPULATION-CHANGE-MECHANISM",
+  "date_utc": "2026-11-22T04:49:54.537697+00:00",
+  "basis_read": [
+    "063-population-change-task.json",
+    "064-comparison-prior-art-root.json",
+    "063-comparison-basis-idea-root.json",
+    "053-breadth-data-semantics.json"
+  ],
+  "task": "Analyst chooses which population comparison answers the current question, and creates that comparison as a separate executable branch instead of treating the original drift alert as a cause.",
+  "source_grounding": {
+    "firsthand_reused": "Evidently171: reporter accepted explanation that a seasonal subset can differ from its whole source. It does not request or validate this proposed interaction.",
+    "ready_mechanism_rechecked": {
+      "url": "https://docs.datafold.com/api-reference/data-diffs/create-a-data-diff",
+      "read_scope": "Current API input payload104–205; field descriptions759–800,909–965,1029–1071. Reuse064source, not a new source/algorithm.",
+      "actual_capability": "Explicit paired query inputs, mappings, materialization/profiles and time-based comparison configuration; snapshot time travel only Snowflake/Databricks in inspected docs.",
+      "limit": "Ready configurable comparisons; no execution here. Parameter availability does not establish automatic intent selection, causal attribution or current backend access."
+    }
+  },
+  "concrete_mechanism": {
+    "name": "Preserve raw comparison and create a user-chosen comparable-cohort branch",
+    "inputs": [
+      "Two accessible fixed data snapshots or materialized selected datasets",
+      "Original extraction queries/predicates, time intervals/timezone and field bindings",
+      "Analyst explicitly selects goal: actual-population change or within-comparable-population change",
+      "Analyst supplies permitted cohort/calendar alignment definition and requested statistic; no field-name guessing"
+    ],
+    "actions": [
+      "Keep original extraction/comparison unchanged as RAW.",
+      "For within-comparable-population goal, instantiate a second pair of extraction queries using the same explicitly chosen cohort definition and declared comparable time windows; expose exact predicates and row counts. Do not silently truncate to row intersection.",
+      "Submit the second pair to existing comparison/profiling tooling in a future implementation when required snapshots, task contract and environment are available; retain native results and missingness checks separately.",
+      "For actual-population goal, retain RAW and optionally provide explicitly requested subgroup profiles; do not automatically align away changed cohort membership.",
+      "Analyst selects RAW or COMPARABLE as the basis for the report and saves both extraction recipes/results and the stated question."
+    ],
+    "outputs": "A concrete selected comparison recipe plus both raw and aligned comparison results when executed, preserving population exclusions and sample sizes. Here only design exists; no generated SQL/execution/results claimed.",
+    "boundaries": "No reweighting, effect decomposition, significance guarantee or new drift test. Shared predicate/window definitions are user-supplied comparison design, not causal identification."
+  },
+  "two_authored_contrasts": [
+    {
+      "id": "A_COMPARABLE_GOAL",
+      "status": "AUTHORED thought scenario, not real source data",
+      "input": "RAW compares a winter month of weather with the whole-year reference. Analyst asks whether this winter differs from a prior winter under the same location/cohort definition.",
+      "action": "Create COMPARABLE using explicitly chosen prior/current winter windows and same location rule, keep original whole-year comparison visible.",
+      "interpretation": "Answers a different descriptive question. A reduced difference after alignment would not prove season caused the original alert; observed data and execution remain absent."
+    },
+    {
+      "id": "B_ACTUAL_POPULATION_GOAL",
+      "status": "AUTHORED thought scenario",
+      "input": "Service report now includes newly onboarded locations. Analyst asks how the actual service population changed, including those locations.",
+      "action": "Keep RAW as primary. Do not restrict to common locations merely to improve comparability; offer a separately labeled stable-location comparison only if requested.",
+      "interpretation": "Automatic cohort matching would remove part of the intended phenomenon. Same observed drift can lead to a different legitimate comparison action because the question differs."
+    }
+  ],
+  "strong_same_info_baseline": "Native Datafold paired queries/filters/profiles plus Evidently distributions and separate missingness checks, ordinary SQL extraction/GROUP BY, explicit cohort/window/timezone checklist and saved raw/aligned recipes. Same snapshots, analyst goal, definitions and permissions supplied; native comparison capabilities not hidden.",
+  "possible_small_contribution": "A goal-driven two-comparison interaction that preserves original observations while creating a deliberately different comparison, reducing accidental overwrite or silent conditioning. Native query editing and saved comparisons already implement the essential operations; currently engineering interaction reuse, not a distinct research algorithm.",
+  "descriptive_vs_causal": "RAW and COMPARABLE summarize selected observations. Conditioning on cohort/window does not isolate intervention effects, establish no unmeasured confounding, identify a SQL regression or prove a data-generation cause. Separate query/model/version differences remain possible; no factor attribution is emitted.",
+  "evaluation_without_execution": {
+    "unit": "Independently specified analyst question with acceptable comparison definition and allowed exclusions.",
+    "external_oracle": "Analyst/steward-provided task requirement determines whether inclusion of new members versus fixed cohort is desired; independently recorded extraction manifests check that the chosen recipe implements it. Drift flag is not an oracle.",
+    "primary_outcome": "Correct completed comparison recipe and correct preservation of requested population, with result interpretation matching the stated question; coverage/execution failures reported separately.",
+    "falsifier": "Same-info native saved comparisons+manual checklist achieve the same choices and recipes as easily, or goal remains unspecified, or alignment removes desired population. Then retain native workflow; no research-level benefit.",
+    "missing": "No real task pair requiring both comparisons, fixed snapshots/cohort definitions, expected selected recipe, independent analyst choices, execution results or baseline weakness."
+  },
+  "overlap_distance": "Direct continuation of053/063, not new family.068branch/replay contributes only preserving alternate recipes; no new provenance method. Medium/large distance from one-query RelNode analyzer because paired datasets, extraction actions and analyst question are new inputs.",
+  "scope": "No dataset acquisition, runtime, implementation, new estimator, causal inference, shared edits, global novelty or winner."
+}

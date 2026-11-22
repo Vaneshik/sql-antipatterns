@@ -1,0 +1,67 @@
+{
+  "cycle": 183,
+  "status": "reviewed",
+  "raw_sha256": {
+    "evidence/183-systems-concepts-sol.json": "4222307b8bef68b9206e5f3499017770b88a78023921eae31925746bb3c4222f",
+    "evidence/183-developer-concepts-sol.json": "938d6b125bcd2e17ba2aa605c48c93c51d469d20b13cebfb83ccdb87718d3def",
+    "evidence/183-human-data-concepts-sol.json": "6204f52190a30628120159f887ee6095783f0ce2d2e272331809c85c56e97a49"
+  },
+  "prior_comparison": "evidence/183-prior-concept-comparison-root.json",
+  "reader_corrections": [
+    {
+      "job": "Восстановление сервиса",
+      "idea": "Перенести существенное наблюдение production-инцидента в проверку, затем довести изменение до работающего сервиса.",
+      "choice": "Что переносится в тест без потери failing behavior; когда временное восстановление важнее дальнейшей диагностики.",
+      "ready": "Полный SRE/runbook/observability/debugger/test/review/deploy процесс и инженер.",
+      "delta": "Уточнение известного перехода telemetry→test→repair; автоматическая переносимость и выигрыш неизвестны.",
+      "scope": "Передача владельцу без восстановления не закрывает исходную цель. Восстановление и постоянное устранение дефекта — отдельные результаты."
+    },
+    {
+      "job": "Прикладные гарантии реплик",
+      "idea": "Менять transaction boundaries, endpoint routing и retries приложения вместе с проверками требуемых гарантий.",
+      "choice": "Где обеспечить consistency scope, какую доступность/задержку допустимо потерять.",
+      "ready": "Jepsen/Elle, integration tests, инженер клиентского кода и эксперт.",
+      "delta": "От181выбора/checker к реализуемой политике операций; известные механизмы, условная инженерная интеграция.",
+      "scope": "Прочитанный report2025 не вводил faults/failovers; он не подтверждает proposed recovery-процесс или текущий статус RDS."
+    },
+    {
+      "job": "Эволюция предметного языка",
+      "idea": "Согласованно менять язык, сохранённые программы и средства их сопровождения.",
+      "choice": "Как сохранять требуемое поведение старых программ при изменении языка и когда нужен ручной выбор.",
+      "ready": "Полный language workbench, штатные migrations/tests/review и эксперт.",
+      "delta": "Эволюция языка и программ отличается от вариативности конфигураций171; native migration core уже готов.",
+      "scope": "Миграция — часть широкой языковой работы; не объявляется созданным весь toolchain."
+    },
+    {
+      "job": "Регрессия ресурсов приложения",
+      "idea": "От известных good/bad revisions перейти к исправлению регрессии целой операции с проверкой результата и ресурсных требований.",
+      "choice": "Сначала изолировать изменение версии/окружения или сразу оптимизировать по профилю; как цена изоляции влияет на завершённое исправление.",
+      "ready": "Полный profiler/causal profiling/native optimization workflow и инженер.",
+      "delta": "Regression repair отличается от176proactive перестройки data-access; known profiling/AI integration не присваиваются.",
+      "scope": "Частный сценарий широкой цели SLO/cost/resources. Время локального участка не доказывает пригодность whole workload."
+    },
+    {
+      "job": "Совместное переустройство материала",
+      "idea": "Работать с альтернативными целыми структурами, совместно переносить содержание и доводить выбранную до пригодности.",
+      "choice": "Вариант организации как единица работы; identity и meaning определяют люди.",
+      "ready": "Полный совместный редактор, versions/branches/review/CRDT, команда и фасилитатор.",
+      "delta": "Уточнение организации collaborative work; CRDT/history и structuring уже известны.",
+      "scope": "Convergence и согласие людей не устанавливают пригодность общего артефакта."
+    },
+    {
+      "job": "Подготовка данных для анализа",
+      "idea": "Сравнивать интерпретации и преобразования данных по их последствиям для единицы анализа и ответа.",
+      "choice": "Какие слияния/потери допустимы для сущностей, а какие уничтожают отдельные события.",
+      "ready": "DataScout для поиска, OpenRefine/notebook/SQL/ETL/Splink по задаче и эксперт.",
+      "delta": "Честное уточнение176: prepared dataset вместо reusable calculation; overlap велик, отдельный продукт может не понадобиться.",
+      "scope": "Заданные источники сужают задачу к подготовке. Для whole DATA-2 нужны поиск и выбор пригодных источников; чистая schema/replay не гарантируют ответ."
+    }
+  ],
+  "root_live_source_check": {
+    "url": "https://jepsen.io/analyses/amazon-rds-for-postgresql-17.4",
+    "scope": "Full45-line extraction: historical2025 report, healthy-cluster anomalies, explicitly no fault injection/failovers, suggested mitigations not proved; links not followed."
+  },
+  "ideation_scope": "Six authored draft/self-critique/revision sequences;18texts, not18ideas or independent reviews. Revisions range from contribution refinement to a changed engineering operation.",
+  "execution": "No new domain runtime, prototype, install or human study in183. Actual182runs retained separately.",
+  "claims": "Six alternatives; no new-family/new-algorithm/utility/novelty/winner claim."
+}

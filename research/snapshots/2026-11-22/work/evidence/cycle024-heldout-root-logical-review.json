@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-22T01:12:28.376354+00:00",
+  "scope": "Independent logical review of literal four-case SQL after admission freeze; no database, Analyzer or solver execution. Historical author and patched schema contexts remain unjudged.",
+  "cases": [
+    {
+      "id": "redmine:64",
+      "observation": "Positive IN under conjunctive WHERE and correlated EXISTS with original equality accept exactly rows with an equal subquery value; NULL-unknown versus false does not alter selected rows. This is ordinary semijoin reasoning, not a newly identified algorithm.",
+      "blocker": "Raw projects.status is integer while ARCHIVED is a string literal. Cross-dialect binding/coercion cannot be inferred from SQLGlot parsing; no PostgreSQL runtime admission."
+    },
+    {
+      "id": "diaspora:57",
+      "observation": "Declared raw aspect_visibilities.aspect_id FK plus unique aspects.id ensures exactly one removed-join match for each av row satisfying av.aspect_id IN(1). Original aspects.id IN(1) transports along join equality. Remaining bag multiplicity and posts projection are preserved under the declared constraints.",
+      "minimality_caution": "Separate NOT NULL premise is unnecessary because av.aspect_id IN(1) null-rejects; no claim these raw constraints existed historically or were enforced on author data."
+    },
+    {
+      "id": "redmine:65",
+      "observation": "Original SELECT * has issues arity N. Literal after SELECT DISTINCT * over i1 plus derived relation i2(root_id) has arity N+1. Ordinary ON join does not coalesce the two root_id fields; DISTINCT changes row multiplicity, not output arity. Raw schema N=24, hence24 versus25.",
+      "conclusion": "Literal whole-pair client-observable equivalence is refuted by output arity for any ordinary issues schema; PK/FK/NN cannot repair that input contract. Do not silently repair after to i1.* or attribute historical author bug."
+    },
+    {
+      "id": "solidus:79",
+      "observation": "Raw schema permits an orders_promotions row with NULL order_id matching a promotion and no orders. Before produces no promotion; after produces the promotion.",
+      "conclusion": "Logical counterinstance under declared raw schema only; not executed and not a claim about unknown patched/historical schema."
+    }
+  ],
+  "status": "static arguments only; complements rather than replaces actual DBMS bags/metadata/error checks"
+}

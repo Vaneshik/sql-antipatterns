@@ -1,0 +1,24 @@
+{
+  "question": "RQ-003",
+  "status": "preflight, not evidence of a rewrite bug",
+  "primary_source": "https://www.postgresql.org/docs/18/sql-expressions.html#SYNTAX-EXPRESS-EVAL",
+  "source_observations": [
+    "Subexpression evaluation order is unspecified; AND/OR order is not a reliable error guard.",
+    "CASE can control row-dependent evaluation, but constant folding and aggregates have documented exceptions.",
+    "WHERE and HAVING Boolean expressions may be reorganized during planning."
+  ],
+  "local_static_pointers": [
+    "Analyzer.java deterministicScalar checks determinism, subqueries and windows.",
+    "SqlRewrite.java groupPredicate excludes aggregators, nondeterminism and queries; totality is not separately checked there.",
+    "PropertyAnalysis.java expression exports deterministic RexCall operations."
+  ],
+  "inference": "Determinism alone does not establish totality. Need reachable actual rewrite cases before claiming missing protection causes a bug.",
+  "proposed_oracle": [
+    "Run original and actual emitted SQL separately using savepoints; capture success rows/metadata or SQLSTATE and phase.",
+    "A PostgreSQL error must not abort the fixture transaction and hide the other execution.",
+    "Success/success: compare row bags and metadata. Error/error: compare SQLSTATE but distinguish planning vs execution when observable. Success/error or error/success: record behavior mismatch, then assess documented evaluation latitude.",
+    "Separate Analyzer rejection, worker UNKNOWN, unchanged SQL and emitted rewrite.",
+    "Include protected row-dependent CASE and safe-domain controls, not only unreliable AND ordering.",
+    "Pin versions and plans. Never classify one unspecified evaluation ordering observation as a general semantic guarantee."
+  ]
+}

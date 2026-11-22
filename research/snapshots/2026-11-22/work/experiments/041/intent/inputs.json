@@ -1,0 +1,56 @@
+{
+  "queries": {
+    "independent_exists": "SELECT s.id FROM students s WHERE EXISTS(SELECT 1 FROM takes t WHERE t.student_id=s.id AND t.area='Systems') AND EXISTS(SELECT 1 FROM takes t WHERE t.student_id=s.id AND t.grade='A') ORDER BY s.id",
+    "some_systems_A": "SELECT s.id FROM students s WHERE EXISTS(SELECT 1 FROM takes t WHERE t.student_id=s.id AND t.area='Systems' AND t.grade='A') ORDER BY s.id",
+    "all_systems_A": "SELECT s.id FROM students s WHERE EXISTS(SELECT 1 FROM takes t WHERE t.student_id=s.id AND t.area='Systems') AND NOT EXISTS(SELECT 1 FROM takes t WHERE t.student_id=s.id AND t.area='Systems' AND t.grade<>'A') ORDER BY s.id"
+  },
+  "fixtures": {
+    "F1_mixed_and_cross": [
+      [
+        1,
+        "Systems",
+        "A"
+      ],
+      [
+        1,
+        "Systems",
+        "B"
+      ],
+      [
+        2,
+        "Systems",
+        "B"
+      ],
+      [
+        2,
+        "Arts",
+        "A"
+      ]
+    ],
+    "F2_all_A": [
+      [
+        1,
+        "Systems",
+        "A"
+      ],
+      [
+        1,
+        "Arts",
+        "B"
+      ]
+    ],
+    "F3_mixed_only": [
+      [
+        1,
+        "Systems",
+        "A"
+      ],
+      [
+        1,
+        "Systems",
+        "B"
+      ]
+    ]
+  },
+  "anchor": "DataPlay PVLDB2012 sections4.3\u20134.4; adapted authored SQL, no claim literal paper SQL."
+}

@@ -1,0 +1,28 @@
+{
+  "id": "EXP-016-LIMIT-TOTALITY-GATE-PROPOSAL",
+  "question_id": "RQ-003",
+  "status": "proposal_not_executed",
+  "objective": "causal correctness/applicability test of conservative named redundantDISTINCT fetch/offset guards in isolatedcopies;not productrelease or generaltotalityengine",
+  "baseline": "preserve015stock4cases/raw;rerun onlyifneeded for expandedpredeclaredfixtures",
+  "arms": {
+    "A": "blanket refuse named redundant-distinct removal when fetch/offset present,includingSqlOrderBy wrappers",
+    "B": "allow only certified narrow whole-input total scalar fragment under fetch/offset;singlebasequery,retainedvalidPK,nojoin/subquery/window/group/having;projection+WHERE+ORDER all checked,not projectionalone"
+  },
+  "B_candidate_scope": "direct inputrefs/literals/basic same-type int4/bool comparisons andbooleanconnectives;no functions/arithmetic/casts/implicitcoercion outsidecertifiedfragment;aliases/exactcolumnidentity handled;unknownfailsclosed",
+  "predeclared_controls": [
+    "preserved015risky/safeABS cases;safe sample ABS may still beconservativelyrefused becausedataisnottotalityproof",
+    "new rawid projection+totalPKorder+limit with rawsafecomparisonWHERE;mustretainusefulrewrite inB",
+    "WHERE ABS(k)>=0 withrawidprojection toensurewholeinputgate covers partialpredicate;outcomeunknown,not claimnewbug",
+    "unorderedcontrols remainchoice-unjudged"
+  ],
+  "pre_runtime_requirements": [
+    "freeze exactdata/SQL/armdiff/sourcehashes beforeexecution",
+    "keepconstraints/strictkeys/nullability andZ3workerunchanged;no unrelatedmetadatafix",
+    "reuseactualJDBC independentSQLSTATE/savepointoracle andorderedsequence;unknown/blockednot semanticpass",
+    "reportAconservatism vsBusefulpositive separately;cannot infer soundness forallPGexpressions",
+    "no results-drivenscopeexpansion/plannerforcing"
+  ],
+  "important_limit": "partialinput WHERE/ORDER can change demand too;projection-only gate insufficient as safetycontract",
+  "not_run_in015": true,
+  "input": "evidence/cycle016-gate-design-review.json"
+}

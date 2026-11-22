@@ -1,0 +1,69 @@
+{
+  "id": "107-DATA-SCIENCE-LANDSCAPE-SOL",
+  "date": "2026-11-22",
+  "scope": "Четыре крупных пространства ВКР, а не четыре функции одного SQLassistant. Локальное возвращение известных primaryanchors; без новых sourcechains, алгоритмических аудитов, runtime и выбора темы.",
+  "cards": [
+    {
+      "space": "PRIVACY-SECURITY-DATA-RELEASE",
+      "title": "Управляемая передача данных и сохранение полезности",
+      "actor_problem": "Разработчик/владелец данных должен передать другому человеку пригодный материал для разработки, проверки или исследования, соблюдая ограничения раскрытия. Privacy, разрешение передачи и полезность для задачи — разные требования.",
+      "thesis_artifact_or_study": "Рабочий процесс подготовки разрешённого набора данных и независимой проверки, какие заявленные задачи на нём ещё выполняются; либо эмпирическое исследование компромиссов разных способов подготовки. Это самостоятельная data-release задача, не SQLsmell.",
+      "one_primary_anchor": {
+        "url": "https://postgresql-anonymizer.readthedocs.io/en/stable/anonymous_dumps/",
+        "already_read": "064lines8–49,52–103,104–136; reused moving official docs, no fresh version/install claim.",
+        "verified_process": "Правила маскирования и выделенная роль применяются к экспортируемому dump; документированы ограничения и отличие pseudonymization от anonymization."
+      },
+      "strong_ready_competitor": "Native PostgreSQLAnonymizer/export или project-owned synthetic seeds плюс ordinary regression/analysis tests и ответственный dataowner. Та же policy и taskoracle, не слабый unmasked dump.",
+      "authored_combination_hypothesis": "Связать существующую подготовку данных с явно заданным набором допустимых потребительских задач: выпускать не универсально safe/usefuldata, а результат проверки конкретной заявленной пригодности. Может оказаться обычной integration/reuse.",
+      "verification_principle": "Раздельно оценивать выполнение утверждённой releasepolicy и сохранение заранее заданных задач; считать всю подготовку/проверку. Если nativeworkflow с теми же tests не хуже, отдельный механизм не нужен. Privacyproof не следует из taskagreement.",
+      "sql_connection_overlap105": "Adjacent/standalone: SQL может выражать задачи потребителя, но releasepolicy и data transformations выходят за текущий plugin. Известные053/064/065/103private-repro возвращены на карту;105policychecking — соседний, но иной результат."
+    },
+    {
+      "space": "DATA-DISCOVERY-INTEGRATION-QUALITY",
+      "title": "От поиска подходящих данных к пригодному набору для анализа",
+      "actor_problem": "Аналитику нужно найти релевантные источники и решить, как собрать из них данные для вопроса; похожие названия, релевантность и физическая совместимость не гарантируют общий смысл и правильную единицу анализа.",
+      "thesis_artifact_or_study": "Интерактивная среда формирования аналитического dataset: поиск→явное сопоставление полей/единиц→редактируемая preparationrecipe; либо сравнительное исследование этих целых workflows. Это dataauthoring, не только предупреждения в запросе.",
+      "one_primary_anchor": {
+        "url": "https://www.openproceedings.org/2025/conf/edbt/paper-108.pdf",
+        "already_read": "094Thetis §5.1/5.2/Algorithm1/5.3/§6/7.1; EDBT2025, historical read retained.",
+        "verified_process": "По entitytuples и KG/embedding representation система ранжирует таблицы с явным соответствием примеров разным колонкам. Это реальный retrieval, не доказанный join/meaning matcher."
+      },
+      "strong_ready_competitor": "Native Thetis/tablecatalogsearch плюс expert data preparation в SQL/ETL и те же mappings/tests; не один keywordsearch без данных.",
+      "authored_combination_hypothesis": "Сделать выбранное соответствие при поиске редактируемым входом в preparationrecipe, сохраняя различие entity и event. Возможный вклад — связная authoringoperation/эмпирика ошибок и затрат; retrieval и constrained synthesis уже известны.",
+      "verification_principle": "Независимо заданные find-and-build задачи с ожидаемыми источниками/relations/аналитическими outcomes. Проверять завершённый dataset и полный effort, а не только rankingproxy. Nativeworkflow может целиком покрыть.",
+      "sql_connection_overlap105": "Средняя–большая дистанция: SQL/schema/plans помогают, но данные/KG/correspondence/units нужны дополнительно.105Thetis,entity-event,fieldidentity и semanticmigration пересекаются; это известное широкое пространство, не новые семьи."
+    },
+    {
+      "space": "SCIENTIFIC-EVIDENCE-SYNTHESIS-REPRODUCIBILITY",
+      "title": "Подготовка проверяемого исследовательского вывода",
+      "actor_problem": "Исследователь должен собрать подходящую литературу, отделить поддержку утверждения от простого цитирования и дать другому человеку возможность проверить использованные материалы/вычисления. Это несколько связанных задач, не автоматически единый truthscore.",
+      "thesis_artifact_or_study": "Инструмент формирования ограниченного evidence-backed researchresult либо исследование качества исследовательских workflows: inclusiondecisions, точные claimpassages и воспроизводимый вычислительный результат хранят разные основания. Не обещать автоматическую истинность науки.",
+      "one_primary_anchor": {
+        "url": "https://asreview.readthedocs.io/en/stable/lab/about.html",
+        "already_read": "079SCREEN41–89,114–149; prior page version ambiguity3.0.8/banner2.0 retained, no installed claim.",
+        "verified_process": "ASReviewLAB ранжирует records по humanlabels, повторяет review/train цикл и сохраняет/exportproject; есть validation/simulation workflows."
+      },
+      "strong_ready_competitor": "ASReview с полноценным screeningprotocol плюс исследовательская worksheet и обычные reproducibility tools. Одинаковые texts/criteria/labels/computeoutputs; готовые инструменты могут быть достаточны.",
+      "authored_combination_hypothesis": "При изменении исследовательского вопроса пересобрать конкретный researchdeliverable: какие inclusiondecisions и выводы нужно заново проверить, а какие computations можно переиспользовать. Это authored operation, не established sourcefeaturegap или новый activelearner.",
+      "verification_principle": "Заранее заданные изменения scope и independent inclusion/claim judgments; отдельно воспроизводимость execution и обоснованность вывода. Измерять правильность completedrevision и полный труд, не число найденных papers.",
+      "sql_connection_overlap105": "Standalone researchtool; SQL необязателен, полезны дисциплина sourceanchors/diff/evidence.079tools — прежде всего reuse текущего researchprocess;098Boba/099ReproZip/105science соседствуют, не объявлены новыми только по бренду."
+    },
+    {
+      "space": "INTERACTIVE-PROGRAMMING-ACCESSIBILITY",
+      "title": "Самостоятельное создание вычислительных представлений без требования заранее написать программу",
+      "actor_problem": "Человек хочет выразить нужное преобразование/представление и менять его по результатам; иногда стандартный визуальный интерфейс недоступен. Демонстрация, явные требования и доступный способ взаимодействия — разные входы.",
+      "thesis_artifact_or_study": "Редактируемый authoringworkbench для подготовки/представления данных либо HCIисследование самостоятельного завершения задач. Возможны standalone PBEилиaccessibility ВКР, а не обязательная SQLassistantпанель.",
+      "one_primary_anchor": {
+        "url": "https://vis.csail.mit.edu/pubs/umwelt.pdf",
+        "already_read": "102Umwelt CHI2024 DOI10.1145/3613904.3641996;§3,5.3.2,6,7,8 actual scopedread.",
+        "verified_process": "Accessible structurededitor создаёт coequaltext/audio/visual representations поверх общей data representation и связывает selection sharedpredicate. Paper содержит наблюдавшееся exploratoryauthoring, не universal accessibility guarantee."
+      },
+      "strong_ready_competitor": "Native Umwelt/accessibletable/script; для examplepreparation — существующий constrainedPBE с теми же examples/specs. Не сравнивать с недоступной картинкой или лишённым ограничений synthesizer.",
+      "authored_combination_hypothesis": "Дать пользователю законченный цикл: показать пример или явно задать требование→получить редактируемую specification/recipe→самому исследовать и изменить результат доступным способом. Constrained synthesis и multimodal interaction известны; полезность связки и подходящие задачи требуют исследования.",
+      "verification_principle": "Независимо заданные transformation/exploration задачи, correctness и самостоятельное завершение без помощи, плюс fullsetup/training/editcost. Согласие с примером не универсальный intentproof; satisfaction не taskaccuracy. Native fully sufficient на supporteddata/spec — законный отрицательный результат.",
+      "sql_connection_overlap105": "Большая/standalone дистанция; existingSQL/plans optionalassets, resultdata/explicitrequirements/AT/preferences дополнительно.084Foofah/086Morpheus/095navigation/102Umwelt/105learningaccessibility — явные overlaps, не четыре заново открытых метода."
+    }
+  ],
+  "reading_and_claim_limits": "Primaryanchors ранее реально прочитаны в названных scopes; новых чтений или claims о текущем исполнении нет. Авторские комбинации — гипотезы об операциях/артефактах, не подтверждённый пользовательский спрос/эффект/глобальная новизна. Четыре macrospaces удерживают breadth, не запускают углубление одного метода.",
+  "stop": "No runtime/sourcecode/install/private/outreach/shared maps/state/reports edits/newfamilycounts/winner."
+}

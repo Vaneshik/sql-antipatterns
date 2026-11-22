@@ -1,0 +1,81 @@
+{
+  "id": "184-SYSTEMS-TRANSFERS-SOL",
+  "status": "final/frozen",
+  "title": "Два переноса: аналитическая пересборка и проверка восстановления агентного процесса",
+  "cards": [
+    {
+      "id": "T184-ANALYTIC-RESULT-REBUILD",
+      "title": "Собрать заново нужную часть аналитического результата после изменения",
+      "donor": {
+        "mechanism": "Shake: действия объявляют зависимости через need; compiler-produced dependency lists связывают фактически использованные headers с output; список файлов тоже может определять состав результата. Изменение generator source может запускать генератор, а writeFileChanged не распространяет неизменившийся output дальше.",
+        "assumptions": "Нужны правильно объявленные входы/генераторы, наблюдаемые изменения и корректные действия. Неучтённые remote state, время, random seed, настройки или ручной смысл не становятся зависимостями автоматически.",
+        "primary_url": "https://shakebuild.com/manual",
+        "actual_read_scope": "Официальный moving manual: initial example4–35, rules80–94, dependencies111–125, compiler dependency extraction177–192, выбранные замечания generator changes328–329. Версия библиотеки не закреплена; historical build method, не новый алгоритм184."
+      },
+      "recipient_job": "Аналитик меняет источник, определение группы или метод расчёта и должен получить заново пригодный пакет таблиц, рисунков и выводов, сохранив явно заданные требования, а не просто повторить одну SQL-команду.",
+      "mapping": {
+        "build_target": "Потребляемый аналитический пакет: таблица/figure/проверка и связанный документ.",
+        "source_and_generator": "Версионированные inputs, SQL/notebook/code, параметры, определения групп и явно supplied требования к выходу.",
+        "discovered_dependencies": "Выполненный шаг сообщает, какие inputs и промежуточные результаты реально прочитаны; metadata adapters должны делать это явно.",
+        "rebuild_action": "Перестроить нужные вычисления и повторно открыть только затронутые независимые проверки/редакторские действия. Автоматическое признание текста верным не следует из успешной сборки."
+      },
+      "changed_action_output": "Вместо ручного поиска устаревших результатов аналитик выбирает конечный пакет. Система выполняет dependency-aware пересчёт, запускает связанные проверки и выдаёт обновлённые артефакты с конкретными незавершёнными редакторскими задачами. Текстовый вывод о смысле меняется только автором либо поддержанной преобразующей операцией; новая версия не публикуется молча.",
+      "authored_worked_example": "UNEXECUTED: аналитик выпускает сравнение квартальных групп: подготовленная таблица → показатели → два рисунка → документ. Он меняет правило включения возвратов. Если показатели обоих рисунков зависят от этой группы, пересчитываются они и проверки denominators; неизменная справочная figure не пересчитывается. Если прежний вывод документа ссылался на изменённое сравнение, автор получает задачу проверить именно этот вывод. Соответствие вычислений и утверждений supplied явно; из сходства текста его не выводят.",
+      "failure_case": "Источник изменился вне snapshot/version или SQL читает current time без объявленной зависимости: прежняя сборка ошибочно выглядит пригодной. Другой случай — бизнес-определение стало неправильным при неизменных bytes: incremental engine этого не обнаруживает. Тогда нужен полный пересчёт/уточнение требований, а не обещание смысловой актуальности.",
+      "strongest_whole_comparator": "Готовый Shake/Snakemake/dbt/notebook pipeline плюс документ, native tests и равно информированный эксперт с теми же mappings, версиями, правом написать helpers и адаптивно проверить текст. Baseline вправе уже связать все вычислительные шаги и supplied assertions; сравнение не с ручным запуском всего с нуля.",
+      "authored_delta_and_overlap": "Заимствуется целиком dependency/rebuild core. Гипотеза переноса — единица завершения не executable, а потребляемый аналитический пакет с вычислительными и явно связанными редакторскими шагами. Это соседство с084/085 computation documents,157 correct incremental build и прежними analytic continuation; не новая dependency theory и не новый cache. Возможен инженерный/эмпирический результат, готовый workflow может покрывать core целиком.",
+      "independent_outcome_materialscale": "До применения задаются версии inputs, требуемые выходы и связи утверждений/проверок. Сверять итог с независимым полным пересчётом по тем же требованиям, а качество выводов — с независимо установленной задачей. Полный пересчёт тоже может содержать semantic bug. Нужны несколько пакетов с разными ветвлениями/изменениями; manual — не готовый такой corpus. Авторские controlled packages допустимы.",
+      "full_cost_negative": "Считать описание зависимостей/claims, instrumentation, storage, recompute, review, исправление пропусков и сопровождение. Если готовый pipeline+эксперт уже даёт тот же правильный пакет дешевле, достаточно reuse. Неизменный output не является универсальным доказательством ненужности смысловой проверки.",
+      "local_refs": [
+        "evidence/157-developer-methods-sol.json#D157-CORRECT-INCREMENTAL-BUILD",
+        "evidence/084-incremental-dependency-method.json",
+        "evidence/085-computation-document-hypothesis.json"
+      ]
+    },
+    {
+      "id": "T184-AGENT-WORKFLOW-FAULT-HISTORY",
+      "title": "Проверить восстановление многошагового агентного процесса без потери или дублирования обязательной работы",
+      "donor": {
+        "mechanism": "REUSE Jepsen: генерируемые конкурентные операции, сбои и запись invocation/outcome history с проверкой относительно заранее заданной модели. Переносится организация проверки внешне наблюдаемого процесса, а не конкретный database consistency checker.",
+        "assumptions": "Нужны явные операции/наблюдаемые outcomes и независимая модель допустимых эффектов; timeout может оставлять outcome неопределённым. Модель доставки не определяет истинность сгенерированного текста.",
+        "prior_read_scope": "evidence/181-network-distributed-sol.json: Jepsen analyses Techniques49–54, генерируемые истории и недоказуемость отсутствия ошибок. Новый Jepsen URL184 не открывался."
+      },
+      "recipient_job": "Разработчик исследовательского агента должен выпускать workflow, который после crash, tool timeout или повторного запуска продолжает допустимую работу и выдаёт полный пригодный пакет, не повторяя недопустимые внешние эффекты.",
+      "mapping": {
+        "client_operation": "Логический шаг исследования с task ID: получить источник, вычислить таблицу, подготовить артефакт или запросить разрешённый внешний эффект.",
+        "fault": "Процесс умер между effect и checkpoint; ответ tool потерян; повторно доставлена команда.",
+        "history": "Начало попытки, durable step state, observed tool result и независимо наблюдаемый внешний эффект; не только разговор LLM.",
+        "checker": "Прикладная модель допустимых зависимостей/эффектов, отличающая retry attempt от новой логической задачи. Содержательную корректность исследования проверяют отдельно."
+      },
+      "changed_action_output": "Разработчик задаёт модель шагов и разрешённых повторов, запускает тесты отказов на готовом durable runtime, проверяет фактические effects и историю, меняет границы checkpoint/idempotency или recovery-handling. Итог — проверенная в заданных условиях реализация восстановления и regression suite, не только dashboard ошибок.",
+      "primary_ready_challenge": {
+        "requested_url": "https://docs.langchain.com/oss/python/langgraph/durable-execution",
+        "resolved_url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+        "actual_read_scope": "Официальная текущая страница Persistence77–113: thread checkpointer vs cross-thread store и compile example;123–141: in-memory restart loss, persistent alternatives, growth и subgraph namespaces. Linked fault-tolerance/checkpointer guides не открывались.",
+        "facts": "LangGraph документирует сохранение thread state через checkpointers и отдельное application data через stores. InMemorySaver не переживает restart; рекомендуются persistent backends. Уже есть готовое ядро продолжения процесса, поэтому его нельзя переобъявить вкладом. Из этой страницы не следует atomicity внешнего effect с checkpoint или exactly-once delivery.",
+        "availability": "Прочитаны docs/example, не установлен пакет, persistent backend или runnable fault suite."
+      },
+      "authored_worked_example": "UNEXECUTED: workflow собирает три разрешённых источника, считает таблицу и создаёт один versioned report artifact. Процесс падает после создания artifact, но до сохранения step completion. Проверка видит две попытки одного task ID; допустимость одного или нескольких versioned objects задана владельцем задачи заранее. Если повторная запись запрещена, реализация должна сверить effect по поддержанному ключу или остановиться для reconciliation; одна durable chat history проблему не решает. Истинность отчёта оценивается независимой задачей, не delivery checker.",
+      "failure_case": "Внешний tool не поддерживает reconciliation/idempotency и не даёт узнать effect после timeout: checker не вправе объявить exactly-once или автоматически повторить опасное действие. Если LLM успешно и однократно записал ложный вывод, fault-history модель может пройти, но исследовательская работа остаётся неправильной.",
+      "strongest_whole_comparator": "Полный LangGraph с persistent backend и поддержанными native recovery/tests, либо durable workflow runtime; эксперт с той же моделью операций, tools и fault budget пишет обычные integration/fault tests, задаёт idempotency/reconciliation и анализирует эффекты. Разрешены адаптивные сценарии, instrumentation и изменения кода. Не сравнивать с агентом без persistence или с InMemorySaver как production baseline.",
+      "authored_delta_and_overlap": "Гипотеза: проверка истории на уровне логических исследовательских задач и реальных effects обнаруживает нарушения восстановления, скрытые за успешным финальным ответом, с приемлемыми полными затратами. Это обычные fault-testing идеи, перенесённые на агентный workflow; global novelty не установлена. Overlap107 autonomous agents,072–074 diagnosis,181 distributed histories. LLM смысл, корректность источников и исследовательская цель — отдельные обязательства, не привилегия механизма. Root prior overlap: H162-ISOLATED-JOB-SERVICE уже соединяет durable execution и isolation (Argo+gVisor); H162-INVESTIGATION-TO-EXECUTABLE-STUDY и140 INVESTIGATION-PLAN-OPERATION уже рассматривают целый агентный research process. Здесь узко отличается объект проверки: logical effect/retry history относительно supplied модели, не изобретение durable workflow или полной агентной среды.",
+      "independent_outcome_materialscale": "Независимо задаются операции, allowed repeats, зависимости, разрешённые effects и условия восстановления до outputs. Нужны публичные или авторские многошаговые workflows с наблюдаемыми tool effects, а также независимые требования к содержанию; несколько разных failure boundaries. Прочитанные docs не дают готового corpus или oracle. Метрики: нарушения модели, ложные алармы, завершённые допустимые задачи; отдельно содержательная точность.",
+      "full_cost_negative": "Считать persistence/setup, моделирование эффектов, tool adapters, faults/replays, storage, triage, repair и смысловую проверку, включая стоимость model calls при будущей оценке. Если native runtime+обычные integration tests+эксперт уже ловят те же ошибки дешевле, достаточно reuse. Без наблюдаемости эффекта перенос частично неприменим.",
+      "local_refs": [
+        "evidence/181-network-distributed-sol.json#S107-DISTRIBUTED-CONSISTENCY-RECOVERY",
+        "evidence/074-operations-transfer-contract.json",
+        "evidence/183-systems-concepts-sol.json#C183-APPLICATION-GUARANTEE-RELEASE"
+      ]
+    }
+  ],
+  "actual_read_urls": [
+    "https://shakebuild.com/manual",
+    "https://docs.langchain.com/oss/python/langgraph/persistence"
+  ],
+  "routes": [
+    "https://docs.langchain.com/oss/python/langgraph/durable-execution → /persistence"
+  ],
+  "discovery_only": [],
+  "boundaries": "Оба worked examples — авторские, UNEXECUTED. Нет нового algorithm claim, exactly-once claim или вывода LLM correctness из runtime delivery. Существующие local refs — явные REUSE; не новый полный аудит их primary sources.",
+  "execution": "Только чтение двух primary pages и локальных refs, запись этого JSON; без prototype/toycode/runtime/install/private/contact/shared edits."
+}

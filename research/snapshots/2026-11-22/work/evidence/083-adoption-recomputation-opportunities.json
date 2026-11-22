@@ -1,0 +1,101 @@
+{
+  "cycle": 83,
+  "date": "2026-11-22",
+  "status": "Two constructive opportunities with different outcomes; no winner",
+  "scope": "Synthesis of082developer needs and078–081 donor/closest-method records. No new source hunt, code, fixture, runtime, prototype or shared-state edit. Sonar native baseline supplied by root083 primary reading is attributed separately.",
+  "cards": [
+    {
+      "id": "OP83-SQL-ANALYZER-ADOPTION",
+      "title": "Поэтапно внедрить SQL-анализатор в legacy-проект, сохранив явное правило допуска старого долга",
+      "actual_job_and_anchor": {
+        "job": "Команда хочет начать применять новые проверки, не переписывая весь старый код за один раз и не закрывая незаметно новые нарушения.",
+        "source": "https://github.com/astral-sh/ruff/issues/1149",
+        "local": "082-developer-needs.json#DEV82-GRADUAL-LINTER-ADOPTION",
+        "grounding": "Public developer feature request2022-12-08; body+first6comments materially read082. Count versus line/occurrence identity tradeoffs явно обсуждались. Это прямой task anchor для gradual lint adoption, не observed SQL-team deployment и не frequency study.",
+        "status_boundary": "Issue fetched open082; no claim that current Ruff lacks every baseline workflow."
+      },
+      "authored_SQL_transfer": "Команда объявляет группу SQL statements и baseline findings, выбирает допустимое grandfathering правило для каждого класса findings и сохраняет его в проверяемый admission profile. Переносится операция ratchet/enforcement, а не просто ещё одна таблица предупреждений.",
+      "concrete_changed_operation": [
+        "Зафиксировать named SQL units, analyzer/rule configuration и initial findings. Identity SQL unit задаётся project/maintainer mapping, не угадывается по номеру строки.",
+        "Выбрать обещание: не увеличивать per-unit/per-rule count; проверять new/changed code boundary; либо допускать только явно перечисленные old occurrences. Нельзя объявлять эти политики эквивалентными.",
+        "Скомпилировать выбор в исполняемый CI/admission profile с явным debt ledger. На следующем изменении готовый matching/diff backend вычисляет actual allowed/new/resolved findings и gate outcome; system не просто предлагает worklist.",
+        "Если occurrence mapping неоднозначен, запросить disposition вместо автоматического переноса разрешения на другой finding. Analysis failure/unsupported остаётся отдельным coverage state; отсутствие findings не маскирует его как погашенный долг.",
+        "Разрешённое explicit обновление baseline сохраняет reason/affected scope; это не автоматическое исправление SQL и не blanket suppression всех будущих warnings."
+      ],
+      "resulting_artifact": "Versioned adoption profile + debt state и машинно проверяемый gate result с changed units/findings. Existing CI/linter formats предпочтительны; отдельная платформа не требуется.",
+      "authored_contrasts": [
+        "Удалён один old finding и добавлен другой в том же unit/rule: count policy может пропустить, occurrence policy — потребовать действие. Это выбранное team обещание, не универсальная правильность одной policy.",
+        "Существующий SQL только перемещён/переформатирован: line-based changed-code gate и maintained occurrence policy могут дать разные результаты. Для выбора нужны explicit requirements; не обещаем perfect semantic identity."
+      ],
+      "reusable_ready_mechanisms": [
+        {
+          "source": "082 official Ruff linter docs",
+          "url": "https://docs.astral.sh/ruff/linter/#error-suppression",
+          "reuse": "Rule selection, per-file ignores, automated suppression and unused-suppression cleanup уже готовые операции; не новая suppression theory."
+        },
+        {
+          "source": "082 selected discussion",
+          "url": "https://github.com/astral-sh/ruff/issues/1149#issuecomment-1368113588",
+          "reuse": "Source-reported elm-review count baseline demonstrates tradeoff; code/runtime not verified082."
+        },
+        {
+          "source": "Root083 actual primary read, not a new reading by this agent",
+          "url": "https://docs.sonarsource.com/sonarqube-server/user-guide/about-new-code",
+          "version": "Server2026.5 displayed; root read lines3–28,30–54,59–72",
+          "reuse": "Quality profiles/gates and new-versus-overall code already native; previous version/days/specific analysis/reference branch/PR changed-code definitions occupy policy-boundary selection. This is a strong direct comparator, not a missing native capability."
+        }
+      ],
+      "conceptual_distinguisher": "Исполняемый scope-aware SQL adoption adapter над готовым gate/matcher, который сохраняет различие finding-debt и analyzer-support state. Это конкретный new-to-project operation. Но выбор boundary и сама ratchet policy уже существуют; только adapter/сопоставление SQL units остаются потенциальным отличием, не новый алгоритм.",
+      "strongest_same_info_baseline": "Настроенный native Sonar/new-code gate или существующий linter baseline/suppression workflow + тот же team policy, query IDs, findings, revisions, ambiguity resolutions и ручной checklist. Baseline может использовать собственные custom rules/structured fields и одинаковые project mappings. Нельзя сравнивать только с all-errors-fail или голым списком warnings.",
+      "project_distance": "Среднее расширение: current Analyzer выдаёт structured rules/statuses и exact SQL; DBeaver preview/apply не batch CI. Нужны явный source inventory, schema/context для analysis и gate adapter; plugin не извлекает workload или stable finding identity автоматически.",
+      "old_overlap": "045team CI-policy,080/081catalog-release tests и source status transparency — соседние темы. Здесь меняется adoption boundary команды при фиксированном checker, не выпускается новая версия rule и не проверяется совет пользователя.070+metadata lifetime unrelated.",
+      "RQ_and_possible_contribution": "При одинаковой team policy помогает ли structured SQL adoption adapter получать correct allowed/new/resolved dispositions и уменьшать configuration/triage effort против готового gate+checklist? Возможен engineering artifact и эмпирическое сравнение стратегий; нет algorithmic/global novelty claim.",
+      "evaluation_and_negative": "Единица — adoption/edit task с независимо заданной политикой и ожидаемыми dispositions; controlled author tasks допустимы. Primary correct enforcement under the chosen policy; false admission/false blocking, setup and maintenance effort отдельно. Если native gate уже даёт тот же outcome дешевле, рекомендовать reuse без собственного механизма. Отсутствие данных сейчас не опровергает возможность такого сравнения.",
+      "limits": "Нельзя выводить risk/severity/business intent из самого warning; formatter moves не решают identity в общем случае. Не нужно строить универсальный occurrence matcher ради адаптации. Готовый инструмент может полностью покрыть задачу."
+    },
+    {
+      "id": "OP83-OWNER-BOUND-RECOMPUTATION",
+      "title": "Пересчитывать зависимые результаты через owner-bound ключи и явные связи, а не копировать конфигурационные globs",
+      "actual_job_and_anchor": {
+        "job": "Разработчик меняет локальную native dependency и хочет обновить именно связанные с ней build products в правильном порядке, не все пакеты и не только изменённый пакет.",
+        "source": "https://github.com/astral-sh/uv/issues/21296",
+        "local": "082-developer-needs.json#DEV82-DEPENDENT-NATIVE-REBUILD",
+        "grounding": "Requester2026-08-25 описывает linking foo→bar, already-declared build dependency и ожидаемый rebuild foo then bar. Body+15shortcomments read082. Discussion различает common cache configuration и зависимость evaluated result; open status не доказательство current missing feature.",
+        "source_limit": "Runtime/build config не воспроизводились; maintainer promise to investigate не accepted patch."
+      },
+      "concrete_changed_operation": [
+        "В declaration отдельно представить reference на input/keyset другого owner и зависимость build/output от него. Одинаковые строки конфигурации ещё не dependency edge.",
+        "Оценивать glob/keyset у владельца, с его root и declared inputs; передавать downstream fingerprint/evaluation result, а не переинтерпретировать тот же relative glob в другой директории.",
+        "Соединить downstream recipe с этим dependency value и materialize обычный rebuild DAG. По declared source change готовый runner планирует affected closure и выполняет producer перед consumer; не затрагивает независимую ветку без соответствующего edge.",
+        "Сохранить root/dependency bindings в native workflow/configuration, чтобы последующие изменения не требовали дублировать globs. Неполные declared inputs остаются отдельным ограничением, не silently inferred completeness."
+      ],
+      "resulting_artifact": "Исполнимая dependency-root recipe, скомпилированная в существующий build/workflow runner, и наблюдаемый affected-step plan. Не просто диаграмма/summary и не новая система сборки.",
+      "authored_contrasts": [
+        "foo source меняется, linked bar зависит от foo → producer foo перед bar; изменение только bar не требует rebuild unrelated foo under this declared graph.",
+        "Два проекта используют один glob-текст, но разные roots: reusable declaration не означает общие найденные файлы. Shared default и owner-evaluated dependency — разные операции."
+      ],
+      "reusable_ready_mechanisms": [
+        {
+          "source": "078 existing primary read",
+          "url": "https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html#data-dependent-conditional-execution",
+          "version": "Docs displayed9.27.2 in078, not revalidated083",
+          "reuse": "Input/output rules, DAG execution and checkpoints уже реализуют dependency-driven recomputation. Это сильный готовый backend, не naive full rerun baseline."
+        },
+        {
+          "source": "082 official current doc read",
+          "url": "https://docs.astral.sh/uv/concepts/cache/",
+          "reuse": "Explicit cache keys, defaults/replacement caveat, refresh/reinstall escapes дают existing per-package controls. Requested cross-owner behavior не считается реализованным только из этих pages."
+        }
+      ],
+      "conceptual_distinguisher": "Поддерживаемое различие config sharing и evaluated-output dependency, с сохранением owner root при переносе декларации. Это конкретная operation/IR adaptation из source demand, но content-addressed keys, dependency propagation и DAG scheduling уже известны. Если native build graph имеет эти semantics, нового метода нет.",
+      "strongest_same_info_baseline": "Native uv/build backend controls или готовый Snakemake/build graph с теми же input sets, owner roots, linking edges, rebuild requirements и acceptance check; expert может сам задать selective rebuild. Полный rerun допустим дополнительным cost reference, не единственный comparator. Учитывать declaration/configuration upkeep и evaluation cost.",
+      "project_distance": "Большая, возможна самостоятельная devtool/workflow ВКР. Текущий SQL Analyzer не центральный; при желании SQL export может быть одним explicitly declared step, но RelNode не поставляет hidden external dependencies. Не принуждать перенос в DBeaver.",
+      "old_overlap": "078SCIENTIFIC-WORKFLOW и069workflow branching — прямые известные основы. Source082 grounding уточняет task semantics, не создаёт новую family. Отличается от metadata proof lifetime: пересчитываются build/data products, не продлевается доказательство применимости rewrite.",
+      "RQ_and_possible_contribution": "Помогает ли owner-bound dependency authoring снижать missed/extra recomputation и configuration duplication относительно корректно настроенного ready runner при той же информации? Возможен representation/compiler adapter и эмпирический outcome; новый scheduling/invalidation algorithm не предложен.",
+      "evaluation_and_negative": "Единица — declared project/change task с независимо заданным required step/order set, включая independent-branch controls. Primary correct affected execution set/order; отдельно total config/run/maintenance cost. Controlled author specifications валидны. Если готовый graph выполняет то же проще, reuse; если hidden dependencies нельзя выразить, не обещать complete minimal rebuild.",
+      "limits": "Key correctness зависит от полноты declared inputs и build semantics; изменение input не обязательно меняет output, а минимальность arbitrary rebuild не доказана. Нельзя автоматически переносить observation одного uv workspace на все build backends или dynamic SQL/file workflows."
+    }
+  ],
+  "comparison": "Первое действие — разрешить постепенное применение проверки к существующему долгу и получить gate outcome. Второе — обновить производные продукты по зависимости и получить execution plan. Different users/artifacts/results; не две панели одного SQL warning и не две новые глобальные технологии.",
+  "disposition": "Обе идеи конструктивны и могут быть полезны new-to-project; ready methods остаются опорой. Обычная интеграция или measured task result допустимы без изобретения алгоритма. No prescribed experiment, prototype, winner or automatic deepening."
+}

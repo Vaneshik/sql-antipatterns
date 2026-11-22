@@ -1,0 +1,340 @@
+{
+  "cycle": 177,
+  "kind": "Different public tasks and selected material readiness for six conditional concepts",
+  "selected": false,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "CTX177-SQL-PROJECT-REGRESSION",
+      "title": "Разработчик проверяет конечный результат SQL-преобразований на тестовых входах",
+      "kind": "Firsthand developer question and reported implementation",
+      "root_reader": {
+        "id": "CTX177-SQL-PROJECT-REGRESSION",
+        "name": "Проверить итог SQL-проекта",
+        "evidence_kind": "Firsthand developer question and reported implementation",
+        "source": "https://github.com/dbt-labs/dbt/discussions/10681",
+        "observed_task": "Подменить входы/staging, выполнить несколько преобразований, проверить конечную fact table.",
+        "implication": "Реальная E2E-задача; целый dbt-процесс уже входит в baseline. Это лишь частичное соответствие одиночному RelNode/IDE-изменению.",
+        "material": "Прочитаны конфигурационные фрагменты и команды; полные business cases/assembler/project не получены.",
+        "concept": "C176-SQL-CHANGE-WITH-REGRESSION"
+      },
+      "source_card": {
+        "file": "evidence/177-developer-contexts-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "CTX177-SQL-PROJECT-REGRESSION"
+      },
+      "context": {
+        "id": "CTX177-SQL-PROJECT-REGRESSION",
+        "title": "Разработчик проверяет конечный результат SQL-преобразований на тестовых входах",
+        "concept_ref": "evidence/176-developer-concepts-sol.json#C176-SQL-CHANGE-WITH-REGRESSION",
+        "source": {
+          "url": "https://github.com/dbt-labs/dbt/discussions/10681",
+          "title": "E2E tests in dbt: can unit test framework do it?",
+          "kind": "Публичный вопрос разработчика и его собственный последующий отчёт об реализации.",
+          "person": "IliaOzhmegov; отвечающий b-per.",
+          "date": "Вопрос2024-09-09; отчёт автора2024-09-11; последние прочитанные ответы2024-09-12.",
+          "status": "При открытии страница показывает Unanswered; updated timestamp отдельно не получен. Это не доказательство отсутствия рабочего решения.",
+          "actual_read_scope": "Body144–145; основной ответ162–165; видимые ответы179–199,210–287,295–306,316,326. Страница сообщает1comment+6replies, один предыдущий reply скрыт и не прочитан."
+        },
+        "source_person_task_facts": {
+          "wanted_job": "Автор хочет подменить источники или staging, провести несколько промежуточных преобразований и проверить конечную fact table.",
+          "observed_report": "Он сообщает о реализации через переключение источников переменной, input/output business cases, сборку seeds скриптом, equality-проверку и dbt build. Отдельно перечисляет неудобства подготовки и неизолированности случаев. Это отчёт автора, не наш запуск.",
+          "response": "b-per сначала предлагает подход, прямо предупреждая, что весь код не тестировал. Позднее предлагает условно отключать E2E-тест вне нужного режима; автор принимает совет, но ещё спрашивает об изоляции случаев."
+        },
+        "relation_to_176": {
+          "supported": "Прямо подтверждена реальная задача получить проверяемый конечный результат SQL-проекта с заданными входами и ожидаемым выходом.",
+          "partial": "Это многомодельный pipeline dbt, а не одиночный запрос DBeaver. Нет наблюдаемого применения нашего анализатора, IDE-рекомендации или конкретного before/after SQL-изменения.",
+          "unknown": "Не установлены польза нашей интеграции, текущая нерешённость изоляции и полный runnable проект автора."
+        },
+        "whole_ready_alternative": "Полный dbt-процесс с явными тестовыми источниками/seeds, build, финальной equality/data-проверкой, обычным runner и равно осведомлённым экспертом. Для отдельной SQL-модели native unit tests уже поддерживают статические given/expect. Эксперт получает те же требования, ожидаемые результаты, schema, данные и право написать удобные helpers; сравнение не ограничено ручным просмотром строк.",
+        "official_material_read": {
+          "url": "https://docs.getdbt.com/docs/build/unit-tests",
+          "date_boundary": "Live177; page Last updated2026-09-14, разделы различают v1.8+ и v2.0. Пример логов относится к1.8.0-a1, не к нашей установленной версии.",
+          "scope": "112–164 prerequisites/dev-CI;169–229 experimental local runtime;230–414 реальная SQL-модель, given/expect, варианты форматов и пример failure→correction→pass;415–487 границы incremental testing;506–513 exit codes.",
+          "known": "Документирован готовый unit-test процесс для SQL-модели; fixtures могут быть inline или отдельными. Его incremental expectation — вставляемый/сливаемый результат, не вся конечная таблица. Экспериментальное local execution ограничено указанными платформами и переводимостью SQL.",
+          "boundary": "Не превращаем vendor example и показанные логи в наш запуск. Unit model test не равен whole pipeline E2E."
+        },
+        "materials_and_independent_outcome": {
+          "actually_read": "В обсуждении прочитаны фрагменты конфигурации, структура случаев и команды. Реальные файлы input/output business cases, assembler и полный проект не опубликованы в прочитанном тексте. В docs прочитан конкретный SQL и заранее объявленные given/expect, но проект не приобретался и не выполнялся.",
+          "readiness": "Есть внешняя постановка задачи и иллюстрация спецификации; нет замкнутого independently runnable E2E bundle автора. Статус сохранности/доступности его проекта неизвестен.",
+          "oracle": "Нужны независимо фиксированные требования/выходы. Author-designed controlled tasks валидны; пересохранённый actual output сам по себе не ожидаемый результат."
+        },
+        "concept_implication": "Сохранить176 как инженерную/эмпирическую возможность, но не выдавать E2E-задачу за полное соответствие одиночному RelNode-анализу. Изучаемый результат — завершённое проверяемое SQL-изменение в реальном тестовом процессе. Если выбрана dbt-ветка, целый native pipeline входит в baseline; нет основания строить отдельный E2E framework ради этого эпизода.",
+        "costs_native_enough_negative": "Учитывать определение ожиданий, подготовку случаев, окружение, сборку/изоляцию, исправление SQL и сопровождение. Native dbt+эксперт может полностью закрыть работу; без улучшения правильности или общих затрат новая IDE-связка не получает преимущества. Исторический вопрос не доказывает потребность в нашем UI."
+      }
+    },
+    {
+      "id": "CTX177-SQL-LOCAL-CI-CONTEXT",
+      "title": "Команда запускает SQL-анализ локально и в CI с нужным контекстом dbt",
+      "kind": "Firsthand developer request with user comments",
+      "root_reader": {
+        "id": "CTX177-SQL-LOCAL-CI-CONTEXT",
+        "name": "Анализ SQL локально и в CI",
+        "evidence_kind": "Firsthand developer request with user comments",
+        "source": "https://github.com/sqlfluff/sqlfluff/issues/1708",
+        "observed_task": "Выбирать dev/test target и переменные для разных этапов анализа.",
+        "implication": "Общее ядро не требует одинакового контекста/вывода. Issue не подтверждает всю задачу debt adoption/release и не доказывает нынешний missing feature.",
+        "material": "Нет фактического полного набора profiles/SQL/CI/results; имеются рассказ и reported workarounds.",
+        "concept": "C176-TEAM-ANALYSIS-ROLLOUT"
+      },
+      "source_card": {
+        "file": "evidence/177-developer-contexts-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "CTX177-SQL-LOCAL-CI-CONTEXT"
+      },
+      "context": {
+        "id": "CTX177-SQL-LOCAL-CI-CONTEXT",
+        "title": "Команда запускает SQL-анализ локально и в CI с нужным контекстом dbt",
+        "concept_ref": "evidence/176-developer-concepts-sol.json#C176-TEAM-ANALYSIS-ROLLOUT",
+        "source": {
+          "url": "https://github.com/sqlfluff/sqlfluff/issues/1708",
+          "title": "Allow selection of dbt profile target from command line or ENV var",
+          "kind": "Firsthand public request и дополнительные firsthand комментарии пользователей SQLFluff.",
+          "person": "gnilrets; комментарии BeadW, johalnes, vglocus, ota2000.",
+          "created_at": "2021-10-19T17:19:11Z",
+          "updated_at": "2026-04-05T08:24:31Z",
+          "status": "open на177 через GitHub connector;4comments. Старый open не устанавливает текущий product gap.",
+          "actual_read_scope": "Полный body и все4comments, полученные connector. В выдаче timestamps отдельных comments null, поэтому даты им не приписываются. Linked PR/code/docs не открывались."
+        },
+        "source_person_task_facts": {
+          "wanted_job": "Автор применяет SQLFluff при разработке с dev target и в CI с test target; хочет выбирать нужный target через CLI или environment, сохраняя привычный процесс анализа.",
+          "reported_existing_work": "BeadW сообщает о замене target через sed в CI. ota2000 сообщает о двух почти одинаковых config files и выборе через --config; предлагает общий override flag. Это reported workaround и proposal, не проверенная нами новая функция.",
+          "additional_context": "vglocus описывает зависимость макросов/логики от profile/target и желание менять partition vars без правки общего config. Следовательно, различие результатов локально и в CI может быть намеренным; требование не сводится к равенству SQL при любых targets."
+        },
+        "relation_to_176": {
+          "supported": "Прямой SQL/dev-CI контекст: люди уже используют анализатор на двух этапах и хотят управлять его входным окружением.",
+          "partial": "В body нет задачи внедрить новый анализатор, политики старого долга, review-решения или доказанного результата выпуска. Это основание для части концепции, не всей rollout-тезы.",
+          "unknown": "Текущая поддержка CLI/env override, принятие предложенного изменения и экономия сопровождения не установлены. Нет причин выводить их из open status."
+        },
+        "whole_ready_alternative": "Существующий SQLFluff/dbt workflow с явно выбранными configs и CI environment, project DB-tests, VCS и равно осведомлённым экспертом. В прочитанных comments такой full process уже используется, хотя неудобства сообщены. Для более общего migration-review job — полноценно настроенный Bytebase Review CI/release плюс требуемые проектные проверки; это ранее прочитанный whole competitor, не заявленная замена dbt templater.",
+        "prior_ready_refs": [
+          {
+            "ref": "evidence/175-bytebase-root.json#R175-BYTEBASE-SQL-REVIEW-CI",
+            "role": "REUSE root175: migration CI/policy/release; FAIL_ON_ERROR/WARNING и required check, а не слабый default SKIP. Произвольная SELECT-equivalence не обещана."
+          },
+          {
+            "ref": "evidence/083-adoption-recomputation-opportunities.json#OP83-SQL-ANALYZER-ADOPTION",
+            "role": "REUSE Sonar/new-code/baseline: готовый способ допуска старого долга. Это отдельное более раннее adjacent основание, не фактissue1708."
+          }
+        ],
+        "materials_and_independent_outcome": {
+          "actually_read": "Текст dev/CI-use и config workaround; показан только предлагаемый override command. Actual profiles, SQL-модели, CI-config и результаты прогонов не предоставлены в прочитанных сообщениях.",
+          "readiness": "Task anchor доступен; full runnable material и независимый oracle выбора контекста не получены. Не выполнялись команды и не проверялся последний релиз SQLFluff.",
+          "oracle": "Команда/автор задачи заранее задаёт правильные target, переменные, политику допуска и ожидаемое поведение изменения. Локальный и CI-результаты не обязаны совпадать при намеренно разных контекстах."
+        },
+        "concept_implication": "Уточнить176: общность ядра не означает одинаковый контекст или одинаковый вывод. Проектная интеграция должна поддерживать явно разные dev/CI inputs; это обычная конфигурационная инженерия. Возможная эмпирическая тема — помогает ли конкретный целый процесс выпускать требуемые изменения с меньшими ошибками и затратами против поддерживаемых native configs. Этот issue не обосновывает новый механизм debt tracking или необходимость новой платформы.",
+        "costs_native_enough_negative": "Считать настройку и сопровождение профилей, проверок и CI, действия автора/reviewer и исправления ошибочного контекста. Если два native configs и эксперт уже закрывают путь надёжнее/дешевле, достаточно reuse. Нельзя спасать тему одним override flag; полезность широкого внедрения остаётся отдельным вопросом."
+      }
+    },
+    {
+      "id": "CTX177-EFCORE-DATA-LOADING",
+      "title": "Вернуть пригодную загрузку данных после обновления ORM",
+      "kind": "Firsthand application performance report and author material route",
+      "root_reader": {
+        "id": "CTX177-EFCORE-DATA-LOADING",
+        "name": "Загрузка данных после обновления ORM",
+        "evidence_kind": "Firsthand application performance report and author material route",
+        "source": "https://github.com/dotnet/efcore/issues/27939",
+        "observed_task": "Получить пригодную загрузку данных после EF2→6 и сравнить native alternatives.",
+        "implication": "Поддерживает сравнение data paths, но не спрос на наш генератор и не весь application workload. Тестировать нужно против native split/loading вариантов с экспертом.",
+        "material": "Author repo README/inventory и reported timing прочитаны; source/setup/independent result oracle/runtime не проверены.",
+        "concept": "C176-APPLICATION-DATA-PATH-VARIANTS"
+      },
+      "source_card": {
+        "file": "evidence/177-workload-change-contexts-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "CTX177-EFCORE-DATA-LOADING"
+      },
+      "context": {
+        "id": "CTX177-EFCORE-DATA-LOADING",
+        "title": "Вернуть пригодную загрузку данных после обновления ORM",
+        "person_task": "EvgenyMuryshkin сообщает о замедлении работы с production SQL Server после EF2→EF6 и предоставляет публичное сравнение вариантов загрузки. Нужный результат — пригодная работа приложения, а не абстрактно более красивый SQL.",
+        "episode": {
+          "url": "https://github.com/dotnet/efcore/issues/27939",
+          "created": "2022-05-03T11:01:29Z",
+          "updated": "2025-06-15T16:20:30Z",
+          "state_at_fetch": "open,23comments",
+          "read_scope": "Полный body/metadata и первые 3 comments1116157891/1116741903/1117034734 через GitHub connector. Остальные 20 не читались.",
+          "source_facts": "Body указывает EF6/.NET6/SQLServer/Windows10 и авторское repo. Maintainer сначала критикует unit-test timing без warmup, затем благодарит за BenchmarkDotNet и предлагает native split queries. Автор сообщает параметрозависимое поведение. Это discussion, не подтверждённая нами причина или fix."
+        },
+        "actual_material_read": {
+          "url": "https://github.com/EvgenyMuryshkin/EFCorePerf",
+          "scope": "Root main page: file inventory162–180 и README190–275, selected BenchmarkDotNet table rows. Source files не открывались. Commit pin не получен.",
+          "available_read": "Видны common/ef2/ef6/seed, solution, query/result files. README публикует environment и значения для Default/AsSplitQuery/EFPlus, existing/missing parameters. Это реально доступная страница материалов.",
+          "advertised_not_verified": "Issue обещает test cases/database setup; tree показывает возможные файлы, но содержание setup/schema/seed и полнота assertions не проверены. README timing tables — авторский captured output, не независимый expected performance и не наш rerun.",
+          "runnable": "UNKNOWN: зависимости, SQLServer и лицензии используемых компонентов не проверены; сборка/БД не запускались. MIT marker в GitHub UI не полный license read."
+        },
+        "relation_to_176": {
+          "ref": "evidence/176-workload-change-concepts-sol.json#C176-APPLICATION-DATA-PATH-VARIANTS",
+          "fit": "Прямой для задачи сравнения data-loading implementations, частичный для whole app operation. В материалах уже есть варианты; это не спрос на наш генератор ветвей.",
+          "supported": "Реальный автор пытается сравнивать готовые ORM loading alternatives; comments показывают цену warmup/измерений и различие query shapes.",
+          "unknown": "Независимый business result, request boundaries, полный application workload, concurrency/transaction expectations и текущий final outcome. Reported regression не доказывает пользу 176."
+        },
+        "whole_ready_expert": "Полные ORM native loading/projection варианты, SQLServer diagnostics, BenchmarkDotNet/application tests и .NET/DB-эксперт с теми же кодом, данными, requirements и правом менять data path. Он может создать те же ветви вручную и учесть warmup/параметры. В 176 нельзя сравнивать только с исходным default.",
+        "independent_requirements_readiness": "Сейчас опубликованы сравнительные material routes, но fixed consumer result oracle в прочитанном не установлен. Перед оценкой нужна независимо объявленная объектная структура/эффекты и законченная операция. Авторские controlled requirements допустимы; нельзя объявить README output независимым expected result.",
+        "concept_implication": "Сохранить 176 как гипотезу о труде доведения операции до улучшения, не автоматическое доказательство нового метода. Разделить готовые исходные alternatives и вклад среды; возможно reuse native workflow или отрицательная эмпирика. Один case не распространённость.",
+        "cost_boundary": "Весь setup/данные, compile/warmup, measurement, query execution/transfer/materialization и труд изменений. Исторические timing claims не текущая performance recommendation."
+      }
+    },
+    {
+      "id": "CTX177-PRISMA-STAGED-DROP",
+      "title": "Удалить поле при разнесённых во времени выпуске схемы и клиента",
+      "kind": "Firsthand deployment reports with native staged advice",
+      "root_reader": {
+        "id": "CTX177-PRISMA-STAGED-DROP",
+        "name": "Разнести выпуск схемы и клиентов",
+        "evidence_kind": "Firsthand deployment reports with native staged advice",
+        "source": "https://github.com/prisma/orm/discussions/13922",
+        "observed_task": "Удалить поле, пока ещё может работать старый generated client.",
+        "implication": "Native stages/ignore и ручное подтверждение уже описаны. Поддержана broad staged-transition задача, но не необходимость нового конструктора или произвольных compatibility views.",
+        "material": "Narrative/schema fragment; полный application/clients/migrations/fixtures не получен. Linked checker только упомянут, не прочитан.",
+        "concept": "C176-CONSUMER-TRANSITION-CONSTRUCTOR"
+      },
+      "source_card": {
+        "file": "evidence/177-workload-change-contexts-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "CTX177-PRISMA-STAGED-DROP"
+      },
+      "context": {
+        "id": "CTX177-PRISMA-STAGED-DROP",
+        "title": "Удалить поле при разнесённых во времени выпуске схемы и клиента",
+        "person_task": "maxh описывает production error после удаления unused FK column при ещё старом Prisma Client. Требуется безопасный deployment перехода. Другой участник сообщает аналогичную проблему в staging; это два локальных рассказа, не prevalence estimate.",
+        "episode": {
+          "url": "https://github.com/prisma/orm/discussions/13922",
+          "date_status": "Question 2022-06-20; closed/answered при чтении. Housekeeping reply 2025-01-22; точный updated timestamp не получен.",
+          "read_scope": "Rendered body и видимые replies: accepted janpio2022-06-20, maxhJun22, janpioJun23, AndrewSouthpawAug23/Sep14, maxhAug2023, housekeepingJan2025. Две скрытые previous replies не раскрывались.",
+          "source_facts": "Native совет — сначала обновить Client/application, затем drop, с оговоркой INSERT requirements. Автор сообщает, что @ignore исключает field из generatedClient; поздний reply описывает optional→ignore/remove uses→drop в разных releases. Автор также сообщает созданный командой safety checker; linked repo не открыт.",
+          "closure_limit": "Это готовый staged workflow и reported manual confirmation, не наша проверка всех read/write случаев и не доказательство нынешнего Prisma bug. Закрытие explained housekeeping, не accepted code fix."
+        },
+        "actual_material_read": {
+          "available_read": "Body содержит краткий schema fragment, версию Prisma 3.15.2, PostgreSQL/Alpine/Node setup и последовательность действий; replies содержат реальный deployment context.",
+          "advertised_not_verified": "Linked safety checker/docs/bug issue не открывались. Публичный полный application, миграции, old/new clients, data fixtures и independent endpoint outputs не получены.",
+          "runnable": "UNKNOWN: narrative/schema snippet не законченная исполняемая transition task."
+        },
+        "relation_to_176": {
+          "ref": "evidence/176-workload-change-concepts-sol.json#C176-CONSUMER-TRANSITION-CONSTRUCTOR",
+          "fit": "Прямой для staged schema/client transition; лишь сосед общего генератора compatibility views/adapters.",
+          "supported": "Старый generated client может зависеть от поля без явного application usage; порядок releases влияет на успех. Готовые native stages и пользовательский checker уже существуют поdiscussion.",
+          "unknown": "Нужда в новом constructor, произвольные mappings/consumers, operational correctness всех вариантов. Запрос на безопасный deploy не спрос на наши конкретные generated artifacts."
+        },
+        "whole_ready_expert": "Полные ORM schema/client generation, staged releases и application tests плюс эксперт; он вправе сделать optional/ignore/drop и готовый safety checker, если пригоден. Штатная planned maintenance с остановкой clients — другой целый вариант, если downtime разрешён. Разные availability требования нельзя скрыть.",
+        "independent_requirements_readiness": "Нужно отдельно задать допустимые old/new reads/writes, coexistence и availability, schema/data и конкретные clients. В discussion этого полного набора нет. Контролируемые авторские переходы допустимы; шаги автора не универсальный oracle всех миграций.",
+        "concept_implication": "Core176 expand/contract явно known. Сохранять инженерный вопрос о подготовке настоящих переходных артефактов/полном труде, либо reuse существующего процесса. Не спасать новизну одной неподтверждённой отсутствующей функцией.",
+        "cost_boundary": "Труд requirements/inventory, client rebuild, deployments, тесты, coexistence и rollback. Отдельно output preservation и operational safety; низкая downtime не гарантия смысла данных."
+      }
+    },
+    {
+      "id": "C177-SELF-DIRECTED-SQL-MYSTERY",
+      "title": "Самостоятельно исследовать учебную базу и найти ответ средствами SQL",
+      "kind": "Author-designed educational task/material; not observed learner demand",
+      "root_reader": {
+        "id": "C177-SELF-DIRECTED-SQL-MYSTERY",
+        "name": "Самостоятельная учебная SQL-задача",
+        "evidence_kind": "Author-designed educational task/material; not observed learner demand",
+        "source": "https://raw.githubusercontent.com/NUKnightLab/sql-mysteries/master/README.md",
+        "observed_task": "Исследовать SQLite-данные и получить ответ mystery-задачи.",
+        "implication": "Материальный путь к самостоятельной работе, но не готовая задача реконструкции двух запросов и не доказательство learning transfer.",
+        "material": "Прочитан README; DB/prompts/solution/отдельные licenses не приобретены/аудированы.",
+        "concept": "H176-LEARNER-QUERY-RECONSTRUCTION"
+      },
+      "source_card": {
+        "file": "evidence/177-learning-analysis-contexts-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "C177-SELF-DIRECTED-SQL-MYSTERY"
+      },
+      "context": {
+        "id": "C177-SELF-DIRECTED-SQL-MYSTERY",
+        "title": "Самостоятельно исследовать учебную базу и найти ответ средствами SQL",
+        "person_task": "Новичок или опытный пользователь решает авторскую учебную mystery-задачу: исследует SQLite data и получает ответ. Это конкретный публичный self-directed учебный материал, а не зарегистрированная жалоба учащегося или наблюдение его успеха.",
+        "source": {
+          "url": "https://raw.githubusercontent.com/NUKnightLab/sql-mysteries/master/README.md",
+          "title": "SQL Murder Mystery",
+          "kind": "Первичный README авторов Joon Park и Cathy He; авторская задача/материал.",
+          "date_status": "Текущий master прочитан2026-11-22; release/immutable revision/дата создания не проверялись.",
+          "scope": "Полный README0–40: назначение, beginner/experienced пути, необходимые файлы, проверка решения, сведения о лицензировании.",
+          "facts": "Авторы предлагают browser walkthrough и самостоятельный локальный путь с SQLite DB, prompts для двух уровней и reference. README показывает обращение к solution table для проверки найденного имени. Это внешний task-specific feedback, не оценка полного SQL reasoning или учебного переноса.",
+          "license_scope": "README заявляет MIT для original code и CC BY-SA4.0 для original text/content; отдельные LICENSE и права каждого linked asset не читались."
+        },
+        "relation176": "Прямое соответствие широкой цели самостоятельной SQL-работы и исследования неизвестной учебной базы. Только смежное соответствие H176-LEARNER-QUERY-RECONSTRUCTION: прочитанный README не задаёт преобразование чужого SQL между двумя вопросами. Нельзя считать этот особый замысел уже поддержанным спросом или проверенным материалом.",
+        "whole_ready_alternative": "Полный native mystery путь: опубликованная задача, DB, reference, SQLite environment и при необходимости walkthrough/преподаватель; дополнительно известный SQLBolt/tutor. Equally informed эксперт получает те же материалы и может помогать исследованию, а не только давать готовый ответ.",
+        "materials_read_advertised_runnable": "Фактически прочитан только README и встроенное описание проверки. DB, prompt PDFs, reference и solution logic рекламируются ссылками, но здесь не скачаны/не прочитаны. Публичный website вернул403, что не доказывает недоступность другим пользователям. Installation/runtime и полный closure задания не установлены.",
+        "independent_criteria_readiness": "Внешний авторский ответ задачи может быть oracle конкретного решения после проверки его содержания; сейчас прочитана лишь процедура, не фактический ожидаемый ответ. Он не доказывает понимание SQL или перенос на новую задачу. Для H176 нужны независимо заданные новые вопросы и допустимые решения, а для learning benefit — действительные самостоятельные learner outputs. Авторские controlled tasks допустимы.",
+        "implication": "Сохранить более широкую законченную учебную работу. Заимствовать открытый self-directed формат и материалы после проверки содержания/прав; не выдавать mystery за уже готовый корпус реконструкции/переноса. Возможная ВКР — учебный продукт или корпус и исследование самостоятельной SQL-работы. Native путь может оказаться достаточным.",
+        "cost_negative": "Учитывать подготовку и сопровождение задач, поддержку dialect/environment, труд учащегося и преподавателя. Одно угаданное имя или прохождение walkthrough не learning effect; если native exercise уже решает задачу, дополнительная среда лишняя."
+      }
+    },
+    {
+      "id": "C177-EMBEDDED-REUSABLE-METRIC",
+      "title": "Пользователи встроенной BI-среды хотят сами создавать и применять общую расчётную логику",
+      "kind": "Developer/customer-relay feature request, not direct end-user observation",
+      "root_reader": {
+        "id": "C177-EMBEDDED-REUSABLE-METRIC",
+        "name": "Переиспользуемые метрики во встроенной BI",
+        "evidence_kind": "Developer/customer-relay feature request, not direct end-user observation",
+        "source": "https://github.com/metabase/metabase/issues/66427",
+        "observed_task": "Дать embedded-BI пользователям самостоятельное создание и применение общей расчётной логики.",
+        "implication": "Current Metabase docs уже описывают native create/use/edit metrics. Вопрос о контексте embedding, не об отсутствии semantic reuse; эффект смыслового сравнения176 остаётся гипотезой.",
+        "material": "Request+docs без прикладной схемы/formula/results/embedding configuration или runtime.",
+        "concept": "H176-ANALYST-REUSABLE-ANALYSIS"
+      },
+      "source_card": {
+        "file": "evidence/177-learning-analysis-contexts-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "C177-EMBEDDED-REUSABLE-METRIC"
+      },
+      "context": {
+        "id": "C177-EMBEDDED-REUSABLE-METRIC",
+        "title": "Пользователи встроенной BI-среды хотят сами создавать и применять общую расчётную логику",
+        "person_task": "Клиент, встраивающий Metabase в приложение как BI, хочет дать своим конечным пользователям самостоятельное создание и применение reusable business logic. Это законченная задача authoring-and-reuse в конкретном рабочем контексте, а не запрос только на валидный SQL.",
+        "source": {
+          "url": "https://github.com/metabase/metabase/issues/66427",
+          "title": "Enable metric creation and usage in interactive embedding",
+          "kind": "Публичный developer/customer-relay feature request от zbodi74; не прямая цитата конечного аналитика.",
+          "created": "2025-12-01T15:36:02Z",
+          "updated": "2025-12-02T14:50:38Z",
+          "status_at_read": "open,0comments, Type:New Feature/Embedding/Interactive",
+          "scope": "GitHub connector: полное body/metadata; comments endpoint подтверждает пустой список.",
+          "facts": "Автор сообщает, что core app с соответствующими permissions уже позволяет определить metric для повторного применения, но embedding не предоставляет эту возможность. Он просит optionally surface metrics features. Это reported limitation, не наш source/runtime audit."
+        },
+        "current_ready_source": {
+          "url": "https://www.metabase.com/docs/latest/data-modeling/semantic-layer/metrics",
+          "scope": "v65 marker4;91–159 purpose/use/create/edit;169–195 data source/formula/dimensions;217–250 permissions/selected limits.",
+          "facts": "Документирует сохранённые reusable formulas, создание, использование в questions и изменение определения для всех зависимых questions. Метрика привязана к источнику и доступна query builder; permissions разделяют действия. Это готовое ядро semantic reuse, не наш новый механизм. Документ не устанавливает текущую поддержку именно interactive embedding."
+        },
+        "relation176": "Прямо поддерживает пользу создания и повторного использования аналитического расчёта для других потребителей. Не поддерживает отдельно предполагаемый эффект H176 сравнения смысловых вариантов: отсутствуют конкретная business ambiguity, definition и проверенный analytic outcome. Нельзя переименовать ограничение embedding в отсутствие native semantic layer.",
+        "whole_ready_alternative": "Полный Metabase core metrics с подходящими permissions, владельцем определений и аналитиком; другие известные native semantic layers MetricFlow/Cube при пригодной интеграции. Эксперт получает те же определения, источник и ограничения embedding. Возможность перейти в core app обсуждается как альтернатива с собственной ценой, не автоматически эквивалентный UX в приложении клиента.",
+        "materials_read_advertised_runnable": "Есть actual request и current docs. Нет прикладной схемы, formula клиента, примерных результатов или embedding configuration. Ни source patch, ни версия внедрения, ни entitlement/install/runtime не проверены; open issue не нынешний доказанный gap и не prevalence. Доступная docs страница не runnable evaluation corpus.",
+        "independent_criteria_readiness": "Внешне заданная задача может требовать, чтобы один пользователь создал определение, а другой применил его в допустимом новом question. Правильность числа/смысла требует отдельно заданных данных и expectations. Owner specification допустима как task contract, но agreement/LLM label не доказывают бизнес-истину. Материалы для такого controlled задания можно независимо авторски подготовить; здесь их нет.",
+        "implication": "Скорректировать претензию176: не создание общего reusable-calculation механизма, а потенциальная инженерная/эмпирическая задача завершённого self-service authoring в конкретной среде с её ограничениями. Native metrics могут полностью решить задачу; разрешён вывод reuse. Смысловая развилка176 остаётся авторской гипотезой, не доказанной этим issue.",
+        "cost_negative": "Считать integration, permissions, доступность core workflow, сопровождение definition changes и работу повторного потребителя. Если native embedded/core путь уже достаточен, дополнительный продукт не обоснован. Не спасать идею непроверенной маленькой missing feature."
+      }
+    }
+  ],
+  "root_review": [
+    "Шесть контекстов разной природы:4 firsthand reports,1 customer relay и1 авторская учебная задача. Это не6 независимых исследований пользы и не оценка распространённости.",
+    "Публичные источники поддерживают разные части концепций. Ни один отдельный issue не подтверждает всю предлагаемую систему или её пользу; closing/answered не равно code fix.",
+    "Новые scope corrections: общее ядро IDE/CI допускает разные targets/inputs; reusable metrics уже целый native core Metabase; учебная mystery не observed learner-transfer failure. Концепции176 сохранены неизменными, уточнения добавлены здесь.",
+    "Spider2-DBT: фактически сохранены5 pinned файлов32 901B с SHA256/Gitblob; JSONL содержит68metadata records. README говорит69, site/table68. Проектные деревья и DB start/gold archives не получены; это не68готовых к запуску проектов.",
+    "Root прочитал selected setup/evaluator статически. Счёт по intersection submitted/gold IDs требует явного учёта coverage при будущей оценке. eval_utils/gold correctness не аудитировались; результаты не получены.",
+    "Авторские controlled tasks с независимыми expectations допустимы. Реальный запрос не обязательный вход для инженерной/корпусной ВКР; человеческая польза требует соответствующих реальных данных.",
+    "Другие направления174, сценарии175, концепции176 и полная карта173 сохранены. Новых предметных запусков, участников, установок, контактов или изменений основного проекта нет."
+  ],
+  "root_material_record": "evidence/177-spider-material-root.json",
+  "capture_manifest": "corpus/177/spider2-dbt/manifest.json",
+  "retained_concepts": "sql-concepts-176.json",
+  "full_retained_map": "thesis-landscape-173.json",
+  "next_action": "Широкая ротация178: вернуться к другим сохранённым целям за пределами последних шести SQL-концепций. Три Sol по2разных finished jobs: контекст передачи/понимание legacy purpose; готовность входных данных/межсистемная identity; безопасное воспроизведение/передача исследовательского результата. Сначала сравнить полезные артефакты и полные готовые процессы, потом условные заимствования. Не объявлять эти известные семьи новыми, не закрывать их смежными SQL-источниками, не продолжать ближайший ORM/Metabase issue. Максимум2primaryURLs наагента, без prototype/микрофикстур/выбора темы.",
+  "execution": {
+    "actual_static_capture_files": 5,
+    "task_metadata_records": 68,
+    "own_domain_runs": 0,
+    "user_study": false,
+    "main_edits": false
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "cases": [
+    {
+      "case": "L01",
+      "original": {
+        "status": "error",
+        "sqlstate": "22003"
+      },
+      "emitted": {
+        "status": "success",
+        "sqlstate": "00000",
+        "rows": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l01.numbers ORDER BY id LIMIT 1",
+      "emitted_sql": "SELECT id, ABS(k) AS magnitude\nFROM vkr015_l01.numbers\nORDER BY id\nLIMIT 1"
+    },
+    {
+      "case": "L02",
+      "original": {
+        "status": "success",
+        "sqlstate": "00000"
+      },
+      "emitted": {
+        "status": "success",
+        "sqlstate": "00000",
+        "rows": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l02.numbers ORDER BY id LIMIT 1",
+      "emitted_sql": "SELECT id, ABS(k) AS magnitude\nFROM vkr015_l02.numbers\nORDER BY id\nLIMIT 1"
+    },
+    {
+      "case": "L03",
+      "original": {
+        "status": "error",
+        "sqlstate": "22003"
+      },
+      "emitted": {
+        "status": "success",
+        "sqlstate": "00000",
+        "rows": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l03.numbers LIMIT 1",
+      "emitted_sql": "SELECT id, ABS(k) AS magnitude\nFROM vkr015_l03.numbers\nLIMIT 1"
+    },
+    {
+      "case": "L04",
+      "original": {
+        "status": "success",
+        "sqlstate": "00000"
+      },
+      "emitted": {
+        "status": "success",
+        "sqlstate": "00000",
+        "rows": [
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l04.numbers LIMIT 1",
+      "emitted_sql": "SELECT id, ABS(k) AS magnitude\nFROM vkr015_l04.numbers\nLIMIT 1"
+    }
+  ],
+  "interpretation": "L01 total key ordering eliminates arbitrary LIMIT row choice as explanation: actual named rewrite changes error22003 into success. Counterexample to error-inclusive observable contract, not a counterexample on common successful-input domain. L03 separately unordered.",
+  "recoveries_verified": 24
+}

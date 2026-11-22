@@ -1,0 +1,76 @@
+{
+  "id": "035-WINDOW-ARRAY-BASELINES",
+  "at": "2026-11-22T02:11:57.915647+00:00",
+  "status": "THREE_PRECISE_CAPABILITY_RECORDS_NO_RUNTIME",
+  "scope_budget": {
+    "targeted_queries": 4,
+    "source_files": 3,
+    "inspection": "BoundedsectionsinSQLGlotv30.12.0transforms.py,tests/test_transforms.py,parser.py. Rawtextfetchedinmemoryforhash/ranges; no clone orwholefilecopy. Parserfilelarge385792bytes, butonlywindowmethodsread; thisisnotsmallfileclaim. No extrasourceaddedforsearchmiss.",
+    "version": "Concreterelease-tagpinv30.12.0, notclaimedlatestcurrentrelease."
+  },
+  "source_pins": [
+    {
+      "path": "sqlglot/transforms.py",
+      "url": "https://raw.githubusercontent.com/tobymao/sqlglot/v30.12.0/sqlglot/transforms.py",
+      "sha256": "676ee3ec2ab8e632f758bea62aec5507d55983236b8193d213ea98d54fb95531",
+      "read_ranges": [
+        "297-399 unnest_to_explode",
+        "984-1012 eliminate_window_clause"
+      ]
+    },
+    {
+      "path": "tests/test_transforms.py",
+      "url": "https://raw.githubusercontent.com/tobymao/sqlglot/v30.12.0/tests/test_transforms.py",
+      "sha256": "768cc67174f8f609960144a50feea0d26ac483f51289547a349953ccd5c7799a",
+      "read_ranges": [
+        "310-320 test_eliminate_window_clause",
+        "boundedtextinventoryforunnest/explode/window references; no dedicatedunnesttransformtestlocatedinthisfile"
+      ]
+    },
+    {
+      "path": "sqlglot/parser.py",
+      "url": "https://raw.githubusercontent.com/tobymao/sqlglot/v30.12.0/sqlglot/parser.py",
+      "sha256": "b9983148483c1f9cea3bdae4cf77cc3a4d98bbc332771d3ca61f16da4257ea83",
+      "read_ranges": [
+        "8332-8460 _parse_window/_parse_partition_and_order/_parse_window_spec"
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "BASE35-WINDOW-NAMED-INLINING",
+      "implemented": "eliminate_window_clause resolvesnamedwindowinheritanceandcopiespartition_by/order/specintosame-scopewindowexpressions, removingWINDOWclause.",
+      "exact_test_scope": "test_eliminate_window_clause assertsachaineda→b→c→dLAST_VALUEwindowbecomesexplicitPARTITION/ORDER/ROWSframe. Secondassertionkeepsseparateinner/outerwindowcontextswithdifferentpartitioncolumns. TheseareexpectedSQLtransformtests, notexecutedresultorintentlabels.",
+      "capability_type": "ImplementedASTscope-preservingnormalization/transformationwithspecifictestassertionsread.",
+      "not_equivalent_to_intent_diagnostic": "Doesnotaskwhetherdefaultlast_valueframeorpartitionresultmatchesdeveloperintent; inlininganexistingframeisnotrecommendinganewframe. FulltoolwarningcoverageoutsideinspectedfunctionstillUNKNOWN.",
+      "fair_baseline_for_project": "ForourtypedRelwindowprototype,plainSQLGlotAST+namedwindowresolutionisalreadystrongfeatureextractionbaseline. Do notclaimnewnessinresolvingnamedwindow/frameorkeepingnestedscopes. AnyusefulexplanationmustaddaccuratesemanticcontrastandUNKNOWNintenthandling, comparedwithnativePGframechecklist."
+    },
+    {
+      "id": "BASE35-WINDOW-FRAME-PARSER",
+      "implemented": "_parse_window constructsWindowwithpartition/order/spec; recognizesROWS/RANGE/GROUPS andEXCLUDE. _parse_window_spec storesUNBOUNDED/CURRENTROW/offsetexpressionandPRECEDING/FOLLOWINGside. Missingexplicitkindproducesspec=None.",
+      "exact_test_scope": "Implementationreadonly; nodirectparsertestfileinspectedwithinbudget. NamedwindowtransformtestsaboveexerciseexplicitROWSframeinexpectedASTSQLpathbutarenotcompleteparsercoverage.",
+      "capability_type": "Parsing/representation, notnativePGsemanticdefaultframeexpansionorintentrecommendation.",
+      "not_equivalent_to_intent_diagnostic": "spec=None doesnotbyitselfprovewhichPGdefaultdomainendsatlastpeer; targetdialect/functionrulesmustbeapplied. Parsernotseencomputingbusinessintent/suggestingframeinthismethod, notabsenceclaimaboutothermodules.",
+      "fair_baseline_for_project": "ComparetypedRelfeatureswithsimpleASTwindowfieldsandnativePG18functions-windowdocumentation. Accurateparserfeatureavailabilityreducesclaimednewcontribution; prototypecorrectness/supportcoverageisstillsomethingtotest."
+    },
+    {
+      "id": "BASE35-MULTIARRAY-UNNEST-TRANSFORM",
+      "implemented": "unnest_to_explode checksnumberofinputarrays. MultiplearraysuseARRAYS_ZIPthenINLINE; withunnest_using_arrays_zip=False itraisesUnsupportedError. SingleinputusesEXPLODE; offsetusesPOSEXPLODE. Requiresappropriatealiasesinjoinpath.",
+      "exact_source_scope": "transforms.py297-399hasfrom/joins/lateralbranches, explicitmultiinputandaliasrefusals. No dedicatedmultiarraytestread: selectedtest_transforms.pyinventorydidnotcontainthatfunction. Notinferredtestabsenceelsewhere.",
+      "capability_type": "Implementedcross-dialecttransformationthatpreservespositionalcombinationintentusingzipinstead ofindependentexplodes. RuntimeNULLpadding/emptyarrayequivalenceforPG→targetnotprovenbythisread.",
+      "not_equivalent_to_intent_diagnostic": "IttransformsanexistingUNNESTshape; doesnotinferwhetheruserwantedziporproductorwhetherunequallengthiswrong. FullSQLGlotwarningcoverageUNVERIFIED. Cannotclaimourprototypehasuniqueabilitytodetectmultiinputarrays.",
+      "fair_baseline_for_project": "Mandatorybaseline:PG18multiargumentunnestsignature/paddingcontract+simpleASTargumentcount/literal-lengthinspection; fortranspilationcompareexistingSQLGlotziptransform. OuradvisorycanexplainpaddingandpreserveUNKNOWNintent,butcatalog/typedRelintegrationisnotnewzipsemantics. Noautofixfromunequallengthalone."
+    }
+  ],
+  "native_contract_baselines": {
+    "window": "Existing031officialPGwindowexamplesandframecontractsremainsemanticbaseline; SQLGlotASTisrepresentationbaseline, notindependentoutputoracle.",
+    "arrays": "Existing031literalPGunnestcasehas3rowswithlastSQLNULLforlength2/3arrays. Thisreadaddsimplementedcompetitortransformevidence,notthefirstknowledgeofpadding."
+  },
+  "unverified_and_nonclaims": [
+    "SQLFluffwindowframe/array-specificsemanticwarningcoverageUNVERIFIED; foursearchesnotanexhaustiveruleaudit.",
+    "NoabsenceclaimfromREADME/searchmissoroneunrelatedtestfile.",
+    "NoSQLGlotlint/parser/transpiler/PGexecution,newbenchmarkoroutputtimings.",
+    "Noalgorithmic/globalnoveltyorperformanceclaim;onlyfeaturebaselineclarification.",
+    "Onlyevidence/035-window-array-baselines.jsoncreated; main/state/source/reportuntouched."
+  ]
+}

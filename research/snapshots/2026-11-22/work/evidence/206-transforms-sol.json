@@ -1,0 +1,70 @@
+{
+  "cycle": 206,
+  "cards": [
+    {
+      "id": "206-lenses-origin-edit",
+      "donor": "Bidirectional transformations / lenses",
+      "primary": {
+        "title": "Benjamin C. Pierce — The Weird World of Bi-Directional Programming",
+        "url": "https://www.cis.upenn.edu/~bcpierce/papers/lenses-etapsslides.pdf",
+        "version": "March 2006",
+        "actual_read_scope": "Авторские слайды: обзор постановки pp.1–33 по web; фактически извлечены и прочитаны PDF pages 33–71 inclusive (слайды 32–70): get/putback, Acceptability, Stability, Forgetfulness, deletion/default counterexamples, lens bestiary. SHA256 UTF8 pdftotext stdout этого диапазона: a0575be81ae897457c8796a119ecdb153793e50c520747c9deac0e7fd7a76004"
+      },
+      "source_native_core": "Источник уже решает перенос изменения представления обратно в исходную структуру. putback получает старый источник; acceptability требует получить изменённый вид, stability сохраняет источник при неизменном виде. Пример удаления показывает потерю скрытых значений и конфликт с forgetfulness. Редакторы структурированных документов и синхронизация уже названы применениями; это не предлагаемая новизна.",
+      "target_job": "Изменять эффективную таблицу настроек приложения, собранную из базового файла и окруженческих override, сохраняя редактируемые исходные файлы.",
+      "transfer_operation": "get строит строки key/value вместе с происхождением и цепочкой перекрытий. Пользователь правит значение в таблице. putback по заранее выбранной политике записывает его в конкретный override либо меняет существующее определение, сохраняя остальные узлы и комментарии. Для удаления эффективного значения нужен отдельный режим: удалить определение или создать предусмотренную форматом tombstone; универсальное удаление запрещено. Это полноценное внесение изменений с получением файлов.",
+      "inputs": "Два-три YAML-подобных файла ограниченной грамматики, устойчивые идентификаторы узлов, схема допустимых ключей, политика приоритета и явно выбранный слой записи; исходный снимок нужен как дополнение к отображаемой таблице.",
+      "usable_output": "Пакет изменённых конфигурационных файлов и diff с указанием слоя каждого изменения; повторный get должен воспроизвести отредактированную таблицу.",
+      "conditional_own_delta": "Только условная прикладная добавка: политика обратной записи для композиции слоёв и объяснение происхождения. Сам lens, сохранение скрытого состояния и редактирование конфигов заимствованы. Если готовый инструмент уже предоставляет нужную проекцию и политику, результат — reuse-only, без самостоятельного метода.",
+      "strong_ready_baseline": "Augeas — готовая конфигурационная библиотека с file↔tree, get/put/create и линзами; собственный парсер-печатник с хранением исходных диапазонов — простой альтернативный baseline.",
+      "nearest_art_check": "Фактически проверены официальные поисковые выдержки https://augeas.net/docs/lenses.html и https://augeas.net/faq.html: двунаправленная запись уже есть. Полный код и поддержка композиции override не проверены; отсутствие такой функции не утверждается. Другие системы — не проверялись и не используются как доказательство.",
+      "falsifier": "На 20–30 сценариях изменения/удаления/теневого ключа сравнить время и повреждения с Augeas плюс небольшим скриптом. Гипотеза полезности опровергнута, если правила записи остаются столь же ручными, изменения затрагивают посторонние узлы или поддержка проекции дороже baseline.",
+      "one_person_feasibility": "Оценка, не измерение: 6–9 недель на одну грамматику: парсер и диапазоны 2, проекция/putback 2–3, интерфейс diff и сценарии 2–4. Учесть поддержку грамматики, документацию неоднозначностей и сопровождение политики override.",
+      "limits": "Отказ при конкурентном изменении снимка, неизвестных тегах/alias, вычисляемых значениях и нескольких допустимых местах записи без политики. Lens laws не доказывают разумность выбранного слоя и не гарантируют сохранение байтов сами по себе."
+    },
+    {
+      "id": "206-egraph-export-plan",
+      "donor": "Equality saturation / e-graphs",
+      "primary": {
+        "title": "egg 0.11.0 — Concepts: e-graphs and equality saturation",
+        "url": "https://egraphs-good.github.io/egg/egg/tutorials/_01_background/index.html",
+        "version": "0.11.0; fetched 2026-11-22",
+        "actual_read_scope": "Полный текст official background tutorial: Why any of this?, What is an e-graph?, Invariants and Rebuilding, Equality Saturation включая search/apply/rebuild/extract pseudocode. HTMLParser handle_data, whitespace collapsed, suffix from first Concepts heading. SHA256 UTF8: 58d39d6391e09fa196f9d018a9d5bc0fcda1819778ff0a61f061ec4324aa00eb"
+      },
+      "source_native_core": "Документация уже описывает оптимизацию, синтез и проверку выражений. Альтернативы сохраняются в e-classes; правило добавляет правую часть и объединяет классы; rebuild восстанавливает конгруэнтность. Цикл заканчивается насыщением либо лимитом, extraction выбирает выражение по стоимости. Применять e-graph для оптимизации другой программы — известный шаблон, не новая идея.",
+      "target_job": "Собирать исполняемый план пакетного экспорта нескольких отчётов из одних CSV: уменьшать повторное чтение и вычисление общих столбцов при сохранении результатов.",
+      "transfer_operation": "Представить чистые операции read/project/filter/derive/export в маленьком IR. Внести только допустимые равенства: объединение последовательных project, перенос filter через project при наличии нужных полей, устранение повторного чистого derive. Насыщать ограниченно; извлечь совместный план, затем материализовать общий подграф в одном промежуточном файле и сгенерировать исполняемый скрипт. Общая материализация требует стоимости DAG, поэтому наивный суммарный tree-extractor не объявляется достаточным.",
+      "inputs": "Набор деклараций экспорта, схемы CSV, список чистых детерминированных преобразований, измеренные размер/селективность и бюджет памяти/диска; в первом варианте без join и UDF.",
+      "usable_output": "Скрипт построения всех экспортов, явные временные файлы, порядок выполнения и смета чтения/памяти; это конструирование рабочего задания, а не только рекомендация или проверка.",
+      "conditional_own_delta": "Возможна ограниченная прикладная работа над extraction с учётом разделяемой материализации и несколькими конечными экспортами. Сначала сравнить с обычным DAG-планировщиком и готовым запросным движком. Без выигрыша по суммарной стоимости или обслуживанию правил признать перенос неудачным; новизна multi-output optimization не заявляется.",
+      "strong_ready_baseline": "Простой DAG с hash-consing общих выражений и эвристикой materialize-if-reused; готовый lazy dataframe/query engine концептуально сильнее самодельного baseline. Возможности конкретных версий DuckDB/Polars в этом заходе не проверены, это memory-only ориентиры для следующей проверки.",
+      "nearest_art_check": "Один ограниченный публичный поиск дал официальный авторский материал egg https://doi.org/10.1145/3815481: в выдаче прямо перечислены базы данных, tensor programs, floating-point и circuits; значит broad cross-domain optimization уже занята. Это прочитанная поисковая выдержка, не дополнительное чтение method body. Ближайший готовый multi-export baseline пока не установлен; сравнительная/новизновая заявка закрыта до его проверки.",
+      "falsifier": "На 15–20 заданиях сравнить одинаковые результаты, суммарные байты I/O, время и пиковую память с hash-consed DAG и готовым движком. Если насыщение не даёт лучших планов при равном бюджете или экономия меньше затрат поиска и промежуточных файлов, перенос не оправдан.",
+      "one_person_feasibility": "Оценка 8–12 недель: IR/семантика 2, десяток правил 2, bounded extraction/materialization 2–4, генерация и сравнение 2–4. Не включать разработку собственного универсального e-graph. Стоимость сопровождения — корректность правил, измерение статистики, обновление backends.",
+      "limits": "CSV quoting, null и ошибки преобразования входят в семантику: перенос фильтра может менять ошибки. Неверная эквивалентность заражает весь класс. Взрыв графа, устаревшие статистики и нелокальная стоимость DAG могут уничтожить выгоду; timeout не означает оптимальности."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://www.cis.upenn.edu/~bcpierce/papers/lenses-etapsslides.pdf",
+      "scope": "Авторские слайды: обзор постановки pp.1–33 по web; фактически извлечены и прочитаны PDF pages 33–71 inclusive (слайды 32–70): get/putback, Acceptability, Stability, Forgetfulness, deletion/default counterexamples, lens bestiary. SHA256 UTF8 pdftotext stdout этого диапазона: a0575be81ae897457c8796a119ecdb153793e50c520747c9deac0e7fd7a76004"
+    },
+    {
+      "url": "https://egraphs-good.github.io/egg/egg/tutorials/_01_background/index.html",
+      "scope": "Полный текст official background tutorial: Why any of this?, What is an e-graph?, Invariants and Rebuilding, Equality Saturation включая search/apply/rebuild/extract pseudocode. HTMLParser handle_data, whitespace collapsed, suffix from first Concepts heading. SHA256 UTF8: 58d39d6391e09fa196f9d018a9d5bc0fcda1819778ff0a61f061ec4324aa00eb"
+    },
+    {
+      "url": "https://augeas.net/docs/lenses.html",
+      "scope": "Only official search-result excerpt; nearest-art check, not full method body."
+    },
+    {
+      "url": "https://augeas.net/faq.html",
+      "scope": "Only official search-result excerpt; nearest-art check."
+    },
+    {
+      "url": "https://doi.org/10.1145/3815481",
+      "scope": "Only search-result text inspected for already-existing application domains; no additional primary method-body reading."
+    }
+  ],
+  "domain_runtime": false
+}

@@ -1,0 +1,95 @@
+{
+  "cycle": 209,
+  "cards": [
+    {
+      "id": "209-collection-dvc",
+      "target_pitch": "208-evolving-processing",
+      "job": "Оператор должен получить поисковую коллекцию после остановок и смены правил, сохраняя пригодные принятые результаты, а не только восстановить исполнение.",
+      "primary_sources": [
+        {
+          "title": "DVC repro",
+          "url": "https://doc.dvc.org/command-reference/repro",
+          "version": "Rolling official documentation, read 2026-11-22; product release/commit not pinned",
+          "actual_read_scope": "Description, notes, parallel execution, targets; web lines 133–190"
+        },
+        {
+          "title": "DVC Defining Pipelines",
+          "url": "https://doc.dvc.org/user-guide/pipelines/defining-pipelines",
+          "version": "Rolling official documentation, read 2026-11-22; product release/commit not pinned",
+          "actual_read_scope": "Stages, simple/parameter dependencies, outputs; web lines 133–224"
+        }
+      ],
+      "native_whole_core": "Сильная готовая альтернатива — файловый сборочный процесс DVC + Git. Документация описывает DAG стадий, зависимости от данных, скриптов и отдельных параметров; изменение содержимого инвалидирует соответствующие стадии. repro исполняет необходимые команды, кэширует промежуточные и конечные файлы, обновляет lock. Это основа всего перехода между версиями коллекции, включая индекс как конечный выход. Поиск и приемка являются командами приложения, а не встроенными функциями DVC.",
+      "full_same_facts_baseline": "Равно информированный эксперт получает те же документы, эталоны приемки, историю правил и результаты, полные права на схемы и скрипты. Он выделяет стадии по документам или разумным пакетам, хранит текст, нормализованные метаданные и отметки приемки, объявляет правила зависимостями, затем строит локальный поисковый индекс. После сбоя повторяет сборку; после изменения меняет параметры и код. Ему разрешены миграции, ручная проверка и импорт пригодных результатов. Сравнивается законченная доступная коллекция, включая исключения.",
+      "engineering_still_needed": "Нужны корректная гранулярность, фиксация окружения, явные зависимости, адаптер поиска и безопасная публикация индекса, проверка целостности после прерывания. Hash подтверждает идентичность файла, но не смысловую приемлемость по новым правилам. Семантическое повторное использование требует явного решения эксперта или преобразования.",
+      "strongest_counterargument": "Для детерминированной трехстадийной обработки задача уже является обычной инкрементальной сборкой. Протокол поверх Temporal может дублировать DVC и потребовать больше сопровождения без дополнительного полезного результата.",
+      "conditional_delta_or_reuse": "Delta допустима только при показанном классе изменений, где проверенный старый результат остается применимым, а честно настроенная файловая сборка требует существенно большего труда. Иначе результат ВКР — reuse и сравнительная методика, без нового ядра.",
+      "data_and_cost_limits": "Нужны лицензированный корпус, история реальных изменений, эталоны принятия и отклонения, одинаковые точки остановки. Считать подготовку обеих систем, разметку, хранение копий, вычисления, восстановление, ручные решения и сопровождение. Частота изменений, стоимость проверки и требуемая производительность пока неизвестны.",
+      "decisive_next_question": "Есть ли у пользователей достаточно частые смысловые изменения вне дешевой модели файловых зависимостей, чтобы новый протокол окупался целой завершенной работой?",
+      "claim_limits": "Прочитаны две страницы метода; это не обзор всех оркестраторов и не доказательство отсутствия решения. Runtime не запускался; ускорение и новизна не измерены."
+    },
+    {
+      "id": "209-package-gitlab",
+      "target_pitch": "208-delegated-release",
+      "job": "Координатор получает согласованный HTML/PDF с основаниями решений после независимых правок исполнителей и зависимых пересогласований.",
+      "primary_sources": [
+        {
+          "title": "GitLab Merge request approval settings",
+          "url": "https://docs.gitlab.com/user/project/merge_requests/approvals/settings/",
+          "version": "Rolling official documentation, read 2026-11-22; product release/commit not pinned",
+          "actual_read_scope": "Tier/settings overview and reset/removal rules; web lines 101–115, 194–221"
+        },
+        {
+          "title": "GitLab Job artifacts",
+          "url": "https://docs.gitlab.com/ci/jobs/job_artifacts/",
+          "version": "Rolling official documentation, read 2026-11-22; product release/commit not pinned",
+          "actual_read_scope": "Artifact/package distinction, PDF example and expiration; web lines 116–150, 202–244"
+        }
+      ],
+      "native_whole_core": "Сильная готовая альтернатива — GitLab merge requests, согласования и CI-сборка документов. Настройки Premium/Ultimate задают участников согласования и сброс после изменений, включая удаление согласований Code Owners при изменении их файлов. Страница артефактов показывает непосредственно сборку PDF и передачу выходов между заданиями; для долговечного выпуска рекомендует versioned package вместо изменяемой ссылки latest. Получается целостный процесс версия → review → сборка → выдача.",
+      "full_same_facts_baseline": "Эксперт получает тот же граф зависимостей материалов, решения, роли, шаблон документа и полный доступ к настройкам. Исполнители редактируют разделы в ветвях; координатор рассматривает diff и объяснения. Baseline вправе объединить весь пакет в один MR и требовать полное пересогласование после правок: это сильная консервативная гарантия. Ему также разрешены manifest зависимостей, скрипт проверки устаревших решений, обязательные CI-проверки и сборка пакета с digest материалов. Сравниваются реально пригодные документы и труд участников, включая настройку.",
+      "engineering_still_needed": "Нужно выбрать единицу согласования, закрепить версии исходников, оснований и сборочного окружения, связать итог с проверенным commit. Правка факта может затронуть неизмененный файл подписи: выборочный сброс по файлам сам по себе не равен предметной зависимости. Но эксперт baseline вправе материализовать зависимость или потребовать общую повторную проверку. Правила merge и защита ветви требуют отдельной настройки; здесь они не проверялись.",
+      "strongest_counterargument": "Один MR на пакет с общим сбросом согласований уже защищает от преждевременной выдачи при умеренном размере команды. Интерфейс LangGraph тогда повторяет обычный редакционный процесс и добавляет собственное хранилище состояний.",
+      "conditional_delta_or_reuse": "Условная delta — снижение избыточных пересогласований при той же корректности и меньшей полной стоимости по сравнению с обоими вариантами GitLab. Если этого нет, остается документированный reuse готового процесса; отдельный движок не обоснован.",
+      "data_and_cost_limits": "Нужны сценарии с реальными семантическими связями, эталон действительности решений, история изменений и добровольцы для оценки труда. Учесть тариф согласований, runner, хранение, освоение Git, разработку manifest, обучение, исправления и сопровождение. Неизвестно, приемлем ли Git-процесс координатору; синтетика не докажет удобство.",
+      "decisive_next_question": "Встречаются ли пакеты, где консервативное общее пересогласование достаточно дорого, а предметная выборочность дает проверяемую экономию после учета разработки?",
+      "claim_limits": "Две официальные страницы подтверждают части готовой композиции, но не наличие готового предметного приложения. Не проверены конкретная версия сервера и end-to-end настройки. Никакой вывод об отсутствии аналога, новизне или измеренной выгоде не следует."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://doc.dvc.org/command-reference/repro",
+      "scope": "Description, notes, parallel execution, targets; web lines 133–190",
+      "kind": "primary_method_documentation_body",
+      "sha256": "477bdfcbcc0c41f15ff15cff41bbf7ab26554605138373ffc5dc6ab41afeb7e0",
+      "hash_scope": "HTTP HTML response bytes, 359834 bytes, 2026-11-22T17:45:31.560793+00:00; inspected bounded body via web, not every HTML byte"
+    },
+    {
+      "url": "https://doc.dvc.org/user-guide/pipelines/defining-pipelines",
+      "scope": "Stages, simple/parameter dependencies, outputs; web lines 133–224",
+      "kind": "primary_method_documentation_body",
+      "sha256": "79dc854c4b1d3c3b7b4cf1963751f1ba62f4841ee217a7c6ea384000b3ec0343",
+      "hash_scope": "HTTP HTML response bytes, 333954 bytes, 2026-11-22T17:45:32.376654+00:00; inspected bounded body via web, not every HTML byte"
+    },
+    {
+      "url": "https://docs.gitlab.com/user/project/merge_requests/approvals/settings/",
+      "scope": "Tier/settings overview and reset/removal rules; web lines 101–115, 194–221",
+      "kind": "primary_method_documentation_body",
+      "sha256": "1f8cbf2391c5ddb5a28810a780196e709ab97b08867123834bb23e5c2ce34139",
+      "hash_scope": "Frozen exact UTF-8 excerpt below, not complete page. Direct HTTP fetch returned 403; body read using web.open on 2026-11-22.",
+      "frozen_excerpt": "By default, an approval on a merge request is removed when you add more changes after the approval."
+    },
+    {
+      "url": "https://docs.gitlab.com/ci/jobs/job_artifacts/",
+      "scope": "Artifact/package distinction, PDF example and expiration; web lines 116–150, 202–244",
+      "kind": "primary_method_documentation_body",
+      "sha256": "fff409c75ebdebd74e0d26ca2f04c1d4d8f1d14503ec0cf8ac4b5b8c51577188",
+      "hash_scope": "Frozen exact UTF-8 excerpt below, not complete page. Direct HTTP fetch returned 403; body read using web.open on 2026-11-22.",
+      "frozen_excerpt": "Jobs can output an archive of files and directories. This output is known as a job artifact."
+    }
+  ],
+  "local_inputs": [
+    "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/evidence/208-orchestration-whole-theses-sol.json"
+  ],
+  "domain_runtime": false
+}

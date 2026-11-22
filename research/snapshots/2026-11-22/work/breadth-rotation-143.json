@@ -1,0 +1,195 @@
+{
+  "cycle": 143,
+  "kind": "six_finished_jobs_across_three_domains",
+  "cards": [
+    {
+      "id": "O143-RESTORE-TELEMETRY-DELIVERY",
+      "title": "Восстановить доставку нужных сигналов через observability pipeline",
+      "actor_job": "Observability/SRE-инженер должен найти и устранить разрыв в цепочке приёма, обработки и экспорта telemetry, сохранив необходимые sampling/redaction/routing rules. Конец работы — нужные данные видны в целевом backend в заданных условиях, а не просто запущенный Collector.",
+      "provenance": "Реальная practitioner-documented эксплуатационная задача из официального OpenTelemetry troubleshooting workflow. Не выдана за новый firsthand incident account: bounded GitHub search не завершён выбранным подходящим account без ухода в отдельную bug family.",
+      "primary": [
+        {
+          "url": "https://opentelemetry.io/docs/collector/troubleshooting/",
+          "kind": "Официальный operational workflow",
+          "date_version": "Moving docs просмотрены 2026-11-22; footer Last modified 2026-03-01. Sample component output 0.96.0 — пример, не current release/install.",
+          "actual_read_scope": "Lines38–129 local exporter/Zipkin example;130–135 available-component command contract;220–311 extensions, per-hop checklist и receive/process/export/drop/control issues. Большой sample component inventory не полноценный compatibility audit.",
+          "method": "Проверять путь по hops, использовать Collector logs/internal telemetry/zPages и небольшой контролируемый payload с debug exporter; различать ingest, transformations и export, затем исправлять подходящую конфигурацию/ресурсы/доступность destination и проверять результат.",
+          "example_limit": "В docs payload и показанные illustrative logs не образуют проверенную нами identity/count-matching fixture; их строки не стали независимым delivery oracle."
+        },
+        {
+          "url": "https://opentelemetry.io/docs/collector/internal-telemetry/",
+          "kind": "Официальная instrumented workflow/interpretation guide",
+          "date_version": "Moving docs; footer Last modified 2026-11-20. Есть version-specific schema/metric caveats; installed Collector не проверен.",
+          "actual_read_scope": "Lines57–137 internal telemetry/config/version boundary;391–428 metric ownership/trace stability;490–520 queue,receive,export,dataflow interpretation. Не full metric/code audit.",
+          "method": "Сопоставлять queue/failure/ingress/egress signals с известным путём и временным окном; учитывать expected activity, transformations и delay, а при необходимости проверять arrival/query visibility у destination. Send failures могут быть retried; один count ratio не устанавливает loss.",
+          "evaluation_scope": "Это guidance и examples, без сравнительного user study/benchmark в прочитанных sections. Источник не доказывает эффективность предлагаемой ниже адаптации."
+        }
+      ],
+      "operation": {
+        "input": "Topology/config/version pipeline, ожидаемый workload/сигналы, intentional transformations, destination visibility requirements и разрешённый диагностический доступ.",
+        "action": "Пройти полный native diagnostic workflow, проверить отдельно этапы и destination, внести подходящее исправление и повторить проверку. Не отключать filter/redaction просто ради появления большего числа spans.",
+        "output": "Исправленная pipeline configuration/deployment и наблюдённая доставка independently expected data для заданной работы; либо установленное ограничение/следующий ответственный шаг при отсутствии нужного доступа.",
+        "distinction": "Collector health, successful export, durable backend storage и query-visible telemetry — разные outcomes. Отсутствующий span не доказывает отсутствие application event; count mismatch не автоматически потеря."
+      },
+      "ready_whole_expert": "Полный OpenTelemetry Collector configuration+internal telemetry+debug exporter/zPages+backend queries и опытный инженер с теми же configuration/history/workload expectations/access. Native expert вправе проверять hops адаптивно, исправлять routing/resources/endpoint, учитывать processing semantics и повторять end-to-end tests. Это существенно более сильный comparator, чем один dashboard или generic log classifier.",
+      "borrow_hypothesis": {
+        "classification": "KNOWN_CORE_REUSE; возможна engineering/empirical ВКР, не новый диагностика-алгоритм.",
+        "constructive_operation": "Авторская идея — инструмент сопровождения полного pipeline change: из фактического route и явно заданных retain/drop/redact expectations подготовить конкретные safe probe inputs и native hop/destination checks, затем обновлённую конфигурацию с исполнимой проверкой результата. Содержательная работа — проверять нужную наблюдаемость после изменений, не рисовать общий health score.",
+        "authored_unexecuted_contrast": "Потенциальная польза при нескольких Collectors, ответвлениях и intentional sampling: expected observation зависит от route и обработки. Native fully sufficient, если один известный hop и штатный debug exporter/обычная backend query уже быстро подтверждают правильную доставку. Если private payload нельзя безопасно раскрывать в debug logs, этот диагностический приём не переносится напрямую.",
+        "independent_outcome": "Controlled task specifications допустимы: исходные события, необходимое сохранение/удаление полей, допустимая выборка/маршрут, окно и ожидаемая destination visibility фиксируются независимо от наблюдённого output. Проверять restored required observations и unintended disclosures/transformations отдельно. Finite probes не доказывают полноту произвольного production workload.",
+        "full_costs": "Подготовка/проверка route и oracle, разрешённая instrumentation, probe generation, диагностическая нагрузка/хранение/redaction, время обработки/очередей, setup/version matching, исправление и сопровождение checks. Получение дополнительной информации учитывается отдельно от её представления.",
+        "cheap_falsifier": "Native engineer с теми же expectations/config/signals завершает восстановление не хуже и дешевле, либо generated checks пропускают требуемый route/drop/redaction error — новая прослойка не даёт заявленной пользы. Можно получить честный reuse-only/negative empirical result.",
+        "materials_unknown": "Docs и literal примеры доступны; complete task bundle с independently fixed transformations/backend state и runnable installation не проверен. Нет наших runs, конкретного восстановленного сервиса или measured human benefit. Отсутствие готовых данных сейчас не требует production-only gate."
+      },
+      "overlap_distance": "S107-INCIDENT-RELIABILITY и data-pipeline/repro lineages известны; OTel spans050 уже known component, но здесь чинится сам delivery path, не локализуется application root cause и не ускоряется функция Coz. Standalone observability tooling/empirical ВКР; SQL необязателен, DBeaver analyzer не содержит этого runtime.",
+      "source_card_file": "evidence/143-incident-breadth-sol.json"
+    },
+    {
+      "id": "O143-COMPLETE-EXTERNAL-INCIDENT-COMMUNICATION",
+      "title": "Сообщить потребителям фактический impact и довести сообщения до подтверждённого завершения",
+      "actor_job": "Communications lead/customer liaison должен выпустить понятные, своевременные и разрешённые сообщения о затронутых функциях/регионах, изменениях impact и восстановлении. Конец работы — согласованный public/customer update lifecycle, а не один alert, внутренний incident log или postmortem draft.",
+      "provenance": "Primary practitioner guidance PagerDuty и официальный Statuspage product workflow. Это не newly observed demand/interview и не controlled effectiveness evidence. Broad incident-response107 уже покрывал роли/координацию; новая карточка уточняет другой finished output, не новую семью по названию.",
+      "primary": [
+        {
+          "url": "https://docs.pagerduty.com/ops-guides/incident-response-guide/external-comms",
+          "kind": "Официальный practitioner process",
+          "date_version": "Moving current guide, просмотр 2026-11-22; дата публикации/immutable revision не установлена.",
+          "actual_read_scope": "Body lines81–135: public-communication criteria,initial/scoping updates, periodic/long-incident handling иresolution. Linked role descriptions/postmortem chapters не читались.",
+          "method": "Заранее согласовать критерии публичного сообщения и templates; первоначально подтвердить investigation, затем уточнять customer impact/components/regions и next-update expectation. Guide рекомендует свой cadence и отдельную коммуникацию contractual customers. Финальный update следует после подтверждённого IC recovery и отмечает data loss/lingering corruption.",
+          "evaluation_scope": "Нормативный practitioner workflow, не опубликованное сравнительное исследование. Рекомендованные интервалы не универсальный SLA и не наш независимо заданный task oracle."
+        },
+        {
+          "url": "https://support.atlassian.com/statuspage/docs/create-an-incident/",
+          "kind": "Официальный native publication workflow",
+          "date_version": "Statuspage Cloud moving docs, просмотр 2026-11-22; plan/runtime/version не проверены.",
+          "actual_read_scope": "Body lines137–192: create flow,name/status/message/components/subscriber notifications и 4 статуса. Other linked integrations/template/update APIs не открывались.",
+          "method": "Пользователь выбирает incident status/message/affected components и notifications; native UI публикует incident на status page. При создании/обновлении задаются Investigating/Identified/Monitoring/Resolved; компонентные подписки имеют plan boundary.",
+          "evaluation_scope": "Documented capability, не observed delivery всех subscribers, не автоматическое определение истинного impact/root cause и не наша product trial."
+        }
+      ],
+      "operation": {
+        "input": "Проверенные факты impact/recovery с ответственными ролями, organization communication criteria, аудитории/каналы и разрешённая к раскрытию информация.",
+        "action": "Команда выбирает подходящий stage, готовит и выпускает конкретные audience-appropriate updates штатными средствами, пересматривает их по новым проверенным фактам, завершает после подтверждённого recovery и явно сообщает остаточные последствия.",
+        "output": "Опубликованная последовательность корректных customer messages/status updates с согласованной scope/next-step информацией. Это отдельное действие от технического восстановления; статус Resolved в UI сам по себе сервис не восстанавливает.",
+        "distinction": "Подтверждённый symptom/impact, гипотеза root cause и фактическое recovery не смешиваются. Наличие красивого template или delivery request не доказывает факт, правомерность раскрытия либо прочтение получателем."
+      },
+      "ready_whole_expert": "Полная native Statuspage/PagerDuty communications процедура, templates, роли liaison/IC, действующие аудитории/каналы и опытный communicator с теми же fact stream, clocks, impact definitions и disclosure policy. Baseline может публиковать, исправлять и завершать updates, а не только показывать raw technical logs. Manual+native workflow может полностью решить задачу.",
+      "borrow_hypothesis": {
+        "classification": "KNOWN_PROCESS_AND_PUBLICATION_REUSE; engineering либо empirical contribution допустимы, новая communication algorithm не установлена.",
+        "constructive_operation": "Авторская идея — привести evolving impact facts к исполнимой публикации в нескольких существующих каналах с разными scope/disclosure constraints: подготовить конкретные native drafts, связать изменившиеся факты с нужными исправлениями сообщений, затем выпустить разрешённые updates штатным workflow. Результат — реальные audience messages, не новый ledger или обязательная очередь подтверждений.",
+        "authored_unexecuted_contrast": "Потенциальная польза: региональная деградация сузилась, но часть данных ещё восстанавливается; public update и отдельное contractual сообщение должны сохранить разные разрешённые подробности и не объявить всё Resolved преждевременно. Native fully sufficient: один канал/компонент с готовым template и опытным liaison. Если достоверные impact facts или политика раскрытия отсутствуют, автоматическая публикация не обоснована.",
+        "independent_outcome": "До любых drafts фиксировать controlled scenario timeline, разрешённые аудитории/факты, допустимые claims и требования обновления. Проверять точность/полноту impact, отсутствие неподтверждённых cause/recovery claims, допустимое раскрытие и время корректного уведомления. Отдельная recipient task может проверить правильный выбор contingency; публикация/удовлетворённость не равны этому исходу.",
+        "full_costs": "Подготовка roles/templates/audiences и policy, получение/проверка facts, выбор и выполнение channel delivery, человеческая редактура/исправления, subscriptions/plan/setup, handoffs и сопровождение. Не приписывать эффект новой UI информации, которой baseline не получил.",
+        "cheap_falsifier": "Полный native communicator с теми же facts/policy/tools делает столь же точные своевременные updates при меньшем труде; либо новая интеграция увеличивает false-resolution/disclosure/conflicting-impact ошибки. Тогда reuse-only или отрицательная эмпирика, без поиска микрофичи для сохранения novelty claim.",
+        "materials_unknown": "Процедуры/формы доступны; полный текущий multi-channel API/account/plan setup, real incident facts/recipient outcomes и наш deployed workflow не проверены. Constructed independently fixed timelines/tasks допустимы. Документация не источник разрешения писать внешним получателям; здесь публикаций не было."
+      },
+      "overlap_distance": "Возврат broad S107-INCIDENT-RELIABILITY/Google SRE 107 и handoff/collaboration families, но output внешняя коммуникация, не learning, принятое решение, SLO paging, Coz intervention или RETRO replay. Standalone HCI/devops engineering/empirical ВКР; SQL/DBeaver связь необязательна.",
+      "source_card_file": "evidence/143-incident-breadth-sol.json"
+    },
+    {
+      "id": "C143-REVIEW-RESPONSIBILITY",
+      "actor_job": "Сопровождающие репозитория распределяют ответственность за изменения и доводят PR до требуемого review. Результат — реально применяемое правило routing/approval, а не список активных committers.",
+      "source": {
+        "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+        "kind": "Current official workflow documentation; не firsthand complaint или эмпирическое наблюдение команды.",
+        "actual_scope": "20–59 permissions/location/basebranch/request lifecycle;65–80 syntax/errors;151–163 approval/protection.",
+        "ready_operation": "Path patterns + явно назначенные имеющие права люди/teams → CODEOWNERS base branch → automatic review request и optional protected-branch approval requirement. Approval одного из нескольких owners достаточно.",
+        "limits": "Declaration не реальная компетентность/готовность принять работу; invalid/missing-access owner не назначается. Docs не measured response/knowledge retention."
+      },
+      "input_action_output": "Заданные зоны ответственности, repository paths и права → команда конфигурирует/проверяет native ownership и routing → изменения получают нужных reviewers по согласованному процессу.",
+      "borrow_hypothesis": "ВКР как эмпирическое исследование передачи ответственности при реорганизации команды: сопоставить явно согласованные responsibilities с routing и фактическим завершением review/maintenance задач. Возможен инженерный процесс настройки, но CODEOWNERS/routing не новый метод. Не infer owner intent из commits.",
+      "whole_same_info_native_expert": "GitHub CODEOWNERS + branch protection/rulesets + experienced maintainers с теми же agreed responsibilities/permissions и правом ручного назначения/обсуждения. Не сравнение с отсутствующей ownership configuration.",
+      "independent_outcome_falsifier": "Независимо зафиксировать, кто вправе и согласен review конкретные change classes; проверить completed review/coverage и полный review/reassignment/admin труд. Если native workflow уже достаточен, reuse. Automatic request не knowledge transfer; field outcomes требуют будущих наблюдений.",
+      "material_unknowns_costs": "Публичные docs доступны; реальной team/access data, configured repo и longitudinal measurements нет. Учитывать negotiations, права, handoff, substitutions и maintenance, а не только rule generation.",
+      "overlap": "G09handoff/legacy,G10shared artifacts,team lifecycle known. Отличается от worktrees/parallel-agent integration: результат responsibility/review completion, не merged feature. SQL optional.",
+      "source_card_file": "evidence/143-coordination-breadth-sol.json"
+    },
+    {
+      "id": "C143-RELEASE-COMMUNICATION",
+      "actor_job": "Release maintainer собирает изменения нескольких авторов в выпуск, с версиями и понятными потребителю release notes; test-channel и production communication могут иметь разные требования.",
+      "source_task": {
+        "url": "https://github.com/changesets/changesets/issues/2332",
+        "created": "2026-10-13T01:48:22Z",
+        "updated": "2026-10-13T09:00:16Z",
+        "status": "open,1comment at fetch2026-11-22",
+        "kind": "Firsthand developer samuel-pp: Electron project needs prerelease versions for updater, но хочет сохранить development changes для следующего production changelog без prerelease entries.",
+        "scope": "Full body/metadata и единственный comment6142033444: beeequeue сообщает, что такой возможности сейчас нет. Роль commenter/acceptedfix не проверены; это source response, не global current absence proof."
+      },
+      "ready": {
+        "url": "https://github.com/changesets/changesets/blob/704f329e541deebb6a39674ac6ef83c997bf5552/docs/guide/versioning-and-publishing.md",
+        "blob_sha": "0f818bf93ad30078df57bad258ac5b0d912fc3b7",
+        "scope": "Полный actual versioning/publishing guide; не linked prerelease/automation/backport implementation.",
+        "operation": "Accumulated changesets → version updates/changelogs → human review/commit → publish packages/tags. Permissions/registry setup нужны; ничего не published.",
+        "limit": "Это полный обычный release route, не доказанное решение2332 test/prod requirement. Exact channel-aware extension остаётся unknown, не изобретается маленький changelog fix."
+      },
+      "input_action_output": "Согласованные changesets и release/channel intent → maintainer проверяет состав и consumer messages, выпускает выбранные versions → опубликованный release с согласованными notes. Здесь только conceptual workflow, не выпуск.",
+      "borrow_hypothesis": "Широкая инженерная/эмпирическая ВКР о переводе developer changes в consumer-facing release: исследовать полноту/понятность инструкций обновления и согласованность release artifacts по разным каналам. Не новый SemVer algorithm, не API migration consumers или dependency rollup. Source2332 grounding касается только одного ограничения, не спроса на нашу систему.",
+      "whole_same_info_native_expert": "Полные Changesets/native release scripts + experienced maintainer/editor с теми же commits/change intent/channel policy/test evidence; разрешены ручная редактура, существующие versioning tools и CI.",
+      "independent_outcome_falsifier": "До сравнения согласовать intended included changes/versions/channel audiences; независимо проверить release artifacts и выполнение потребительской update задачи. Если native maintainer процесс делает то же дешевле, отдельный artifact не нужен. Нельзя выводить правильность SemVer/meaning только из generated notes.",
+      "material_unknowns_costs": "Публичные docs/request доступны, runnable repository/release tasks/consumer expectations не собраны. Считать preparation, author coordination, notes review, channel operations, registry/access и correction costs; author-fixed controlled tasks допустимы.",
+      "overlap": "G10shared artifact evolution и106–138 maintenance known; новое constraint channel-specific communication, не новая macrofamily. Не продолжать tiny2332 feature как обязательную новизну.",
+      "source_card_file": "evidence/143-coordination-breadth-sol.json"
+    },
+    {
+      "id": "D143-SUBJECT-ACCESS-FULFILLMENT",
+      "title": "Подготовить и выдать человеку согласованный пакет его данных",
+      "finished_job": "Инженер privacy-процесса и оператор запроса должны собрать данные указанного человека из подключённых систем, рассмотреть запрос и передать пригодный пакет по заранее заданным правилам. Это исполнение конкретного запроса, а не генерация обезличенного примера или выгрузка произвольного SQL результата.",
+      "sources": [
+        {
+          "url": "https://github.com/ethyca/fides/blob/main/README.md",
+          "kind": "Официальный проект и учебный whole workflow; не независимый пользовательский запрос или comparative study.",
+          "blob": "6811bfeedf6ae9bf2e14960d26a06211e4e50aa3",
+          "read_scope": "Строки1–155: overview, prerequisites, sample deployment, privacy access request, next steps. Demo credentials не используются и не сохраняются в этом артефакте.",
+          "actual_mechanism": "README предлагает sample server, Privacy Center, sample application и каталог результата. Запрос доступа из Privacy Center рассматривается администратором, после approval формируется пакет. Требуются Docker/Python/uv; демонстрация относится к вымышленному e-commerce проекту. Ничего не запускалось.",
+          "evaluation_scope": "Документированный tutorial, не эмпирическая оценка полноты данных, юридического соответствия или эффективности оператора."
+        }
+      ],
+      "input_action_output": "Вход: идентификаторы субъекта, подключённые системы и их mappings, разрешённый объём выдачи, правила проверки запроса и исключения. Действие: готовым процессом принять, проверить и обработать запрос, рассмотреть результат и сформировать пакет. Выход: доступный получателю пакет и корректно завершённая заявка с явно обозначенными пропусками; автоматическое одобрение не предполагается.",
+      "whole_native_same_info_baseline": "Полный Fides или эквивалентный готовый privacy-request процесс плюс инженер интеграций и оператор с теми же mappings, системами, правилами и данными. Разрешены ручные retrieval/review и обычные проверки; не сравнивать только с хаотичным поиском по email.",
+      "borrow_and_possible_thesis": "Заимствовать выполнение запроса через связи между системами и отделение intake/approval/result. Возможна инженерная интеграция ограниченного набора backend-систем или эмпирическая работа о полноте и трудозатратах исполнения таких запросов. Новая теория, автоматическое определение прав человека и универсальный privacy checker не требуются; готовый продукт может быть достаточен.",
+      "independent_outcome_full_cost_falsifier": "Заранее независимо задать учебные записи субъекта в нескольких системах, допустимый пакет и исключения. Проверять полноту нужных данных, отсутствие чужих записей и пригодность пакета; готовый output не oracle. Считать настройку connectors/mappings, identity review, ручные задачи, retries, проверку и передачу. Если full native процесс даёт тот же результат дешевле или новый слой ошибочно включает чужие данные/скрывает пропуски, полезность не подтверждена.",
+      "native_enough_and_unknowns": "В поддержанном наборе систем готовый Fides с оператором может полностью завершать задачу. README не устанавливает полноту поиска в неизвестных системах, безопасность identity verification, права на конкретную выдачу или работающую локальную установку. Это не юридическая рекомендация и не обещание compliance.",
+      "scope_change": "Изначально рассматривалось удаление данных, но выбранное фактически прочитанное руководство демонстрирует access request. Erasure operation не приписывается этому чтению; название/карточка изменены по содержанию источника.",
+      "distance_overlap": "Самостоятельная backend/privacy engineering ВКР. Есть соседство122export, но здесь предмет — данные конкретного субъекта и multi-system fulfillment, не сериализация query result. Не sanitized repro, не entity matching141/142, не forensic identity proof. Single-query Analyzer не даёт полный такой процесс.",
+      "source_card_file": "evidence/143-data-access-breadth-sol.json"
+    },
+    {
+      "id": "D143-FEDERATED-STATISTICAL-COANALYSIS",
+      "title": "Выполнить общий анализ данных нескольких организаций без центрального сбора строк",
+      "finished_job": "Аналитик совместного проекта получает заранее выбранную статистическую оценку по данным нескольких владельцев, оставляя исходные individual-level записи у них. Результат — пригодный совместный анализ, а не перенос таблиц и не абстрактный запрет доступа.",
+      "sources": [
+        {
+          "url": "https://pure.rug.nl/ws/portalfiles/portal/113129145/DataSHIELD_taking_the_analysis_to_the_data_not_the_data_to_the_analysis.pdf",
+          "title": "DataSHIELD: taking the analysis to the data, not the data to the analysis",
+          "date": "International Journal of Epidemiology43(6),1929–1944,2014; DOI10.1093/ije/dyu188. Исторический метод.",
+          "read_scope": "Title/version metadata; process/functions/GLM lines269–315; iterative aggregation table selected413–445; HOP application and example boundary447–466. Не весь disclosure argument или все numerical examples.",
+          "method_eval": "Client управляет разрешёнными серверными вычислениями; между центрами передаются study-level summaries. GLM итеративно объединяет score vectors и information matrices. Описан горизонтально разделённый набор; гармонизация выполняется отдельно. HOP application включает10studies/8countries/96harmonized variables; команды из4studies — иллюстрация на реальных данных, не controlled comparative trial. Публикация не наш privacy proof или measured benefit."
+        },
+        {
+          "url": "https://opaldoc.obiba.org/en/latest/r-user-guide/datashield.html",
+          "kind": "Официальный готовый Opal/DataSHIELD workflow, moving latest.",
+          "read_scope": "Строки6–40 prerequisites/permissions/configuration;50–88 login/assignment;101–131 aggregation и server-side controls.",
+          "ready_mechanism": "Документированы R client, авторизация на nodes, согласованная конфигурация, remote table assignment и aggregation methods. Возвращаемые результаты контролируются сервером; администратор задаёт разрешённые методы и pre/postconditions. Не любой aggregate автоматически безопасен."
+        }
+      ],
+      "input_action_output": "Вход: согласованные определения переменных/популяций у владельцев, утверждённый анализ и настройки доступа/вывода. Действие: подготовить совместимые серверы и разрешённые функции, выполнить распределённые шаги, проверить итог анализа. Выход: оценка/статистический результат с объявленным охватом и ограничениями; исходные строки не превращаются в общий файл.",
+      "whole_native_same_info_baseline": "Полный DataSHIELD/Opal плюс аналитик, администраторы владельцев и эксперт по governance с теми же данными, гармонизацией, функциями и политикой вывода. Подходящие штатные federated workflows допустимы. Central pooling может быть отдельным численным reference только там, где заранее разрешён; нельзя требовать реальных закрытых данных для учебной проверки.",
+      "borrow_and_possible_thesis": "Заимствовать перенос разрешённого вычисления к данным и разделение harmonization, computation и output review. Возможная инженерная ВКР — подготовка законченного межорганизационного аналитического процесса; эмпирическая — полная стоимость и ограничения разных способов такой работы. Общий orchestration/adapter не объявляется новым алгоритмом федеративного анализа.",
+      "independent_outcome_full_cost_falsifier": "На независимо заданных учебных разделах и допустимой централизованной reference задаче проверить нужные оценки с явной numerical tolerance и заявленные правила output. Отдельно оценивать setup/гармонизацию, права, network rounds, server computation, missing sites, review и maintenance. Если полный native процесс даёт тот же результат проще, интеграция избыточна; неверная популяция или небезопасный вывод опровергают пригодность независимо от скорости.",
+      "native_enough_and_nontransfer": "Готовые функции и уже гармонизованные данные могут полностью покрывать задачу. Метод не восстанавливает смысл переменных автоматически, не решает record linkage, не гарантирует differential privacy и не разрешает произвольный SQL или новые aggregation functions. Отсутствие исходных строк в центре не доказательство невозможности любой утечки.",
+      "material_readiness_distance": "Paper и конкретные official client/server операции доступны; узлы, права, установленный стек и independently fixed task сейчас отсутствуют/не проверены. Возможны синтетические контролируемые задачи без private data. Существенный distributed data/privacy reframe; SQL plugin необязателен.",
+      "source_card_file": "evidence/143-data-access-breadth-sol.json"
+    }
+  ],
+  "source_cards": [
+    "evidence/143-incident-breadth-sol.json",
+    "evidence/143-coordination-breadth-sol.json",
+    "evidence/143-data-access-breadth-sol.json"
+  ],
+  "root_review": "evidence/143-breadth-review-root.json",
+  "root_primary_reading": "evidence/143-primary-reading-root.json",
+  "full_landscape": "thesis-landscape-138.json",
+  "selected": false,
+  "ranked": false,
+  "new_domain_runtime": false
+}

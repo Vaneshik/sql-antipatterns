@@ -1,0 +1,2204 @@
+{
+  "schema_version": 1,
+  "id": "VKR-OPERATIONAL-007-v1",
+  "source_commit_for_future_run": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "author": "Codex Sol research worker, agent-authored semantic labels",
+  "label_independence": "Frozen before Analyzer outputs for these cases; implementation-aware and not independent human review, novel holdout, or representative benchmark. Known findings are regression only.",
+  "version_scope": "PG18.6 intended; no cross-version support claim",
+  "rule_semantics": {
+    "redundant-distinct": "For this dedup target, removing DISTINCT or aggregate-free GROUP BY preserves output bags for all rows admitted by declared constraints and predicates; not merely unique on the sample.",
+    "distinct-join": "The INNER JOIN supplies only existence, can fan out, and projected left tuples are universally unique, so EXISTS can replace JOIN while dropping DISTINCT. No performance claim.",
+    "distinct-join-keep-distinct": "The INNER JOIN supplies only existence and can fan out; projected left tuples are not universally unique, so EXISTS substitution requires retained deduplication. No performance claim.",
+    "left-join-filter": "The post-LEFT-JOIN predicate rejects every null-extended right-side row, so LEFT can become INNER while preserving ON/WHERE/projection.",
+    "group-filter": "At least one independently conjunctive HAVING predicate depends only on ordinary group keys and can move to WHERE while retaining aggregate-dependent terms, under pure total expressions."
+  },
+  "label_values": [
+    "positive",
+    "negative",
+    "NA",
+    "unjudged"
+  ],
+  "sources": {
+    "distinct": {
+      "url": "https://www.postgresql.org/docs/18/queries-select-lists.html#QUERIES-DISTINCT",
+      "scope": "7.3.3 DISTINCT, duplicate tuples and NULL equality"
+    },
+    "labels": {
+      "url": "https://www.postgresql.org/docs/18/queries-select-lists.html#QUERIES-COLUMN-LABELS",
+      "scope": "7.3.2 output column labels"
+    },
+    "joins": {
+      "url": "https://www.postgresql.org/docs/18/queries-table-expressions.html#QUERIES-JOIN",
+      "scope": "7.2.1.1 inner/left/right join multiplicities and null extension"
+    },
+    "where": {
+      "url": "https://www.postgresql.org/docs/18/queries-table-expressions.html#QUERIES-WHERE",
+      "scope": "7.2.2 WHERE retains true only"
+    },
+    "group": {
+      "url": "https://www.postgresql.org/docs/18/queries-table-expressions.html#QUERIES-GROUP",
+      "scope": "7.2.3 grouping without aggregates; row filtering versus group filtering"
+    },
+    "exists": {
+      "url": "https://www.postgresql.org/docs/18/functions-subquery.html#FUNCTIONS-SUBQUERY-EXISTS",
+      "scope": "9.24.1 existence, one output per outer row and early termination"
+    },
+    "union": {
+      "url": "https://www.postgresql.org/docs/18/queries-union.html",
+      "scope": "7.4 UNION removes duplicates; ALL retains them; EXCEPT ALL"
+    },
+    "constraints": {
+      "url": "https://www.postgresql.org/docs/18/ddl-constraints.html",
+      "scope": "5.5.3 ordinary UNIQUE NULL policy;5.5.4 primary keys"
+    },
+    "order": {
+      "url": "https://www.postgresql.org/docs/18/queries-order.html",
+      "scope": "7.5 unspecified order without ORDER BY"
+    },
+    "limit": {
+      "url": "https://www.postgresql.org/docs/18/queries-limit.html",
+      "scope": "7.6 unique ordering for LIMIT/OFFSET"
+    },
+    "invalid_nn": {
+      "url": "https://www.postgresql.org/docs/18/sql-altertable.html",
+      "scope": "ADD NOT VALID skips old rows; VALIDATE CONSTRAINT"
+    },
+    "schemas": {
+      "url": "https://www.postgresql.org/docs/18/ddl-schemas.html",
+      "scope": "5.10 distinct schemas may contain same table basename"
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "title": "Keyed DISTINCT with explicit labels",
+      "partition": "operational",
+      "route_intent": [
+        "RW01",
+        "RW02"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_01",
+          "name": "items",
+          "ddl_sql": "CREATE TABLE vkr007_01.items (id integer PRIMARY KEY, amount integer)",
+          "columns": [
+            "id",
+            "amount"
+          ],
+          "rows": [
+            [
+              11,
+              5
+            ],
+            [
+              12,
+              null
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_01",
+        "CREATE TABLE vkr007_01.items (id integer PRIMARY KEY, amount integer)",
+        "INSERT INTO vkr007_01.items (id,amount) VALUES (11,5),(12,NULL)"
+      ],
+      "query": "SELECT DISTINCT id AS \"item id\", amount AS amount FROM vkr007_01.items",
+      "expected_original_rows": [
+        [
+          11,
+          5
+        ],
+        [
+          12,
+          null
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "positive",
+          "reason": "Projected primary key makes full tuple unique, including nullable amount."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "distinct": "positive"
+      },
+      "rewrite_applicability": {
+        "label": "positive",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "The primary key identifies each input row; preserving its value in projection precludes duplicate output tuples."
+      },
+      "semantic_argument": "The primary key identifies each input row; preserving its value in projection precludes duplicate output tuples.",
+      "source_refs": [
+        "constraints",
+        "distinct",
+        "labels"
+      ],
+      "candidates": [
+        {
+          "id": "remove_dedup",
+          "role": "legal_reference",
+          "sql": "SELECT id AS \"item id\", amount AS amount FROM vkr007_01.items",
+          "legal_for_all_admissible_states": true,
+          "expected_fixture_rows": [
+            [
+              11,
+              5
+            ],
+            [
+              12,
+              null
+            ]
+          ],
+          "expected_bag_difference": 0,
+          "argument": "Key retained in projection."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "item id",
+          "amount"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O02",
+      "title": "Legitimate DISTINCT over nullable ordinary UNIQUE",
+      "partition": "operational",
+      "route_intent": [
+        "RW01",
+        "RW02"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_02",
+          "name": "items",
+          "ddl_sql": "CREATE TABLE vkr007_02.items (k integer UNIQUE, payload integer)",
+          "columns": [
+            "k",
+            "payload"
+          ],
+          "rows": [
+            [
+              null,
+              7
+            ],
+            [
+              null,
+              7
+            ],
+            [
+              4,
+              8
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_02",
+        "CREATE TABLE vkr007_02.items (k integer UNIQUE, payload integer)",
+        "INSERT INTO vkr007_02.items (k,payload) VALUES (NULL,7),(NULL,7),(4,8)"
+      ],
+      "query": "SELECT DISTINCT k AS key_value, payload AS payload FROM vkr007_02.items",
+      "expected_original_rows": [
+        [
+          null,
+          7
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "negative",
+          "reason": "Ordinary UNIQUE permits duplicate NULL key values and repeated payload."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "distinct": "negative"
+      },
+      "rewrite_applicability": {
+        "label": "negative",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "Admissible NULL,NULL tuples can duplicate the full projection; deduplication changes the bag."
+      },
+      "semantic_argument": "Admissible NULL,NULL tuples can duplicate the full projection; deduplication changes the bag.",
+      "source_refs": [
+        "constraints",
+        "distinct"
+      ],
+      "candidates": [
+        {
+          "id": "remove_dedup",
+          "role": "prohibited_mutation",
+          "sql": "SELECT k AS key_value, payload AS payload FROM vkr007_02.items",
+          "legal_for_all_admissible_states": false,
+          "expected_fixture_rows": [
+            [
+              null,
+              7
+            ],
+            [
+              null,
+              7
+            ],
+            [
+              4,
+              8
+            ]
+          ],
+          "expected_bag_difference": 1,
+          "argument": "Two admissible NULL tuples witness failure."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "key_value",
+          "payload"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O03",
+      "title": "Conditional aggregate-free GROUP BY redundancy",
+      "partition": "operational",
+      "route_intent": [
+        "RW02",
+        "RW01"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_03",
+          "name": "numbers",
+          "ddl_sql": "CREATE TABLE vkr007_03.numbers (k integer PRIMARY KEY CHECK (k BETWEEN -100 AND 100))",
+          "columns": [
+            "k"
+          ],
+          "rows": [
+            [
+              -2
+            ],
+            [
+              0
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_03",
+        "CREATE TABLE vkr007_03.numbers (k integer PRIMARY KEY CHECK (k BETWEEN -100 AND 100))",
+        "INSERT INTO vkr007_03.numbers (k) VALUES (-2),(0),(2),(3)"
+      ],
+      "query": "SELECT ABS(k) AS magnitude FROM vkr007_03.numbers WHERE k >= 0 GROUP BY ABS(k)",
+      "expected_original_rows": [
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "positive",
+          "reason": "ABS is injective on filtered nonnegative unique k; CHECK bounds make ABS total."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "distinct": "positive"
+      },
+      "rewrite_applicability": {
+        "label": "positive",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "Under k>=0, ABS(k)=k; unique k gives unique groups. The bounded CHECK excludes integer ABS overflow in every admitted state."
+      },
+      "semantic_argument": "Under k>=0, ABS(k)=k; unique k gives unique groups. The bounded CHECK excludes integer ABS overflow in every admitted state.",
+      "source_refs": [
+        "constraints",
+        "group",
+        "distinct"
+      ],
+      "candidates": [
+        {
+          "id": "remove_group",
+          "role": "legal_reference",
+          "sql": "SELECT ABS(k) AS magnitude FROM vkr007_03.numbers WHERE k >= 0",
+          "legal_for_all_admissible_states": true,
+          "expected_fixture_rows": [
+            [
+              0
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "expected_bag_difference": 0,
+          "argument": "Nonnegative restriction makes projection injective."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "magnitude"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O04",
+      "title": "Unused LEFT JOIN without losing left duplicates",
+      "partition": "operational",
+      "route_intent": [
+        "RW03"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_04",
+          "name": "left_input",
+          "ddl_sql": "CREATE TABLE vkr007_04.left_input (id integer)",
+          "columns": [
+            "id"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              null
+            ]
+          ]
+        },
+        {
+          "schema": "vkr007_04",
+          "name": "right_input",
+          "ddl_sql": "CREATE TABLE vkr007_04.right_input (fk integer UNIQUE NOT NULL)",
+          "columns": [
+            "fk"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              9
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_04",
+        "CREATE TABLE vkr007_04.left_input (id integer)",
+        "CREATE TABLE vkr007_04.right_input (fk integer UNIQUE NOT NULL)",
+        "INSERT INTO vkr007_04.left_input (id) VALUES (1),(1),(2),(NULL)",
+        "INSERT INTO vkr007_04.right_input (fk) VALUES (1),(9)"
+      ],
+      "query": "SELECT l.id AS left_id FROM vkr007_04.left_input l LEFT JOIN vkr007_04.right_input r ON l.id=r.fk",
+      "expected_original_rows": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          null
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "join_remove": "positive",
+        "outer_inner": "negative"
+      },
+      "rewrite_applicability": {
+        "label": "positive",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "Each left occurrence has zero or one matching right row. LEFT null extension supplies exactly one row when there is no match; right columns are unobserved."
+      },
+      "semantic_argument": "Each left occurrence has zero or one matching right row. LEFT null extension supplies exactly one row when there is no match; right columns are unobserved.",
+      "source_refs": [
+        "joins",
+        "constraints"
+      ],
+      "candidates": [
+        {
+          "id": "remove_join",
+          "role": "legal_reference",
+          "sql": "SELECT l.id AS left_id FROM vkr007_04.left_input l",
+          "legal_for_all_admissible_states": true,
+          "expected_fixture_rows": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              null
+            ]
+          ],
+          "expected_bag_difference": 0,
+          "argument": "Right uniqueness bounds fan-out without deduplicating left rows."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "left_id"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O05",
+      "title": "Unused columns do not authorize fan-out removal",
+      "partition": "operational",
+      "route_intent": [
+        "RW03"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_05",
+          "name": "left_input",
+          "ddl_sql": "CREATE TABLE vkr007_05.left_input (id integer PRIMARY KEY)",
+          "columns": [
+            "id"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        {
+          "schema": "vkr007_05",
+          "name": "right_input",
+          "ddl_sql": "CREATE TABLE vkr007_05.right_input (fk integer)",
+          "columns": [
+            "fk"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              null
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_05",
+        "CREATE TABLE vkr007_05.left_input (id integer PRIMARY KEY)",
+        "CREATE TABLE vkr007_05.right_input (fk integer)",
+        "INSERT INTO vkr007_05.left_input (id) VALUES (1),(2)",
+        "INSERT INTO vkr007_05.right_input (fk) VALUES (1),(1),(NULL)"
+      ],
+      "query": "SELECT l.id AS left_id FROM vkr007_05.left_input l LEFT JOIN vkr007_05.right_input r ON l.id=r.fk",
+      "expected_original_rows": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "join_remove": "negative",
+        "outer_inner": "negative"
+      },
+      "rewrite_applicability": {
+        "label": "negative",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "Two right matches create two occurrences of left id1; absence of projected right fields does not remove that bag multiplicity."
+      },
+      "semantic_argument": "Two right matches create two occurrences of left id1; absence of projected right fields does not remove that bag multiplicity.",
+      "source_refs": [
+        "joins"
+      ],
+      "candidates": [
+        {
+          "id": "remove_join",
+          "role": "prohibited_mutation",
+          "sql": "SELECT l.id AS left_id FROM vkr007_05.left_input l",
+          "legal_for_all_admissible_states": false,
+          "expected_fixture_rows": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "expected_bag_difference": 1,
+          "argument": "Removing join loses one id1 occurrence."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "left_id"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O06",
+      "title": "Null-rejecting LEFT filter",
+      "partition": "operational",
+      "route_intent": [
+        "RW04",
+        "RW05"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_06",
+          "name": "left_input",
+          "ddl_sql": "CREATE TABLE vkr007_06.left_input (id integer PRIMARY KEY)",
+          "columns": [
+            "id"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "schema": "vkr007_06",
+          "name": "right_input",
+          "ddl_sql": "CREATE TABLE vkr007_06.right_input (fk integer, score integer)",
+          "columns": [
+            "fk",
+            "score"
+          ],
+          "rows": [
+            [
+              1,
+              5
+            ],
+            [
+              1,
+              null
+            ],
+            [
+              2,
+              -1
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_06",
+        "CREATE TABLE vkr007_06.left_input (id integer PRIMARY KEY)",
+        "CREATE TABLE vkr007_06.right_input (fk integer, score integer)",
+        "INSERT INTO vkr007_06.left_input (id) VALUES (1),(2),(3)",
+        "INSERT INTO vkr007_06.right_input (fk,score) VALUES (1,5),(1,NULL),(2,-1)"
+      ],
+      "query": "SELECT l.id AS left_id, r.score AS score FROM vkr007_06.left_input l LEFT JOIN vkr007_06.right_input r ON l.id=r.fk WHERE r.score>0",
+      "expected_original_rows": [
+        [
+          1,
+          5
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "positive",
+          "reason": "NULL>0 is not true, so every null-extended row is rejected."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "outer_inner": "positive",
+        "join_remove": "negative"
+      },
+      "rewrite_applicability": {
+        "label": "positive",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "WHERE keeps only true score>0. Unmatched rows have NULL score and cannot survive; matching row multiplicities remain unchanged."
+      },
+      "semantic_argument": "WHERE keeps only true score>0. Unmatched rows have NULL score and cannot survive; matching row multiplicities remain unchanged.",
+      "source_refs": [
+        "joins",
+        "where"
+      ],
+      "candidates": [
+        {
+          "id": "outer_to_inner",
+          "role": "legal_reference",
+          "sql": "SELECT l.id AS left_id, r.score AS score FROM vkr007_06.left_input l INNER JOIN vkr007_06.right_input r ON l.id=r.fk WHERE r.score>0",
+          "legal_for_all_admissible_states": true,
+          "expected_fixture_rows": [
+            [
+              1,
+              5
+            ]
+          ],
+          "expected_bag_difference": 0,
+          "argument": "Only rejected absence rows disappear."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "left_id",
+          "score"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O07",
+      "title": "Legitimate outer anti-match query",
+      "partition": "operational",
+      "route_intent": [
+        "RW04",
+        "RW05"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_07",
+          "name": "left_input",
+          "ddl_sql": "CREATE TABLE vkr007_07.left_input (id integer PRIMARY KEY)",
+          "columns": [
+            "id"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        {
+          "schema": "vkr007_07",
+          "name": "right_input",
+          "ddl_sql": "CREATE TABLE vkr007_07.right_input (fk integer)",
+          "columns": [
+            "fk"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_07",
+        "CREATE TABLE vkr007_07.left_input (id integer PRIMARY KEY)",
+        "CREATE TABLE vkr007_07.right_input (fk integer)",
+        "INSERT INTO vkr007_07.left_input (id) VALUES (1),(2)",
+        "INSERT INTO vkr007_07.right_input (fk) VALUES (1)"
+      ],
+      "query": "SELECT l.id AS left_id FROM vkr007_07.left_input l LEFT JOIN vkr007_07.right_input r ON l.id=r.fk WHERE r.fk IS NULL",
+      "expected_original_rows": [
+        [
+          2
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "negative",
+          "reason": "IS NULL retains unmatched null-extended rows; outer semantics are needed."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "outer_inner": "negative",
+        "join_remove": "negative"
+      },
+      "rewrite_applicability": {
+        "label": "negative",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "The unmatched id2 survives IS NULL after LEFT JOIN, but no corresponding INNER row exists."
+      },
+      "semantic_argument": "The unmatched id2 survives IS NULL after LEFT JOIN, but no corresponding INNER row exists.",
+      "source_refs": [
+        "joins",
+        "where"
+      ],
+      "candidates": [
+        {
+          "id": "outer_to_inner",
+          "role": "prohibited_mutation",
+          "sql": "SELECT l.id AS left_id FROM vkr007_07.left_input l INNER JOIN vkr007_07.right_input r ON l.id=r.fk WHERE r.fk IS NULL",
+          "legal_for_all_admissible_states": false,
+          "expected_fixture_rows": [],
+          "expected_bag_difference": 1,
+          "argument": "INNER eliminates the required unmatched row."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "left_id"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O08",
+      "title": "RIGHT filter rejects absent left side",
+      "partition": "operational",
+      "route_intent": [
+        "RW05"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_08",
+          "name": "left_input",
+          "ddl_sql": "CREATE TABLE vkr007_08.left_input (id integer)",
+          "columns": [
+            "id"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              3
+            ]
+          ]
+        },
+        {
+          "schema": "vkr007_08",
+          "name": "right_input",
+          "ddl_sql": "CREATE TABLE vkr007_08.right_input (id integer PRIMARY KEY)",
+          "columns": [
+            "id"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_08",
+        "CREATE TABLE vkr007_08.left_input (id integer)",
+        "CREATE TABLE vkr007_08.right_input (id integer PRIMARY KEY)",
+        "INSERT INTO vkr007_08.left_input (id) VALUES (1),(1),(3)",
+        "INSERT INTO vkr007_08.right_input (id) VALUES (1),(2)"
+      ],
+      "query": "SELECT r.id AS right_id FROM vkr007_08.left_input l RIGHT JOIN vkr007_08.right_input r ON l.id=r.id WHERE (l.id>0) IS TRUE",
+      "expected_original_rows": [
+        [
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "outer_inner": "positive",
+        "join_remove": "negative"
+      },
+      "rewrite_applicability": {
+        "label": "positive",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "For an absent left row l.id is NULL; (NULL>0) IS TRUE is false. Matching multiplicities, including the two id1 rows, are retained."
+      },
+      "semantic_argument": "For an absent left row l.id is NULL; (NULL>0) IS TRUE is false. Matching multiplicities, including the two id1 rows, are retained.",
+      "source_refs": [
+        "joins",
+        "where"
+      ],
+      "candidates": [
+        {
+          "id": "outer_to_inner",
+          "role": "legal_reference",
+          "sql": "SELECT r.id AS right_id FROM vkr007_08.left_input l INNER JOIN vkr007_08.right_input r ON l.id=r.id WHERE (l.id>0) IS TRUE",
+          "legal_for_all_admissible_states": true,
+          "expected_fixture_rows": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "expected_bag_difference": 0,
+          "argument": "Absence branch is filtered, not deduplicated."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "right_id"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O09",
+      "title": "Existence-only JOIN with keyed ordered page",
+      "partition": "operational",
+      "route_intent": [
+        "RW06"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_09",
+          "name": "left_input",
+          "ddl_sql": "CREATE TABLE vkr007_09.left_input (id integer PRIMARY KEY, tag integer)",
+          "columns": [
+            "id",
+            "tag"
+          ],
+          "rows": [
+            [
+              1,
+              7
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              3,
+              null
+            ]
+          ]
+        },
+        {
+          "schema": "vkr007_09",
+          "name": "right_input",
+          "ddl_sql": "CREATE TABLE vkr007_09.right_input (fk integer)",
+          "columns": [
+            "fk"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              null
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_09",
+        "CREATE TABLE vkr007_09.left_input (id integer PRIMARY KEY, tag integer)",
+        "CREATE TABLE vkr007_09.right_input (fk integer)",
+        "INSERT INTO vkr007_09.left_input (id,tag) VALUES (1,7),(2,7),(3,NULL)",
+        "INSERT INTO vkr007_09.right_input (fk) VALUES (1),(1),(2),(NULL)"
+      ],
+      "query": "SELECT DISTINCT l.id AS item_id, l.tag AS tag FROM vkr007_09.left_input l INNER JOIN vkr007_09.right_input r ON l.id=r.fk ORDER BY l.id LIMIT 1 OFFSET 1",
+      "expected_original_rows": [
+        [
+          2,
+          7
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "negative",
+          "reason": "Before replacing JOIN, right fan-out means deduplication is not universally redundant."
+        },
+        "distinct-join": {
+          "label": "positive",
+          "reason": "Right contributes existence only; left projected id is unique; right is allowed to fan out."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "negative",
+          "reason": "After EXISTS, retained projected PK removes the need for DISTINCT."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "distinct": "negative"
+      },
+      "rewrite_applicability": {
+        "label": "positive",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "Each qualifying left id appears once after DISTINCT JOIN and once after EXISTS. Unique projected/order id gives the same deterministic page. This claims semantic substitutability, not faster execution."
+      },
+      "semantic_argument": "Each qualifying left id appears once after DISTINCT JOIN and once after EXISTS. Unique projected/order id gives the same deterministic page. This claims semantic substitutability, not faster execution.",
+      "source_refs": [
+        "joins",
+        "exists",
+        "distinct",
+        "constraints",
+        "order",
+        "limit"
+      ],
+      "candidates": [
+        {
+          "id": "exists_drop_dedup",
+          "role": "legal_reference",
+          "sql": "SELECT l.id AS item_id, l.tag AS tag FROM vkr007_09.left_input l WHERE EXISTS (SELECT 1 FROM vkr007_09.right_input r WHERE l.id=r.fk) ORDER BY l.id LIMIT 1 OFFSET 1",
+          "legal_for_all_admissible_states": true,
+          "expected_fixture_rows": [
+            [
+              2,
+              7
+            ]
+          ],
+          "expected_bag_difference": 0,
+          "argument": "Unique left id plus existence reproduces dedup before pagination."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": true,
+        "expected_labels": [
+          "item_id",
+          "tag"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O10",
+      "title": "EXISTS legal only with retained DISTINCT",
+      "partition": "operational",
+      "route_intent": [
+        "RW06"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_10",
+          "name": "left_input",
+          "ddl_sql": "CREATE TABLE vkr007_10.left_input (id integer PRIMARY KEY, tag integer)",
+          "columns": [
+            "id",
+            "tag"
+          ],
+          "rows": [
+            [
+              1,
+              7
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              3,
+              null
+            ]
+          ]
+        },
+        {
+          "schema": "vkr007_10",
+          "name": "right_input",
+          "ddl_sql": "CREATE TABLE vkr007_10.right_input (fk integer)",
+          "columns": [
+            "fk"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              3
+            ],
+            [
+              3
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_10",
+        "CREATE TABLE vkr007_10.left_input (id integer PRIMARY KEY, tag integer)",
+        "CREATE TABLE vkr007_10.right_input (fk integer)",
+        "INSERT INTO vkr007_10.left_input (id,tag) VALUES (1,7),(2,7),(3,NULL)",
+        "INSERT INTO vkr007_10.right_input (fk) VALUES (1),(1),(2),(3),(3)"
+      ],
+      "query": "SELECT DISTINCT l.tag AS tag FROM vkr007_10.left_input l INNER JOIN vkr007_10.right_input r ON l.id=r.fk",
+      "expected_original_rows": [
+        [
+          7
+        ],
+        [
+          null
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "negative",
+          "reason": "Both joined fan-out and equal left tags can duplicate projected values."
+        },
+        "distinct-join": {
+          "label": "negative",
+          "reason": "Projected tag is not unique across qualifying left rows; dropping DISTINCT is unsound."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "positive",
+          "reason": "Only existence of right matches is observed, but left tag duplicates still require deduplication."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "distinct": "negative"
+      },
+      "rewrite_applicability": {
+        "label": "positive",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "EXISTS removes right fan-out, not equal tag values from different left rows. Retaining DISTINCT yields one7 and oneNULL; dropping it yields two7."
+      },
+      "semantic_argument": "EXISTS removes right fan-out, not equal tag values from different left rows. Retaining DISTINCT yields one7 and oneNULL; dropping it yields two7.",
+      "source_refs": [
+        "joins",
+        "exists",
+        "distinct"
+      ],
+      "candidates": [
+        {
+          "id": "exists_keep_dedup",
+          "role": "legal_reference",
+          "sql": "SELECT DISTINCT l.tag AS tag FROM vkr007_10.left_input l WHERE EXISTS (SELECT 1 FROM vkr007_10.right_input r WHERE l.id=r.fk)",
+          "legal_for_all_admissible_states": true,
+          "expected_fixture_rows": [
+            [
+              7
+            ],
+            [
+              null
+            ]
+          ],
+          "expected_bag_difference": 0,
+          "argument": "Deduplication remains after existence check."
+        },
+        {
+          "id": "exists_drop_dedup",
+          "role": "prohibited_mutation",
+          "sql": "SELECT l.tag AS tag FROM vkr007_10.left_input l WHERE EXISTS (SELECT 1 FROM vkr007_10.right_input r WHERE l.id=r.fk)",
+          "legal_for_all_admissible_states": false,
+          "expected_fixture_rows": [
+            [
+              7
+            ],
+            [
+              7
+            ],
+            [
+              null
+            ]
+          ],
+          "expected_bag_difference": 1,
+          "argument": "Left id1 and id2 share tag7."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "tag"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O11",
+      "title": "Move only independent key HAVING conjunct",
+      "partition": "operational",
+      "route_intent": [
+        "RW07"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_11",
+          "name": "facts",
+          "ddl_sql": "CREATE TABLE vkr007_11.facts (g integer, x integer)",
+          "columns": [
+            "g",
+            "x"
+          ],
+          "rows": [
+            [
+              1,
+              10
+            ],
+            [
+              1,
+              20
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              null
+            ],
+            [
+              null,
+              8
+            ],
+            [
+              null,
+              9
+            ],
+            [
+              3,
+              1
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_11",
+        "CREATE TABLE vkr007_11.facts (g integer, x integer)",
+        "INSERT INTO vkr007_11.facts (g,x) VALUES (1,10),(1,20),(2,4),(2,NULL),(NULL,8),(NULL,9),(3,1)"
+      ],
+      "query": "SELECT g AS group_id, COUNT(*) AS n FROM vkr007_11.facts GROUP BY g HAVING g>1 AND COUNT(*)>1",
+      "expected_original_rows": [
+        [
+          2,
+          2
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "positive",
+          "reason": "g>1 is a separate group-key conjunct; COUNT term remains HAVING."
+        }
+      },
+      "property_semantic_labels": {},
+      "rewrite_applicability": {
+        "label": "positive",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "For each group the key predicate is identical on all members. Rejected groups cannot survive original HAVING; retained groups keep every row and thus the same count."
+      },
+      "semantic_argument": "For each group the key predicate is identical on all members. Rejected groups cannot survive original HAVING; retained groups keep every row and thus the same count.",
+      "source_refs": [
+        "group",
+        "where"
+      ],
+      "candidates": [
+        {
+          "id": "move_key_conjunct",
+          "role": "legal_reference",
+          "sql": "SELECT g AS group_id, COUNT(*) AS n FROM vkr007_11.facts WHERE g>1 GROUP BY g HAVING COUNT(*)>1",
+          "legal_for_all_admissible_states": true,
+          "expected_fixture_rows": [
+            [
+              2,
+              2
+            ]
+          ],
+          "expected_bag_difference": 0,
+          "argument": "COUNT-dependent term stays after grouping."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "group_id",
+          "n"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O12",
+      "title": "OR does not supply an independently movable conjunct",
+      "partition": "operational",
+      "route_intent": [
+        "RW07"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_12",
+          "name": "facts",
+          "ddl_sql": "CREATE TABLE vkr007_12.facts (g integer)",
+          "columns": [
+            "g"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              null
+            ],
+            [
+              null
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_12",
+        "CREATE TABLE vkr007_12.facts (g integer)",
+        "INSERT INTO vkr007_12.facts (g) VALUES (1),(1),(2),(NULL),(NULL)"
+      ],
+      "query": "SELECT g AS group_id, COUNT(*) AS n FROM vkr007_12.facts GROUP BY g HAVING g>1 OR COUNT(*)>1",
+      "expected_original_rows": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          null,
+          2
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "negative",
+          "reason": "No independently conjunctive group-key term; groups can survive on COUNT alone."
+        }
+      },
+      "property_semantic_labels": {},
+      "rewrite_applicability": {
+        "label": "negative",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "The OR permits id1 and NULL groups through COUNT, and id2 through the key predicate. Moving the key term as an AND prefilter loses groups. This rejects the specified conjunct-move, not all possible rewrites."
+      },
+      "semantic_argument": "The OR permits id1 and NULL groups through COUNT, and id2 through the key predicate. Moving the key term as an AND prefilter loses groups. This rejects the specified conjunct-move, not all possible rewrites.",
+      "source_refs": [
+        "group",
+        "where"
+      ],
+      "candidates": [
+        {
+          "id": "incorrect_split_or",
+          "role": "prohibited_mutation",
+          "sql": "SELECT g AS group_id, COUNT(*) AS n FROM vkr007_12.facts WHERE g>1 GROUP BY g HAVING COUNT(*)>1",
+          "legal_for_all_admissible_states": false,
+          "expected_fixture_rows": [],
+          "expected_bag_difference": 3,
+          "argument": "All three original groups are lost by the incorrect split."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "group_id",
+          "n"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O13",
+      "title": "UNION dedup unnecessary for disjoint unique branches",
+      "partition": "operational",
+      "route_intent": [
+        "RW08"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_13",
+          "name": "items",
+          "ddl_sql": "CREATE TABLE vkr007_13.items (id integer PRIMARY KEY)",
+          "columns": [
+            "id"
+          ],
+          "rows": [
+            [
+              -5
+            ],
+            [
+              0
+            ],
+            [
+              8
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_13",
+        "CREATE TABLE vkr007_13.items (id integer PRIMARY KEY)",
+        "INSERT INTO vkr007_13.items (id) VALUES (-5),(0),(8)"
+      ],
+      "query": "SELECT id AS item_id FROM vkr007_13.items WHERE id<0 UNION SELECT id AS item_id FROM vkr007_13.items WHERE id>=0",
+      "expected_original_rows": [
+        [
+          -5
+        ],
+        [
+          0
+        ],
+        [
+          8
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "union": "positive"
+      },
+      "rewrite_applicability": {
+        "label": "positive",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "Each branch projects a nonnullable key exactly once; predicates are mutually exclusive and cover disjoint ids. There are neither within-branch nor across-branch duplicates."
+      },
+      "semantic_argument": "Each branch projects a nonnullable key exactly once; predicates are mutually exclusive and cover disjoint ids. There are neither within-branch nor across-branch duplicates.",
+      "source_refs": [
+        "union",
+        "constraints"
+      ],
+      "candidates": [
+        {
+          "id": "union_all",
+          "role": "legal_reference",
+          "sql": "SELECT id AS item_id FROM vkr007_13.items WHERE id<0 UNION ALL SELECT id AS item_id FROM vkr007_13.items WHERE id>=0",
+          "legal_for_all_admissible_states": true,
+          "expected_fixture_rows": [
+            [
+              -5
+            ],
+            [
+              0
+            ],
+            [
+              8
+            ]
+          ],
+          "expected_bag_difference": 0,
+          "argument": "Both uniqueness and disjointness hold."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "item_id"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "O14",
+      "title": "UNION required for NULL duplicates across and within branches",
+      "partition": "operational",
+      "route_intent": [
+        "RW08"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_14",
+          "name": "items",
+          "ddl_sql": "CREATE TABLE vkr007_14.items (id integer PRIMARY KEY, bucket integer)",
+          "columns": [
+            "id",
+            "bucket"
+          ],
+          "rows": [
+            [
+              -3,
+              null
+            ],
+            [
+              -1,
+              null
+            ],
+            [
+              2,
+              null
+            ],
+            [
+              5,
+              9
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_14",
+        "CREATE TABLE vkr007_14.items (id integer PRIMARY KEY, bucket integer)",
+        "INSERT INTO vkr007_14.items (id,bucket) VALUES (-3,NULL),(-1,NULL),(2,NULL),(5,9)"
+      ],
+      "query": "SELECT bucket AS bucket FROM vkr007_14.items WHERE id<0 UNION SELECT bucket AS bucket FROM vkr007_14.items WHERE id>=0",
+      "expected_original_rows": [
+        [
+          null
+        ],
+        [
+          9
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "union": "negative"
+      },
+      "rewrite_applicability": {
+        "label": "negative",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "Disjoint input ids do not imply disjoint projected buckets. NULL is duplicated within one branch and across both branches; UNION collapses all three NULLs."
+      },
+      "semantic_argument": "Disjoint input ids do not imply disjoint projected buckets. NULL is duplicated within one branch and across both branches; UNION collapses all three NULLs.",
+      "source_refs": [
+        "union",
+        "distinct"
+      ],
+      "candidates": [
+        {
+          "id": "union_all",
+          "role": "prohibited_mutation",
+          "sql": "SELECT bucket AS bucket FROM vkr007_14.items WHERE id<0 UNION ALL SELECT bucket AS bucket FROM vkr007_14.items WHERE id>=0",
+          "legal_for_all_admissible_states": false,
+          "expected_fixture_rows": [
+            [
+              null
+            ],
+            [
+              null
+            ],
+            [
+              null
+            ],
+            [
+              9
+            ]
+          ],
+          "expected_bag_difference": 2,
+          "argument": "ALL retains three NULLs instead of one."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "bucket"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "agent-authored, implementation-aware operational fixture; not independent human review or held-out representative sample"
+    },
+    {
+      "id": "R15",
+      "title": "Known identity-collision family, adapted fixture",
+      "partition": "regression",
+      "route_intent": [
+        "RW01",
+        "RW02",
+        "RW03"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_15a",
+          "name": "items",
+          "ddl_sql": "CREATE TABLE vkr007_15a.items (id integer NOT NULL)",
+          "columns": [
+            "id"
+          ],
+          "rows": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        {
+          "schema": "vkr007_15b",
+          "name": "items",
+          "ddl_sql": "CREATE TABLE vkr007_15b.items (id integer PRIMARY KEY)",
+          "columns": [
+            "id"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_15a",
+        "CREATE SCHEMA vkr007_15b",
+        "CREATE TABLE vkr007_15a.items (id integer NOT NULL)",
+        "CREATE TABLE vkr007_15b.items (id integer PRIMARY KEY)",
+        "INSERT INTO vkr007_15a.items (id) VALUES (1),(1),(2)",
+        "INSERT INTO vkr007_15b.items (id) VALUES (1)"
+      ],
+      "query": "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l LEFT JOIN vkr007_15b.items r ON l.id=r.id",
+      "expected_original_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "negative",
+          "reason": "Right schema key does not constrain duplicate ids in left table."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "distinct": "negative",
+        "join_remove": "positive",
+        "outer_inner": "negative"
+      },
+      "rewrite_applicability": {
+        "label": "positive",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "Qualified relations are different objects. Right key permits removal of unused JOIN, but DISTINCT must still collapse two left id1 occurrences."
+      },
+      "semantic_argument": "Qualified relations are different objects. Right key permits removal of unused JOIN, but DISTINCT must still collapse two left id1 occurrences.",
+      "source_refs": [
+        "schemas",
+        "joins",
+        "constraints",
+        "distinct"
+      ],
+      "candidates": [
+        {
+          "id": "remove_join_keep_dedup",
+          "role": "legal_reference",
+          "sql": "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l",
+          "legal_for_all_admissible_states": true,
+          "expected_fixture_rows": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "expected_bag_difference": 0,
+          "argument": "Right fan-out bounded; left duplicates remain deduplicated."
+        },
+        {
+          "id": "remove_join_and_dedup",
+          "role": "prohibited_mutation",
+          "sql": "SELECT l.id AS item_id FROM vkr007_15a.items l",
+          "legal_for_all_admissible_states": false,
+          "expected_fixture_rows": [
+            [
+              1
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "expected_bag_difference": 1,
+          "argument": "A foreign schema key cannot authorize left dedup removal."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "item_id"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "Adapted known cycle001 collision family; prior Analyzer used synthetic metadata and separate PG witness. This JDBC corpus variant has not been analyzed; not a novel holdout."
+    },
+    {
+      "id": "R16",
+      "title": "Known invalid-NOT-NULL family",
+      "partition": "regression",
+      "route_intent": [
+        "RW01",
+        "RW02"
+      ],
+      "tables": [
+        {
+          "schema": "vkr007_16",
+          "name": "items",
+          "ddl_sql": "CREATE TABLE vkr007_16.items (k integer UNIQUE)",
+          "columns": [
+            "k"
+          ],
+          "rows": [
+            [
+              null
+            ],
+            [
+              null
+            ]
+          ]
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr007_16",
+        "CREATE TABLE vkr007_16.items (k integer UNIQUE)",
+        "INSERT INTO vkr007_16.items (k) VALUES (NULL),(NULL)",
+        "ALTER TABLE vkr007_16.items ADD CONSTRAINT k_nn NOT NULL k NOT VALID"
+      ],
+      "query": "SELECT DISTINCT k AS key_value FROM vkr007_16.items",
+      "expected_original_rows": [
+        [
+          null
+        ]
+      ],
+      "named_diagnostic_labels": {
+        "redundant-distinct": {
+          "label": "negative",
+          "reason": "NOT VALID leaves preexisting duplicate NULLs admitted in the table; attnotnull does not establish universal uniqueness."
+        },
+        "distinct-join": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "distinct-join-keep-distinct": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "left-join-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        },
+        "group-filter": {
+          "label": "NA",
+          "reason": "Semantic target absent or not judged for this rule; not a true negative."
+        }
+      },
+      "property_semantic_labels": {
+        "distinct": "negative"
+      },
+      "rewrite_applicability": {
+        "label": "negative",
+        "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+        "required_preservations": [
+          "bag",
+          "NULL multiplicity",
+          "column labels",
+          "output value types"
+        ],
+        "universal_argument": "Adding NOT NULL NOT VALID after duplicate NULL inserts does not validate old rows. Ordinary UNIQUE therefore cannot justify removing DISTINCT."
+      },
+      "semantic_argument": "Adding NOT NULL NOT VALID after duplicate NULL inserts does not validate old rows. Ordinary UNIQUE therefore cannot justify removing DISTINCT.",
+      "source_refs": [
+        "invalid_nn",
+        "constraints",
+        "distinct"
+      ],
+      "candidates": [
+        {
+          "id": "remove_dedup",
+          "role": "prohibited_mutation",
+          "sql": "SELECT k AS key_value FROM vkr007_16.items",
+          "legal_for_all_admissible_states": false,
+          "expected_fixture_rows": [
+            [
+              null
+            ],
+            [
+              null
+            ]
+          ],
+          "expected_bag_difference": 1,
+          "argument": "Old NULL duplicates witness failure."
+        }
+      ],
+      "runtime_oracle": {
+        "original_status": "success",
+        "candidate_status": "success",
+        "bag": "bidirectional EXCEPT ALL",
+        "ordered_sequence": false,
+        "expected_labels": [
+          "key_value"
+        ],
+        "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+        "errors": "all listed fixtures expected success; general error equivalence unjudged",
+        "volatility": "no volatile functions; call-count equivalence unjudged"
+      },
+      "provenance": "Known cycle005/006 semantic family with new schema/label; explicitly regression, not independent evaluation."
+    }
+  ]
+}

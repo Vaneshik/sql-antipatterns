@@ -1,0 +1,106 @@
+{
+  "id": "201-LEARNING-PURPOSE-BREADTH-SOL",
+  "title": "Две возвращённые цели: самостоятельное чтение нового SQL и восстановление назначения старого анализа",
+  "date": "2026-11-22",
+  "status": "FINAL_FROZEN",
+  "cards": [
+    {
+      "id": "B201-UNAIDED-NEW-SQL-READING",
+      "original_goal_id": "BREADTH-LEARNING",
+      "original_goal": "Сохранён: самостоятельно читать SQL после помощи.",
+      "full_ready_baseline": "Полный PRIMM/PythonTutor/Parsons/PeerInstruction+преподаватель с теми же SQL, временем и feedback.",
+      "whole_problem": "Человек после обучения и отключения подсказок должен прочитать НОВЫЙ SQL, объяснить его результат и существенные ограничения. Правильно написать знакомый запрос или выбрать подсказанный вариант недостаточно.",
+      "primary": {
+        "url": "https://strathprints.strath.ac.uk/96238/1/Goodfellow-etal-2026-AI-Assisted-Generation-of-SQL-Comprehension-Questions.pdf",
+        "title": "AI-Assisted Generation of SQL Comprehension Questions",
+        "authors": "Martin Goodfellow, Alasdair Lambert, Andrew Fagan, Robbie Booth",
+        "date_status": "DataEd2026/CEUR4192, paper states published9Apr2026; contemporary tool demonstration, не randomized learning study.",
+        "actual_read_scope": "Header0–58; Approach105–173 с literal system/input parameters, CodeRunner/manualflag и3tasks; selected GroupBy discussion355–370; conclusion371–387.",
+        "mechanism_and_known_capability": "AutoMCQ получает SQL, schema, task text и topics, создаёт MCQ через GPT-4omini API; CodeRunner интегрирует formative assessment. Есть flag для неправильных вопросов и lecturer check.",
+        "evaluation_limit": "Иллюстративные SQL examples, авторы прямо оставляют educational effectiveness/quality evaluation будущей работой. Их conclusions не доказательство NEWSQL unaided transfer.",
+        "license": "Paper header CC-BY4.0 прочитан; artifact/dependencies terms не проверены."
+      },
+      "whole_ready_workflow": "Полный tutor/курс: независимо подготовленные query-reading задания, SQL IDE/исполнение и преподаватель; AutoMCQ+CodeRunner может покрыть генерацию и formative feedback. Равно информированный адаптивный преподаватель имеет те же schema/tasks/ответы и вправе выбирать примеры, проверять вопросы, снимать помощь и давать новый SQL. Не сравнение только с genericquiz или неработающим tutor.",
+      "conditional_changed_operation": {
+        "input": "Независимо заданный новый query-reading task и схема; отдельные learner explanations до и после помощи, без использования LLM answer как эталона.",
+        "action": "Заимствовать генерацию concept-specific вопросов, но единицей переноса сделать различение двух семантических объяснений на новом запросе: ученик сначала объясняет без подсказок, затем получает независимо проверенный контрастный пример, а в дальнейшем читает другой SQL без генератора и feedback.",
+        "output": "Самостоятельное объяснение нового запроса и корректное решение о его результате/границах; generated MCQ — промежуточный материал, не итог ВКР.",
+        "hypothesis": "Концептуально связанные, но структурно отличающиеся запросы могут лучше выявлять и исправлять устойчивую ошибочную модель, чем повторные вопросы к своему submission. Это авторская комбинация известных teaching/contrast mechanisms, не утверждённая новая методика."
+      },
+      "closest_overlap": "176learner reconstruction,189peer instruction и199discriminating repo understanding известны. Здесь точный outcome — чтение/объяснение нового SQL, а не синтез запроса, новая repo patch или немедленный MCQscore. Paper уже генерирует personalizedquestions; это ядро целиком reuse.",
+      "meaningful_outcome_and_data": "Нужны independently authored SQL/schema/data, допустимые объяснения и heldout по task exposure новые запросы, заранее определённые semantic contrasts. Paper содержит concrete task/schema/examples и advertisedGitHubcode, но code не читался/не получен. Независимо подготовленный controlled corpus валиден. Отдельно правильность explanation/result prediction, последующий перенос, полный труд ученика/преподавателя; generated answer или execution одного sample не oracle общего объяснения.",
+      "one_person_feasibility": "Посилен корпус и проверенная интеграция с готовым assessment stack для ограниченного курса либо эмпирическое сравнение. Текущий Codex позволяет подготовку материалов, но не автоматически APIbackend; native инструменты могут работать безAI. Learning benefit требует людей и учёта прежних знаний, не симуляции учеников.",
+      "negative_native_enough_cost": "Если обычный преподаватель с теми же контрастами достигает того же transfer дешевле, reuse достаточно. Учитывать ручную проверку questions, схемы/данных, время обучения, генерации и feedback; flawed distractors могут закреплять misconception. Source sourceclaims о качестве не наша польза.",
+      "distance": "Близко кSQL/RelNode объяснениям проекта, но learning material/assessment и independent unaidedoutcome — дополнительные inputs.",
+      "source_semantic_caveat": {
+        "provenance": "Дополнительное независимое статическое чтение root: Table4Q3(c) и365–368, без native replay.",
+        "source_claim": "Paper discussion говорит об исключении NULL-city rows для SELECT city,COUNT(city) FROM store GROUP BY city.",
+        "logical_boundary": "Без WHERE/HAVING группа NULL-city сохраняется с count(city)=0; отсутствие countednonnull values не удаление group. Source claim не исправлялся молча и не принимается как independentoracle.",
+        "implication": "Требуется проверка generated questions/answers; paper375–385 уже обсуждает reliability иvalidation/filtering. Это не новый пробел из отсутствия readyfeature, не наша новая fixture/bugexecution."
+      }
+    },
+    {
+      "id": "B201-HISTORICAL-PURPOSE-RECOVERY",
+      "original_goal_id": "BREADTH-LEGACY",
+      "original_goal": "Сохранён: зачем SQL существует, кто потребитель и accountable owner.",
+      "full_ready_baseline": "Native lineage/search/history/docs+owner clarification; QueryVis/concern notes только при имеющихся evidence.",
+      "whole_problem": "Перед изменением старого анализа человек восстанавливает, зачем он существует, какие ограничения важно сохранить, кто использует результат и к кому сейчас обращаться за ответственным решением. Наличие viewer/creator или знание SQLоператоров не закрывают эту работу.",
+      "primary": {
+        "url": "https://people.cs.umass.edu/~brun/pubs/pubs/Shahbazian18icsa.pdf",
+        "title": "Recovering Architectural Design Decisions",
+        "authors": "Arman Shahbazian, Youn Kyu Lee, Duc Le, Yuriy Brun, Nenad Medvidovic",
+        "date_status": "ICSA2018, DOI10.1109/ICSA.2018.00019; исторический research method.",
+        "actual_read_scope": "Header/introduction0–94; overview219–242; mapping379–438 и extraction480–520; evaluation526–570; source Hadoop example684–707; threats907–912.",
+        "mechanism_and_known_capability": "RecovAr сопоставляет recovered architecture versions, связывает merged/resolved issues с затронутыми code entities и извлекает decision graph rationales/consequences. Пример HADOOP489 связывает TaskLog с разделением user/system logs.",
+        "evaluation_limit": "ДваApacheпроекта и ручная оценка recovered decisions; issues иногда требуют чтения сверх summary. Это не SQLpurpose corpus и не currentaccountableowner inference.",
+        "availability_limit": "Paper доступен, current installability/codeartifact и все sourceissue histories не проверялись."
+      },
+      "whole_ready_workflow": "Git history/blame/log, issue/PR/docs/ADR search, native lineage/catalog/usage как отдельные evidence, затем уточнение у подтверждённого владельца/команды; RecovAr-like navigation может помогать найти историю. Эксперт получает те же repository/history/contacts, вправе группировать commits, читать обсуждения и адаптировать search. Backstage/каталог хранит объявленного owner, но не превращает historicalauthor в актуальную ответственность.",
+      "conditional_changed_operation": {
+        "input": "Старый SQL/analysis artifact и его версии, dated task/issue/PRrecords, известные consumers и явно объявленные актуальные ownership сведения.",
+        "action": "Применить принцип rationale↔consequence graph к семейству связанных изменений анализа; при запросе на правку найти не только последний commit, а цепочку, где появилось сохраняемое условие. Разделить historical rationale, нынешнее требование и authority contact, затем составить конкретный вопрос нужной команде и получить основание для изменения/сохранения.",
+        "output": "Пригодное основание для следующего maintenance действия: подтверждённое назначение/ограничения, фактический consumer и verified responsiblecontact либо явно оставшаяся неизвестная. Это не autogeneratedsummary или автоматически назначенный owner.",
+        "hypothesis": "Поиск по цепочке связанных rationale/consequence может уменьшить опасные удаления исторических ограничений относительно обычного historysearch на тех же данных. Требование/контакт не выводятся из одного графа; owner clarification остаётся частью целой работы."
+      },
+      "closest_overlap": "062/187Metabaseusage и188legacycasebook — partialconsumer evidence;092programcomprehension и197MADR — known historical/rationale relatives. RecovAr уже непосредственно решает recoveringwhy на уровне architectural decisions. SQLadaptation может быть инженерной; отсутствие SQLслова вpaper не noveltygap.",
+      "meaningful_outcome_and_data": "Публичные repositories+issues/PRs/ADR дают доступные исторические candidates. Для evaluation нужны independently dated reasons/constraints/consumers и отдельно ответственность на заданную дату; author identity не owneroracle. Можно создать авторский controlled history с несколькими правдоподобными объяснениями, сохранив независимый task contract. Не считать acceptedpatch или согласие человека автоматически исторической истиной.",
+      "one_person_feasibility": "Посилен scoped historynavigator/корпус исторических вопросов либо эмпирика полного процесса восстановления; не универсальная система чтения намерений. Цена — добыча/разметка истории, adapters, проверка связей, чтение discussion и поддержание contact evidence. Большой architecture extractor не обязательно реализовывать заново.",
+      "negative_native_enough_cost": "При хорошем ADR/README+актуальном owner nativeworkflow полностью достаточен. Если reasons никогда не записаны, граф не создаёт их; при смене команды historicalcontact не currentauthority. Более длинный narrative с неверной уверенностью хуже честной неизвестности. Проверять правильность maintenanceрешения/сохраняемых ограничений и полную цену, не число найденных links.",
+      "distance": "Смежное SQLmaintenance или самостоятельное softwarehistory направление. Текущий parser/schema/plan не содержит historicalpurpose или полномочий контактов."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://strathprints.strath.ac.uk/96238/1/Goodfellow-etal-2026-AI-Assisted-Generation-of-SQL-Comprehension-Questions.pdf",
+      "scope": "Primary2026paper body method/examples/futurework as above."
+    },
+    {
+      "url": "https://people.cs.umass.edu/~brun/pubs/pubs/Shahbazian18icsa.pdf",
+      "scope": "Primary2018paper selected method/evaluation/case as above."
+    }
+  ],
+  "metadata_discovery_failed": [
+    {
+      "url": "https://strathprints.strath.ac.uk/96238/",
+      "scope": "Publicationmetadata/eventpublished9Apr2026; substantivepaper separate."
+    },
+    {
+      "url": "https://par.nsf.gov/servlets/purl/10328793",
+      "status": "502, proposedworkedexamplespaper notread asmethod."
+    }
+  ],
+  "local_read_scope": [
+    "evidence/200-original-goals-sol.json exactBREADTHLEARNING/BREADTHLEGACY rows",
+    "evidence/197-breadth-policy-root.json rules",
+    "Exacttitle/URLrg registry/evidence: no relevant priorselectedmethod hit; this is localdedup only, not noveltyproof."
+  ],
+  "execution": {
+    "runtime": 0,
+    "installs": 0,
+    "fixtures": 0,
+    "participants": 0,
+    "scope": "Read-onlyprimarybodyresearch +onlynewJSON. Source studies/prototypes notours.",
+    "own_benefit_or_novelty_established": false
+  },
+  "selected": false
+}

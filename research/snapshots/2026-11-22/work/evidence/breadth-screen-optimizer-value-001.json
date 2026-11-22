@@ -1,0 +1,165 @@
+{
+  "id": "BREADTH-SCREEN-OPTIMIZER-VALUE-001",
+  "at": "2026-11-22T01:26:54.300467+00:00",
+  "status": "three_family_firstscreen_no_runtime_or_benchmark",
+  "cards": [
+    {
+      "id": "V1-unused-left-join",
+      "exact_task": "Given SELECT only left-side values from L LEFT JOIN R ON equality, decide whether to remove unused right join and whether that changes actual execution work. Must preserve left occurrence multiplicity; right-match uniqueness matters even if no R column projected.",
+      "possible_user_actions": [
+        "Keep SQL because engine already removes the join.",
+        "Simplify SQL for readability with explicit non-performance label if semantics established.",
+        "Inspect missing/invalid uniqueness or extra ON/WHERE conditions before considering rewrite."
+      ],
+      "engine_baseline": "Actual PG18.6 plans for013O04-derived10k/50k controls already contain one Seq Scan for original and emitted.010 establishes selectedCalcite simplification capability for other cases (O01/O13), not evidence for this leftjoin; do not conflate them.",
+      "logical_RelNode_can_know": [
+        "Join type/condition, used outputs and scan occurrences; imported keys/nullability may justify no multiplication when right side at most one match.",
+        "Can propose a semantic simplification under explicit valid metadata."
+      ],
+      "logical_RelNode_cannot_know": [
+        "Whether PostgreSQL already eliminates join in current physicalplan, its optimizer version/configuration or actual cost.",
+        "Client latency or workload importance; correctness of imported metadata under real catalog/lifetime if not independently bound."
+      ],
+      "evidence": {
+        "measured_local": [
+          {
+            "path": "reports/013.md; experiments/013/summary.json",
+            "fact": "Bothcontrols show sameSeqScan/cardinality/rootbuffers; pairedexecutor deltas range acrosszero and slowerpairs exist. No gain attributedtojoinrewrite; client/analysis costnotmeasured."
+          }
+        ],
+        "author_claimed": [],
+        "unknown": [
+          "Other LEFT JOIN shapes/engines/data distributions; optimizer assumptions under invalid/deferred keys; full end-to-end cost."
+        ]
+      },
+      "own_useful_decision": "Return already-solved-for-this-plan, suppress performance recommendation, optionally offer readability simplification after semantic premise check. This is evidence-aware triage, not a new optimization method.",
+      "cheapest_next_data": "Existing013before/afterphysicalplans andcatalogpremises suffice to screen these cases. For a new query ask exact SQL+current schema/keystatus+engineversion and oneEXPLAINplan before anyperformanceclaim; no newbenchmarkrequired.",
+      "risks": [
+        "A join can be semantically removable yet alreadyphysicallyremoved.",
+        "Unusedcolumnpatternalone doesnotruleout rightduplicate multiplication.",
+        "Treating010O13UNIONresult as evidence forLEFTJOIN would mixfamilies."
+      ],
+      "initial_triage": {
+        "correctness_risk": "If actualrightuniqueness/identity/context unestablished.",
+        "already_solved": "Supported for013boundedcontrols.",
+        "evidence_needed": "Fornewplan/context.",
+        "candidate_benefit": "Only ifcurrentphysicaljoin remainsandcostevidence indicatesrelevance; noneclaimedhere."
+      }
+    },
+    {
+      "id": "V2-correlated-aggregate-subquery",
+      "exact_task": "For scalar correlated aggregation such as rows whose value equals per-key MIN, decide whether explicit grouped-join rewrite would help current engine without changing NULL/emptygroup/multiplerow/error semantics.",
+      "possible_user_actions": [
+        "Keep readable correlated form when engine decorrelates.",
+        "Inspect physicalplan for repeated SubPlan work on current PostgreSQL.",
+        "Consider explicit grouped-join/semijoin only with exact scalar/aggregate semantics and current-cost evidence."
+      ],
+      "engine_baseline": "DuckDB officialblog describes automaticdecorrelation; this already challenges a generic correlated-subquery-is-slow warning. CurrentPGcapability for a selectedquery/version isunknown here, not inferredfrom2023crossengineexample.",
+      "logical_RelNode_can_know": [
+        "Correlation references and aggregate/grouping shape where parser/converter exposes them.",
+        "Some semantic constraints on empty groups, equalityNULL and duplicated groups, under explicit typed representation."
+      ],
+      "logical_RelNode_cannot_know": [
+        "Howbackenddecorrelates/plansactualSQL; logicalCorrelate doesnotprove repeatedphysicalexecution.",
+        "Parameter/selectivity/runtimefrequency or whethersubqueryengine-specificerrorbehavior matchesrewrite."
+      ],
+      "evidence": {
+        "measured_local": [],
+        "author_claimed": [
+          {
+            "url": "https://duckdb.org/2023/05/26/correlated-subqueries-in-sql",
+            "fact": "Official2023article explainsdecorrelation and supplies plan/performanceexamples. These are authorreported results for theirsetup, not locallyreproduced orcurrentPGtimings."
+          }
+        ],
+        "source_fixtures": [
+          {
+            "url": "https://github.com/duckdb/duckdb/blob/main/test/sql/subquery/scalar/test_complex_correlated_subquery.test",
+            "fact": "Previouslyread publicDDL/query/expected-resultfixtures showcomplexcorrelationcontracts; theyarecorrectnessfixtures, not evidence ofperformancebenefit."
+          }
+        ],
+        "unknown": [
+          "CurrentPGplan/cost for exactcandidate; source-to-PGdialectadaptation; workload-frequency andcorrelatedselectivity; end-to-endbenefit."
+        ]
+      },
+      "own_useful_decision": "Classify correlation as evidence-needed rather thanantipatternbydefault; ifplanalreadydecorrelated markalready-solved, if repeatedphysicalwork remains exposecandidatebenefitwitherror/NULLrequirements. Noautomaticjoinreplacementbasedonsyntax.",
+      "cheapest_next_data": "One declaredexternalquery withitsDDL/expectedempty/NULLcontract plus existing oruser-suppliedEXPLAINfromexacttargetengine. Initiallyclassify plan operatorpresence only; no timing/newbenchmarkandnoforcedbadplan.",
+      "risks": [
+        "Naivelyjoiningaggregates canloserowsforNULLcorrelationkeys orchangeemptyCOUNTresult.",
+        "Scalarrowmultiplicity errors differfromaggregate semantics.",
+        "ComparingagainstoldPGversionorunoptimizedqueryexecution isweakbaseline."
+      ],
+      "initial_triage": {
+        "correctness_risk": "Emptyinput/NULL/scalararitysemantics unresolved.",
+        "already_solved": "DuckDBauthorclaimfor theirdescribedmechanism; requirecurrentplanconfirmation perquery.",
+        "evidence_needed": "CurrentPGandexactcandidate.",
+        "candidate_benefit": "Conditionalonlyonremainingrepeatedwork; noinventedtimings."
+      }
+    },
+    {
+      "id": "V3-expression-predicate-index-alternative",
+      "exact_task": "For predicate lower(col)=constant (or another expression), decide whether expressionindex, a semantics-preservingpredicatechange, or noaction is appropriate; function-on-column alone is not a performance verdict.",
+      "possible_user_actions": [
+        "Keepqueryifalreadyusingmatchingexpressionindex orscanningtinytable.",
+        "Considerexpressionindexafterworkload/writecostreview.",
+        "Comparevalidpredicatealternatives onlyiftype/collation/equalitysemantics preserved.",
+        "Askforselectivity, existingindexes andEXPLAINratherthangenericwarning."
+      ],
+      "engine_baseline": "PostgreSQLsupports indexes onexpressions; Supabaseindex_advisor suppliesindexrecommendations andbefore/afterestimatedcosts. Neither licensesanunconditionalrequesttocreateindexnorprovesactualmeasuredspeedup.",
+      "logical_RelNode_can_know": [
+        "Expression/operatorandboundcolumnshape; possiblepredicateformthatmayneedanexpressionindex.",
+        "Typedsemanticchecks mayrejectanunsafe rewrite, butlogicalnodesaloneusuallylackphysicalindexinventory/collation/operatorclassproperties."
+      ],
+      "logical_RelNode_cannot_know": [
+        "Currentmatchingindex, plannerchoice, cardinality/statistics, parameterdistribution andwritefrequency.",
+        "Whetherlower/equalityreplacement preservescollation/NULL/errorbehavior, absentactualtypeandoperatorfacts.",
+        "Estimatedcostsare notmilliseconds oractualfetchbenefit."
+      ],
+      "evidence": {
+        "measured_local": [],
+        "author_documented": [
+          {
+            "url": "https://www.postgresql.org/docs/18/indexes-expressional.html",
+            "fact": "Docsprovide lower(col)indexexample and warnexpressionsarecomputedoninsert/non-HOTupdate; retrieval-versusmaintenance tradeoffisexplicit."
+          },
+          {
+            "url": "https://github.com/supabase/index_advisor",
+            "fact": "OfficialREADMEprovides smallDDL/queryexamplesandAPIcost-before/afteroutputs. Thisscoutdidnotexecuteextension ormeasurebenefit."
+          }
+        ],
+        "unknown": [
+          "Exactcatalog/indexmatches, actualplan, maintenance/writecost, workloadselectivityandactuallatency."
+        ]
+      },
+      "own_useful_decision": "Route to index/cost-evidence advisory; suppressfunctionpredicatewarningwhenmatchingindexalreadyused. Presentquery/indexalternativeswithcost-sourceandmaintenanceassumptions, notautomaticallyrewriteorcreateDDL. Thisusesexistingadvisorsasbaseline.",
+      "cheapest_next_data": "Existingindexdefinitions/operatorclass/collation, targetengineversion andplainEXPLAINforoneexactquery; then ifnecessaryadvisoroutputmarkedestimated. Noindexbuild/newdata/performancebenchmarkduringfirstscreen.",
+      "risks": [
+        "Assumingallfunctionpredicatesnon-sargable ignores expressionindexes.",
+        "ReplacinglowercomparisonwithdifferentoperatorcanchangeUnicode/collationsemantics.",
+        "Costmodelimprovementaloneandignoringwritescanmanufacturebenefit."
+      ],
+      "initial_triage": {
+        "correctness_risk": "SemanticreplacementorindexUNIQUEconstraint effectunresolved.",
+        "already_solved": "Onlywhencurrentplanusesadequateindex orcostisalreadynegligible.",
+        "evidence_needed": "Defaultwithoutcatalog/workload.",
+        "candidate_benefit": "Onlyconditionalindex/queryopportunityafterstrongadvisor/enginebaseline; noactualgainclaimed."
+      }
+    }
+  ],
+  "triage_feasibility": {
+    "result": "The same four evidence labels can organize all three families, but they are not mutually exclusive verdicts or a new optimizer algorithm. Correctnessrisk andevidence-needed cancoexist; alreadysolved is scopedtoexactengine/plan/context, notsyntaxglobally.",
+    "minimum_record": "Exacttask/candidate, semanticcontract, currentengine/physicalplan, evidenceprovenance(measuredlocal/authordocumented/unknown), possibleuseractions, cheapestmissingobservation.",
+    "useful_project_layer": "A diagnostic can separate a semantic opportunity from backend work, abstain whenbenefitunknown, and redirecttoworkload/indexaction. Thiscouldreducefalse-positiveadvice acrossfamilies, butprecision/uservaluewouldneedexternallyauthoredcaseevaluationbeforeclaim.",
+    "immediate_disconfirmers": [
+      "IftriageralwayssaysneedsEXPLAINwithoutactionablelocalreason, addedvalueisweak.",
+      "IfexistingPGEXPLAIN/indexadvisoralreadyprovidesameactionandqualifications, routingalonehasnomethodnovelty.",
+      "AlogicalrewriterdemonstratingcorrectSQLdoesnotproveanyportfolio performancebenefit."
+    ]
+  },
+  "source_budget": "Atmosttwo primarysources per family; unusedLEFTJOIN uses existinglocalreports only. No source/data/benchmarkdownloads beyondprimarypage reads; correlatedfixturehadbeenreadinthepriorbreadthpass.",
+  "boundaries": [
+    "NoSQL/PG/Analyzer/solver/harness execution.",
+    "Noinventedexpectedtimings.",
+    "Onlythisevidencefilecreated; no main/state/report/corpus changes.",
+    "Noonebranchselected; three genuinelydifferentfamilies considered."
+  ]
+}

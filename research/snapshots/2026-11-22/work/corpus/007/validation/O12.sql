@@ -1,0 +1,9 @@
+BEGIN;
+SET LOCAL statement_timeout = '15s';
+CREATE SCHEMA vkr007_12;
+CREATE TABLE vkr007_12.facts (g integer);
+INSERT INTO vkr007_12.facts (g) VALUES (1),(1),(2),(NULL),(NULL);
+CREATE TEMP VIEW original_capture AS SELECT g AS group_id, COUNT(*) AS n FROM vkr007_12.facts GROUP BY g HAVING g>1 OR COUNT(*)>1;
+CREATE TEMP VIEW candidate_capture_0 AS SELECT g AS group_id, COUNT(*) AS n FROM vkr007_12.facts WHERE g>1 GROUP BY g HAVING COUNT(*)>1;
+SELECT jsonb_build_object('case','O12','original',COALESCE((SELECT jsonb_agg(to_jsonb(z)) FROM (SELECT g AS group_id, COUNT(*) AS n FROM vkr007_12.facts GROUP BY g HAVING g>1 OR COUNT(*)>1) z), '[]'::jsonb),'originalMetadata',(SELECT jsonb_agg(jsonb_build_object('name',attname,'type',pg_catalog.format_type(atttypid,atttypmod),'notNull',attnotnull) ORDER BY attnum) FROM pg_catalog.pg_attribute WHERE attrelid='pg_temp.original_capture'::regclass AND attnum>0 AND NOT attisdropped),'candidate_0',jsonb_build_object('id','incorrect_split_or','rows',COALESCE((SELECT jsonb_agg(to_jsonb(z)) FROM (SELECT g AS group_id, COUNT(*) AS n FROM vkr007_12.facts WHERE g>1 GROUP BY g HAVING COUNT(*)>1) z), '[]'::jsonb),'metadata',(SELECT jsonb_agg(jsonb_build_object('name',attname,'type',pg_catalog.format_type(atttypid,atttypmod),'notNull',attnotnull) ORDER BY attnum) FROM pg_catalog.pg_attribute WHERE attrelid='pg_temp.candidate_capture_0'::regclass AND attnum>0 AND NOT attisdropped),'bagDifference',(SELECT count(*) FROM (((SELECT g AS group_id, COUNT(*) AS n FROM vkr007_12.facts GROUP BY g HAVING g>1 OR COUNT(*)>1) EXCEPT ALL (SELECT g AS group_id, COUNT(*) AS n FROM vkr007_12.facts WHERE g>1 GROUP BY g HAVING COUNT(*)>1)) UNION ALL ((SELECT g AS group_id, COUNT(*) AS n FROM vkr007_12.facts WHERE g>1 GROUP BY g HAVING COUNT(*)>1) EXCEPT ALL (SELECT g AS group_id, COUNT(*) AS n FROM vkr007_12.facts GROUP BY g HAVING g>1 OR COUNT(*)>1))) diff)));
+ROLLBACK;

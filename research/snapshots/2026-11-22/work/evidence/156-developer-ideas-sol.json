@@ -1,0 +1,94 @@
+{
+  "id": "B156-TWO-DEVELOPER-RESULTS",
+  "title": "Две разные возможности: материал для оценки изменений и рабочая среда разработки клиента",
+  "cycle": 156,
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "D156-FLAG-RETIREMENT-CHANGE-CORPUS",
+      "title": "Корпус завершённых изменений при удалении временной функциональности",
+      "contribution_type": "Корпус и эмпирическая ВКР; возможно небольшая инженерная поддержка подготовки заданий. Не новый автоматический refactoring algorithm.",
+      "finished_job": "Сопровождающий убирает временный флаг из frontend/backend и получает рабочее изменение, которое оставляет заранее выбранное поведение и удаляет ставшие ненужными части. Результат ВКР — пригодные сравнительные задания с исходным проектом, явным решением владельца, независимо проверяемыми условиями и оценкой полного выполнения изменений существующими средствами.",
+      "need_provenance": {
+        "actual": "D153-REMOVE-DECIDED-FEATURE-BRANCH: Unleash10017 явно требует true поведение, упрощение conditionals/custom React component и удаления references/dangling files.",
+        "limit": "Прочитаны body и единственный stale-bot comment; closed не подтверждает исправление. Источник не просит новый corpus/авторемонт и не доказывает частоту задачи."
+      },
+      "borrowed_mechanisms": [
+        {
+          "ref": "evidence/153-software-demand-sol.json#D153-REMOVE-DECIDED-FEATURE-BRANCH",
+          "operation": "Использовать supplied окончательное решение о ветке как вход для source change; не угадывать его по telemetry."
+        },
+        {
+          "ref": "evidence/152-software-breadth-sol.json#B152-FEATURE-FLAG-RETIREMENT",
+          "operation": "Unleash lifecycle/cleanup и event integrations уже связывают flag state и действия сопровождения."
+        },
+        {
+          "ref": "evidence/136-nearest-solution-root.json",
+          "operation": "OpenRewrite/готовые source transformations могут менять API/source вместе с зависимостями; не объявлять механическое упрощение новым классом инструмента."
+        }
+      ],
+      "changed_operation": {
+        "old": "Индивидуально выполнить заданный cleanup готовыми редакторами/refactorings и проверить build/tests. Это уже полный native путь.",
+        "new_input": "Согласованный набор разных cleanup задач, каждое с independently supplied выбранным поведением, допустимыми side effects и границами завершения.",
+        "action": "Подготовить проекты заданий, отдельно от предлагаемых transformations зафиксировать поведение и обязательные/необязательные удаления; дать полным native workflows одинаковые сведения; оценить пригодные законченные изменения, а не число удалённых ссылок.",
+        "output": "Переиспользуемый корпус и эмпирический результат о видах задач/полной стоимости/остаточных ошибках существующих процессов. Это реальный исследовательский artifact, а не ещё одна summary-панель.",
+        "authored_delta": "Более конкретный результат относительно153: самостоятельный сравнительный материал и наблюдения, вместо обещания нового cleanup assistant. Набор ещё не создан, patch/test closure текущегоissue не проверена. Это REVISIT153/152, не новая family."
+      },
+      "authored_unexecuted_example": "Владелец разрешает оставить режим true: backend conditional возвращает новый ответ, frontend ConditionallyRender показывает новый экран. Задание требует сохранить оба поведения, убрать flag definition и references. Отдельный обычный operational kill switch не разрешено удалять: возраст/одна ссылка не основание. Это авторская иллюстрация, не извлечённый patch Unleash.",
+      "strongest_whole_same_info": "Полный Unleash lifecycle/integrations, IDE/source search, подходящие OpenRewrite/codemods, обычные build/regression tests и эксперт. Разрешены ручные изменения и новые тесты, одинаково предоставлено решение владельца. Сравнение не должно давать нашей стороне скрытые source locations или ожидаемый patch.",
+      "independent_utility_outcome": "До outputs заданное поведение и границы удаления; независимый reviewer/проверки определяют, пригодно ли изменение к использованию. Оценивать функциональные нарушения, невыполненные обязательства, человеческое время и усилия проверки. Одно compilepass или отсутствие имени флага не oracle.",
+      "full_cost_falsifier": "Считать добычу/лицензирование и очистку материала, environment restoration, независимую спецификацию, native настройку, edit/build/tests/review и обслуживание корпуса. Если корпус не добавляет значимых различий задач либо native эксперт уже надёжно завершает их, результат — готовое покрытие/описательная эмпирика; дополнительный algorithm не нужен.",
+      "native_enough_nontransfer": "Малый проект и явное решение часто полностью покрываются ручным cleanup. Нельзя из автоматического stale state выводить business intent, удалять side effects без требований или считать корпус evidence спроса на autonomousrepair.",
+      "distance_overlap": "Backend/devtools тема, substantial reframe от SQL. Близко rule-regression/corpus090 и sourcechanges110/114: повтор явно признан, меняются предмет и эмпирический output, а не заявляется globalnovelty."
+    },
+    {
+      "id": "D156-OFFLINE-HTTP-CONSUMER-WORKSPACE",
+      "title": "Рабочая среда для завершения изменения HTTP-клиента без доступного upstream",
+      "contribution_type": "Инженерный продукт либо эмпирическая оценка пригодности готовых replay/mocking workflows. Новый протокол или replay algorithm не требуется.",
+      "finished_job": "Разработчик открывает проект клиента, выполняет заданное пользовательское действие и заканчивает изменение, пока внешний сервис недоступен или неудобен для разработки. Результат — запускаемый клиентский workspace с нужными локальными ответами и независимой проверкой поведения клиента.",
+      "need_provenance": {
+        "actual": "N154-HTTP-CONSUMER-REPLAY основан на официальном mitmproxy workflow: запись обменов и replay уже решают часть такой работы.",
+        "limit": "Это документированная author/practitioner задача, не отдельная прочитанная firsthand жалоба. Не приписывать ей распространённость или спрос на новый инструмент."
+      },
+      "borrowed_mechanisms": [
+        {
+          "ref": "evidence/154-network-breadth-sol.json#N154-HTTP-CONSUMER-REPLAY",
+          "operation": "Native server replay и configurable request matching; обновление временных headers — существующее поведение."
+        },
+        {
+          "ref": "evidence/151-concurrency-methods-sol.json#R151-REVERSE-EXECUTION-INVESTIGATION",
+          "operation": "Явно ограничить, какое исполнение/состояние захвачено; не переносить rr deterministic replay guarantee на HTTP mocks. Это граница непереноса, не обязательная интеграция rr."
+        },
+        {
+          "ref": "evidence/100-collaboration-authoring-contributions-sol.json",
+          "operation": "Старое требование usable continuation вместо простого описания; точный native coverage сохраняется, новая история/ledger не предлагается."
+        }
+      ],
+      "changed_operation": {
+        "old": "Разработчик вручную записывает/подбирает responses в native replay/mocking tool и соединяет с клиентом. Это полноценный готовый workflow.",
+        "new_input": "Client project, разрешённые публичные/учебные exchanges, отдельно заданное client behavior и список внешних зависимостей, необходимых именно для задания.",
+        "action": "Собрать редактируемый запускаемый workspace и native replay/mock configuration; явно выбрать matching/time/state assumptions, подключить клиент, выполнить нужный сценарий и сохранить regressioncheck для клиентского изменения. Если статических ответов недостаточно, использовать подходящий готовый stateful mock или признать неподдержанное поведение.",
+        "output": "Самостоятельно запускаемый проект клиента с локальным counterpart, позволяющий реально закончить конкретное изменение, а не только открыть flow trace.",
+        "authored_delta": "Инженерная упаковка и проверка законченной client-development задачи. Сам replay, matching и mocks заимствованы; преимущество над готовым expertly configured workspace неизвестно. REVISIT154/repro lineage, не новая теория."
+      },
+      "authored_unexecuted_example": "Нужно изменить экран обработки pagination: локальные ответы дают две страницы и отдельно разрешённый error response; независимо задано, какие записи и ошибка должны быть видны. Готовый native replay с правильным matching уже может быть полностью достаточен. Для оплаты с внешним side effect и неописанной серверной state machine такой workspace не доказывает корректность реальной оплаты.",
+      "strongest_whole_same_info": "Полный mitmproxy server replay/обычные stateful mocks, обычный client harness и эксперт с теми же flows, source, expected tasks и правом написать любую нужную native configuration. Не сравнивать с отсутствующим upstream как единственным baseline. Наша сторона не получает дополнительную спецификацию молча.",
+      "independent_utility_outcome": "Человек либо заранее заданный client acceptance сценарий заканчивает требуемое изменение и получает правильное поведение по отдельно установленным требованиям. Считать самостоятельный setup/repair и пригодность передачи другому исполнителю; собранный mock output не truth. Авторские controlled задания допустимы, но результатов участников сейчас нет.",
+      "full_cost_falsifier": "Учитывать capture consent/redaction, подготовку public material, native config, SDK/runtime setup, state/time assumptions, client tests и поддержание совместимости после изменения API. Если native эксперт даёт столь же переносимый workspace с меньшим трудом, дополнительная упаковка не оправдана. Если replay скрывает required concurrency/state behavior, задача не закрыта.",
+      "native_enough_nontransfer": "Для небольшого stateless read API готовый replay/mocks целиком достаточен. Client-side replay сериализует requests, server-side matching эвристический и refresh меняет timestamps; не обещать произвольное воспроизведение внешнего сервиса, privacy guarantee или исправление rootcause.",
+      "distance_overlap": "Standalone developer-tool/test-environment инженерия, SQL необязателен. Цель отличается от первой карточки: получить среду выполнения и завершить клиентское изменение, а не создать корпус source transformations/эмпирику. Пересечения075–077/154 явно."
+    }
+  ],
+  "actual_read_scope": "Local155 macro selected rows/guards; raw153 Unleash и154 HTTPreplay fields перепрочитаны;151/152 и older refs используются в уже проверенных локальных границах. Новых primaryURLs/алгоритмов/полногоaudit нет.",
+  "new_primary_urls": [],
+  "global_novelty": "Не установлена. Это две разные finished goals и вида результата, но обе честно продолжают известные lineage. Engineering/reuse/empirical/null выводы допустимы; forced combination rr+HTTP исключена.",
+  "execution": {
+    "runtime": false,
+    "implementation": false,
+    "corpus_created": false,
+    "participants": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "selected": false
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "id": "CYCLE021-PARALLEL-COST-FEASIBILITY",
+  "at": "2026-11-22T00:24:27.108127+00:00",
+  "status": "read_only_feasibility_review_no_runtime",
+  "selection_status": "Input to synthesis; does not select or authorize experiment022.",
+  "inputs": [
+    "reports/012.md",
+    "reports/013.md",
+    "reports/020.md",
+    "evidence/post020-claim-boundaries-root.json",
+    "evidence/next-cycle021-synthesis-proposal.json"
+  ],
+  "code_pointer_base": "experiments/013/",
+  "findings": [
+    {
+      "pointer": "stock/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:64-118",
+      "finding": "Each analyze builds a fresh Planner; initial PropertyAnalysis call at96 and another at112 after EVERY successful rewrite iteration. Total Analyzer cost includes parsing, Calcite validation/conversion, named rules, worker calls, repeated planning, formatting, final trees. Count actual worker invocations; do not assume one worker per query."
+    },
+    {
+      "pointer": "stock/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java:34-97",
+      "finding": "Static WORKER extraction occurs once on class initialization, but every PropertyAnalysis.analyze launches a NEW Python process. Export/request construction40-42 precedes process start47-51; JSON stdin52-54, wait55, parse61, cleanup67-77. No persistent warm Python worker or cached proof exists. JVM warm is meaningful; warm-worker interpretation is not available without changing implementation."
+    },
+    {
+      "pointer": "stock/src/main/resources/analysis/worker.py:61-123",
+      "finding": "elapsedMillis is per discovered target68-117, excludes process startup/imports/json.load and result serialization, discovery/bridge work outside target timer, Java export and IPC. One-second shared analysis budget starts62 before bridge/discovery; Java ten-second wait55 is different and applies per worker invocation, not entire Analyzer. No targets yields no elapsedMillis entries although process work happened. Summed target times are not worker wall time."
+    },
+    {
+      "pointer": "stock/src/main/java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java:32-149",
+      "finding": "Loader includes SQL parse/table collection/root construction plus sequential JDBC catalog roundtrips and hydration. Three prepared catalog statements per stock referenced table65/83/104 plus getMetaData check33; conditional012 has extra catalog/audit work. Time public load call as metadata-import wall time, not pure catalog-server time."
+    },
+    {
+      "pointer": "CorpusAnalyzerProbe.java:33-69; run.sh:36-43",
+      "finding": "013 uses fresh JVM per case, setup/original execution before loader39/analyzer47, correctness before warmup63. Only EXPLAIN JSON executor times are stored68; no monotonic boundary timers around loader/analyzer/client full result fetch. Existing raw artifacts cannot recover these costs. Timing files serialize after query and should remain outside future latency timer."
+    }
+  ],
+  "measurement_boundaries": {
+    "process_cold": "Fresh Java process for each independent replicate. External monotonic parent timer includes Java launch/JVM startup through explicit completion marker; separately record connection open and in-JVM stages. First actual Analyzer call includes class loading/JIT/static extraction. Name this process-cold analyzer on warm DB/OS unless separately controlled; do not claim cold disk/cache.",
+    "jvm_warm": "Same JVM, explicit fixed untimed warmup analyses then repeated calls with fresh loader invocation if scenario says reload. Every call still creates fresh Planner and Python processes. Do not exclude first result post hoc. A separate reused-schema mode must say it avoids metadata loading by experiment assumption.",
+    "metadata": "System.nanoTime immediately before PostgresSchema.load and after return; diagnostic catalog captures outside interval. Separate connection creation, guard acquisition and validation if used.",
+    "analyzer": "System.nanoTime before new Analyzer().analyze(sql,schema) through return, capturing actual output and failures. This outer timer is minimally invasive and already includes workers. Do not add nested worker timings again.",
+    "worker_detail": "Optional isolated instrumentation copy only: timer PropertyAnalysis entry through finally cleanup; nested process-start-through-result-read span; count invocations. Worker timing is nested descriptive attribution, not independent additive latency. Freeze exact instrumentation patch and verify output parity; do not modify pinned source. Without instrumentation worker wall attribution is unavailable, but whole-analyzer measurement remains feasible.",
+    "client_query_fetch": "Use same connection, JDBC statement mode/fetch size/autocommit/preparation threshold and full getObject consumption for original and actual emitted SQL. Timer before create/prepare statement through all rows consumed and resource closure; record row count/checksum but defer JSON/file output. executeQuery return is not universally time-to-first-row because JDBC may buffer; do not label it first-row latency. No COUNT wrapper. Result metadata extraction either included equally or separately declared.",
+    "correctness": "Gate on full bags and JDBC metadata before using timings. Oracle cost excluded from analysis/execution scenario unless product really does oracle checks. Separate EXPLAIN diagnostic runs from ordinary SELECT fetch timings; no summation of EXPLAIN execution and client latency."
+  },
+  "minimal_protocol_if_selected": [
+    "Freeze one actual source arm initially (stock PK ABS plus planner-already-fixes JOIN control is feasible); optionally run conditional012 as explicitly separate experiment arm with its own hashes and costs. Never synthesize stock+012+020 into an evaluated product.",
+    "Freeze fixtures/SQL/versions, runtime environment, timeout policy, number of independent JVM replicates and paired executions, warmup count, within-pair alternating order, row consumption method, JDBC preparation/fetch settings and cache-state terminology before runtime. Reuse013 fixture definitions if desired but rerun every relevant cost in matched new lifecycle.",
+    "Collect independent process-cold replicates and same-JVM warm replicates separately, preserving all timeout/error/UNKNOWN/unchanged cases. Do not select best successful runs or treat repeated queries within one JVM as independent hosts/lifecycles.",
+    "Run two declared scenarios: one-shot reload+analysis+one candidate fetch versus one original fetch; analyze-once reuse of actual emitted SQL for prespecified N executions in one unchanged eligibility scope versus N originals. A third reanalyze-each-call scenario is useful only if explicitly needed. Keep SQL/analysis/fetch raw samples associated by fixture, arm, lifecycle and sequence.",
+    "Use directly measured total strategy elapsed times for N where feasible. For descriptive amortization model within each matched replicate use A=loader+Analyzer+declared additional guard/admission costs and cumulative observed paired original-minus-emitted client deltas. Crossing occurs when cumulative savings exceed A; if no crossing in observed N report not observed. A/delta estimate only when delta positive and assumptions stated, not confidence claim. Do not divide013 median executor savings into costs measured elsewhere.",
+    "Report startup included/excluded, connection cost, metadata/analysis cost distributions, worker counts/statuses, fetch distributions, paired totals and failed attempts. Benefits remain bounded to authored fixtures and warm DB/OS on shared workstation."
+  ],
+  "reuse_invalidation_limits": [
+    "No stock cache or invalidation API: reusing emitted SQL is a harness scenario, not proven product behavior. SQL text/source arm/configuration and proof assumptions must remain fixed; no reuse across catalog/binding/session changes justified by metadata snapshot label.",
+    "For minimum protocol prohibit DDL, search_path/role/parameter/context mutation and concurrent owner operations; use explicit qualified relations and stable controlled fixture. Repeat within one outer transaction only if reuse is meant to rely on bounded019/020 style lock/generation premises. Outer COMMIT/ROLLBACK ends that token scope even when same backend/OIDs/fingerprints persist;020 C03 demonstrates required fresh load/Analyzer/token.",
+    "Do not import020 guard cost for013 source arms. If explicit guarded analysis selected, implement and measure its lock/catalog/token checks in the chosen frozen arm and list each repeated admission check; that would be another bounded integration experiment.",
+    "Fixed data forbids general data-change reuse claims. Locks alone do not establish all error/metadata/session semantics; stay within existing bounded eligible fixture contract. Reacquiring locks after transaction boundary does not revive old proof token."
+  ],
+  "nonclaims": [
+    "No experiment was run; no SQLruntime/container/source/state/report changes.",
+    "No end-to-end speedup, break-even number, persistent worker, live DBeaver integration, global safety or external validity established."
+  ]
+}

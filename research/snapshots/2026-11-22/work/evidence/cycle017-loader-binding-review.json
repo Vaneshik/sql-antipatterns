@@ -1,0 +1,25 @@
+{
+  "status": "static source review; not runtime verification",
+  "source": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java",
+  "source_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "observations": [
+    {
+      "lines": "53-80",
+      "finding": "Collected spelling is quoted component by component and resolved by pg_catalog.to_regclass on the supplied JDBC connection; actual oid/schemaName/tableName are read from catalog."
+    },
+    {
+      "lines": "150-173",
+      "finding": "AbstractTable retains columns and keys but does not expose resolved binding. Schema registers actual resolved names; a one-component reference additionally registers root alias."
+    },
+    {
+      "lines": "177-198",
+      "finding": "Collector accepts one/two identifier components, strips AS, traverses joins. Qualified and unqualified spellings can be separate collected entries for one actual relation."
+    }
+  ],
+  "review_requirements": [
+    "Reuse actual catalog binding; lexical table spelling is not sufficient identity.",
+    "Qualified/unqualified duplicate registrations need consistent binding/profile validation even when separate AbstractTable objects result.",
+    "Record actual loaded row shape and strict-key profiles per resolved relation; reject conflict rather than taking last registration.",
+    "Do not claim this fixes concurrent catalog changes: current loader uses separate catalog statements."
+  ]
+}

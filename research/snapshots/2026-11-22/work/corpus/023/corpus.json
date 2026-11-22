@@ -1,0 +1,169 @@
+{
+  "id": "EXP-023-SERIAL-SUPPORT-NULL-v1",
+  "query": "SELECT DISTINCT a,b FROM vkr022_s1.samples",
+  "setup_sql": [
+    "CREATE SCHEMA vkr022_s1",
+    "CREATE TABLE vkr022_s1.samples(a integer NOT NULL,b integer NOT NULL)",
+    "CREATE UNIQUE INDEX s1_a_one ON vkr022_s1.samples(a)",
+    "CREATE UNIQUE INDEX s1_a_two ON vkr022_s1.samples(a)",
+    "CREATE UNIQUE INDEX s1_b_one ON vkr022_s1.samples(b)",
+    "CREATE UNIQUE INDEX s1_b_two ON vkr022_s1.samples(b)",
+    "INSERT INTO vkr022_s1.samples VALUES(1,10),(2,20),(3,30)"
+  ],
+  "tables": [
+    {
+      "schema": "vkr022_s1",
+      "name": "samples"
+    }
+  ],
+  "authored_mutant_sql": "SELECT a,b FROM vkr022_s1.samples",
+  "expected_original_rows_by_epoch": {
+    "E0": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ]
+    ],
+    "E1": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ]
+    ],
+    "E2": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ]
+    ],
+    "E3": [
+      [
+        1,
+        10
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        3,
+        30
+      ]
+    ]
+  },
+  "epochs": [
+    {
+      "id": "E0",
+      "mutation_sql": [],
+      "expected_facts": [
+        "Ua",
+        "Ub"
+      ],
+      "expected_index_counts": {
+        "Ua": 2,
+        "Ub": 2
+      }
+    },
+    {
+      "id": "E1",
+      "mutation_sql": [
+        "DROP INDEX vkr022_s1.s1_a_one"
+      ],
+      "expected_facts": [
+        "Ua",
+        "Ub"
+      ],
+      "expected_index_counts": {
+        "Ua": 1,
+        "Ub": 2
+      }
+    },
+    {
+      "id": "E2",
+      "mutation_sql": [
+        "DROP INDEX vkr022_s1.s1_a_two"
+      ],
+      "expected_facts": [
+        "Ub"
+      ],
+      "expected_index_counts": {
+        "Ub": 2
+      }
+    },
+    {
+      "id": "E3",
+      "mutation_sql": [
+        "DROP INDEX vkr022_s1.s1_b_one",
+        "DROP INDEX vkr022_s1.s1_b_two",
+        "INSERT INTO vkr022_s1.samples VALUES(1,10)"
+      ],
+      "expected_facts": [],
+      "expected_index_counts": {}
+    }
+  ],
+  "policy_order": [
+    "cheap_current_metadata",
+    "eager_semantic_digest",
+    "one_fixed_support",
+    "all_original_conjunction",
+    "two_level_evidence"
+  ],
+  "expected_admit": {
+    "E0": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "E1": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "E2": [
+      true,
+      true,
+      false,
+      false,
+      true
+    ],
+    "E3": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "metadata_contract": "20JDBCattributes as022;bagsunordered",
+  "source_binding": "exact022S1 SQL/DDL reused in fresh cluster;freshE0 actualsupportbootstrap,no reuseof022connectionlocalOIDs",
+  "solver_budget_ms": 10000,
+  "stop": "structuralnoadvantage\u2192no timingstudy/newfixtures"
+}

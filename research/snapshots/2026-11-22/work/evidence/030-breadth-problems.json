@@ -1,0 +1,128 @@
+{
+  "id": "030-BREADTH-PROBLEMS",
+  "at": "2026-11-22T01:48:16.388403+00:00",
+  "status": "PROBLEM_CLASS_BREADTH_REVIEW_NOT_IMPLEMENTATION_OR_BRANCH_SELECTION",
+  "steering": "029deferred. Movebeyondmetric/router/editmechanisms todeveloper/productproblems; noABSorjoinmicrocasework.",
+  "problem_classes": [
+    {
+      "id": "P30-WORKLOAD-PRIORITIZATION",
+      "problem_class": "Developer time allocation over a workload",
+      "practical_pain": "Teams receive many SQLwarnings but can only investigate a few. Frequentcheapqueries may mattermorethanrareslowones; astylewarning may havenomeasurableimpact. The taskischoosewhichrealproblemtoinvestigatefirst, notrewriteonesyntaxfamily.",
+      "current_tools_and_primary_evidence": [
+        {
+          "url": "https://pganalyze.com/docs/query-performance",
+          "read": "Officialviewusespg_stat_statements andsortsqueriesbyruntimepercentage; itspercentiledisplayderivesweightedaveragesratherthanrawevents. Thisisproductbehavior, notareproducedutilityresult."
+        },
+        {
+          "url": "https://pganalyze.com/docs/api/queries/getQueryStats",
+          "read": "OfficialAPIexposes topquerystatistics foranalyses suchasnewlyintroducedqueries."
+        }
+      ],
+      "borrowing_adaptation": "Startwithatransparentworkloadinbox:aggregateexposure, recentchange, explainabilityofwarning andavailablecounterevidence. LinkexistingSQLdiagnosticstothisranking, withunknownbusinesscriticalityseparate. Avoidnewrouter/graphterminology; visiblebudgetedtriageisproducttask.",
+      "strongest_cheap_baseline": "Sortbytotal_exec_time/runtimepercentage, optionallyfilternewqueryfingerprints; simpleimpact×frequencyrankingwiththesamesnapshotandtimewindow. Do notcompareagainstunsortedrandomwarnings.",
+      "obtainable_data_evaluation": "Publicpg_stat_statementsformat/APIexamplesareavailable;026hasNOactualproductionexport. A futureopt-inanonymizedsnapshotorversionedpublictracewithcalls/costwindowcouldsupportretrospectiveranking. Evaluate topKshareofdocumentedresourceexposure and independentdeveloperchoseninvestigationpriorityseparately; aggregatecallsdonotidentifyN+1andpseudo-percentilesarenottailSLOs.",
+      "product_feature": "A workload-sortedwarninglistwithtransparentmetricscanbeusefulengineeringwithoutnewalgorithm.",
+      "possible_thesis_question": "Doesaddingantipattern-specificactionability/evidence to standardruntime rankingimprove limitedinvestigationyield onindependentlylabeledworkloads? Needsreallabels/actionoutcomes, notmerelymatchingruntimeordering.",
+      "kill_or_scope_limit": "IfpriorityorderandtopKoutcomesmatchruntimebaselineorbusinesslabelsunobtainable, do notclaimresearchgain. Noqueryrewriteperformanceexperimentneededtofirstrejectthis.",
+      "new_inputs_missing": [
+        "Realworkloadsnapshot/timewindow",
+        "Independentcriticality/investigationoutcomelabels",
+        "Noexistingprivacypermissionforproductioncollection"
+      ]
+    },
+    {
+      "id": "P30-ORM-LIFECYCLE",
+      "problem_class": "End-to-end ORM operation cost, including client materialization",
+      "practical_pain": "Reducingroundtrips canincrease transferredrows/objecthydration; selectingabetterloader canstill leavePythonrowconstructionCPUdominant. SQLtextandserverEXPLAINalonecannotexplainwholeoperationlatency.",
+      "current_tools_and_primary_evidence": [
+        {
+          "url": "https://docs.sqlalchemy.org/en/21/orm/queryguide/relationships.html",
+          "read": "Officialloaderguide explainsjoined/selectin strategies; selectinusesbatchesupto500parentkeysandhascomposite-keydialectconstraints."
+        },
+        {
+          "url": "https://github.com/sqlalchemy/sqlalchemy/issues/13363",
+          "read": "Authorreportsclientrowconstruction/selectinmaterializationimprovements withSQLunchanged, warmedSQLite/freshsessionbenchmarksetup. Theseareauthorresults, notlocalmeasurementsorprojectbenefits."
+        }
+      ],
+      "borrowing_adaptation": "Showanoperationcostbreakdownandnativeconfiguration/versionalternatives:roundtripwait, fetchedrows/bytes, hydrationCPU andidentitysemantics. Sometimesrecommendupgrade/profileclientratherthanSQLrewrite. BorrowexistingORMprofilerpanels; donotcreateconsumer-correctnessgraph.",
+      "strongest_cheap_baseline": "NativeSQLAlchemyloaderguidance+requestprofiler+querycountandrowcount; ordinaryPythonprofileforhydration. Comparethesameobject/resultcontractanddriver/networkconditions, notonlySQLcount.",
+      "obtainable_data_evaluation": "026Djangoquerycount/sourceassertionsandSQLAlchemycompilerfixturesprovideboundedsourcecontractsbutNOactualevents/bytes. Officialissuegivesreproducer/benchmarkdesigncandidatewithoutoldschemahistory. Laterboundedlocalfixtureclosurecouldvaryparent/childcardinalityandlatency, separatelyevaluatecorrectobjects, roundtrips, rows/bytes, clientCPU andtotalwall. Noexecutionauthorizedorperformedhere.",
+      "product_feature": "AnoperationprofilerintegrationthatredirectsSQLwarningswhenclientcostdominates.",
+      "possible_thesis_question": "Cancheapcross-layerfeatureschooseausefulloader/client-versus-serverinterventionmoreaccuratelythanstandardquerycountheuristicwithoutovercollectingtraces? Requiresactualprofiledataandindependentinterventioncomparison.",
+      "kill_or_scope_limit": "Ifnativeprofiler/loaderchecklistgivesidenticalinterventionandcostunderthesameinputs, claimintegrationutilityonly. Do notlabelsourcecompiledSQLasactualoperationornewSQLoptimization.",
+      "new_inputs_missing": [
+        "Orderedoperationtrace/keyflow",
+        "Driverrows/bytes andclienthydrationprofile",
+        "Pinnedfixtureclosure/version",
+        "Sameobjectidentitycorrectnessoracle"
+      ]
+    },
+    {
+      "id": "P30-EXPLANATION-DEBUGGING",
+      "problem_class": "Explaining why a recommendation changes results",
+      "practical_pain": "Adeveloper may notunderstandwhyawarningmattersorwhichdatasetmakesaneditunsafe. RuletextandfullSQLdiffcanobscureNULL,multiplicity,emptygroupandsemanticintent.",
+      "current_tools_and_primary_evidence": [
+        {
+          "url": "https://sqlancer.github.io/",
+          "read": "Previouslyread officialproject:publicDBMStestoraclesandminimizedbugreproducerlinks; theseareestablishedsemantic-testingtools, notantipatternuserstudy."
+        },
+        {
+          "url": "https://django-debug-toolbar.readthedocs.io/en/stable/panels.html",
+          "read": "History/requesttimerandSQLpanelwithquerytimes/EXPLAINlinks alreadyprovideconcretedeveloperdebugcontext; documentationdoesnotestablishcounterexamplecomprehensiongain."
+        }
+      ],
+      "borrowing_adaptation": "Useexistingknownsmallcounterexamples asdebuggingexplanations:displaytworowsets/outcomes, statewhichpremisemakesdifference andwhetherexampleisactualdataorconstructed. Thisisdebugging/teachingworkflow, notnewmetriccontractcompilerorSMTgenerator.",
+      "strongest_cheap_baseline": "Goodrule-specificdocumentationwithastaticcanonicalexampleandSQLdiff, ornativeDBMSerror/EXPLAINwhereappropriate. Dynamicexamplemustshowbenefitoverequallygoodstaticexplanation, notcompeteonlyagainstcrypticwarning.",
+      "obtainable_data_evaluation": "Existing026intentcardsandpublicSQLregressionreproducerscanformsmallbalancedexplanationtasks:correctwarning,legitimatepattern,andinsufficientinformation. Labelsremainexternalsourcecontractorindependentexpertchecked. A futureconsenteddeveloper/teachingstudywouldmeasurecorrectaction/explanationtransferandtime,notjustpreference. Noactualusers/study/runtimehere.",
+      "product_feature": "Annotatedworkedexample/two-resultpreviewisanexplanationfeature.",
+      "possible_thesis_question": "Doquery-specificcounterexamplesimprovedeveloperscorrectrepair/abstentionandtransfercomparedtohigh-qualitystaticexamples, whileavoidingfalsecertaintyfromsampledata? Thisishumanempiricalquestion,notnewSQLruleclaim.",
+      "kill_or_scope_limit": "Ifsamewellchosenstaticexampleproducesidenticalunderstandingorconstructedexamplesaremisreadasactualbugs, simpledocumentationisadequate. Counterexamplesdemonstratepossibilityundera frame, notbusinessintentoruniversalrulevalidity.",
+      "new_inputs_missing": [
+        "Independentlycheckedtask/intentlabels",
+        "Participants/evaluationapprovalandsampling",
+        "Comparablehigh-qualityexplanations",
+        "Actualdataaccessnotneededforconstructedexamplebutlabelmustbeexplicit"
+      ]
+    },
+    {
+      "id": "P30-RECOMMENDATION-TRUST",
+      "problem_class": "Calibrated reliance, alert fatigue and team rollout",
+      "practical_pain": "UsersignoreanalyzersthatfrequentlyoverstatebenefitorblocklegitimateSQL; converselyauthoritative-lookingprooflabelsencourageunsafeacceptance. Teamsneedtunedpolicyandaccountableexceptions, notjustmorefindings.",
+      "current_tools_and_primary_evidence": [
+        {
+          "url": "https://docs.sqlfluff.com/en/stable/configuration/rules",
+          "read": "Officialruleconfigurationenables/excludesrulesanddowngradesfindingstowarningsfornonblockingrollout; per-fileexceptionmanagementisalreadyimplemented."
+        },
+        {
+          "path": "evidence/breadth-screen-ide-edits-001.json",
+          "read": "Existingprojectalreadypreviewsdiff,groupsUndoandrejectsstaleeditorsnapshot; thesearebaselineprotections, notnewtrustfeatures."
+        }
+      ],
+      "borrowing_adaptation": "Separatehardcorrectnesswarnings, scopedconditionaladvice andunmeasuredperformancehints; showevidencescopeandallowreasonedruleexceptions/nonblockingrollout. Keepa feedbackledgerofaccept/rejectreason, notassumerejectionmeansfalsepositive. Avoidanotheradaptiveevidencerouterasthesolution.",
+      "strongest_cheap_baseline": "Ordinaryseverity/exclude/noqa-styleconfiguration+clearcaveats+existingpreview/Undo. Humantrustcomparisonmustsameunderlyingfindingquality; severitylabelsarenotprobabilitycalibration.",
+      "obtainable_data_evaluation": "Publiclinterdocs/testsprovideconfigurationbehaviorbutNOusertrustdataset. Existingboundedcorrectness/counterexampleandlegitimatecasescanformbalancedtasks; needindependenttasklabelsanddevelopers. Measureappropriatereliance(correctaccept+correctreject), falseacceptance, unnecessarydismissalsandtime; liking/confidencenotenough. Fieldadoptionrequiresseparateopt-intelemetryandcannotbeinferredfrompaperscreens.",
+      "product_feature": "Configurableadvicelevels, exceptionreasonsandevidencelabelsareproductfeatures.",
+      "possible_thesis_question": "Doesexplicitclaimscope/evidenceprovenanceimproveappropriaterelianceunderknowinglymixedqualityadvicecomparedtoseverity+disclaimerbaseline? Humanfactorsquestion; wouldnotestablishnewoptimizeralgorithm.",
+      "kill_or_scope_limit": "Ifordinaryseverity/configurationandgoodcopyachievesamecalibrateddecisions, noadditionaltrustmechanismneeded. Cannotclaimreducedalertfatiguewithoutlongitudinaldata.",
+      "new_inputs_missing": [
+        "Independentmixedqualitytasklabels",
+        "Participantsandstudyplan",
+        "Realexception/adoptiondata",
+        "Noautomaticpermissiontocollectdevelopertelemetry"
+      ]
+    }
+  ],
+  "distinctions": [
+    "Workloadprioritizationisresourcebudgetallocationovermanyqueries. ORMlifecycleisapplicationCPU/network/identitybehavior. Explanationisdeveloperdebugunderstanding. Trustisteam/individualrelianceandrollout. Thesedifferinunitofanalysisandrequiredlabels.",
+    "Ausefulproductfeaturedoesnotautomaticallybecomethesisresearch. A thesisquestionneedsasame-inputstrongbaseline,independentlabels/dataandoutcomebeyondgenerateddemoartifacts.",
+    "Noonewinnerchosen. Workload/ORMrequireactualobservations; explanation/trustcouldbehumanstudyquestionsbutnoparticipants/evaluationcurrentlyexist.",
+    "Newtoourprojectdoesnotmeannewglobally. Allborrowedtoolfeaturesarecredited; noalgorithmicnoveltyoruserbenefitclaimed."
+  ],
+  "sources_and_limits": [
+    "Freshprimaryreadspganalyzedocs,SQLAlchemydocs/issue,DjangoDebugToolbarpanels,SQLFluffruleconfiguration. PriorSQLancer/localcardsreusedwithoutnewdatasetdownloads.",
+    "Mutableofficialpagesread2026-11-22;versions/commitsmustbepinnedbeforefutureimplementation/evaluation.",
+    "Authorissueperformanceresultsnotlocallyreproduced; noinventedlatencies/costs.",
+    "NoSQL/PG/ORM/Analyzer/solver/UI/runtime,harnessorproductiontracecollection.",
+    "Onlyevidence/030-breadth-problems.jsoncreated; main/state/corpus/reportunchanged."
+  ]
+}

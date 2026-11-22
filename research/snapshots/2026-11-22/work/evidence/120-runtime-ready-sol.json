@@ -1,0 +1,40 @@
+{
+  "cycle": "120",
+  "concept": "OS119-COLOCATED-RUNTIME-EFFECTS",
+  "date": "2026-11-22",
+  "selected_workflow": "DCPerf / Benchpress",
+  "repository": "https://github.com/facebookresearch/DCPerf",
+  "pin": "e87e9ee06c8afba03681060dac1b2a1cf25d92bc",
+  "scope": "Один выбранный ready workflow; README и один usage document README_mini.md. Search previews других инструментов не используются как подтверждённые capabilities. Без install/run/полного sourceaudit/downloaddatasets.",
+  "read_sources": [
+    {
+      "url": "https://github.com/facebookresearch/DCPerf/blob/e87e9ee06c8afba03681060dac1b2a1cf25d92bc/README.md",
+      "sha256": "d237b102c1f7ee21024deb1f3e0f2693b87c3277d62eb5c665fef1cdb8969a93",
+      "lines": 763,
+      "actual_read_scope": "Overview/workload coverage; requirements316–325; Benchpress roles/info394–443; system checks445–514; install/run/results516–601; scores650–680; utilization/limits700–763. Pinned raw line numbers; earlier webrender/main offsets differ."
+    },
+    {
+      "url": "https://github.com/facebookresearch/DCPerf/blob/e87e9ee06c8afba03681060dac1b2a1cf25d92bc/README_mini.md",
+      "sha256": "4a17e56cb4640a3ec49ee675451b85fa585312549acf25659d61dc027d42c7ff",
+      "lines": 413,
+      "actual_read_scope": "Intro/table/run1–100; Tao prep102–155; Django output/control245–259; MediaWiki261–295; Spark dataset/setup297–325. Остальные benchmark-specific docs/code не открывались."
+    }
+  ],
+  "actual_ready_coverage": "Документированы разные service/cache/analytics/video workloads, install/build→run→JSONresults/systemspecs, sanitychecks и performancehooks. Это substantial готовый evaluation workflow, не только коллекция названий тестов.",
+  "documented_input": "Job name, optional role(server/client), JSON input_args. Benchmark-specific environment/data нужны отдельно.",
+  "documented_output": "JSON metrics и system information; benchmark_metrics_<run_id> хранит metrics и system_specs JSON. Общий score — отношение к reference performance и geometric mean, не correctness oracle.",
+  "prerequisites": "README: x86_64/aarch64; CentOSStream8/9 или Ubuntu22.04; root/internet; высокий filelimit, Pythonpackages. Это требования выбранного описания, не проверка совместимости текущего host.",
+  "complete_mixed_fit": "PARTIAL. Полный процесс выполнения/учёта разных benchmarks подтверждён. Гетерогенная одновременная co-location orchestration, согласованный запуск/остановка соседей и application correctness для119 в выбранных README не установлены. Sequential suite не объявляется mixed run; omission не absence/gap.",
+  "material_route": {
+    "document": "README_mini.md на том же pin",
+    "available_description": "Конкретные Mini jobs TaoBench/FeedSim/Django/MediaWiki/Spark/Video; команды и выходные score fields. Mini измерения не включены в общий report score. Менять workers/settings можно, но сравнение требует одинаковых настроек.",
+    "concrete_data_route": "Для Spark указан DCPerf-datasets и синтетический dataset bpc_t93586_s2_synthetic_1GB, отдельный подготовительный запуск. Datasetrepo/файлы/license/hash/actualavailability НЕ проверялись и не скачивались. Это маршрут, не закрытая runnable задача.",
+    "preparation_control": "Tao требует отдельной подготовки cache; Spark — создания базы. Их цену нельзя терять при end-to-end утверждении.",
+    "expected_output_status": "Примеры JSON/метрик — формат и иллюстрация нормирования, не независимые ожидаемые времена на нашем hardware. CPU targets — sanity reference, не правильность результата.",
+    "functional_oracle": "Независимые application-level ожидаемые ответы/все проверки сохранности в прочитанных документах не установлены. Не выводить их отсутствие в benchmark code.119может использовать независимо фиксированные авторские workloads, но это явно отдельный материал."
+  },
+  "same_info_baseline": "Полный DCPerf/Benchpress и эксперт с теми же workload versions/settings, аппаратурой, native resource/isolation controls и наблюдениями. При совмещении разрешён тот же разумный внешний orchestration. Учитывать установки/сборку, прогрев, данные, телеметрию и настройку; сравнивать не с disabled tooling.",
+  "119_claim_update": "Генерация job execution/metrics/systemsnapshot уже готова. Инженерная интеграция/эмпирика119 допустима, но не нужно заявлять новый общий benchmark harness. Для утверждения об эффектах соседей потребуется явно построенный совместный сценарий и независимые требования; готовая co-location способность может целиком покрыть его.",
+  "native_fully_sufficient": "Если подходящие готовые задания и обычная экспертная orchestration дают нужное совместное сравнение, использовать их; дополнительный planner/UI не обязателен. Отсутствие нового алгоритма не исключает инженерную ВКР.",
+  "limits": "README explicitly предупреждает о memory representativeness и устаревании softwareoptimization отражения. Не переносить suite score/production motivation на реальную экономию или все memory workloads. README заявляетMIT, license text не прочитан; полные условия не подтверждены. Никакого current runtime/benefit claim."
+}

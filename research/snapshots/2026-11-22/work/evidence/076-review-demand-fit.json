@@ -1,0 +1,123 @@
+{
+  "cycle": 76,
+  "date": "2026-11-22",
+  "track": "Demand/task fit: immediate SQL recommendation review",
+  "status": "Bounded screen completed; general technical review grounded, exact editor-advice decision evidence partial",
+  "target": {
+    "card": "evidence/075-portfolio-understanding.json#THESIS-SQL-RECOMMENDATION-REVIEW",
+    "user_action": "Принять предложенное изменение SQL, отклонить его или выбрать конкретную проверку недостающего контекста.",
+    "separate_claims": [
+      "Существует реальная задача оценки предложенного решения.",
+      "Собранные материалы описывают именно SQL recommendation review в редакторе.",
+      "Есть наблюдение вредного принятия неподходящего совета.",
+      "Известный human-first treatment улучшает это решение."
+    ],
+    "important_distinction": "Пользователь не обязан просить нашу точную UI-механику. Конкретный выбор reviewer между предложенными исправлениями поддерживает review task, даже без измеренного overreliance. Отсутствие такого измерения не опровергает задачу; неверный SQL или merged PR сами не доказывают вредное доверие."
+  },
+  "local_read_scope": {
+    "reports": [
+      "reports/039.md",
+      "reports/044.md",
+      "reports/048.md",
+      "reports/065.md"
+    ],
+    "direct_records": [
+      "corpus/039/workload-case.json",
+      "corpus/039/migration-case.json",
+      "corpus/044/aggregate-case.json",
+      "corpus/044/pagination-case.json",
+      "evidence/075-portfolio-understanding.json",
+      "evidence/062-learning-task.json",
+      "evidence/064-knowledge-handoff-task.json",
+      "evidence/065-learning-materials.json"
+    ],
+    "other_demand_context": "Ранее собранные 062–065 usage/accessibility/configuration/handoff/reproduction материалы используются по их сохранённым границам; новые источники этих веток не открывались.",
+    "limit": "Не перечитывался полный XLSX, не проверялись новые commit chains, не собирались participant decisions."
+  },
+  "one_primary_followup": {
+    "url": "https://www.postgresql.org/message-id/flat/17540-7aa1855ad5ec18b4@postgresql.org",
+    "identity": "PostgreSQL BUG #17540 prepared/generic-plan thread; source identity by message-id URL",
+    "original_report": "William Duclot,2022-07-05; reported PostgreSQL14.4/Go pgx context, historical thread",
+    "read_scope": "Opening report and early replies displayed at text lines19–69,71–115,118–162,184–215. No linked DBfiddle, documentation, patch or further threads followed in076.",
+    "actual_source_observations": "Автор описывает повторное prepared execution и отдельно предупреждает, что прямой EXPLAIN вне этого пути не показывает проблему. В исходном сообщении уже сказано, что database-wide force_custom_plan помог как workaround. Ранние ответы обсуждают классификацию и возможное исправление.",
+    "review_task_fit": "Контекст меняет способ проверки performance-совета. Но происхождение workaround как чужого совета и последовательность его принятия reviewer не установлены; исходный отчёт уже содержит успешное применение. Это не положительный пример вредного SQL-advice adoption.",
+    "limits": "Reported slowdown не повторён и не используется как наш benchmark. Раннее объяснение участника не объявляется установленной причиной. Workaround не доказан оптимальным для всех workloads."
+  },
+  "case_fit": [
+    {
+      "case": "039 pgroll583",
+      "local": "corpus/039/migration-case.json#accepted_chain",
+      "exact_observed_action": "Сохранённый source review фиксирует явный выбор maintainer: рассмотрены634,648,652; предпочтён652 с extra-column tradeoff. Reporter позже сообщает, что итоговое решение работает.",
+      "fit": "Реальный технический review предложенных решений, а не просто факт наличия бага. Однако объект выбора — implementation migration engine, не совет по выбранному SELECT в редакторе.",
+      "not_established": "Нет записи pre-advice judgment, показа рекомендации SQL-редактора, ошибочного принятия или эффекта timing. Альтернативные PR не перечитаны в076.",
+      "material": "Публичные обсуждение, accepted patch и SQL-builder/trigger assertions есть; полного исторического runtime closure и отдельного reviewer instrument нет."
+    },
+    {
+      "case": "044 Discourse15883, Discourse44035, Superset30490",
+      "local": [
+        "corpus/044/aggregate-case.json",
+        "corpus/044/pagination-case.json",
+        "corpus/044/access-case.json"
+      ],
+      "exact_observed_action": "Accepted application fixes меняют count delta, cursor predicate или propagation policy; upstream assertions/read context сохранены. Aggregate record содержит благодарность reviewers, но не конкретное изложенное ими решение по applicability.",
+      "fit": "Реальные объекты SQL/code review и потенциальные external task seeds. По сохранённым материалам нельзя реконструировать индивидуальное accept/reject/request-context решение по совету.",
+      "not_established": "Ни three harmful-adoption examples, ни three independent reviewer trials. Merged status и after-query не являются независимым applicability oracle.",
+      "material": "Есть exact source fragments/templates, declared application intent и regression assertions; full generated SQL/fixture closure не собрана. UPDATE/counter transitions и app policy расширяют текущий SELECT-only input."
+    },
+    {
+      "case": "039 PostgREST4678 / Django29499",
+      "local": [
+        "corpus/039/access-case.json",
+        "corpus/039/transaction-case.json"
+      ],
+      "fit": "Принятые API-identity/ORM-locking исправления; полезны для различения слоя вмешательства. Не наблюдённый review SQL-рекомендации и не manual SELECT misuse positives.",
+      "material": "Issue/patch/test context есть в сохранённых records, reviewer treatment и response data нет."
+    },
+    {
+      "case": "048 empirical dataset",
+      "local": [
+        "reports/048.md",
+        "evidence/048-dataset-inventory.json"
+      ],
+      "fit": "423 classified issues дают taxonomy пользовательских проблем, не журнал получения и принятия советов.",
+      "material": "Issue/commit metadata и author labels доступны; поля advice, reviewer decision, evidence seen и independently judged applicability отсутствуют в инспектированном export. Link/label не заменяет их."
+    },
+    {
+      "case": "062–065 demand and learning/handoff materials",
+      "local": [
+        "evidence/062-learning-task.json",
+        "evidence/064-knowledge-handoff-task.json",
+        "evidence/065-learning-materials.json",
+        "reports/065.md"
+      ],
+      "fit": "Историческая трудность чтения SQL, sharing/discussion context и learning/handoff задания поддерживают другие user outcomes. Они не показывают принятие/отказ от SQL advice. Accepted explanatory reply тоже не равен решению применить SQL patch.",
+      "material": "Существуют внешние task specifications и авторские expected assertions. Их легитимность не отвергается за авторское происхождение; task-transfer fit и behavioural review data — отдельные вопросы."
+    }
+  ],
+  "claim_update": {
+    "retain": "Обоснованность review предложенного изменения — реальная инженерная задача; текущий проект уже имеет advice/diff/explanation/apply/Undo, что делает empirical extension практично близкой.",
+    "strengthen_task_grounding": "039 pgroll содержит явный выбор между предложенными решениями;044 — реальные accepted app-SQL changes. Это ограниченное task grounding, не zero demand.",
+    "narrow": "В выбранных материалах не установлено конкретное действие пользователя по совету нашего класса SQL editor, а также harmful-adoption episode или его prevalence. Это unconfirmed, не доказательство отсутствия.",
+    "do_not_claim": "Нельзя выводить SQL-specific cognitive failure из wrong output, merged status, ошибки генератора или наличия Undo. Нет измеренного эффекта human-first или текущего UI.",
+    "contribution_status": "Task-specific empirical/engineering hypothesis известного interaction treatment; новый алгоритм не установлен. Controlled author tasks допустимы без naturally occurring incident, если требования/oracle независимы от proposed outputs."
+  },
+  "strong_same_information_comparator": {
+    "editor_task": "Immediate recommendation с теми же original/candidate SQL, явными требованиями, schema/context, diff, explanation/source/plan links и обычным applicability checklist. Дополнительный plain review control допустим. Initial judgment/reveal timing — уже известный treatment, не собственная новая механика.",
+    "context_task": "Для prepared performance case native PREPARE/EXECUTE, version/settings, execution order, parameters и associated plans получает тот же контекст. Сравнение лишь с прямым literal EXPLAIN было бы слабым.",
+    "separation": "Если intervention получает новые сведения, отдельно измерять acquisition и presentation/timing; baseline получает те же доступные сведения и возможности проверки."
+  },
+  "evaluation_readiness": {
+    "available": "Static editor surfaces; внешние source cases/requirements/assertions;074 independently predeclared applicability witness. В074 нет reviewer decision.",
+    "missing": [
+      "Связанный record author/reviewer/adviser и exact advice/version.",
+      "Observed accept/reject/request-specific-context и объяснение, которое reviewer реально видел.",
+      "Independently fixed applicability/task requirements и допустимые alternative actions.",
+      "Appropriate reviewers, counterbalanced decisions, review/preparation/acquisition costs."
+    ],
+    "legitimate_controlled_option": "Независимо заданные авторские задачи с applicable/inappropriate/insufficient-context advice валидны; labels фиксируются до treatment. После этого измеряется human decision, не совпадение с генератором.",
+    "outcomes": "Harmful acceptance и false rejection считать отдельно от justified context request и времени. Need-context не универсально правильный ответ. Conceptual SQL correctness не подменяет human utility.",
+    "falsifier": "Immediate same-info review/checklist не хуже либо initial judgment добавляет время, false rejection или закрепляет первоначальную ошибку. Отсутствие natural incident само не falsifier; отсутствие валидного decision measure блокирует empirical claim."
+  },
+  "performed": "Local evidence synthesis and exactly one bounded primary-thread follow-up. No contact with source authors/users, corpus creation, SQL/ORM/Analyzer runtime, implementation or shared map/state/report edits.",
+  "stop": "No automatic experiment, deeper case audit or winner selected."
+}

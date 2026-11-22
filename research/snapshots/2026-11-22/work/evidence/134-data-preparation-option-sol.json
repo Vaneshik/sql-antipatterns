@@ -1,0 +1,126 @@
+{
+  "id": "T134-DATA-PREPARATION-FULL-COST",
+  "title": "Когда физическая подготовка данных окупается: воспроизводимое сравнение полного процесса",
+  "cycle": 134,
+  "contribution_type": "Эмпирическая ВКР с инженерным материалом оценки; новый scheduler не требуется.",
+  "job_and_result": "Сопровождающий повторно используемого аналитического dataset выбирает: оставить размещение, применить готовую compaction или перестроить layout под изменившиеся чтения. Результат ВКР — воспроизводимый набор разных задач подготовки, адаптеры к готовым writer/reader, независимые проверки содержимого и сравнение полной стоимости. Не ещё один интерфейс и не только совет о размере файлов.",
+  "grounding": {
+    "actual_source_ask": "131: автор CSV-log сервиса просит custom atomic add/remove. Он признаёт обычный compact готовым. Это anchor потребности в физической подготовке, а не запрос именно на OReO и не установленный current API gap.",
+    "borrowed_whole_method": "132 OReO выбирает keep/reorganize для статического dataset по query stream и стоимости перестройки; генератор layout и физический writer нужны целиком.133 подтверждает author source, simulation и Spark replay. Сам алгоритм, native compaction и экспертное tuning не авторские.",
+    "authored_delta": "Собственный результат — независимо заданные задачи и сравнение от получения исходных данных до пригодного reader output с затратами, которые нельзя скрыть за timing pickle. Это методика/материал эмпирики и инженерная подготовка, не новый принцип cost accounting. Если готовые материалы уже подходят целиком, честный результат reuse + проверка границ применимости."
+  },
+  "old_new": {
+    "old_input": "Dataset, known reader tasks и кандидат layout/compaction.",
+    "old_action": "Готовый инструмент/эксперт перестраивает и оценивает доступные времена и метрики; сильный baseline может считать всё и проверять данные. Не утверждается, что обычная практика обязательно ошибочна.",
+    "old_output": "Подготовленный dataset и native измерения.",
+    "new_input": "Те же факты плюс независимо фиксированные логические ожидания, стартовое состояние/повторное использование и границы стоимости для полного задания.",
+    "new_action": "Подготовить несколько различных типов нагрузки, применить полные ready workflows, проверить reader semantics и разложить полную стоимость подготовки/использования. Сопоставить с native экспертным процессом, включая вариант ничего не менять.",
+    "new_output": "Работающие воспроизводимые задания, reader/writer integration и эмпирические выводы о полезности/неполезности подготовки. Сейчас ни один не реализован и не запущен.",
+    "scope_change": "Статические версии dataset для controlled study, а не обещание transactional continuous ingestion131. Atomic custom rewrite требуется отдельным prerequisite, если он реально выбран."
+  },
+  "independently_fixed_UNEXECUTED_small_taskcontract": {
+    "origin": "Полностью авторский учебный контракт до любых outputs. Это проверка логики и счёта условной работы, не самостоятельный performance benchmark и не representative real workload.",
+    "schema": "(day:int, region:E|W, value:int); bag semantics, без пользовательского порядка.",
+    "rows": [
+      [
+        1,
+        "E",
+        10
+      ],
+      [
+        1,
+        "E",
+        10
+      ],
+      [
+        1,
+        "W",
+        20
+      ],
+      [
+        2,
+        "E",
+        30
+      ],
+      [
+        2,
+        "W",
+        40
+      ],
+      [
+        2,
+        "W",
+        40
+      ]
+    ],
+    "allowed_physical_change": "Перемещать строки целиком между файлами, менять размеры/порядок файлов; нельзя удалять дубликаты или менять поля. Временный BID скрыт от consumer.",
+    "layouts": "D:2 файла по day, каждый3 строки. R:2 файла по region, каждый3 строки. Это заданные кандидаты, не результат генерации OReO.",
+    "expected_queries": [
+      {
+        "query": "count(*),sum(value) по region",
+        "expected": {
+          "E": [
+            3,
+            50
+          ],
+          "W": [
+            3,
+            100
+          ]
+        }
+      },
+      {
+        "query": "count(*),sum(value) по day",
+        "expected": {
+          "1": [
+            3,
+            40
+          ],
+          "2": [
+            3,
+            110
+          ]
+        }
+      },
+      {
+        "query": "выбрать строки day=1 AND region=E",
+        "expected_bag": [
+          [
+            1,
+            "E",
+            10
+          ],
+          [
+            1,
+            "E",
+            10
+          ]
+        ]
+      }
+    ],
+    "cost_contract": "Только для независимой арифметической проверки: единица = обработка одной строки при чтении или записи; D→R читает6 и пишет6, итого12. Metadata/planning/candidate generation в этом игрушечном счёте объявлены0, но в реальной оценке не исключаются. Полный scan6, точное pruning одного файла3. Это authored abstract units, не секунды, деньги или аппаратная модель.",
+    "expected_cost_comparisons": "При стартовом D и только3 последующих чтениях region=E: оставить D стоит18; сначала D→R и3 чтения стоит21. При6 таких чтениях: D стоит36; перестройка и чтения стоит30. Если после этого начинаются day filters, преимущества меняются; никаких выводов о неизвестном будущем из этих чисел нет.",
+    "oracle_boundary": "Ответы и числа вычислены из заданных строк/условных единиц независимо от будущего метода. OReO не обязан выбирать конкретный schedule или совпасть с clairvoyant comparator. Проверка bag/schema обязательна даже при меньшей стоимости."
+  },
+  "broader_evaluation_not_replaced_by_toy": "Для вывода ВКР нужны разные самостоятельно фиксированные задачи: частые append с native compaction; повторяемые чтения статического dataset; смена преобладающих предикатов; короткий срок использования, когда подготовка не окупается. Они проверяют разные действия. Не переносить OReO guarantee на первый тип; там сравнивать штатный writer/compaction и отдельно заданный snapshot contract. Production-only данные не обязательны; удобный единственный witness недостаточен для широкого вывода.",
+  "strong_full_same_info_baseline": "Полный OReO + candidate generator + physical writer/reader + эксперт и полный native compaction/adaptive tuning процесс. Те же прошлые запросы, snapshots, schema, допустимые transforms, кандидаты, ресурсы и помощь. Эксперт может построить ровно те же тесты, посчитать полную стоимость и оставить layout. Offline future-aware optimum только отдельно маркированный oracle, не unfair baseline.",
+  "costs_and_preconditions": "Учесть обучение/настройку стека и зависимости, исходные данные, сбор metadata/workload, samples, candidate generation, planning/schedule, initial layout, все rewrite IO/compression, временные/старые файлы и retention, reader execution/fetch, retries/recovery и труд. Раздельно cold full job и повторное использование явно подготовленного состояния.133replay заранее переписывает layout перед query replay, переиспользует directories и масштабирует sample average: не называть это live background swap или полной cold стоимостью.",
+  "independent_checks": "Logical bag/schema сравнение против independently fixed source; query outputs по отдельным expectations, а не совпадению двух вариантов одного writer. Затем полная стоимость/корректное завершение reader tasks. Для real-world snapshot/concurrency/recovery нужны explicit contracts и готовые storage гарантии, не теорема OReO.",
+  "native_fully_sufficient": "Готовый layout стабильно обслуживает workload, либо native compact и обычные проверки полностью решают задачу; эксперт уже учитывает подготовку и полученный материал пригоден. Тогда не требуется новый инструмент: reuse/эмпирический null outcome — допустимый результат ВКР.",
+  "falsifier": "После полного учёта подготовки/использования дополнительная интеграция не меняет решения и не даёт преимуществ либо её поддержка перекрывает выигрыш. Любая потеря/удвоение строк или неверный pruning делает результат непригодным независимо от скорости. Если исследование не выходит за одну условную арифметику, широкая эмпирическая заявка не подтверждена.",
+  "material_readiness": "133pin c1150d01882d4eb3c412b4fb214f553517af6c73 содержит README/params/dependencies/replay. Полный runnable input closure, license grant, working installation, exact paper-study revision и корректность helper writer неизвестны. Эти неизвестности — prerequisites/material limits, не novelty gap; README path mismatch не тема ВКР.",
+  "lineage_distance": "131→132→133 — demand/method/source evidence, не три независимых подтверждения пользы. REVISIT storage/resources и полных cost comparisons ранней карты, а не новое имя Rechunker/SIEVE/PageFlex/RESULTDB. Отличие от123export — физическое размещение до многократного использования, а не только пригодность единственного файла получателя. От текущего SQL/DBeaver plugin требуется substantial data-engineering расширение или standalone reframe; Analyzer.Result не reader data tables. Original130privacy/meaning/owner/learning/wait/budget не закрыты.",
+  "actual_read_scope": "Собственные131/132/133 rawcards прочитаны;131-task-fit-root,132/133root reviews и133 bounded artifact reading прочитаны по storage scope.130 исходная reconciliation/ограничения и123repeat policy сохранены. Другие stream/network overlays не используются как доказательство этой идеи.",
+  "refs": [
+    "131-storage-task-sol.json",
+    "131-task-fit-root.json",
+    "132-storage-method-sol.json",
+    "132-operation-review-root.json",
+    "133-oreo-artifact-sol.json",
+    "133-artifact-reading-root.json",
+    "133-artifact-review-root.json",
+    "130-original-reconciliation-sol.json",
+    "123-lineage-review-root.json"
+  ],
+  "restrictions": "Existing material only. Новых sources, runtime/install/benchmark/private действий и shared edits нет. Записан только этот JSON."
+}

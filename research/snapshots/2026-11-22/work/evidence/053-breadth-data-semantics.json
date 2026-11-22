@@ -1,0 +1,63 @@
+{
+  "id": "053-BREADTH-DATA-SEMANTICS",
+  "date_utc": "2026-11-22T03:39:44.467815+00:00",
+  "scope": "Three different lifecycle tasks; one verified primary mechanism per card; no EvoMaster, extra fixtures, proofs, code or experiments.",
+  "cards": [
+    {
+      "task": "Resolve fragmented entity identity",
+      "scenario": "Two imported customer/product datasets describe the same entities with spelling changes and missing stable IDs; exactJOIN loses matches, aggressive fuzzyJOIN merges distinct entities.",
+      "source": {
+        "tool": "Splink",
+        "url": "https://moj-analytical-services.github.io/splink/topic_guides/theory/fellegi_sunter.html",
+        "read_scope": "Parameters227–277; matchweights311–340; conditional independence318–324"
+      },
+      "existing_mechanism": "Fellegi–Sunter uses match/nonmatch comparison probabilities, prior odds and additive feature match weights, with feature-level explanations. These are probabilistic identity hypotheses, not database keys.",
+      "borrow": "Expose entity-link ambiguity and competing evidence before using a matching relation in analytics.",
+      "own_hypothesis": "A reviewable linkage-impact view could show how alternative plausible entity links change one selected aggregate, while keeping analyst decisions separate from identity probabilities. No automatic merges or trustedPK inference.",
+      "cheap_distinguishing_check": "Paper-review a fixed small set of independently labelled ambiguous pairs: does aggregate-impact ordering reveal an important review pair beyond native Splink uncertainty/score ordering? If not, use native review.",
+      "strongest_baseline": "Native Splink linkage/explanations plus manual sensitivity calculation with identical labels and query.",
+      "needed_data": "Permitted records, independent entity-pair labels and downstream query; none acquired here.",
+      "distance": "Large: data-centric probabilistic linkage plus downstream analysis, not current SQL AST/Rel rule.",
+      "overlap": "Earlier DISTINCT/uniqueness concerns are syntactic or declared relational properties; this is uncertain real-world entity identity. Do not call probabilistic links catalog uniqueness."
+    },
+    {
+      "task": "Distinguish changed data population from changed query behavior",
+      "scenario": "A dashboard distribution moves sharply although SQL is unchanged; analyst needs to decide whether to investigate source population, query filters or an expected seasonal change.",
+      "source": {
+        "tool": "Evidently",
+        "url": "https://docs.evidentlyai.com/metrics/explainer_drift",
+        "read_scope": "Comparison/data requirements25–38; tabular defaults44–57"
+      },
+      "existing_mechanism": "Compare reference/current column distributions using type/sample-sensitive statistical tests or distances; dataset decisions aggregate per-column results. Missingness needs separate checks because default drift tests filter missing/infinite values.",
+      "borrow": "Version the reference population and distinguish distribution shift from missingness change before attributing an anomaly to SQL.",
+      "own_hypothesis": "Bind drift summaries to the selected query input/output boundary and explicitly chosen cohort so a report differentiates upstream-population shift from selection-induced change. This is an attribution question, not a causal guarantee.",
+      "cheap_distinguishing_check": "With two already supplied snapshots and one declared cohort, paper-list what comparison the query-boundary view adds beyond native drift report+manual WHERE review. No added actionable distinction means no new analyzer.",
+      "strongest_baseline": "Evidently report plus SQL GROUP BY summaries, explicit cohort/time windows and a manual data-change checklist.",
+      "needed_data": "Comparable snapshots/cohort definitions and known legitimate change context; no current corpus supplied.",
+      "distance": "Medium-large: snapshot/data profiling adjacent to editor, requiring data access and statistical interpretation.",
+      "overlap": "036testcoverage and040measurecontracts do not detect distribution changes. Earlier workload/observability maps overlap at context level; no new global anomaly-detection claim."
+    },
+    {
+      "task": "Preserve field identity through data/schema evolution",
+      "scenario": "A dataset drops a column and later reuses its name, or renames a nested field; maintainers need to know whether downstream expressions still refer to the same data concept.",
+      "source": {
+        "tool": "Apache Iceberg",
+        "url": "https://iceberg.apache.org/docs/latest/evolution/",
+        "version_scope": "Page shows latest1.12.0 at read time",
+        "read_scope": "Schema evolution1498–1519; partition evolution1522–1535"
+      },
+      "existing_mechanism": "Persistent field IDs separate identity from name/position. New fields receive new IDs, preventing accidental reuse of old data; schema edits are metadata operations. Partition versions retain their own layouts.",
+      "borrow": "Resolve old/new expression lineage against stable field identities rather than equating equal names; explicitly distinguish rename from drop/recreate when history supports it.",
+      "own_hypothesis": "A downstream SQL change-impact explanation can state which selected output keeps identity and which crosses a field-replacement boundary. This is an engineering integration with schema history, not a new evolution protocol.",
+      "cheap_distinguishing_check": "Paper-map one rename and one drop/readd-same-name using supplied history. If existing catalog/version diff and native Iceberg IDs already explain every affected output as clearly, use native history links.",
+      "strongest_baseline": "Native Iceberg schema history/IDs plus manual dependency review or existing lineage tooling with the same history.",
+      "needed_data": "Versioned schemas with stable IDs and downstream query dependencies; plain current PostgreSQL column names cannot reconstruct historical identity.",
+      "distance": "Medium: lineage/history extension; Iceberg-specific metadata beyond currentPostgreSQL SELECTcatalog.",
+      "overlap": "030migration/048schema-coevolution already mapped broadly. New-to-this-screen is stable field identity vs names; do not count schema evolution as a newly discovered research family."
+    }
+  ],
+  "selection_summary": "Different objects of work: uncertain entity correspondences, changing data populations, and persistent schema-field identity. These are candidate directions beside the SQL project, not three smell-detector variants.",
+  "novelty": "UNKNOWN globally; own contributions are testable adaptation hypotheses only. Native tools/manual same-input baselines may suffice.",
+  "readiness": "Documentation mechanisms verified; no new application corpus, independent labels or runtime results acquired.",
+  "stop": "Breadth map complete, no automatic deepening."
+}

@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-22T00:28:20.838906+00:00",
+  "status": "Targeted primary-source review; no runtime; at most three mechanisms",
+  "mechanisms": [
+    {
+      "id": "WETUNE-ALTERNATIVES",
+      "primary_url": "https://chuzhe.me/assets/pdf/2022%20-%20WeTune-%20Automatic%20Discovery%20and%20Verification%20of%20Query%20Rewrite%20Rules.pdf",
+      "cached_primary": "evidence/papers/wetune.pdf",
+      "scope": "§4.3 Algorithm1 SearchRelaxed; evidence/papers/wetune.txt338–370 reread; author-hosted mirror freshly searched",
+      "supported": "SearchRelaxed removes constraints recursively and seeks multiple inclusion-minimal sufficient constraint sets. Authors explicitly describe returning a set of sets; closure, conflict and implication pruning reduce search. This is direct prior art for alternative sufficient supports, not just a single unsat core.",
+      "limitation": "Finite enumerated template constraint vocabulary; verifier inability/timeouts prevent proving complete semantic support enumeration. Minimal is relative to chosen atoms and implication closure, not minimum cardinality or globally weakest formula.",
+      "adaptation": "Enumerate admitted premise groups per selected concrete rewrite; keep antichain of independently verified sufficient supports. Attach each atom to actual importer evidence and source-predicate scope.",
+      "falsifier": "Claimed support fails frozen SQL equivalence oracle, alternative support missed on tiny exhaustively checkable atom lattice, or enumeration overhead defeats reuse.",
+      "difference_candidate": "Persist and revalidate surviving livePG support after another support invalidates, including proof-only dependencies absent from emitted SQL; no claim that support enumeration itself is new."
+    },
+    {
+      "id": "Z3-ALL-SUPPORTS",
+      "primary_url": "https://theory.stanford.edu/~nikolaj/programmingz3.html",
+      "scope": "§4.4 cores excerpt and §5.3 All Cores and Correction Sets/MARCO pseudocode891–903",
+      "supported": "One core is one sufficient inconsistent subset relative to fixed background. Core minimization finds inclusion-minimal support, not all alternatives. MARCO maintains a map solver and blocks supersets of discovered MUS or subsets of MSS to enumerate the frontier.",
+      "adaptation": "For obligation G, fix semantic background B and negated G; selector-guard eligible premise groups, enumerate minimal S with B AND facts(S) AND NOT G unsat. Keep proof atoms grouped: splitting one PK into implementation clauses changes minimality meaning.",
+      "critical_guard": "Separately require B AND facts(S) satisfiable or accepted semantic consistency certificate; inconsistent premises would prove anything vacuously. Treat UNKNOWN/TIMEOUT as unresolved, never as SAT/UNSAT pruning evidence. Quantified SQL encodings mean no general enumeration-completeness promise.",
+      "falsifier": "Enumerated support is vacuous, incorrect after identity/scope remapping, or fails tiny lattice oracle; budgeted enumeration may legitimately be incomplete.",
+      "license": "Tutorial design can be reimplemented with attribution; linked code license not audited, do not blindly copy."
+    },
+    {
+      "id": "SQLSOLVER-CONSTRAINT-SCOPE",
+      "primary_url": "https://github.com/SJTU-IPADS/SQLSolver/tree/dcc2a91d8971a4c4d30b055f99d7d8428a1b754b",
+      "scope": "Pinned Verification.java, VerificationResult.java, ConstraintSupport.java and SchemaDesc.java full reads; README API/negative caveat; paper setup description previously indexed",
+      "supported": "API can verify SQL or RelNode pairs with supplied schema; constraint helper exposes enumeration flags but these read files do not establish alternative-support extraction.",
+      "limitation": "Do not infer algorithm or absence of abduction from interface/flag names. No SQLSolver constraint-core path audited here. README warns NEQ may occur for equivalent inputs, so do not prune all subsets using NEQ as semantic counterexample.",
+      "adaptation": "Use positive EQ as an optional candidate-support oracle after consistent schema extraction; preserve every non-EQ result as unresolved unless targetDB witness verifies failure.",
+      "falsifier": "A returned EQ-supported premise set fails independent actual final SQL check under same declared semantics."
+    }
+  ],
+  "semantic_support_vs_evidence_support": {
+    "distinction": "Two catalog objects can independently establish the same semantic premise. A semantic core containing Unique(R,k) does not tell whether PK, separate unique index, or predicate-restricted nullable UNIQUE supplied it. Maintain provenance alternatives below each semantic fact, then alternatives of semantic facts above.",
+    "example": "For DISTINCT k on rows filtered by k IS NOT NULL, a valid PK may establish a strict key; an eligible nullable UNIQUE plus the query-local nonnull filter may independently establish it. Exact null/collation/partial-index/version/domain details remain obligations.",
+    "formula": "rewrite usable iff at least one verified semantic support has every required fact backed by at least one currently eligible evidence support; do not flatten all alternatives into conjunction.",
+    "warning": "PK and redundant UNIQUE on same column may be disallowed/redundant in some schema realization; choose actual PostgreSQL-supported independent objects and verify applicability rather than assume diagram implies legal DDL."
+  },
+  "prototype_recommendation": {
+    "question": "Does retaining alternative provenance-backed supports reduce unnecessary reproving while preserving safe refusals?",
+    "design": "Freeze one selected rewrite and two sufficient supports. Compare one stored minimized core, all available facts conjunctively, and a budgeted support antichain. Change one evidence object, then the other, with relevant/irrelevant controls and source-predicate removal.",
+    "metrics": [
+      "wrong accepts",
+      "unnecessary invalidations versus independent fresh proof",
+      "number of solver calls",
+      "catalog reads",
+      "total validation time",
+      "enumeration budget and unresolved branches"
+    ],
+    "boundary": "No runtime here; novelty unestablished. Existing WeTune and MARCO invalidate any broad claim of inventing alternative support enumeration."
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "NATIVE-PG-SOURCE-FEASIBILITY-033",
+  "completed_at": "2026-11-22T02:04:32.016464+00:00",
+  "server_version": "PostgreSQL 18.6",
+  "examples": 6,
+  "broad_families": 5,
+  "successful_examples": 5,
+  "error_examples": 1,
+  "timeouts": 0,
+  "cross_engine_probes": 2,
+  "source_sql_exact_equality": true,
+  "assessments": [
+    {
+      "id": "WP31-01",
+      "observation": "Rows [1,2,2,2] and [2,2,2,2].",
+      "comparison": "SOURCE_ROWS_MATCH_ON_PG18_6",
+      "boundary": "DuckDB-origin cross-engine probe. One concrete RANGE peer example; not engine-wide equivalence."
+    },
+    {
+      "id": "WP31-02",
+      "observation": "42P10: argument of ROWS must not contain variables; parse_clause.c checkExprIsVarFree.",
+      "comparison": "CROSS_ENGINE_VALIDATION_DIFFERENCE",
+      "boundary": "PG rejects column-valued frame offset before reaching DuckDB source NULL-frame error. No claim that PG accepts this expression or should report the same error."
+    },
+    {
+      "id": "WP31-03",
+      "observation": "Ten observed z rows, values 1 through 10.",
+      "comparison": "SOURCE_ROW_VALUES_MATCH_ON_PG18_6",
+      "boundary": "No outer ORDER BY: observed sequence is not a promised outer order. No performance/heap-bound claim measured."
+    },
+    {
+      "id": "EXT31-JSON-TOPLEVEL-EXPANSION",
+      "observation": "Three JSON values: 1, true, [2,false]; nested array remains one value.",
+      "comparison": "SOURCE_VALUES_MATCH_ON_PG18_6",
+      "boundary": "One-level expansion, not recursive flattening; no added SQL ORDER BY guarantee."
+    },
+    {
+      "id": "EXT31-ARRAY-ZIP-PADDING",
+      "observation": "Rows (1,foo),(2,bar),(NULL,baz); CSV last a field is unquoted empty SQL NULL.",
+      "comparison": "SOURCE_VALUES_MATCH_ON_PG18_6",
+      "boundary": "Multi-array zip pads the short array. Source display/observed order is not an additional ORDER BY contract."
+    },
+    {
+      "id": "TEMP31-DST-DAY-HOURS",
+      "observation": "Add day: Apr03 12:00 CDT; add24h: Apr03 13:00 CDT; subtract day: Apr02 12:00 CST; subtract24h: Apr02 11:00 CST.",
+      "comparison": "FOUR_SOURCE_VALUES_MATCH_ON_PG18_6",
+      "boundary": "Four queries are one temporal example. Explicit POSIX zone and Postgres,MDY display. Source development ref differs from PG18 release; this is a compatibility observation, not historical same-version reproduction."
+    }
+  ],
+  "excluded": [
+    {
+      "id": "EXT31-CTE-MULTIREF",
+      "reason": "Missing DDL/data/index/EXPLAIN closure; no invented setup."
+    }
+  ],
+  "execution_scope": "Native psql against private scratch PG; no Analyzer/ORM/app/solver/external regression suite, timing or rewrite equivalence test.",
+  "cleanup": {
+    "scratch": "/tmp/vkr033-vodzx88n",
+    "pid": 1114347,
+    "started": true,
+    "TCP_policy": "listen_addresses empty; Unix socket only",
+    "case_results_saved": 6,
+    "stop_exit_code": 0,
+    "status_after_stop_exit_code": 3,
+    "pid_proc_exists_after_stop": false,
+    "scratch_exists_after_cleanup": false,
+    "socket_exists_after_cleanup": false
+  },
+  "source_git_status_porcelain": "",
+  "next_action": "Keep breadth: compare near-MVP window/temporal/JSON diagnostic options with external-context pagination/compiler alternatives. Source legal controls are not user bug labels; no single winner selected."
+}

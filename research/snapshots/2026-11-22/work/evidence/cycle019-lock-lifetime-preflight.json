@@ -1,0 +1,15 @@
+{
+  "status": "primary-source preflight; no lock intervention executed",
+  "source": "https://www.postgresql.org/docs/18/explicit-locking.html",
+  "facts": [
+    "ACCESS SHARE conflicts only with ACCESS EXCLUSIVE; table-reading SELECT acquires ACCESS SHARE.",
+    "Locks normally last until transaction end, but rollback to a savepoint releases locks acquired after that savepoint."
+  ],
+  "inferences_for_future_experiment": [
+    "A catalog recheck and later execution leave an interval unless a tested protocol protects required assumptions throughout.",
+    "If testing a transaction-scoped lock, acquire it outside per-variant savepoints and verify pg_locks before/after oracle rollback.",
+    "Do not infer ACCESS SHARE blocks all metadata changes: test the specific DDL and inspect its required lock.",
+    "Any execution protocol is distinct from merely replacing SQL in an editor; avoid holding transactions while waiting for UI input."
+  ],
+  "scope": "Design constraints only; no complete certificate or lock policy claimed."
+}

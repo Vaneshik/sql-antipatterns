@@ -1,0 +1,40 @@
+{
+  "origin": "AUTHORED fixture and SQL, anchored to ProvSQL sr_why self-join/city/group mechanism; not literal source fixture or extension execution",
+  "source": "https://github.com/PierreSenellart/provsql/blob/master/test/sql/sr_why.sql",
+  "source_blob_sha1": "6fc3576d3ebadac6bae96dec3047d1aa09341323",
+  "queries": {
+    "pairs": "SELECT p1.city, COUNT(*) AS pair_count FROM personnel AS p1 JOIN personnel AS p2 ON p1.city = p2.city AND p1.id < p2.id GROUP BY p1.city",
+    "ordered-control": "SELECT p1.city, COUNT(*) AS pair_count FROM personnel AS p1 JOIN personnel AS p2 ON p1.city = p2.city GROUP BY p1.city"
+  },
+  "question": {
+    "selected_group": "Paris",
+    "task": "inspect COUNT contributors",
+    "warning_positive": false,
+    "intent": "UNKNOWN"
+  },
+  "control": "Removing id-order predicate is a clearly AUTHORED legal query variation; ordered occurrence tuples, including self pairs, remain distinct derivations.",
+  "expected_before_runtime": {
+    "pairs": {
+      "Paris_count": 3,
+      "selected_identity_pairs": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    "ordered-control": {
+      "Paris_count": 9,
+      "unordered_base_support_count": 6
+    }
+  },
+  "closure": "Authored setup.sql with declared PK, nullable city, no concurrent writers; no external app fixture or native provenance package."
+}

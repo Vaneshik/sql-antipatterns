@@ -1,0 +1,357 @@
+{
+  "cycle": 190,
+  "kind": "Six exact original jobs with actual selected public content, capture inventories and conditional research possibilities",
+  "cards": [
+    {
+      "id": "M190-RESULT-EXPLORATION",
+      "source_card": {
+        "file": "evidence/190-exploration-readiness-materials-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "M190-RESULT-EXPLORATION"
+      },
+      "material": {
+        "id": "M190-RESULT-EXPLORATION",
+        "canonical_goal_id": "RESULT-EXPLORATION",
+        "original_goal": "Сохранён: исследовать существенные различия/подмножества результата.",
+        "original_baseline": "DBeaver filters/history+UpSet/notebook; Umwelt/table/script где задача соответствует.",
+        "person_finished_job": "Аналитик уже получил таблицу и должен выделить подходящие под вопрос подмножества, сопоставить их с остальными строками и получить обоснованный ответ. Здесь не поиск нового dataset.",
+        "material_provenance": "Официальный авторский worked example Vega-Lite Crossfilter (Highlight), не firsthand запрос аналитика и не наблюдение пользовательской работы.",
+        "material_actually_read": {
+          "example": "https://vega.github.io/vega-lite/examples/interactive_layered_crossfilter.html",
+          "example_scope": "JSON specification страницы, строки13–48: flights-2k.json, parse date, hours(date), повтор distance/delay/time; серый общий histogram и подсвеченный brush-filtered histogram; interval x selection, maxbins20.",
+          "data": "https://raw.githubusercontent.com/vega/vega-datasets/192178cf90a83fedccbab80c1f067c29cac6a697/data/flights-2k.json",
+          "data_revision": "vega/vega-datasets HEAD 192178cf90a83fedccbab80c1f067c29cac6a697, получен git ls-remote.",
+          "data_scope": "Получены все bytes и JSON структурно прочитан: список2000 объектов, первые2 записи; просмотрены поля date, delay, distance, origin, destination. Остальные записи не анализировались для выбора интересных findings.",
+          "literal_examples": [
+            {
+              "date": "2001/01/01 06:55",
+              "delay": -19,
+              "distance": 1797,
+              "origin": "LAX",
+              "destination": "BNA"
+            },
+            {
+              "date": "2001/01/01 08:47",
+              "delay": 0,
+              "distance": 1609,
+              "origin": "SJC",
+              "destination": "IAH"
+            }
+          ]
+        },
+        "ready_whole_workflow": "Готовый Vega-Lite crossfilter: открыть авторский пример, выделять диапазоны и сопоставлять распределение выбранных строк с полным результатом. Для законченного ответа эксперт получает тот же вопрос и данные и может использовать notebook, filters, собственные вычисления и проверки; пример не ограничивает baseline одним screenshot.",
+        "independent_expected_outcome": {
+          "present": "Внешняя спецификация задаёт поля, расчёт времени суток и механизм совместного выделения. Сами публичные записи доступны.",
+          "absent": "Нет заданного аналитического вопроса, эталонного существенного подмножества или independently authored expected finding. Интерфейсный spec не oracle содержательного вывода.",
+          "ready_status": "Данные+представление доступны; готовая публичная задача с независимо заданным целевым ответом не замкнута. Не утверждаем runnable в нашем окружении: ничего не запускалось."
+        },
+        "conditional_idea": "Инженерная или corpus ВКР: преобразовывать уже полученный query result в связанную систему сравнений, сохраняя выбранные строки и знаменатель при переходе от общей картины к подмножествам. Гипотеза ценности возникает только на независимо заданных вопросах, где смена знаменателя мешает закончить анализ; shared brushing уже полностью заимствуется.",
+        "independent_check_and_cost": "Нужны отдельные задачи с допустимыми ответами/обоснованиями и проверяемыми строками, а не ответы нашего интерфейса. Считать правильность завершённого вывода, потерянные строки/знаменатели, время подготовки и проверки, стоимость конфигурации baseline. Если native crossfilter/notebook с равно информированным адаптивным экспертом достаточен, reuse — полноценный отрицательный исход гипотезы.",
+        "overlap": [
+          "evidence/179-scope-exploration-sol.json#RESULT-EXPLORATION",
+          "evidence/179-mosaic-root.json",
+          "evidence/173-original-goals-sol.json#RESULT-EXPLORATION"
+        ],
+        "license": "Лицензия и происхождение исходной выборки рейсов отдельно не читались; прав на дальнейшее распространение не утверждаем. Локальная копия — исследовательский capture, не новый лицензированный benchmark."
+      },
+      "reader": {
+        "original_goal_id": "RESULT-EXPLORATION",
+        "job": "Исследование результата",
+        "actual_material": "2000 записей рейсов и спецификация crossfilter",
+        "boundary": "Данные и linked brushing доступны; независимого вопроса и целевого аналитического вывода нет.",
+        "conditional_possibility": "Получать законченные сравнения подмножеств с сохранёнными строками и знаменателями."
+      }
+    },
+    {
+      "id": "M190-REPORT-INPUT-READINESS",
+      "source_card": {
+        "file": "evidence/190-exploration-readiness-materials-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "M190-REPORT-INPUT-READINESS"
+      },
+      "material": {
+        "id": "M190-REPORT-INPUT-READINESS",
+        "canonical_goal_id": "REPORT-INPUT-READINESS",
+        "original_goal": "Сохранён: готовность обработки по явной политике/периоду.",
+        "original_baseline": "Configured Airflow/Dagster+report recipe/template и эксперт с той же политикой, bindings и evidence.",
+        "person_finished_job": "Ответственный за отчёт выбирает входы требуемого периода по явной политике и либо выпускает допустимый результат, либо готовит недостающие входы/откладывает выпуск. Свежий event сам по себе не означает бизнес-полноту.",
+        "material_provenance": "Официальные hand-authored regression tests Dagster и API reference. Это нормативные тесты поведения check, не пользовательский report incident и не наши test outputs.",
+        "material_actually_read": {
+          "test": "https://github.com/dagster-io/dagster/blob/939bd1ea940e326044090aa4f25b79962c9c3fd4/python_modules/dagster/dagster_tests/definitions_tests/freshness_checks_tests/test_time_partition_freshness.py",
+          "revision": "939bd1ea940e326044090aa4f25b79962c9c3fd4",
+          "git_blob_sha": "a9ec7b8d6c8352ade0c62db9e5549672b8665280",
+          "scope": "Через GitHub connector прочитаны строки1–345; сохранён только excerpt205–345. test_params включает blocking default false/explicit true; test_result_cron_param задаёт daily partitions, frozen clock, cron09:00UTC, event histories и ожидаемые boolean results. Тесты не запускались.",
+          "api": "https://dagster.io/docs/api/dagster/asset-checks",
+          "api_scope": "Revisit178: строки48–123, asset_check, blocking, Result/Spec и examples. Страница Latest1.13.31; pinned repository и current API docs могут относиться к разным release snapshots."
+        },
+        "source_fixed_expectations": [
+          "При frozen 2021-01-03 01:00UTC без событий expected false; старый partition2020-12-31 также false.",
+          "Event для2021-01-01 делает check true до09:00UTC2021-01-03 согласно авторскому cron-контракту.",
+          "После продвижения на сутки expected false; event2021-01-03 до cron не заменяет требуемый2021-01-02; добавление последнего даёт true."
+        ],
+        "ready_whole_workflow": "Native configured Dagster assets+partition policy+checks+downstream report recipe, либо Airflow equivalent, и эксперт с теми же policy/bindings/event histories. API документирует блокировку downstream при failed blocking ERROR; WARN/default nonblocking теста сами по себе выпуск не запрещают. Expert вправе добавить domain checks и report recipe, но их разработка и сопровождение учитываются.",
+        "independent_expected_outcome": {
+          "present": "Внешние source-authored assertions независимо от нашей предлагаемой системы задают expected check outcomes для конкретного времени и истории партиций. Это валидный oracle узкой native contract задачи, без нашего runtime подтверждения.",
+          "absent": "В сохранённом scope нет данных отчёта, report SQL/template, бизнес-политики полноты/качества, expected report output или конкретной задачи publish/wait/qualify. Test helper/conftest не захвачен, excerpt не standalone test suite.",
+          "ready_status": "Конкретный воспроизводимый фрагмент readiness policy доступен в upstream test tree; полный reporting material package остаётся PARTIAL. Не объявляем freshness эквивалентом всей исходной цели."
+        },
+        "conditional_idea": "Корпус/инженерная ВКР: на explicit report policies связывать требования периода с подготовкой и выбором входов, затем получать сам отчёт либо исполнимый план ожидания/подготовки. Начать можно с этих независимо заданных partition histories, но для whole job требуется заранее добавить отдельные authored report tasks, а не назвать regression test готовым report benchmark.",
+        "independent_check_and_cost": "Проверять итоговый допустимый отчёт и решение по отдельно зафиксированной policy; отдельно deadline, coverage, quality, required jobs и permissions. Native test assertions покрывают только свой check. Считать настройку policy/bindings, получение фактов, recipe, run/maintenance и экспертный труд. Если configured native workflow целиком достаточен, новой системы не требуется.",
+        "overlap": [
+          "evidence/178-data-readiness-identity-sol.json#P178-REPORT-INPUT-READINESS",
+          "evidence/071-report-readiness-mechanism.json",
+          "evidence/173-original-goals-sol.json#REPORT-INPUT-READINESS"
+        ],
+        "license": "LICENSE не читался; условия redistribution excerpt не утверждаются. Никаких зависимостей не устанавливалось."
+      },
+      "reader": {
+        "original_goal_id": "REPORT-INPUT-READINESS",
+        "job": "Готовность обработки по периоду",
+        "actual_material": "Pinned Dagster test: cron, partition histories и внешние expected true/false",
+        "boundary": "Есть oracle узкого freshness-контракта. Нужны конкретная owner policy, bindings и проверка разрешения обработки; готовый отчёт не обязательное требование исходной цели.",
+        "conditional_possibility": "Связать policy/period с выбором входов и разрешением, ожиданием или подготовкой обработки."
+      }
+    },
+    {
+      "id": "MAT190-BREADTH-DRIFT",
+      "source_card": {
+        "file": "evidence/190-drift-audit-materials-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "MAT190-BREADTH-DRIFT"
+      },
+      "material": {
+        "id": "MAT190-BREADTH-DRIFT",
+        "canonical_goal_id": "BREADTH-DRIFT",
+        "original_goal": "Сохранён: понять изменение популяции/результата.",
+        "full_ready_baseline": "Evidently/Datafold+два извлечения и экспертный comparison-basis checklist.",
+        "whole_job": "Аналитик должен объяснить, что изменилось в сравниваемой популяции/результате и что из этого следует для заданного вывода. Distribution difference не автоматически ошибка pipeline, причинный эффект или неверный отчёт.",
+        "material_package": {
+          "primary_urls": [
+            "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+            "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip"
+          ],
+          "kind": "Реальные опубликованные агрегированные наблюдения и описание автора/репозитория; это data package, не новый firsthand feature request.",
+          "date_revision": "UCI donated2013-12-19; данные2011–2012. Immutable release tag не указан; полученные bytes фиксируются SHA256.",
+          "actually_acquired": {
+            "archive": "experiments/190/drift-audit/bike-sharing.zip",
+            "bytes": 279992,
+            "sha256": "b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401",
+            "members": [
+              {
+                "name": "Readme.txt",
+                "bytes": 5607,
+                "scope": "Извлечён, текст прочитан полностью."
+              },
+              {
+                "name": "day.csv",
+                "bytes": 57569,
+                "scope": "Извлечён; CSV разобран только для shape/header и выборочного чтения первых3/последних2строк:731data rows,16columns. Содержательная проверка всех731строк не заявляется."
+              },
+              {
+                "name": "hour.csv",
+                "bytes": 1156736,
+                "scope": "Находится внутри retained ZIP; отдельно не извлекался/не анализировался, кроме archive inventory."
+              }
+            ]
+          },
+          "actual_content": "day.csv содержит даты, сезон/год/месяц, holiday/weekday/workingday, weather и casual/registered/cnt. Первая прочитанная дата2011-01-01 имеет cnt985; последняя2012-12-31 имеет cnt2729. Это чтение значений, не проверка причин изменения или расчёт drift.",
+          "history_owner_context": "README описывает агрегацию Capital Bikeshare поездок и добавление погоды. Есть временная ось и units daily/hourly counts; нет полных event rows, истории изменений сервиса/охвата или задания владельца на сравнение конкретных окон.",
+          "source_conflicts_preserved": [
+            "UCI catalog season1=winter,2=spring,3=summer,4=fall; archived README1=springer,2=summer,3=fall,4=winter. Значения не переименовывались, authoritative interpretation не выбиралась по интуиции.",
+            "Catalog hourly instances17389, README17379; реальный hour.csv shape не проверялся. Не «исправлено» по описанию.",
+            "Catalog даёт temp normalization через min/max, README описывает деление на41; это отдельная source-definition ambiguity, а не проверенный data bug."
+          ],
+          "license_actually_read": "UCI catalog170–174 явно называет CC BY4.0 и attribution; архивный README раздел License просит цитировать Fanaee-T/Gama2013. CC text по внешней ссылке не открывался. Не выводится лицензия других пакетов или исходных external services.",
+          "source_read_scope": "UCI body13–17,57–83,158–174; downloaded ZIP inventory, полный Readme и выбранные фактические CSV строки. Linked introductory paper/event labels не открывались."
+        },
+        "independent_expected_outcome_and_limits": "Нет заданного автором reference/current split, independently fixed объяснения population change или expected final analytical answer. CSV и labels season не benchmark explanation сами по себе. Month/year не доказывают causal weather effect; истинная смена membership/coverage из агрегатов не восстанавливается. Содержательные source contradictions делают доменную спецификацию обязательной.",
+        "whole_ready_workflow_same_facts": "Полный Evidently/Datafold, два явно подготовленных извлечения, distribution/missingness checks, plots/SQL/notebook и равно осведомлённый adaptive expert с теми же timestamps, определениям counts и источниками. Ему разрешены те же фильтры, сравнимые окна, объяснения и отказ causal claim. Retained063/070/178 scope; в190 эти инструменты не запускались и их текущие APIs не перечитывались.",
+        "material_based_conditional_idea": "Инженерная/эмпирическая ВКР о завершённых вопросах к временным агрегатам: из одного versioned source получать сравнение фактически наблюдаемой популяции и отдельно сравнение при owner-declared сопоставимом отборе, затем доводить оба до аналитического ответа. На этих данных можно подготовить задачи с независимо объявленными окнами/interpretations и исследовать, когда полный native process приводит к ненадлежащему выравниванию. Это REVISIT070paired extraction, не новая causal attribution методика или ещё один metadata checklist.",
+        "outcome_cost_native_enough": "Outcome — правильный ответ на независимо заданный вопрос и корректные пределы объяснения, отдельно от detector flag. Считать authoring/domain clarification, acquisition, filtering, comparisons, expert/recipient time и сопровождение. Если native notebook/Evidently с теми же facts уже даёт нужные paired outputs/answer, достаточно reuse; если отсутствуют cause/coverage facts, честный вывод остаётся ограниченным.",
+        "distance": "Смежная SQL/data ВКР: SQL пригоден для извлечений; current analyzer не знает intended population. Не полевая identity задача189 и не подмена полного BREADTH-DRIFT тремя просмотренными строками."
+      },
+      "reader": {
+        "original_goal_id": "BREADTH-DRIFT",
+        "job": "Изменение популяции или результата",
+        "actual_material": "UCI Bike Sharing ZIP; day.csv731×16, Readme и выбранные строки",
+        "boundary": "Нет независимого объяснения drift; catalog и Readme противоречат друг другу в отдельных определениях.",
+        "conditional_possibility": "Сопоставлять наблюдаемые изменения и изменения после явно заданного сравнимого отбора, отвечая на отдельный вопрос."
+      }
+    },
+    {
+      "id": "MAT190-BREADTH-AUDIT",
+      "source_card": {
+        "file": "evidence/190-drift-audit-materials-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "MAT190-BREADTH-AUDIT"
+      },
+      "material": {
+        "id": "MAT190-BREADTH-AUDIT",
+        "canonical_goal_id": "BREADTH-AUDIT",
+        "original_goal": "Сохранён: объяснить recorded доступ через доверенные identity links.",
+        "full_ready_baseline": "CloudTrail/native audit+trusted issuance mapping и экспертный exact-ID investigation.",
+        "whole_job": "Следователь/администратор объясняет recorded действие через доверенную цепочку principal/session/issuance и выдаёт обоснованную атрибуцию account/application либо сохраняет неоднозначность. Не устанавливает физического оператора, право доступа или намерение только по журнальному имени.",
+        "material_package": {
+          "primary_urls": [
+            "https://aws.amazon.com/blogs/security/how-to-relate-iam-role-activity-to-corporate-identity/",
+            "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_monitor.html"
+          ],
+          "kind": "Официальные publisher-authored illustrative events и workflow; REVISIT104, теперь actual selected content capture. Это не logs живого клиента, реальный incident или независимо засвидетельствованная workforce identity.",
+          "date_revision": "Blog13Apr2021 с corrections14Apr/8Sep2021; eventTime примеров2021/guide2020. Live fetch22Nov2026, hashes HTML и Last-Modified в acquisition.json не immutable semantic release/paper pin.",
+          "actually_acquired": "5selected pre blocks: blog indices8/9/10/11 и guide12. Исходные фрагменты не достраивались. Public EXAMPLE credentials/expired illustrative token из publisher example не использовались для действий.",
+          "literal_content": [
+            {
+              "file": "aws_blog-event-08.txt",
+              "parseable_json": true,
+              "scope": "AssumeRole: IAMUser user_1; request/response sourceIdentity Admin; response temporary accessKeyId и assumed-role ARN."
+            },
+            {
+              "file": "aws_blog-event-09.txt",
+              "parseable_json": true,
+              "scope": "ListRoles: AssumedRole, matching example session ARN/accessKeyId, sessionContext sourceIdentity Admin."
+            },
+            {
+              "file": "aws_blog-event-10.txt",
+              "parseable_json": false,
+              "scope": "Chained AssumeRole request к другой account/role; source ends после requestParameters без полного envelope. Сохранён как source fragment."
+            },
+            {
+              "file": "aws_blog-event-11.txt",
+              "parseable_json": true,
+              "scope": "ListPolicies во второй example account; sessionContext sourceIdentity Admin. Не полный independently validated chain."
+            },
+            {
+              "file": "aws_guide-event-12.txt",
+              "parseable_json": false,
+              "scope": "Guide sample начинается с eventVersion без полного объекта; request sourceIdentity-source-value. Не исправлялся до JSON."
+            }
+          ],
+          "history_owner_context": "Source narrative даёт роли и ожидаемую propagation sourceIdentity; фактические JSON поля позволяют изучать recorded связи. Полного federation assertion, trusted IdP mapping, production trust policies, collection gaps/retention и независимого физического пользователя нет.",
+          "independent_expected_boundary": "Publisher narrative и events совместно иллюстрируют один intended mechanism, не отдельно зафиксированный oracle следователя. user_1 и sourceIdentity Admin различны; последнее не доказательство human Admin. Reused EXAMPLE key strings/role IDs нельзя автоматически трактовать как глобальные уникальные identifiers вне scopes.",
+          "license_actually_read": "В selected blog/guide не прочитан отдельный open-data/reuse license. Public доступ и copyright publisher не переименованы в CC/open-license. License files/terms не открывались.",
+          "source_read_scope": "Blog213–230 narrative/date и actual4pre blocks целиком; IAM guide7–15,35–57 whole setup/trust/exception, actual event fragment. Полные live HTML получены для извлечения/hash, не retained и не заявлены полностью прочитанными."
+        },
+        "whole_ready_workflow_same_facts": "Native IAM/CloudTrail + заранее контролируемое identity issuance, role assumptions, raw event inspection/exact scoped-ID correlation и адаптивный эксперт. Guide уже включает preproduction setup/test/log review, затем production policy/monitoring. Эксперт получает те же evidence/rights/trust assumptions и может искать необходимые records. AWS не контролирует sourceIdentity value; service-on-behalf exception и trust boundary остаются. Это whole process, не сравнение с одним grep.",
+        "material_based_conditional_idea": "Подготовить исследовательский материал законченных attribution tasks с несколькими role/session/account scopes и явным status каждого external identity link; выполнять native correlation до подтверждённого account/application либо justified limit. Source captures дают реальные форматы, но scenario expectations/issuer facts нужно фиксировать независимо, не извлекать «правильного человека» из sourceIdentity. Empirical question: когда полный native экспертный процесс совершает unsupported attribution при правдоподобном display label и какие реальные дополнительные records меняют итог? Это REVISIT070evidence correlation, не новый security algorithm или интерфейс-реестр.",
+        "outcome_cost_native_enough": "Independent outcome — допустимая связь target action→recorded session→trusted issuer context по заранее заданным authorized facts; отдельно coverage/ambiguity, ложные person/permission claims и effort. Для corpus понадобятся independent task contracts/issuance evidence и более полные histories; заранее заданные controlled cases допустимы. Считать instrumentation/collection/retention, redaction, searching/correlation, follow-up records, expert time и support. Native полностью достаточен при trusted sourceIdentity и полном evidence; при отсутствии issuer facts нужен scoped unresolved result, не «умное» угадывание.",
+        "distance": "Самостоятельная audit/investigation ВКР или SQL adapter к реально имеющимся audit/application logs. Материал AWS не доказывает такую telemetry в текущем DBeaver plugin. Происхождение artifact182 и field history189 — другие задачи."
+      },
+      "reader": {
+        "original_goal_id": "BREADTH-AUDIT",
+        "job": "Объяснение recorded доступа",
+        "actual_material": "Пять publisher event fragments AWS: три JSON и два неполных",
+        "boundary": "Это illustrative events, не production incident или trusted issuer/person oracle; reused EXAMPLE IDs не глобальная identity.",
+        "conditional_possibility": "Исследовать законченные attribution tasks с независимо заданной выдачей identity и допустимыми пределами вывода."
+      }
+    },
+    {
+      "id": "M190-SYMPTOM-PRESERVING-REPRO",
+      "source_card": {
+        "file": "evidence/190-repro-partial-materials-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "M190-SYMPTOM-PRESERVING-REPRO"
+      },
+      "material": {
+        "id": "M190-SYMPTOM-PRESERVING-REPRO",
+        "original_id": "SANITIZED-REPRO",
+        "title": "Дать получателю разрешённый воспроизводитель, сохранив заданный симптом",
+        "primary": {
+          "url": "https://postgresql-anonymizer.readthedocs.io/en/stable/",
+          "kind": "Официальный stable quickstart PostgreSQL Anonymizer, moving documentation; version/commit не закреплён.",
+          "actual_read_scope": "Introduction7–22: методы; actual Quick Start28–89: SQL setup, one-row table, masked role/rules и показанный SELECT. Testimonials не используются как доказательство полезности.",
+          "license_read": "Отдельный license документ не читался; лицензия data sample и право частного владельца на release не выводятся."
+        },
+        "actual_material": "Прочитан сам setup/fixture и source output, а не только название проекта: создана таблица people с одной строкой, роль и masking labels, показан результат через masked user. Это конкретный synthetic documentation example, не incident corpus. Dynamic masked view не равен готовому передаваемому dump.",
+        "inputs_and_external_expectations": {
+          "source": "https://postgresql-anonymizer.readthedocs.io/en/stable/",
+          "actual_fixture": "One people row with id/firstname/lastname/phone; explicit masked role and column labels; source shows original and masked SELECT.",
+          "independent_properties": "ID and firstname remain; lastname replaced; phone retains first/last two characters with six masking characters. Source output illustrates one generated surname, not a required deterministic surname.",
+          "missing": "No failure symptom, client replay script, private source dataset or release authorization."
+        },
+        "constraints_missing": "Нет независимо заданного failure contract, client/environment replay, чувствительной исходной базы или разрешения её передать. Общая маскировка PII не устанавливает privacy threat model, отсутствие leakage через связи/запросы и сохранение багового поведения. Публичная fixture сама не даёт authority на confidential release.",
+        "full_native_equal_expert": "Полный consistent masking/generation либо подходящая публичная replacement fixture, экспорт разрешённого материала, client reset/replay и независимые проверки privacy, симптома и пригодности получателю. Эксперт получает те же failure steps, требования раскрытия, данные/связи и окружение; может выбрать public substitution, написать хорошие helpers и адаптивно проверять результат. Не ограничивать baseline одним mask command.",
+        "conditional_idea": "Из такого материала возможна инженерная среда подготовки конкретных recipient repro bundles: человек задаёт симптом и существенные действия, выбирает native masking/replacement, средство собирает поддержанный setup+replay и проверяемые внешние expectations. Полезный выход — получатель действительно продолжает расследование на разрешённом материале. Это условный whole workflow из старой семьи, не новый anonymizer; этот one-row quickstart подтверждает лишь доступность masking-компонента.",
+        "independent_outcome_readiness": "Нужно заранее определить разрешённое раскрытие и внешний symptom/oracle, затем отдельно проверить replay и выполнение следующего шага получателем. Допустимы независимо авторски подготовленные controlled private-like/public пары без реальных персональных данных. Здесь прочитан достаточный материал для понимания setup/masking outputs, но whole symptom-preserving task closure отсутствует. Source masked surname — пример генерации, не детерминированный expected string.",
+        "fullcost_native_enough_negative": "Считать постановку privacy/symptom требований, подготовку/маскирование связей, экспорт, environment setup, recipient replay и исправление потери симптома. Если публичная fixture+обычная инструкция уже воспроизводит требуемое поведение, достаточно native reuse. Если маска устранила существенное свойство или раскрытие не разрешено, передача не завершена даже при успешном SELECT.",
+        "overlap": "REVISIT064/065/178 sanitized repro и исходного103joint recipe. Не новая privacy family; не утверждаем, что documentation example сам сохраняет чей-либо реальный баг.",
+        "original_goal": "Сохранён: приватный материал заменить пригодным recipient repro.",
+        "full_ready_baseline": "Полный consistent masking/generation+client replay+независимые privacy/symptom/recipient checks;103joint recipe."
+      },
+      "reader": {
+        "original_goal_id": "SANITIZED-REPRO",
+        "job": "Пригодный разрешённый воспроизводитель",
+        "actual_material": "One-row SQL masking quickstart прочитан; локально сохранён authored inventory",
+        "boundary": "Нет failure symptom, recipient replay и authority на передачу частной базы; masking не закрывает исходную работу.",
+        "conditional_possibility": "Собирать разрешённый setup+replay, позволяющий получателю продолжить расследование, с независимым symptom contract."
+      }
+    },
+    {
+      "id": "M190-APPROXIMATION-REQUIREMENT",
+      "source_card": {
+        "file": "evidence/190-repro-partial-materials-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "M190-APPROXIMATION-REQUIREMENT"
+      },
+      "material": {
+        "id": "M190-APPROXIMATION-REQUIREMENT",
+        "original_id": "PARTIAL-RESULT-SUFFICIENCY",
+        "title": "Сопоставить требование аналитика с контрактом приближённого ответа",
+        "primary": {
+          "url": "https://datasketches.apache.org/docs/Theta/ThetaJavaExample.html",
+          "kind": "Официальный Apache DataSketches Java Theta worked example; moving docs, release exact example не закреплён. Навигационные версии разных библиотек не считаются версией выполненного примера.",
+          "actual_read_scope": "Example108–176: loops, serialization/deserialization, union/intersection и calls bounds; displayed outputs179–214; footer215.",
+          "license_read": "На прочитанной странице footer явно Apache License2.0 для сайта. Отдельные LICENSE/source package не читались; не выводим license любого внешнего dataset."
+        },
+        "actual_material": "Прочитаны фактические входные loops и обработка: два перекрывающихся integer множества, sketch serialization, union/intersection и source printed estimates/bounds. Самостоятельно из диапазонов определяются exact counts150000/50000; они не взяты из approximate output. Бинарные sketch files не скачаны и не создавались.",
+        "inputs_and_independent_expectations": {
+          "source": "https://datasketches.apache.org/docs/Theta/ThetaJavaExample.html",
+          "input_specification": {
+            "setA": "integers0..99999",
+            "setB": "integers50000..149999"
+          },
+          "independently_derived_cardinalities": {
+            "A": 100000,
+            "B": 100000,
+            "union": 150000,
+            "intersection": 50000
+          },
+          "source_observed_example_estimates": {
+            "union": 149586.73149344584,
+            "intersection": 48249.113729035394
+          },
+          "derivation": "Finite intervals: union0..149999 has150000 values; overlap50000..99999 has50000. Derived from source loops, not from sketch estimate.",
+          "missing": "No independently supplied analyst requirement, runnable project pin or acquired serialized sketch files."
+        },
+        "constraints_missing": "Нет независимо заданной задачи аналитика, требуемого error notion/confidence, decision threshold, fallback policy или готового приложения. Source labels95% относятся к показанным bound calls, не universal coverage proof всех запросов/популяций. Одна демонстрация интервала, содержащего exact count, не доказывает coverage distribution или достаточность для решения.",
+        "full_native_equal_expert": "Полный OnlineAggregation/HAC/BlinkDB targets/fallback и равно информированный эксперт остаются исходным baseline. Для конкретного distinct/set job — native Theta sketch computation с documented estimate/bounds, точный set calculation и эксперт с тем же требованием, конфигурацией/данными и правом выбрать exact fallback. Готовый reader не сравнивается с голым point estimate.",
+        "conditional_idea": "Материал позволяет условную среду выбора законченного пути ответа на set-cardinality задачу: аналитик задаёт вопрос и требуемую точность/решение, выбирает native approximate bounds либо exact computation, получает ответ или конкретный fallback. Авторская гипотеза — связывание реального требования с доступной операцией/выходом уменьшает неверное принятие приблизительного ответа; это не новая sketch theory или generic verifier. Если контракт уже понятен native+эксперту, дополнительного слоя не требуется.",
+        "authored_contrast": "UNEXECUTED illustration: вопрос «какова численность пересечения?» не определяет допустимую ошибку. Если владелец требует exact count, source approximate estimate и CI не заменяют50000; нужен exact путь. Если independently supplied requirement допускает конкретный error contract, ещё надо проверить соответствие поддержанной операции/условий, а не объявить sufficiency по тому, что source95% interval в одном примере включает50000.",
+        "independent_outcome_readiness": "Finite source loops дают прозрачный exact arithmetic oracle для count, но не oracle аналитической достаточности. Последний задаётся отдельно до выбора метода. Можно подготовить controlled задачи с разными set operations/перекрытием и требованиями, затем проверять контрактное соответствие, фактическую numerical error и правильность решения раздельно. Готовый runnable bundle/версии/install не проверены; исторические HAC/BlinkDB не объявляются сейчас доступными.",
+        "fullcost_native_enough_negative": "Считать specification/read-contract/configuration, sketch build/storage/merge, exact fallback, интерпретацию и сопровождение версий. Lower latency или меньшая память не успех при невыполненном требовании; bound шире нужного может потребовать другой путь. Если native settings и эксперт уже обеспечивают правильный выбор дешевле, reuse.",
+        "overlap": "REVISIT179 approximation/096progressive boundaries, новая190material lens — explicit exact set inputs, не новая семья/теория. Approximate cardinality и ещё не полностью доставленные данные — разные формы partial result.",
+        "original_goal": "Сохранён: требование аналитика сопоставить контракту аппроксимации.",
+        "full_ready_baseline": "OnlineAggregation/HAC/BlinkDB с targets/fallback и тем же checklist; native progressive steering отдельно."
+      },
+      "reader": {
+        "original_goal_id": "PARTIAL-RESULT-SUFFICIENCY",
+        "job": "Достаточность приближённого ответа",
+        "actual_material": "Theta Java example: явные диапазоны входов и source estimates/bounds",
+        "boundary": "Точные union150000/intersection50000 выводятся из входов; это не требование аналитика и не доказательство статистического покрытия.",
+        "conditional_possibility": "Соединить независимо заданное требование с whole native approximate/exact route и конечным аналитическим ответом."
+      }
+    }
+  ],
+  "root_review": "evidence/190-review-root.json",
+  "root_material_check": "evidence/190-material-check-root.json",
+  "full_retained_map": "thesis-landscape-186.json",
+  "selected": false,
+  "ranked": false,
+  "selected_primary_urls": 10,
+  "new_domain_runs": 0
+}

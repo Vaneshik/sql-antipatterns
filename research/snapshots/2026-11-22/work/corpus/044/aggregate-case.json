@@ -1,0 +1,127 @@
+{
+  "id": "APP44-DISCOURSE-AGGREGATE-COUNT",
+  "status": "SOURCE_ACCEPTED_APPLICATION_BUG_AND_SQL_PATCH_WITH_ASSERTIONS;NO_LOCAL_RUNTIME",
+  "selection": {
+    "task": "Find application-authored aggregation/JOIN count fix, not compiler/engine/cosmetic/performance change",
+    "bounded_search": "3 targeted web searches then11 small GitHub issue searches across5repos; inspected3 Discourse candidate patches and stopped on accepted source/test chain. Not exhaustive or random.",
+    "rejected_candidates": [
+      {
+        "url": "https://github.com/discourse/discourse/pull/45397",
+        "reason": "Unmerged; missing attachment click-count report has patch/test but no acceptance."
+      },
+      {
+        "url": "https://github.com/discourse/discourse/pull/24711",
+        "reason": "Merged count-maintenance change but no added regression test in inspected one-file patch; did not use acceptance as proof of correctness."
+      }
+    ],
+    "not_previous_episodes": "New Discourse15883, not any032/039 episode."
+  },
+  "layer": "Application business-statistic/counter maintenance during topic conversion. Hand-authored SQL aggregation fix inside app; not ORM compiler, DB engine, generic query-builder or performance fix. Not a standalone SELECT-antipattern positive.",
+  "sources": {
+    "pr": "https://github.com/discourse/discourse/pull/15883",
+    "merged": true,
+    "merged_at": "2022-02-11T01:00:58Z",
+    "commit": "b876ff6281c247ca0c2a070d69e9af523ba432bc",
+    "parent": "51a31f783502b6d6f2fb811cfe19d2d6e2b93c6c",
+    "commit_url": "https://github.com/discourse/discourse/commit/b876ff6281c247ca0c2a070d69e9af523ba432bc",
+    "issue_comments": "https://github.com/discourse/discourse/pull/15883#issuecomment-1035691974",
+    "what_read": "Full PR body, one issue-comment thanking reviewers; actual accepted commit patches; exact parent/postcommit TopicConverter source and postcommit spec. Selected aggregation/count portion only, not claiming whole multipurpose PR reproduced.",
+    "paths": [
+      {
+        "path": "app/models/topic_converter.rb",
+        "before_ref": "51a31f783502b6d6f2fb811cfe19d2d6e2b93c6c",
+        "after_ref": "b876ff6281c247ca0c2a070d69e9af523ba432bc",
+        "before_scope": [
+          65,
+          95
+        ],
+        "after_scope": [
+          65,
+          124
+        ]
+      },
+      {
+        "path": "spec/models/topic_converter_spec.rb",
+        "ref": "b876ff6281c247ca0c2a070d69e9af523ba432bc",
+        "public_conversion_scope": [
+          20,
+          48
+        ],
+        "private_conversion_scope": [
+          151,
+          174
+        ]
+      }
+    ]
+  },
+  "reported_intent": "Per-user post_count must change by the user's number of counted replies in a converted topic, not once per distinct participating user. First topic post is tracked separately; source count excludes first/hidden/nonregular posts.",
+  "before": {
+    "source_unit": "Ruby app code with exact SQL SET fragments; not full generated UPDATE",
+    "posters": "@posters ||= @topic.posts.where(\"post_number > 1\").distinct.pluck(:user_id)",
+    "increment": "UserStat.where(user_id: posters).update_all('post_count = post_count + 1')",
+    "decrement": "UserStat.where(user_id: posters).update_all('post_count = post_count - 1')",
+    "meaning": "One update per participating user, with constant±1 irrespective of eligible post multiplicity.",
+    "generated_full_SQL": "UNKNOWN; not invented or called literal source"
+  },
+  "after": {
+    "source_unit": "Exact app-authored interpolated SQL heredoc, not a ready standalone literal query",
+    "sql_template": "    UPDATE user_stats\n    SET post_count = post_count #{operation} X.count\n    FROM (\n      SELECT\n        us.user_id,\n        COUNT(*) AS count\n      FROM user_stats us\n      INNER JOIN posts ON posts.topic_id = #{@topic.id.to_i} AND posts.user_id = us.user_id\n      WHERE posts.post_number > 1\n      AND NOT posts.hidden\n      AND posts.post_type = #{Post.types[:regular].to_i}\n      GROUP BY us.user_id\n    ) X\n    WHERE X.user_id = user_stats.user_id\n",
+    "bindings": [
+      "operation is + for increment, otherwise -",
+      "topic id comes from @topic.id.to_i",
+      "regular post type from Post.types[:regular].to_i"
+    ],
+    "meaning": "Join user_stats to eligible posts in one topic, GROUP BY us.user_id, COUNT(*) per user; add/subtract X.count to that user's cached counter. Calls also use UserStatCountUpdater for first post separately."
+  },
+  "source_expected_assertions": [
+    {
+      "scenario": "Private→public topic, author has two reply posts besides first post",
+      "expectation": "author post_count0→2, topic_count0→1; separate other-PM users remain0",
+      "kind": "Exact upstream RSpec expected state, not local observed result",
+      "file": "aggregate-source/aggregate-test-public.rb"
+    },
+    {
+      "scenario": "Public→private topic with two author reply posts",
+      "expectation": "author post_count2→0, topic_count1→0; other topic/user counts preserved",
+      "kind": "Exact upstream RSpec expected state, not local observed result",
+      "file": "aggregate-source/aggregate-test-private.rb"
+    }
+  ],
+  "available_fixture": {
+    "ready": "Exact accepted source edits and RSpec Fabricate/create_post scenarios/expected state; source excerpts retained",
+    "missing": [
+      "Complete historical Rails/PostgreSQL/Redis/test dependency closure not assembled",
+      "DDL and uniqueness/nullability constraints for user_stats/posts not independently read",
+      "No materialized full before SQL with runtime interpolation bindings",
+      "No before/after local app/SQL/test outcome capture",
+      "Transaction/callback/counter initialization and daily reconciliation contribute to full app contract"
+    ],
+    "standalone_SQL_fixture": "NOT_CLOSED; no authored substitute smuggled as source"
+  },
+  "acceptance_vs_truth": {
+    "confirmed": "GitHub merged accepted patch at exact commit and concrete upstream assertions read.",
+    "not_confirmed": "Local before fails/after passes, full hidden/nonregular-post scope coverage, all counter update paths, current release behavior or universal update correctness.",
+    "scope_note": "Multi-fix PR also changes visibility/hide/unhide bookkeeping. Two directional assertions are one bug episode, not independent training examples."
+  },
+  "current_project_fit": {
+    "close": "Per-entity grain versus distinct-user participation is a concrete diagnostic question; inner SELECT supplies COUNT/JOIN/GROUP structure.",
+    "expansion": "Actual before behavior and desired delta require app transition/metric contract and mutation context. Current single-SELECT RelNode cannot infer post_count business meaning from SQL alone; UPDATE/counter maintenance is beyond present automatic rewrite scope.",
+    "borrow": "Expose the counted entity/grain and changed scope, attach exact donor/test assertions; recommend app-level count reconciliation review rather than call every repeated-user join unsafe.",
+    "strong_baseline": "Existing upstream RSpec scenarios and manual per-user COUNT versus constant-delta review with same app transition/source context.",
+    "falsifier": "If no additional actionable context over this ordinary count/grain checklist, retain donor as corpus/context, not a new diagnostic method.",
+    "novelty": "UNKNOWN; no source bug discovery or global method novelty claimed"
+  },
+  "local_execution": {
+    "SQL": false,
+    "ORM": false,
+    "Analyzer": false,
+    "solver": false,
+    "tests": false
+  },
+  "source_files": [
+    "aggregate-source/aggregate-before.rb",
+    "aggregate-source/aggregate-after.rb",
+    "aggregate-source/aggregate-test-public.rb",
+    "aggregate-source/aggregate-test-private.rb"
+  ]
+}

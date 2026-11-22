@@ -1,0 +1,224 @@
+{
+  "cycle": 113,
+  "kind": "Six short primary task/practice accounts across different fields; not six unmet product gaps",
+  "selected": false,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "T113-NETWORK-FLOW-ANALYSIS",
+      "area": "network-stream",
+      "evidence": "evidence/113-network-stream-tasks-sol.json",
+      "macro_ids": [
+        "S108-NETWORK"
+      ],
+      "card": {
+        "id": "T113-NETWORK-FLOW-ANALYSIS",
+        "outcome": "Исследовать сетевой обмен и связать вычисленный результат с нужным flow",
+        "source": {
+          "url": "https://github.com/mitmproxy/mitmproxy/issues/6322",
+          "title": "Associate log messages with flows",
+          "author": "kolyuchiy",
+          "kind": "Первичный авторский запрос на собственный scripting/analysis workflow, не наблюдение исследования и не наша выполненная задача",
+          "created": "2023-08-14T13:31:42Z",
+          "updated": "2023-08-16T08:37:42Z",
+          "closed": "2023-08-16T08:37:42Z",
+          "state_at_fetch": "closed",
+          "state_reason": "completed",
+          "fetched": "2026-11-22",
+          "read_scope": "Полное короткое тело/metadata и все4returned comments:1677331585,1678606013,1680176829,1680196271. Linkedissue5704, код проекта, изображения/patches/fixtures не открывались."
+        },
+        "actor_request_action": "Пользователь console UI хочет написать script: брать ответы polling endpoint, сравнивать последовательные responses и анализировать diff. Просит привязать производные сообщения к соответствующему flow, потому что отдельный console/file output неудобно сопоставлять.",
+        "wanted_output": "Просматриваемый результат анализа рядом с конкретным request/response, позволяющий исследовать изменение обмена; не просто ещё один общий log.",
+        "actual_source_response": "Responder предлагает flow.metadata, отображаемый в Detail tab. Автор сначала обещает проверить, затем прямо отвечает, что этого достаточно. Сам запуск/корректность script, результат анализа и современная UI-версия не наблюдались.",
+        "task_fit": "DIRECT для исследования прикладного сетевого обмена; PARTIAL для широкой диагностики protocol faults: конкретного сбоя протокола/независимого causal explanation в источнике нет.",
+        "strongest_known_whole_workflow": {
+          "workflow": "Native mitmproxy+пользовательский script+flow.metadata/Detail и экспертное сравнение ответов с теми же captures и требованиями. Это предложенная и одобренная автором альтернатива, а не искусственно слабый console-only baseline.",
+          "existing_local_refs": [
+            "evidence/108-network-security-sol.json:S108-NETWORK"
+          ],
+          "reused_primary_url": "https://www.wireshark.org/docs/wsug_html_chunked/ChapterIntroduction.html",
+          "boundary": "108Wireshark whole capture/filter/statistics/export+expert — соседний общий workflow. Не утверждается, что он воспроизводит тот же mitmproxy addon API. Новый current feature audit не проводился."
+        },
+        "broad_thesis_implication": "Сетевые developer tools могут помогать строить и проверять прикладной анализ последовательности сообщений, сохраняя привязку результата к исходному обмену. Но этот account поддерживает reuse: автор признал native metadata достаточным. Он не обосновывает новый flow-view engine или необходимость нашего решения.",
+        "overlap_and_distance": "S108-NETWORK и107investigation — известные большие направления. Сравнение responses не DB-wait, SQL review или сообщение о принятом решении. Самостоятельная network/devtools ВКР, SQL необязателен.",
+        "limits": "Исторический запрос подтверждает task, не prevalence/currentgap. Closed completed здесь подкреплён текстом удовлетворённости, но это не проверенный нами end-to-end fix. Данные пользователя и авторский script отсутствуют."
+      }
+    },
+    {
+      "id": "T113-LATE-EVENT-UPDATES",
+      "area": "network-stream",
+      "evidence": "evidence/113-network-stream-tasks-sol.json",
+      "macro_ids": [
+        "L108-STREAM-INCREMENTAL",
+        "S107-DISTRIBUTED-CONSISTENCY-RECOVERY"
+      ],
+      "card": {
+        "id": "T113-LATE-EVENT-UPDATES",
+        "outcome": "Получить нужное обновлённое состояние из событий, пришедших не по порядку",
+        "source": {
+          "url": "https://github.com/apache/pinot/issues/11379",
+          "title": "[feature] Add Support for Not Dropping Out of Order Events for Upsert Tables",
+          "author": "ankitsultana",
+          "kind": "Первичная feature proposal; дополнительно один commenter сообщает о собственном use case. Не независимый production study/benchmark",
+          "created": "2023-08-17T21:20:09Z",
+          "updated": "2026-10-28T00:17:41Z",
+          "closed": "2026-10-28T00:17:41Z",
+          "state_at_fetch": "closed",
+          "state_reason": "not_planned",
+          "fetched": "2026-11-22",
+          "read_scope": "Полное короткое тело/metadata и все4returned comments:1683006266,1683075022,5851267234,6457159943. Нет чтения code/PR/algorithm или связанных issue."
+        },
+        "actor_request_action": "Автор обсуждает distributed producers: время записи и порядок Kafka могут различаться для одного PK. Для partial upsert предлагает управлять отбрасыванием out-of-order событий, чтобы применить нужный набор обновлений.",
+        "wanted_output": "Обновлённая таблица, учитывающая нужные поздние изменения согласно выбранной семантике; не только успешное потребление очередного сообщения.",
+        "actual_source_response": "Один responder объясняет, что arrival ordering осложняет rebuild metadata, и предлагает условный dummy comparison column при отсутствии uploaded segments/sorted column. Другой сообщает собственное batch-use-case с такой колонкой и слиянием поздних событий, одновременно защищая существующую consistency семантику. Последнее закрытие — bot inactivity, не реализованный feature/fix.",
+        "task_fit": "DIRECT для late/out-of-order event-update job. Нет полного контракта всех merge operations, dataset или независимо установленного ожидаемого конечного состояния. Желание применять набор обновлений не доказывает их коммутативность.",
+        "strongest_known_whole_workflow": {
+          "workflow": "Configured native Pinot upsert/partial-upsert semantics с явным comparison/order contract, экспертной настройкой, replay и проверкой состояния. Предложенный dummy-column путь только условная source alternative, не универсальный гарантированный fix.",
+          "existing_local_refs": [
+            "evidence/108-language-storage-sol.json:L108-STREAM-INCREMENTAL",
+            "evidence/107-systems-landscape-sol.json:S107-DISTRIBUTED-CONSISTENCY-RECOVERY"
+          ],
+          "reused_primary_url": "https://flink.apache.org/what-is-flink/flink-applications/",
+          "boundary": "Из108 известен полный Flink state/time/recovery workflow как возможная альтернативная реализация stream processing. Он не объявляется drop-in решением Pinot case; application-state consistency не universal sink correctness."
+        },
+        "broad_thesis_implication": "Stream/incremental systems ВКР может строить работающий update pipeline с явно выбранной семантикой времени/порядка и проверять конечное состояние, стоимость исправлений и повторного проигрывания. Источник заземляет потребность, но не выбирает новую политику за пользователя и не доказывает отсутствие готового решения.",
+        "overlap_and_distance": "Прямой task anchor к108L108-STREAM-INCREMENTAL, соседний с107distributed guarantees. Это получение изменённого результата, не report-readiness, ANN sufficiency или оформление evidence card. Возможна самостоятельная systems ВКР либо SQL-adjacent backend.",
+        "limits": "Первичный report/proposal исторический; current gap не выводится из closed not_planned. Альтернатива не проверена нами; не определены conflict resolution, границы допустимого reorder и полный oracle. Runtime/replay не выполнялись."
+      }
+    },
+    {
+      "id": "N113-APPSEC-ALERT-VALIDATION",
+      "area": "security-release",
+      "evidence": "evidence/113-security-release-tasks-sol.json",
+      "macro_ids": [
+        "S108-APPLICATION-SECURITY"
+      ],
+      "card": {
+        "id": "N113-APPSEC-ALERT-VALIDATION",
+        "macro": "S108-APPLICATION-SECURITY",
+        "url": "https://github.com/zaproxy/zaproxy/issues/8379",
+        "title": "False Positive - Path Traversal",
+        "source_kind": "Первичный bug report пользователя и ответы участников проекта; не наш подтверждённый security finding.",
+        "dates_status": {
+          "created": "2024-03-04T09:49:54Z",
+          "updated": "2024-11-28T23:47:47Z",
+          "state_at_fetch": "open",
+          "historical_boundary": "Старое открытое issue не устанавливает сегодняшнее поведение продукта или отсутствие исправления."
+        },
+        "read_scope": "Полное короткое тело и оба comments1976194784,2417777367. Screenshot/session file/source-code link не читались. API comment timestamps null; даты комментариев не приписаны.",
+        "actor_request_action": "njmulsqb сообщает о path-traversal alert на запрос к login form: подсвечен большой JavaScript-фрагмент ответа, видимое evidence — etc. Пользователь считает это false positive и предлагает сохранённую сессию для диагностики.",
+        "wanted_artifact": "Обоснованное подтверждение либо отклонение предупреждения и понятные доказательства, при необходимости исправление правила сканера. Это не подтверждённая уязвимость приложения и не просьба об autorepair.",
+        "bounded_discussion": "psiinon соглашается, что такой response следует избегать. kingthorin уточняет: правило требует пять patterns, хотя показывается одно evidence; предлагает больше информации и исключение js/css. Это объяснение/предложение, не прочитанный accepted patch и не воспроизведение.",
+        "known_whole_workflow": {
+          "local_ref": "108-network-security-sol.json#S108-APPLICATION-SECURITY",
+          "description": "Полный ZAP+специалист: inspect requests/responses и настройку контекста/аутентификации, ручная валидация alert, только при подтверждении нужное исправление и повторная проверка. Готовый процесс может полностью решить эту задачу.",
+          "limit": "108GettingStarted описывает процесс, не проверяет этот rule/version и не доказывает наличие/отсутствие текущего решения."
+        },
+        "broad_thesis_implication": "Постановку security ВКР можно уточнить как помощь разработчику отличать сигнал сканера от подтверждённого дефекта и готовить пригодное воспроизведение. Это авторский перенос; один случай не доказывает полезность нового интерфейса или распространённость.",
+        "partial_fit_overlap": "DIRECT alert-validation task, PARTIAL security-repair outcome. Пересечение109review noise, но исходный материал — HTTP/session/evidence, не PR.113невыдаёт app-layer code fix за запрос пользователя.",
+        "data_gaps": "Исходный session/response и expected benign behavior не inspected; true/false positive независимо UNKNOWN. Нельзя выводить безопасность endpoint из reported FP."
+      }
+    },
+    {
+      "id": "N113-RELEASE-VERIFICATION-WORKFLOW",
+      "area": "security-release",
+      "evidence": "evidence/113-security-release-tasks-sol.json",
+      "macro_ids": [
+        "S108-SUPPLY-CHAIN"
+      ],
+      "card": {
+        "id": "N113-RELEASE-VERIFICATION-WORKFLOW",
+        "macro": "S108-SUPPLY-CHAIN",
+        "url": "https://github.com/cli/cli/issues/12462",
+        "title": "Support SHA hash input for gh attestation verify and gh attestation download command",
+        "source_kind": "Первичный feature request и конкретный рассказ сопровождающего aqua о своём CI workflow; ответы проекта.",
+        "dates_status": {
+          "created": "2026-01-11T00:34:06Z",
+          "updated": "2026-03-03T03:49:09Z",
+          "state_at_fetch": "open; labels include blocked/enhancement/stale",
+          "historical_boundary": "Body пример gh2.83.2. Open status не означает нынешнее отсутствие capability; proposed before/after не принятый релиз."
+        },
+        "read_scope": "Полное тело; API вернул7comments. Для выводов прочитаны3801723654,3802020998,3803588191; остальные4 — backlog/link/update/mention. PR12463, slsa-verifier876, aqua docs и binaries не открывались. Comment timestamps API null.",
+        "actor_request_action": "suzuki-shunsuke, сопровождающий aqua, хочет принять digest вместо обязательного файла: проверить provenance при добавлении/обновлении, записать checksum в lockfile и затем проверять скачанные файлы по нему. Называет ограничения CI/сети и стоимость повторной проверки.",
+        "wanted_artifact": "Пригодный к работе процесс установки/приёмки release: ожидаемый digest с проверенным происхождением и связь с фактически используемым файлом, а не просто зелёный статус подписи. Последняя формулировка — наш синтез обсуждения.",
+        "bounded_discussion": "bdehamer сообщает, что raw-digest feature пока не продвигают из-за риска проверить один digest, а использовать другой файл. kommendorkapten уточняет: Sigstore bundle содержит inclusion proof, онлайн-Rekor не нужен; в обычном gh-flow остаются TUF и GitHub API. Предлагает рассмотреть подпись lockfile. Это позиции участников, не наш эксперимент/проверка сети или принятое решение о реализации.",
+        "known_whole_workflow": {
+          "local_ref": "108-network-security-sol.json#S108-SUPPLY-CHAIN",
+          "description": "Готовые GitHub attestations+gh проверка реального файла, ожидаемый repo/workflow и экспертная настройка; lockfile workflow aqua заявлен пользователем, самостоятельно не аудирован. Native offline bundle/cosign варианты упомянуты обсуждением, их полная пригодность не проверена.",
+          "limit": "108документация не доказывает поддержку raw-digest/конкретного restricted CI. Подлинность происхождения не качество/безопасность кода; checksum без доверенного происхождения/привязки не даёт заявленной полной проверки."
+        },
+        "broad_thesis_implication": "Широкая supply-chain постановка: завершить установку проверенного артефакта при разных условиях доступа, сохраняя связь между проверкой и используемым файлом. Авторская инженерная/эмпирическая гипотеза; ready tools могут покрывать всё, новый verifier не заявлен.",
+        "partial_fit_overlap": "DIRECT release-consumption verification need; не supply-chain attack report и не просьба сканировать зависимости на уязвимости. Overlap108attestations/079Cosign и operational adoption; не очередная metadata-proof lifetime тема.",
+        "data_gaps": "Нет inspected CI config/lockfile provenance, реальных отказов/таймингов и независимой проверки предложенного after output. Rekor claims конфликтуют с ответом: нельзя писать установленную техническую rootcause."
+      }
+    },
+    {
+      "id": "T113-INCREMENTAL-ADOPTION",
+      "area": "team-tool-lifecycle",
+      "evidence": "evidence/113-tool-lifecycle-tasks-sol.json",
+      "macro_ids": [
+        "D108-INFRA-3"
+      ],
+      "card": {
+        "id": "T113-INCREMENTAL-ADOPTION",
+        "title": "Включить анализатор в старую кодовую базу без требования исправить всё сразу",
+        "actor": "Разработчики/сопровождающие проекта с накопленными diagnostics",
+        "primary": {
+          "url": "https://github.com/astral-sh/ruff/issues/1149",
+          "title": "Support baselines, i.e., ignore existing errors for incremental adoption",
+          "source_kind": "Publicfeature request; boundedmaintainer/practitioner discussion. Не teamretentionstudy.",
+          "created_at": "2022-12-08T23:59:35Z",
+          "updated_at": "2026-10-14T03:51:33Z",
+          "state_at_fetch": "open2026-11-22; не доказательствоcurrentgap",
+          "read_scope": "Полноеbody/metadata, первые2из41returnedcomments1343844194,1368113588. Остальныеcomments иlinkedElm/blog/docs не читались.",
+          "revisit": "082developerneeds/083adoption opportunity known."
+        },
+        "requested_actions_result": "Ввести Ruff постепенно: отделить старые нарушения от новых и разбирать старые по мере изменения кода. Это изменение политики внедрения команды, а не обещание автоматически исправить backlog.",
+        "bounded_discussion": "Maintainer называет --add-noqa как возможный workflow и спрашивает о baseline при сдвиге строк. Практик elm-review описывает suppressions по file/rule counts и различие массовых suppression от сознательных исключений. Положительный опыт — его anecdote, не наше измерение/аудитElm.",
+        "full_ready_workflow": "Nativeanalyzer+явная teamconfiguration выбранных rules/suppressions+precommit/CI/review+постепенная уборка backlog. Baselineподход/toolssuppressions — известный способ; Ruffcurrentcapability не устанавливается первыми2comments. Same-infoexpert может вести ту же policy обычными средствами.",
+        "partial_fit": "Источник подтверждает incrementaladoptionrequest, но не конкретный успешно завершённый rollout, эффект наdefects или длительное сохранение использования. --add-noqa не объявляется универсальноравноценным решением всех требований.",
+        "wide_thesis_change": "Из задачи «сделать ещё детектор» перейти к инструменту/эмпирике внедрения checks в существующие teamworkflows: завершённый rollout и поддерживаемая policy важнее числаwarnings. Новый baselinealgorithm не обязателен; nativeprocess может быть достаточен.",
+        "overlap_distance": "108adoption/105review/082historical anchor. SQLproject возможный предмет оценки, но standaloneempiricalSE допустима; параметрыправил/CI/командные решения нужны дополнительно."
+      }
+    },
+    {
+      "id": "T113-RULE-MAINTENANCE",
+      "area": "team-tool-lifecycle",
+      "evidence": "evidence/113-tool-lifecycle-tasks-sol.json",
+      "macro_ids": [
+        "D108-INFRA-3"
+      ],
+      "card": {
+        "id": "T113-RULE-MAINTENANCE",
+        "title": "Поддерживать полезность набора правил и ответственность за feedback",
+        "actor": "Команда платформы анализа, авторыchecks и разработчики-потребители",
+        "primary": {
+          "url": "https://abseil.io/resources/swe-book/html/ch20.html",
+          "title": "Software Engineering at Google — Static Analysis",
+          "source_kind": "Первичный practitionerfieldaccount CaitlinSadowski, book2020. Historicalpractice, не независимый controlledstudy/current2026platformaudit.",
+          "date": "Read2026-11-22; practices не датируются2026потому что страница доступна сейчас.",
+          "read_scope": "Сейчас§IntegratedFeedbackChannels71–77; контекст27–41/49–58. Revisit108; linkedpapers/code не читались."
+        },
+        "reported_actions_result": "Tricorder передаёт Notusefulfeedback автору analyzer; platformteam следит за относительными сигналами Notuseful/Pleasefix и может отключать неулучшаемыеanalyzers. В конкретном эпизоде повторные сообщения об ошибочности printf-likecheck прекратились после уточнения текста о допустимомplaceholder. Это source-reportedmaintenanceoutcome.",
+        "full_ready_workflow": "Ruleauthor/owner+reviewintegration+обратная связь с context+triage→исправление check/message или отключение→повторное наблюдение. Это готовая организационная работа, не просто кнопка реакции.",
+        "partial_fit": "Подтверждается обслуживание ruleecosystem и конкретная коррекция сообщения. Нет независимых longitudinalданных retention/causaleffect; отсутствие жалоб не доказывает исчезновение bugs или всестороннее понимание. Effectivefalsepositive не logicalfalsepositive; клики не самостоятельный correctnessoracle.",
+        "wide_thesis_change": "ВКР может исследовать lifecycle developercheck: куда идёт feedback, кто меняет правило, как отличать correctness/actionability/важность и когда выводить правило из use. Возможен эмпирический результат или инженерная поддержка существующего процесса; не обязательно новыйplugin/новыйалгоритм.",
+        "native_fully_sufficient": "Команда с работающим owner/issuetracker/reviewfeedback/releaseprocess уже может завершать такой maintenancecycle. Дополнительный универсальныйfeedbackledger не требуется.",
+        "overlap_distance": "108tooladoption/105learning-review и111peerdiscussion соседствуют, но outcome здесь — сопровождаемый tool/ruleset, не обучение одного человека. SQLanalyzer может быть площадкой; нужны реальные lifecycledecisions/контекст, не выводownership изlogs."
+      }
+    }
+  ],
+  "source_kind_counts": {
+    "public_issue_requests": 5,
+    "historical_practitioner_account": 1
+  },
+  "reading_counts": {
+    "primary_accounts_read_now": 6,
+    "new_local_urls": 4,
+    "known_sources_reread": 2
+  },
+  "landscape": "thesis-landscape-112.json",
+  "root_review": "evidence/113-task-fit-root.json",
+  "source_fit_note": "One reported native-sufficient outcome; other cases include unknown closure/conditional alternatives/partial fit. Cases do not establish prevalence or own benefit.",
+  "runtime": false
+}

@@ -1,0 +1,69 @@
+{
+  "id": "054-TRANSFER-DATA",
+  "date_utc": "2026-11-22T03:45:17.159777+00:00",
+  "scope": "Two adjacent-area mechanisms; no runtime/platform/fixtures/deepening/winner selection.",
+  "prior_search": {
+    "commands": [
+      "rg -l -i shapley|data valuation|submodular|diversif|maximum marginal|sensitivity analysis|information scent evidence reports",
+      "Targeted follow-up rg diversity/sensitivity/valuation in033,036,028,045 artifacts"
+    ],
+    "finding": "No explicit Shapley/MMR mechanism hit in first bounded scan. Broader follow-up exposes036workloadtransfer action-diversity/family-sampling overlap. Search absence is not novelty evidence.",
+    "prior_overlap_files": [
+      "evidence/036-workload-transfer.json:59–68",
+      "evidence/053-breadth-data-semantics.json",
+      "evidence/043-fix-mining-priorart.json"
+    ]
+  },
+  "cards": [
+    {
+      "donor_problem": "Allocate value to training data whose utility depends on other data and a fixed learning objective.",
+      "source": {
+        "title": "Data Shapley: Equitable Valuation of Data for Machine Learning (ICML2019)",
+        "url": "https://proceedings.mlr.press/v97/ghorbani19c/ghorbani19c.pdf",
+        "read_scope": "Introduction42–80; Proposition2.1; §3 Eq2 permutation average; Algorithm1 truncation245–326; groups401–409"
+      },
+      "mechanism": "Value a datum by its marginal utility averaged over possible predecessor coalitions. Monte Carlo permutations approximate that average; truncated computation stops near full-set utility within a performance tolerance. The utility depends on chosen task/model/metric, not intrinsic data quality.",
+      "transfer_hypothesis": "For an analyst-defined SQL decision and explicitly declared source partitions, attribute each partition contribution to the decision score across coalitions, rather than reporting only row counts or full-dataset leave-one-partition-out. This substitutes a SQL decision utility for predictive utility, so source guarantees do not transfer automatically.",
+      "concrete_authored_scenario": "A weekly supplier-risk classification changes after data from several feeds arrive; analyst wants to know whether one feed matters independently or only jointly with another. No source SQL/observedcase is claimed.",
+      "input_to_action": "Fixed query+threshold/utility, versioned permissible partitions and comparison snapshot → coalition contribution estimates with uncertainty → analyst prioritizes source review; negative contribution does not mean corrupt data or justify deletion.",
+      "strongest_baseline": "Manual per-partition breakdown, ordinary leave-one-partition-out and SQL provenance/aggregate decomposition with identical inputs. For linear sums these can be exact and far cheaper.",
+      "why_not_directly_transferable": [
+        "Coalition removal can violate relational dependencies or change the question; empty/invalid subsets need explicit semantics.",
+        "SQL decision utility and partition grouping must be supplied, not inferred from names or output magnitude.",
+        "For simple additive queries Shapley may collapse to ordinary contribution; expensive coalition evaluation may add nothing.",
+        "Statistical allocation is not causal fault attribution or moral data value."
+      ],
+      "cheap_falsifier": "Before implementation, use algebra on a linear aggregate and a declared threshold decision: if the same review order follows from direct group sums/leave-one-out, or valid coalitions cannot be defined, drop the mechanism.",
+      "overlap": "053linkage-impact also studies downstream sensitivity, but uncertain entity links differ from coalition source attribution. Earlier proof-premise antichains are logical sufficiency, not utility allocation. No claim to new database provenance theory.",
+      "distance": "Large: analyst decision/data-source attribution, not selectedSQL smell detection."
+    },
+    {
+      "donor_problem": "Retrieve useful information when the highest-ranked documents repeat essentially the same content.",
+      "source": {
+        "title": "The Use of MMR, Diversity-Based Reranking for Reordering Documents and Producing Summaries (SIGIR1998)",
+        "url": "https://www.cs.cmu.edu/afs/cs/Web/People/jgc/publication/MMR_DiversityBased_Reranking_SIGIR_1998.pdf",
+        "read_scope": "Entire2-page paper; §2 equation62–94 and §3pilot; no source-study effects transferred"
+      },
+      "mechanism": "Greedily select a candidate balancing relevance to the query against maximum similarity to already selected candidates. Lambda interpolates relevance and diversity; two similarity functions may differ. This changes ranking, not truth or result membership.",
+      "transfer_hypothesis": "Offer an explicitly separate representative-example view of an exploratory SQL result. Preserve the original result/order; use declared analyst facets and relevance to show fewer redundant examples, with uncovered facets visible. Do not silently replace SQLLIMIT/topN.",
+      "concrete_authored_scenario": "An analyst inspects top support tickets: repeated copies of one incident dominate first page while other relevant issue types are unseen. Representative examples could aid exploration; ranking intent and facet definitions remain explicit.",
+      "input_to_action": "Captured result with stable row IDs, relevance scores or analyst-selected target, and explicit similarity facets → diversified example selection plus source-row references → analyst chooses a region/facet for further SQL exploration.",
+      "strongest_baseline": "ORDER BY relevance plus DISTINCT/deduplication, stratified/faceted sampling or group representatives, using identical result/facets. Native search diversification is another established competitor.",
+      "why_not_directly_transferable": [
+        "Similarity is not semantic sameness; diversity can suppress frequent but important cases.",
+        "A result preview must not imply representative population statistics or alter requested SQL semantics.",
+        "No independent relevance/facet annotations or developer utility data available.",
+        "MMR and representative sampling are established; editor integration alone is engineering."
+      ],
+      "cheap_falsifier": "Paper-rank a fixed annotated result excerpt against deduplication/one-per-facet: if no additional relevant facet is exposed within the same display budget, or relevance is degraded, keep the simple faceted view. No new dataset authored here.",
+      "overlap": "036workloadtransfer already proposes action-diverse diagnostic-family sampling, and043 ranks fixes. This card is result exploration rather than a renamed diagnostic queue, but it reuses the same broad relevance/diversity idea and must not count as a new general ranking contribution.",
+      "distance": "Medium-large: interactive result exploration adjacent to editor, outside current RelNode rules."
+    }
+  ],
+  "conclusion": "Two distinct decision objects—coalition contribution to a declared analytic decision and nonredundant result exploration. Both are established donor mechanisms with strong cheap baselines; transfer usefulness and global novelty remain UNKNOWN.",
+  "stop": "No further source search, experiment, platform design or winner selection.",
+  "root_followup": {
+    "evidence": "054-direct-prior-art-root.json",
+    "correction": "Direct database Shapley prior art verified at publisher abstract. Transfer is established at query-answer level; no general new-to-SQL mechanism claim. Compare database baseline before considering partition/decision UI hypothesis."
+  }
+}

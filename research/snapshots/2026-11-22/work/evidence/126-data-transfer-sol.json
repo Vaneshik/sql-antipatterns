@@ -1,0 +1,57 @@
+{
+  "id": "X126-RELATED-DATA-WORKSPACE",
+  "title": "Передать ограниченный связанный набор данных для нескольких действий получателя",
+  "cycle": "126",
+  "status": "Предметная engineering/empirical hypothesis поверх готового RESULTDB; нового алгоритма подбазы нет. Native reuse может полностью покрыть задачу.",
+  "scope": "Только121/122/123/124/125localmaterials; без новых источников/runtime/install/prototype/sharedstate/winner.",
+  "consumer_job": "Коллега получает согласованный срез работы и должен локально выполнить несколько заранее известных аналитических действий, не обращаясь к исходной БД: посчитать по выбранной единице, открыть связанные записи и проверить конкретное утверждение. Выход — пригодный локальный набор таблиц с запросами, а не только flatфайл для единственного импорта.",
+  "source_ask_vs_proposal": "122Metabase59497 требует не терятьARRAYcolumnприexport; он не просит offlineworkspace/RESULTDB.121RESULTEXPLORATION/HANDOFF дают ранние problemspaces, не прямой спрос на предлагаемый artifact.124 — authorresearchmethod,125 — реальный documentedbenchmarkroute. Новый consumerjob здесь авторская постановка, не observed customer scenario.",
+  "old_new": {
+    "old_operation": "123: готовый queryresult→обычный export→reader→одна согласованная операция и её regressiontest.",
+    "new_input": "Согласованный snapshot, selectionscope, явно заданные relations/keys и разрешённые поля; конечный список действий получателя с нужными атрибутами и ожиданиями. Scope не выводится из похожести названий или UIвыбора.",
+    "new_action": [
+      "До извлечения проверить, какие данные нужны каждому действию и что означает принадлежность к выбранному срезу. Если запрос не покрывает действие, расширить явный extractionscope или отказаться от обещания поддержки.",
+      "В поддержанном домене готовым RESULTDB/несколькимиSQLполучить reducedrelations со связующими атрибутами из одного согласованного состояния.",
+      "Штатным loader создать локальные таблицы, сохранить явные запросы/инструкции для действий и независимые проверки. Получатель выполняет их и при необходимости готовый postjoin, без скрытой реконструкции fullsourceDB."
+    ],
+    "new_output": "Локальная read-only база либо набор обычных таблиц с определёнными связями, запросами для оговорённых действий и проверками. Конкретный SQLite/JDBC/exportwriter не установлен125 и не выдаётся за готовую возможность authorartifact.",
+    "assumption_change": "Нужно явно ограничить поддержанные будущие вопросы. Reducedrelations по исходному запросу не полная БД, не автоматически референтнозамкнутый subset и не обещание свободной аналитики."
+  },
+  "authored_delta": "Единица подготовки меняется с одного файла/действия123 на ограниченное несколько-операционное рабочее пространство с отдельно проверяемым охватом extractionscope. Это инженерная композиция extraction/loading/queries/tests; новая representational theory не заявлена. Если по факту выполняется только повтор исходного join, это REUSE124/125postjoin, а не новая идея.",
+  "borrowed_whole_method": {
+    "refs": [
+      "124-data-operation-sol.json#D124-RESULT-SUBDATABASE",
+      "125-resultdb-artifact-sol.json#A125-RESULTDB"
+    ],
+    "ready": "RESULTDB/relation-preserving projection, обычные multipleSQLrewrites, sourceSQLmaterialization и postjoin.125документирует генерациюSQL/reducedtables и Postgres/mutablepostjoin; не готовый consumerworkspace/exportAPI. Конкретные author performance цифры сюда не переносятся."
+  },
+  "independently_fixed_authored_task_contract": {
+    "label": "Мысленный учебный контракт задан здесь до любых результатов; ничего не создано/запущено.",
+    "data": "Проекты, задачи и связи задач с метками. У каждой задачи ровно один projectID; taskID уникален; меток может быть несколько или ни одной. Политика среза — явно выбранные taskIDs и только проекты/метки, связанные с этими задачами.",
+    "fixed_cases": "Выбраныt1,t2,t3: t1/t2относятсякpA,t3кpB; связиt1→x,t1→y,t3→x,уt2метокнет. Вневыборкиt4 относитсякpB и не должна попадать в действия.",
+    "operation1": "Подсчитать выбранные задачи по проектам: pA=2,pB=1. Метки не увеличивают единицу «задача».",
+    "operation2": "Открыть выбранные задачи pA со списками меток: t1имеет{x,y},t2пустой список. Пропускt2из-заinnerjoinсметкаминарушаетзаранееобъявленныйконтракт.",
+    "operation3": "Проверить наличие общейметкиxусамихвыбранныхt1иt3, не утверждая полноту всех задач/меток исходнойБД.",
+    "coverage_boundary": "Однаinnerjoinselectiontasktagнепокроетt2. Нельзя заднимчислом изменить контракт или назвать RESULTDBошибочным: нужен extraction, выбирающий задачи независимо от наличия tag, затем явное ограничение relatedrelations. Длянеподдержанногозапроса—обычныйSQLworkflow/nontransfer."
+  },
+  "strong_same_info_whole_baseline": "NativeRESULTDB+postjoinилиобычныеSQLexportsвсогласованномsnapshot+эксперт,готоваялокальнаяБД/notebook и те же задания/keys/allowedfields. Baselineможет расширятьextraction,строитьquerypack и тесты, использоватьнесколькоSQL. Не сравнивать с бесполезнымflatCSV безключей и запретомнаподготовку.",
+  "native_fully_sufficient": "НесколькоSELECT/exports и обычный локальный reader уже дают все оговорённые действия; либо nativeRESULTDB/postjoin достаточен. НовыйworkspaceUIнеобязателен. При одном действии/маленькомрезультате123nativeexportможетбытьпроще.",
+  "independent_outcome": "Для разных заранее определённых consumerjobs и layouts проверить membership каждойтаблицы, сохранностьkeys/multiplicity и результаты каждойоперации по независимому контракту. Не использовать результат своейвыгрузки как expected. Совпадение исходного joinнеподтверждает полноту длявсехдругихзаданий.",
+  "full_cost": "Подготовкаscope/прав/ожиданий, extractionqueries/materialization, сборкаартефакта, bytes/сжатие/реальнаятрансфернаясреда, loader/consumerstartup, indexing/postjoin, queries, review, повторноеполучениесреза. Небольшаяпередача не равна лучшему end-to-end или меньшему human effort.",
+  "falsifier": "Если готовый expertworkflow завершает те же действия не хуже с меньшей/равной полной затратой, либо workspaceмаскирует неподдержанные вопросы/пропуски записей, дополнительная польза не подтверждена. Reuse-only результат допустим.",
+  "material_readiness": "125даёт immutableauthorrepo и benchmarkinstructions; актуальная установка/consumerAPI/loaderнепроверены. Здесь есть independentlyfixedмалый taskcontract, но не executableDDL/fixtures/results. Авторский controlledmaterialлегитимен; production-onlygateнеприменяется.",
+  "explicit_nontransfer": [
+    "RESULTDBset/SPJ definitions не arbitrarySQL/outerjoin/aggregation semantic guarantee; нужный extraction может потребоватьобычныхmultiplequeries.",
+    "Добавленныеjoinattributesмогутнебытьразрешеныдляпередачи: нужнаexplicitsharingpolicy. Читаемость/малыйsubsetнеprivacy.",
+    "СвязиtableIDsнеauthoritativeentityidentity/businessmeaning; отсутствиеexternalrowsненегативныйфакт обо всёммире.",
+    "Не mutablewire/JDBCdropin и не currentprojectfeature; originallegacywhy/owner и полныйhandoffintentне закрыты."
+  ],
+  "lineage_distance": "121RESULTEXPLORATION/CONTEXTTRANSFER/HANDOFF adjacent;110/114строятновуюtransformationprogram,123готовитexportпододнуоперацию,116attachmentдекодирует.126готовитограниченныйmultioperationdataworkspace, ноexistingdatabase/querypackworkflowужеизвестен. NearSQL/data integration со значительнойдобавочнойloader/consumerчастью; неforcedoptimizerproof.",
+  "refs": [
+    "121-original-reconciliation-sol.json",
+    "122-data-sharing-tasks-sol.json",
+    "123-export-design-sol.json",
+    "124-data-operation-sol.json",
+    "125-resultdb-artifact-sol.json"
+  ]
+}

@@ -1,0 +1,320 @@
+{
+  "cycle": 220,
+  "kind": "broad recent primary methods and conditional whole-job transfers",
+  "updated_at": "2026-11-22T18:45:47.973655+00:00",
+  "selected": false,
+  "ranked": false,
+  "domain_runtime": false,
+  "full_retained_map": "thesis-landscape-218.json",
+  "cards": [
+    {
+      "id": "M220-SHINKAEVOLVE-PROGRAM-EVOLUTION",
+      "lane": "ai-engineering",
+      "title": "ShinkaEvolve: выбор исполняемых программ через эволюцию, новизну и адаптивный выбор модели",
+      "publication": {
+        "title": "ShinkaEvolve: Towards Open-Ended And Sample-Efficient Program Evolution",
+        "url": "https://arxiv.org/html/2509.19349v1",
+        "version": "arXiv 2509.19349v1",
+        "date": "2025-09-17",
+        "venue_status": "Прочитан preprint v1; существование conference paper ICLR 2026 подтверждено официальной proceedings page https://proceedings.iclr.cc/paper_files/paper/2026/hash/7886b9bafe76c52fd568db10ff9772df-Abstract-Conference.html. Его текст отдельно не изучен."
+      },
+      "source_card": {
+        "file": "evidence/220-ai-methods-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "M220-SHINKAEVOLVE-PROGRAM-EVOLUTION"
+      },
+      "opportunity": {
+        "id": "M220-SHINKAEVOLVE-PROGRAM-EVOLUTION",
+        "title": "ShinkaEvolve: выбор исполняемых программ через эволюцию, новизну и адаптивный выбор модели",
+        "publication": {
+          "title": "ShinkaEvolve: Towards Open-Ended And Sample-Efficient Program Evolution",
+          "url": "https://arxiv.org/html/2509.19349v1",
+          "version": "arXiv 2509.19349v1",
+          "date": "2025-09-17",
+          "venue_status": "Прочитан preprint v1; существование conference paper ICLR 2026 подтверждено официальной proceedings page https://proceedings.iclr.cc/paper_files/paper/2026/hash/7886b9bafe76c52fd568db10ff9772df-Abstract-Conference.html. Его текст отдельно не изучен."
+        },
+        "read_scope": "BODY §3.1–3.3, §4.1–4.4 и §5–6; metadata/submission history arXiv. Не аудит всех 52 страниц/appendices/кода. Два URL одного paper не считаются двумя методами.",
+        "source_whole_job": "Вход: исходная программа, изменяемые блоки, числовая цель и evaluator. Действие: порождать и исполнять варианты. Выход: лучшая найденная исполняемая программа и оценки; постановку цели задаёт человек.",
+        "mechanism": "Архив и islands; parent sampling сочетает fitness и число потомков. LLM делает diff/rewrite/crossover. Embedding similarity с дополнительным LLM judgement отклоняет похожие варианты. UCB-подобный выбор модели вознаграждает улучшение относительно родителя/начала. Execution feedback возвращается в архив.",
+        "source_claims_and_limits": "Авторы показывают circle packing, AIME scaffolds, ALE-Bench и MoE losses; 150 evaluations относится к circle packing. §4.3 отмечает близость к seed и риск переобучения. §6 требует человеческого evaluator и числовой цели; API расходы остаются барьером. Это авторские результаты, не наше воспроизведение.",
+        "already_in_source": "Execution, несколько моделей, multiobjective metrics, immutable blocks, feedback, crossover и meta-scratchpad уже предусмотрены. Их добавление не наша новизна.",
+        "authored_transfer": {
+          "whole_result": "Условный перенос: получить пригодный к выпуску memory-bounded streaming ETL converter для заданных JSONL→Parquet данных с корректными nullable/schema semantics, а не лучший отдельный kernel.",
+          "operation": "Если evaluator независимо проверяет полную конверсию и имеется изменяемая реализация: эволюционировать целую стратегию batching/encoding/spill, сохраняя semantic oracle неизменным. Fitness учитывать время целого задания при жёстком лимите памяти; выбирать результат только после проверки на отложенных сочетаниях skew, nullable columns и размеров. Это смена инженерной задачи, не новый алгоритм эволюции.",
+          "hypothesis": "Архив качественно разных стратегий поможет выбрать конвертер, который сохраняет результат и лимит памяти при смене структуры входа, дешевле прямого экспертного tuning. Свойство не следует из результатов paper."
+        },
+        "strong_baseline": "Готовый Arrow/DuckDB pipeline с инженерным подбором batch size, codecs и spill; плюс полный ShinkaEvolve без предлагаемой task-specific операции. Инженер и coding agent получают те же данные/схему/oracle, ресурсы, profiler и возможность адаптивно менять реализацию; одинаковая полная стоимость постановки, поиска, проверки. Не сравнивать только с naive Python loop.",
+        "falsifier": "Заранее определить корректность полного набора записей/типов, peak RSS и полное время. Перенос опровергается, если преимущество исчезает на отложенных структурах данных, достигается нарушением semantics/памяти либо готовый адаптивно настроенный pipeline даёт такой же результат дешевле с учетом поиска.",
+        "prior_overlap": "Точного title/arXiv URL в work/sources.json и cards 203/206 не найдено. Семейство программной оптимизации уже присутствует: Minotaur в203; сходство цели не делает этот донор повторным чтением. Глобальная новизна и отсутствие иных эволюционных систем не заявляются.",
+        "missing_evidence": [
+          "Нет реализации переноса, evaluator и измерений; новое окружение не создавалось.",
+          "Текущая доступность нужных моделей/API и embeddings, лимиты, цена запросов, код и artifact не проверены.",
+          "Не установлено, окупит ли поиск стоимость разработки ETL evaluator и проверок; portability и корректность на всех схемах неизвестны."
+        ]
+      },
+      "status": "known primary method and conditional authored whole-job transfer"
+    },
+    {
+      "id": "M220-LADU-META-RAG-UPGRADES",
+      "lane": "ai-engineering",
+      "title": "LADU: иерархическая локализация изменений для завершения обновления зависимости",
+      "publication": {
+        "title": "LLM Agents for Automated Dependency Upgrades",
+        "url": "https://arxiv.org/html/2510.03480v1",
+        "version": "arXiv 2510.03480v1",
+        "date": "2025-10-03",
+        "venue_status": "Прочитан preprint v1. ArXiv metadata сообщает v2 от2025-11-24 и комментарий Accepted to AISM Workshop at ASE 2005: год записан именно так и не исправлен нами; точная workshop publication по этому комментарию не установлена."
+      },
+      "source_card": {
+        "file": "evidence/220-ai-methods-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "M220-LADU-META-RAG-UPGRADES"
+      },
+      "opportunity": {
+        "id": "M220-LADU-META-RAG-UPGRADES",
+        "title": "LADU: иерархическая локализация изменений для завершения обновления зависимости",
+        "publication": {
+          "title": "LLM Agents for Automated Dependency Upgrades",
+          "url": "https://arxiv.org/html/2510.03480v1",
+          "version": "arXiv 2510.03480v1",
+          "date": "2025-10-03",
+          "venue_status": "Прочитан preprint v1. ArXiv metadata сообщает v2 от2025-11-24 и комментарий Accepted to AISM Workshop at ASE 2005: год записан именно так и не исправлен нами; точная workshop publication по этому комментарию не установлена."
+        },
+        "read_scope": "BODY §III-A/B preprocessing/control/code/workflow и §IV-A/B/C synthetic setup/results/discussion, §V; таблицыI–II. Meta-RAG donor paper из references не изучен и не посчитан отдельным прочитанным методом.",
+        "source_whole_job": "Вход: Java repository, целевая версия и migration guide. Выход: изменённый repository после build/unit tests либо handover человеку. В source цель — завершить upgrade, не просто рекомендовать места правок.",
+        "mechanism": "AST-согласованные однострочные summaries файлов/classes/functions. Control сначала выбирает файлы, затем units для чтения/изменения; Code получает исходные units и правит. Summaries обновляются. pom/yml рассматриваются отдельно. Compile/test errors направляются обратно; повтор ошибки/невозможность исправить приводит к остановке.",
+        "source_claims_and_limits": "Три synthetic repositories промышленного Java framework; сравнение LADU/GPT-4o с OpenHands/Claude3.7 смешивает framework и модель. 71.4% — precision удалённых строк одного перехода (5/7), не общая вероятность успешной миграции. Сами авторы отмечают недостаточные tests, не покрывающие deployment YAML. Tokens summary generation учтены.",
+        "already_in_source": "Multiagent роли, RAG summaries, migration guide, pom/yml, compile/test repair loop, обновление summaries и human handover уже native. Зелёные tests в source не удостоверяют полную deployment compatibility.",
+        "authored_transfer": {
+          "whole_result": "Условный перенос на завершённую замену logging backend в Java сервисе: зависимости, код, runtime configuration, packaging и работающий журнал приложения с сохранением MDC/correlation и masking.",
+          "operation": "При наличии заданного logging contract локализовать не только Java units, но и связанный путь config→binding→packaging→runtime output; выбирать комплект совместных изменений. Summary routing служит сжатию контекста для реализации whole replacement, а не очередным отчётом о пропусках. Независимые примеры результата журнала задаются до генерации. Это предложенная task-specific сборка известной локализации и migration, не доказанный новый метод.",
+          "hypothesis": "Совместная локализация причинно связанных code/config/runtime units уменьшит случаи зелёной сборки с потерянными logging properties без большего суммарного времени по сравнению с сильным обычным migration workflow."
+        },
+        "strong_baseline": "Готовые migration guides/codemods и опытный Java инженер с coding agent; а также полный LADU. Всем те же repository, contracts, runtime observations, tests, поиск, профиль доступных моделей и бюджет. Baseline может адаптивно обнаружить и исправить config/packaging, а не ограничен заменой imports. Итог сравнивать как работающий replacement, учитывая ручные исправления и summaries.",
+        "falsifier": "До реализации определить входные запросы и обязательные события/поля, masking, отсутствие duplicate/lost records и допустимые расходы. Перенос не полезен, если baseline на тех же фактах завершает замену столь же полно и дешевле, либо локализация пропускает runtime binding/config, либо эффект объясняется дополнительными фактами, скрытыми от baseline.",
+        "prior_overlap": "Точного title/arXiv URL в work/sources.json и cards203/206 не найдено. Задача migration уже знакома: sources.json содержит Django upgrade guide/ django-upgrade в209 и Flink schema evolution в219. Новый здесь конкретный прочитанный LADU donor, не идея миграции или compile/test feedback.",
+        "missing_evidence": [
+          "Transfer не реализован и не измерен; runtime harness и сервис не создавались.",
+          "Не установлены code/artifact availability и стоимость переноса в текущем Codex; отдельный model API не предполагается.",
+          "Не доказано покрытие межфайловых runtime dependencies summaries или сохранение logging semantics.",
+          "Нужна проверка точной workshop metadata по отдельному официальному proceedings, если venue существенно для отбора."
+        ]
+      },
+      "status": "known primary method and conditional authored whole-job transfer"
+    },
+    {
+      "id": "220-L1",
+      "lane": "language-tools",
+      "title": "Синтез ссылок для полноценного переноса модуля DSL",
+      "publication": {
+        "title": "Language-Parametric Reference Synthesis (Extended)",
+        "url": "https://arxiv.org/pdf/2502.19143",
+        "version": "arXiv:2502.19143v1; extended author version",
+        "date": "2025-02-26",
+        "venue_status": "Сам PDF прямо указывает extended version работы PACMPL OOPSLA 2025. Читалась arXiv-версия, не издательская; отдельный DOI и дата издательской версии не проверены."
+      },
+      "source_card": {
+        "file": "evidence/220-language-methods-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "220-L1"
+      },
+      "opportunity": {
+        "id": "220-L1",
+        "title": "Синтез ссылок для полноценного переноса модуля DSL",
+        "publication": {
+          "title": "Language-Parametric Reference Synthesis (Extended)",
+          "url": "https://arxiv.org/pdf/2502.19143",
+          "version": "arXiv:2502.19143v1; extended author version",
+          "date": "2025-02-26",
+          "venue_status": "Сам PDF прямо указывает extended version работы PACMPL OOPSLA 2025. Читалась arXiv-версия, не издательская; отдельный DOI и дата издательской версии не проверены."
+        },
+        "read_scope": "Тело PDF: §3.1–3.4 (состояния, speculative expansion, scope-path queries); §4.3 и §4.5; фрагмент §6, таблицы покрытия. Не весь appendix и не код.",
+        "source_whole_job": "По Statix-спецификации и программе с locked references получить конкретные квалифицированные ссылки к заданным объявлениям после преобразования.",
+        "mechanism": {
+          "assumptions": "Корректная статическая семантика и scope graph, стабильные целевые объявления.",
+          "input": "Программа с holes и целевыми declaration scopes; Statix rules.",
+          "action": "Обычный solver работает до остановки; затем ветвятся допустимые predicate expansions и запросы путей к цели, достраивающие квалификаторы. Неуспешные ветви отбрасываются.",
+          "output": "Подстановка конкретных ссылок для принятых состояний."
+        },
+        "source_claims_and_limits": "Доказываются well-typedness и соответствие целевой декларации. Общая completeness не доказана; есть таймауты. Проверялись ограниченные языковые спецификации, не произвольный Python.",
+        "already_in_source": "Locked references и lock–transform–unlock уже служат сохранению bindings при refactoring; сами ссылки и их автоматический синтез не наш вклад.",
+        "authored_transfer": {
+          "whole_result": "Мигратор структуры пакетов внутреннего декларативного DSL: пользователь задаёт разделение одного модуля на два; результат — согласованный patch всех модулей, карта перемещённых деклараций и список неразрешимых ссылок, пригодные для review.",
+          "operation": "Выбрать малый DSL со статическим связыванием, описать его Statix-семантику. Построить relocation map для declarations, зафиксировать bindings всех затронутых употреблений, применить перенос и синтез ссылок. Весь patch принимается только после разрешения всех ссылок и проверки остальных ограничений языка; при невозможности выдать конкретные blockers. Сохранение поведения требует отдельного анализа эффектов языка.",
+          "hypothesis": "Если DSL имеет сложные imports/aliases и частые пакетные перемещения, единая спецификация lookup и inverse synthesis сократит разработку и исправление мигратора относительно двух раздельных реализаций. Это условная гипотеза адаптации, не новый алгоритм синтеза."
+        },
+        "strong_baseline": "Тот же эксперт получает грамматику, семантику, карту перемещений и тесты; делает полноценный мигратор через готовый language server rename/move либо ручной inverse lookup с повторным разрешением всех ссылок. Где применим готовый исходный синтез, baseline включает прямое его использование без новой оболочки.",
+        "falsifier": "На одинаковых миграциях и бюджете реализации baseline даёт столько же полностью принимаемых patches с меньшей общей стоимостью; либо перенос сохраняет binding, но меняет DSL-эффекты. В первом случае инструментальная надстройка не оправдана, во втором утверждение о полном refactoring отзывается.",
+        "prior_overlap": "В titles 203/206 этого метода нет. В sources.json не найдено совпадений title/URL/Statix/Pelsmaeker. Родство с lenses ограничено общей задачей преобразований: здесь нет двунаправленных lens laws. Это не CodePlan и не e-graph. Отсутствие записи не доказывает мировой новизны.",
+        "missing_evidence": "Не проверены совместимость исходного artifact, пригодность Statix для выбранного DSL, стоимость specification, imports cycles и время пакетного synthesis. Оценка одного человека: 6–10 недель на малый DSL; язык общего назначения существенно дороже. Экспериментов не было."
+      },
+      "status": "known primary method and conditional authored whole-job transfer"
+    },
+    {
+      "id": "220-L2",
+      "lane": "language-tools",
+      "title": "Сокращение и канонизация воспроизводителей ошибок SQL-транслятора",
+      "publication": {
+        "title": "Boosting Program Reduction with the Missing Piece of Syntax-Guided Transformations",
+        "url": "https://cs.uwaterloo.ca/~cnsun/public/publication/oopsla25/oopsla25.pdf",
+        "version": "Author-hosted PACMPL 9 OOPSLA2 Article 275, DOI 10.1145/3763053; 27 pages",
+        "date": "2025-10",
+        "venue_status": "Опубликованная OOPSLA2 2025 работа; выпуск и месяц указаны в самом PDF, не только в поисковом сниппете."
+      },
+      "source_card": {
+        "file": "evidence/220-language-methods-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "220-L2"
+      },
+      "opportunity": {
+        "id": "220-L2",
+        "title": "Сокращение и канонизация воспроизводителей ошибок SQL-транслятора",
+        "publication": {
+          "title": "Boosting Program Reduction with the Missing Piece of Syntax-Guided Transformations",
+          "url": "https://cs.uwaterloo.ca/~cnsun/public/publication/oopsla25/oopsla25.pdf",
+          "version": "Author-hosted PACMPL 9 OOPSLA2 Article 275, DOI 10.1145/3763053; 27 pages",
+          "date": "2025-10",
+          "venue_status": "Опубликованная OOPSLA2 2025 работа; выпуск и месяц указаны в самом PDF, не только в поисковом сниппете."
+        },
+        "read_scope": "Тело §3.1: Algorithms 1–2, пять принципов; §3.2: Smaller Structure Replacement, Identifier Elimination, Structure Canonicalization; §3.3: общий цикл reducer/auxiliaries. Также abstract и библиографическая шапка. Код не читался.",
+        "source_whole_job": "Из bug-triggering программы, грамматики и oracle получить меньший и более канонический воспроизводитель той же ошибки.",
+        "mechanism": {
+          "assumptions": "CFG в Perses Normal Form; воспроизводимый oracle.",
+          "input": "Parse tree, grammar, проверка сохранения ошибки.",
+          "action": "SFC меняет production форму, переиспользуя совместимые исходные поддеревья без случайной генерации, повторов и перестановок. Три прохода уменьшают структуры, устраняют идентификаторы и канонизируют равный размер; чередуются с основным reducer.",
+          "output": "Сокращённая программа, продолжающая удовлетворять oracle."
+        },
+        "source_claims_and_limits": "Показаны улучшения размера/канонизации на C, Rust, SMT-LIBv2 ценой дополнительного времени. Синтаксическая валидность не означает семантическую; глобальный минимум и идеальная дедупликация не гарантированы.",
+        "already_in_source": "Полноценные minimization, identifier elimination и canonicalization уже реализованы SFCPerses/SFCVulcan; выдавать это как собственную новую минимизацию нельзя.",
+        "authored_transfer": {
+          "whole_result": "Подготовщик отправляемого разработчику SQL-транслятора bug bundle: минимальный запрос, минимальные DDL/данные для расхождения, параметры запуска и точный наблюдаемый mismatch. Это самостоятельная задача диагностики, отличная от миграции кода L1.",
+          "operation": "Адаптировать грамматику одного SQL-диалекта к SFC; oracle запускает исходный и транслированный запрос на изолированных данных и сохраняет конкретный класс расхождения. Чередовать SFC-reduction запроса с удалением неиспользуемых таблиц, колонок и строк при повторной проверке всего bundle. После уменьшения заново экспортировать self-contained воспроизводитель; неопределённый порядок строк, NULL и ошибки исполнения задаются в контракте oracle.",
+          "hypothesis": "Если query reduction открывает новые возможности уменьшения схемы и наоборот, совместный fixed-point даст меньшие целые bundles и быстрее приведёт эксперта к дефекту, чем последовательное независимое сокращение SQL, затем данных. Новая проверяемая часть — координация целого bundle; SFC переиспользуется."
+        },
+        "strong_baseline": "Равно информированный эксперт: готовый SQLReduce либо специализированный reducer данного SQL-движка, reduction данных и DDL и уже готовые SFCPerses/SFCVulcan с той же SQL-грамматикой. Baseline получает тот же mismatch oracle, чередование вручную допустимо. Сравнение лишь с ddmin было бы слабым.",
+        "falsifier": "При одинаковом бюджете oracle calls и wall time готовый reducer с последовательной/ручной координацией получает не больший bundle и такое же время диагностики. Либо новый bundle показывает другой дефект, недетерминизм или undefined ordering вместо исходного mismatch — успех не засчитывается.",
+        "prior_overlap": "203 Minotaur ищет оптимизацию, 206 e-graphs эквивалентные формы: здесь oracle-guided reduction, не оптимизация программы. sources.json уже содержит READ-068-REDUCTION и READ-068/069-SQLREDUCE; SQL minimization поэтому известная линия. Новым донором является SFC 2025, но SQL adapter и packaging сами по себе новизны не дают.",
+        "missing_evidence": "Не читались artifact README или текущие возможности SQLReduce; strongest baseline сформулирован как требование, совместимость не подтверждена. Не доказана полезность чередования, цена grammar conversion и сохранность того же дефекта. 6–8 недель на один ограниченный диалект и bundle pipeline; oracle может быть основной стоимостью. Ничего не запускалось."
+      },
+      "status": "known primary method and conditional authored whole-job transfer"
+    },
+    {
+      "id": "220-D1",
+      "lane": "data-interaction",
+      "title": "StructVizor: довести нерегулярную текстовую выгрузку до пригодной таблицы",
+      "publication": {
+        "title": "StructVizor: Interactive Profiling of Semi-Structured Textual Data",
+        "url": "https://arxiv.org/html/2503.06500v1",
+        "version": "arXiv:2503.06500v1",
+        "date": "2025-03-09",
+        "venue_status": "CHI 2025, DOI 10.1145/3706598.3713484; конференционный статус указан в самом тексте и подтверждён страницей лаборатории https://dig.cmu.edu/publications/2025-structvizor.html"
+      },
+      "source_card": {
+        "file": "evidence/220-data-methods-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "220-D1"
+      },
+      "opportunity": {
+        "id": "220-D1",
+        "title": "StructVizor: довести нерегулярную текстовую выгрузку до пригодной таблицы",
+        "publication": {
+          "title": "StructVizor: Interactive Profiling of Semi-Structured Textual Data",
+          "url": "https://arxiv.org/html/2503.06500v1",
+          "version": "arXiv:2503.06500v1",
+          "date": "2025-03-09",
+          "venue_status": "CHI 2025, DOI 10.1145/3706598.3713484; конференционный статус указан в самом тексте и подтверждён страницей лаборатории https://dig.cmu.edu/publications/2025-structvizor.html"
+        },
+        "read_scope": "Живое чтение HTML: §5.1–5.4, алгоритмы 1–3, §6 и §7.1–7.3 (строки 206–523); приложение и код не изучены. Основной источник — тело метода, не abstract.",
+        "source_whole_job": "Из нерегулярного текста получить исправленный набор или структурированную таблицу.",
+        "mechanism": {
+          "input": "Текст с неоднородными записями; редактируемый образец.",
+          "action": "GPT-4o выделяет записи/поля в образце; PROSE группирует поля, жадное последовательное выравнивание и DBSCAN строят профиль. Остаток разбирается нечёткими шаблонами. Пользователь исправляет профиль и преобразует связанные блоки с preview.",
+          "output": "Преобразованный текст либо экспорт таблицы.",
+          "assumptions": "Образец покрывает важные структуры; синтаксическое сходство полезно для выравнивания; пользователь обнаруживает ошибки границ."
+        },
+        "source_claims_and_limits": "12 участников; сравнение с Wrangler на 102 записях. Среднее время 8:36 против 9:32, различие незначимо (p=0.086). Для miscellaneous parsing accuracy 53.63%; представительность образца и GPT-границы ненадёжны. Коммерческие инструменты оставлены будущей работе.",
+        "already_in_source": "Иерархический профиль, локальная правка, повторная обработка, drag-and-drop, preview и undo/redo уже реализованы. Превращение текстового экспорта в таблицу — существующая задача донора.",
+        "authored_transfer": {
+          "whole_result": "Приложение подготовки ежемесячных партнёрских выгрузок для импортирования в учётную систему: таблица согласованной схемы, список отклонённых записей и воспроизводимый рецепт для следующего месяца.",
+          "operation": "После интерактивного исправления сохранить версию шаблонов и преобразований; на новой выгрузке отделить неуверенные/новые структуры в очередь проверки, показать изменения схемы и разрешить выпуск только после подтверждения обязательных полей. Полное автоматическое переобучение не предполагается.",
+          "hypothesis": "Если повторные выгрузки сохраняют большую часть структур, перенос подтверждённого рецепта с очередью новых форм уменьшит общее время подготовки при неизменной точности обязательных полей. Это авторская проверяемая гипотеза, а не результат StructVizor; executable recipe и контроль выпуска здесь не проверены у ближайших аналогов."
+        },
+        "strong_baseline": "Опытный аналитик с настроенными OpenRefine/Pandas-рецептами и журналом ошибок; плюс прямой StructVizor без расширения. Всем одинаковые исходные файлы, схема, история исправлений, доступ к тому же разрешённому парсеру и время настройки; разрешены адаптивные правила и переиспользование рецептов. Готовность конкретной версии/права артефакта не проверены.",
+        "falsifier": "На новых месячных выгрузках baseline при той же допустимой доле ошибок обязательных полей требует не больше полного времени, либо очередь пропускает новые структуры, вызывая тихое неверное сопоставление. Тогда расширение не оправдано.",
+        "prior_overlap": "В sources.json проверены title/URL/ID StructVizor, 2503.06500 и 3713484: совпадений нет. В прочитанных заголовках 203/206 метода нет. Это новизна относительно локального каталога, не доказанная научная новизна.",
+        "missing_evidence": [
+          "Нет доступа к реальным периодическим выгрузкам и владельцу целевой схемы; допустимость передачи внешнему парсеру неизвестна.",
+          "Неизвестны лицензия/работоспособность полного артефакта, цена parsing API и стоимость PROSE-интеграции; вызовов не было.",
+          "Оценочно 6–9 недель одному разработчику для одного формата; нужны согласованные эталоны обязательных полей и доступные аналитики, их число и оплата не установлены.",
+          "Считать настройку, просмотр очереди, исправление ошибочного импорта, хранение исходников и сопровождение схемы; время source-study не переносится на проект."
+        ]
+      },
+      "status": "known primary method and conditional authored whole-job transfer"
+    },
+    {
+      "id": "220-D2",
+      "lane": "data-interaction",
+      "title": "LOTUS: связать свободные описания обращений с категориями и выпустить отчёт по продуктовым проблемам",
+      "publication": {
+        "title": "Semantic Operators and Their Optimization: Enabling LLM-Based Data Processing with Accuracy Guarantees in LOTUS",
+        "url": "https://www.vldb.org/pvldb/vol18/p4171-patel.pdf",
+        "version": "PVLDB 18(11), 4171–4184, DOI 10.14778/3749646.3749685; опубликованная версия 2025",
+        "date": "2025-07-01",
+        "venue_status": "Опубликованная статья PVLDB 2025; дата подтверждена издательскими метаданными результата поиска. Предшествующий arXiv:2407.11418 начинается в 2024, поэтому новым в 2025 происхождение всей идеи не объявляется."
+      },
+      "source_card": {
+        "file": "evidence/220-data-methods-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "220-D2"
+      },
+      "opportunity": {
+        "id": "220-D2",
+        "title": "LOTUS: связать свободные описания обращений с категориями и выпустить отчёт по продуктовым проблемам",
+        "publication": {
+          "title": "Semantic Operators and Their Optimization: Enabling LLM-Based Data Processing with Accuracy Guarantees in LOTUS",
+          "url": "https://www.vldb.org/pvldb/vol18/p4171-patel.pdf",
+          "version": "PVLDB 18(11), 4171–4184, DOI 10.14778/3749646.3749685; опубликованная версия 2025",
+          "date": "2025-07-01",
+          "venue_status": "Опубликованная статья PVLDB 2025; дата подтверждена издательскими метаданными результата поиска. Предшествующий arXiv:2407.11418 начинается в 2024, поэтому новым в 2025 происхождение всей идеи не объявляется."
+        },
+        "read_scope": "Живое чтение опубликованного PDF: §2 (reference semantics), §3.1–3.3 и Algorithm 1, §5.1 и начало §5.2 (страницы PDF 2–9, избранные строки 153–573 и 702–813). Не весь evaluation и не код.",
+        "source_whole_job": "Массовая семантическая обработка таблиц: фильтрация, соединение, группирование и аналитический результат.",
+        "mechanism": {
+          "input": "Две таблицы, языковой predicate, oracle/proxy, целевые precision/recall и вероятность ошибки.",
+          "action": "Для semantic join сравниваются similarity proxy и projection-plus-similarity proxy; выборка oracle-меток калибрует пороги. Из кандидатов выбирается дешёвый план; сомнительные пары передаются oracle.",
+          "output": "Таблица пар, удовлетворяющих predicate по приближению к reference algorithm.",
+          "assumptions": "Доступен стабильный oracle; sampling/statistical correction применимы. Гарантия относительно oracle, а не истины."
+        },
+        "source_claims_and_limits": "В прочитанном FEVER-опыте 1000 claims, общие retriever/model, таблица показывает optimized filter 91.0 против unoptimized 91.2 accuracy. Для BioDEX выбрано 250 статей из-за бюджета. Это чужие задачи/результаты; гарантии индивидуальных operators не дают автоматической end-to-end истинности отчёта.",
+        "already_in_source": "Декларативные operators, калибровка при запросе, дешёвый proxy с oracle fallback, выбор между двумя join-планами уже существуют. Собственный новый optimizer не предлагается; использование embedding здесь часть калиброванного семантического соединения, а не generic RAG.",
+        "authored_transfer": {
+          "whole_result": "Рабочее приложение еженедельного разбора продуктовых обращений: поддержка импортирует разрешённую выгрузку, связывает обращения с изменяемым каталогом проблем, проверяет спорные случаи и выпускает таблицу частот с примерами и ответственными.",
+          "operation": "Версионировать каталог, predicate и модель; выполнять join «описание обращения относится к данной проблеме», сохранять исходные пары и происхождение метки, давать оператору исправить неоднозначные и множественные связи до агрегирования и экспорта.",
+          "hypothesis": "Если каталог достаточно велик, а семантические связи плохо выражаются ключевыми словами, готовый калиброванный LOTUS join с проверкой спорных связей может уменьшить полную стоимость выпуска отчёта при фиксированной human-validated полноте. Это перенос применения; аудит версий и интерфейс выпуска — инженерная гипотеза, научное отличие не установлено."
+        },
+        "strong_baseline": "Готовый LOTUS с теми же моделями, доступными полями, каталогом и целями точности, плюс адаптивная схема эксперта: словари/правила, малый классификатор и ручная проверка неуверенных случаев. Дополнительно exhaustive batched oracle join как quality ceiling. Учитывать одинаковые labels, tuning budget, историю правок и возможность abstain; нельзя сравнивать только с наивным nested-loop.",
+        "falsifier": "При равной проверенной людьми полноте и допустимых ложных связях экспертный baseline/прямой LOTUS выпускает отчёт не дороже и не медленнее; либо совпадение с oracle высоко, но человеческая проверка выявляет систематические ошибочные категории. Тогда заявленный выигрыш и надстройка отвергаются.",
+        "prior_overlap": "В sources.json выполнен поиск LOTUS/semantic operators/2407.11418/4171-patel/3749685: совпадений нет; в заголовках 203/206 также нет. Каталог не доказывает отсутствие неизвестного ближайшего искусства.",
+        "missing_evidence": [
+          "Нет разрешённой выгрузки обращений, подтверждённого каталога, владельца отчёта и оценки неоднозначности; персональные данные и доступ к моделям не предполагаются.",
+          "Цена oracle/proxy, embedding и ручной проверки, latency, batch limits и размер полезного каталога неизвестны.",
+          "Оценочно 5–8 недель на одну интеграцию, интерфейс правок и экспорт; доступные специалисты разметки, их время и согласованность не установлены.",
+          "Нужны отдельные человеческие labels для truth-quality и учёт изменения каталога; статистическая reference accuracy не заменяет эту проверку. Ничего не запускалось."
+        ]
+      },
+      "status": "known primary method and conditional authored whole-job transfer"
+    }
+  ],
+  "root_review": "evidence/220-review-root.json",
+  "limits": [
+    "Six donor methods, not six new inventions or experiments.",
+    "Bounded selected method bodies; author evaluations not reproduced.",
+    "Recent publication date does not establish freshness of every component or novelty of our transfer."
+  ]
+}

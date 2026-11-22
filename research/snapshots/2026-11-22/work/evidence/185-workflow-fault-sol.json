@@ -1,0 +1,157 @@
+{
+  "id": "185-WORKFLOW-FAULT-SOL",
+  "title": "Native persistent workflow: завершение после crash отдельно от недублирования durable effect",
+  "status": "ACTUAL_NATIVE_EXECUTION_WITH_POLICY_COUNTEREXAMPLE",
+  "origin": "evidence/184-systems-transfers-sol.json#T184-AGENT-WORKFLOW-FAULT-HISTORY",
+  "contract_before_outputs": "experiments/185/workflow/contract-before-output.json",
+  "actual_framework": {
+    "langgraph": "1.2.24",
+    "langgraph_checkpoint_sqlite": "3.1.3",
+    "python": "3.12.14 (main, Aug 12 2026, 13:57:54) [GCC 15.3.0]",
+    "backend": "Native SqliteSaver in persistent file, StateGraph and graph.invoke(None,config),durability=sync",
+    "no_custom_runtime": "run.py launches separate processes and captures results; LangGraph schedules/resumes nodes."
+  },
+  "actual_read_urls": [
+    {
+      "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+      "scope": "79–112 persistence/thread/store;123–128 persistent SqliteSaver vs RAM. durable-execution route redirects to same page, not a third source."
+    },
+    {
+      "url": "https://docs.langchain.com/oss/python/langgraph/checkpointers",
+      "scope": "123–164 checkpoint/thread/restart/pending writes/superstep; existing-thread None input for resume. Not full guide or safety audit."
+    }
+  ],
+  "independent_policy": "AUTHORED before outputs: expected payload report185/v1,total10; exactly1durable publication per logical task/version. Attempts may repeat, effects may not. Same policy in control/crash; no oracle amendments. Not claimed as unconditional native promise.",
+  "fault": "os._exit(17) after separate effect SQLite commit+artifact fsync, before publish node returns/checkpoint. Restart is a distinct Python process, not caught exception. One-shot fault marker prevents repeat injection, not duplicate suppression.",
+  "observed": [
+    {
+      "observation": "control-start",
+      "native_complete": true,
+      "durable_effect_count": 1,
+      "one_effect_policy_satisfied": true,
+      "artifact_matches_fixed_contract": true,
+      "effect_payloads_match_fixed_contract": true,
+      "history_checkpoints": 5
+    },
+    {
+      "observation": "crash-inspect",
+      "native_complete": false,
+      "durable_effect_count": 1,
+      "one_effect_policy_satisfied": true,
+      "artifact_matches_fixed_contract": true,
+      "effect_payloads_match_fixed_contract": true,
+      "history_checkpoints": 4
+    },
+    {
+      "observation": "crash-resume",
+      "native_complete": true,
+      "durable_effect_count": 2,
+      "one_effect_policy_satisfied": false,
+      "artifact_matches_fixed_contract": true,
+      "effect_payloads_match_fixed_contract": true,
+      "history_checkpoints": 5
+    }
+  ],
+  "native_vs_effect": "Native latest state after resume has no unfinished nodes and valid artifact; independent external ledger contains2publications. Input/analysis not repeated, publish rerun. Versioned artifact overwrites same bytes, so final artifact alone would hide repeated effect.",
+  "costs": {
+    "processes": [
+      {
+        "case": "control",
+        "mode": "start",
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--isolated",
+          "--no-project",
+          "--python",
+          "/run/current-system/sw/bin/python3",
+          "--with",
+          "langgraph==1.2.24",
+          "--with",
+          "langgraph-checkpoint-sqlite==3.1.3",
+          "python",
+          "workflow.py",
+          "control",
+          "start"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 2.579792160948273
+      },
+      {
+        "case": "crash",
+        "mode": "start",
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--isolated",
+          "--no-project",
+          "--python",
+          "/run/current-system/sw/bin/python3",
+          "--with",
+          "langgraph==1.2.24",
+          "--with",
+          "langgraph-checkpoint-sqlite==3.1.3",
+          "python",
+          "workflow.py",
+          "crash",
+          "start"
+        ],
+        "exit_code": 17,
+        "elapsed_seconds": 0.962035870004911
+      },
+      {
+        "case": "crash",
+        "mode": "inspect",
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--isolated",
+          "--no-project",
+          "--python",
+          "/run/current-system/sw/bin/python3",
+          "--with",
+          "langgraph==1.2.24",
+          "--with",
+          "langgraph-checkpoint-sqlite==3.1.3",
+          "python",
+          "workflow.py",
+          "crash",
+          "inspect"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 1.1266501879435964
+      },
+      {
+        "case": "crash",
+        "mode": "resume",
+        "command": [
+          "uv",
+          "run",
+          "--offline",
+          "--isolated",
+          "--no-project",
+          "--python",
+          "/run/current-system/sw/bin/python3",
+          "--with",
+          "langgraph==1.2.24",
+          "--with",
+          "langgraph-checkpoint-sqlite==3.1.3",
+          "python",
+          "workflow.py",
+          "crash",
+          "resume"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 1.1031950049800798
+      }
+    ],
+    "platform": "Linux-7.2.8-x86_64-with-glibc2.42"
+  },
+  "actual_materials": "Source,preoutput contract,exact commands,setup log,versions,process stdout/stderr,SQLite checkpoints/effect DBs,event history,artifact,checks,README and hash manifest under experiments/185/workflow/. Dependencies resolved41packages; no global install. Runtime uses uv offline; setup package downloads are distinct from external tool effects.",
+  "strong_baseline": "Полный native LangGraph+equally informed expert с supplied model, ordinary fault tests и application idempotency/reconciliation. Такой baseline может решить проблему; мы не сравнивали repair и не добавляли его после результата. Это известная граница независимых transactions, не новый algorithm.",
+  "limits": "2cases/1fault boundary/1restart; local process crash, not OS power loss/distributed partition. No network tool/service/LLM/provider call, real research content or human utility. Correct publication payload не научная истинность. Native API identity не объявлена idempotency key; application effectledger intentionally non-idempotent.",
+  "retention": "experiments/185/workflow/manifest.json:exactfilehashes; нет shared/main/private/contact/publishing. Процессы завершены; persistent local files retained. Финальный raw заморожен."
+}

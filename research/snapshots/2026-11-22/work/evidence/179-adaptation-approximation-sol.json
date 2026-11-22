@@ -1,0 +1,104 @@
+{
+  "id": "B179-ADAPTATION-APPROXIMATION",
+  "title": "Две сохранённые задачи: переиспользовать параметр и выбрать допустимую аппроксимацию",
+  "cycle": 179,
+  "date": "2026-11-22",
+  "scope": "Возвращение к двум точным исходным целям173. Два primary REVISIT, не новые семьи методов и не ближайшая цепочка к178. Без ранжирования и требования нового алгоритма.",
+  "cards": [
+    {
+      "id": "P179-QUERY-ADAPTATION",
+      "canonical_goal_id": "QUERY-ADAPTATION",
+      "title": "Импортировать определение параметра, сохранив нужные локальные отличия",
+      "exact173_original_goal": "Сохранён: импорт определения параметра с локальными исключениями.",
+      "exact173_full_ready_baseline": "CUE/native templates+экспертные overrides; конкретная serialization/codemod только в своём домене.",
+      "person_finished_job": "Автор SQL-question повторно использует snippet/определение переменной в новой question. Он получает правильно настроенный параметр с нужным binding, widget и default, сохраняя явно требуемые локальные отличия. Совпадение имени параметра не требует общей привязки во всех questions.",
+      "potential_useful_artifact": "Небольшая authoring-интеграция, которая переносит выбранные настройки в одну целевую question и выдаёт редактируемый patch/конфигурацию. Пользователь задаёт сохраняемые значения; совместимые настройки копируются, противоречие требует решения. Это одноразовый импорт, не глобальная синхронизация, schema migration или product-family generator.",
+      "full_ready_process": "Native parameter/sidebar/snippet/template copy с ручными overrides и готовая CUE-конфигурация, выражающая те же defaults, обязательные значения и зависимости, плюс равно осведомлённый эксперт. Он получает исходное/целевое определения, schema/IDs, цель, preserve-list и может подготовить хорошие helpers. Сравниваем целый процесс до правильной настройки, не ввод с нуля.",
+      "primary_live_revisit": {
+        "url": "https://cuelang.org/docs/concept/how-cue-enables-configuration/",
+        "kind": "Official CUE guide; REVISIT061.",
+        "version_date": "Last modified2025-11-06; footer CUEv0.17. Это не установленная версия.",
+        "actual_read_scope": "33–181 validation/type checking;182–343 generation/unification;344–401 templates/defaults, включая actual input/output examples. Linked docs/source/install не открывались.",
+        "known": "Условия и cross-field constraints проверяют конфигурацию; несколько источников объединяются и экспортируются. CUE отвергает конфликтующие ограничения, а не применяет last-write-wins. Template/default example позволяет конкретное допустимое локальное значение.",
+        "boundary": "Готовая общая семантика не выбирает намерение владельца question и бизнес-поле. Конкретную исходную привязку нельзя просто унифицировать с другой целевой и назвать это override."
+      },
+      "attributed_known_core": [
+        {
+          "ref": "evidence/060-parameter-reuse-idea.json",
+          "role": "Авторская операция060 — import одной definition с explicit target locks; два примера не эмпирический результат."
+        },
+        {
+          "ref": "evidence/061-configuration-prior-art.json",
+          "role": "Defaults/constraints/cross-field checks уже покрывают основной механизм. Адаптер должен явно решить, что переносится как default, что сохраняется как hard value, а что не переносится."
+        },
+        {
+          "ref": "evidence/059-query-adaptation-demand.json",
+          "role": "Ранее прочитанный Metabase65612 request о повторении variable setup. Не доказательство общего semantic adaptation или текущего отсутствия такой функции."
+        }
+      ],
+      "conditional_contribution": "Полезная инженерная ВКР — конкретный metadata adapter и удобное редактирование результата импорта. Эмпирический вопрос: уменьшает ли целый процесс неверные bindings/потерянные локальные отличия и общие затраты против native copy/templates+CUE+эксперта? Новый merge algorithm и универсальный semantic remapping не установлены.",
+      "public_material_readiness": "Публично прочитаны конкретные CUE schemas/data/commands/outputs, а в прежнем059 — task request. CUE не запускался. Нет полученного набора реальных source/target question definitions с owner-approved bindings, актуального API closure или проверенного patch применения. Открытая документация не равна готовой интеграции.",
+      "independent_criteria": "До вывода системы задаются правильные target binding/kind/widget/default и допустимые локальные отличия. Controlled author tasks валидны. Тип DATE, имя переменной и исходное определение не задают intended field; unknown не превращается в автоматический перенос.",
+      "costs_negative_native_enough": "Учитывать постановку цели, настройку схемы/политики переноса, import/review, исправления и сопровождение API. Если обычное копирование с checklist или готовый CUE-helper даёт не худшую правильность и меньшие полные затраты, достаточно reuse. Меньше кликов с неправильной привязкой — не успех.",
+      "project_distance_overlap": "Смежная authoring-функция: текущий RelNode-анализатор может разбирать SQL, но не содержит всю snippet/question metadata и намерение локального исключения. Это исходная QUERY-ADAPTATION, а не полная миграция169–171 или новая семья."
+    },
+    {
+      "id": "P179-PARTIAL-RESULT-SUFFICIENCY",
+      "canonical_goal_id": "PARTIAL-RESULT-SUFFICIENCY",
+      "title": "Сопоставить требование аналитика с контрактом приближённого результата",
+      "exact173_original_goal": "Сохранён: требование аналитика сопоставить контракту аппроксимации.",
+      "exact173_full_ready_baseline": "OnlineAggregation/HAC/BlinkDB с targets/fallback и тем же checklist; native progressive steering отдельно.",
+      "person_finished_job": "Аналитик хочет получить пригодный агрегат под явно заданную точность и условия применения: использовать подходящий approximate method, точное вычисление или осознанно отказаться от неподтверждённого вывода. Требование не выводится из названия колонки, скорости запроса или общего confidence badge.",
+      "potential_useful_artifact": "Настроенный запрос/выбор метода с явными требованиями, доступным error contract и поведением при их невыполнении; либо сравнительный материал и эмпирическое исследование правильности такого выбора. Это не новый estimator, ANN-recall control или правило досрочной остановки.",
+      "full_ready_process": "Полный документированный процесс OnlineAggregation/HAC/BlinkDB: accuracy targets, error fields и fallback, вместе с документацией/checklist и равно осведомлённым экспертом. Lifecycle старой системы не отменяет known method coverage. Для практического comparator эксперт может реализовать тот же объявленный контракт поддерживаемыми native средствами; их конкретная доступность требует отдельной проверки. У него те же требования, clauses, assumptions, данные и право выбрать exact method; не пассивная подсказка вместо whole workflow.",
+      "primary_live_revisit": {
+        "url": "https://tibcosoftware.github.io/snappydata/1.3.0/sde/hac_contracts/",
+        "kind": "Versioned official SnappyData1.3.0 documentation; REVISIT061.",
+        "date_boundary": "Историческая versioned документация1.3.0, footer copyright2017–2021. Current installability, сопровождение сервиса и provider availability неизвестны; это не рекомендация разворачивать SnappyData.",
+        "actual_read_scope": "391–458 HAC/Behavior Clause/Error Functions/Reserved Keywords; actual grouped SUM/AVG SQL и API examples. Links, binaries и sample tables не приобретались.",
+        "known": "Native syntax принимает error/confidence и выбирает поведение: вернуть estimate, опустить неподходящие значения, exception, полный или частичный rerun по base table. Для SUM/AVG/COUNT описаны estimated errors и bounds. Broad requirement→criterion→fallback уже готовый механизм.",
+        "boundary": "Target не равен достигнутой гарантии. Страница не доказывает валидность всех estimator assumptions, произвольных квантилей или adaptive stopping. Её нестрогая фраза о confidence не принимается как универсальное статистическое определение."
+      },
+      "attributed_known_core": [
+        {
+          "ref": "evidence/060-approximation-idea.json#060-APPROXIMATION-IDEA",
+          "role": "Разделение rank/value error, requirements, missing conditions и documented contract. Это авторская compatibility-постановка, не новый bound."
+        },
+        {
+          "ref": "evidence/061-accuracy-contract-prior-art.json#061-ACCURACY-CONTRACT-PRIOR-ART",
+          "role": "HAC прямо занимает широкое ядро; BlinkDB также использует requested accuracy/time для выбора sample. Reuse предпочтительнее нового contract engine."
+        },
+        {
+          "ref": "evidence/173-original-goals-sol.json#PARTIAL-RESULT-SUFFICIENCY",
+          "role": "Сохранена исходная цель; ANN recall и progressive steering имеют другие контракты и не закрывают её автоматически."
+        }
+      ],
+      "conditional_contribution": "Инженерный результат может связать явные требования с уже существующими native contracts в выбранном backend. Эмпирическая ВКР может установить, когда analyst/expert правильно выбирает применимый метод и fallback при одинаковых сведениях и затратах. Общий mechanism matching/targets известен; никакой отдельный пробел по отсутствию пункта в этой странице не объявляется.",
+      "public_material_readiness": "Публичны versioned contract description, SQL/API examples и описания результата/fallback. Это достаточный материал для понимания native процесса, не ready runnable dataset/engine или набор независимых analyst requirements. Нет нашего approximate/exact comparison, labels или пользовательского исследования.",
+      "independent_criteria": "Заранее фиксируются требуемые error notion/масштаб/вероятностные условия и то, какие clauses действительно их обеспечивают. Controlled author tasks допустимы. Entailment контракта, истинная numerical error относительно exact result и полезность аналитического решения — разные исходы; model estimate/CI нельзя автоматически принять за oracle.",
+      "costs_negative_native_enough": "Считать правильные выборы и необоснованные допуски вместе с сохранённой неопределённостью; учитывать чтение contracts, настройку, сопровождение versions, compute, exact fallback и интерпретацию. Если native targets+expert checklist полностью решают задачу, достаточно reuse. Снижение latency без выполнения accuracy requirement не подтверждает пользу.",
+      "project_distance_overlap": "Смежный/самостоятельный analytics tool или empirical study. PostgreSQL RelNode-проект даёт представление запроса, но не sampling engine, estimator validity или требования пользователя. Это старая PARTIAL-RESULT-SUFFICIENCY, а не currentSQL recommendation review, ANN или общее обучение."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://cuelang.org/docs/concept/how-cue-enables-configuration/",
+      "scope": "Live179 selected33–401 и date/footer; REVISIT061."
+    },
+    {
+      "url": "https://tibcosoftware.github.io/snappydata/1.3.0/sde/hac_contracts/",
+      "scope": "Live179 selected391–458 и version/footer; REVISIT061."
+    }
+  ],
+  "actual_local_scope": "173-original-goals-sol: точные QUERY-ADAPTATION/PARTIAL-RESULT-SUFFICIENCY goal и baseline;060-parameter-reuse-idea,061-configuration-prior-art,060-approximation-idea,061-accuracy-contract-prior-art прочитаны. Старые source records используются с атрибуцией, без нового чтения issue/других страниц.",
+  "execution": {
+    "own_runtime": false,
+    "prototype_install_fixture": false,
+    "private_data_contact_or_shared_edit": false,
+    "own_benefit_evidence": false,
+    "changed_files": [
+      "evidence/179-adaptation-approximation-sol.json"
+    ],
+    "freeze": "Финальный JSON; после выдачи не переписывать."
+  }
+}

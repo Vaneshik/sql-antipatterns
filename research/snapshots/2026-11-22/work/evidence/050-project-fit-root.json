@@ -1,0 +1,49 @@
+{
+  "id": "050-PROJECT-FIT",
+  "date": "2026-11-22",
+  "source_pin": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "scope": "Targeted current source read, not UI/runtime verification or feature-absence claim about native DBeaver.",
+  "reads": [
+    {
+      "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java",
+      "lines": "42-126",
+      "observation": "Input SQL+SchemaPlus; read-only parse/validate→RelNode. Result contains plan/tree/rules/properties and optimizedSQL/plan/tree with changed flag. RuleResult carries matchedNodeIds; iterative rewrite revalidates. No consumer function/declared result cardinality or application trace field in this interface."
+    },
+    {
+      "path": "dbeaver/src/main/java/io/github/vaneshik/sqlantipatterns/dbeaver/EditorSnapshot.java",
+      "lines": "Full file",
+      "observation": "Capture records selected/active query offset+length, full document, execution context and catalog/schema. Replacement uses this query range, checks freshness and groups Undo. This is query-level source capture, not by itself an expression-to-source mapping for a visualization."
+    },
+    {
+      "path": "dbeaver/src/main/java/io/github/vaneshik/sqlantipatterns/dbeaver/AnalysisView.java",
+      "lines": "294-325 plus targeted references",
+      "observation": "Selecting a finding renders original/optimized plan with rule matchedNodeIds and PROVED property nodeIDs. Recommendation and explanation text are already displayed. Generic plan highlighting is an existing baseline."
+    },
+    {
+      "path": "dbeaver/src/main/java/io/github/vaneshik/sqlantipatterns/dbeaver/PlanGraph.java",
+      "lines": "Full file",
+      "observation": "Serialized plan tree, matched and proved IDs are passed to embedded browser showPlan. New visualization proposals must explain a different useful representation/task, not merely add a graph."
+    }
+  ],
+  "comparison_axes": [
+    {
+      "alternative": "SQL-to-consumer contract",
+      "reuse": "Current typed relational output and schema metadata are partial inputs.",
+      "additional_input": "Explicit consumer bindings and shape/type/cardinality/representation requirement; distinguish facts from inferred expectations.",
+      "not_established": "No producer/consumer checker or its incremental value follows from current RelNode support."
+    },
+    {
+      "alternative": "Cross-layer localization",
+      "reuse": "Current parse/validation/diagnostic results can identify one observed stage.",
+      "additional_input": "Actual ordered request/API/session/driver observations and an independently specified failure; absence of a query is meaningful only with capture coverage.",
+      "not_established": "Static rules cannot infer all unseen application events. Do not grow a universal routing framework without evidence beyond ordinary exceptions/checklist."
+    },
+    {
+      "alternative": "Task-oriented query understanding",
+      "reuse": "Selection, finding text, plan view, diff and Undo already exist.",
+      "additional_input": "Source/expression binding and a real maintenance question; distinguish semantic query view, execution plan and source chunks.",
+      "not_established": "An additional diagram is not evidence of better comprehension or correct editing; compare existing plan/refactoring tools on the same task."
+    }
+  ],
+  "consequence": "Compare three distinct input/output contracts before choosing implementation. Reusing UI components is plausible; scientific novelty and measured utility remain unknown. Source only, no product changes."
+}

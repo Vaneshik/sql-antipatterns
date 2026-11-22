@@ -1,0 +1,55 @@
+{
+  "id": "CYCLE024-SCHEMA-PATCH-CALLSITE-REVIEW",
+  "at": "2026-11-22T01:05:17.380132+00:00",
+  "status": "bounded_readonly_source_review_no_selected_heldout_SQL_no_runtime",
+  "commit": "f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4",
+  "sourcecache": "evidence/cycle024-schema-patch-sourcecache/manifest.json",
+  "findings": [
+    {
+      "source": "stmt/src/main/java/wtune/stmt/App.java:27-29; stmt/src/main/java/wtune/stmt/internal/AppImpl.java:42-51,79-83",
+      "fact": "schema(tag) defaults patched=false. On cache miss schema(tag,true) parses raw schemas/name.tag.schema.sql then applies SchemaPatchDao.findByApp(name). Cache key is tag ONLY; later calls return existing mutable schema irrespective patched flag. First-call order matters: false first can prevent later true from applying; true first can make later false return patched schema."
+    },
+    {
+      "source": "testbed/src/main/java/wtune/testbed/runner/IssueStudy.java:37,251-257; testbed/src/main/java/wtune/testbed/runner/GenerateTableData.java:35",
+      "fact": "IssueStudy default tag resolves to base. checkWeTune explicitly parses raw and optimized issue ASTs against app.schema(DEFAULT_TAG,true). Code references issue.rawSql/optSql but no selected issue SQL values were read. Thus intended evaluation schema context is base plus per-app DAO patches, subject to cache ordering."
+    },
+    {
+      "source": "superopt/src/main/java/wtune/superopt/runner/RewriteQuery.java:227-231",
+      "fact": "General RewriteQuery parsePlan also explicitly requests schema(base,true); raw base-file bytes alone are not automatically the intended rewrite assumptions."
+    },
+    {
+      "source": "testbed/src/main/java/wtune/testbed/runner/GenerateTableData.java:93,153,184,219; docker/repro-issue.sh:issue-study section; click-to-run/issue-study.sh:5",
+      "fact": "Data-generation paths explicitly request base,true; issue repro script creates base database, generates data and launches IssueStudy. This demonstrates patched-schema codepaths, not actual per-selected-issue patch rows or historical database state."
+    },
+    {
+      "source": "stmt/src/main/java/wtune/stmt/dao/internal/DbSchemaPatchDao.java:29-48,74-84",
+      "fact": "findByApp selects wtune_schema_patches WHERE patch_app=?, with no patch_source filter. It reads type/table/columns/reference and also selects source. Inflate constructs SchemaPatch(type,app,table,comma-split-columns,reference); source is not retained in SchemaPatch. Bulk deletion excludes source=manual, but findByApp does not. Cannot interpret patch_source as admission/validation gate."
+    },
+    {
+      "source": "sql/src/main/java/wtune/sql/schema/SchemaPatch.java:11-18; SchemaImpl.java:101-104; TableImpl.java:77-108; ColumnImpl.java:113-122",
+      "fact": "Supported patch types NOT_NULL,INDEX,BOOLEAN,ENUM,UNIQUE,FOREIGN_KEY. Schema.patch sends each patch to named table if found. Column patches mutate flags including NN/unique; table UNIQUE patches add actual in-memory UNIQUE constraints, FOREIGN_KEY constructs references. Patches can alter semantic assumptions, not only index performance hints. Missing table is skipped at SchemaImpl."
+    },
+    {
+      "source": "common/src/main/java/wtune/common/datasource/DbUtils.java:12-18; stmt/src/main/java/wtune/stmt/dao/internal/DbDao.java:15-17; wtune_data/wtune.db",
+      "fact": "DAO uses SQLite via FileUtils.dbPath. Pinned raw wtune.db is ONLY133-byte GitLFS pointer, oid sha256:c0f8c078712a2e8883388c7ba95c6f99f4ea637db41baf089ba9904aafe9997d, advertised object size32423936 bytes. LFS object was not fetched/opened; actual selected-app patch rows and tableDDL unavailable in this bounded source-only review."
+    }
+  ],
+  "RAWBASE_meaning": {
+    "confirmed": "RAWBASE may honestly denote exact pinned raw base.schema.sql declarations, parsed without Schema.patch and without mutable App schema cache reuse. It is a distinct assumption context from the intended IssueStudy schema(base,true) path. Base/opt byte equality in prior artifact does not resolve this patch context.",
+    "cannot_claim": "Do not call RAWBASE the reproduced WeTune issue-evaluation schema, exact historical issue schema, or semantically equivalent patched context. Even App.schema(base,false) does not guarantee RAWBASE if cached schema was patched first.",
+    "recommended_label": "Pinned raw-file schema context, DAO patches deliberately unapplied; patch applicability/contents UNKNOWN. This is source-byte provenance, not actual PG catalog validity or dialect equivalence."
+  },
+  "unknowns": [
+    "Which schema patch rows exist for selected apps in pinned LFS database: UNKNOWN.",
+    "Whether selected issue runners in actual published executions received patched/unpatched cached schema due exact call order: UNKNOWN; explicit intended callsite patched=true established.",
+    "Whether any patch adds/removes relevant uniqueness/nonnull/equality assumptions for selected heldout SQL: UNKNOWN, selected heldout SQL was not inspected.",
+    "Physical SQLite tableDDL/uniqueness constraints/order of patch rows: UNKNOWN; DAO access columns established from source, schema not inferred.",
+    "Historical validity of patches relative to original issue commits and raw dump dates: UNKNOWN."
+  ],
+  "boundaries": [
+    "No selected heldout SQL contents read, no issue corpus re-selection or label changes.",
+    "No SQLite/binary/LFS object downloaded; no SQL/Analyzer/solver/runtime/containers.",
+    "Only carved-out evidence JSON and small sourcecache created; shared state/corpus/report/source untouched.",
+    "Main024 owner notified not to duplicate this source subtask. No broader literature/design loop."
+  ]
+}

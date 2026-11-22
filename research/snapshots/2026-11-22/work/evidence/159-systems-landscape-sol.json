@@ -1,0 +1,75 @@
+{
+  "id": "B159-FOUR-SYSTEMS-DIRECTIONS",
+  "title": "Четыре направления ВКР для backend и systems",
+  "cycle": 159,
+  "cards": [
+    {
+      "id": "SYS159-DISTRIBUTED-WORK",
+      "title": "Надёжная длительная работа между сервисами",
+      "central_problem": "Backend-команда должна довести заказ, обработку файла или onboarding до результата несмотря на перезапуски и недоступность компонентов.",
+      "primary": "https://docs.temporal.io/workflows",
+      "read_scope": "Официальный обзор, строки75–114: definition/execution, resilience, commands/events/history. Moving docs просмотрены22November2026; глубинные guarantees/SDK/versioning guides не читались.",
+      "ready_system": "Temporal: код workflow, исполнение и event history позволяют восстановить состояние оркестрации.",
+      "already_solved": "Durable orchestration/replay готовы. Exactly-once внешних эффектов этим чтением не гарантируется.",
+      "possible_thesis": "Инженерная система законченного бизнес-процесса на готовом durable runtime либо эмпирическая оценка сложности сопровождения таких процессов по сравнению с обычными очередями/worker-реализацией.",
+      "whole_baseline": "Полный Temporal+опытный разработчик с теми же требованиями, системами и возможностью изменить приложение",
+      "utility_question": "Процесс достигает заданного бизнес-результата при допустимых сбоях, а стоимость разработки и поддержки приемлема? Сравнивать полный процесс, не число retry.",
+      "distinction_overlap": "S107-DISTRIBUTED-CONSISTENCY-RECOVERY уже в карте. Итог — выполненная распределённая работа, а не расследование сбоя."
+    },
+    {
+      "id": "SYS159-INCIDENT-WORK",
+      "title": "От наблюдаемого сбоя к скоординированному восстановлению сервиса",
+      "central_problem": "Команда должна понять влияние сбоя, привлечь нужных людей, проверить объяснения и восстановить полезную работу сервиса. Дашборд сам по себе эту работу не заканчивает.",
+      "primary": "https://grafana.com/docs/grafana-cloud/observe-and-act/respond-to-incidents/manage-incidents/collaborate/",
+      "read_scope": "Официальные docs, reviewed4March2026; substantive34–55: участников уведомляют через paging, видны response statuses, задачи/status updates связаны с incident. Navigation и linked guides не аудитированы.",
+      "ready_system": "Grafana IRM вместе с observability stack; родственные готовые incident workflows уже известны по075/143.",
+      "already_solved": "Paging, участники, статусы и задачи готовы. Новый журнал не новизна; автоматический root cause не проверен.",
+      "possible_thesis": "Эмпирическая работа о завершении расследования командой либо инженерная интеграция наблюдений и разрешённых operational действий для конкретного класса сервисов.",
+      "whole_baseline": "Полный Grafana IRM/telemetry плюс адаптивный runbook и одинаково информированная команда",
+      "utility_question": "Удаётся ли правильно определить scope и завершить нужное восстановление с меньшими суммарными усилиями и ошибками? Корреляция сигналов не независимый диагноз; настройка telemetry и труд команды учитываются.",
+      "distinction_overlap": "REVISIT S107-INCIDENT-RELIABILITY. Итог — восстановленный сервис и обоснованное действие, не durable execution."
+    },
+    {
+      "id": "SYS159-ISOLATED-APPLICATION",
+      "title": "Запуск приложений с ограниченным воздействием на хост",
+      "central_problem": "Платформенный инженер хочет запускать чужой или менее доверенный код, сохраняя нужную функциональность и ограничивая последствия компрометации.",
+      "primary": "https://gvisor.dev/docs/",
+      "read_scope": "Официальный overview83–120: application kernel, OCI/runsc, Docker/Kubernetes integration, отличие от filters/VM и compatibility/syscall costs. Moving docs, build не проверен.",
+      "ready_system": "gVisor/runsc; полноценные VM и native isolation policies остаются подходящими альтернативами.",
+      "already_solved": "Application kernel и sandbox integration готовы; это не автоматическое исправление кода.",
+      "possible_thesis": "Инженерная платформа изолированного выполнения определённого класса backend jobs либо эмпирическое сравнение пригодности полных sandbox/VM вариантов по функциональности, затратам и явно заданной модели угроз.",
+      "whole_baseline": "Полный gVisor или VM/native policy с экспертом, одинаковыми workload/rights/threat assumptions и правом настраивать среду.",
+      "utility_question": "Работают ли необходимые операции и соблюдаются ли объявленные ограничения при приемлемой полной стоимости? Отсутствие известного escape не доказательство абсолютной безопасности; совместимость и syscall overhead имеют цену.",
+      "distinction_overlap": "S108-APPLICATION-SECURITY/140 уже известны. Итог — пригодное изолированное выполнение, не authenticity сборки."
+    },
+    {
+      "id": "SYS159-LEGACY-MODERNIZATION",
+      "title": "Перевести действующее приложение на новую технологическую основу",
+      "central_problem": "Разработчики должны изменить старое приложение и его deployment, сохранив нужные пользователям функции. Одного списка устаревших API недостаточно.",
+      "primary": "https://konveyor.io/",
+      "read_scope": "Официальная project overview2–29: Hub inventory/planning, Kantra multilingual static analysis/Kubernetes assets, AI component. Linked posts/recipes/code не читались; footer2025 не publication date всего содержания.",
+      "ready_system": "Konveyor Hub/Kantra; известные OpenRewrite и полный экспертный migration workflow остаются сильными альтернативами.",
+      "already_solved": "Inventory/analysis/planning/transformation tooling готовы. AI не обязателен и не делает ядро новым.",
+      "possible_thesis": "Законченная инженерная миграция выбранного класса приложений или независимая эмпирика стоимости и ошибок полных modernization workflows. Результат — пригодное изменённое приложение, а не ещё набор подсказок.",
+      "whole_baseline": "Полный Konveyor/OpenRewrite+эксперт с одинаковыми source, требованиями и тестами",
+      "utility_question": "Сохранены ли независимо заданные пользовательские функции и завершён ли переход с учётом анализа, изменений, проверок и эксплуатации? Build/test pass отдельно от business intent.",
+      "distinction_overlap": "REVISIT D108-INFRA-2/135. Миграция не отвечает на original LEGACY «зачем старый код и кто владелец»."
+    }
+  ],
+  "actual_read_urls": [
+    "https://docs.temporal.io/workflows",
+    "https://grafana.com/docs/grafana-cloud/observe-and-act/respond-to-incidents/manage-incidents/collaborate/",
+    "https://gvisor.dev/docs/",
+    "https://konveyor.io/"
+  ],
+  "scope": "Четыре официальных overview; не firsthand спрос или наша оценка пользы.",
+  "map_check": "155: bounded21macroIDs. Направления уже известны; сравнение задач, не новизна.",
+  "execution": {
+    "runtime": false,
+    "implementation": false,
+    "installation": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "selected": false
+  }
+}

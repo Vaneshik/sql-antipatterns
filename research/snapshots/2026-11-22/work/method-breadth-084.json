@@ -1,0 +1,72 @@
+{
+  "cycle": 84,
+  "updated_at": "2026-11-22T06:00:04.607275+00:00",
+  "evidence": [
+    "evidence/084-program-change-method.json",
+    "evidence/084-incremental-dependency-method.json",
+    "evidence/084-interactive-specification-method.json",
+    "evidence/084-metadata-check-root.json",
+    "evidence/084-source-head-root.json"
+  ],
+  "methods": [
+    {
+      "id": "M84-REFACTORING-AWARE-MAPPING",
+      "title": "RefactoringMiner 3.0 AST differencing",
+      "evidence": "evidence/084-program-change-method.json",
+      "primary_url": "https://arxiv.org/html/2403.05939v2",
+      "publication_boundary": "Author journal metadata:TOSEM2025; actually read arXivv2dated2024-08-23, acceptedTOSEM. Fullauthorpublication page/DOI routes inaccessible; root independentlyverified arXivdates, not finaljournalissue.",
+      "source_operation": [
+        "Use surrounding context and call-site scope in statement matching.",
+        "Permit many-to-one or one-to-many mappings for extracted or inlined duplicate code.",
+        "Build subtree mappings and prioritize refactoring-specific mappings over conflicting ordinary mappings."
+      ],
+      "transfer": "Строить отношение между прежними и новыми предупреждениями через соответствия их узлов и контекста. При размножении или слиянии узлов выдавать неоднозначный перенос для решения по явной политике, вместо автоматического копирования исключения на каждый похожий фрагмент.",
+      "critical_bridge": "Java AST correspondence is not diagnostic identity, accepted debt or SQL applicability. Multi-mapping requires explicit adoptionpolicy; no automatic suppressioninheritance.",
+      "field": "Program-change representation",
+      "status": "existing_method_with_authored_transfer_not_selected"
+    },
+    {
+      "id": "M84-NOMINAL-ADAPTON",
+      "title": "Incremental Computation with Names",
+      "evidence": "evidence/084-incremental-dependency-method.json",
+      "primary_url": "https://www.cs.tufts.edu/~jfoster/papers/oopsla15.pdf",
+      "publication_boundary": "OOPSLA2015, publishedOct2015extendedversion withappendix; historicalmethod deliberatelyselected.",
+      "source_operation": "Input: named mutable references and memoized calls. Names map to dependency-graph nodes within namespaces. Reusing a name with changed arguments resets its cached result and dirties incoming dependency paths. Demand triggers repair or re-execution. Ambiguous simultaneous naming raises an error. The list insertion example preserves useful computation identity beyond structural matching.",
+      "transfer": "Сохранять идентичность логически прежнего шага при вставке/перестановке других шагов; назначать отдельные пространства для разных ветвей; обновлять только потребованный результат и показывать, что было повторно вычислено.",
+      "critical_bridge": "Names are explicit identifiers for controlledcomputations, not automaticallyrecovered semanticidentity or a model of arbitraryDB/external effects.",
+      "field": "Incremental computation/dependency representation",
+      "status": "existing_method_with_authored_transfer_not_selected"
+    },
+    {
+      "id": "M84-FOOFAH",
+      "title": "Foofah: Transforming Data By Example",
+      "evidence": "evidence/084-interactive-specification-method.json",
+      "primary_url": "https://web.eecs.umich.edu/~michjc/papers/jin_foofah_sigmod17.pdf",
+      "publication_boundary": "SIGMOD2017, authorPDF+officialacceptedlist. Historicalmethod, not2025–2026finding.",
+      "source_operation": "Пара input/output таблиц задаёт цель. Промежуточные таблицы — вершины графа; параметризованные операции — рёбра. A*-inspired поиск с Table Edit Distance Batch и pruning строит прямолинейную программу; cost предпочитает меньше операций, не меньший runtime. Пример — контактные строки преобразуются в таблицу с отдельными телефонными полями. Совпадение с примером не гарантирует ожидаемую обработку всех данных; §4.5 прямо обсуждает representativeness. §5.6:10 CS graduate students без опыта transformations,8 выбранных задач, по4 случайных задачи на участника в обеих системах,10-minute limit; time/clicks/keystrokes против Wrangler. Table5 сообщает меньший time в этих задачах, не универсальную эффективность.",
+      "transfer": "Пользователь задаёт небольшой целевой фрагмент экспортированной рабочей таблицы и явно фиксирует поля, которые должны сохраняться; система синтезирует читаемую recipe из разрешённой библиотеки, а затем пользователь применяет или уточняет цель. Новый результат — исполняемый preparation recipe, а не explanation/review card.",
+      "critical_bridge": "Input/output table synthesis is not linkedobject/permission/history transfer. A targetoperatorgrammar and identity/multiplicitysemantics would be additional work.",
+      "field": "Interactive executable specification",
+      "status": "existing_method_with_authored_transfer_not_selected"
+    }
+  ],
+  "selected": null,
+  "ranked": false,
+  "method_count_scope": "Three substantively read methods by Sol. Not three new scientificfamilies or three recent2025–2026papers; RefactoringMiner family already054, this exact detailedmethodread is localaddition.",
+  "cross_method_insight": {
+    "inferred_correspondence": "Refactoring-aware mapping proposes a relation across sourceversions; it cannot itself authorize continuation of exceptions.",
+    "declared_identity": "NominalAdapton names specify computationidentity across editedruns; stability has to be provided and ambiguitycontrolled.",
+    "example_goal": "Foofah outputexample specifies observabletargetshape; finite exampleagreement does not uniquely establish intent or linkedobject semantics."
+  },
+  "project_head_verification": {
+    "cycle": 84,
+    "url": "https://api.github.com/repos/Vaneshik/sql-antipatterns/commits?per_page=1",
+    "default_branch_latest_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+    "commit_date": "2026-11-17T13:41:27Z",
+    "matches_snapshot": true,
+    "scope": "Live read-only latest default-branch commit metadata; not workingtree file/full-code audit."
+  },
+  "scientific_novelty": "unestablished",
+  "evaluation_scope": "Author method evaluations only; no algorithm/tool/study reproduced, no performance or humanbenefit transported to currentproject.",
+  "next_action": "Construct three materially different authored hypotheses from084 mechanisms and082 realtasks, without selectingwinner or forcingonepipeline: ambiguity-aware diagnostic/adoption correspondence; editable computation document with explicit reusable-step identity; example-guided executable data preparation with explicitly retained requirements. For each state the actual change in candidate construction, identity/reuse or synthesis—not just a label/worklist—and separate existing method from proposed adaptation. Explain source→target input/semantic bridge and strongest same-information ready-method baseline. Foofah does not automatically solve linked-object transfer; table-preparation scenario is authored unless separately grounded. Preserve083copytransfer/readywait and otheralternatives. At most bounded primaryreading for a specific closest-method gap; no automatic artifactaudit, fixtures, runtime, userstudy or implementation, and no return to PG17540/metadata microcases."
+}

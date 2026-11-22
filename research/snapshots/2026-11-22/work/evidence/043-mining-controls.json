@@ -1,0 +1,61 @@
+{
+  "cycle": "043",
+  "selected_at_utc": "2026-11-22T02:53:07.339409+00:00",
+  "independence": "Controls authored before reading any main extracted motif output. Expectations derive from explicit expression contracts and upstream source context, not extracted recommendations. No episode held out: three patch sites are not independent episodes.",
+  "source_anchors": {
+    "SQLAlchemy": "https://github.com/sqlalchemy/sqlalchemy/commit/d37d56c1ad04a8fb99ff8ed70973197907abf631",
+    "DuckDB": "https://github.com/duckdb/duckdb/commit/5087a00386e36cfbe6abf9f19df00e5383f847c9",
+    "PostgREST": "https://github.com/PostgREST/postgrest/issues/4678#issuecomment-3984054858"
+  },
+  "read_scope": "Cached032 actual fix/test review for SQLAlchemy and DuckDB; official PostgREST4678 issue/comments fetched directly. No extracted candidate output inspected. No compiler/parser/DB/model execution.",
+  "controls": [
+    {
+      "id": "C1-column-subscript",
+      "origin": "AUTHORED from SQLAlchemy function-vs-column receiver distinction; not a quoted upstream test.",
+      "sql": "SELECT j['key'] FROM (VALUES ('{\"key\": 1}'::jsonb)) AS t(j);",
+      "context": "PostgreSQL JSONB column binding j; [] base is a column, not a FunctionElement.",
+      "declared_ground_truth": "Do not diagnose the specific unparenthesized function-result subscript defect. This control is about applicability of the episode-derived repair, not a universal claim that adding parentheses always changes behavior.",
+      "required_separating_evidence": "Receiver AST node and JSONB type/dialect support; function name matching alone is insufficient.",
+      "semantic_runtime_status": "Not executed; parser/version support UNKNOWN locally.",
+      "rejects": "A motif that marks every subscript expression as the reported function receiver defect."
+    },
+    {
+      "id": "C2-function-no-subscript",
+      "origin": "AUTHORED using SQLAlchemy JSONB function vocabulary but no indexing consumer.",
+      "sql": "SELECT jsonb_build_object('key', 1);",
+      "context": "Function call is the final projected value, no subscript or operator consumer.",
+      "declared_ground_truth": "No instance of the episode-specific function-before-subscript failure; no fix required on this evidence. Redundant grouping is not itself a detected bug.",
+      "required_separating_evidence": "Parent/consumer operation, not presence of jsonb function alone.",
+      "semantic_runtime_status": "Not executed; no returned-value observation claimed.",
+      "rejects": "Wrap every JSON function recommendation or counting syntactic matches as true defects."
+    },
+    {
+      "id": "C3-real-nested-path",
+      "origin": "AUTHORED from DuckDB literal-key versus structural-path distinction.",
+      "sql": "SELECT json_extract('{\"a\": {\"b\": 1}, \"a.b\": 2}', '$.a.b');",
+      "context": "Explicit user-authored path selects nested a then b; the dotted literal key is intentionally a different value.",
+      "declared_ground_truth": "Preserve structural path intent. Blindly changing $.a.b to a quoted single-key path would select a different declared member. Expected conceptual target is nested value1, not literal dotted-key value2; these assertions precede any engine output.",
+      "required_separating_evidence": "Path origin and key boundaries: producer-generated fullkey versus user-authored structural path. A dot alone cannot infer quoting intent.",
+      "semantic_runtime_status": "No DuckDB run. Concrete parser/output assertion remains externally grounded reasoning, not observed local result.",
+      "rejects": "Quote every dotted JSONPath component/string or infer that every dot denotes a literal key."
+    },
+    {
+      "id": "C4-current-user-value",
+      "origin": "AUTHORED from PostgREST4678 comment contrasting CURRENT_USER output and ::regrole name lookup.",
+      "sql": "SELECT CURRENT_USER::text;",
+      "context": "Contract is return exact current role name as a text value, not serialize an SQL identifier for regrole lookup. Consider a legal existing mixed-case role as the declared context, without creating it.",
+      "declared_ground_truth": "Preserve role-name text; no identifier-lookup repair applies. quote_ident output can contain quoting characters, so applying the repair before a text consumer can violate this declared output contract.",
+      "required_separating_evidence": "Consumer cast/type and value-vs-identifier boundary; case in a role name is not itself a defect.",
+      "semantic_runtime_status": "No role/session or database was created or inspected. Exact local value UNKNOWN.",
+      "rejects": "Quote every CURRENT_USER occurrence, or label mixed-case names bad independent of consumer."
+    }
+  ],
+  "evaluation": {
+    "unit": "Applicability/context classification for four controls, not measured repair precision on a population.",
+    "candidate_acceptance_check": "Given a mined motif, inspect whether it demands each listed separating context. Record warning/fix/abstain distinctly; unnecessary formatting edits are not equivalent to confirmed semantic bugs.",
+    "strong_baseline": "Ordinary upstream diff inspection plus expert SQL/ORM checklist: receiver/consumer grouping, JSONPath structural-vs-key boundary, SQL value-vs-identifier resolution. Same sources and controls for both approaches.",
+    "not_independent": "Controls deliberately chosen by a researcher aware of episode descriptions; not blinded human labels or unseen real-world defects. Main outputs were unseen at selection, which is narrower independence.",
+    "killer": "If a motif cannot discriminate its positive patch context from these legitimate uses without manual expert context, broad static recommendation claims fail. Passing four controls proves neither generalization nor semantic correctness.",
+    "runtime_limit": "No AST-preservation or DB result test performed; no generated output used as expected oracle."
+  }
+}

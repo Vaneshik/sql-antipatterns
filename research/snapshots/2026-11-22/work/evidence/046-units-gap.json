@@ -1,0 +1,59 @@
+{
+  "id": "046-UNITS-GAP",
+  "date_utc": "2026-11-22T03:08:09.155038+00:00",
+  "scope": "Bounded SQL-native comparative screen: three primary sources, documentation only; no commit audit/runtime/corpus/benchmark. Stop after this screen.",
+  "sources": [
+    {
+      "name": "postgresql-unit",
+      "url": "https://raw.githubusercontent.com/df7cb/postgresql-unit/master/README.md",
+      "read_scope": "Features/Examples4–95; Internal Representation132–147; lookup DDL150–185; GNU Units190–196; Shifted Units287–305; operators/conversion docs",
+      "existing_capability": "Native PostgreSQL quantity datatype stores normalized value and eight base-unit exponents; operators combine quantities, scale conversion is explicit via @/@@, and unit/prefix tables define names and factors. Aggregates and ranges are documented.",
+      "actual_documented_sql": "SELECT '120 km/h'::unit;",
+      "documented_outcome": "33.3333333333333 m/s",
+      "scale_example": "SELECT '2 MB/min'::unit @ 'GB/d' AS traffic;",
+      "scale_outcome": "2.88 GB/d",
+      "boundary": "Physical dimensions and linear scale normalization already native. Input nominal meaning is not preserved: torque N m formats as energy J. Shifted temperature syntax has special interpretation; arbitrary nonlinear units and currency are explicitly omitted.",
+      "temperature_example": "README contrasts 5 °F with 5 * °F: absolute shifted temperature versus an increment. Do not substitute exponent arithmetic for affine semantics.",
+      "availability": "Public literal SQL, expected outputs and unit-table DDL exist. These are extension demonstration examples, not real application misuse labels.",
+      "not_verified": "No installed version, actual error diagnostics, performance or exhaustive operator behavior checked."
+    },
+    {
+      "name": "IVOA TAP1.1",
+      "url": "https://www.ivoa.net/documents/TAP/20190927/REC-TAP-1.1.html",
+      "read_scope": "Introduction100–105; §4.3 Columns498–521",
+      "existing_capability": "SQL-like ADQL services expose TAP_SCHEMA.columns with resolved table/column names, datatype and optional unit, ucd and utype metadata. This is an existing metadata transport rather than unit inference from names.",
+      "example": "The schema explicitly defines TAP_SCHEMA.columns.unit as nullable string metadata alongside column_name and datatype.",
+      "boundary": "No arithmetic dimension checker or automatic scale conversion established in this read scope. ADQL support does not imply arbitrary PostgreSQL SQL compatibility.",
+      "availability": "Authoritative metadata standard is public. No live service or real query+its unit rows captured here; a standard alone does not establish a ready application benchmark."
+    },
+    {
+      "name": "ECMWF CDM observations SQL schema",
+      "url": "https://ecmwf-projects.github.io/cdm-obs/",
+      "read_scope": "observations_table474–496; observed_variable506–515; units843–850 and valid values2965–3060",
+      "existing_capability": "Published schema associates observation values with a units code, original_units/original_value and conversion_method; separate units and observed_variable metadata define named quantities. Unit association can therefore be row-dependent rather than a single numeric-column annotation.",
+      "actual_metadata_examples": "Units code3 second; code32 pascal with kg m-1 s-2; code60 degree Celsius with K+273.15. units.base_units is absent for many entries; minute/hour records list s without a conversion factor.",
+      "boundary": "A base_units string is not a complete machine-valid scale/affine conversion contract. Do not infer factors or blindly parse every entry as an exponent vector.",
+      "availability": "Real domain SQL schema and published unit-code inventory available; no application SELECT pair with expected diagnostic and complete sample rows captured. This is metadata availability, not a verified faulty-query corpus."
+    }
+  ],
+  "comparison": {
+    "physical_dimension": "Native quantity arithmetic already implements dimensional algebra; SQL editor reimplementation is engineering reuse, not a new research algorithm.",
+    "nominal_units_and_scale": "ms and s share a time dimension; conversion needs authoritative factors/nominal identity. postgresql-unit normalizes linear scales. Plain numeric columns lose this information unless metadata supplies it.",
+    "same_dimension_different_meaning": "Energy and torque share physical dimensions; dimensions alone cannot establish semantic interchangeability. No universal semantic-type solution inferred.",
+    "affine": "Temperature point versus difference must remain distinct; shifted-input conventions already exist in postgresql-unit, but no general static inference is established here.",
+    "currency": "Currency identity, valuation date and rates are separate domain contracts. This screen offers no currency checker."
+  },
+  "residual_hypothesis": {
+    "status": "Engineering adaptation only; research novelty UNKNOWN, no uncovered algorithm claimed",
+    "proposal": "For legacy numeric SQL, consume exact existing unit metadata and explain dimensional/scale readiness before execution, preserving UNKNOWN for unbound or row-varying units. Prefer native unit type/conversion where usable.",
+    "strongest_same_input_baseline": "Native postgresql-unit with explicit conversions; for legacy numeric tables, manual unit-aware formula review using identical metadata. Ordinary import+dimensional propagation is established.",
+    "cheap_falsifier": "Before implementation, find one actual application query with authoritative bound unit metadata and an independent expected interpretation. If none is available, data-readiness fails. If native typing/manual review covers the same case with less work, no new analysis mechanism is justified.",
+    "missing": [
+      "Real application SQL plus authoritative exact bindings and expected interpretation",
+      "Per-row unit constraints or normalization before aggregation",
+      "Complete unit grammar and linear/affine conversion metadata",
+      "Independent positive and legal-control labels"
+    ]
+  },
+  "decision": "Reuse existing SQL unit machinery rather than propose a new dimensional type system. Public SQL+explicit unit definitions exist in extension examples; a real application misuse/query corpus is still NOT CLOSED. This screen selects no automatic follow-up or deeper branch; the ongoing research remains authorized by the user."
+}

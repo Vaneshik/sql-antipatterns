@@ -1,0 +1,351 @@
+{
+  "cycle": 197,
+  "kind": "Breadth-first twelve different problem/output options, not twelve new discoveries",
+  "cards": [
+    {
+      "id": "F197-INCIDENT-TEAM-RECOVERY",
+      "area": "Инциденты",
+      "possible_thesis_output": "Согласование действий нескольких инженеров при восстановлении сервиса",
+      "known_base": "SRE incident process",
+      "reader_boundary": "Человеческая командная работа; нужны участники либо честно ограниченный стенд.",
+      "source_card": {
+        "file": "evidence/197-systems-breadth-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "F197-INCIDENT-TEAM-RECOVERY"
+      },
+      "opportunity": {
+        "id": "F197-INCIDENT-TEAM-RECOVERY",
+        "family": "Эксплуатационное расследование и координация",
+        "user_problem": "Дежурная команда должна восстановить сервис при неполных сигналах и параллельных действиях нескольких людей. Требуется не только назвать причину, но согласовать вмешательства и не усугубить ущерб.",
+        "primary": {
+          "url": "https://sre.google/workbook/incident-response/",
+          "kind": "Первичное руководство Google/PagerDuty с описаниями реальных инцидентов; историческая книга2018, current webpage. REUSE известного SRE направления.",
+          "scope": "Problem43–60, roles79–80, case-study introduction81–94 и выбранные lessons119/237–242. Не полный аудит всех четырёх case studies.",
+          "known": "Разделены восстановление сервиса и управление людьми/коммуникацией. Готовый ICS-derived процесс задаёт роли, раннюю эскалацию и координацию; первые case passages показывают взаимосвязь rollout, quota и ущерба. Это author account, не наша comparative evaluation."
+        },
+        "ready_whole_baseline": "SRE/PagerDuty incident process, native alerting/metrics/logs/traces, runbooks и равно информированная адаптивная on-call команда. Разрешены обычные rollback, эскалация и текущие коммуникационные инструменты.",
+        "conditional_idea": "ВКР-инструмент для согласованного исполнения разных инженерных действий во время инцидента: сопоставить предложенные действия затрагиваемым сервисам, обнаружить конфликтующие одновременные изменения и помочь команде выбрать порядок. Выход — реально выполненное согласованное восстановление, а не ещё postmortem summary. Заимствуются native incident roles и общая картина работ; новизна/отсутствие такого продукта не установлены.",
+        "meaningful_check_materials": "Независимо авторские командные сценарии с общей topology, допустимыми actions и известным service outcome; сравнить восстановление, вредные конфликты и общий труд с полным native процессом. Публичная глава даёт деятельность/lessons, но не raw telemetry и runnable cases.",
+        "one_person_feasibility": "Реалистично как ограниченная интеграция в готовые incident tools либо controlled empirical work. Полноценная production platform и доказательство пользы для реальных команд значительно шире одной ВКР.",
+        "negative_and_overlap": "Если роли/коммуникация native процесса уже предотвращают те же конфликты дешевле, reuse. REVISIT107/159/183incident; новое здесь лишь возможный фокус на конфликте действий команды, не утверждение новой family. От recovery ниже отличается работой людей с активным сервисным ущербом."
+      }
+    },
+    {
+      "id": "F197-APPLICATION-DISASTER-RECOVERY",
+      "area": "Восстановление приложений",
+      "possible_thesis_output": "Пакет восстановления, доводящий backup до работающих пользовательских операций",
+      "known_base": "Velero + app runbooks",
+      "reader_boundary": "Можно ограничить одним классом приложений; нужны storage и сценарии потери.",
+      "source_card": {
+        "file": "evidence/197-systems-breadth-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "F197-APPLICATION-DISASTER-RECOVERY"
+      },
+      "opportunity": {
+        "id": "F197-APPLICATION-DISASTER-RECOVERY",
+        "family": "Восстановление приложения и его данных после потери инфраструктуры",
+        "user_problem": "Оператор должен не просто иметь backup, а вернуть пригодную работу приложения после потери кластера с допустимой потерей данных и временем простоя.",
+        "primary": {
+          "url": "https://velero.io/docs/main/disaster-case/",
+          "kind": "Официальный конкретный disaster-recovery workflow; main development docs с явным предупреждением об unstable/неточности. Не приписывается стабильному установленному релизу.",
+          "scope": "Warning90; full disaster procedure93–122. Linked providers/hooks/data mover docs не открывались.",
+          "known": "Native workflow: scheduled backup, read-only backup storage на время восстановления, restore выбранного backup и возврат storage в read-write. Документирует ресурсный restore, но сам по себе не независимое подтверждение прикладной согласованности."
+        },
+        "ready_whole_baseline": "Velero с подходящими plugins/storage и штатными application/database backup/restore procedures, verification/операционным runbook и equally informed expert. Ему доступны те же backups, keys/config/requirements и возможности custom hooks/checks.",
+        "conditional_idea": "ВКР как поддерживаемый recovery package для класса приложений: собрать из native backup/restore и app initialization последовательность, которая доводит восстановление до independently заданных пользовательских операций. Выход — применённая recovery procedure и проверенный пригодный deployment с ограничениями, а не универсальный backup checker. Genericcore уже готов; engineering/empirical вклад возможен без нового алгоритма.",
+        "meaningful_check_materials": "Несколько публичных или авторских приложений с independently fixed state/operations, backup points и допустимыми потерями; сравнить фактические ответы, RPO/RTO и full effort. Команды процедуры доступны, но backup data/приложение/expected recovery state здесь не получены.",
+        "one_person_feasibility": "Ограниченный application class и native integration выполнимее универсального disaster platform. Нужна инфраструктура/storage для будущей проверки; сейчас ничего не развёрнуто.",
+        "negative_and_overlap": "Если native Velero+app runbook уже восстанавливают задачу проще, reuse. Пересечение171ReaR и193wholeworkflow известно: здесь app/Kubernetes recovery, не новая общая reconstruction idea и не replica consistency under partitions. Restore object success не доказывает business recovery."
+      }
+    },
+    {
+      "id": "F197-ASYNC-WORK-OWNERSHIP",
+      "area": "Конкурентный backend",
+      "possible_thesis_output": "Компонент с ограниченными очередями и явным поведением при отмене/перегрузке",
+      "known_base": "Tokio channels/manager",
+      "reader_boundary": "Один компонент реалистичен; готовый actor/channel core уже известен.",
+      "source_card": {
+        "file": "evidence/197-systems-breadth-sol.json",
+        "field": "cards",
+        "position": 2,
+        "id": "F197-ASYNC-WORK-OWNERSHIP"
+      },
+      "opportunity": {
+        "id": "F197-ASYNC-WORK-OWNERSHIP",
+        "family": "Архитектура конкурентной работы и ограниченных очередей",
+        "user_problem": "Backend-разработчику нужно безопасно разделять I/O-ресурс между конкурентными задачами, возвращать правильные ответы и не накапливать неограниченную работу при нагрузке/отмене клиентов.",
+        "primary": {
+          "url": "https://tokio.rs/tokio/tutorial/channels",
+          "kind": "Официальный worked tutorial Tokio/Rust; moving page без pinned crate version. Авторский учебный client/server, не production demand claim.",
+          "scope": "Problem25–63; command/response workflow167–283; full bounded/backpressure discussion285–312. Linked whole code не открывался.",
+          "known": "Готовый manager task владеет connection, получает commands по channel и возвращает oneshot responses. Bounded queues/concurrency требуют application-specific limits; потеря интереса receiver отдельно от операции. Это ready архитектурный приём, не автоматическая гарантия всей системы."
+        },
+        "ready_whole_baseline": "Полный Tokio channels/manager/task lifecycle, native tracing/tests и async expert с теми же code/requirements/load. Эксперт вправе выбирать mutex/pool/actor alternative, bounded concurrency и обычные cancellation handling.",
+        "conditional_idea": "ВКР как инженерная библиотека или сравнительный корпус перехода существующего backend-компонента от shared mutable I/O к ограниченной модели владения работой. Артефакт — изменённый работающий компонент с сохранёнными ответами и явными overload/cancellation semantics; не ещё граф задач. Механизм заимствуется из native Tokio, преимущество зависит от приложения.",
+        "meaningful_check_materials": "Tutorial даёт конкретные commands/response path; independently заданные операция/порядок/ошибки и нагрузочные классы должны быть отдельными. Проверять correctness ответов, завершение/отмену работы и memory/backlog/effort, а не только races или throughput. Полный material package/working build не проверен.",
+        "one_person_feasibility": "Один поддержанный backend module и несколько controlled task/load cases реалистичны; автоматический рефакторинг любого async Rust и общий race oracle слишком широки.",
+        "negative_and_overlap": "При alreadybounded pool/manager новая библиотека лишняя; сериализация через один manager может ухудшить нужную конкурентность. REVISIT151/189async lifecycle, но finished output здесь изменённая архитектура компонента, не DB cancellation. Не утверждаем новую actor model."
+      }
+    },
+    {
+      "id": "F197-EVENT-WORKER-RESOURCE-OPERATIONS",
+      "area": "Обработка очередей",
+      "possible_thesis_output": "Выбор Deployment/Jobs и политики ресурсов для полезной завершённой работы",
+      "known_base": "KEDA + Kubernetes Jobs/HPA",
+      "reader_boundary": "Один worker и несколько классов нагрузки; измерять также повторы/потери.",
+      "source_card": {
+        "file": "evidence/197-systems-breadth-sol.json",
+        "field": "cards",
+        "position": 3,
+        "id": "F197-EVENT-WORKER-RESOURCE-OPERATIONS"
+      },
+      "opportunity": {
+        "id": "F197-EVENT-WORKER-RESOURCE-OPERATIONS",
+        "family": "Ресурсное управление обработчиками очередей",
+        "user_problem": "Платформенная команда должна обработать изменяющийся поток заданий с приемлемыми задержками и расходом ресурсов, включая длинные задачи, не теряя обязательную работу при уменьшении числа workers.",
+        "primary": {
+          "url": "https://keda.sh/docs/2.18/concepts/scaling-deployments/",
+          "kind": "Официальная versioned KEDA2.18 docs; не установленная текущая версия.",
+          "scope": "Activation/scaling275–289; long-running executions324–336. Остальные scaler implementations не аудитировались.",
+          "known": "Native KEDA разделяет0↔1 activation и1↔N HPA scaling. Документирует риск прекращения worker почти в конце долгой обработки; предлагает lifecycle/graceful completion либо Jobs. Эти alternatives уже готовы, не новая идея нашей ВКР."
+        },
+        "ready_whole_baseline": "KEDA+HPA, подходящий queue scaler, native worker shutdown/retry semantics или Kubernetes Jobs, monitoring и равно информированный resource expert. У него те же task durations, arrival patterns, SLO и knobs, право выбрать Jobs вместо Deployment.",
+        "conditional_idea": "ВКР как инженерно-эмпирическая рабочая среда выбора execution model и resource policy для event backend: сравнить не только thresholds, но Deployment-vs-Jobs и обработку завершения задач; результат — пригодный deployment/worker configuration с проверенными tradeoffs. Заимствуются готовые KEDA modes и application lifecycle, новый autoscaler не обязателен.",
+        "meaningful_check_materials": "Независимо задать job effects, сроки/допустимые повторы, queue arrival/duration classes и ресурсные ограничения; проверять завершённую полезную работу, нарушения и полную стоимость. Native authored3-hour example — мотивация, не измерение или готовый workload. Нужен выбранный worker application; controlled packages допустимы.",
+        "one_person_feasibility": "Один worker type и несколько workload classes/готовые policies подходят для одной ВКР; production-wide resource platform и универсальная SLO гарантия нет.",
+        "negative_and_overlap": "Если native Jobs/KEDA+эксперт уже дают лучший выбор дешевле, reuse. Overlap160/161/165/194resource известен; здесь выбор модели event-work execution, не повтор обучения CPUcontroller или checkpoint research. НизкийCPU при потерянных заданиях не успех."
+      }
+    },
+    {
+      "id": "F197-DELEGATED-REPOSITORY-WORK",
+      "area": "ИИ-агенты",
+      "possible_thesis_output": "Продолжение repo-задачи после вмешательства человека",
+      "known_base": "Готовый coding agent + review",
+      "reader_boundary": "Без обучения модели; доступ к выбранному исполнителю нужно учитывать.",
+      "source_card": {
+        "file": "evidence/197-dev-ai-breadth-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "F197-DELEGATED-REPOSITORY-WORK"
+      },
+      "opportunity": {
+        "id": "F197-DELEGATED-REPOSITORY-WORK",
+        "title": "Делегировать разработку и получить проверяемое изменение репозитория",
+        "user_task": "Разработчик поручает добавить функциональность или тесты, наблюдает выполнение, при необходимости вмешивается и получает изменение, пригодное для review/merge. Это управление выполнением, не обучение или выбор архитектуры.",
+        "primary": {
+          "url": "https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github",
+          "kind": "Текущая официальная документация готового процесса; пример задачи авторский, не firsthand жалоба.",
+          "read_scope": "44–97: questions→plan/change/review, session/context/environment, paid/policy access и environment differences;132–175: review, merge blockers, automations, steering/logs/customization и incorrect-code caveat.",
+          "current_boundary": "Исходный about-coding-agent URL перенаправился. Документы указывают новую cloud experience с28Oct2026 для paid plans; не переносить прежние версии автоматически."
+        },
+        "ready_whole": "Copilot cloud/IDE/CLI с repository context, execution environment, PR review и человеком. Документы уже закрывают непрерывный путь от вопроса к изменению и межклиентскому продолжению; logs не заменяют review/tests. Native expert вправе настроить instructions/tools и закончить работу вручную.",
+        "conditional_modification": "ВКР о разделении многошаговой задачи на делегируемую и остающуюся человеку работу: после takeover учитывать изменённый человеком artifact как фактический новый input, а не просто продолжать старый план. Заимствование из known193human control и185durable-effect boundaries. Это условная интеграция или эмпирическое исследование, не новый agent orchestrator; native может уже решать всё.",
+        "evaluation_data": "Небольшие публичные repo tasks с independently fixed acceptance tests/allowedchanges и задачами продолжения после вмешательства; допустимы авторские controlled задания. Сравнить качество конечного изменения и полный труд с настроенным native+равно информированным экспертом. PR completion и LLM self-score не correctness. Здесь corpus не получен.",
+        "one_person_feasibility": "Реалистична ограниченная интеграция/сравнение на одном классе repo задач, без обучения модели. Требуются доступ к выбранному agent/model/environment, время настройки и проверки, лицензии/compute; текущий Codex не автоматически даёт external API.",
+        "negative": "Если native takeover+instructions уже сохраняет правильное продолжение дешевле, достаточно reuse; own benefit не установлен.",
+        "difference_overlap": "Known S107-AGENT-ORCHESTRATION/193/185, не новая семья. Отличается от194semanticSQLchange конечным результатом делегированной общей repo работы."
+      }
+    },
+    {
+      "id": "F197-CHANGE-REVIEW",
+      "area": "Code review",
+      "possible_thesis_output": "Законченный review с различающими примерами поведения и исправленным PR",
+      "known_base": "Google review process + GitHub/Gerrit",
+      "reader_boundary": "Посилен корпус/интеграция; человеческая польза требует отдельной проверки.",
+      "source_card": {
+        "file": "evidence/197-dev-ai-breadth-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "F197-CHANGE-REVIEW"
+      },
+      "opportunity": {
+        "id": "F197-CHANGE-REVIEW",
+        "title": "Провести содержательное review многосоставного изменения",
+        "user_task": "Reviewer выясняет, стоит ли вообще принимать изменение, проверяет главную логику и доводит обсуждение до пригодного исправленного PR или обоснованного отказа. Не просто собрать предупреждения.",
+        "primary": {
+          "url": "https://google.github.io/eng-practices/review/reviewer/navigate.html",
+          "kind": "Официальный practitioner process Google, рекомендации из опыта, не сравнительное исследование.",
+          "read_scope": "Полный body4–25: broad purpose→mainfiles→rest, ранний design feedback, запрос split/author guidance, покрытие остальных файлов."
+        },
+        "ready_whole": "GitHub/Gerrit review, CI/tests, author discussion и опытный reviewer, следуя полному process: сначала смысл/design, затем логический обход всех файлов. При необходимости можно менять последовательность, просить split и проверять подозрения. Готовое ядро уже гораздо сильнее линейного diff viewer.",
+        "conditional_modification": "Заимствовать из requirements discovery146/147 альтернативные примеры желаемого/нежелательного поведения: reviewer создаёт один различающий scenario перед обсуждением главной design-развилки, author правит реальное изменение. Вклад может быть corpus/эмпирикой законченного review, а не новой checklist-кнопкой. Native reviewer имеет право делать то же.",
+        "evaluation_data": "Публичные PR с task statements и independently fixed intended/forbidden behaviors либо controlled wholePR tasks; actual maintainer decision не безусловный oracle correctness. Проверять исправленный artifact, false acceptance/rejection и полный author+reviewer труд; число comments/findings — proxy. Получение/разметка данных отдельная работа.",
+        "one_person_feasibility": "Возможны малый независимый корпус и честное сравнение full workflows, либо scoped integration в существующий reviewtool. Не требуется собственная LLM; человеческий эффект без участников не доказывается.",
+        "negative": "Для простой однозначной правки process/CI уже достаточны; scenario preparation может стоить больше предотвращённой ошибки.",
+        "difference_overlap": "Known S107-AI-REVIEW/192human-first. Шире194SQL: finished multi-filePR и конструктивное author-reviewer исправление; не выдаём смену домена за новизну."
+      }
+    },
+    {
+      "id": "F197-FIRST-INDEPENDENT-REPO-TASK",
+      "area": "Освоение репозитория",
+      "possible_thesis_output": "Маршрут до первой правильной самостоятельной правки и следующей задачи без помощи",
+      "known_base": "DevContainers + IDE + docs/tests",
+      "reader_boundary": "Разделить исправность окружения и самостоятельное понимание.",
+      "source_card": {
+        "file": "evidence/197-dev-ai-breadth-sol.json",
+        "field": "cards",
+        "position": 2,
+        "id": "F197-FIRST-INDEPENDENT-REPO-TASK"
+      },
+      "opportunity": {
+        "id": "F197-FIRST-INDEPENDENT-REPO-TASK",
+        "title": "Освоить чужой репозиторий до первой самостоятельной проверенной задачи",
+        "user_task": "Новый участник находит нужные участки и conventions, делает реальное изменение и проверяет его существующими средствами проекта. Работающий container — промежуточный результат.",
+        "primary": {
+          "url": "https://code.visualstudio.com/docs/devcontainers/containers",
+          "kind": "Текущие официальные docs готовой devenvironment системы, не свидетельство learner demand.",
+          "read_scope": "111–141 environment/navigation/debugging/prerequisites;194–219 config/build/reuse и platform caveats.",
+          "source_limit": "DevContainers решает environment/toolchain часть; documentation не доказывает понимание repository purpose или самостоятельный task completion."
+        },
+        "ready_whole": "DevContainers+IDE navigation/search/debugger+README/contributing/tests+адаптивный mentor/опытный разработчик с той же task и доступом. Настроенный devcontainer уже переносит runtime/tools; expert не ограничен default setup и может объяснить conventions.",
+        "conditional_modification": "Перенести relevance feedback из184AIDE donor в action selection: после реально проверенного шага человек выбирает следующий полезный code/example/test investigation, затем решает другую задачу без этого маршрута. Это refinementknown093developmentroute, не просто рекомендовать файлы и не обещать пользу от activelearning labels.",
+        "evaluation_data": "Публичный небольшой repo с maintainer task/tests и независимой следующей задачей. Материалы можно получить без production данных; конкретный пакет ещё не выбран.182Exercism успешно выполнен, но lower-scope упражнение не whole onboarding. Критерии — firstcorrectchange и subsequent unaidedtask отдельно от setupgreen и агентного выполнения.",
+        "one_person_feasibility": "Посилен scoped task corpus или инженерный navigator на готовом IDE. Для утверждения independent learner gain нужны люди/контроль prior knowledge; можно честно ограничить результат готовностью материалов, не объявляя human effect.",
+        "negative": "Если docs/search/mentor уже позволяют тот же перенос понимания дешевле, новый маршрут лишний; подготовка task corpus/mentor time/containers не бесплатны.",
+        "difference_overlap": "Known D108-INFRA-1/181/182/184; возвращён большой job внеSQLexercise. Отличается от review и delegation тем, что проверяется самостоятельная способность нового участника."
+      }
+    },
+    {
+      "id": "F197-ARCHITECTURAL-CHOICE",
+      "area": "Архитектурные решения",
+      "possible_thesis_output": "Обсуждение альтернатив через конкретные конфликтующие требования/истории",
+      "known_base": "MADR + model counterexamples",
+      "reader_boundary": "Ограничить область; модель не выбирает ценности и tradeoffs за людей.",
+      "source_card": {
+        "file": "evidence/197-dev-ai-breadth-sol.json",
+        "field": "cards",
+        "position": 3,
+        "id": "F197-ARCHITECTURAL-CHOICE"
+      },
+      "opportunity": {
+        "id": "F197-ARCHITECTURAL-CHOICE",
+        "title": "Совместно выбрать и впоследствии пересмотреть архитектурное решение",
+        "user_task": "Команда выбирает решение при конфликтующих требованиях, получает обоснованную договорённость для реализации и умеет пересмотреть её при изменении условий. Не просто записать meeting summary.",
+        "primary": {
+          "url": "https://adr.github.io/madr/",
+          "kind": "Первичный готовый MADR template/workflow, known revisit; не firsthand demand или доказанная продуктивность команды.",
+          "read_scope": "32–55 overview/release4.0.0;67–119 rationale, concreteJUnit/Hamcrest/AssertJexample, initialization/create/versioning.",
+          "source_limit": "Структурирует запись решения и его rationale; не гарантирует удачный выбор или нормативную правильность consensus."
+        },
+        "ready_whole": "MADR+versioncontrol/PRdiscussion+архитектор и stakeholders, measurements/prototype при необходимости. Контекст, options/outcome и версионирование уже native workflow; expert получает те же constraints и может организовать comparison/пересмотр.",
+        "conditional_modification": "Перенести из127/129modelcounterexamples конкретные permitted/forbidden histories в обсуждение вариантов: команда сначала проверяет, какой конфликт требований показывает trace, и меняет правило/вариант решения, затем выпускает пригодное architecture proposal. Modeltrace не выбирает ценности и не доказывает реализацию; это conditional engineering/empirical сочетание известных процессов, не новый formalmethod.",
+        "evaluation_data": "Публичные ADR+requirements или авторские сценарии с independently fixed hardconstraints и несколькими допустимыми options. Проверять пригодность решения для implementation/nexttask, выявленные несовместимости, полный team effort; agreement count/ADR completeness не groundtruth. Конкретные independent tasks здесь не получены.",
+        "one_person_feasibility": "Посилен ограниченный artifact/corpus+сравнение процесса; не универсальный architectureadvisor и не обязательный новый solver. Требуются domain requirements, моделирование, stakeholder time и признание неразрешимых tradeoffs.",
+        "negative": "Когда качественный MADR+экспертный workshop уже выявляет конфликт или модель не отражает важное требование, перенос лишний/вредит. Считать цену модели и ошибки abstraction, не только solver time.",
+        "difference_overlap": "Known MADR168/159architecture,146requirements и127–129normrevision. Большая задача принятия решений, отличная от authoredsource review и learner outcome; не новый acceptance ledger."
+      }
+    },
+    {
+      "id": "B197-NETWORK-CHANGE",
+      "area": "Изменения сети",
+      "possible_thesis_output": "Проверка последствий конфигурационного изменения до применения",
+      "known_base": "Batfish",
+      "reader_boundary": "Готовый анализ сети — основа; нельзя объявлять его своим новым алгоритмом.",
+      "source_card": {
+        "file": "evidence/197-cross-domain-breadth-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "B197-NETWORK-CHANGE"
+      },
+      "opportunity": {
+        "id": "B197-NETWORK-CHANGE",
+        "area": "Сети",
+        "title": "Подготовить сетевое изменение с правильным результатом для сервисов",
+        "person_job": "Сетевой инженер меняет маршрутизацию или ACL и получает пригодную конфигурацию, которая выполняет новую задачу и сохраняет требуемую связность других сервисов.",
+        "ready_core": "Batfish уже поддерживает offline snapshots, reachability и differential reachability. Прочитанный tutorial перемещает трафик с core router и проверяет intended effect вместе с collateral changes; это целый известный процесс, а не только traceroute.",
+        "conditional_idea": "ВКР как инженерная среда подготовки сетевых изменений или эмпирическое исследование: из заданных service requirements создавать несколько допустимых конфигурационных изменений и выбирать пригодное по проверяемым последствиям. Заимствовать constraints/allowed actions из S128-DESIGN-SPECIFICATION (Quint), а device-specific анализ оставить Batfish. Требования переводит и проверяет человек; модель процесса не становится автоматически моделью устройства.",
+        "artifact": "Редактируемая конфигурация и воспроизводимая подготовка изменения для целой сервисной задачи; условно также исследовательский результат о стоимости корректной подготовки.",
+        "full_comparator": "Полный Batfish workflow + equally informed adaptive network expert, native automation/templates и необходимые проверки сервиса. Expert получает те же topology/configs/intent и может составить те же alternatives и queries. Ни отсутствие найденного counterexample, ни offline final snapshots не доказывают правильность всех переходных состояний реальной сети.",
+        "evaluation_materials": "Минимально осмысленно — несколько законченных maintenance/access changes с заранее заданными требуемыми и запрещёнными последствиями, сравнение конечной конфигурации и всей стоимости подготовки. Tutorial публикует маршруты к configs и output examples; сами configs в197 не скачаны, независимый service oracle отсутствует.",
+        "feasibility_negative": "Одному человеку реалистичны ограниченный набор устройств и integration/empirical thesis. Считать acquisition/parser coverage, формулирование intent, authoring, review и обслуживание. Если native expert уже получает тот же результат дешевле, достаточно reuse; unsupported model нельзя считать проверенной сетью.",
+        "overlap": "Честный REVISIT N160-PREDEPLOYMENT-NETWORK-CHANGE и S108-NETWORK; не новая семья. Отличается от packet diagnosis113, protocol tests131–134 и placement119/120 целевой работой с конфигурацией; широкая цель160 уже была известна. SQL-проект не требуется."
+      }
+    },
+    {
+      "id": "B197-THREAT-MODEL-EVOLUTION",
+      "area": "Архитектура безопасности",
+      "possible_thesis_output": "Сопровождение threat model по мере изменения архитектуры",
+      "known_base": "OWASP pytm",
+      "reader_boundary": "Модель угроз и её связь с изменениями требуют экспертной проверки.",
+      "source_card": {
+        "file": "evidence/197-cross-domain-breadth-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "B197-THREAT-MODEL-EVOLUTION"
+      },
+      "opportunity": {
+        "id": "B197-THREAT-MODEL-EVOLUTION",
+        "area": "Безопасность приложений",
+        "title": "Сопровождать архитектурную модель угроз при развитии приложения",
+        "person_job": "Разработчик и security reviewer меняют приложение, уточняют trust boundaries и выбирают необходимые меры защиты, получая актуальную модель и проверенное изменение приложения.",
+        "ready_core": "OWASP pytm из описания архитектуры генерирует DFD, sequence diagram и relevant threats. README содержит рабочий путь model→report/diagrams, controls, assumptions/overrides, sourceFiles и freshness option. Это готовая модельная платформа; rule output не доказывает отсутствие уязвимостей.",
+        "conditional_idea": "Использовать attributed change correspondence из retained084RefactoringMiner/183language-evolution, чтобы при переносе компонентов переоткрывать связанные элементы настоящей threat model, а подтверждённые части сохранять. Человек уточняет смысл новых flows и controls, после чего изменяет приложение. Гипотеза — такая поддержка уменьшает стоимость актуализации модели и пропуски существенных изменённых угроз; это integration/empirical possibility, не доказанный новый метод.",
+        "artifact": "Сопровождаемый threat-model-as-code для выбранного класса приложений плюс реальные изменения защитных механизмов и их функциональная проверка; не ещё один каталог findings.",
+        "full_comparator": "Полный pytm + architecture/security expert с теми же diff, исходниками, declared threat model и native tests. Он может сам обновить модель, assumptions и controls. Freshness по датам уже есть; предлагаемая работа не должна переименовать эту функцию в новизну. AST correspondence не восстанавливает trust semantics.",
+        "evaluation_materials": "Несколько открытых приложений с понятными архитектурными изменениями и заранее независимыми requirements/expected threat implications. README model и report templates advertised, выбранные source files не acquired. Реальная безопасность требует отдельно заданной модели атак и проверки controls; генерация красивой DFD не outcome.",
+        "feasibility_negative": "Одному человеку допустимы ограниченный домен, adapter или empirical result без universal threat detector. Затраты: architecture elicitation, mappings, expert review, actual code changes/tests и maintenance. Если обычный model-as-code review уже даёт тот же результат быстрее, native процесс достаточен.",
+        "overlap": "S108-APPLICATION-SECURITY уже retained; это архитектурная preventive/evolution работа, а не переименование IRIS/CodeQL model migration119, sanitizer patch118 или release acceptance181/182. Не углубляет Argus/Omniglot. Связь с DBeaver только факультативная."
+      }
+    },
+    {
+      "id": "B197-SHARED-TABLE-WRITERS",
+      "area": "Совместная запись данных",
+      "possible_thesis_output": "Организация независимых producers одной lake table",
+      "known_base": "Delta Lake",
+      "reader_boundary": "ACID и conflict detection уже native; возможный вклад — организация работы producers.",
+      "source_card": {
+        "file": "evidence/197-cross-domain-breadth-sol.json",
+        "field": "cards",
+        "position": 2,
+        "id": "B197-SHARED-TABLE-WRITERS"
+      },
+      "opportunity": {
+        "id": "B197-SHARED-TABLE-WRITERS",
+        "area": "Хранение данных",
+        "title": "Согласованно обновлять общую таблицу несколькими producer jobs",
+        "person_job": "Команда data platform запускает backfills, merges и maintenance над общей таблицей и получает правильные опубликованные версии без потери требуемых обновлений и неприемлемой стоимости конфликтов.",
+        "ready_core": "Delta Lake документирует snapshot reads и optimistic write workflow: read, stage files, validate/commit либо conflict exception. Есть conflict matrix и готовый пример явного ограничения partition scope; partitioning может уменьшить конфликты и одновременно ухудшить другие характеристики.",
+        "conditional_idea": "Заимствовать explicit dependency/identity contracts из084NominalAdapton и различение share/fork из085computation-document, но применять их к намерениям producer work: какие batches независимы, какие меняют один объект, где нужна новая версия. Исследовать выбор между готовыми partition-scoped writes, serial queues и обычными OCC retries по конечной работе и общей стоимости. Это authored cross-domain framing/empirical thesis; memo identity не является transaction ID или готовым механизмом exactly-once.",
+        "artifact": "Рабочая политика и интеграция запуска producer jobs для определённой платформы либо воспроизводимый сравнительный результат на нескольких pipeline workloads. Изменяется исполнение целой нагрузки, а не сообщение об одном conflict exception.",
+        "full_comparator": "Полный Delta workflow и equally informed data expert с теми же scopes, keys и workload, native partitions/explicit conditions/retries/queues и existing orchestration. Они уже могут реализовать предлагаемые режимы. ACID не задаёт бизнес-смысл merge и не выбирает правильную conflicting update policy.",
+        "evaluation_materials": "Нужны несколько публичных или author-fixed workload histories, independent final states/allowed histories и ресурсные ограничения. На странице прочитаны реальные Scala merge patterns, но data/workloads не приобретались. Проверять все требуемые обновления, completion/cost и consumer snapshot, а не только количество successful commits.",
+        "feasibility_negative": "Одному человеку реалистична empirical/integration работа на одной открытой table platform с несколькими типами workloads; создание нового storage engine не требуется. Считать создание контрактов, инфраструктуру, перерасчёт/retries и сопровождение. Если native настройки уже оптимальны или coordination overhead выше выгоды, вывод отрицательный.",
+        "overlap": "L108-STORAGE-INDEX-LAYOUT и S107-DISTRIBUTED-CONSISTENCY-RECOVERY известны. Это не повтор TTL169, layout-copy111/114, read-only multigrain product194 или CDC closure149/151. Новизна concurrency family не заявлена."
+      }
+    },
+    {
+      "id": "B197-CROSS-PLATFORM-BUILD",
+      "area": "Переносимая сборка",
+      "possible_thesis_output": "Сборка и пригодный релиз для разных целевых платформ",
+      "known_base": "Meson cross compilation",
+      "reader_boundary": "Сам факт успешной компиляции ещё не доказывает пригодность релиза.",
+      "source_card": {
+        "file": "evidence/197-cross-domain-breadth-sol.json",
+        "field": "cards",
+        "position": 3,
+        "id": "B197-CROSS-PLATFORM-BUILD"
+      },
+      "opportunity": {
+        "id": "B197-CROSS-PLATFORM-BUILD",
+        "area": "Сборка и языковые инструменты",
+        "title": "Получить работающий релиз программы для другой платформы",
+        "person_job": "Maintainer переносит сборку проекта на другую ОС/архитектуру и поставляет пригодный executable с нужными возможностями и действительно выполненными целевыми проверками.",
+        "ready_core": "Meson имеет cross files, build/host/target distinctions, sysroot/pkg-config настройки, exe_wrapper и native build-time generators. Cross setup/compile уже готов. Документация прямо предупреждает о пропуске cross executable tests без нужного wrapper; совпадение CPU/system ещё не означает runtime compatibility.",
+        "conditional_idea": "Соединить готовую cross-build систему с attributed FeatureIDE product constraints из T171-PRODUCT-FAMILY-MAINTENANCE: различать возможности запуска build-time tools и функции поставляемой программы и получать поддерживаемые cross definitions и release variants. Гипотеза — явное разделение этих зависимостей снижает стоимость получения функционального целевого релиза. Общий feature-model→configs→build/test pipeline уже известен; возможны конкретная инженерная реализация или empirical result.",
+        "artifact": "Поддерживаемая сборка и рабочие целевые релизы существующего проекта, либо исследование переносимости build-time generators и validation coverage на разных проектах. Это не новый generic DSL/framework по умолчанию.",
+        "full_comparator": "Полный Meson с native generators, cross files, wrappers и equally informed build expert плюс existing feature/config tools и CI/target tests. Они могут сделать ту же интеграцию. Проверка сборки не заменяет запуск функций целевой программы; emulator и настоящая платформа также имеют разные границы.",
+        "evaluation_materials": "Минимально — несколько открытых проектов с генераторами/зависимостями и двумя заявленными host environments, заранее заданные функциональные задания и accounting skipped tests. Inline cross-file examples доступны, но проекты/toolchains/images не acquired. VT-Labs170 только documented/captured starting asset, не доказан подходящим cross-build проектом.",
+        "feasibility_negative": "Одному человеку доступна ограниченная пара платформ и reuse существующих toolchains; нужны реальные или эмулируемые hosts и независимые functional checks. Считать bootstrap, toolchain acquisition, config authoring, execution/review и поддержку. Если native files+expert уже полностью достаточны, собственная система не нужна.",
+        "overlap": "D108-INFRA-1/L108-COMPILERS-LANGUAGES-DSL и T171-PRODUCT-FAMILY-MAINTENANCE retained. Отличается от T171-APPLICATION-MIGRATION-OUTCOMES по storage platform и C183-LANGUAGE-EVOLUTION-RELEASE по syntax evolution; это build/host compatibility. Не forced SQL, не новая семья по названию Meson."
+      }
+    }
+  ],
+  "policy": "evidence/197-breadth-policy-root.json",
+  "review": "evidence/197-review-root.json",
+  "selected": false,
+  "ranked": false,
+  "runtime": false,
+  "full_retained_map": "thesis-landscape-191.json"
+}

@@ -1,0 +1,394 @@
+{
+  "id": "028-EVIDENCE-ROUTER-DEMONSTRATOR",
+  "at": "2026-11-22T01:39:38.702809+00:00",
+  "status": "COMPLETED_PAPER_DEMO",
+  "test": "T27-EVIDENCE",
+  "source_input": "evidence/breadth-small-test-portfolio-027.json; existing026V1/V3/I02/Ecards only",
+  "exact_context_count": 8,
+  "actions": {
+    "KEEP_PERF": "Do not recommend performance rewrite/index change on supplied evidence.",
+    "KEEP_READABILITY": "Optional readability discussion only after separate semantic eligibility, no performance claim.",
+    "INSPECT_REMAINING_JOIN": "Investigate remaining physical join work; no speedup or rewrite admission yet.",
+    "INSPECT_INDEX_USE": "Inspect selectivity/statistics/operatorclass/collation/parameter reasons existing index is not used; do not recommend duplicate index.",
+    "REVIEW_INDEX_OPTION": "Review expression-index option versus query alternatives with maintenance/write context; no automatic DDL or claimed benefit.",
+    "KEEP_NULL_POISONING": "Preserve NOT IN NULL-sensitive fail-closed policy and document intent.",
+    "OFFER_IGNORE_NULL_REPAIR": "Under frozen nonnullLHS/ordinaryequality frame, offer NOT EXISTS or RHSNULLfilter for chosen ignoreNULLpolicy; no execution authorized.",
+    "RANK_AGGREGATE_EXPOSURE": "Rank aggregate calls/time as exposure only; not N+1 diagnosis.",
+    "REQUIRE_OPERATION_EVIDENCE": "N+1/rootcause unavailable from aggregates; need separately authorized operation/keyflow evidence before that task.",
+    "UNSUPPORTED_ABSTAIN": "Context outside finite supported model; no automatic action."
+  },
+  "supported_contexts": "Onlytheeightdeclaredcontextsandtheirlistedanswerclasses. ExactSQLbinding/primitiveNULLframeandengine/indexeligibilitywhereassertedareinputs, notinferred. No arbitrarynewSQL/workload/ORMworldmodel.",
+  "access_order": {
+    "policy": "Preferalreadyavailabledecisivefacts; makezeroquestionwhenactionalreadydetermined. ForV3indexunknown requestindexinventorythenonebranchplan; ifinventoryknown requestplan. Askbusinessintentbeforesemanticrepairifnotalreadyprovided. Do notaskforfactsoutsidepermittedinputcapability. Thisisfixedaccesspolicywithoutcost/optimalityclaim.",
+    "observations": {
+      "O_PLAN_JOIN": "Plainphysicalplanshape: joinabsent/remains/unsupported",
+      "O_INDEX_INVENTORY": "Eligiblematchingexpressionindexpresent/absent/unknown",
+      "O_PLAN_INDEX": "Matchingindexadequatelyused/notused/unknown",
+      "O_PLAN_SCAN": "Relevantscanopportunity/trivial/unknown",
+      "O_NULL_INTENT": "IgnoreunknownRHSIDs/failclosed/unknown; counterfactualonlysincebothI02contextsintentgiven"
+    }
+  },
+  "completed_table": [
+    {
+      "context": "V1actualalreadyremovedplan",
+      "provenance": "Existingactual013context",
+      "available_facts": [
+        "Exact013controlplansoriginal/emitted bothoneSeqScan; samecardinality/rootbuffers",
+        "Scope is performance advice; no executable rewrite requested"
+      ],
+      "initial_unknowns": [
+        "GeneralizationtonewSQL/context",
+        "Businessreadabilitypreference",
+        "Analysis/clientlatency"
+      ],
+      "compatible_action_classes": [
+        "KEEP_PERF"
+      ],
+      "selected_observation_or_question": null,
+      "answer_action_branches": {
+        "already_observed_removed": "KEEP_PERF"
+      },
+      "unknowns_deliberately_unasked": [
+        "Newtimings",
+        "Workloadfrequency",
+        "Readabilityintent",
+        "Unrelatedindexinventory"
+      ],
+      "router_action_or_continuation": "KEEP_PERF",
+      "router_requests": [],
+      "manual_same_input_action_or_continuation": "KEEP_PERF",
+      "manual_same_input_requests": [],
+      "comparison": {
+        "action_set_equal": true,
+        "request_set_equal": true,
+        "basis": "Directpapertraceofsameoptimizedmanualtable; notindependenttruth"
+      },
+      "notes": "Stopcollectingperformanceevidenceforthisalreadyremovedjoin. Semanticreadabilityadmissionremainsseparate; noautomaticrewrite. No013executorvariationattributedtojoinremoval."
+    },
+    {
+      "context": "V1unknown/newplan",
+      "provenance": "Source-basedhypotheticalvariant",
+      "available_facts": [
+        "UnusedLEFTJOINlogicalshape",
+        "No currenttargetphysicalplan; originalright-keyeligibilitynotasserted"
+      ],
+      "initial_unknowns": [
+        "Physicaljoinelimination",
+        "Actualcost/selectivity",
+        "Completejoinremovalsemanticpremises"
+      ],
+      "compatible_action_classes": [
+        "KEEP_PERF",
+        "INSPECT_REMAINING_JOIN"
+      ],
+      "selected_observation_or_question": {
+        "id": "O_PLAN_JOIN",
+        "request": "CurrentplainEXPLAINfor exactSQL/engine/context",
+        "why_decisive": "Separatesnoexecutorjoinwork fromremainingjoininvestigation; not a blanketrequest forallfamilies"
+      },
+      "answer_action_branches": {
+        "join_absent": "KEEP_PERF",
+        "join_remains": "INSPECT_REMAINING_JOIN",
+        "unrecognized_or_no_plan": "UNSUPPORTED_ABSTAIN"
+      },
+      "unknowns_deliberately_unasked": [
+        "Timingbeforephysicalplan",
+        "ClientN/reusehorizon",
+        "Readabilitypreference",
+        "Fullschemauntilanactualrewriteconsidered"
+      ],
+      "router_action_or_continuation": "O_PLAN_JOINbranches",
+      "router_requests": [
+        "O_PLAN_JOIN"
+      ],
+      "manual_same_input_action_or_continuation": "O_PLAN_JOINbranches",
+      "manual_same_input_requests": [
+        "O_PLAN_JOIN"
+      ],
+      "comparison": {
+        "action_set_equal": true,
+        "request_set_equal": true,
+        "basis": "Directpapertraceofsameoptimizedmanualtable; notindependenttruth"
+      },
+      "notes": "Remainingjoinisnotproofbenefit. Ifsemanticsblocked, laterseparateeligibilitycheckrequired; tabledoesnotauthorizeexecution."
+    },
+    {
+      "context": "V3matchingindexknown",
+      "provenance": "Source-basedhypotheticalvariant",
+      "available_facts": [
+        "Exactexpressionpredicateandmatchingeligibleindexdefinitionknown",
+        "Indexuseinactualplanunknown"
+      ],
+      "initial_unknowns": [
+        "Actualindexuse",
+        "Selectivity/statistics/parameters",
+        "Writefrequency"
+      ],
+      "compatible_action_classes": [
+        "KEEP_PERF",
+        "INSPECT_INDEX_USE"
+      ],
+      "selected_observation_or_question": {
+        "id": "O_PLAN_INDEX",
+        "request": "CurrentplainEXPLAIN forexactquery/parameters/context",
+        "why_decisive": "Existingmatchingindexalreadyanswersindexavailability; nextactiondependsuse,notanotherindexproposal"
+      },
+      "answer_action_branches": {
+        "adequate_matching_index_used": "KEEP_PERF",
+        "matching_index_not_used": "INSPECT_INDEX_USE",
+        "ambiguous_plan": "UNSUPPORTED_ABSTAIN"
+      },
+      "unknowns_deliberately_unasked": [
+        "DuplicateindexDDL",
+        "Writefrequencybeforeanynewindexconsidered",
+        "Newlatencybenchmark"
+      ],
+      "router_action_or_continuation": "O_PLAN_INDEXbranches",
+      "router_requests": [
+        "O_PLAN_INDEX"
+      ],
+      "manual_same_input_action_or_continuation": "O_PLAN_INDEXbranches",
+      "manual_same_input_requests": [
+        "O_PLAN_INDEX"
+      ],
+      "comparison": {
+        "action_set_equal": true,
+        "request_set_equal": true,
+        "basis": "Directpapertraceofsameoptimizedmanualtable; notindependenttruth"
+      },
+      "notes": "Adefinitionknownisnotauseknown. Nonusemayberational; investigatereasonratherthanforceindex."
+    },
+    {
+      "context": "V3noindexknown",
+      "provenance": "Source-basedhypotheticalvariant",
+      "available_facts": [
+        "Exactexpressionpredicate; completecurrentinventorysaysnomatchingexpressionindex",
+        "No actualplan supplied"
+      ],
+      "initial_unknowns": [
+        "Whetherqueryalreadycheap",
+        "Scansize/selectivity",
+        "Read/writefrequency"
+      ],
+      "compatible_action_classes": [
+        "KEEP_PERF",
+        "REVIEW_INDEX_OPTION"
+      ],
+      "selected_observation_or_question": {
+        "id": "O_PLAN_SCAN",
+        "request": "CurrentplainEXPLAIN forexactquery/context",
+        "why_decisive": "Distinguishesalreadytrivial/plausiblyselectivework; noindexexistencequestionneeded"
+      },
+      "answer_action_branches": {
+        "trivial_or_no_relevant_scan": "KEEP_PERF",
+        "remaining_scan_with_plausible_indexable_restriction": "REVIEW_INDEX_OPTION",
+        "cost_or_shape_cannot_support_distinction": "UNSUPPORTED_ABSTAIN"
+      },
+      "unknowns_deliberately_unasked": [
+        "Workload/writecontextuntilindexoptionactuallyreviewed",
+        "Indexbuild",
+        "Expectedtimings"
+      ],
+      "router_action_or_continuation": "O_PLAN_SCANbranches",
+      "router_requests": [
+        "O_PLAN_SCAN"
+      ],
+      "manual_same_input_action_or_continuation": "O_PLAN_SCANbranches",
+      "manual_same_input_requests": [
+        "O_PLAN_SCAN"
+      ],
+      "comparison": {
+        "action_set_equal": true,
+        "request_set_equal": true,
+        "basis": "Directpapertraceofsameoptimizedmanualtable; notindependenttruth"
+      },
+      "notes": "Planestimatedcostisnotlatency. REVIEW_INDEX_OPTION is investigativetradeoffaction, not assertbenefit/createDDL. No universalcostthresholdinvented; unsupportedifqualitativefactsinsufficient."
+    },
+    {
+      "context": "V3index/workloadunknown",
+      "provenance": "Source-basedhypotheticalvariant",
+      "available_facts": [
+        "Expressionpredicateknown",
+        "Indexinventoryandplan/workloadunknown"
+      ],
+      "initial_unknowns": [
+        "Matchingeligibleindex",
+        "Physicaluse/selectivity",
+        "Writefrequency"
+      ],
+      "compatible_action_classes": [
+        "KEEP_PERF",
+        "INSPECT_INDEX_USE",
+        "REVIEW_INDEX_OPTION"
+      ],
+      "selected_observation_or_question": {
+        "id": "O_INDEX_INVENTORY",
+        "request": "Existingindexdefinitionswithbinding/operatorclass/collation, frompermittedcatalogsnapshot",
+        "why_decisive": "Determineswhethercontinuationexaminesexistingindexuse ornewindexoption; preventsduplicateindexadvice"
+      },
+      "answer_action_branches": {
+        "matching_index_present": "ContinueV3matchingindexknown via O_PLAN_INDEX",
+        "no_matching_index": "ContinueV3noindexknown via O_PLAN_SCAN",
+        "incomplete_or_unknown_eligibility": "UNSUPPORTED_ABSTAIN"
+      },
+      "unknowns_deliberately_unasked": [
+        "Writefrequencyatfirststep",
+        "Allothercatalogfacts",
+        "Timing",
+        "Indexcreation"
+      ],
+      "router_action_or_continuation": "O_INDEX_INVENTORYbranches",
+      "router_requests": [
+        "O_INDEX_INVENTORY"
+      ],
+      "manual_same_input_action_or_continuation": "O_INDEX_INVENTORYbranches",
+      "manual_same_input_requests": [
+        "O_INDEX_INVENTORY"
+      ],
+      "comparison": {
+        "action_set_equal": true,
+        "request_set_equal": true,
+        "basis": "Directpapertraceofsameoptimizedmanualtable; notindependenttruth"
+      },
+      "notes": "Firstquestionseparatesfuturedeveloperactionclasses, evenifbothsupportedbrancheslaterneedplan. Thisisdeclaredaccessorder, not measuredoptimality. Completepathrequestsincludeinventory+onebranchplan, identicallyforbaseline."
+    },
+    {
+      "context": "I02ignoreNULLpolicy",
+      "provenance": "Source-authoredintentvariant",
+      "available_facts": [
+        "Knownnonnullcandidate.id; nullableblocked.id; ordinaryNOTIN/equalityshape",
+        "Developerpolicy supplied: unknownblockedIDshouldnotexcludeotherknownIDs"
+      ],
+      "initial_unknowns": [
+        "ActualRHSNULLvalues",
+        "Physicalplan/cost"
+      ],
+      "compatible_action_classes": [
+        "OFFER_IGNORE_NULL_REPAIR"
+      ],
+      "selected_observation_or_question": null,
+      "answer_action_branches": {
+        "policy_already_supplied_ignore": "OFFER_IGNORE_NULL_REPAIR",
+        "counterfactual_policy_fail_closed": "KEEP_NULL_POISONING",
+        "policy_not_actually_supplied": "AskO_NULL_INTENT beforeeitheraction"
+      },
+      "unknowns_deliberately_unasked": [
+        "EXPLAIN",
+        "ActualNULLcount",
+        "Timing"
+      ],
+      "router_action_or_continuation": "OFFER_IGNORE_NULL_REPAIR",
+      "router_requests": [],
+      "manual_same_input_action_or_continuation": "OFFER_IGNORE_NULL_REPAIR",
+      "manual_same_input_requests": [],
+      "comparison": {
+        "action_set_equal": true,
+        "request_set_equal": true,
+        "basis": "Directpapertraceofsameoptimizedmanualtable; notindependenttruth"
+      },
+      "notes": "Intentisalreadyaninput, so do notaskitagain. Ifunknown, exactquestioniswhetherNULLmeansignoreentryorfailclosed; EXPLAINcannotanswerbusinesspolicy. ProposedrepairsconditionalonfrozenLHS/typedframe."
+    },
+    {
+      "context": "I02failclosedpolicy",
+      "provenance": "Source-authoredintentvariant",
+      "available_facts": [
+        "SameI02nonnullLHS/nullableRHSframe",
+        "Developerpolicy supplied: anyunknownblockedIDmustwithholdresult"
+      ],
+      "initial_unknowns": [
+        "ActualRHSNULLvalues",
+        "Physicalplan/cost"
+      ],
+      "compatible_action_classes": [
+        "KEEP_NULL_POISONING"
+      ],
+      "selected_observation_or_question": null,
+      "answer_action_branches": {
+        "policy_already_supplied_fail_closed": "KEEP_NULL_POISONING",
+        "counterfactual_policy_ignore": "OFFER_IGNORE_NULL_REPAIR",
+        "policy_not_actually_supplied": "AskO_NULL_INTENT beforeeitheraction"
+      },
+      "unknowns_deliberately_unasked": [
+        "EXPLAIN",
+        "ActualNULLcount",
+        "Timing"
+      ],
+      "router_action_or_continuation": "KEEP_NULL_POISONING",
+      "router_requests": [],
+      "manual_same_input_action_or_continuation": "KEEP_NULL_POISONING",
+      "manual_same_input_requests": [],
+      "comparison": {
+        "action_set_equal": true,
+        "request_set_equal": true,
+        "basis": "Directpapertraceofsameoptimizedmanualtable; notindependenttruth"
+      },
+      "notes": "SameSQLcanimplementintendedfailclosedbehavior. DonotlabelNULLpoisoningbugsolelybecauseanotherpolicyiscommon; noindependentintentgroundtruthclaimed."
+    },
+    {
+      "context": "Eaggregate-onlystats",
+      "provenance": "Documentedinputcapabilitynegativecontrol",
+      "available_facts": [
+        "PG18viewaggregate(dbid,userid,queryid,toplevel),representativetext,calls/time/rows",
+        "Nooperation/requestID, orderedexecutionevents orparameterkeyflow"
+      ],
+      "initial_unknowns": [
+        "Whichcallsbelongtosameoperation",
+        "Rootproducer/childrelationship",
+        "IntendedORMstrategy"
+      ],
+      "compatible_action_classes": [
+        "RANK_AGGREGATE_EXPOSURE",
+        "REQUIRE_OPERATION_EVIDENCE"
+      ],
+      "selected_observation_or_question": null,
+      "answer_action_branches": {
+        "exposure_task": "RANK_AGGREGATE_EXPOSURE",
+        "N+1_or_rootcause_task": "REQUIRE_OPERATION_EVIDENCE",
+        "attempt_infer_requestedges_from_moreaggregatetiming": "UNSUPPORTED_ABSTAIN"
+      },
+      "unknowns_deliberately_unasked": [
+        "MoreaggregatetimingasN+1proof",
+        "EXPLAINasrequestboundarysubstitute",
+        "Productiontracecollectionwithoutpermission"
+      ],
+      "router_action_or_continuation": [
+        "RANK_AGGREGATE_EXPOSURE",
+        "REQUIRE_OPERATION_EVIDENCE"
+      ],
+      "router_requests": [],
+      "manual_same_input_action_or_continuation": [
+        "RANK_AGGREGATE_EXPOSURE",
+        "REQUIRE_OPERATION_EVIDENCE"
+      ],
+      "manual_same_input_requests": [],
+      "comparison": {
+        "action_set_equal": true,
+        "request_set_equal": true,
+        "basis": "Directpapertraceofsameoptimizedmanualtable; notindependenttruth"
+      },
+      "notes": "Twoactionscoexist:rankwhatinputsupportsandabstainfromoperationdiagnosis. NoavailableviewobservationcansplitN+1worlds; requestsequenceisamissinginputcontract, not inferredwithfrequency. Optionaltracecollectionisnotperformed/requestedautomatically."
+    }
+  ],
+  "manual_baseline": {
+    "definition": "Optimizedhandwrittenfamilydecisiontable withEXACTsamefacts,compatibleworlds,accessorder,allowedobservationsandactions; no weakalwaysEXPLAINcomparison. Rowsaboveexplicitlytracebothmethods.",
+    "actions": "All8contextaction/continuationsetsequal; thisisbyconstructionpapercomparison, not empiricallymeasuredaccuracy.",
+    "requests": "All8contextrequestsetsequal. Fourselectedobservationrows(V1new,V3knownindex,V3noindex,V3unknown); fourzero-requestrows(V1actual,I02ignore,I02failclosed,Eaggregate). UnknownV3continuationmayaddonebranchplanlaterforbothmethods.",
+    "result": "Noadditionalactionpowerorfewerrequeststhanoptimizedmanualtable demonstrated. Plainbaselineimplementationiscurrentlyadequate; no adaptiveenginebenefit/latencyclaim."
+  },
+  "paper_checks_completed": [
+    "Exactly8listedcontexts,noextras.",
+    "I02knownpoliciesleadtooppositeactionswithzeroEXPLAINrequests; unknownpolicycounterfactualasksintentonly.",
+    "EaggregatesneverproduceN+1labelororderedkeyflow; optionalrequiredoperationinputnotfaked.",
+    "V1actualsuppressesnewperformancestudyforthisplan; V1newasksplanonlybecauseanswerschangeaction.",
+    "V3matchingindexdefinitionnotconfusedwithuse; noindexcaseonlyreviewsoption, notDDL.",
+    "Unsupported/missinganswerreturnsabstention ratherthanunsafeSQLorcompleteworldclaim.",
+    "Nondecisiveunknownslistedandleftunqueried; action/readability/semanticadmissionkeptseparate."
+  ],
+  "falsification_outcome": "T27successguardsmetonpaper,butseedadditionalmethod/utilityclaimnotestablished: actionandrequestsetsmatchstrongmanualbaselineinall8contexts. Retainexplicitdecisiontableasusableprojectspec; do notinventmethodnoveltyfromrouterterminology.",
+  "limits": [
+    "Oneactual013plancontext; remainingvariantsdocumented/authoredlogicalcontexts,not8naturalbuglabels.",
+    "Noindependentdeveloperexpectedactionlabels,userstudy,timing,costorlatency.",
+    "Noplan/catalogobservationactuallycollectedduringdemo; branchesarecompletedpaperdecisionsnotruntimeoutcomes.",
+    "NoSQL/ORM/PG/Analyzer/solver/UI/LLMexecution,newsourcefetch,harnessormain/statechanges."
+  ]
+}

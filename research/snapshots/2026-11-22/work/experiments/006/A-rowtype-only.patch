@@ -1,0 +1,40 @@
+--- a/src/main/java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java
++++ b/src/main/java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java
+@@ -29,9 +29,21 @@
+ import org.apache.calcite.util.ImmutableBitSet;
+ 
+ public final class PostgresSchema {
++    // Experimental PostgreSQL18-only eligibility, scoped to this ablation.
++    private static final String VALIDATED_NOT_NULL = """
++            a.attnotnull AND EXISTS (
++                SELECT 1 FROM pg_catalog.pg_constraint nn
++                WHERE nn.conrelid = a.attrelid AND nn.contype = 'n'
++                  AND nn.conkey = ARRAY[a.attnum]::smallint[]
++                  AND nn.convalidated AND nn.conenforced
++            )
++            """;
+     public static SchemaPlus load(Connection connection, String sql) throws SQLException, SqlParseException {
+         if (!"PostgreSQL".equals(connection.getMetaData().getDatabaseProductName())) {
+             throw new IllegalArgumentException("MVP поддерживает подключения PostgreSQL.");
++        }
++        if (connection.getMetaData().getDatabaseMajorVersion() != 18) {
++            throw new IllegalArgumentException("Experimental validity gate is scoped to PostgreSQL18.");
+         }
+         Set<List<String>> tables = new LinkedHashSet<>();
+         String queryText = sql.strip();
+@@ -81,13 +93,13 @@
+             }
+             List<Column> columns = new ArrayList<>();
+             try (var statement = connection.prepareStatement("""
+-                    SELECT a.attname, t.typname, a.attnotnull, a.attnum, a.atttypmod, n.nspname
++                    SELECT a.attname, t.typname, (%s), a.attnum, a.atttypmod, n.nspname
+                     FROM pg_catalog.pg_attribute a
+                     JOIN pg_catalog.pg_type t ON t.oid = a.atttypid
+                     JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
+                     WHERE a.attrelid = ? AND a.attnum > 0 AND NOT a.attisdropped
+                     ORDER BY a.attnum
+-                    """)) {
++                    """.formatted(VALIDATED_NOT_NULL))) {
+                 statement.setQueryTimeout(15);
+                 statement.setLong(1, oid);
+                 try (var result = statement.executeQuery()) {

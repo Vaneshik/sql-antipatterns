@@ -1,0 +1,104 @@
+{
+ "id": "B170-NETWORK-AND-RESOURCE-TASKS",
+ "title": "Удалённое обслуживание и сборка с ограниченными ресурсами",
+ "cycle": 170,
+ "cards": [
+  {
+   "id": "T170-REMOTE-APPLIANCE-SERVICE",
+   "title": "Обслуживать удалённые устройства с одинаковыми внутренними адресами",
+   "finished_job": "Техник выбирает нужную площадку и штатным закрытым vendor tool настраивает или обновляет её устройства. Нужен завершённый сеанс обслуживания правильного appliance, а не просто VPN ping.",
+   "episode": {
+    "url": "https://github.com/tailscale/tailscale/issues/6679",
+    "actor": "psigen",
+    "created": "2022-12-09T14:44:21Z",
+    "updated": "2023-02-15T18:52:26Z",
+    "status_at_fetch": "open,3comments",
+    "scope": "Body+metadata и первые2comments1350418604/1352565769 через GitHub connector. Третий и linked6486 не читались.",
+    "supported": "Автор описывает IoT gateways с одинаковыми subnet, работу техников и OpenVPN поверх Tailscale. В ответ на предложение4via6 уточняет: Windows IPv4-only tool, фиксированные адреса камер и объявления этих адресов в протоколе; хочет включать одну площадку без NAT.",
+    "limit": "Это reported контекст, не наш запуск и не доказательство current missing feature. Число площадок и protocol behavior не проверены независимо."
+   },
+   "whole_ready_approaches": [
+    {
+     "approach": "Изолированный сеанс с сохранением исходного IPv4 адресного пространства",
+     "workflow": "Выбрать gateway → установить отдельный tunnel с нужными route → запустить штатный tool → завершить сеанс и переключиться. Автор уже использует OpenVPN поверх tailnet.",
+     "sufficiency": "Может полностью закрывать задачу; известна дополнительная gateway/client эксплуатация. Точные ACL, маршруты, безопасность и надёжность реализации не аудированы."
+    },
+    {
+     "approach": "Уникальные виртуальные адреса для перекрывающихся сетей",
+     "workflow": "Tailscale4via6: назначить site ID, advertise mapped IPv6 route и обращаться к нужному IPv4 месту через уникальный адрес.",
+     "sufficiency": "Готовая native альтернатива для совместимых клиентов; сохранять внутренние IPv4 не значит сохранять видимый клиенту адрес. В описанном IPv4-only/address-advertising контексте автор отвергает эквивалентность. Не считать current docs доказательством решения именно этого сеанса."
+    }
+   ],
+   "primary_ready": {
+    "url": "https://tailscale.com/docs/features/subnet-routers/4via6-subnets",
+    "scope": "363–418: overlap, mapping/site ID, advertise workflow; last validated2026-10-05. Старыйkb URL перенаправил сюда. Без настройки/CLI исполнения."
+   },
+   "possible_theses": [
+    "Разработать законченную среду сервисных сеансов разных площадок и vendor apps с native VPN/route isolation; не новый VPN protocol.",
+    "Сравнить целые способы: address-preserving sessions, virtual addressing и промежуточное рабочее место — по завершённым задачам, совместимости и труду. Последнее — авторский вариант."
+   ],
+   "borrow": "Отделить выбор площадки от её внутреннего IP и явно учитывать ограничения приложения, а не объявлять любую L3 connectivity пригодным результатом.",
+   "known_vs_hypothesis": "Tunnels/4via6 известны. Гипотеза — польза организации сеанса/рабочего места; request её не доказывает. NAT/proxy не автоматически эквивалентны при embedded addresses.",
+   "same_info_utility": "Полные native VPN/4via6+эксперт с теми же constraints/devices/permissions. Проверять правильную площадку, завершение обслуживания, труд и client/gateway цену. Native достаточен — reuse.",
+   "overlap": "Слабее представлено в168/169: remote appliance service, не network-change validation или RCA. Сосед network155/154, не новая глобальная тема.",
+   "next_broad_question": "Как выбирать целый способ удалённой работы, когда сетевой адрес и ограничения закрытого приложения нельзя менять?"
+  },
+  {
+   "id": "T170-RESOURCE-SAFE-BUILDS",
+   "title": "Собирать большие проекты на ограниченной машине, сохраняя её пригодность для работы",
+   "finished_job": "Разработчик получает собранный Android/C++ проект, не превращая рабочую машину в постоянный swap. Результат — завершённая сборка и пригодная рабочая среда, не только меньший пик RAM.",
+   "episode": {
+    "url": "https://github.com/ninja-build/ninja/issues/1441",
+    "actor": "Alexander--",
+    "created": "2018-05-27T04:01:35Z",
+    "updated": "2023-08-18T11:58:52Z",
+    "status_at_fetch": "closed/completed,closed2018-11-15,33comments",
+    "scope": "Body+metadata и первые2comments392305147/392308860 через connector. Linked code и остальные31comments не читались.",
+    "supported": "Автор сообщает heavy swapping при Android builds на8GB машинах и просит учитывать RAM в default parallelism. Ответ предлагает -j/pools; автор поясняет, что Ninja вызывает Android build system, а не он сам.",
+    "limit": "Cause/current defaults нами не подтверждены. Историческое MAKEFLAGS поведение не переносится на нынешний Ninja. Closed не устанавливает конкретный fix."
+   },
+   "whole_ready_approaches": [
+    {
+     "approach": "Управлять запуском команд через build system",
+     "workflow": "Эксперт настраивает верхний wrapper/generator: общий -j и отдельные pools для тяжёлых compile/link rules → обычная сборка → проверка результата.",
+     "sufficiency": "Native Ninja pools и -j документированы. При предсказуемой нагрузке могут полностью хватить. Авторское ограничение доступа к wrapper реально важно; нельзя сравнивать с default без настройки."
+    },
+    {
+     "approach": "Контейнировать ресурсное давление всего build workload",
+     "workflow": "Запускать build с корректно заданной cgroup и наблюдением → throttle/reclaim по high → эксперт корректирует лимит/параллелизм или переносит работу в подходящую среду.",
+     "sufficiency": "Готовые OS mechanisms, но не самостоятельная гарантия завершения. memory.high может ухудшить скорость, memory.max может вызвать OOM kill; контейнер не уменьшает необходимую память компилятора."
+    }
+   ],
+   "primary_ready": [
+    {
+     "url": "https://ninja-build.org/manual.html",
+     "scope": "v1.13.1 Jul2025;352–388 pools иограничение -j. Не wrapper implementation audit."
+    },
+    {
+     "url": "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html",
+     "scope": "700–726 memory.high/max semantics;1274–1278 monitoring guidance. Не deployment instructions."
+    }
+   ],
+   "possible_theses": [
+    "Разработать управление сборкой на ограниченных рабочих/CI машинах: верхний wrapper, профили тяжёлых шагов и native ресурсы. Не обязательно новый scheduler.",
+    "Сравнить parallelism/pools/OS containment по корректному завершению, времени, отзывчивости и всей настройке на разных проектах/машинах."
+   ],
+   "borrow": "Дать ресурсной политике точку действия в реальном верхнем build workflow, а не советовать пользователю флаг, который он не передаёт. Требования взаимодействия с другой работой задаются отдельно.",
+   "known_vs_hypothesis": "Pools/cgroups известны. Гипотеза — польза профилей и места управления в полном workflow; expert tuning может хватить. RAM/core heuristic не универсальна.",
+   "same_info_utility": "Complete native+эксперту те же source/machine/wrapper permissions и право настроить pools/limits. Проверять артефакт, завершение и interactive impact; считать profiling/configuration/retries и ресурсы.",
+   "overlap": "Resource job слабее представлен в17строк168; известен broader160/136/120. Build157 — также correctness/incrementality, здесь цель эксплуатационная. Не checkpoint/ANN/recovery.",
+   "next_broad_question": "Какая часть управления должна жить в build graph, а какая — в OS или отдельной build среде, чтобы пользователю не требовалось вручную подбирать всё заново?"
+  }
+ ],
+ "actual_selected_urls": [
+  "https://github.com/tailscale/tailscale/issues/6679",
+  "https://tailscale.com/docs/features/subnet-routers/4via6-subnets",
+  "https://github.com/ninja-build/ninja/issues/1441",
+  "https://ninja-build.org/manual.html",
+  "https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html"
+ ],
+ "access_route": "Старый Tailscale kb1201 URL перенаправлен на selected URL; одна документация.",
+ "discovery_only": "Другие connector search hits не выбраны; linked issues/code не читались.",
+ "dedup": "rg двух selected issue URLs в evidence не нашёл совпадений. Current168/169 цели учтены; не полный source registry audit.",
+ "execution": "Без runtime/install/fixtures/protocol/shared edits. Эпизоды не доказывают распространённость/current gap/новизну."
+}

@@ -1,0 +1,75 @@
+{
+  "id": "B146-EXACT-STORAGE-AND-FILTERED-SEARCH",
+  "title": "Две разные работы: точно сжать числовые данные и найти похожие объекты внутри заданного множества",
+  "cycle": 146,
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "S146-LOSSLESS-NUMERIC-STORAGE",
+      "title": "Подготовить компактное числовое хранилище с точным восстановлением значений",
+      "actor_job": "Инженер аналитического или научного backend сохраняет floating-point колонки компактно и обеспечивает их чтение потребителем без потери исходных значений. Конец работы — пригодный формат и reader с проверенным восстановлением, а не только хороший compression ratio.",
+      "input_action_output": "Колонки doubles, требования потребителя/формата и ресурсные ограничения → native ALP encode/decode и интеграция с хранением/чтением → компактные данные, необходимые metadata и совместимый reader. Самостоятельно превращать данные в округлённые decimal нельзя.",
+      "primary": {
+        "url": "https://ir.cwi.nl/pub/33334/33334.pdf",
+        "title": "ALP: Adaptive Lossless floating-Point Compression",
+        "date_scope": "Открытый author PDF подписан SIGMOD2024; библиографическая PACMMOD запись известна как2023, версии не отождествляются.",
+        "actual_read_scope": "Metadata/intro0–40; §3 lines614–671; experiment1030–1071; query experiments1226–1236.",
+        "method_eval": "Адаптивное кодирование doubles как integers с проверкой восстановления и отдельными exceptions; для высокоточных данных другой путь по старшим битам. Параметры выбираются sampling. Microbench повторяет небольшие блоки в L1; отдельно исследованы COMP/SCAN/SUM на пяти выбранных наборах и до16cores. Это оценки авторов на их конфигурации, не наша end-to-end экономия."
+      },
+      "ready": {
+        "url": "https://github.com/cwida/ALP",
+        "read_scope": "README200–295: overview, reproduction route, repository structure и reported Used By; linked guides/license/code не открывались.",
+        "coverage": "Авторский проект публикует implementation и benchmarks, объясняет decimal и high-precision paths. Бинарный формат конкретного потребителя, специальные IEEE bit patterns и working build этим чтением не проверены. README уже сообщает интеграции DuckDB/FastLanes/KuzuDB/liquid-cache; они не проверены независимо и не считаются отсутствующим готовым покрытием. Предложение интеграции в уже поддержанную систему может быть просто reuse.",
+        "full_same_info_expert": "Полный ALP/FastLanes и подходящий штатный compression codec хранилища, Zstd/несжатое хранение плюс эксперт. Все получают одинаковые данные, точность, платформу и право подобрать codec/block settings; включить преобразование формата и reader, а не сравнить только inner loops."
+      },
+      "possible_thesis": "Инженерная интеграция точного numeric storage в конкретный аналитический consumer либо эмпирическое сравнение всей цепочки запись→хранение→чтение→полезная операция на разных типах колонок. Это самостоятельная systems/data ВКР; новый codec не обязателен. Сочетание с OREO layouts возможно лишь как отдельная гипотеза совместного влияния на доступ, не установленное преимущество.",
+      "independent_outcome": "Заранее фиксировать допустимые типы и representation contract, включая порядок, null mask и специальные значения. Если нужен bit-exact roundtrip, проверять исходные биты, отдельно signed zero/NaN payload; numeric equality недостаточно и blanket гарантия для всех special patterns из этого чтения не выводится. Сохранение битов не гарантирует одинаковый SUM при изменении порядка вычисления.",
+      "full_cost_falsifier": "Считать codec selection/sampling, encoding, metadata, storage/network, decode, формат/reader integration, memory, совместимость и maintenance. Проверять полезную операцию при разных precision/distribution/access patterns. Если штатный codec уже даёт требуемую пригодность и полную стоимость не хуже, native reuse достаточно; любое нарушение заданного roundtrip отвергает интеграцию.",
+      "material_unknowns": "Paper/repo доступны; datasets только объявлены/видимы в inventory, не скачаны. Build/API/consumer closure, текущая поддержка платформ и license text не проверены.",
+      "overlap": "Не Rechunker, compaction, PageFlex или OREO switching: меняется encoding значений, не размещение/момент rewrite. Не обещание ускорить текущий SQL plugin; substantial reframe."
+    },
+    {
+      "id": "S146-FILTERED-SIMILARITY-SEARCH",
+      "title": "Получить ближайшие объекты среди тех, которые проходят заданные фильтры",
+      "actor_job": "Разработчик search backend должен возвращать k близких по выбранной метрике объектов внутри разрешённой категории/периода/другого явно заданного множества. Конец — работающий filtered search с известным качеством и затратами, не просто построенный ANN graph.",
+      "input_action_output": "Векторы и metadata, query vectors, точный predicate, k, distance и требуемое качество → построение native ACORN и filtered traversal → ids/distances приблизительных соседей в predicate-qualified population. Embedding similarity не доказательство смысловой релевантности.",
+      "primary": {
+        "url": "https://petereliaskraft.net/res/acorn.pdf",
+        "title": "ACORN: Performant and Predicate-Agnostic Search Over Vector Embeddings and Structured Data",
+        "date_scope": "SIGMOD/PACMMOD2024; открытый author PDF, exact repository revision не установлен.",
+        "actual_read_scope": "Intro0–45; search/construction366–434; evaluation dataset/workload770–834; index-cost1021–1071. Дополнительно851–906: tuned baseline comparisons, oversampling postfilter и exact prefilter.",
+        "method_eval": "HNSW-based predicate subgraph traversal: расширенные соседства и фильтрация/двухшаговое расширение; индекс строится без специализации под конкретный predicate. Ниже minimum selectivity предусмотрен prefilter path. Оценены SIFT/Paper с синтетическими labels, TripClick с реальными query filters и LAION workloads; сравниваются throughput при фиксированном recall и затраты индекса. Эти результаты не измерение нашего приложения."
+      },
+      "ready": {
+        "url": "https://github.com/guestrin-lab/ACORN",
+        "read_scope": "README201–256: C++/Faiss, CMake example, construction и search API.",
+        "coverage": "IndexACORNFlat принимает vectors; example строит explicit boolean filter map и возвращает ids/distances. Example map nq×N может иметь существенную стоимость, её нельзя прятать. Не прочитанный SQL integration или authorization system.",
+        "full_same_info_expert": "Полный ACORN/Faiss workflow плюс эксперт, exact distance search по отфильтрованному множеству и настроенные HNSW pre/postfilter alternatives. Сохранить известную117Faiss lineage. Одинаковые embeddings, predicates, k, метрика, tuning budget и hardware; не один postfilter без возможности добрать результаты."
+      },
+      "possible_thesis": "Инженерный backend поиска по собственным данным с фильтрами либо эмпирическое исследование полной стоимости разных native стратегий при меняющихся selectivity и корреляции фильтров с vectors. Собственный selector не обязателен: native ACORN уже содержит выбор prefilter в части режимов. Связка с потребительской задачей требует независимого relevance материала, а не нового названия ANN.",
+      "independent_outcome": "Заранее задать predicate-qualified population и exact top-k reference по той же метрике, ties/случай менее k подходящих объектов. Измерять filter correctness, recall относительно этого множества и latency отдельно. Если filter отражает права, его корректность/актуальность задаёт доверенная система; recall не security guarantee. Семантическую релевантность оценивать отдельно от ANN recall.",
+      "full_cost_falsifier": "Учесть embedding preparation при включении в job, metadata/filter computation, indexing, RAM/disk, tuning, запросы, обновления/rebuild и проверку ground truth. На малом eligible set exact scan может полностью выигрывать. Если полный native+expert даёт тот же результат/стоимость, достаточно reuse; недопустимый id или нарушение заранее заданного качества отвергают вариант.",
+      "material_unknowns": "README и paper доступны, example API прочитан. Datasets/groundtruth generation не скачивались; working build, dynamic update guarantees и интеграция с прикладными permissions неизвестны.",
+      "overlap": "Новая для текущего bounded name-screen операция, но Faiss/vector-search prior уже известен. Не exact ID matching141, не Magellan entity matching142, не approximate SQL aggregate answer и не layout scheduler. SQL asset optional; standalone search/backend reframe."
+    }
+  ],
+  "actual_read_urls": [
+    "https://ir.cwi.nl/pub/33334/33334.pdf",
+    "https://github.com/cwida/ALP",
+    "https://petereliaskraft.net/res/acorn.pdf",
+    "https://github.com/guestrin-lab/ACORN"
+  ],
+  "discovery_only": [
+    "ALP CWI metadata/dblp and ACORN DOI/arXiv search hits: discovery, not additional substantive reading."
+  ],
+  "local_scope": "145 reconciliation актуальная исходная карта; known131–134 OREO/compaction и117Faiss boundaries из существующей библиотеки. Exact-name rg ALP/ACORN/Filtered-DiskANN/RaBitQ по evidence не нашёл совпадений; это не доказательство глобального отсутствия overlap. Содержание paper sections и README прочитано bounded, не whole code/artifact audit.",
+  "execution": {
+    "runtime": false,
+    "installation": false,
+    "dataset_download": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "own_performance_measured": false,
+    "new_algorithm_claim": false
+  }
+}

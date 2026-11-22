@@ -1,0 +1,1355 @@
+{
+  "schema_version": 1,
+  "cycle": 4,
+  "question_id": "RQ-003",
+  "source_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "review_mode": "static_read_only",
+  "execution_ledger": {
+    "cycle004": "no project tests, databases or experiments run",
+    "existing_test_records": "presence and oracle read from pinned source; all unexecuted in this cycle",
+    "historical_loop": "SQLite evaluation reported in old loop summary, not a current rerun and not this Calcite/PG test ledger",
+    "cycle001": "preserved Analyzer in-memory schema counterexample plus separate PostgreSQL18.6 witness; not real JDBC metadata/UI validation"
+  },
+  "pipeline": {
+    "priority": "Analyzer103-112 short-circuit apply || applyProperties, named route attempted first",
+    "iteration": "every successful change formats SQL, reparses/revalidates/rebuilds plan and recomputes rules/properties",
+    "trace_limit": "Result exposes initial/final state, not per-step transformation trace; do not infer all intermediate justifications from initial properties"
+  },
+  "common_property_select_gate": [
+    "query must be SqlSelect (does not unwrap SqlOrderBy here)",
+    "reject fetch, offset, nonempty order list, windows, HAVING",
+    "FROM is base table or one non-NATURAL ON join of two base tables",
+    "target Aggregate/Join found below allowed Project/Filter wrappers; nodeId matches PROVED property"
+  ],
+  "models": [
+    {
+      "id": "S1",
+      "inputs": "typed RelNode export plus strict/non-null metadata keys and SQL dialect bridge",
+      "nodes": [
+        "TableScan",
+        "Project",
+        "Filter",
+        "simple nonempty Aggregate with no calls",
+        "INNER/LEFT/RIGHT joins as handled by engine",
+        "Union",
+        "Values"
+      ],
+      "scalar_fragment": "AND/OR/NOT, NULL/truth predicates, comparisons, null-safe comparisons, ABS, UPPER, identity casts; exact accepted forms validated in symbolic.py115-178",
+      "type_model": "integer types use unbounded Z3 Int; BOOLEAN Bool; CHAR/VARCHAR Z3 String; other types opaque sorts; no complete PostgreSQL finite-width/collation/exception model",
+      "bridge_gate": "reject string VALUES, constant-string comparisons without Column, projected string literal; not a complete PostgreSQL-Calcite bridge",
+      "proof_scope": "worker chooses target-dependent scope; join properties may expand through Project/Filter/simple dedup Aggregate",
+      "solver_semantics": "all generated counterexample formulas UNSAT -> PROVED; SAT -> UNKNOWN, not known inequivalence of final SQL; timeout/unsupported do not authorize property rewrite",
+      "budget": "one1000ms request deadline; representation enumeration or guarded DAG based on alternative count",
+      "empty_obligations": "join_remove retained-dedup case can return empty list after a purity check; that is a structural/model case, not a broad formal proof",
+      "excluded_obligations": [
+        "SQL output order",
+        "labels",
+        "JDBC types",
+        "runtime exceptions",
+        "volatile side effects",
+        "metadata truth/provenance",
+        "DBeaver source application"
+      ]
+    }
+  ],
+  "test_catalog": [
+    {
+      "id": "T01",
+      "name": "generatedSqlPreservesRowsDuplicatesNullsAndColumnNames",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java",
+        "lines": [
+          34,
+          58
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java#L34"
+      },
+      "engine": "Calcite JDBC in-memory fixed tables",
+      "oracle": [
+        "Counter of rows incl duplicates/NULL",
+        "column labels",
+        "rebuilt plan equality and rewrite fixed point"
+      ],
+      "limits": [
+        "24 example files; one fixed dataset; not PostgreSQL; no JDBC type metadata or error equivalence oracle"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T02",
+      "name": "preservesBagsAndOutputNamesOnPostgres",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/PostgresIntegrationTest.java",
+        "lines": [
+          39,
+          74
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/PostgresIntegrationTest.java#L39"
+      },
+      "engine": "PostgreSQL gated by VKR_TEST_JDBC_URL",
+      "oracle": [
+        "bidirectional EXCEPT ALL difference count=0",
+        "column count and labels",
+        "changed=true"
+      ],
+      "limits": [
+        "ten SQL cases and one fixed dataset; not ordered sequence or JDBC type comparison; not run here"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T03",
+      "name": "doesNotTreatConditionalOrDeferredUniquenessAsBagKey",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/PostgresIntegrationTest.java",
+        "lines": [
+          77,
+          92
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/PostgresIntegrationTest.java#L77"
+      },
+      "engine": "gated PostgreSQL",
+      "oracle": [
+        "no optimized change",
+        "no FOUND rule"
+      ],
+      "limits": [
+        "nullable UNIQUE, partial, deferred, inheritance fixtures only; NOT VALID NOT NULL absent"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T04",
+      "name": "resolvesQuotedSchemaAndDroppedColumnPositions",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/PostgresIntegrationTest.java",
+        "lines": [
+          94,
+          113
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/PostgresIntegrationTest.java#L94"
+      },
+      "engine": "gated PostgreSQL",
+      "oracle": [
+        "rewrite changed",
+        "actual values asserted as 1 then2"
+      ],
+      "limits": [
+        "no ORDER BY in tested query; sequence assertion relies on incidental order"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T05",
+      "name": "doesNotUseNestedJoinFindingToRewriteOuterJoin",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/PostgresIntegrationTest.java",
+        "lines": [
+          126,
+          133
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/PostgresIntegrationTest.java#L126"
+      },
+      "engine": "gated PostgreSQL metadata/analyzer",
+      "oracle": [
+        "nested diagnostic present",
+        "outer optimized changed=false"
+      ],
+      "limits": [
+        "one specific nested join shape; no runtime before/after bag comparison"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T06",
+      "name": "preservesDeclaredDecimalPrecisionAndTimestampFraction",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/PostgresIntegrationTest.java",
+        "lines": [
+          135,
+          144
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/PostgresIntegrationTest.java#L135"
+      },
+      "engine": "gated PostgreSQL metadata/analyzer",
+      "oracle": [
+        "analysis tree DECIMAL(12,4), TIMESTAMP(6)"
+      ],
+      "limits": [
+        "does not compare JDBC output type names/precision/scale or rewritten values"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T07",
+      "name": "rewritesExistenceChecksWithExpressionsAndOrderingWithoutChangingResults",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java",
+        "lines": [
+          180,
+          211
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java#L180"
+      },
+      "engine": "Calcite JDBC",
+      "oracle": [
+        "EXISTS present/JOIN absent",
+        "fixed point",
+        "Counter rows and labels",
+        "exact rows sequence if SQL contains ORDER BY"
+      ],
+      "limits": [
+        "ordered oracle exists here but not PostgreSQL; expressions/ordering fixed cases"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T08",
+      "name": "preservesEvaluationFrequencyAndAmbiguousPagination",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java",
+        "lines": [
+          214,
+          223
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java#L214"
+      },
+      "engine": "analyzer only",
+      "oracle": [
+        "original SQL unchanged"
+      ],
+      "limits": [
+        "RAND in SELECT/WHERE/ON; ambiguous pagination; window fixture; no function-call counter"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T09",
+      "name": "provesPropertiesAtTheActualOperator",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/AnalyzerTest.java",
+        "lines": [
+          255,
+          274
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/AnalyzerTest.java#L255"
+      },
+      "engine": "analyzer and symbolic worker",
+      "oracle": [
+        "expected property status",
+        "nodeId/scopeId occur in tree",
+        "representation nonempty"
+      ],
+      "limits": [
+        "property expectation is not independently verified SQL equivalence"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T10",
+      "name": "findsNestedTargetsWithoutApplyingTheirProofToTheOuterQuery",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/AnalyzerTest.java",
+        "lines": [
+          276,
+          285
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/AnalyzerTest.java#L276"
+      },
+      "engine": "analyzer and symbolic worker",
+      "oracle": [
+        "outer UNKNOWN, inner PROVED",
+        "no SQL change"
+      ],
+      "limits": [
+        "one nested DISTINCT boundary"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T11",
+      "name": "replacesUnionOnlyWhenBothUniquenessAndDisjointnessAreProved",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java",
+        "lines": [
+          293,
+          301
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java#L293"
+      },
+      "engine": "analyzer only",
+      "oracle": [
+        "UNION ALL/all=true for disjoint example",
+        "no change for overlap"
+      ],
+      "limits": [
+        "Counter check only through T01, not this method"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T12",
+      "name": "keepsHiddenGroupingKeysWhenConsideringJoinRemoval",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java",
+        "lines": [
+          303,
+          310
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java#L303"
+      },
+      "engine": "analyzer and symbolic worker",
+      "oracle": [
+        "join_remove not PROVED",
+        "original SQL unchanged"
+      ],
+      "limits": [
+        "one hidden group key fixture"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T13",
+      "name": "preservesAliasesAndBagsWhenRemovingTheLeftSideOfRightJoin",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java",
+        "lines": [
+          313,
+          327
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java#L313"
+      },
+      "engine": "Calcite JDBC",
+      "oracle": [
+        "JOIN absent",
+        "alias preserved",
+        "labels and Counter rows equal"
+      ],
+      "limits": [
+        "one RIGHT JOIN; not PostgreSQL and no output-type oracle"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T14",
+      "name": "movesOnlyGroupKeyConjunctsAndPreservesAggregateConditions",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java",
+        "lines": [
+          225,
+          250
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java#L225"
+      },
+      "engine": "Calcite JDBC",
+      "oracle": [
+        "WHERE and HAVING remain",
+        "fixed point",
+        "labels and Counter rows equal"
+      ],
+      "limits": [
+        "fixed deterministic grouping predicates; not error behavior"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T15",
+      "name": "keepsHavingWhenMovingItChangesGroupsOrEvaluation",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java",
+        "lines": [
+          252,
+          260
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java#L252"
+      },
+      "engine": "analyzer only",
+      "oracle": [
+        "original SQL unchanged"
+      ],
+      "limits": [
+        "OR crossing aggregates, RAND, global aggregate, grouping sets; no execution"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T16",
+      "name": "preservesOutputProjectionOrderingAndEmptyAggregation",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java",
+        "lines": [
+          263,
+          280
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java#L263"
+      },
+      "engine": "Calcite JDBC",
+      "oracle": [
+        "whole QueryResult record equality: labels and sequence"
+      ],
+      "limits": [
+        "includes queries without ORDER BY; those sequence assertions exceed SQL ordering promise"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T17",
+      "name": "appliesProvedPropertiesToSourceSql",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java",
+        "lines": [
+          282,
+          291
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java#L282"
+      },
+      "engine": "analyzer only",
+      "oracle": [
+        "changed=true",
+        "keyword removed"
+      ],
+      "limits": [
+        "conditional DISTINCT, unused/context JOIN, RIGHT filter; keyword oracle alone is not semantics"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T18",
+      "name": "composesLeftJoinAndExistenceRewritesWithoutLosingAliases",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java",
+        "lines": [
+          151,
+          172
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/OptimizationTest.java#L151"
+      },
+      "engine": "Calcite JDBC",
+      "oracle": [
+        "expected SQL shape",
+        "aliases",
+        "labels and Counter rows"
+      ],
+      "limits": [
+        "final state only; no per-step proof trace"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T19",
+      "name": "exposesUnsupportedExpressionsAndStringSemantics",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/AnalyzerTest.java",
+        "lines": [
+          304,
+          316
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/AnalyzerTest.java#L304"
+      },
+      "engine": "analyzer and symbolic worker",
+      "oracle": [
+        "UNSUPPORTED occurs",
+        "no PROVED"
+      ],
+      "limits": [
+        "projected string literal, nonidentity cast, constant string comparison, RAND"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    },
+    {
+      "id": "T20",
+      "name": "mergesUnionAlternativesWithoutLosingBranchIdentityOrNullDuplicates",
+      "source": {
+        "path": "demo/src/test/java/io/github/vaneshik/sqlantipatterns/AnalyzerTest.java",
+        "lines": [
+          318,
+          335
+        ],
+        "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/test/java/io/github/vaneshik/sqlantipatterns/AnalyzerTest.java#L318"
+      },
+      "engine": "analyzer and symbolic worker",
+      "oracle": [
+        "guarded-DAG status on5 branches",
+        "duplicate branch UNKNOWN",
+        "duplicate NULL Values not PROVED"
+      ],
+      "limits": [
+        "status oracle, not external-engine bag check"
+      ],
+      "execution_status": "present_in_pinned_source_not_executed_in_cycle004"
+    }
+  ],
+  "claims": [
+    {
+      "id": "RW01",
+      "family": "redundant DISTINCT / GROUP BY removal",
+      "route": "SqlRewrite.apply named redundant-distinct",
+      "source_refs": [
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java",
+          "lines": [
+            252,
+            263
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java#L252"
+        },
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java",
+          "lines": [
+            96,
+            168
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java#L96"
+        }
+      ],
+      "trigger_and_preconditions": [
+        "apply unwraps SqlOrderBy",
+        "FROM base or one base/base join",
+        "FOUND redundant-distinct: SIMPLE nonempty Aggregate, no agg calls, group set covers all input fields, Calcite areColumnsUnique(input,groups)=true",
+        "target after stripping Project/Sort must be matched Aggregate",
+        "remove GROUP BY only if HAVING absent; DISTINCT branch has no separate HAVING guard"
+      ],
+      "solver_model": {
+        "uses_solver": false,
+        "authority": "Calcite metadata areColumnsUnique; not Z3 PROVED",
+        "scope": "actual aggregate input/group fields",
+        "does_not_prove": [
+          "PostgreSQL metadata validity",
+          "runtime output types/errors",
+          "source-expression evaluation frequency"
+        ]
+      },
+      "final_sql_change": [
+        "remove DISTINCT keyword",
+        "or remove GROUP BY when no aggregate functions and no HAVING"
+      ],
+      "existing_tests": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T06",
+        "T16"
+      ],
+      "execution_status": "static_review_only_no_tests_or_SQL_run_in_cycle004",
+      "obligations": {
+        "bag": "uniqueness requires valid relation/column/key mapping; cycle001 unsafe shared metadata remains relevant to model path; named path also consumes imported keys",
+        "null": "strict versus nullable UNIQUE plus NOT NULL validation must be correct",
+        "order": "named path permits Sort/SqlOrderBy; no blanket property-path order rejection; compare ordered output where promised",
+        "labels": "SELECT list retained; T01/T02 compare labels",
+        "types": "no final JDBC type equivalence oracle; T06 only tree precision",
+        "errors": "isDeterministic is not a totality/error proof; no error-class comparison",
+        "volatility": "no explicit deterministicScalar check in this redundant-distinct branch; examine Calcite metadata propagation before drawing conclusions",
+        "scope_identity": "matched target Aggregate and reanalysis help; hidden grouping/projection conditions need fixtures"
+      },
+      "proposed_minimal_fixtures": {
+        "positive": {
+          "schema": "t(k INTEGER NOT NULL immediate UNIQUE)",
+          "rows": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "query": "SELECT DISTINCT k FROM t",
+          "expected": "DISTINCT removable; bag unchanged"
+        },
+        "negative": {
+          "schema": "t(k INTEGER nullable UNIQUE)",
+          "rows": [
+            [
+              null
+            ],
+            [
+              null
+            ]
+          ],
+          "query": "SELECT DISTINCT k FROM t",
+          "expected": "keep DISTINCT; original one NULL, candidate removal two NULLs"
+        }
+      },
+      "cycle003_invariants": [
+        "I01",
+        "I06",
+        "I08",
+        "I09",
+        "I10",
+        "I13",
+        "I14"
+      ]
+    },
+    {
+      "id": "RW02",
+      "family": "conditional DISTINCT / pure GROUP BY removal",
+      "route": "SqlRewrite.applyProperties distinct",
+      "source_refs": [
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java",
+          "lines": [
+            40,
+            73
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java#L40"
+        },
+        {
+          "path": "demo/src/main/resources/analysis/symbolic.py",
+          "lines": [
+            571,
+            597
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/resources/analysis/symbolic.py#L571"
+        },
+        {
+          "path": "demo/src/main/resources/analysis/worker.py",
+          "lines": [
+            17,
+            58
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/resources/analysis/worker.py#L17"
+        }
+      ],
+      "trigger_and_preconditions": [
+        "query must be SqlSelect (does not unwrap SqlOrderBy here)",
+        "reject fetch, offset, nonempty order list, windows, HAVING",
+        "FROM is base table or one non-NATURAL ON join of two base tables",
+        "target Aggregate/Join found below allowed Project/Filter wrappers; nodeId matches PROVED property",
+        "SIMPLE Aggregate, no aggregate calls, property kind distinct and matching nodeId",
+        "worker discovers only nonempty group; SQL consumer permits removal of DISTINCT or GROUP BY"
+      ],
+      "solver_model": {
+        "uses_solver": true,
+        "model_id": "S1",
+        "property": "distinct",
+        "scope": "aggregate input, observed group slots",
+        "obligation": "no two valid distinct provenances agree on all grouping/output values under consistency constraints"
+      },
+      "final_sql_change": [
+        "remove DISTINCT keyword",
+        "or set GROUP BY to null"
+      ],
+      "existing_tests": [
+        "T01",
+        "T09",
+        "T10",
+        "T17",
+        "T19",
+        "T20"
+      ],
+      "execution_status": "static_review_only_no_tests_or_SQL_run_in_cycle004",
+      "obligations": {
+        "bag": "collision reasoning is conditional on faithful export; cycle001 documented wrong-result counterexample, not new execution",
+        "null": "Cell.null and eq use NULL-equal duplicate semantics; duplicate NULL negative property fixture exists",
+        "order": "property path rejects top-level order/fetch/offset; named RW01 may still apply",
+        "labels": "SELECT list retained; external labels not part of collision theorem",
+        "types": "opaque types and finite-width/type/locale behavior are not a full PostgreSQL model",
+        "errors": "model is scalar-value reasoning, no runtime exception semantics",
+        "volatility": "exporter and validate_fragment reject unmodelled/non-deterministic calls; accepted ABS uses mathematical integer reasoning",
+        "scope_identity": "target/group positions, table identity and metadata provenance essential"
+      },
+      "proposed_minimal_fixtures": {
+        "positive": {
+          "schema": "t(k INTEGER PRIMARY KEY)",
+          "rows": [
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "query": "SELECT DISTINCT ABS(k) AS p FROM t WHERE k>0",
+          "expected": "conditional injectivity permits removal in supported model"
+        },
+        "negative": {
+          "schema": "same",
+          "rows": [
+            [
+              -1
+            ],
+            [
+              1
+            ]
+          ],
+          "query": "SELECT DISTINCT ABS(k) AS p FROM t",
+          "expected": "collision possible; keep DISTINCT"
+        }
+      },
+      "cycle003_invariants": [
+        "I01",
+        "I05",
+        "I06",
+        "I07",
+        "I09",
+        "I10",
+        "I12",
+        "I13",
+        "I14"
+      ]
+    },
+    {
+      "id": "RW03",
+      "family": "unused outer JOIN removal",
+      "route": "SqlRewrite.applyProperties join_remove",
+      "source_refs": [
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java",
+          "lines": [
+            75,
+            89
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java#L75"
+        },
+        {
+          "path": "demo/src/main/resources/analysis/symbolic.py",
+          "lines": [
+            621,
+            707
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/resources/analysis/symbolic.py#L621"
+        },
+        {
+          "path": "demo/src/main/resources/analysis/worker.py",
+          "lines": [
+            34,
+            55
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/resources/analysis/worker.py#L34"
+        }
+      ],
+      "trigger_and_preconditions": [
+        "query must be SqlSelect (does not unwrap SqlOrderBy here)",
+        "reject fetch, offset, nonempty order list, windows, HAVING",
+        "FROM is base table or one non-NATURAL ON join of two base tables",
+        "target Aggregate/Join found below allowed Project/Filter wrappers; nodeId matches PROVED property",
+        "SQL join LEFT or RIGHT; target kind join_remove PROVED",
+        "consumer outputs, predicates and grouping barriers cannot reference removed-side slots",
+        "duplicate-sensitive consumer: exclude two distinct matching removed-side provenances",
+        "consumer with retained simple nonempty DISTINCT/group: if removed side entirely unobserved, purity check then no SMT formulas required"
+      ],
+      "solver_model": {
+        "uses_solver": true,
+        "model_id": "S1",
+        "property": "join_remove",
+        "scope": "transparent Project/Filter/simple nonempty dedup Aggregate ancestors",
+        "obligation": "bag consumer: absence of fan-out; dedup consumer: removed-side values/group keys unobserved and pure supported scope",
+        "zero_obligations": "returns [] for proved duplicate-insensitive consumer after purity check; does not mean arbitrary solver-certified SQL equivalence"
+      },
+      "final_sql_change": [
+        "LEFT: replace FROM join by left AST",
+        "RIGHT: replace FROM join by right AST",
+        "retain existing SELECT/WHERE/DISTINCT unless a later separately validated step changes them"
+      ],
+      "existing_tests": [
+        "T01",
+        "T09",
+        "T12",
+        "T13",
+        "T17",
+        "T05"
+      ],
+      "execution_status": "static_review_only_no_tests_or_SQL_run_in_cycle004",
+      "obligations": {
+        "bag": "right uniqueness sufficient for common LEFT case; not necessary with retained DISTINCT; do not collapse these two routes",
+        "null": "unmatched kept rows must survive; removed-side filter/group/output prevents removal",
+        "order": "property path rejects top-level order/pagination; output order unpromised without ORDER BY",
+        "labels": "retained aliases matter; T13 labels+bag on Calcite; no direct PG10-case unused join fixture",
+        "types": "removing null-supplying side should preserve retained field types, but no JDBC type oracle",
+        "errors": "discarded ON expressions and unsupported calls require explicit error/totality boundary; no PostgreSQL runtime error oracle",
+        "volatility": "purity validation constrains accepted model; no PostgreSQL call-count measurement",
+        "scope_identity": "worker tracks barriers and role/path; I13 scope guard sufficiency remains a proof task"
+      },
+      "proposed_minimal_fixtures": {
+        "positive": {
+          "schema": "l(id PK), r(id PK)",
+          "rows": {
+            "l": [
+              [
+                1
+              ],
+              [
+                2
+              ]
+            ],
+            "r": [
+              [
+                1
+              ]
+            ]
+          },
+          "query": "SELECT l.id FROM l LEFT JOIN r ON l.id=r.id",
+          "expected": "remove JOIN; keep matched and unmatched l rows"
+        },
+        "negative": {
+          "schema": "l(id PK), r(fk INTEGER)",
+          "rows": {
+            "l": [
+              [
+                1
+              ]
+            ],
+            "r": [
+              [
+                1
+              ],
+              [
+                1
+              ]
+            ]
+          },
+          "query": "SELECT l.id FROM l LEFT JOIN r ON l.id=r.fk",
+          "expected": "keep bag-sensitive JOIN; adding retained DISTINCT creates a separately admissible positive fixture"
+        },
+        "barrier_negative": {
+          "query_shape": "hidden grouping key from r below outer projection",
+          "expected": "refuse join removal, even if visible projection uses only l"
+        }
+      },
+      "cycle003_invariants": [
+        "I01",
+        "I05",
+        "I07",
+        "I08",
+        "I09",
+        "I11",
+        "I12",
+        "I13",
+        "I14",
+        "I16"
+      ]
+    },
+    {
+      "id": "RW04",
+      "family": "LEFT JOIN → INNER JOIN",
+      "route": "SqlRewrite.apply named left-join-filter",
+      "source_refs": [
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java",
+          "lines": [
+            264,
+            294
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java#L264"
+        },
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java",
+          "lines": [
+            146,
+            154
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java#L146"
+        }
+      ],
+      "trigger_and_preconditions": [
+        "FROM simple base/base join through shared apply guard",
+        "FOUND filter directly above LEFT Join",
+        "filter RexUtil.isDeterministic and Calcite Strong.isNotTrue when all right slots NULL",
+        "SQL current FROM join is LEFT; this branch has no explicit target-node match like property path"
+      ],
+      "solver_model": {
+        "uses_solver": false,
+        "authority": "Calcite Strong null-rejection analysis; deterministic filter",
+        "does_not_prove": [
+          "target-to-source scope for every nested query",
+          "PostgreSQL full expression/type/error semantics"
+        ]
+      },
+      "final_sql_change": [
+        "change LEFT to INNER; keep ON and WHERE"
+      ],
+      "existing_tests": [
+        "T01",
+        "T02",
+        "T05",
+        "T18"
+      ],
+      "execution_status": "static_review_only_no_tests_or_SQL_run_in_cycle004",
+      "obligations": {
+        "bag": "same surviving matches; preserve ON/WHERE rather than moving predicate into ON",
+        "null": "null rejection necessary; IS NULL anti-match counterexample must refuse",
+        "order": "shared named apply unwraps ORDER BY, no property-path order guard",
+        "labels": "projection retained; T02 compares labels",
+        "types": "outer/inner nullability metadata may differ; define whether JDBC nullable flag is part of user contract",
+        "errors": "deterministic filter guard does not itself establish totality of ON/filter/project expressions",
+        "volatility": "filter deterministic only; audit remaining expression evaluation separately",
+        "scope_identity": "nested diagnostic vs outer AST potential is guarded by accepted FROM shape; T05 is one refusal case"
+      },
+      "proposed_minimal_fixtures": {
+        "positive": {
+          "schema": "l(id), r(fk,status)",
+          "rows": {
+            "l": [
+              [
+                1
+              ],
+              [
+                2
+              ]
+            ],
+            "r": [
+              [
+                1,
+                "paid"
+              ]
+            ]
+          },
+          "query": "SELECT l.id,r.status FROM l LEFT JOIN r ON l.id=r.fk WHERE r.status='paid'",
+          "expected": "INNER valid"
+        },
+        "negative": {
+          "query_shape": "same LEFT with WHERE r.fk IS NULL",
+          "expected": "keep LEFT; unmatched row retained"
+        }
+      },
+      "cycle003_invariants": [
+        "I07",
+        "I12",
+        "I13",
+        "I14",
+        "I16"
+      ]
+    },
+    {
+      "id": "RW05",
+      "family": "outer JOIN → INNER JOIN",
+      "route": "SqlRewrite.applyProperties outer_inner",
+      "source_refs": [
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java",
+          "lines": [
+            78,
+            94
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java#L78"
+        },
+        {
+          "path": "demo/src/main/resources/analysis/symbolic.py",
+          "lines": [
+            598,
+            620
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/resources/analysis/symbolic.py#L598"
+        }
+      ],
+      "trigger_and_preconditions": [
+        "query must be SqlSelect (does not unwrap SqlOrderBy here)",
+        "reject fetch, offset, nonempty order list, windows, HAVING",
+        "FROM is base table or one non-NATURAL ON join of two base tables",
+        "target Aggregate/Join found below allowed Project/Filter wrappers; nodeId matches PROVED property",
+        "LEFT or RIGHT join",
+        "outer_inner target PROVED"
+      ],
+      "solver_model": {
+        "uses_solver": true,
+        "model_id": "S1",
+        "property": "outer_inner",
+        "scope": "scoped consumer",
+        "obligation": "no valid scope row survives with target join absence/null-extension tag"
+      },
+      "final_sql_change": [
+        "change LEFT or RIGHT to INNER; retain ON/WHERE/SELECT"
+      ],
+      "existing_tests": [
+        "T01",
+        "T09",
+        "T17"
+      ],
+      "execution_status": "static_review_only_no_tests_or_SQL_run_in_cycle004",
+      "obligations": {
+        "bag": "absence-tag reasoning; no direct PostgreSQL gated RIGHT case",
+        "null": "3VL truth used to exclude unmatched branches; NOT/IS TRUE combinations important",
+        "order": "property path order/pagination rejection applies",
+        "labels": "projection retained; common Calcite labels oracle",
+        "types": "JDBC nullability/type metadata not independently compared",
+        "errors": "unsupported scalar operations rejected but no complete error semantics",
+        "volatility": "supported deterministic fragment only",
+        "scope_identity": "correct target path/scope and reanalysis required"
+      },
+      "proposed_minimal_fixtures": {
+        "positive": {
+          "query_shape": "RIGHT JOIN with WHERE (nullable-side id>0) IS TRUE",
+          "expected": "INNER valid if absence branch excluded"
+        },
+        "negative": {
+          "query_shape": "same RIGHT JOIN without null-rejecting filter and an unmatched kept row",
+          "expected": "keep outer join"
+        }
+      },
+      "cycle003_invariants": [
+        "I05",
+        "I07",
+        "I12",
+        "I13",
+        "I14"
+      ]
+    },
+    {
+      "id": "RW06",
+      "family": "DISTINCT JOIN → EXISTS, DISTINCT optionally retained",
+      "route": "SqlRewrite.apply first FOUND rule",
+      "source_refs": [
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java",
+          "lines": [
+            129,
+            249
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java#L129"
+        },
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java",
+          "lines": [
+            96,
+            122
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java#L96"
+        }
+      ],
+      "trigger_and_preconditions": [
+        "one SELECT DISTINCT; no GROUP/HAVING/windows; one non-NATURAL ON INNER JOIN of different base tables",
+        "deterministicScalar ON/filter/project; no subquery/windows there; ON references both sides",
+        "projection only left expressions; right equality join-column set not a key (otherwise no finding)",
+        "if left direct projected slots include a key, remove DISTINCT; otherwise ruleId distinct-join-keep-distinct retains it",
+        "pagination requires immediate Sort over Aggregate and nonempty unique ordering: all aggregate fields or left key among order slots"
+      ],
+      "solver_model": {
+        "uses_solver": false,
+        "authority": "syntactic/RelNode checks + Table.isKey, not arbitrary equivalence solver",
+        "does_not_prove": [
+          "PostgreSQL totality/evaluation count",
+          "metadata provenance correctness"
+        ]
+      },
+      "final_sql_change": [
+        "FROM becomes left table",
+        "WHERE becomes EXISTS(SELECT1 FROM right WHERE ON AND original WHERE)",
+        "retain projection/order/pagination",
+        "remove DISTINCT only for distinct-join, keep for keep-distinct variant"
+      ],
+      "existing_tests": [
+        "T01",
+        "T02",
+        "T07",
+        "T08",
+        "T16",
+        "T18"
+      ],
+      "execution_status": "static_review_only_no_tests_or_SQL_run_in_cycle004",
+      "obligations": {
+        "bag": "EXISTS prevents right fan-out; left projection nonunique requires retained DISTINCT",
+        "null": "ON+WHERE SQL 3VL preserved, never use NOT IN analogy",
+        "order": "named route explicitly supports guarded pagination and has ordered Calcite oracle T07; PG T02 only bags",
+        "labels": "AST projection aliases retained, both engine suites check labels",
+        "types": "same projection does not by itself certify JDBC output metadata; no direct type oracle",
+        "errors": "EXISTS may stop after first match; no test for deterministic expressions that can error",
+        "volatility": "RAND SELECT/WHERE/ON refusal tests; no call-count runtime verification",
+        "scope_identity": "different table check compares qualified names; alias and query block preservation important"
+      },
+      "proposed_minimal_fixtures": {
+        "positive": {
+          "schema": "l(id PK,name), r(fk)",
+          "rows": {
+            "l": [
+              [
+                1,
+                "x"
+              ],
+              [
+                2,
+                "x"
+              ]
+            ],
+            "r": [
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ]
+            ]
+          },
+          "query_shape": "DISTINCT l.id,l.name INNER JOIN r ON l.id=r.fk ORDER BY l.id LIMIT/OFFSET",
+          "expected": "EXISTS, remove DISTINCT; preserve ordered page"
+        },
+        "negative": {
+          "query_shape": "only l.name projected, same data",
+          "expected": "EXISTS allowed but DISTINCT must remain"
+        },
+        "refusal": {
+          "query_shape": "RAND predicate or nonunique ORDER BY with LIMIT",
+          "expected": "unchanged SQL"
+        }
+      },
+      "cycle003_invariants": [
+        "I01",
+        "I05",
+        "I06",
+        "I08",
+        "I09",
+        "I10",
+        "I12",
+        "I13",
+        "I14",
+        "I16"
+      ]
+    },
+    {
+      "id": "RW07",
+      "family": "HAVING group-key conjunct → WHERE",
+      "route": "SqlRewrite.apply named group-filter",
+      "source_refs": [
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java",
+          "lines": [
+            270,
+            283
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java#L270"
+        },
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java",
+          "lines": [
+            129,
+            145
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java#L129"
+        },
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java",
+          "lines": [
+            225,
+            242
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java#L225"
+        }
+      ],
+      "trigger_and_preconditions": [
+        "simple nonempty grouping; filter deterministicScalar",
+        "some conjunct references nonempty subset of group slots",
+        "validated/original HAVING flattened AND lists same length",
+        "groupPredicate rejects aggregates/nondeterminism/query nodes and permits group expressions/literals/compositions",
+        "shared source FROM guard; aggregate-dependent terms remain HAVING"
+      ],
+      "solver_model": {
+        "uses_solver": false,
+        "authority": "Rel dependency check plus validated AST expression matching; aggregation outside S1",
+        "does_not_prove": [
+          "error behavior of aggregate inputs filtered at different stage",
+          "all PostgreSQL function/collation semantics"
+        ]
+      },
+      "final_sql_change": [
+        "append eligible conjuncts to WHERE",
+        "keep other HAVING terms; remove HAVING if none remain"
+      ],
+      "existing_tests": [
+        "T01",
+        "T02",
+        "T14",
+        "T15"
+      ],
+      "execution_status": "static_review_only_no_tests_or_SQL_run_in_cycle004",
+      "obligations": {
+        "bag": "group membership and aggregate values preserved for kept groups under intended pure/total semantics",
+        "null": "NULL group keys and IS NOT NULL fixtures exist",
+        "order": "named route does not inherit property order rejection; retained sorting still needs oracle",
+        "labels": "aggregate projection retained; common label oracles",
+        "types": "aggregate output types not compared by JDBC metadata oracle",
+        "errors": "moving filter may avoid evaluation of erroring aggregate inputs; current model has no error proof and no dedicated oracle",
+        "volatility": "whole filter deterministic guard and RAND refusal fixtures; do not call these a call-count proof",
+        "scope_identity": "original/validated term-position mapping and query block critical"
+      },
+      "proposed_minimal_fixtures": {
+        "positive": {
+          "rows": "groups k1,k2 with duplicated rows and NULL key",
+          "query_shape": "GROUP BY k HAVING k>1 AND count(*)>1",
+          "expected": "k>1 moved, count term retained"
+        },
+        "negative": {
+          "query_shape": "HAVING k>1 OR count(*)>1, global aggregate, grouping sets, or RAND mixed AND",
+          "expected": "no move"
+        }
+      },
+      "cycle003_invariants": [
+        "I07",
+        "I12",
+        "I13",
+        "I14",
+        "I16"
+      ]
+    },
+    {
+      "id": "RW08",
+      "family": "UNION → UNION ALL",
+      "route": "SqlRewrite.applyProperties initial special branch",
+      "source_refs": [
+        {
+          "path": "demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java",
+          "lines": [
+            33,
+            39
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java#L33"
+        },
+        {
+          "path": "demo/src/main/resources/analysis/symbolic.py",
+          "lines": [
+            571,
+            597
+          ],
+          "url": "https://github.com/Vaneshik/sql-antipatterns/blob/7924e9dbd3fd9c8572492f7208144d6aec8e822d/demo/src/main/resources/analysis/symbolic.py#L571"
+        }
+      ],
+      "trigger_and_preconditions": [
+        "query SqlBasicCall kind UNION, relational root Union all=false",
+        "matching root property kind union PROVED",
+        "special branch occurs before common SELECT/order guards; no general claim arbitrary wrapped ordered UNION is supported"
+      ],
+      "solver_model": {
+        "uses_solver": true,
+        "model_id": "S1",
+        "property": "union",
+        "scope": "full UNION ALL alternatives at target",
+        "obligation": "no equal output tuple from distinct provenances within or across branches; branch disjointness alone insufficient"
+      },
+      "final_sql_change": [
+        "set operator UNION_ALL"
+      ],
+      "existing_tests": [
+        "T01",
+        "T09",
+        "T11",
+        "T20"
+      ],
+      "execution_status": "static_review_only_no_tests_or_SQL_run_in_cycle004",
+      "obligations": {
+        "bag": "both internal branch uniqueness and cross-branch disjointness required",
+        "null": "NULL duplicates across VALUES/branches must block proof; property negative T20 exists",
+        "order": "UNION unordered by default; wrapped ORDER BY may prevent root matching, do not promise order handling",
+        "labels": "union coercions and first-branch labels retained by AST; common Calcite labels only",
+        "types": "coercion/JDBC types need explicit PostgreSQL test",
+        "errors": "no general error semantics",
+        "volatility": "pure supported fragment only",
+        "scope_identity": "branch provenance distinct and root node property match"
+      },
+      "proposed_minimal_fixtures": {
+        "positive": {
+          "schema": "t(id PK)",
+          "query_shape": "SELECT id WHERE id<0 UNION SELECT id WHERE id>=0",
+          "expected": "ALL valid"
+        },
+        "negative": {
+          "query_shape": "overlapping same key or branch with duplicated NULL output",
+          "expected": "keep UNION"
+        }
+      },
+      "cycle003_invariants": [
+        "I01",
+        "I05",
+        "I06",
+        "I07",
+        "I12",
+        "I13",
+        "I14"
+      ]
+    }
+  ],
+  "diagnostics_without_automatic_rewrite": [
+    "false-filter",
+    "null-comparison",
+    "cartesian-product",
+    "solver empty property has no applyProperties branch"
+  ],
+  "next_experiment": {
+    "id": "EXP-005-PG18-NOTNULL-VALIDATION",
+    "status": "specified_not_run",
+    "question": "Can unvalidated NOT NULL plus ordinary nullable UNIQUE be imported as a strict bag key and authorize wrong DISTINCT removal?",
+    "reason_for_priority": "single-table controlled fixture isolates I09/I10 from already-known basename collision; checks actual JDBC metadata->Calcite->rewrite path; deterministic NULL multiplicity oracle",
+    "scope": "only future isolated PostgreSQL18 scratch database, pinned source, separate artifact directory; no production edits",
+    "fixture_cases": [
+      {
+        "id": "valid_positive",
+        "definition": "one integer column k, immediate UNIQUE, validated NOT NULL",
+        "rows": [
+          [
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "expected": "rewrite may remove DISTINCT and bag remains equal"
+      },
+      {
+        "id": "nullable_negative",
+        "definition": "ordinary immediate UNIQUE, nullable k",
+        "rows": [
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "expected": "keep DISTINCT; one output NULL"
+      },
+      {
+        "id": "not_valid_target",
+        "definition": "ordinary immediate UNIQUE; preexisting two NULL rows; add named NOT NULL constraint as NOT VALID where target PostgreSQL18 supports it",
+        "rows": [
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "expected_contract": "do not trust universal NOT NULL or strict key until validity established",
+        "hypothesis": "current attnotnull-only mapping may remove DISTINCT and produce two NULLs; untested"
+      }
+    ],
+    "query": "SELECT DISTINCT k FROM isolated_t",
+    "required_evidence": [
+      "exact server version and catalog flags attnotnull/convalidated/contype/indisunique/indimmediate/indnullsnotdistinct",
+      "actual PostgresSchema-loaded row type and key positions, named rules, initial/final properties, final SQL",
+      "bidirectional EXCEPT ALL bag comparison and independently captured null multiplicity",
+      "column labels plus JDBC type/name/precision/scale; no order assertion without ORDER BY",
+      "fresh isolated transaction/cleanup evidence; no reused user database"
+    ],
+    "decision_rules": [
+      "if version lacks claimed NOT VALID form: setup unsupported, not a passed correctness test",
+      "if loader refuses uncertain metadata: safe refusal, record cause",
+      "if rewrite changes bag: new counterexample with exact source chain, not general incidence claim",
+      "if equal: report this fixture only, do not infer all NOT NULL metadata safe"
+    ],
+    "primary_sources": [
+      "https://www.postgresql.org/docs/18/catalog-pg-attribute.html",
+      "https://www.postgresql.org/docs/18/sql-altertable.html",
+      "https://www.postgresql.org/docs/18/catalog-pg-constraint.html"
+    ],
+    "contract_invariants": [
+      "I09",
+      "I10",
+      "I11"
+    ],
+    "execution_prohibition_this_cycle": "specification only; no SQL was run in cycle004"
+  },
+  "follow_up_runtime_evidence": [
+    {
+      "cycle": 5,
+      "id": "EXP-005-PG18-NOTNULL-VALIDATION",
+      "routes": [
+        "RW01",
+        "RW02"
+      ],
+      "report": "reports/005.md",
+      "result": "RW01 named FOUND and RW02 property PROVED observed on invalid key assumptions; final SQL bag differs; static priority indicates named route, no runtime step trace",
+      "controls": "validated and nullable cases difference0",
+      "execution_count": 1
+    }
+  ]
+}

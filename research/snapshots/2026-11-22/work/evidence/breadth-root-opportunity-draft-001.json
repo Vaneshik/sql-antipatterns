@@ -1,0 +1,72 @@
+{
+  "at": "2026-11-22T01:22:13.641952+00:00",
+  "status": "root brainstorm for breadth, unranked and not externally novelty-validated",
+  "basis": "Current projectREADME and localresearch scope, userbreadthsteering; hypotheses below are proposals, not claims of new discoveries.",
+  "directions": [
+    {
+      "id": "GRAIN",
+      "name": "Гранулярность результата и скрытое умножение агрегатов",
+      "question": "Как заметить SUM/COUNT, искажённые соединением нескольких независимых детализаций?",
+      "adaptation_idea": "Отслеживать происхождение строк и уровень группировки; объяснять потенциальное размножение вместо автоматического угадывания намерения автора.",
+      "scope_fit": "within_logical_plan_plus_schema",
+      "cheap_first_screen": "Сравнить несколько разных join/aggregation families с правильными вариантами и законными применениями; заранее разделить suspicion и semantic bug."
+    },
+    {
+      "id": "OPTIMIZER-AWARE",
+      "name": "Рекомендации с учётом того, что уже сделал PostgreSQL",
+      "question": "Какие логические smells действительно оставляют лишнюю работу в выбранном плане?",
+      "adaptation_idea": "Связать логическую диагностику с фактической оптимизацией и стоимостью; ранжировать рекомендации по ожидаемой полезности, сохраняя корректность отдельным gate.",
+      "scope_fit": "adds_physical_plan_and_measurements",
+      "cheap_first_screen": "На нескольких разных правилах проверить, различает ли дешёвое сравнение планов полезные и нейтральные советы, не ограничиваясь DISTINCT."
+    },
+    {
+      "id": "EXPLAIN-WITNESS",
+      "name": "Объяснение через минимальные примеры данных",
+      "question": "Как показать разработчику причину рекомендации и границы её применимости?",
+      "adaptation_idea": "Генерировать маленький пример с размножением строк/NULL/пустыми группами и связать его с узлами плана и SQLdiff.",
+      "scope_fit": "within_query_diagnostics_plus_explanation",
+      "cheap_first_screen": "Сопоставить текстовое объяснение и объяснение с данными для разных проблем; проверять понятность отдельно от логической корректности."
+    },
+    {
+      "id": "RULE-MINING",
+      "name": "Извлечение идей правил из реальных исправлений",
+      "question": "Можно ли превратить developer SQLchanges в очередь новых диагностик, не принимая afterSQL за истину?",
+      "adaptation_idea": "Кластеризовать логические изменения из независимых проектов, отделять намерение от применимости, затем проверять предлагаемые шаблоны.",
+      "scope_fit": "extends_research_rule_discovery_pipeline",
+      "cheap_first_screen": "Собрать небольшой многопроектный набор изменений с явной схемой/provenance и посмотреть, возникают ли разные повторяемые patterns, отсутствующие в каталоге."
+    },
+    {
+      "id": "WORKLOAD",
+      "name": "Проблемы последовательности запросов",
+      "question": "Что важное не видно в отдельно открытом SQL: N+1, повторное вычисление, лишние обращения?",
+      "adaptation_idea": "Группировать запросы по шаблону/параметрам и связывать стоимость workload с понятной рекомендацией batch/preaggregation.",
+      "scope_fit": "explicit_scope_expansion_beyond_single_RelNode",
+      "cheap_first_screen": "Проверить наличие публичных traces и schema/querypairs; отличить N+1 от законного repeatedlookup прежде чем строить сборщик."
+    },
+    {
+      "id": "PORTABILITY",
+      "name": "Семантические ловушки между движками",
+      "question": "Какие SQLконструкции сохраняют синтаксис, но меняют результат, NULL/type/error behavior между выбранными СУБД?",
+      "adaptation_idea": "Диагностика конкретных контекстных рисков при переносе запроса с примерами, без обещания общего транспилятора.",
+      "scope_fit": "explicit_cross_engine_scope_expansion",
+      "cheap_first_screen": "Выбрать разные классы рисков и две точные версии движков; сначала оценить совместимость данных и возможности существующих инструментов."
+    },
+    {
+      "id": "INTENT-REPAIR",
+      "name": "Диагностика вероятного намерения и альтернатив",
+      "question": "Как различать несколько законных трактовок подозрительного запроса?",
+      "adaptation_idea": "Предлагать несколько семантически различающихся вариантов с их предпосылками; LLM может формулировать варианты, проверяемые анализатором.",
+      "scope_fit": "adds_intent_interaction_and_optional_LLM",
+      "cheap_first_screen": "Для нескольких неоднозначных families записать возможные намерения и проверить, можно ли объяснить различия без выдуманного groundtruth."
+    },
+    {
+      "id": "CATALOG-PRIORITY",
+      "name": "Умный выбор того, что анализировать",
+      "question": "Какие семейства антипаттернов дадут наибольшую практическую пользу в реальных SQLкорпусах?",
+      "adaptation_idea": "Соединить частоту patterns, falsepositive burden и наблюдаемую стоимость; направлять развитие каталога данными.",
+      "scope_fit": "within_catalog_evaluation_plus_corpus",
+      "cheap_first_screen": "Сначала получить реальную многопроектную выборку со схемами и сравнить семейства; не считать созданные агентом cases представительной частотой."
+    }
+  ],
+  "selection_caveat": "Do not select a direction merely because its easiest authored fixture passes. Compare source/dataavailability and practicalquestion first; globalnovelty remains unestablished."
+}

@@ -1,0 +1,443 @@
+{
+  "cycle": 134,
+  "kind": "three_unselected_grounded_thesis_options",
+  "cards": [
+    {
+      "id": "T134-DATA-PREPARATION-FULL-COST",
+      "title": "Когда физическая подготовка данных окупается: воспроизводимое сравнение полного процесса",
+      "cycle": 134,
+      "contribution_type": "Эмпирическая ВКР с инженерным материалом оценки; новый scheduler не требуется.",
+      "job_and_result": "Сопровождающий повторно используемого аналитического dataset выбирает: оставить размещение, применить готовую compaction или перестроить layout под изменившиеся чтения. Результат ВКР — воспроизводимый набор разных задач подготовки, адаптеры к готовым writer/reader, независимые проверки содержимого и сравнение полной стоимости. Не ещё один интерфейс и не только совет о размере файлов.",
+      "grounding": {
+        "actual_source_ask": "131: автор CSV-log сервиса просит custom atomic add/remove. Он признаёт обычный compact готовым. Это anchor потребности в физической подготовке, а не запрос именно на OReO и не установленный current API gap.",
+        "borrowed_whole_method": "132 OReO выбирает keep/reorganize для статического dataset по query stream и стоимости перестройки; генератор layout и физический writer нужны целиком.133 подтверждает author source, simulation и Spark replay. Сам алгоритм, native compaction и экспертное tuning не авторские.",
+        "authored_delta": "Собственный результат — независимо заданные задачи и сравнение от получения исходных данных до пригодного reader output с затратами, которые нельзя скрыть за timing pickle. Это методика/материал эмпирики и инженерная подготовка, не новый принцип cost accounting. Если готовые материалы уже подходят целиком, честный результат reuse + проверка границ применимости."
+      },
+      "old_new": {
+        "old_input": "Dataset, known reader tasks и кандидат layout/compaction.",
+        "old_action": "Готовый инструмент/эксперт перестраивает и оценивает доступные времена и метрики; сильный baseline может считать всё и проверять данные. Не утверждается, что обычная практика обязательно ошибочна.",
+        "old_output": "Подготовленный dataset и native измерения.",
+        "new_input": "Те же факты плюс независимо фиксированные логические ожидания, стартовое состояние/повторное использование и границы стоимости для полного задания.",
+        "new_action": "Подготовить несколько различных типов нагрузки, применить полные ready workflows, проверить reader semantics и разложить полную стоимость подготовки/использования. Сопоставить с native экспертным процессом, включая вариант ничего не менять.",
+        "new_output": "Работающие воспроизводимые задания, reader/writer integration и эмпирические выводы о полезности/неполезности подготовки. Сейчас ни один не реализован и не запущен.",
+        "scope_change": "Статические версии dataset для controlled study, а не обещание transactional continuous ingestion131. Atomic custom rewrite требуется отдельным prerequisite, если он реально выбран."
+      },
+      "independently_fixed_UNEXECUTED_small_taskcontract": {
+        "origin": "Полностью авторский учебный контракт до любых outputs. Это проверка логики и счёта условной работы, не самостоятельный performance benchmark и не representative real workload.",
+        "schema": "(day:int, region:E|W, value:int); bag semantics, без пользовательского порядка.",
+        "rows": [
+          [
+            1,
+            "E",
+            10
+          ],
+          [
+            1,
+            "E",
+            10
+          ],
+          [
+            1,
+            "W",
+            20
+          ],
+          [
+            2,
+            "E",
+            30
+          ],
+          [
+            2,
+            "W",
+            40
+          ],
+          [
+            2,
+            "W",
+            40
+          ]
+        ],
+        "allowed_physical_change": "Перемещать строки целиком между файлами, менять размеры/порядок файлов; нельзя удалять дубликаты или менять поля. Временный BID скрыт от consumer.",
+        "layouts": "D:2 файла по day, каждый3 строки. R:2 файла по region, каждый3 строки. Это заданные кандидаты, не результат генерации OReO.",
+        "expected_queries": [
+          {
+            "query": "count(*),sum(value) по region",
+            "expected": {
+              "E": [
+                3,
+                50
+              ],
+              "W": [
+                3,
+                100
+              ]
+            }
+          },
+          {
+            "query": "count(*),sum(value) по day",
+            "expected": {
+              "1": [
+                3,
+                40
+              ],
+              "2": [
+                3,
+                110
+              ]
+            }
+          },
+          {
+            "query": "выбрать строки day=1 AND region=E",
+            "expected_bag": [
+              [
+                1,
+                "E",
+                10
+              ],
+              [
+                1,
+                "E",
+                10
+              ]
+            ]
+          }
+        ],
+        "cost_contract": "Только для независимой арифметической проверки: единица = обработка одной строки при чтении или записи; D→R читает6 и пишет6, итого12. Metadata/planning/candidate generation в этом игрушечном счёте объявлены0, но в реальной оценке не исключаются. Полный scan6, точное pruning одного файла3. Это authored abstract units, не секунды, деньги или аппаратная модель.",
+        "expected_cost_comparisons": "При стартовом D и только3 последующих чтениях region=E: оставить D стоит18; сначала D→R и3 чтения стоит21. При6 таких чтениях: D стоит36; перестройка и чтения стоит30. Если после этого начинаются day filters, преимущества меняются; никаких выводов о неизвестном будущем из этих чисел нет.",
+        "oracle_boundary": "Ответы и числа вычислены из заданных строк/условных единиц независимо от будущего метода. OReO не обязан выбирать конкретный schedule или совпасть с clairvoyant comparator. Проверка bag/schema обязательна даже при меньшей стоимости."
+      },
+      "broader_evaluation_not_replaced_by_toy": "Для вывода ВКР нужны разные самостоятельно фиксированные задачи: частые append с native compaction; повторяемые чтения статического dataset; смена преобладающих предикатов; короткий срок использования, когда подготовка не окупается. Они проверяют разные действия. Не переносить OReO guarantee на первый тип; там сравнивать штатный writer/compaction и отдельно заданный snapshot contract. Production-only данные не обязательны; удобный единственный witness недостаточен для широкого вывода.",
+      "strong_full_same_info_baseline": "Полный OReO + candidate generator + physical writer/reader + эксперт и полный native compaction/adaptive tuning процесс. Те же прошлые запросы, snapshots, schema, допустимые transforms, кандидаты, ресурсы и помощь. Эксперт может построить ровно те же тесты, посчитать полную стоимость и оставить layout. Offline future-aware optimum только отдельно маркированный oracle, не unfair baseline.",
+      "costs_and_preconditions": "Учесть обучение/настройку стека и зависимости, исходные данные, сбор metadata/workload, samples, candidate generation, planning/schedule, initial layout, все rewrite IO/compression, временные/старые файлы и retention, reader execution/fetch, retries/recovery и труд. Раздельно cold full job и повторное использование явно подготовленного состояния.133replay заранее переписывает layout перед query replay, переиспользует directories и масштабирует sample average: не называть это live background swap или полной cold стоимостью.",
+      "independent_checks": "Logical bag/schema сравнение против independently fixed source; query outputs по отдельным expectations, а не совпадению двух вариантов одного writer. Затем полная стоимость/корректное завершение reader tasks. Для real-world snapshot/concurrency/recovery нужны explicit contracts и готовые storage гарантии, не теорема OReO.",
+      "native_fully_sufficient": "Готовый layout стабильно обслуживает workload, либо native compact и обычные проверки полностью решают задачу; эксперт уже учитывает подготовку и полученный материал пригоден. Тогда не требуется новый инструмент: reuse/эмпирический null outcome — допустимый результат ВКР.",
+      "falsifier": "После полного учёта подготовки/использования дополнительная интеграция не меняет решения и не даёт преимуществ либо её поддержка перекрывает выигрыш. Любая потеря/удвоение строк или неверный pruning делает результат непригодным независимо от скорости. Если исследование не выходит за одну условную арифметику, широкая эмпирическая заявка не подтверждена.",
+      "material_readiness": "133pin c1150d01882d4eb3c412b4fb214f553517af6c73 содержит README/params/dependencies/replay. Полный runnable input closure, license grant, working installation, exact paper-study revision и корректность helper writer неизвестны. Эти неизвестности — prerequisites/material limits, не novelty gap; README path mismatch не тема ВКР.",
+      "lineage_distance": "131→132→133 — demand/method/source evidence, не три независимых подтверждения пользы. REVISIT storage/resources и полных cost comparisons ранней карты, а не новое имя Rechunker/SIEVE/PageFlex/RESULTDB. Отличие от123export — физическое размещение до многократного использования, а не только пригодность единственного файла получателя. От текущего SQL/DBeaver plugin требуется substantial data-engineering расширение или standalone reframe; Analyzer.Result не reader data tables. Original130privacy/meaning/owner/learning/wait/budget не закрыты.",
+      "actual_read_scope": "Собственные131/132/133 rawcards прочитаны;131-task-fit-root,132/133root reviews и133 bounded artifact reading прочитаны по storage scope.130 исходная reconciliation/ограничения и123repeat policy сохранены. Другие stream/network overlays не используются как доказательство этой идеи.",
+      "refs": [
+        "131-storage-task-sol.json",
+        "131-task-fit-root.json",
+        "132-storage-method-sol.json",
+        "132-operation-review-root.json",
+        "133-oreo-artifact-sol.json",
+        "133-artifact-reading-root.json",
+        "133-artifact-review-root.json",
+        "130-original-reconciliation-sol.json",
+        "123-lineage-review-root.json"
+      ],
+      "restrictions": "Existing material only. Новых sources, runtime/install/benchmark/private действий и shared edits нет. Записан только этот JSON.",
+      "source_card_file": "evidence/134-data-preparation-option-sol.json"
+    },
+    {
+      "id": "T134-CONTROLLED-STATEFUL-RECONFIGURATION",
+      "title": "Проверяемое изменение размещения работающего потокового процесса",
+      "date": "2026-11-22",
+      "status": "Одна инженерная или эмпирическая постановка; не реализована и не исполнена.",
+      "user_job": "Инженер переносит часть ключей работающего stateful процесса на другой узел и должен закончить переход с правильным состоянием и выдачей результатов, учитывая допустимую остановку и полную стоимость.",
+      "result_artifact": "Воспроизводимый пакет управляемых migration tasks с независимо заданными входами/ожидаемыми outputs и отчёт сравнения полных native workflows; возможен небольшой адаптер запуска. Не новый stream engine и не toy simulator вместо реального перехода.",
+      "local_basis": [
+        "131-stream-task-sol.json и131-stream-reading-root.json: изменение схемы с неопределённым reject/warn target — отдельная задача",
+        "132-stream-method-sol.json и132-primary-reading-root.json/132-operation-review-root.json: physical migration одного logical computation",
+        "133-falcon-artifact-sol.json и133-artifact-review-root.json/133-artifact-reading-root.json: actual pinned source/setup, migration interface closure UNKNOWN",
+        "130-macro-reconciliation-sol.json: L108-STREAM-INCREMENTAL и systems spaces сохранены",
+        "123-lineage-review-root.json: unchanged повтор не новый вклад"
+      ],
+      "borrowed_whole_method": "Falcon Migrate(K,S,D): native dual routing, markers, transfer/catch-up, output filtering и source termination acknowledgment. Эксперт валидирует plans/resources и independently fixed application contract. Иные native checkpoint/stop-resume workflows допустимы при той же task policy.",
+      "old_new": {
+        "old": "Настроить готовый migration mechanism, выполнить переход и смотреть его operational metrics. Это иллюстративный контраст, не наблюдение поведения всех пользователей.",
+        "new_input": "Тот же работающий процесс и physical plan change плюс заранее фиксированные ordered inputs, initial state, expected emissions, допустимая interruption policy и ресурсные ограничения.",
+        "new_action": "Подготовить совместимый реальный native запуск, провести переход, проверить application outputs/state независимо от migration mechanism, затем сопоставить затраты и interruption outcomes целиком.",
+        "new_output": "Завершённый переход и воспроизводимые evidence о соответствии заданному computation; при невозможности setup — явно незавершённый run, не положительная оценка метода.",
+        "delta": "Инженерная связка application-correctness tasks и full-cost comparison. Это известная regression/benchmark composition; нового migration или verification algorithm не установлено. Может оказаться честным reuse/эмпирикой. Missing command/docs133 не создаёт новизны."
+      },
+      "independently_fixed_unexecuted_taskcontract": {
+        "provenance": "Полностью AUTHORED, фиксируется до outputs; не Falcon benchmark или результат запуска.",
+        "computation": "Deterministic per-key sum. Каждое событие (id,key,value) ровно один раз увеличивает sum(key) и выдаёт (id,key,new_sum). Никаких clock/window/late-data/external irreversible effects.",
+        "initial_state": {
+          "A": 0,
+          "B": 0
+        },
+        "ordered_inputs": [
+          [
+            "e1",
+            "A",
+            2
+          ],
+          [
+            "e2",
+            "B",
+            5
+          ],
+          [
+            "e3",
+            "A",
+            3
+          ],
+          [
+            "e4",
+            "A",
+            -1
+          ],
+          [
+            "e5",
+            "B",
+            4
+          ]
+        ],
+        "placement": "Изначально A и B на S. После подтверждённой выдачи e2 запрашивается перенос A на D; поток e3–e5 продолжается. B остаётся на S. Реальные моменты markers не предписаны заранее.",
+        "expected_emissions": [
+          [
+            "e1",
+            "A",
+            2
+          ],
+          [
+            "e2",
+            "B",
+            5
+          ],
+          [
+            "e3",
+            "A",
+            5
+          ],
+          [
+            "e4",
+            "A",
+            4
+          ],
+          [
+            "e5",
+            "B",
+            9
+          ]
+        ],
+        "emission_comparison": "Ровно один output на каждый id; строгий порядок e1<e3<e4 для A и e2<e5 для B. Между разными ключами global output order не требуется. Список выше — reference associations, не требование одного interleaving.",
+        "final_state": {
+          "A": 4,
+          "B": 9
+        },
+        "terminal_condition": "Все пять outputs получены, migration объявлена завершённой native механизмом, последующее состояние относится к требуемому placement A→D/B→S. Если timeout нужен harness, он заранее задаётся как operational observation limit, не выдуманный latency guarantee.",
+        "interruption_policy": "Остановка/очередь в переходе разрешена; drop/duplicate/reordering внутри key запрещены. Никакого invented numeric latency bound. Это позволяет честный checkpoint/stop-resume comparator.",
+        "independence": "Expected sums/order вычисляются непосредственно из фиксированного contract, не из Falcon output или automatically accepted snapshot. Ручная арифметика не является исполнением миграции."
+      },
+      "strong_full_same_info_native_baseline": "Эксперт с полным Falcon/source/framework tooling, теми же keys/inputs/state/oracle/resources и правом tune/review; также complete checkpoint/stop-resume migration, поскольку policy разрешает остановку. Все получают те же independently fixed expectations и оплачивают одинаково учитываемые setup/validation steps. Нельзя сравнивать новый harness с экспертным run без correctness checks.",
+      "native_fully_sufficient": "Эксперт уже имеет regression harness и корректно мигрирует эти keys через native checkpoint/restore. Дополнительный интерфейс/пакет ничего не улучшает. Тогда результат — reuse или эмпирическая граница полезности, не forced rescue feature.",
+      "outcome_cost_falsifier": "Независимо проверять emissions, final state и placement отдельно от interruption duration/resource cost. Полная цена: compatible infrastructure/build, migration command integration, broker/state store, initial data/setup, temporary duplicate traffic/buffers/replay, measurements, verification и maintenance. Не засчитывать toy model test как Falcon migration. Если полный native workflow столь же корректен и не дороже либо tasks не различают meaningful trade-off, преимущества дополнительного artifact не установлены.",
+      "material_readiness": "133 pin a193001e1e087ac26c560544420d19871e824b4d: README, config schema и root Apache2.0 прочитаны; несколько машин/Java11/Maven/Docker/Artemis/Pathstore документированы. Populated migration command/key encoding/current build/независимый output fixture не закрыты. Нужна будущая engineering work, а не новая research claim; сейчас ничего не исполнено.",
+      "boundaries": [
+        "Physical placement сохраняет тот же logical computation; схема/значение operator не меняются.131 drop policy остаётся отдельно и этой ВКР не решена.",
+        "Determinism, broker replay/ack guarantees, recoverable failures и destination catch-up capacity — prerequisites, не доказанные свойства нашей среды.",
+        "Faults могут остановить процесс. No universal exactly-once для внешних действий, latency bound, оптимальное placement или production guarantee."
+      ],
+      "lineage_distance": "L108-STREAM-INCREMENTAL, physical reconfiguration132 и material readiness133. Тестовые expected-output contracts известны; корпус/инженерная интеграция/эмпирика допустимы без нового алгоритма. Самостоятельная systems/testing ВКР; SQL plugin plan/diff опыт лишь частичный asset, stream runtime и distributed harness нужны отдельно. Не новый macro-space.",
+      "own_execution": "Нет новых sources, runtime/traffic/install, private access, participants, prototype или shared edits. Только этот JSON; no winner.",
+      "source_card_file": "evidence/134-stream-reconfiguration-option-sol.json"
+    },
+    {
+      "id": "P134-MAINTAINABLE-PROTOCOL-CONTRACT-TESTS",
+      "title": "Подготовка и сопровождение тестов API-сеансов по изменяемым требованиям",
+      "cycle": 134,
+      "date": "2026-11-22",
+      "status": "Один авторский вариант ВКР и заранее заданный неисполненный контракт. Научная новизна и полезность не установлены",
+      "job_and_result": {
+        "actor": "Команда, сопровождающая API с состоянием и сообщениями сервера",
+        "job": "После изменения требований получить и поддерживать тестовый проект, который проверяет целые взаимодействия, принимает разрешённые варианты и выявляет заданные нарушения.",
+        "result_artifact": "Редактируемая модель требований, transport adapter/driver и обычные native тесты с проверками содержимого, полноты, порядка и завершения. При запуске результатом будут конкретные трассы и verdicts; сейчас ни проект, ни трассы не построены.",
+        "demand_fit": "Bruno8074 в131 непосредственно подтверждает задачу автоматической проверки WebSocket API в pipeline. Сопровождение моделей при эволюции требований — наша более широкая постановка, а не заявленное автором issue требование. Текущий пробел Bruno и массовость спроса не установлены."
+      },
+      "borrowed_whole_methods_and_delta": {
+        "local_origins": [
+          "evidence/131-network-task-sol.json#T131-WEBSOCKET-PIPELINE-VALIDATION",
+          "evidence/132-network-method-sol.json#M132-PRESCRIPTIVE-ONLINE-CONFORMANCE-TESTING",
+          "evidence/133-torxakis-artifact-sol.json#A133-TORXAKIS-PINNED-SOURCE-AND-QUEUE-MODEL"
+        ],
+        "ready_operation": "Prescriptive model → native MBT generation, взаимодействие через adapter и проверка реализаций уже известны из TorXakis. Полноценный k6 script с независимыми assertions и gates также является готовым способом решить задачу.",
+        "old_operation": "Команда вручную сопровождает полный набор native scenarios либо уже поддерживает MBT model и adapter. Это сильная отправная точка, а не handshake-only пример.",
+        "authored_changed_operation": "Из пары старой и новой независимо утверждённых спецификаций команда редактирует нормативные переходы/допустимые наблюдения и привязки к API, затем получает обновлённый native test project и проверяет его на независимо заданных разрешённых и нарушающих реализациях. Старая разрешённая история может намеренно перестать приниматься. Захваченный trace не утверждает новое требование.",
+        "input": "Версии требований, состояния и действия API, допустимая недетерминированность, сообщения и их соответствие abstract actions, reset, правила времени и доступный тестовый SUT.",
+        "action": "Отредактировать модель и adapter, сгенерировать/подготовить проверки целых сеансов готовыми средствами, проверить соответствие ожидаемым outcome и сохранить поддерживаемый проект.",
+        "output": "Изменённые исполняемые тестовые артефакты для следующей версии API; не ещё одна карточка одобрения или журнал предполагаемой корректности.",
+        "contribution": "Инженерная среда подготовки такого проекта и/или эмпирическое исследование стоимости и ошибок сопровождения. Сам переход model→tests уже native; отличающийся алгоритм не заявлен и не обязателен. Пока это конструктивная гипотеза о полном процессе, а не установленная новая операция сверх expert MBT."
+      },
+      "independently_fixed_unexecuted_contract": {
+        "id": "C134-SUBSCRIPTION-CONVERSATION-V1-V2",
+        "provenance": "Полностью AUTHORED здесь до любого исполнения. Не извлечено из Bruno issue, Dropbox, Queue.txs или captured outputs. Это маленький проверяемый пример для более широкой ВКР, не её единственная целевая функция.",
+        "task_owner_requirement": "Одна тестовая подписка на фиксированный topic T. Подписанный клиент получает ровно одно событие на каждый явный Emit. Неподписанный — ни одного. Изменение V2 намеренно вводит ACK-before-EVENT; V1 такого ограничения не имеет.",
+        "finite_domain": {
+          "states": [
+            "OFF",
+            "ON"
+          ],
+          "initial_state": "OFF",
+          "commands": [
+            "Subscribe(r)",
+            "Emit(r,e,A)",
+            "Unsubscribe(r)"
+          ],
+          "request_ids": "r1…r6, уникальные в пределах одной тестовой истории",
+          "event_ids": [
+            "e1",
+            "e2"
+          ],
+          "payload": "A",
+          "scope_limit": "Аутентификация, другие topics, невалидные wire frames, повторные IDs, reconnect и одновременные команды вне этого контракта. Их отсутствие не означает запрет или проверенность."
+        },
+        "all_in_scope_state_command_pairs": [
+          {
+            "state": "OFF",
+            "input": "Subscribe(r)",
+            "required_outputs": [
+              "SubOK(r)"
+            ],
+            "next_state": "ON"
+          },
+          {
+            "state": "ON",
+            "input": "Subscribe(r)",
+            "required_outputs": [
+              "Error(r,ALREADY_SUBSCRIBED)"
+            ],
+            "next_state": "ON"
+          },
+          {
+            "state": "ON",
+            "input": "Unsubscribe(r)",
+            "required_outputs": [
+              "UnsubOK(r)"
+            ],
+            "next_state": "OFF"
+          },
+          {
+            "state": "OFF",
+            "input": "Unsubscribe(r)",
+            "required_outputs": [
+              "Error(r,NOT_SUBSCRIBED)"
+            ],
+            "next_state": "OFF"
+          },
+          {
+            "state": "OFF",
+            "input": "Emit(r,e,A)",
+            "required_outputs": [
+              "EmitOK(r)"
+            ],
+            "next_state": "OFF"
+          },
+          {
+            "state": "ON",
+            "input": "Emit(r,e,A)",
+            "required_outputs": [
+              "EmitOK(r)",
+              "Event(T,e,A)"
+            ],
+            "next_state": "ON"
+          }
+        ],
+        "multiplicity_and_order": "Каждый указанный output требуется ровно один раз, с точными ID/payload; других outputs в окне наблюдения быть не должно. Для двух outputs Emit при ON в V1 разрешены оба порядка; в V2 только EmitOK перед Event. Между commands порядок последовательный.",
+        "time_and_no_output": {
+          "deadline_ms": 500,
+          "definition": "Все required outputs должны быть полностью получены driver не позднее500ms после завершения отправки command, по monotonic clock. Отсутствующий ответ — нарушение независимо от того, вызывался ли callback/check.",
+          "quiet_window_ms": 500,
+          "quiet_rule": "После получения всех required outputs driver ещё500ms наблюдает отсутствие любых дополнительных сообщений и только затем посылает следующий command. В исходном OFF после reset также требуется500ms без сообщений.",
+          "boundary": "Это явно выбранный нормативный предел контролируемой задачи, не взятый из transport timeout или TorXakis. Конечное quiet window не доказывает отсутствие сообщений навсегда."
+        },
+        "reset_and_async_conditions": "Перед каждой историей контролируемый reset очищает подписку, очереди и все pending emission jobs; открывается новая session, старые frames не могут перейти в неё. Команды не pipeline: следующая начинается после required outputs и quiet window. Только порядок ACK/EVENT внутри одного Emit может различаться по V1. Если reset, часы, полнота capture или тестовая среда не подтверждены, результат INCONCLUSIVE, а не application FAIL/PASS.",
+        "allowed_examples": [
+          {
+            "id": "C134-ALLOW-V1-EVENT-FIRST",
+            "version": "V1",
+            "steps": [
+              "Subscribe(r1) → SubOK(r1)@20ms",
+              "Emit(r2,e1,A) → Event(T,e1,A)@10ms, EmitOK(r2)@30ms",
+              "Unsubscribe(r3) → UnsubOK(r3)@20ms",
+              "Emit(r4,e2,A) → EmitOK(r4)@20ms, без Event"
+            ],
+            "expected": "PASS только при соблюдении всех quiet windows и reset; времена отсчитываются заново от своего command"
+          },
+          {
+            "id": "C134-ALLOW-V2-ACK-FIRST",
+            "version": "V2",
+            "difference_from_previous": "Во втором шаге EmitOK(r2)@10ms, затем Event(T,e1,A)@30ms; остальные шаги те же",
+            "expected": "PASS при тех же общих условиях"
+          },
+          {
+            "id": "C134-ALLOW-DEFINED-ERRORS",
+            "version": "V1 и V2",
+            "steps": [
+              "Unsubscribe(r1) из OFF → Error(r1,NOT_SUBSCRIBED)@20ms",
+              "Subscribe(r2) → SubOK(r2)@20ms",
+              "Subscribe(r3) из ON → Error(r3,ALREADY_SUBSCRIBED)@20ms"
+            ],
+            "expected": "PASS при quiet windows; некорректная для состояния команда имеет явно требуемый error, а не пропущена в модели"
+          }
+        ],
+        "known_violations_fixed_before_execution": [
+          {
+            "case": "Emit при ON: приходит EmitOK, но Event не приходит до500ms",
+            "expected": "FAIL: missing required output"
+          },
+          {
+            "case": "Emit при ON: два одинаковых Event в пределах наблюдения",
+            "expected": "FAIL: multiplicity"
+          },
+          {
+            "case": "После подтверждённого Unsubscribe следующий Emit при OFF порождает Event",
+            "expected": "FAIL: unexpected output"
+          },
+          {
+            "case": "Event имеет другой payload/ID или ACK содержит чужой request ID",
+            "expected": "FAIL: content/correlation"
+          },
+          {
+            "case": "Первый required output появляется только на650ms",
+            "expected": "FAIL: explicit deadline"
+          },
+          {
+            "case": "История C134-ALLOW-V1-EVENT-FIRST оценивается по V2",
+            "expected": "FAIL только в V2: intentional requirement delta; та же история разрешена V1"
+          }
+        ],
+        "modeling_guard": "Все шесть state-command pairs внутри domain заданы. Требуемые отказы задаются явными Error outputs; нельзя заменить их отсутствием input transition. Возможность выразить данный timed contract в выбранной версии TorXakis не проверена: timestamps/complete-session checks может потребоваться реализовать в driver/adapter либо native k6. Это входит в работу и в baseline, а не предполагается готовым свойством engine."
+      },
+      "comparison_and_check": {
+        "strong_same_info_whole_baseline": "Эксперт с готовым native MBT engine, editor, transport adapter и независимым contract; либо эксперт с полным k6 test project, assertions, expected-message counters, timers, reset и корректными thresholds/exit gates. Оба получают обе версии требований, примеры, нарушения, среду и полный бюджет подготовки. Им разрешено пользоваться тем же driver/timestamp capture и менять модели/скрипты обычными средствами.",
+        "native_fully_sufficient_countercase": "Команда уже ведёт такой MBT project или короткий полный k6 suite; правка V1→V2 понятна и обычные проверки ловят её. Новый интерфейс/adapter не нужен, если не улучшает наблюдаемый полный результат. Рекомендовать reuse — допустимый вывод.",
+        "independent_outcome": "Заранее зафиксированный contract проверяется другим автором и задаёт expected verdicts. Будущие controlled реализации разрешённых и нарушающих вариантов могут проверять не только примеры, но и тестовые артефакты на независимых историях. Известные примеры не являются доказательством полноты, social truth или эмпирической эффективности.",
+        "primary_empirical_question": "С какой полной стоимостью и какими ошибками команда сохраняет независимые behavioral requirements в исполняемых тестах после нескольких разных изменений API? Нельзя заменить это числом сгенерированных шагов или успешным handshake.",
+        "full_costs": [
+          "Уточнение и независимая проверка требований; создание модели и mapping.",
+          "Сборка и проверка solver/runtime, adapter, wire codecs, timestamps/capture, reset и тестовой среды.",
+          "Подготовка/изменение тестов, generation/run time, infrastructure и разбор ложных verdicts.",
+          "Обучение, review, поддержка при эволюции API и сопровождение двух инструментов при миграции из Bruno."
+        ],
+        "falsifier": "При одинаковой информации и полном учёте затрат native MBT/adapter или full k6 workflow сохраняет требования столь же корректно и с сопоставимыми усилиями, либо предложенный способ ухудшает false-PASS/false-FAIL и сопровождение. Тогда исследуемый инструмент не имеет заявленного преимущества; reuse или эмпирический нулевой результат остаются легитимны."
+      },
+      "lineage_distance_and_materials": {
+        "lineage": "Testing/fuzzing107 и131–133; общие formal models127Quint и controlled-evaluation130. Это substantial reuse одного outcome, не новая большая семья и не новая генерация тестов. Повтор123 допустим здесь за счёт конкретного независимо фиксированного контракта и результата сопровождения, а не переименования карточки.",
+        "sql_distance": "Самостоятельная ВКР testing/devtools; текущие SQL/RelNode advice, preview и Undo не предоставляют protocol engine, transport adapter и application requirements. Принудительной интеграции в DBeaver нет.",
+        "available": "В131 прочитаны issue и k6 docs;132 — historical TorXakis method/example;133 — pinned README, root license и literal Queue model. Контракт C134 — новый authored material, независимо заданный до исполнения.",
+        "not_established": "Работающая сборка, WebSocket adapter, соответствие timed semantics, testserver и измерения людей/пользы не установлены. Queue overflow guard не исправлялся и не является поводом для этой ВКР. Current repo pin не приравнивается к study revision2019."
+      },
+      "actual_read_scope": [
+        "131–133 собственные rawcards: перечитаны relevant task/workflow/contract/readiness fields; общий stdout частично truncated, не выдаётся за новый полный source audit",
+        "evidence/123-lineage-review-root.json: repeat_policy и whole-workflow boundaries",
+        "evidence/131-network-reading-root.json: checks/thresholds и expected complete exchange",
+        "evidence/132-operation-review-root.json и132-primary-reading-root.json: TorXakis scope/assumptions",
+        "evidence/133-artifact-reading-root.json и133-artifact-review-root.json: literal model и readiness",
+        "thesis-landscape-130.json: whole_map_corrections, существующие outcomes не объявлены закрытыми"
+      ],
+      "new_primary_urls": [],
+      "execution": "UNEXECUTED. Не создавались model/script/server, не запускались генерация, solver, API, traffic или user study. Предыдущие эксперименты074 не являются выполнением C134.",
+      "stop": "Один вариант, без поиска источников, runtime, installs, private data, главного проекта и shared-map edits. Это текущий этап дизайна, не постоянный запрет на дальнейшую изолированную проверку.",
+      "source_card_file": "evidence/134-protocol-test-option-sol.json"
+    }
+  ],
+  "review": "evidence/134-option-review-root.json",
+  "full_landscape": "thesis-landscape-130.json",
+  "new_primary_urls": [],
+  "executed": false,
+  "selected": false,
+  "novelty_established": false
+}

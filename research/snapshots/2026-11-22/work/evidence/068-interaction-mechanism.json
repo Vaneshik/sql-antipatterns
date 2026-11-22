@@ -1,0 +1,68 @@
+{
+  "cycle": 68,
+  "date": "2026-11-22",
+  "track": "Constructive task-understanding interaction",
+  "status": "one donor materially read; adaptation unimplemented and untested",
+  "retained_task": "062: научиться самостоятельно читать этапы SQL и переносить понимание на новый запрос.067 accessibility is a separate constraint, not established demand for this teaching activity.",
+  "dedup": {
+    "checked": "rg numbered evidence for Betty/teachable agent/learning by teaching/self-explanation; read054-transfer-interaction.json and retained062/065/067 boundaries.",
+    "result": "No named donor hit found. Prediction/feedback062, visual explanations QueryVis/SQLTutor/I-Rex and independent judgment054 overlap. No global prior-art completeness claim.",
+    "mechanical_difference": "Не просто задержать готовый совет, угадать один ответ или изменить желаемую выдачу. Ученик задаёт исполняемую модель своих связей; последующие ответы системы следуют этой модели. Меняется mental model, не SQL пользователя и не строки базы."
+  },
+  "primary_donor": {
+    "title": "Learning by Teaching: A New Agent Paradigm for Educational Software",
+    "authors": "Gautam Biswas, Daniel Schwartz, Krittaya Leelawong, Nancy Vye and TAG-V",
+    "url": "https://aaalab.stanford.edu/assets/papers/2005/Learning_by_teaching_a_new_agent_paradigm.pdf",
+    "identity": "Author-hosted Stanford manuscript,33PDF pages. Bibliographic search identifies Applied Artificial Intelligence19:363–392(2005), DOI10.1080/08839510590910200; publisher online date2007 is not a new2007 experiment. No code/product availability inspected.",
+    "read_scope": "PDF text, zero-based web pages8–12: teach/query/quiz, reasoner and example;13–14: quiz-local patching;18–20: study procedure and transfer limits. Human PDF numbering is index+1. Page9 screenshot timed out; no full visual inspection claim.",
+    "actual_mechanism": "Ученик создаёт concept map; Betty выводит ответы из обученной карты и объясняет цепь. Учительский агент сравнивает с экспертной картой и даёт graded hints после quiz. Вводимые связи имеют заданную семантику; это не unrestricted NL reasoning.",
+    "concrete_source_example": "Карта river ecosystem; qualitative question о влиянии роста bacteria на animals. Reasoner обходит связи и комбинирует входы, explanation раскрывает пути по частям.",
+    "evaluation_scope": "Вторая study: три группы по15 школьников, одинаковые ресурсы,6занятий; отложенный transfer на новый nitrogen-cycle domain. Во время transfer были ресурсы и feedback правильности quiz, поэтому это не полностью unaided closed-book test. Donor cautions that learners can optimize local quiz answers instead of overall understanding.",
+    "no_transfer_of_claim": "Ни числа эффекта, ни польза persona, ни результат для SQL-взрослых из этого не следуют. Заимствуем цикл learner model→system behavior→revision, не qualitative causal algebra."
+  },
+  "authored_interaction": {
+    "name": "Teach a bounded SQL reading model, then inspect its consequences",
+    "origin": "AUTHORED SQL adaptation, not a donor SQL feature, implemented product or original issue request",
+    "input": "Один поддержанный nonrecursive SELECT, schema и небольшие фиксированные данные; список допустимых этапов/терминов; independently fixed reference results/reading rubric. Задание явно учебное; исходный SQL остаётся неизменным.",
+    "user_system_actions": [
+      "Ученик задаёт для этапов входные наборы строк, grouping keys и источники выходных выражений в ограниченной форме teaching recipe. Это его предположение, не извлечённый системой факт.",
+      "Система отвечает на фактические вопросы или выполняет ограниченный trace строго по этой recipe и показывает использованные связи. Исправленная эталонная модель не подставляется скрыто.",
+      "Независимый checker показывает расхождение с зафиксированным SQL/fixture oracle, при необходимости раскрывая один reference step. Ученик меняет свою recipe и проверяет другое следствие.",
+      "Итог — запись student model, consequences и revisions. Проверка навыка проводится на другом запросе без taught model/viewer. Успешное обучение агентом исходного quiz не является transfer outcome."
+    ],
+    "output": "Проверяемое расхождение между заявленным пониманием и его последствиями, а не ещё одно готовое summary или автоматический SQL repair.",
+    "conservative_behavior": "Если recipe выходит за объявленную грамматику, система отказывает как учебный simulator, а не объявляет SQL неверным. Модель учит только поддержанной relational/dataflow семантике; оптимизированный physical order не выдаётся за обязательный SQL evaluation order.",
+    "accessibility_limit": "Recipe может быть текстовой/клавиатурной, но этот artifact не устанавливает screen-reader usability; не используем067 как прямой спрос на роль teaching agent."
+  },
+  "contrasting_authored_scenarios": [
+    {
+      "origin": "AUTHORED illustration, not source case or executed test",
+      "situation": "SELECT name FROM employees WHERE department = 'sales'. Ученик уже правильно объясняет фильтр и projection.",
+      "native_enough": "Доступный SQL, result preview и простой step viewer достаточны. Конструирование student model добавит friction без продемонстрированной необходимости.",
+      "expected_role": "Контроль потолка/затрат, не positive intervention claim."
+    },
+    {
+      "origin": "AUTHORED illustration, not source case or executed test",
+      "situation": "SELECT department, COUNT(*) FROM employees WHERE active = TRUE GROUP BY department. Ученик говорит, что COUNT берёт все исходные rows, хотя correctly identifies active-filter output.",
+      "why_interaction_might_matter": "В recipe COUNT input ошибочно привязан к base rows. Faithful model следствия расходятся с reference filtered groups. Ученик должен связать уже названные им этапы, а не только прочитать правильный итог.",
+      "boundary": "Ordinary explicit self-explanation плюс hand trace с теми же данными может давать ровно тот же эффект. Role reversal — проверяемая pedagogical adaptation, не доказанная новая inference."
+    }
+  ],
+  "strong_same_information_comparison": {
+    "main": "Те же SQL, fixtures, операции, вопросы, результаты/feedback и время: native step viewer + явное самостоятельное объяснение/ручной trace. Нельзя сравнивать с пассивным текстом без equivalent practice.",
+    "component_control": "Тот же редактируемый simulator без персонажа/teaching framing отделяет пользу model execution от социальной роли агента. При равенстве reuse plain simulator, не строить agent framework.",
+    "acquisition_cost": "Создание reference fixture/rubric, обучение recipe language и проверка unsupported случаев входят в effort, а не считаются бесплатными."
+  },
+  "outcome_and_falsifier": {
+    "unit": "Learner + training SQL + independently fixed new-query reading task; no participants recruited here.",
+    "primary": "Правильность самостоятельного объяснения/предсказания нового SQL при фиксированном времени без simulator; отдельно подготовка, когнитивные ошибки и задержка. Retention — отдельный outcome, не заявлен.",
+    "legitimate_oracle": "Авторские задания/rubric допустимы, если фиксированы независимо от proposed outputs и проверяют нужный навык. Course author oracle065 valid but construction tasks alone do not establish reading-transfer fit.",
+    "falsifier": "При одинаковом practice/feedback native self-explanation/manual trace не хуже по transfer и дешевле; либо улучшен только исходный quiz/model и не новый запрос. Тогда самостоятельного contribution не показано.",
+    "missing": [
+      "Обоснованный поддержанный student-model language и fidelity reference.",
+      "Независимые new-query reading tasks/rubrics, participants и matched prior knowledge.",
+      "Наблюдение реальной need роли обучения агента;062 historical reading demand этого не утверждает."
+    ]
+  },
+  "scope_and_disposition": "Это новая для project постановка взаимодействия, а не глобально новый learning method. Learning-by-teaching и editable models уже известны; возможен только bounded SQL adaptation/empirical result. RelNode/source binding могут помочь reference mapping, но student model/fixture executor и учебный UI отсутствуют. No implementation, runtime, user study, framework, winner or automatic follow-up; shared maps/state/report unchanged."
+}

@@ -1,0 +1,132 @@
+{
+  "cycle": 84,
+  "task": "One primary method for representing program changes; bounded breadth transfer, not an implementation plan.",
+  "status": "COMPLETE_SOURCE_SCREEN_NO_RUNTIME",
+  "work": {
+    "title": "A Novel Refactoring and Semantic Aware Abstract Syntax Tree Differencing Tool and a Benchmark for Evaluating the Accuracy of Diff Tools",
+    "authors": [
+      "Pouria Alikhanifard",
+      "Nikolaos Tsantalis"
+    ],
+    "method_name": "RefactoringMiner 3.0 AST differencing",
+    "final_publication": {
+      "venue": "ACM Transactions on Software Engineering and Methodology",
+      "volume": 34,
+      "issue": 2,
+      "article": 40,
+      "date": "2025-02",
+      "doi": "10.1145/3696002",
+      "metadata_source": "https://users.encs.concordia.ca/~nikolaos/publications.html",
+      "verification_scope": "Author publication entry and BibTeX exposed by primary-page search result; direct full-page open timed out."
+    },
+    "actually_read_version": {
+      "url": "https://arxiv.org/html/2403.05939v2",
+      "metadata_url": "https://arxiv.org/abs/2403.05939",
+      "v1_submitted_utc": "2024-03-09 15:32:41",
+      "v2_submitted_utc": "2024-08-23 10:04:27",
+      "publication_status_in_metadata": "Accepted for TOSEM",
+      "boundary": "The detailed method read is the 2024 v2 preprint of a paper published in 2025. Its placeholder manuscript header is not the final journal date."
+    },
+    "read_scope": [
+      "Section 3.2 statement matching: context-sensitive ordering, multi-mappings, call-site scope and conflicting mappings.",
+      "Section 3.3 mapping declarations/statements and refactoring-specific mappings; Algorithm 1 inputs, construction and conflict priority.",
+      "Sections 4.1–4.4 dataset, tool comparability and mapping-oracle construction; Section 5.6 evaluation measures; Sections 5.11–5.12 limitations and threats."
+    ],
+    "route_limits": [
+      "Direct author PDF and publication-page opens timed out; DOI route was inaccessible. The arXiv HTML method and evaluation were accessible.",
+      "No repository, implementation, benchmark instances or source commits were audited or executed."
+    ],
+    "artifact_visibility": {
+      "tool_url": "https://github.com/tsantalis/RefactoringMiner",
+      "observation": "Paper advertises public tool/API and benchmark links; visibility is not verified installation or executable material readiness."
+    }
+  },
+  "source_method": {
+    "input": "Matched Java declarations and statement pairs, plus detected refactorings and their specific mappings.",
+    "operations": [
+      "Use surrounding context and call-site scope in statement matching.",
+      "Permit many-to-one or one-to-many mappings for extracted or inlined duplicate code.",
+      "Build subtree mappings and prioritize refactoring-specific mappings over conflicting ordinary mappings."
+    ],
+    "output": "AST correspondence set; not a semantic-equivalence proof.",
+    "concrete_example": "Extracting duplicated fragments into one method motivates many-to-one correspondences rather than a forced one-to-one match.",
+    "semantic_boundary": "Semantic awareness concerns Java node roles and refactoring mechanics, not SQL denotation or business intent.",
+    "evaluation": "Author-validated mappings for 800 Defects4J bug-fix cases and 188 refactoring commits; the latter selected one- or two-file changes. Precision/recall measure correspondence accuracy. Fine-grained comparisons require compatible AST generators.",
+    "limits": "Validators are coauthors; repeated constructs and restructured conditionals remain difficult. This is Java mapping evaluation, not diagnostic identity, suppression safety or adoption utility."
+  },
+  "dedup": {
+    "checked_local_materials": [
+      "evidence/043-fix-mining-priorart.json",
+      "evidence/054-transfer-software.json",
+      "evidence/052*",
+      "evidence/068*",
+      "evidence/081*",
+      "breadth and thesis maps"
+    ],
+    "known_overlap": "RefactoringMiner/RefMerge donor family was already present in 054; REVISAR/GumTree edit representation was read in 043. This is a new detailed reading of this exact method locally, not a newly discovered family or global novelty.",
+    "discovery_not_selected": "DIFFFIX was only a metadata/abstract lead. It is not a second materially read work or evidence for this card."
+  },
+  "authored_transfer": {
+    "id": "T84-DIAGNOSTIC-CORRESPONDENCE",
+    "user_job": "Внедрять анализатор в существующую кодовую базу, различая продолжение согласованного старого долга и новые предупреждения после изменений.",
+    "demand_anchor": {
+      "url": "https://github.com/astral-sh/ruff/issues/1149",
+      "local": "evidence/082-developer-needs.json",
+      "scope": "Historical gradual-adoption request and discussion. It grounds the task, not measured harm or a claim about today’s missing Ruff functionality."
+    },
+    "prior_local_framing": "evidence/083-adoption-recomputation-opportunities.json",
+    "concrete_changed_operation": "Строить отношение между прежними и новыми предупреждениями через соответствия их узлов и контекста. При размножении или слиянии узлов выдавать неоднозначный перенос для решения по явной политике, вместо автоматического копирования исключения на каждый похожий фрагмент.",
+    "input": [
+      "Old/new source versions and structured findings with rule identity and bound source nodes.",
+      "Explicit adoption policy defining what counts as continuing debt, new occurrence, or accepted exception.",
+      "Candidate correspondences and refactoring evidence; uncertain bindings remain explicit."
+    ],
+    "steps": [
+      "Obtain candidate AST correspondences using an existing mapper and supported language-specific roles.",
+      "Join finding anchors to those correspondences, retaining one-to-many, many-to-one and conflicting alternatives.",
+      "Check whether the declared debt policy permits continuation; mapping evidence and diagnostic applicability are separate obligations.",
+      "Produce a candidate correspondence record and unresolved decisions, without silently propagating suppressions."
+    ],
+    "resulting_artifact": "Old/new finding relation with provenance, ambiguity and policy disposition; an adoption-review artifact rather than a new warning rule.",
+    "authored_contrast": [
+      {
+        "situation": "A previously accepted fragment moves without relevant contextual change.",
+        "potential_action": "Offer continuation under the explicit policy, with the correspondence visible."
+      },
+      {
+        "situation": "One accepted fragment is copied into two locations with different consumers.",
+        "potential_action": "Do not infer that both copies inherit the exception; present the split and ask which occurrence, if any, qualifies under policy."
+      }
+    ],
+    "distinguishing_condition": "Multi-mapping changes the decision domain only where the debt policy distinguishes moved, copied and context-changed occurrences. A correspondence diagram alone is not an improvement.",
+    "research_question": "Может ли явная обработка неоднозначных соответствий уменьшить ошибочный перенос исключений и ложную очередь новых предупреждений при сопоставимой цене разбора?",
+    "strong_same_information_baseline": [
+      "Native new-code/baseline gates, exact-fingerprint matching and ordinary AST mapping, combined with the same explicit adoption policy. Sonar already supplies configurable new-code boundaries and quality gates.",
+      "For workflow evaluation, an expert gets the same old/new findings, mapping evidence and policy. Any gain must concern task errors or effort, not privileged access to correspondence data.",
+      "For algorithm comparison, use the ready refactoring-aware mapper itself where applicable; compare a proposed policy layer separately from mapper quality."
+    ],
+    "evaluation_unit": "One version transition with independently specified old/new finding identity and policy outcomes. Controlled author-specified tasks are legitimate if fixed before proposed outputs; naturally occurring transitions may complement them.",
+    "primary_outcome": "False transfer of accepted/suppressed status at a stated coverage and review-effort budget; false new-warning churn and abstention reported separately.",
+    "falsifier": "Native gates plus simple matching and the same policy achieve equivalent decisions and effort, or the mapping layer increases false grandfathering. Then reuse the existing workflow rather than claim a new method.",
+    "needed_later": [
+      "Independent identity/policy specifications for version transitions; AST similarity is not their oracle.",
+      "Cost accounting for obtaining correspondences, resolving ambiguity and maintaining adoption policy.",
+      "Language-specific binding and applicability rules before transferring a Java method to SQL."
+    ],
+    "project_reuse_and_distance": "Current RuleResult/source highlights and original/candidate plans can supply anchors and presentation. Cross-version repository findings and an adoption-policy state are additional inputs. RefactoringMiner’s Java support does not automatically map Calcite SQL nodes; a standalone adoption study is also possible.",
+    "contribution_status": {
+      "ready_method": "Refactoring-aware AST mapping is existing work.",
+      "possible_engineering": "Attach explicit adoption-policy decisions to multi-mapped diagnostic anchors.",
+      "possible_empirical": "Evaluate correctness/effort of that operation against the same-information native/manual workflow.",
+      "algorithmic_novelty": "Not established; no new matching algorithm proposed."
+    }
+  },
+  "execution_boundary": {
+    "new_primary_methods_read": 1,
+    "implementation": false,
+    "tool_or_benchmark_execution": false,
+    "fixture_or_corpus_audit": false,
+    "winner_selected": false,
+    "shared_state_or_report_edited": false
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "131-STREAM-TASK-SOL",
+  "title": "Изменить upstream-схему, сохранив осмысленную работу CDC-процесса с входящим sink",
+  "date": "2026-11-22",
+  "scope": "Один public report и один official ready workflow; без runtime, installs, code audit и shared edits.",
+  "dedup": {
+    "checked": "130 macro row L108-STREAM-INCREMENTAL и rg exact28094/auto.schema.change/docs route по sources/evidence. Exact issue и новый pinned docs route ранее не найдены.",
+    "lineage": "Сохранена исходная streaming/incremental семья, известные Flink/Pinot workflows. Это schema transition при продолжающемся изменении данных, не cache freshness/SIEVE, Ply events, Daikon inference или MARTE replay. Связь с field identity/schema evolution известна; не новая macro-family."
+  },
+  "primary_task": {
+    "url": "https://github.com/risingwavelabs/risingwave/issues/28094",
+    "title": "auto.schema.change drops a CDC table column that an incoming sink writes, silently discarding the sink’s values",
+    "kind": "Первичный developer report с авторским воспроизведением; не независимый наш run и не интервью end-user.",
+    "created_at": "2026-11-19T21:19:29Z",
+    "updated_at": "2026-11-19T21:19:40Z",
+    "state_at_fetch": "open; 0 comments, fetched2026-11-22",
+    "read_scope": "Полное issue body/metadata и пустой comments result через GitHub connector. Linked20277/codepaths не открывались; объяснение внутренней причины остаётся атрибуцией reporter.",
+    "version_reported": "main at5d7a0e1194, MySQL8.0, local risedev deployment. Не проверено на всех releases.",
+    "actual_action": "Разработчик соединяет MySQL CDC table с внутренним входящим sink, затем удаляет upstream column b и продолжает вставки в sink source.",
+    "reported_outcome": "До изменения target содержит b; после DROP b в target остаются id/a, новый sink row теряет b=4, хотя stored sink SQL всё ещё выбирает b. Reporter приводит setup, SELECT outputs и logs.",
+    "desired_outcome": "Не допускать незаметного отбрасывания значений: reporter оставляет два решения на выбор — отклонить конфликтующее изменение или применить его с предупреждением/event log, называющим sink. Одна окончательная политика ещё не утверждена.",
+    "status_limit": "Open report не доказывает текущую общую product gap, принятую причину или отсутствие иных средств. Fix/PR/runtime не проверялись."
+  },
+  "ready_workflow": {
+    "url": "https://github.com/risingwavelabs/risingwave-docs/blob/d97b128e4103aa98b2f02887beb03d9ef3ba499f/ingestion/sources/mysql/mysql-cdc.mdx",
+    "repo_commit": "d97b128e4103aa98b2f02887beb03d9ef3ba499f",
+    "blob_sha": "e63cb4e4d367e1867e0c8bcc2d99370f497de417",
+    "read_scope": "Connector returned full file; substantively read prerequisites/connect/parameters, Examples, Auto schema change and Monitor direct CDC. Type mapping/dbt incidental, no linked setup pages read.",
+    "native_operation": "Настроенный MySQL → shared CDC source → keyed RisingWave tables → upstream schema change → DESCRIBE и progress/offset inspection. Документированы literal CREATE examples и наблюдение добавленных столбцов.",
+    "contract": "auto.schema.change включает ADD COLUMN с constant default и DROP COLUMN; помечено premium. snapshot=false пропускает historical backfill; progress проверяется internal state и сравнением binlog offsets. Это не гарантия сохранения каждой downstream операции.",
+    "prerequisites": "Доступный MySQL/RisingWave, upstream configuration/privileges, connectivity и feature entitlement; детали linked prerequisites не переаудированы. Никакого текущего setup/run нет.",
+    "coverage_limit": "Читаемый end-to-end ingestion/change/inspection route готов. Защита именно входящего sink в этом scope не установлена; нельзя вывести feature absence из неполного чтения. Offset advancement не подтверждает сохранность b."
+  },
+  "input_action_output": {
+    "input": "До/после upstream DDL, CDC и incoming-sink definitions, column bindings, independently chosen drop policy, relevant offsets и expected rows.",
+    "action": "Эксперт определяет зависимые записи/потребителей, выбирает native согласованный migration sequence и проверяет схему, данные и сообщения после изменения. При конфликте применяет заранее выбранное reject либо explicit-warning поведение.",
+    "output": "Завершённое контролируемое изменение streaming pipeline с проверенным выбранным outcome; не только successful DDL или advancing offset.",
+    "source_vs_authored": "Источник просит устранить silent loss и предлагает две политики. Полная подготовка migration/check sequence выше — авторская широкая постановка, не дословный запрос на новый IDE/planner.",
+    "contribution_status": "Инженерный migration/testing workflow или эмпирическое сравнение полного процесса. Native expert/manual dependency check может полностью покрыть задачу; новый алгоритм не заявляется."
+  },
+  "whole_same_info_native_expert_baseline": "Полный RisingWave/MySQL native source/table/sink/DDL, catalog definitions, logs/internal progress tools, обычные независимые regression checks и эксперт с теми же данными, выбранной политикой и правом менять порядок миграции/схему. Не сравнивать с одним CREATE SOURCE или мониторингом offset без проверки target values.",
+  "independent_desired_outcome": "Reporter outputs дают внешнюю спецификацию наблюдаемой проблемы, но альтернативы reject/warn не единый owner target. Перед будущим сравнением независимо фиксируется одна допустимая политика, ожидаемые rows/schema/diagnostics и проверка непропавших разрешённых значений. Source setup пригоден как публичный authored reproduction route; среда, feature access и результат не воспроизведены нами.",
+  "costs_falsifier": "Учитывать подготовку среды/feature access, разбор upstream и incoming dependencies, согласование drop policy, остановку/перестройку/backfill при необходимости, validation, downtime и сопровождение. Если native expert с теми же требованиями уже завершает изменение столь же надёжно и дешевле, отдельный инструмент не нужен. Счётчик offsets/отсутствие error само по себе не outcome oracle.",
+  "project_distance": "Близко к database tooling, но текущий selected-query Analyzer не установлен как streaming migration orchestrator. Новые inputs — upstream DDL history, active CDC/sink graph и explicit owner policy. No forced SQL plugin integration.",
+  "new_urls_actually_read": [
+    "https://github.com/risingwavelabs/risingwave/issues/28094",
+    "https://github.com/risingwavelabs/risingwave/issues/28094#comments",
+    "https://github.com/risingwavelabs/risingwave-docs/blob/d97b128e4103aa98b2f02887beb03d9ef3ba499f/ingestion/sources/mysql/mysql-cdc.mdx"
+  ],
+  "discovery_only": [
+    "GitHub issue searches: apache/flink-kubernetes-operator upgrade/state and apache/flink savepoint searches returned no matches; risingwave alter/materialized top3 returned28094 plus28139/27378; only28094 selected.",
+    "Web search returned official tutorial/blog/assistant and release-note snippets; not read as ready method. Guessed docs URL inaccessible, guessed repository path404.",
+    "GitHub tree metadata at pinned commit used only to locate correct mysql path."
+  ],
+  "execution": "No SQL, engine, schema mutation, install, private access, source audit, participants or shared state edits."
+}

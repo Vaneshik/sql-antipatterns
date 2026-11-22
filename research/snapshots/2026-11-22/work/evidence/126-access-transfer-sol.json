@@ -1,0 +1,75 @@
+{
+  "id": "X126-TASK-SCOPED-PHYSICAL-INSPECTION",
+  "cycle": 126,
+  "date": "2026-11-22",
+  "title": "Задание управляет физическим исследованием: запросить нужный признак и закончить сортировку",
+  "status": "AUTHORED_UNEXECUTED_ENGINEERING_OR_EMPIRICAL_TRANSFER; REUSE_POSSIBLE",
+  "local_origins": [
+    "evidence/124-access-operation-sol.json",
+    "evidence/125-touchscribe-artifact-sol.json",
+    "evidence/122-learning-access-tasks-sol.json",
+    "evidence/123-access-design-sol.json",
+    "evidence/121-macro-reconciliation-sol.json#/rows/11"
+  ],
+  "actual_read_scope": "Только существующие124source-operation/study/transfer,125actual-readiness и123changed-operation повторно прочитаны;121/122 retained boundaries. Новых primary sources/code/artifacts не открывалось.",
+  "what_is_already_native": "TouchScribe уже поддерживал исследование, сравнение, сортировку и выбор предметов. Поэтому само слово «сортировка» не новый task/output. Gesture-driven selection, state feedback, descriptions, VQA и interruption priorities — исходный метод. Готовый OCR/VQA с экспертом может полностью выполнить задачу.",
+  "old_operation": {
+    "input": "Видеопоток физических объектов, распознанные hand/object states и optional speech question.",
+    "action": "Gesture/flip выбирает target/keyframe и вид описания; пользователь сам задаёт нужный VQA и удерживает ход задания.",
+    "output": "Descriptions и завершённое человеком различение/сортировка/выбор; не только speech transcript.",
+    "assumption": "Для выполнения задания пользователь вручную связывает сменяющиеся target/hand states, вопросы и критерии результата. Paper не доказывает отсутствие иных native task controls."
+  },
+  "new_operation_hypothesis": {
+    "input": "Те же permitted objects/frames + доступный редактируемый task recipe: нужные признаки, явно заданные правила сортировки, разрешённый outcome «не определено» и способ указать текущий предмет. Если нужно сохранение identity при смене рук — отдельные различимые тактильные метки/слоты и явно подтверждённая привязка, доступные обеим сравниваемым процедурам.",
+    "steps": [
+      "Пользователь выбирает предмет/роль. Система сообщает именно perceived target/state; left/right hand не объявляется persistent object identity. При потере привязки запрашивается повторное указание, а не угадывается совпадение.",
+      "Task recipe определяет следующий недостающий признак и выдаёт доступный конкретный запрос, например прочитать тип чернил. Пользователь может использовать готовый gesture/VQA, повторить вопрос или изменить recipe. Это переход от gesture→общий тип descriptions к task state→нужный information request.",
+      "После явно привязанного ответа обычное supplied rule вычисляет следующий вариант действия. Если ответ противоречив/неполон, предмет остаётся нерешённым; красивый model caption не превращается в authoritative label.",
+      "Пользователь перемещает предмет в нужный контейнер и продолжает с другим. Если фактическое размещение не наблюдалось независимо, система не объявляет весь физический outcome подтверждённым. Independent task check отдельно проверяет конечную сортировку."
+    ],
+    "output": "Реально рассортированные предметы либо явно оставленные нерешённые, а также повторно используемый редактируемый inspection recipe. Это не ещё ledger/summary и не inference бизнес-намерения.",
+    "changed_assumption": "Цель, требуемые признаки и branch conditions поступают явно, а identity при перемещении требует наблюдаемой привязки/метки. Они не выводятся из камеры, жеста или принадлежности предмета категории.",
+    "precise_authored_delta": "Ordinary task-state controller выбирает следующий information request и связывает его с явно указанным object role перед применением task rule. Это возможный engineering bridge поверх готовой accessibility assistance, не новый recognition/synthesis algorithm. Механическая отличимость от полностью настроенного native+expert workflow НЕ установлена: эксперт может делать ровно те же шаги вручную или готовым automation.",
+    "classification": "CONDITIONAL_ENGINEERING_INTEGRATION_OR_EMPIRICAL_WHOLE_TASK_STUDY. Если native process уже достаточен, REUSE; отсутствие algorithm delta не запрет ВКР и не повод изобретать узкую rescue feature."
+  },
+  "authored_unexecuted_contrasts": {
+    "potential_use": "Задание: рассортировать похожие безопасные канцелярские упаковки по явно написанному типу чернил — water-based/oil-based; цвет крышки не критерий. Все объекты имеют доступные идентификаторы. Recipe запрашивает нужную строку, сохраняет привязку при смене руки и не отвлекает общим visual description. Это мысленный сценарий, не реальный request/study result.",
+    "independently_fixed_contract": {
+      "objects": [
+        {
+          "id": "A",
+          "declared_label": "water-based",
+          "expected_bin": "W"
+        },
+        {
+          "id": "B",
+          "declared_label": "oil-based",
+          "expected_bin": "O"
+        },
+        {
+          "id": "C",
+          "declared_label": "not supplied/readable",
+          "expected_bin": "UNRESOLVED"
+        }
+      ],
+      "rule": "Только подтверждённая явно заданная строка определяет W/O; нет данных→UNRESOLVED. Тексты/spec фиксированы автором до какой-либо реализации. C — контролируемое отсутствие данных, не утверждение о фактическом OCR качестве."
+    },
+    "native_fully_sufficient": "Две легко прочитанные упаковки: привычный OCR/VQA и доступная инструкция уже позволяют быстро правильно рассортировать. Task controller добавляет лишние шаги; рекомендован готовый процесс.",
+    "negative": "Если метки/привязка не заданы, одинаковые упаковки и смена рук не позволяют гарантированно восстановить identity. Нельзя молча считать новый caption относящимся к прежнему предмету. Самовольно уточнять правило по цвету или считать confident model output истиной запрещено contract, но это не доказательство общей AI safety."
+  },
+  "strongest_same_information_whole_baseline": "Полный native TouchScribe/OCR/VQA workflow + экспертно подготовленная доступная task инструкция/обычная rule automation. Baseline получает ровно те же recipe, objectIDs/метки/слоты, frames, labels/spec, допустимые вопросы/повторы/unknown outcome и права на изменение процедуры; может применять их в том же порядке. Нельзя дать только новому методу goal/identity information или сравнивать с безадресной постоянной narration.",
+  "full_costs": "Подготовка/проверка recipe и labels/IDscheme, модель/сервисы/hardware, camera setup/framing, обучение жестам и процедуре, восприятие/повтор/проверка answers, ошибки и interruptions, фактическое перемещение/проверка результата и доступная помощь. Настройка baseline включена на равных.",
+  "independent_outcome_and_falsifier": {
+    "outcome": "Корректная конечная сортировка по независимо фиксированной task spec, доля правильно оставленных unresolved и ошибки target association; отдельно самостоятельность, помощь, время и полные затраты. Recipe validity/распознанный label/физический outcome — разные проверки.",
+    "oracle": "Author-fixed controlled tasks/rubrics законны. Для physical-state результата нужна независимая проверка того, какой предмет оказался где; распознаваемый жест, generated caption или нажатие «готово» не такой oracle.",
+    "falsifier": "Полный same-info native процесс не хуже по правильному самостоятельному завершению при не больших затратах, либо controller увеличивает неверные привязки/мешает выполнению. Вывод reuse/negative empirical legitimate; benefit сейчас не измерен.",
+    "learning_boundary": "Это независимое выполнение с доступной поддержкой, не приобретённый навык. Claim обучения потребовал бы другой новой unassisted task и отдельного ожидания; здесь его нет."
+  },
+  "available_materials_and_limits": {
+    "available": "124paper method/author lab tasks;125public HumanAILab/touchscribe source pin a5f3a48b9233afd0679f1d1eca102a9e5ed2e83e, прочитанные README и rootMIT. Пример/recipe здесь authored design, не executable fixture.",
+    "readiness": "README explicitly incomplete/underconstruction/notready. Paper-studycommit соответствие UNKNOWN; Python/services/camera/modelweights/Firebase/provider credentials и рабочий client/server setup не закрыты. Paper hardware/model stack не minimum requirements текущего repo.",
+    "access_boundary": "Current Codex/Sol login не provider API entitlement; никакие camera/keys/private observations не использовались. Source participants/studycompletion не собственная польза controller.",
+    "nontransfer": "Physical hands/camera не keyboard/DOM focus, task criteria не semantic intent, метка не извлечённое значение. NONTRANSFER к chart123/SQL автоматически; standalone physical HCI/empirical ВКР возможна. Chart numeric model имел явные structured IDs, physical association требует дополнительных наблюдаемых входов."
+  },
+  "stop": "No new sources, runtime, camera/model/provider calls, installs, prototype, participants, private data, outreach, shared state/maps/reports edits, winner or automatic follow-up."
+}

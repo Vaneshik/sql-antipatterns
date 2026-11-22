@@ -1,0 +1,221 @@
+{
+  "at": "2026-11-22T00:26:50.235085+00:00",
+  "status": "Fresh primary-source scout and original hypotheses; no runtime, no code copied into product, no novelty verdict",
+  "project_sha": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "reading": [
+    {
+      "system": "SQLCheck",
+      "url": "https://arxiv.org/html/2004.10232#S6",
+      "scope": "Live §6/6.1/7 and selected8.3/8.5",
+      "finding": "SQL emission and IDE interfaces predate project."
+    },
+    {
+      "system": "EquiTrace",
+      "url": "https://arxiv.org/html/2610.30100v1",
+      "scope": "§§3.1–3.5;4.1 setup/labels; no code located in primary text",
+      "finding": "Proof derivation, assumptions, applicability facts and replay already explicit; replay rejects absent required uniqueness. Replay reuses rule implementation; not independent semantic proof."
+    },
+    {
+      "system": "Logos",
+      "url": "https://arxiv.org/html/2608.15709v1",
+      "scope": "§§2,3.2 selected definitions,3.3 boundary/congruence,3.4 example,4 implementation; pinned QueryDemandSemanticsRegression.v lines1–135",
+      "finding": "Typed PostgreSQL-oriented errors, order outcomes and local-to-context lifting are prior work. Current repo distinguishes syntactic references from demand; not runtime reproduced."
+    },
+    {
+      "system": "SQLWitness",
+      "url": "https://arxiv.org/html/2610.22442v1",
+      "scope": "§§1–3 and candidate-space/constraint-aware mechanism; pinned runner.py constraint construction excerpt180–245; heuristics.py function inventory",
+      "finding": "DBMS-backed refutation with 3VL/literal-boundary pools and constraint-aware instances; absence of witness cannot certify equivalence."
+    },
+    {
+      "system": "VeriEQL",
+      "url": "https://arxiv.org/html/2403.03193v1",
+      "scope": "Abstract/introduction; author PDF indexed §4.5/5 excerpt; pinned list_semantics_verifier.py full109 lines; counterexample_checker.py method inventory/compare lines61–71; README tooling",
+      "finding": "Bounded bag/list verification plus concrete witness checker. Repository license is CC BY-NC-SA4.0, not paper CC BY4.0."
+    },
+    {
+      "system": "SQLSolver",
+      "url": "https://github.com/SJTU-IPADS/SQLSolver",
+      "scope": "README API/status/timeout and artifact version warning; pinned Verification.java full and VerificationResult.java",
+      "finding": "SQL and RelNode APIs enable independent final-pair check; NEQ is not necessarily sound inequivalence evidence per README caveat."
+    },
+    {
+      "system": "QED",
+      "url": "https://github.com/qed-solver/prover",
+      "scope": "README build/use/coverage; explain.md introduction",
+      "finding": "Normalization-based alternative with verbose internal stages, Nix setup and SMT timeouts; not run."
+    },
+    {
+      "system": "SPES",
+      "url": "https://github.com/georgia-tech-db/spes",
+      "scope": "README only; author paper abstract https://arxiv.org/abs/2004.00481",
+      "finding": "Alternative bag-equivalence prior work; old Z3 build requirement; no source algorithm audit."
+    },
+    {
+      "system": "PostgreSQL plan cache",
+      "url": "https://raw.githubusercontent.com/postgres/postgres/REL_18_6/src/backend/utils/cache/plancache.c",
+      "scope": "Pinned REL_18_6 header lines1–46, InitPlanCache lines137–155, one-shot comment270–281; official18 PREPARE Notes61–63",
+      "finding": "Dependency-based selective invalidation, search_path/RLS context changes and output descriptor policy are established in PostgreSQL itself. External emitted rewrite must preserve the assumptions removed from its own query text; native replanning only sees retained SQL dependencies."
+    }
+  ],
+  "name_disambiguation": {
+    "EqSQL": "Search finds Emani SQL extraction from imperative programs and separate Eqsql mutation-testing references; no uniquely confirmed equivalence-verifier repository. Do not conflate with emews/EQ-SQL queues or MyBatis eqSql. Further primary identification needed.",
+    "successor_wording": "SQLSolver, QED, VeriEQL, Logos, EquiTrace and SQLWitness are related alternatives/later works; no claimed direct lineage unless authors establish it."
+  },
+  "repository_pins": [
+    {
+      "repo": "wanteatfruit/SQLWitness",
+      "sha": "bab13266a12694e890d9f85033a396b7d92641c4",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "qed-solver/prover",
+      "sha": "3b726208be843d59064c06d4c4353e783357dc33",
+      "license": "MIT"
+    },
+    {
+      "repo": "VeriEQL/VeriEQL",
+      "sha": "493cbb81000205e33b0623cfd1c39106fa035fae",
+      "license": "NOASSERTION"
+    },
+    {
+      "repo": "WindOctober/Logos",
+      "sha": "6cac2875958865fdee3d922e9452bf92a3ddb8a0",
+      "license": "MIT"
+    },
+    {
+      "repo": "SJTU-IPADS/SQLSolver",
+      "sha": "dcc2a91d8971a4c4d30b055f99d7d8428a1b754b",
+      "license": "Apache-2.0"
+    }
+  ],
+  "ideas": [
+    {
+      "id": "I1",
+      "priority": 1,
+      "idea": "Record actual rewrite derivation and dependency facts, then replay against the emitted SQL pair",
+      "closest": "EquiTrace §§3.2–3.5 https://arxiv.org/html/2610.30100v1#S3",
+      "mechanism": "Stable rule ID, input/output fingerprints, side conditions, common witness; distinguish trusted-rule replay from independent semantic proof.",
+      "already_present": "PropertyAnalysis Result has initial/final state; Analyzer loops and source rewrite exist; report004 says no per-step trace.",
+      "adaptation": "Emit one record per actual mutation including source block anchor, property obligation, premise IDs, final SQL hash and output contract. Reparse actual final SQL; replay record rather than hypothetical subtree.",
+      "risk_license": "EquiTrace code not located; design reimplementation only with citation. Paper license CC BY-NC-ND; do not copy text/code as freely licensed.",
+      "minimal_experiment": "Freeze original/after SQL and two-step DISTINCT/JOIN cases; mutate certificate fact or source block and require rejection; independently execute final SQL bags/labels."
+    },
+    {
+      "id": "I2",
+      "priority": 1,
+      "idea": "Use target-PostgreSQL counterexamples as a fast rejection stage",
+      "closest": "SQLWitness §§3–4 https://arxiv.org/html/2610.22442v1#S4",
+      "code": "https://github.com/wanteatfruit/SQLWitness/blob/bab13266a12694e890d9f85033a396b7d92641c4/sqlwitness/online/heuristics.py",
+      "mechanism": "Seed NULL/two distinct values and literal neighbors; preserve schema constraints, compare target-engine results.",
+      "already_present": "Authored fixtures and actual PostgreSQL bag checks; no general query-aware generator established.",
+      "adaptation": "Add held-out generated instances to validate emitted rewrites, concentrating on dependency boundary violations and keeping proven/empirically not-refuted distinct.",
+      "risk_license": "Apache-2.0 per pinned API metadata; retain notices if copying; current generator constraint mapping includes name handling needing qualified identity audit. Stable snapshot, deterministic ORDER BY and error policy required.",
+      "minimal_experiment": "Predeclare20 mixed valid/invalid pairs, fixed seeds/budget; compare random baseline vs query-seeded instances by genuine counterexamples and time, independently replay witnesses."
+    },
+    {
+      "id": "I3",
+      "priority": 1,
+      "idea": "Make semantic obligations depend on expressions actually changed or removed",
+      "closest": "Logos §§3.2–3.3 and demand regression",
+      "code": "https://github.com/WindOctober/Logos/blob/6cac2875958865fdee3d922e9452bf92a3ddb8a0/tests/rocq/regressions/QueryDemandSemanticsRegression.v",
+      "mechanism": "Separate bag equality, output signature, permitted order outcomes and modeled errors; syntactic occurrence alone does not prove evaluation demand.",
+      "already_present": "Project solver handles selected properties; reports015/016 examine partial/error boundaries; broad contract not complete.",
+      "adaptation": "Before removing expression-bearing operators require typed totality/domain obligations or explicit refusal; carry outer ORDER/LIMIT obligations to source rewrite.",
+      "risk_license": "MIT repo metadata; Rocq dependencies may carry separate terms; concept adaptation first. Logos formal outcomes are model semantics, not automatic exact PostgreSQL operational oracle.",
+      "minimal_experiment": "Freeze cases with integer minimum ABS, division/casts, NULL, LIMIT0 and tied order; check original and rewritten outcomes under declared error/order contract and record refusals."
+    },
+    {
+      "id": "I4",
+      "priority": 2,
+      "idea": "Independent whole-SQL validator with explicit outcome lattice",
+      "closest": "SQLSolver API and VeriEQL bounded verifier",
+      "code": "https://github.com/SJTU-IPADS/SQLSolver/blob/dcc2a91d8971a4c4d30b055f99d7d8428a1b754b/api/src/main/java/sqlsolver/api/entry/Verification.java",
+      "mechanism": "Verify actual input/final SQL, not just selected property; classify EQ, witness-confirmed NEQ, bounded-not-refuted, UNKNOWN, timeout, unsupported.",
+      "already_present": "SMT property proofs and PostgreSQL finite-instance comparisons; no independent final-pair verifier established.",
+      "adaptation": "Isolated verifier adapter with normalized schema from same provenance; treat negative nonproof as inconclusive unless witness replayed.",
+      "risk_license": "SQLSolver Apache-2.0; VeriEQL code CC BY-NC-SA4.0 restricts direct reuse; CLI external study preferable. JNI/parser/version mismatch and importer trust remain.",
+      "minimal_experiment": "Matched8 cases: known valid, known invalid, labels-only difference, typed overflow and unsupported; pin versions and compare with actual PG oracle without assuming agreement proves correctness."
+    },
+    {
+      "id": "I5",
+      "priority": 3,
+      "idea": "Use normalization divergence to explain UNKNOWN and prioritize supported fact acquisition",
+      "closest": "QED explain.md and EquiTrace representation alignment",
+      "code": "https://github.com/qed-solver/prover/blob/3b726208be843d59064c06d4c4353e783357dc33/explain.md",
+      "mechanism": "Canonical forms and staged search expose whether failure is representation, missing fact, unsupported semantics or budget.",
+      "already_present": "Selected Calcite programs and statuses exist; no structured refusal explanation established.",
+      "adaptation": "For a failed obligation expose missing premise or unsupported operator; acquire only an eligible PostgreSQL fact when it can discharge that obligation, without promising arbitrary SMT countermodel repair.",
+      "risk_license": "QED MIT; do not interpret not-provable as inequivalent. Logs may be implementation-specific.",
+      "minimal_experiment": "Freeze12 refusals independently labeled by cause; test classifier accuracy and metadata-query reduction against eager import, counting timeouts and wrong accepted recommendations."
+    }
+  ],
+  "original_hypotheses": [
+    {
+      "id": "H1",
+      "priority": 1,
+      "title": "Dependency-minimal live-catalog certificates",
+      "closest_work": [
+        "EquiTrace proof assumptions and replay",
+        "PostgreSQL catalog lifetime findings018–020",
+        "PostgreSQL REL_18_6 plancache.c dependency invalidation"
+      ],
+      "proposed_difference": "Combine proof-premise slicing with dependencies that disappear from emitted SQL: retain original proof facts (e.g. uniqueness of removed JOIN relation) and revalidate them even when transformed SQL no longer references that object. PostgreSQL already selectively invalidates dependencies of retained query/plan; EquiTrace already records static proof facts. The hypothesized delta is external rewrite proof-only dependencies, not invalidation in general.",
+      "falsifier": "Any accepted reuse after relevant premise drift changes final SQL outcome; or no reuse/cost gain over full fresh analysis; or closest-work code already implements same catalog-bound slice.",
+      "next_experiment": "Freeze two independent rewrite dependencies, alter relevant vs irrelevant relation/index/search_path/context in paired sessions; compare fresh analysis, full invalidation and dependency-slice invalidation by false accepts, reuse rate, catalog reads and wall time. Close post-check/execution race explicitly; fingerprint alone is insufficient.",
+      "open_prior_art": "Broad dependency invalidation already confirmed in PostgreSQL. Still inspect proof-carrying optimization/prepared rewrite caching systems for disappearing proof dependencies before novelty claim."
+    },
+    {
+      "id": "H2",
+      "priority": 2,
+      "title": "Counterexample-guided acquisition of admissible premises",
+      "closest_work": [
+        "SQLWitness query-aware generation",
+        "VeriEQL model/witness feedback",
+        "WeTune constraint relaxation"
+      ],
+      "proposed_difference": "Use a refuted candidate to identify a narrowly missing premise (e.g. uniqueness/non-null/sign domain), then acquire only validated catalog/query-predicate evidence capable of discharging it; record why acquisition or rewrite is refused. Never invent or strengthen schema to make example pass.",
+      "falsifier": "Acquired facts do not eliminate genuine counterexamples on held-out instances, create false accepts, or cost at least as much as eager acquisition with no coverage improvement.",
+      "next_experiment": "Frozen distinct/outer-join/conditional-expression pairs with independently labeled minimal sufficient premises; compare eager loader, syntactic guard and guided acquisition on query count, time and safe coverage. Separate search-generated premise hypotheses from trusted importer facts.",
+      "open_prior_art": "Constraint inference/mining and CEGIS literature audit still required; broad counterexample-guided synthesis is established."
+    },
+    {
+      "id": "H3",
+      "priority": 2,
+      "title": "Obligation-directed composition across proof and source edit",
+      "closest_work": [
+        "Logos typed outcome/error/order congruence",
+        "EquiTrace replayable derivations"
+      ],
+      "proposed_difference": "Compute the smallest explicit obligation set induced by the concrete source edit and enclosing SQL context; use cheap metadata discharge, scalar proof, whole-pair check or refusal per obligation, linking all to one emitted edit. General semantic contracts are prior work.",
+      "falsifier": "Missing obligation allows a bag/label/error/order counterexample; or planning overhead outweighs avoided solver calls; or algorithm degenerates to always refuse affected expression families.",
+      "next_experiment": "Before implementation freeze edit/context matrix including errorful removed projection, outer LIMIT/ties, alias labels and NULL key; compare current gate vs obligation-directed dispatcher and always-full validation by false accepts, safe coverage and analysis cost.",
+      "open_prior_art": "Read Logos lowering/typed contract code and effect systems for SQL before claiming method distinction."
+    }
+  ],
+  "boundaries": [
+    "No global novelty or competitor superiority established.",
+    "No competitor or project runtime executed in this branch.",
+    "Primary-paper claims are attributed descriptions; repository pins are fresh but not reproduced.",
+    "No absence claim for competitors live-catalog invalidation; only not established in read scopes.",
+    "IDE integration and whole-SQL output are already present in prior work; strongest candidate needs measurable semantic or cost difference."
+  ],
+  "artifact_hashes": {
+    "evidence/scout001/qed-solver-prover-explain.md": "ef9bdcf1e43991923155fcc23abe154cd754869a016bb6fad2477bfb2d1f0871",
+    "evidence/scout001/wanteatfruit-SQLWitness-tree.json": "e38118c72b5aa4ba45de510c4e1e938f1c16d059f505aaa76b4526e9976a9f22",
+    "evidence/scout001/SJTU-IPADS-SQLSolver-superopt_src_main_java_sqlsolver_superopt_logic_VerificationResult.java": "ab826e51929cfdbdcb94f09972172256ff163ca703483867cf6d77cf286e56d7",
+    "evidence/scout001/SJTU-IPADS-SQLSolver-api_src_main_java_sqlsolver_api_entry_Verification.java": "0880b7ef99490a1ef8e202bc63bd5594ccb280c4d1bc27be3f780f1074af402f",
+    "evidence/scout001/wanteatfruit-SQLWitness-sqlwitness_online_runner.py": "4a8bcbe30a9c12c5e3a78084d93c6d73f2e667e822dfcf3c955f1a8c3f8b0cdf",
+    "evidence/scout001/qed-solver-prover-tree.json": "d2f9958d34582e4f8201c7b2a08a5f71266814df3cd4a17fad32b4a203c99b81",
+    "evidence/scout001/VeriEQL-VeriEQL-license.md": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+    "evidence/scout001/wanteatfruit-SQLWitness-sqlwitness_online_heuristics.py": "82a24c10bd9def5a9096b8fbfa0736be9ae548c3a3b01bbec9997411ffef4d00",
+    "evidence/scout001/VeriEQL-VeriEQL-verifiers_list_semantics_verifier.py": "55025997bb24399ac06c3bd92c5734c48156c660a5ecae604abd049f3fa29aef",
+    "evidence/scout001/WindOctober-Logos-tests_rocq_regressions_QueryDemandSemanticsRegression.v": "a286f35ee352d78084117661523c574e8bc3426e7a4d6e28bfa5bfda9bec330f",
+    "evidence/scout001/VeriEQL-VeriEQL-dbms_checker_counterexample_checker.py": "aa33270455ab7319774a7e3f5cddcbcf3a9e9bf45dd6590cd64c761e670545b7",
+    "evidence/scout001/WindOctober-Logos-README.md": "139211a39e68cbc8f7140ff5af52ac9d0314a12d30b1c25e40fbe243ba728fa2",
+    "evidence/scout001/VeriEQL-VeriEQL-tree.json": "75874dcf43cbdf7e520e4024927d05c296eec75ec216cca8da6b5970c350b3cd",
+    "evidence/scout001/WindOctober-Logos-tree.json": "e1739bad4807afb3799e4dfa74170427671eca929afea146aa8960f5caa8a143",
+    "evidence/scout001/SJTU-IPADS-SQLSolver-tree.json": "2a1e0e2104927320b123fb72f3549b7e4b3963dd667b625d74ae3fd4a4cacc26"
+  },
+  "critical_revision": "H1 narrowed after fresh PostgreSQL source review: broad selective invalidation is established; prototype must distinguish proof-only dependencies erased from emitted SQL from normal plan dependencies."
+}

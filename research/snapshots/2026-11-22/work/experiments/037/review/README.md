@@ -1,0 +1,9 @@
+Native PostgreSQL18.6 replay of one SQLMesh public CTE test example plus exactly one authored membership variant. This does not install or execute SQLMesh; sourceYAML is retained unchanged as a reference, not claimed parsed/validated by SQLMesh. The JSON fixture is an explicit transcription of source rows/expectations.
+
+Source blocks: official SQLMesh/sqlmesh docs/concepts/tests.md lines55-137, Git blob8bf0fe0cbf0190cc089948243c1ca34166500383 (default branch, not releasepin). Direct docs urllib fetch403; official web reading and GitHub connector succeeded. Only selected SQL/YAML blocks retained. `prepare.py` regenerates local fixture/sidecar from the capture; it does no network requests.
+
+The source query has a trailing SELECT-list comma; actual literal-body PG attempt gives42601. `native-source-query.sql` explicitly removes only this comma. This is a disclosed native adapter, not SQLMesh transpilation, source bug claim or silent replacement of the source. One clearly authored variant changes item_id=1 to IN(1,2); sidecar expectations/policies were written before runtime.
+
+Run `python3 run.py`, then `python3 assess.py`. Cached native PG only, unique private scratch/socket, listen_addresses empty, noTCP. Complete authored replay DDL uses nullable int4 columns and exact three source rows; no inferred keys or historical schema. Results/commands/SQL/settings/cleanup retained. Before/after label/type descriptions are psqlgdesc, not JDBC/nullability metadata.
+
+Oracle: full bag multiplicity via EXCEPTALL; no keyed grain join, no ORDERBY claim. Sourcequery/CTE expectations and declared authorvariant expectations all match0/0. Before/after adds one row at each stage. Same observed delta means regression under preservation, declaredexpectationmet under intendedmembershipchange, and unknowncorrectness under UNKNOWNintent. Ordinary unitfixture plus sameEXCEPTALL/checklist yields same dispositions; no extra method/humanutility claim.

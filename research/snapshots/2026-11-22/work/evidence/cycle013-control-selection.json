@@ -1,0 +1,57 @@
+{
+  "purpose": "Choose performance control using actual prior PG18.6 observations, not assumed PostgreSQL rewrite capabilities",
+  "cases": [
+    {
+      "case": "O01",
+      "source": "experiments/008/raw/O01.json",
+      "original_sql": "SELECT DISTINCT id AS \"item id\", amount AS amount FROM vkr007_01.items",
+      "emitted_sql": "SELECT id AS \"item id\", amount AS amount\nFROM vkr007_01.items",
+      "original_plan": [
+        "HashAggregate",
+        "  Group Key: id, amount",
+        "  ->  Seq Scan on items"
+      ],
+      "emitted_plan": [
+        "Seq Scan on items"
+      ],
+      "same_captured_plan": false
+    },
+    {
+      "case": "O04",
+      "source": "experiments/008/raw/O04.json",
+      "original_sql": "SELECT l.id AS left_id FROM vkr007_04.left_input l LEFT JOIN vkr007_04.right_input r ON l.id=r.fk",
+      "emitted_sql": "SELECT l.id AS left_id\nFROM vkr007_04.left_input AS l",
+      "original_plan": [
+        "Seq Scan on left_input l"
+      ],
+      "emitted_plan": [
+        "Seq Scan on left_input l"
+      ],
+      "same_captured_plan": true
+    },
+    {
+      "case": "O06",
+      "source": "experiments/008/raw/O06.json",
+      "original_sql": "SELECT l.id AS left_id, r.score AS score FROM vkr007_06.left_input l LEFT JOIN vkr007_06.right_input r ON l.id=r.fk WHERE r.score>0",
+      "emitted_sql": "SELECT l.id AS left_id, r.score AS score\nFROM vkr007_06.left_input AS l\n  INNER JOIN vkr007_06.right_input AS r ON l.id = r.fk\nWHERE r.score > 0",
+      "original_plan": [
+        "Hash Join",
+        "  Hash Cond: (r.fk = l.id)",
+        "  ->  Seq Scan on right_input r",
+        "        Filter: (score > 0)",
+        "  ->  Hash",
+        "        ->  Seq Scan on left_input l"
+      ],
+      "emitted_plan": [
+        "Hash Join",
+        "  Hash Cond: (r.fk = l.id)",
+        "  ->  Seq Scan on right_input r",
+        "        Filter: (score > 0)",
+        "  ->  Hash",
+        "        ->  Seq Scan on left_input l"
+      ],
+      "same_captured_plan": true
+    }
+  ],
+  "decision": "O04 unused LEFT JOIN is selected planner-already-removes-work control; O01 redundant DISTINCT is unsuitable because prior original plan retains HashAggregate. Recheck on each scaled013 fixture; prior plans do not guarantee new plans."
+}

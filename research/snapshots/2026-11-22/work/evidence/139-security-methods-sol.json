@@ -1,0 +1,63 @@
+{
+  "id": "B139-APPLICATION-SECURITY-METHODS",
+  "title": "Две разные задачи безопасности: исследовать поведение API и ограничить возможности приложения",
+  "cycle": 139,
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "S139-STATEFUL-API-TESTING",
+      "title": "Найти и разобрать неожиданные сценарии работы REST API",
+      "finished_job": "Разработчик/security engineer получает проверяемые последовательности API-действий и разбирает, где сервис нарушает отдельно заданные ожидания. Конец задачи — воспроизводимый подтверждённый defect report или обоснованное отклонение сигнала, не просто высокий coverage.",
+      "primary": {
+        "title": "WuppieFuzz: Coverage-Guided, Stateful REST API Fuzzing",
+        "url": "https://arxiv.org/html/2512.15554v1",
+        "date_scope": "arXiv identifier December2025; README preferred publication указывает ICISSP2026,Volume2,221–231,DOI10.5220/0000217100004061. Method reading — v1, не full final-version comparison.",
+        "actual_read_scope": "§4.1–4.2 selected120–149; reporting182–193; §5/§6 lines194–228.",
+        "method_eval": "OpenAPI задаёт seed sequences и связанные request/response parameters; LibAFL mutation/scheduling использует endpoint либо code feedback. Результат — requests/responses и coverage reports. Если expected responses отсутствуют, checker может отмечать только server errors. Между sequences SUT не сбрасывается. Оценка — Petstore, scheduler/white-black comparisons; white-box немного ускоряет discovery, но не повышает достигнутое абсолютное coverage этого SUT. Coverage не число подтверждённых уязвимостей."
+      },
+      "ready": {
+        "url": "https://github.com/TNO-S3/WuppieFuzz/blob/main/README.md",
+        "blob": "839ea081c61b68f39da248f98661cf13f4e8fdaf",
+        "scope": "Первые150 строк: publication, quickinstall/development, run/config и началоreports. Не installation/source/license audit.",
+        "whole_workflow": "Запустить свой target, предоставить OpenAPI и при необходимости instrumentation, настроить campaign/report, изучить request database и результаты. Current README v1.8.1; current working build не проверен. Paper language support и README report limitations не считать одной проверенной pinned feature matrix."
+      },
+      "input_action_output": "Вход: доступный для тестирования свой API, specification, начальные данные/authentication и допустимые ожидания. Действие: native stateful exploration, затем проверка/восстановление контекста наблюдённого сигнала. Выход: воспроизводимый разбор фактического отклонения; generated response не expected truth.",
+      "borrow_transfer_hypothesis": "Заимствовать зависимости создания/использования ресурсов и feedback-directed exploration. Возможная инженерная/эмпирическая ВКР — доведение campaign до пригодного разработчику regression/repro материала при меняющемся состоянии. Но evidence-preserving reproduction уже старая lineage, а paper обсуждает minimization как known direction. Нового механического метода пока нет; готовый fuzzer+эксперт может быть полностью достаточен.",
+      "strong_whole_native_expert": "Полный WuppieFuzz/подходящий API fuzzer + эксперт с теми же OpenAPI, reset/state data, доступом к instrumentation, auth, logs и возможностью вручную подготовить replay/test. Не single random request или checker только наHTTP500 как единственный baseline.",
+      "cheap_falsifier_material": "Независимо заданные expected API behaviors и permitted state changes; проверить воспроизводимость сигнала с нужным prior state, не только последнюю sequence. Если native эксперт даёт тот же пригодный report дешевле, отдельная интеграция не нужна. Считать setup/instrumentation/reset, campaign compute, triage ложных сигналов, хранение чувствительных logs и regression maintenance. Public paper/repo docs доступны, target installation и runnable oracle не проверены.",
+      "overlap_distance": "Соседство131–134protocolconformance истарогоrepro явно. Отличие — generated exploratory REST sequences/feedback, а не exhaustive theoretical conformance или лечение уязвимости. Не IRIS/SAN2PATCH/CodeQL/RETRO. Standalone backend/testing/security тема; SQL optional."
+    },
+    {
+      "id": "S139-SYSCALL-CONFINEMENT",
+      "title": "Выпустить приложение с ограниченным набором системных возможностей",
+      "finished_job": "Linux/backend инженер получает запускаемое приложение с подходящим syscall sandbox, сохраняя явно нужные операции и ограничивая лишние возможности. Это hardening выпуска, не поиск уже случившегося вторжения.",
+      "primary": {
+        "title": "Automating Seccomp Filter Generation for Linux Applications — Chestnut",
+        "url": "https://arxiv.org/html/2012.02554v1",
+        "date_scope": "Исторический preprintDecember2020; официальный repo связывает с CCSW2021. Не2026метод.",
+        "actual_read_scope": "§III challenges/III-C lines159–196; §VI-B/C lines316–342 и началоVI-D343–348.",
+        "method_eval": "Compiler или binary analysis строит reachable syscall allowlist, затем применяется seccomp; optional dynamic refinement в benign developer environment добавляет пропущенные calls. Выход — список и sandbox/modified binary. Source evaluation использует tests/configurations18applications и long-term Nginx; авторы признают отсутствие exhaustive ground truth полноты syscalls. Fork+exec может требовать refinement из-за inherited filters. Отсутствие сбоев в тестах не proof всех будущих режимов или защиты от всех атак."
+      },
+      "ready": {
+        "url": "https://github.com/isec-tugraz/Chestnut/blob/master/README.md",
+        "blob": "522d992a99d2cb9fbeb3b8fe781d42b4f1169adc",
+        "scope": "Полный README: description/prerequisites/demo descriptions/warnings; видео, linked targets и код не открывались.",
+        "whole_workflow": "PoC описывает LLVM10 toolchain patch и пересборку libraries для source route, binary route и dynamic permission refinement. README прямо ограничивает использование testing-only. Современная работоспособность/production compatibility/license grant не проверены; native isolation workflow+expert остаётся альтернативой."
+      },
+      "input_action_output": "Вход: приложение/библиотеки либо binaries, явно нужные режимы выполнения и ограничения. Действие: native extraction, review/refinement в контролируемом окружении, обычная функциональная проверка, создание sandboxed артефакта. Выход: приложение с определённым доступом к syscalls и материалом проверки допустимых режимов.",
+      "borrow_transfer_hypothesis": "Заимствовать сочетание статически доступных путей и наблюдаемых режимов, не считать traces полным разрешением. Возможная ВКР — инженерная подготовка sandboxed backend service или эмпирика затрат/регрессий при обновлении приложения и библиотек. Это известный hardening workflow; комбинация анализа и тестов не объявляется новым алгоритмом.",
+      "strong_whole_native_expert": "Полный Chestnut/готовый native seccomp tooling плюс systems expert с теми же binary/source/dependencies, нужными режимами и тестами. Разрешены ручные profiles, default supported sandbox и conservative allowlist. Не unsandboxed приложение как единственная альтернатива.",
+      "cheap_falsifier_material": "Проверить independently fixed service operations и отдельно явно выбранные запрещённые capabilities безопасным контролируемым тестированием в будущем. Если штатный профиль+эксперт уже решает job дешевле или новый профиль ломает нужные режимы, преимущество нет. Считать toolchain/library rebuild, tracing/refinement, review, startup/runtime overhead, обновления и эксплуатацию. Само число заблокированных calls не security oracle.",
+      "overlap_distance": "Соседство115CutTooldebloating истаройpermissionpolicy, но другое завершённое действие: менять доступ приложения кkernel, не удалять код, не authz human requests и не selective recovery136. Substantial Linux/systems reframe; не SQL rule."
+    }
+  ],
+  "actual_read_urls": [
+    "https://arxiv.org/html/2512.15554v1",
+    "https://arxiv.org/html/2012.02554v1",
+    "https://github.com/TNO-S3/WuppieFuzz/blob/main/README.md",
+    "https://github.com/isec-tugraz/Chestnut/blob/master/README.md"
+  ],
+  "discovery_only": "Поиски дали RESTler,ChestnutfinalPDF,CISPApublication ипрочиеsummaries; не открывались как дополнительныеprimarycontents. RESTler остаётся известным сильным классом альтернатив, не прочитанным новымpaper в этом цикле.",
+  "dedup": "ExactWuppieFuzz/2512.15554/Chestnut/2012.02554 иRESTler/seccomp terms проверены в sources.json/138reconciliation, релевантного совпадения нет. Это локальный dedup, неabsencepriorart. Original138goals сохранены: APIcoverage/sandbox не SQLmeaning/privacy/learning/owner/DBwait.",
+  "execution": "Только публичное чтение4primaryURL и локальныйrg. Никаких exploit execution, endpoint traffic, build/install/runtime, private access/main/shared/external writes. Записан только evidence/139-security-methods-sol.json."
+}

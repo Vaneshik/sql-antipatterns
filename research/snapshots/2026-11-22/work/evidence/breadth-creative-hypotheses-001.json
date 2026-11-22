@@ -1,0 +1,130 @@
+{
+  "artifact": "breadth-creative-hypotheses-001",
+  "date": "2026-11-22",
+  "status": "Three creative, substantially different new-to-project mechanism hypotheses; no winner and no global novelty claim",
+  "input_artifacts": [
+    {
+      "path": "evidence/breadth-screen-analytics-001.json",
+      "sha256": "ec8afed55fbb8fc6796c108895b9bd67226ef76792f77fd99d68dafb5514e05e"
+    },
+    {
+      "path": "evidence/breadth-screen-intent-cards-001.json",
+      "sha256": "978aca7c860af300008589052f010890aa02be963a4d565a4729032615227f28"
+    },
+    {
+      "path": "evidence/breadth-screen-workload-inputs-001.json",
+      "sha256": "1d7ff34f2e2c59e323022832af61995575ca7c2883559771b39c26bb2418861d"
+    },
+    {
+      "path": "evidence/breadth-shortlist-025.json",
+      "sha256": "ec7cd3bb997bf22828c9fffa9ac1941f4cc5e6d1a313323d64701ffdc82cc964"
+    }
+  ],
+  "source_scope": "Read complete A analytics8, C intent3, E workload3,025 shortlist. Reused their frozen source read scopes. No new papers fetched, no new heldout/code/schema inspection.",
+  "hypotheses": [
+    {
+      "id": "H-BREADTH-01",
+      "problem_class": "Analytical metric meaning, not SQL equivalence",
+      "name": "Contrastive metric-contract compiler",
+      "input": "Query logical plan + schema keys + optional ORM operation order + a bounded set of plausible metric definitions. For each metric: entity identity, contributing-row predicate, multiplicity unit, empty-set policy. Intent starts UNKNOWN.",
+      "internal_representation": "A metric signature M=(output grain, contributing-row grain, selection stage, multiplicity unit, empty policy), with provenance edges from joins/filters/grouping/order to each component. Build a contrast matrix: rows are candidate contracts; columns are small authored perturbations (duplicate one child, add same-name entity, move one rating across threshold, delete all matches); cells are predicted qualitative output effects or UNKNOWN.",
+      "decision": "Select a smallest bounded set of perturbation questions that distinguishes contracts which imply different developer actions. Coalesce questions whose answers lead to the same action; abstain when no supported contract separates them. This is action-class separation, not a demand to specify the entire query.",
+      "developer_action": "Save an explicit metric contract; offer only the corresponding grain/filter/grouping edit, or retain SQL when pairing-weighted semantics is intended. Reuse the saved contract to identify a later SQL edit that changes metric meaning.",
+      "distinctive_project_combination": "Combine per-measure lineage, contrastive examples and an action-equivalence partition; the artifact is a persistent metric contract, not a one-off generic fanout warning or an LLM-generated fix. This is our proposed composition, not established global novelty.",
+      "evidence_examples": [
+        {
+          "ref": "A01 / C:I01",
+          "example": "Independent author/store paths can multiply each measure. The 7 versus14 card separates independent sum from pair-weighted sum, while SUM(DISTINCT amount) is not a general repair."
+        },
+        {
+          "ref": "A02/A03",
+          "example": "For publisher B with ratings1,4, all-book versus qualifying-book contracts predict COUNT2/1 and AVG2.5/4.0."
+        },
+        {
+          "ref": "A04/A05",
+          "example": "Entity identity versus name grouping and hidden ordering-derived group keys affect a different signature component."
+        }
+      ],
+      "strongest_baseline": "A manually supplied metric signature plus fixed grain/filter/empty-set checklist and manually chosen discriminating examples; same schema/intent inputs for both. A contrast-matrix/greedy separating-test selection is standard machinery, not claimed new.",
+      "falsifying_observation": "On a frozen mixed-family development set, the inferred signature cannot distinguish legitimate pairing-weighted A07 from faulty independent totals without already being given the answer; or selected questions never reduce required developer actions compared with the fixed checklist. Then retain a contract editor/teaching aid, not an automatic detector.",
+      "missing_data": [
+        "Exact generated SQL and model dependency closure for ORM examples",
+        "An independently elicited intended metric rather than a label derived from our suggested edit",
+        "Source-span/ORM-operation to typed-plan mapping and a bounded supported predicate fragment"
+      ],
+      "cheap_next_screen": "Paper trace 4 fixed cases from different A families (A01,A02,A04,A07), including the legal A07 control. Produce contract signature, question-action matrix and UNKNOWNs; compare with a human-written checklist using identical supplied facts. No execution required.",
+      "priority": "High for a bounded paper prototype; semantic correctness questions are directly aligned with current analyzer."
+    },
+    {
+      "id": "H-BREADTH-02",
+      "problem_class": "Application-level workload resource behavior, not one-query semantics",
+      "name": "Operation-level batching trade-off contract",
+      "input": "An explicit operation boundary + ordered SQL-template events + parameter/key-flow metadata + ORM relation/loader labels + source result-equality/query-count assertions. Aggregate pg_stat_statements alone is insufficient input.",
+      "internal_representation": "A small operation graph: root entity fetch, child fetches, key-flow edges, loader strategy and materialization step. Annotate an obligation vector (output entity contract, statement count as root cardinality varies, transferred-row multiplicity, parameter batch limits), each VERIFIED/SOURCE_ASSERTED/UNKNOWN. Group repeated queries by shared producer/key-flow, not normalized text alone.",
+      "decision": "Detect an unbatched dependency edge only if repeated child fetches depend on distinct root keys inside one boundary. Generate strategy alternatives (prefetch/select-in versus joined loading) and reject any recommendation whose entity contract is incompatible. If statement count falls but row amplification is unknown, present the trade-off rather than declaring a speedup.",
+      "developer_action": "Change one relation-loading call at the producing ORM site, with a regression contract for output identity and scaling/query-count behavior; multiple SQL warnings collapse into that one application edit.",
+      "distinctive_project_combination": "The recommendation carries both query-count and row-amplification obligations, tying a root-cause grouping to the source operation and preventing “fewer queries is always better” advice. It proposes a joint diagnostic contract rather than another N+1 fingerprint detector.",
+      "evidence_examples": [
+        {
+          "ref": "E-DJANGO",
+          "example": "prefetch tests provide an assertNumQueries(2) operation block and result comparisons; this supports the shape of an operation contract, not a captured production trace."
+        },
+        {
+          "ref": "E-SQLALCHEMY + A01",
+          "example": "joinedload has legitimate object-loading joins, while independent multi-detail joins can amplify rows. Batching advice should not trade one resource symptom for unchecked fanout."
+        },
+        {
+          "ref": "E-PGSTATS18",
+          "example": "Aggregate calls/times cannot recover ordered request edges; the mechanism must refuse operation-level conclusions from that source alone."
+        }
+      ],
+      "strongest_baseline": "Django assertNumQueries/prefetch or SQLAlchemy loader choices, request-aware N+1 detection and standard query-count-versus-join-fanout checklist with the same trace. QueryScope/fingerprint grouping is additional grouping prior art, not assumed inferior.",
+      "falsifying_observation": "Given identical operation/key-flow information, ordinary request-aware fingerprint grouping already identifies the same edit and obligations in every frozen case; or unrelated root-key operations are merged into one producer and produce a false N+1 label. If parameter flow is unavailable, mechanism cannot infer it from PG aggregate counts.",
+      "missing_data": [
+        "No ordered query events collected in026",
+        "Model/dependency closure and actual generated SQL",
+        "Transferred rows/bytes or safe cardinality bounds for join strategy",
+        "Source edit locations and application-level identity assertions"
+      ],
+      "cheap_next_screen": "Use one pinned prefetch test boundary and one legitimate eager-load compiler case as opposing paper controls. Specify the minimum event record and show exactly which obligation stays UNKNOWN; do not enable runtime or collect production traces.",
+      "priority": "Medium; distinct useful problem but explicitly beyond single-RelNode MVP."
+    },
+    {
+      "id": "H-BREADTH-03",
+      "problem_class": "Cross-layer recommendation admissibility and ORM result assembly",
+      "name": "Consumer-owned SQL dependency fence",
+      "input": "Generated SQL/typed plan + ORM compilation context + mapping from result columns/joins to consumers (entity identity, relationship hydration, scalar expression or subquery-only use) + a proposed analyzer edit. No developer intent is inferred from names.",
+      "internal_representation": "A consumer-dependency graph with two interfaces: relational rows exported by the SQL subexpression and ORM object/result assembly obligations. Mark columns and joins as used for visible scalar output, identity tracking, relationship hydration, or generator-only expansion. Associate a diagnostic edit with the obligations it deletes or changes.",
+      "decision": "A logically redundant-looking join is not automatically an application-redundant join. Compare the proposed edit against every consumer interface: admit only within the analyzed interface; otherwise suppress the autofix and redirect to a loader/compiler-level action. If ownership mapping is unavailable, state that the SQL result contract alone cannot settle the recommendation.",
+      "developer_action": "Change the loader strategy or the subquery compilation boundary rather than hand-edit emitted SQL; retain a loading join when materialization requires it. Export a reason naming the consuming relationship/identity field instead of a generic JOIN warning.",
+      "distinctive_project_combination": "Make advisory ownership explicit: a per-edit dependency fence connects a relational diagnostic to its consuming API contract. It could prevent a category error (repairing generated SQL while breaking intended object assembly) without claiming a new equivalence algorithm.",
+      "evidence_examples": [
+        {
+          "ref": "E-SQLALCHEMY",
+          "example": "The captured compiler tests expect joinedload columns/joins for object loading while a subquery form suppresses the loader join. The same broad join shape has different consumer responsibilities."
+        },
+        {
+          "ref": "A08",
+          "example": "A correlated one-row window correctly returns row_number1 for each outer row; the evaluation boundary matters. This is an analogy/control for boundary-sensitive advice, not evidence of an ORM bug."
+        },
+        {
+          "ref": "025 WIDE-B/E",
+          "example": "Single logical-plan performance warnings can omit either native physical optimization or application result consumers; the proposed fence addresses the latter only."
+        }
+      ],
+      "strongest_baseline": "Native ORM compiler/loader contracts plus a simple rule “never autofix generated SQL; report at ORM source.” Test whether fine-grained ownership allows useful safe recommendations that this blanket baseline must suppress. Native join liveness/column pruning is also mandatory comparison inside the relational interface.",
+      "falsifying_observation": "Every candidate edit must still be suppressed when the ownership graph is available, so the blanket no-autofix baseline is equally actionable; or supposedly unused columns/joins affect ORM identity/hydration, showing the graph omits a consumer. Then do not build a generalized consumer graph.",
+      "missing_data": [
+        "Actual compiled SQL and source-to-column ownership mapping",
+        "Documented ORM identity/hydration contract for exact version",
+        "Paired top-level object-loading versus subquery consumer examples with complete fixtures",
+        "Evidence that current project emits misleading generated-SQL fixes; not established by026"
+      ],
+      "cheap_next_screen": "For the exact two E-SQLALCHEMY compiler contexts, draw consumer edges manually and classify one hypothetical join-removal diagnostic. Count an actionable distinction only if the graph enables a source-level recommendation beyond blanket suppression. No SQL/ORM execution.",
+      "priority": "Medium exploratory; a distinct contract-boundary research question with a strong cheap baseline."
+    }
+  ],
+  "separation": "H1 decides what a metric means; H2 diagnoses resource scaling across one application operation; H3 decides which result-consumer interface owns a proposed edit. They require different inputs and falsifiers, rather than three variants of NULL/grain warnings.",
+  "limits": "No runtime, solver, analyzer, model calls, new framework, source/main/state edits or human study. Examples remain source-authored contracts or authored mental illustrations; they are not independently validated natural bug labels.",
+  "bounded_next_decision": "Keep all three available. A paper mechanism sketch can be screened against its strongest same-input baseline before any implementation. Do not collect more articles merely because novelty is unresolved."
+}

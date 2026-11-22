@@ -1,0 +1,206 @@
+{
+  "cycle": 142,
+  "kind": "three_distinct_primary_methods_with_transfer_limits",
+  "cards": [
+    {
+      "id": "M142-DEBUG-LINKING-PIPELINE",
+      "title": "Найти потерянные кандидаты и исправить весь процесс связывания записей",
+      "cycle": 142,
+      "date": "2026-11-22",
+      "primary": {
+        "title": "Magellan: Toward Building Entity Matching Management Systems",
+        "authors": "Pradap Konda и соавторы, UW-Madison/WalmartLabs/Instacart",
+        "date": "PVLDB9(12),2016; исторический метод, не новая2026работа.",
+        "url": "https://pages.cs.wisc.edu/~anhai/papers/magellan-vldb16.pdf",
+        "actual_read_scope": "Header/intro; Example1 и development/production distinction lines366–436; guide начало449–462; §6.1 setup/results/blocker-debugging998–1065; negative result/overfitting1137–1147. Не весь алгоритм/debugger implementation или source audit.",
+        "method_and_eval_summary": "Magellan предлагает интерактивный Python-процесс: samples, blocking, labeling, features, matcher selection/debugging и rules. Пример сначала настраивает workflow на меньших таблицах, затем применяет к полным; paper сосредоточен на development, production оставлен дальнейшим работам. Source evaluation:24команды/44студента, самостоятельно извлечённые Web-таблицы, supervised matching затем rules. Debugging менял очистку, blocker/параметры; reported time включает работу людей. Улучшение не универсально: в части команд overfitting снизил F1. Это исторические source results, не наш causal user benefit."
+      },
+      "method": {
+        "finished_job": "Data engineer/куратор получает воспроизводимый процесс связывания двух таблиц и пригодный набор соответствий, понимая, какие реальные пары были потеряны ещё до matcher.",
+        "input": "Две таблицы с ключами, явно выбранная единица сущности и допустимые attribute correspondences; independently labeled examples и ресурсы для review.",
+        "operation": "Сформировать candidate pairs готовым blocker; исследовать вероятные matching pairs вне его выхода; по review изменить очистку, blocker или его параметры, затем обучить/настроить и проверить matcher. Это меняет действующий pipeline, не только добавляет score explanation.",
+        "output": "Редактируемый linking workflow, candidate/match tables и независимая оценка ошибок; неопределённые пары не обязаны автоматически становиться matches.",
+        "ready_debugging": {
+          "url": "https://anhaidgroup.github.io/py_entitymatching/v0.4.0/user_manual/debugging_blocking.html",
+          "read_scope": "Полная короткая страницаlines7–27, включая actualdebug_blocker example.",
+          "actual_operation": "debug_blocker(A,B,C) возвращает потенциально подходящие пары, отсутствующие вC, с similarity. Эксперт решает, правда ли это matches; может ослабить/сменить blocker. Можно явно задатьattr_corres; defaultsame-nameattributes не доказательство семантического соответствия.",
+          "limit": "Список потенциальных пропусков не полный oracle recall и не независимая разметка."
+        },
+        "whole_ready_route": {
+          "url": "https://anhaidgroup.github.io/py_entitymatching/v0.4.0/user_manual/guides.html",
+          "read_scope": "Полный66line index, substantive10–62: описания end-to-end examples иstepwiseguides. Linkednotebooks не открывались.",
+          "coverage": "Документирован целый путь multipleblockers/debugging/matcher selection/debugging/prediction/evaluation иbundledsample route. Наличие этих notebooks advertised, содержимое и runnable closure здесь неизвестны; не claimтого, что прочитан каждыйexample."
+        }
+      },
+      "task_fit": {
+        "anchor141": "141просит externalGeonamesID→WikidataQID через объявленноеproperty, не fuzzyname matching. Если есть корректный authoritative crosswalk, нужен exactlookup/reconciliation+review, Magellan необязателен.",
+        "different_broader_job": "Метод полезен соседней задаче uncertainentitymatching, когда общего полногоIDнет, descriptions/attributes неоднозначны иcandidate generation теряет нужные пары. Это явный reframe, не исправлениеOpenRefine6044.",
+        "nontransfer": "Нельзя подавать GeonamesIDкакlabel и обучать приближённый matcher вместо известногоnamespace mapping; нельзя выводить сущность/eventunit или бизнес-смысл из same-namefields. Уникальностьexternalproperty иполнотаauthority требуют собственных фактов."
+      },
+      "baseline": {
+        "strong_whole_same_info": "Полный Magellan/py_entitymatching+dataexpert с темиже таблицами, labels, correspondences, допустимымиrules, бюджетом review иправом clean/debug/retrain. Сохранить известные Splink/OpenRefine/ordinarylookup как подходящие альтернативы; не fuzzy matcher без blocking/debugger какединственныйbaseline.",
+        "authored_transfer_hypothesis": "Инженерная интеграция либоэмпирика выбора/исправления linking workflow дляразныхналичийidentifiers, с отдельным exactcrosswalk path. Corepipeline/debugging уже существуют; собственного algorithmicdelta не установлено. Просто UIнадdebug_blocker не новый метод.",
+        "independent_outcome": "До работы независимо задатьentityunit иgold/адъюдицированныеpairs, включая парывнеcandidateC. Проверять blocking recall отдельноотmatcher errors и downstreamusablelinks; не оценивать только retainedpair labels или similarityметрику инструмента. Контролируемые авторскиезадания допустимы.",
+        "full_cost": "Namespace/schema clarification, dataaccess/cleaning, samples, labeling/adjudication, candidate generation, missed-pair review, features/training/rules, held-out evaluation, execution иmaintenance; человеческаяразметка не бесплатна.",
+        "cheap_falsifier_native_enough": "Для exactIDtask штатныйcrosswalk+expert завершаетjobбезmatching. Дляuncertaintask полныйnativepipeline ужедаёттужеценностьдешевле; либоисправлениеblocker снижаетошибкинаdevelopment, ноухудшаетindependentdata/полнуюстоимость. Тогдаreuse/nulloutcome, не необходимостьновогоengine.",
+        "material_readiness": "Paperиversioneddocs реально доступны. Не скачаны таблицы/notebooks/labels, не провереныinstallation/packagecompatibility/license.141targetQIDsнеполучены. Материалдляконкретногоindependentcomparisonещёнезадан, ноэтонеuniversalproductiondatasetgate."
+      },
+      "overlap": "Original138BREADTH-ENTITY/DECISION-LINK-REVIEW известны, Splink/OpenRefine/Daikon ужеbaseline. Новыйлокальныйdonor — полныйinteractive matching pipelineсdebuggingmissedcandidates, не новаясемьяER и неmineobservedcontracts. Глобальнаяновизна/authoredusefulnessunknown. CurrentSQLpluginможетдатьредактор/diffопыт, ноRelNodeнеgoldentitymapping; substantialdata-toolreframe допустим.",
+      "actual_read_urls": [
+        "https://pages.cs.wisc.edu/~anhai/papers/magellan-vldb16.pdf",
+        "https://anhaidgroup.github.io/py_entitymatching/v0.4.0/user_manual/debugging_blocking.html",
+        "https://anhaidgroup.github.io/py_entitymatching/v0.4.0/user_manual/guides.html"
+      ],
+      "discovery_only": "Searchдалthesis/DBLP/research/about/сторонниеsummaries;неоткрыты. Guidesnotebooklinks неcontentsread. GenericLIMESsubstringвsanitizedrepro былнерелевантнымdeduphit.",
+      "dedup": "ExactMagellan/py_entitymatching/LinkTransformer terms вsources.json/138/140–141не нашлирелевантногоsource; этоlocaldedup,неpriorartabsence.",
+      "execution": "Только3primaryURLчтенияиlocalrg. Ниlookup/query/APItraffic, ниустановка/runtime/private/main/shared/externalwrites. Записантолькоevidence/142-data-method-sol.json.",
+      "source_card_file": "evidence/142-data-method-sol.json"
+    },
+    {
+      "id": "M142-CONSISTENT-NETWORK-UPDATE",
+      "title": "Строить согласованный сетевой переход, а не только правильную конечную конфигурацию",
+      "cycle": 142,
+      "date_read": "2026-11-22",
+      "primary": {
+        "title": "Abstractions for Network Update",
+        "authors": "Mark Reitblatt, Nate Foster, Jennifer Rexford, Cole Schlesinger, David Walker",
+        "publication": "SIGCOMM2012,13–17 августа2012,Helsinki; historical foundation, не recent2026 method. Conference/date проверены по титульной странице PDF. DOI10.1145/2342356.2342427 найден в bibliographic search metadata, отдельный publisher record не открывался.",
+        "url": "https://reitblatt.com/downloads/consistent-updates-sigcomm12.pdf",
+        "actual_read_scope": "12-page author PDF: §2 worked access-control example, pp3 / lines174–244; §3 model/property boundaries, pp3–5 / lines245–487; §4 definitions/Theorem1 scope, pp5–6 / lines497–610; §5 mechanism/composition/two-phase and optimizations, pp6–8 / lines611–818; §7 per-flow distinction, pp9–10 / lines907–969; §8 implementation/evaluation, pp10–11 / lines970–1081. Не полный proof/code/artifact audit.",
+        "task_provenance": "Authors frame planned network changes, routing/security/load balancing and show an illustrative network; это primary research task/method, не новая spontaneous user complaint. Реальный DNS account141 остаётся отдельным task anchor.",
+        "evaluation_scope": "Исторический Kinetic/NOX prototype; Mininet routing/multicast и load-balancing tasks. Оценены OpenFlow operations и extra rules; elapsed update time намеренно не измеряли из-за fidelity/isolation limits Mininet. Source experiments не наша reproduction/benefit.",
+        "material_boundary": "Paper сообщает implementation/proofs route. Прочитан current Frenetic README отдельно, но соответствие2012Kinetic и нынешнего API/build не установлено; artifacts/proofs не загружались."
+      },
+      "method": {
+        "input": "Old/new forwarding policies и topology SDN, требуемый consistency level, независимо определённые допустимые paths.",
+        "action": "Per-packet versioning: установить new-version правила на внутренних портах, затем переключить ingress tagging. Runtime выбирает известные оптимизации при применимости.",
+        "output": "Исполненный переход, где packet trace соответствует old или new policy; per-flow — более сильная отдельная задача.",
+        "source_example": "В access-control example две корректные конечные настройки могут дать смешанное нарушение SSH policy при неправильном порядке switch updates.",
+        "guarantee_boundary": "Theorem о сохранении общих endpoint trace properties требует correct consistent-update mechanism. Модель не включает topology failures; timing/QoS и отношения между пакетами не per-packet trace properties. Version tags должны быть наблюдательно нерелевантны. Per-flow timeout mechanism имеет отдельные assumptions; per-flow formal proof оставлен future work.",
+        "changed_operation": "Declarative desired network policy → concrete low-level transition with stated semantics. Core transition planning/versioning уже источник, не наш новый алгоритм."
+      },
+      "task_fit": {
+        "anchor": "evidence/141-network-task-sol.json / T141-DNS-ZONE-RESTRUCTURING",
+        "shared_problem": "Правильность current/desired endpoints сама по себе не устанавливает допустимость промежуточного поведения. В141 maintainer отдельно оспаривает универсальный порядок DNS split из-за provider behavior.",
+        "direct_transfer_status": "NONTRANSFER of packet-version mechanism/guarantee to ordinary provider-managed DNS. CONDITIONAL conceptual borrowing of explicit transition semantics; no automatic DNS theorem.",
+        "why_not_automatic": "В DNS141 не установлены controllable ingress version tags, согласованное применение rules каждым resolver/authoritative server, provider transaction semantics или единая граница наблюдения. Caches/delegation/provider activation — другие состояния. Их нельзя приравнять к VLAN tags или packet drain. TTL alone не выведен как полный transition oracle.",
+        "possible_authored_job_reframe": {
+          "classification": "Engineering/empirical network-update project либо reuse; новая научная методика не установлена.",
+          "input_action_output": "Задать desired outcome и реальную модель доступных provider/controller operations; построить исполнимый transition artifact на native tools и независимо проверить допустимые промежуточные outcomes. Для SDN использовать ready consistent-update library; для DNS иметь самостоятельную provider-specific semantics или отказаться от гарантированного автоматического плана.",
+          "artifact": "Применимый network change program и результаты проверок независимо заданного transition contract, не только финальный configuration diff и не новый ledger.",
+          "native_enough": "В поддержанном SDN полный ready consistent-update controller+эксперт уже делает основной job. Для DNS source141 reported lenient/staged configs и current octoDNS preview/review/deploy/verify могут полностью завершить задачу. Не искать микрофичу ради спасения claim.",
+          "independent_outcome_and_falsifier": "Controlled tasks с независимо фиксированными old/new configurations, permitted intermediate behaviors и действительно доступными primitives допустимы. Проверять итог и переход раздельно, по declared model; hardware/provider validation отдельна. Если native expert строит тот же корректный переход с тем же полным трудом/риском, вывод reuse/отрицательное сравнение. Неподдержанная semantic bridge не становится доказательством нового gap.",
+          "full_costs": "Учитывать specification/model construction, native integration, current-state acquisition, rule capacity/tag space, controller operations, waiting/cleanup, failure handling, reviews/checks и сопровождение. Latency измерять реально отдельно от message-count proxy. Не обещать service QoS из trace correctness.",
+          "materials_unknown": "Нет извлечённого runnable2012bundle, проверенной установки, собственных update executions, closed DNS provider model или собственного human benefit. Primary source и current documented controller route есть; independently fixed task materials можно подготовить позднее.",
+          "distance": "Самостоятельная SDN/network engineering или empirical ВКР; SQL/DBeaver необязателен. RelNode experience не готовый controller или DNS model."
+        },
+        "dedup_and_overlap": "До выбора rg exact title/Reitblatt/Frenetic/per-packet/Dionysus по sources.json,evidence/*.json,reports/*.md не дал substantive prior hit. Full138 retains S108-NETWORK иdistributed/recovery. Это иной механизм, чем Velo118/placement119–120 иprotocol tests131–134. No local hit не global novelty. Known model-checking/Quint и generic plan-apply остаются prior families."
+      },
+      "baseline": {
+        "strong_same_info_whole": "Полный native consistent-update library/controller с topology/old/new policies/верными invariants и экспертом; допускаются его собственные optimizations, capacity-aware choices и independent checks. Для141 — полный octoDNS+provider-supported procedures+DNS expert с теми же records/delegations/provider facts/ожидаемыми outcomes, а не naive sequential edits как единственный comparator.",
+        "whole_native_source_workflow": "В paper: programmer supplies policy/topology, endpoint property verification через NuSMV, затем per_packet_update/per_flow_update выполняет transition в NOX/Kinetic. Это исходный implemented workflow; per-flow и per-packet formal status различаются.",
+        "current_documented_route": {
+          "url": "https://github.com/frenetic-lang/frenetic",
+          "actual_read_scope": "README rendered lines191–287: platform/API languages, build prerequisites, whole HelloWorld controller→application→Mininet expected ping outcome и license declaration. Repository code/examples/linked API guide не открывались.",
+          "facts": "README даёт OPAM2+,OCaml4.11+,dune/build и Linux/Mininet/controller/Python example sequence. Native source route видим; текущий installed build и exact consistent-update API/parity с2012 не проверены. README называет LGPLv3; полный LICENSE не читался.",
+          "readiness": "AVAILABLE_DOCUMENTED_ROUTE, NOT_VERIFIED_WORKING_INSTALL. HelloWorld expected ping не material для independent transition guarantee; current README-only screen не устанавливает semantic correctness всего runtime."
+        },
+        "native_sufficiency": "Применение готового consistent-update механизма — содержательный reuse, а не отсутствие возможной ВКР. Допустимы инженерный artifact, эмпирическое сравнение или честный nontransfer. Новый algorithm не обязательный gate."
+      },
+      "actual_read_urls": [
+        {
+          "url": "https://reitblatt.com/downloads/consistent-updates-sigcomm12.pdf",
+          "role": "Substantive selected method/example/model/evaluation reading; historical primary paper."
+        },
+        {
+          "url": "https://github.com/frenetic-lang/frenetic",
+          "role": "Author-associated current README: complete basic controller/application workflow, current build/transition parity unverified."
+        }
+      ],
+      "discovery_only": [
+        {
+          "url": "https://www.cs.princeton.edu/~jrex/papers/sigcomm12.pdf",
+          "observation": "Initial author-hosted route returned403; content then read successfully at author reitblatt.com mirror. Failure не отсутствие paper/tool."
+        },
+        {
+          "url": "https://www.cs.cornell.edu/~jnfoster/papers/frenetic-update-synthesis-pldi15.pdf",
+          "scope": "Search-result laterwork; не selected second method, не substantively read."
+        },
+        {
+          "url": "https://frenetic-lang.github.io/tutorials/Introduction/",
+          "scope": "Search snippet only; VM/tutorial не загружен и current compatibility не утверждается."
+        },
+        {
+          "url": "https://reitblatt.com/_pages/papers/mjr-recent_bib.html",
+          "scope": "Search metadata used to disambiguate conference DOI; не separate method reading."
+        },
+        {
+          "scope": "Third-party changelog/search summaries не использованы как доказательство current consistent-update implementation."
+        }
+      ],
+      "execution": {
+        "runtime": false,
+        "network_traffic": false,
+        "model_execution": false,
+        "install": false,
+        "build": false,
+        "prototype": false,
+        "private_data": false,
+        "outreach": false,
+        "source_project_edits": false,
+        "shared_state_maps_edits": false,
+        "external_writes": false,
+        "actual": "Local dedup/evidence reading, public paper/README reading и запись/JSON validation только этого файла. Source experiments отдельно; собственных runs/benefit нет."
+      },
+      "source_card_file": "evidence/142-network-method-sol.json"
+    },
+    {
+      "id": "142-NONVISUAL-ARTBOARD-AUTHORING",
+      "title": "Невизуально создавать и изменять пространственную структуру слайда",
+      "primary": {
+        "url": "https://zhuohaozhang.com/assets/pdf/a11yboard-assets.pdf",
+        "title": "Developing and Deploying a Real-World Solution for Accessible Slide Reading and Authoring for Blind Users",
+        "date_status": "ASSETS2023,October22–25; DOI10.1145/3597638.3608418. Published historical method.",
+        "read_scope": "Header;§3 selected generative commands444–496/Table2;§4.1 participatory process559–580;§5 field setup644–699;§6.1 artifact710–736. Не весь paper/code/artifact audit.",
+        "source_method": "A11yBoard for Google Slides связывает desktop extension и touch-device app. Автор выбирает объект, отдельно исследует destination, затем move/resize/align/connect изменяет native slide. Существующие Google interfaces используются для иных edits.",
+        "source_study": "Два blind participants,90-minute tutorial,5/7days, заданное восстановление похожих slides. iPhone VoiceOver выключен для app, JAWS используется на desktop. Нет randomized comparison; source outcomes не наша польза. P1 создала структуру, но два arrowheads направлены неверно и есть formatting/alignment issues. Это не доказательство безошибочного authoring."
+      },
+      "method": {
+        "input": "Google Slides document с объектами/отношениями, пользовательский замысел и настроенная multimodal среда.",
+        "action": "Touch exploration выбирает объект и spatial relation; two-phase command отделяет выбор изменяемого объекта от destination; native slide обновляется.",
+        "output": "Отредактированный презентационный artifact, включая расположение/размеры/connectors, а не только spoken description.",
+        "borrow": "Отделить безопасное исследование от структурного изменения, сохранив agency пользователя и native editable artifact. Метод уже реализован источником; не наш новый interaction algorithm.",
+        "authored_reframe": "Возможная ВКР — инженерная адаптация/эмпирика законченного structural authoring для другого supported artifact. Для141notebook перенос не автоматический: cell order/selection/AT modes требуют собственной модели и совместимости, а spatial touch может вообще не помочь.",
+        "native_enough": "Для шаблонных текстовых slides native layouts/keyboard edits уже могут полностью завершить задачу; дополнительное устройство и обучение избыточны."
+      },
+      "task_fit": {
+        "anchor": "141-accessible-authoring-task-sol.json: реальное editing notebook developer account. Этот paper — другая artifact family, не решение issue15303.",
+        "distinction": "Authoring пространственных объектов/связей, не reading/sonification/TouchScribe scene description. Сходство сknownUmwelt/accessible authoring честно, не новая macrofamily.",
+        "independent_outcome": "Заранее задать нужные объекты, направленные связи, content и допустимую layout свободу; независимо проверить сохранённый artifact. Самостоятельность/удобство требуют отдельного human evidence, не результата автоматического checker.",
+        "falsifier": "Full native expert workflow с тем же намерением и ресурсами создаёт правильный artifact не дороже; перенос two-phase spatial interaction не даёт meaningful benefit. Допустим nontransfer/reuse.",
+        "material_unknowns": "Paper deploys source system, но текущий repo/app distribution/build/Google API compatibility и доступные нам устройства не проверены. Source AT combination не доказательство совместимости произвольного screen reader или notebook."
+      },
+      "baseline": {
+        "url": "https://support.google.com/docs/answer/1634140?hl=en",
+        "kind": "Current official Google Slides help, fetched2026-11-22; moving docs, не installedtest",
+        "read_scope": "18–38 editor/menu guidance;83–94 canvas edit;Add/delete/organize and formatting headings/content visible via search/read. Не source code audit.",
+        "whole_workflow": "Native Slides + screen reader + опытный пользователь: filmstrip/canvas focus, element editing, layouts, slide add/reorder и menus/shortcuts. Разрешены шаблоны и та же инструкция/помощь.",
+        "fair_comparison": "У обоих одинаковые target content/relations и время обучения; учитывать mobile device/setup, commands, исправление ошибок и возможную sighted confirmation. Expert capability comparator отдельно от causal human-study design."
+      },
+      "actual_read_urls": [
+        "https://zhuohaozhang.com/assets/pdf/a11yboard-assets.pdf",
+        "https://support.google.com/docs/answer/1634140?hl=en"
+      ],
+      "discovery_only": "Search accessible diagram authoring дал Benthic/TADA/Arboretum и A11yBoard; первые в основном consumption, не прочитаны как выбранный метод. ExactA11yBoard/title rg sources/evidence дал nohits.138/139–141 ограничения и known recipient families сохранены.",
+      "execution": "Только evidence JSON;no participants/runtime/install/ATtest/private/shared/main/externalwrites/prototype/winner. Новизна/собственная польза не заявлены.",
+      "source_card_file": "evidence/142-accessible-authoring-method-sol.json"
+    }
+  ],
+  "root_review": "evidence/142-method-review-root.json",
+  "full_landscape": "thesis-landscape-138.json",
+  "task_anchors": "task-led-breadth-141.json",
+  "selected": false,
+  "ranked": false,
+  "new_domain_runtime": false,
+  "own_benefit_established": false
+}

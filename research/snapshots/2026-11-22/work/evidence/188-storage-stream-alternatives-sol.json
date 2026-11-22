@@ -1,0 +1,90 @@
+{
+  "id": "188-STORAGE-STREAM-ALTERNATIVES-SOL",
+  "status": "final/frozen",
+  "title": "Две задачи, по два разных результата и одна условная переработанная концепция",
+  "cards": [
+    {
+      "id": "DESIGN188-STORAGE-MAINTENANCE",
+      "origin": "evidence/187-storage-stream-tasks-sol.json#TASK187-SPACE-RELEASING-INDEX-MAINTENANCE",
+      "macro_id": "L108-STORAGE-INDEX-LAYOUT",
+      "job": "Оператор завершает изменение физического индекса и освобождает требуемое место, сохраняя данные и допустимую доступность в рамках реальных прав и ресурсов.",
+      "alternatives": [
+        {
+          "id": "A188-STORAGE-EXECUTABLE-MAINTENANCE",
+          "type": "Инженерный инструмент",
+          "proposal": "Из состояния parts, очереди mutations, версии, storage policy, прав и доступной ёмкости подготовить поддержанную последовательность обслуживания, выполнить разрешённые шаги человеком и проверить конечный результат. Выход — применённое изменение с проверенными данными/местом или явная невозможность при текущих ограничениях.",
+          "changed_operation": "Связывает фактическое ограничение с применимой операцией и последующей проверкой, а не просто показывает SQL-команду."
+        },
+        {
+          "id": "B188-STORAGE-DECISION-CORPUS",
+          "type": "Корпус и сравнительное исследование",
+          "proposal": "Подготовить независимые задачи обслуживания с разными part shapes, ёмкостью, правами и workload; сравнить полные native-процессы по завершению, пиковому месту и вмешательству в обслуживание. Выход — повторяемый материал и эмпирические границы пригодности процедур, включая задачи без допустимого решения.",
+          "changed_operation": "Меняет выбор процедуры на основании проверяемых эксплуатационных границ; не создаёт ещё один исполнитель."
+        }
+      ],
+      "critique": "Оба варианта легко переоценивают новизну. DBA с system tables и штатными ALTER уже диагностирует и выбирает действия; ему надо разрешить те же helpers и адаптивные проверки. В187 автор запрещает предположить дополнительный диск или grants. Shape-dependent reservation fix уже предложен чужим участником; присваивать его нельзя. Корпус без независимых требований или с искусственно ослабленным DBA докажет лишь качество постановки, а не преимущество инструмента.",
+      "revised_concept": {
+        "choice": "Условно выбрать сравнительный maintenance workbench с главным самостоятельным результатом — эксплуатационным материалом и проверяемым выбором процедуры. Автоматическое исполнение не обязательно. Это переработка исходного обещания помощника, а не требование нового алгоритма.",
+        "input": "Данные и workload с независимо заданными потребительскими результатами; версия/part shapes, доступная и пиковая ёмкость, права, разрешённые maintenance alternatives и ограничения доступности.",
+        "actions": "Инженер воспроизводит допустимые полные native-процедуры на изолированной копии или авторском workload, фиксирует изменение ресурсов и потребительских результатов, отбрасывает неприменимые варианты, затем выдаёт применимый путь для заданных условий либо показывает, какое условие требуется изменить. Запрещённое действие не превращается в рекомендацию ради completion.",
+        "finished_artifact": "Версионированный набор задач и измеренных границ процедур плюс пригодный выбор для конкретной задачи; при infeasible — обоснованное отсутствие допустимого пути, а не фиктивно выполненная операция.",
+        "conditional_hypothesis": "Явное сравнение полного maintenance path с пиковыми ресурсами и полномочиями уменьшает неверные выборы и повторные попытки относительно полного native+DBA процесса. Польза и оригинальность не установлены; empirical/reuse результат допустим."
+      },
+      "difficult_choice": "Сравнивать процедуры на уровне физического выполнения и потребительских результатов либо только по command kind? Выбирается первое; part shape и совмещённые pending mutations могут менять стоимость. Однако отсутствующее native решение нельзя компенсировать интерфейсом.",
+      "strong_whole_baseline": "Поддержанная версия ClickHouse, system.mutations/parts/disks, storage policy, ALTER tools, backup/verification и равно информированный DBA. Эксперт может написать тестовый runner, измерять временную ёмкость, менять порядок проверок и отказываться от неподдержанного пути. Если условия позволяют, native MOVE/maintenance/upgrade входят в comparator; при no-extra-resources/grants они не считаются бесплатным выходом.",
+      "independent_outcome_and_materials": "Сохранность логических данных и требуемых ответов, завершение операции, реально освобождённое и пиковое место, доступность задаются/проверяются отдельно. Нужны несколько разных таблиц/workloads и ограничений, не один reproducer.187 даёт публичную просьбу, outline и reported observations, но не полный dataset, ready accepted patch или наши измерения. Авторские controlled workloads допустимы; oracle не берётся из actual output процедуры.",
+      "full_cost_negative": "Считать подготовку копий/backup, ёмкость, I/O, время, concurrency impact, права, DBA-труд, ошибочные попытки и поддержку версий. Если хороший native runbook+эксперт столь же надёжен и дешевле, дополнительный продукт не нужен; остаётся полезный сравнительный материал. Если все варианты нарушают ограничения, результат infeasible корректен, но не называется освобождением места.",
+      "known_overlap": "REVISIT storage/layout; рядом131–134data preparation и187. OREO layout scheduling не даёт эту procedure feasibility автоматически. Новая форма результата — сравнимые whole-maintenance границы, но глобальная новизна не установлена.",
+      "source_boundary": "evidence/187-source-check-root.json подтверждает no extra disk/grants и чужой reservation proposal. PR, code и actual version fix в188 не проверялись."
+    },
+    {
+      "id": "DESIGN188-STATEFUL-STREAM-CHANGE",
+      "origin": "evidence/187-storage-stream-tasks-sol.json#TASK187-STATEFUL-STREAM-UPGRADE",
+      "macro_id": "L108-STREAM-INCREMENTAL",
+      "job": "Инженер выпускает изменённую потоковую обработку, переносит поддержанное накопленное состояние и получает требуемые downstream effects после продолжения.",
+      "alternatives": [
+        {
+          "id": "A188-STREAM-TRANSITION-CONSTRUCTOR",
+          "type": "Инженерный механизм подготовки выпуска",
+          "proposal": "Для поддержанного класса old/new jobs сформировать staged state transition: explicit UID/state mappings, savepoint/restore steps, необходимый migration code и проверки sink/source результата. Выход — применяемый deployment bundle и проверенная реализация перехода, а не отчёт совместимости.",
+          "changed_operation": "Конструирует конкретные переходные артефакты и связывает их с поведением приложения."
+        },
+        {
+          "id": "B188-STREAM-UPGRADE-OUTCOME-STUDY",
+          "type": "Корпус и эмпирическое сравнение",
+          "proposal": "Сопоставить полные native in-place/shadow upgrade workflows на independently specified stateful tasks с разными изменениями и sinks. Выход — задачи, histories/outputs и границы того, когда успешный restore достаточно отражает результат приложения.",
+          "changed_operation": "Проверяет качество целого выпуска, а не предлагает ещё один serializer adapter."
+        }
+      ],
+      "critique": "Конструктор может оказаться обычной настройкой уже полного Flink workflow: native savepoints, UID, serializer compatibility и migration code давно существуют. Исторический187ticket Closed/Fixed и не требует нашего продукта. Arbitrary state meaning/type transformation нельзя выводить из serializer evolution. Корпус рискует смешать намеренное изменение смысла с ошибкой и принять совпадение final state за правильность effects. Нужны одинаковые требования и полный native+stream expert, умеющий делать те же custom migrations/tests.",
+      "revised_concept": {
+        "choice": "Условно выбрать инженерный выпускной bundle для явно поддержанного класса stateful changes с независимым приложенческим испытанием. Его эмпирическая оценка использует сравнительные задачи второго варианта; создание ещё одного общего migration framework не обещается.",
+        "input": "Old/new application graph/code, UID/state schemas, независимо supplied transformation и ожидаемое изменение обработки, source positions/replay policy, sink behavior, downtime/resources и разрешённый native upgrade route.",
+        "actions": "Инженер выбирает поддержанный переход, получает конкретные staged configuration/code changes, запускает native savepoint/restore и отдельную проверку продолжения на фиксированных входах/effects. Неполученный state meaning запрашивается у владельца; система не выводит его из имени serializer. При unsupported transformation предлагает переработать переход, а не silently discard state.",
+        "finished_artifact": "Версионированные migration/deployment artifacts, выбранная реализация изменения и regression material, подтверждающий требуемое продолжение в испытанных условиях. Успешный restart — промежуточный факт.",
+        "conditional_hypothesis": "Связанные transition artifacts и независимо заданные проверки продолжения уменьшают ошибки выпуска и общий труд относительно полноценного native Flink+эксперт процесса. Если штатные инструменты уже делают то же, это reuse/integration, не новый алгоритм."
+      },
+      "difficult_choice": "Обновлять compatible state in-place или делать shadow transition с дополнительными ресурсами/reconciliation? Решение зависит от допустимой потери/повтора обработки и требований приложения. Serializer compatibility и бизнес-смысл state проверяются раздельно; sink effects не считаются откатившимися вместе с savepoint.",
+      "strong_whole_baseline": "Полный Flink workflow с savepoints, explicit operator UIDs, native compatibility, поддержанным migration code, in-place/shadow deployment, replay/integration tests и stream expert. Одинаковые mappings/requirements, данные, вычислительные ресурсы и право писать helpers; comparator не ограничен CLI restore. LangGraph185 не доказывает поведение Flink sinks.",
+      "independent_outcome_and_materials": "До вывода bundle фиксируются state transformation, сохранённые/намеренно изменённые свойства, ожидаемые outputs и допустимые effects/повторы. Проверять state, историю обработки и sink effects отдельно, включая завершение полезной работы. Материалы187 — developer task и upgrade docs; paired apps/state snapshots/input traces и полный test package не получены. Их можно независимо авторски подготовить для нескольких классов изменений, не production-only gate.",
+      "full_cost_negative": "Считать спецификацию смыслов, адаптацию кода, snapshot/storage, двойную инфраструктуру, downtime/replay/reconciliation, тесты, анализ и сопровождение версий. Если native procedure+эксперт уже выпускают изменение надёжнее и дешевле, новый constructor не нужен. Если требуемое преобразование не определено или unsupported, корректный результат — незавершённый transition, не автоматически правильная миграция.",
+      "known_overlap": "Существенный REVISIT consumer-transition176 и stateful evolution187; отличается объектом stateful stream и внешними effects, но не новая family по имени.184/185history-checking может быть компонентом проверки доставки, не oracle бизнес-смысла.",
+      "source_boundary": "Исторический FLINK-9376 ограничен serializer evolution; current187docsv2.3.0 дают whole upgrade alternatives и предупреждение о sink writes. Никакого нового проверки кода/версий в188."
+    }
+  ],
+  "local_read_scope": [
+    "evidence/187-storage-stream-tasks-sol.json: две собственные исходные карточки",
+    "evidence/187-source-check-root.json: полный source correction",
+    "evidence/187-context-reader-root.json: две соответствующие строки и общие границы",
+    "evidence/187-review-root.json: выбранные строки storage/stream"
+  ],
+  "actual_read_urls": [],
+  "reused_primary_routes": [
+    "https://github.com/ClickHouse/ClickHouse/issues/112106",
+    "https://clickhouse.com/docs/reference/statements/alter/partition",
+    "https://issues.apache.org/jira/browse/FLINK-9376",
+    "https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/upgrading/"
+  ],
+  "source_read_boundary": "REUSE substantive187 scopes, без нового web-чтения. Реальный спрос относится к187task, не к предложенным188продуктам. Все concepts и outcomes условные/UNEXECUTED.",
+  "execution": "Только локальное чтение и собственный JSON; без runtime/prototype/install/private/contact/main/shared edits. Нет winner или claim новой алгоритмики."
+}

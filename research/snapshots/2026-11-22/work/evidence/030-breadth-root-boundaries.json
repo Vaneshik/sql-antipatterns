@@ -1,0 +1,82 @@
+{
+  "status": "SOURCE_SCREEN_ONLY_NO_IMPLEMENTATION",
+  "reason": "User requests breadth across problems, not more depth on existing rewrite guards or IRs. 029 implementation deferred.",
+  "scope_anchor": "Pinned project README: DBeaver extension, Calcite RelNode, SQL antipatterns and suggested fixes. Adjacent directions may need extra inputs and are alternatives, not promised scope.",
+  "directions": [
+    {
+      "id": "ROOT-POLICY",
+      "problem": "A query is syntactically valid and fast but crosses tenant/data-access boundaries.",
+      "borrow": "QueryFence describes JVM SQL policy testing for missing tenant filters; PostgreSQL RLS supplies role/policy semantics. README-level tool claims only, not independently tested.",
+      "hypothesis": "Combine explicit application tenant contracts with SQL lineage and database RLS/role context to distinguish missing protection from absent redundant WHERE predicates.",
+      "cheap_baseline": "Required-column predicate AST lint; compare with declared RLS policy checklist.",
+      "evaluation": "Curated positive and negative policy fixtures with joins/subqueries/OR and protected versus bypass roles; separate authored examples from external bugs. Measure false alarms and missed declared violations, not exploitability.",
+      "needed_beyond_RelNode": [
+        "declared tenant contract",
+        "effective role and RLS policy context",
+        "parameter tenant binding"
+      ],
+      "unknown": [
+        "actual tool coverage",
+        "external labeled dataset",
+        "novelty",
+        "utility"
+      ],
+      "sources": [
+        "https://github.com/steelreed/queryfence",
+        "https://www.postgresql.org/docs/18/ddl-rowsecurity.html"
+      ],
+      "boundary": "Research alternative only, no live access-control changes or security proof."
+    },
+    {
+      "id": "ROOT-TRANSACTION",
+      "problem": "A sequence of individually valid statements violates an application invariant under concurrency.",
+      "borrow": "PostgreSQL transaction isolation documentation defines snapshot and serialization behavior.",
+      "hypothesis": "Explain an application-level transaction pattern with an explicit competing schedule and required invariant; evaluate whether sequence context prevents warnings a single-query lint cannot resolve.",
+      "cheap_baseline": "Static transaction-pattern checklist and documented isolation recommendations.",
+      "evaluation": "Small explicit multi-statement patterns and legal two-session schedules; compare warning precision with single-query analysis. No experiments performed here.",
+      "needed_beyond_RelNode": [
+        "transaction boundaries",
+        "isolation level",
+        "application invariant",
+        "statement/parameter dataflow"
+      ],
+      "unknown": [
+        "feasible source extraction",
+        "external benchmark availability",
+        "novelty",
+        "user value"
+      ],
+      "sources": [
+        "https://www.postgresql.org/docs/18/transaction-iso.html",
+        "https://www.postgresql.org/docs/18/sql-select.html"
+      ],
+      "boundary": "Different from prior metadata-certificate lifetime: concerns application transaction correctness, not validity of a stored rewrite."
+    }
+  ],
+  "breadth_rules": [
+    "Different problem/decision/evaluation unit, not merely a renamed representation or rule.",
+    "Keep at least six distinct problem classes visible before selecting a branch.",
+    "At most one small feasibility question per direction before comparison.",
+    "Separate new-to-project feature, testable research contribution, and unverified novelty.",
+    "No invented global novelty score.",
+    "Research sources can inspire combinations; source availability is not evidence of a gap."
+  ],
+  "within_single_query_scope": [
+    {
+      "family": "Window frames and peer groups",
+      "source": "https://www.postgresql.org/docs/18/functions-window.html",
+      "source_observation": "Default frame ends at current last peer; docs explicitly warn last_value may be unhelpful, and ordered aggregates often compute running results.",
+      "research_candidate": "Explain alternative frame meanings with a small witness; require desired result before offering a repair.",
+      "baseline": "Syntax lint plus explicit window frame advice.",
+      "not_claimed": "Default frame is not inherently a bug; new rule mechanism/novelty unproved."
+    },
+    {
+      "family": "CTE materialization and repeated computation",
+      "source": "https://www.postgresql.org/docs/18/queries-with.html",
+      "source_observation": "Official documentation separates recursive evaluation, materialization, and data-modifying WITH.",
+      "research_candidate": "Classify distinct CTE cases and check engine-version/physical-plan relevance before a performance recommendation.",
+      "baseline": "Native EXPLAIN and ordinary materialization checklist.",
+      "not_claimed": "No detailed source section audit, runtime gain or safe automatic rewrite established here."
+    }
+  ]
+}

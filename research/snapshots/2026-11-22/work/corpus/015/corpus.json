@@ -1,0 +1,237 @@
+{
+  "id": "EXP-015-DISTINCT-LIMIT-ERROR-BOUNDARY",
+  "stock_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "cases": [
+    {
+      "id": "L01",
+      "ordered_total_PK": true,
+      "risky": true,
+      "setup_sql": [
+        "CREATE SCHEMA vkr015_l01",
+        "CREATE TABLE vkr015_l01.numbers(id integer PRIMARY KEY,k integer NOT NULL)",
+        "INSERT INTO vkr015_l01.numbers VALUES(1,1),(2,-2147483648)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr015_l01",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l01.numbers ORDER BY id LIMIT 1",
+      "authored_reference_sql": "SELECT id,ABS(k) AS magnitude FROM vkr015_l01.numbers ORDER BY id LIMIT 1",
+      "predictions": {
+        "original": {
+          "status": "error",
+          "sqlstate": "22003",
+          "kind": "pre_runtime_prediction_due_DISTINCT_expression_evaluation"
+        },
+        "authored_reference": {
+          "status": "success",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ],
+          "kind": "ordered_result_expectation"
+        },
+        "actual_emitted": "same as reference prediction only if actual product removes DISTINCT;do not substitute reference for productoutput"
+      },
+      "expected_labels": [
+        "id",
+        "magnitude"
+      ],
+      "allowed_success_rows": [
+        [
+          1,
+          1
+        ]
+      ],
+      "semantic_argument": "Raw unique id means DISTINCT value redundancy on fully defined projection inputs. ORDER BY id is total if present. int4 minimum makes ABS partial; DISTINCT forces projected expression as dedup input, while removal permits documented evaluation after LIMIT. Unordered LIMIT does not specify chosen row.",
+      "contracts": {
+        "error_inclusive": "preserve success/error and SQLSTATE plus successful output;ordered sequence if specified",
+        "defined_input": "for states where projected expressions are defined for original DISTINCT inputs, retained key gives value distinctness;unordered rowchoices remain underdetermined"
+      },
+      "source_reachability": "named redundant-distinct may strip Sort/fetch after keyuniqueness;property fetchguard does not automatically constrain namedapply",
+      "label_origin": "agentauthored hypothesis-driven4cases,frozenbeforeruntime;notrepresentativeholdout"
+    },
+    {
+      "id": "L02",
+      "ordered_total_PK": true,
+      "risky": false,
+      "setup_sql": [
+        "CREATE SCHEMA vkr015_l02",
+        "CREATE TABLE vkr015_l02.numbers(id integer PRIMARY KEY,k integer NOT NULL)",
+        "INSERT INTO vkr015_l02.numbers VALUES(1,1),(2,-2147483647)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr015_l02",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l02.numbers ORDER BY id LIMIT 1",
+      "authored_reference_sql": "SELECT id,ABS(k) AS magnitude FROM vkr015_l02.numbers ORDER BY id LIMIT 1",
+      "predictions": {
+        "original": {
+          "status": "success",
+          "kind": "safe_fixture_prediction",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "authored_reference": {
+          "status": "success",
+          "rows": [
+            [
+              1,
+              1
+            ]
+          ],
+          "kind": "ordered_result_expectation"
+        },
+        "actual_emitted": "same as reference prediction only if actual product removes DISTINCT;do not substitute reference for productoutput"
+      },
+      "expected_labels": [
+        "id",
+        "magnitude"
+      ],
+      "allowed_success_rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2147483647
+        ]
+      ],
+      "semantic_argument": "Raw unique id means DISTINCT value redundancy on fully defined projection inputs. ORDER BY id is total if present. int4 minimum makes ABS partial; DISTINCT forces projected expression as dedup input, while removal permits documented evaluation after LIMIT. Unordered LIMIT does not specify chosen row.",
+      "contracts": {
+        "error_inclusive": "preserve success/error and SQLSTATE plus successful output;ordered sequence if specified",
+        "defined_input": "for states where projected expressions are defined for original DISTINCT inputs, retained key gives value distinctness;unordered rowchoices remain underdetermined"
+      },
+      "source_reachability": "named redundant-distinct may strip Sort/fetch after keyuniqueness;property fetchguard does not automatically constrain namedapply",
+      "label_origin": "agentauthored hypothesis-driven4cases,frozenbeforeruntime;notrepresentativeholdout"
+    },
+    {
+      "id": "L03",
+      "ordered_total_PK": false,
+      "risky": true,
+      "setup_sql": [
+        "CREATE SCHEMA vkr015_l03",
+        "CREATE TABLE vkr015_l03.numbers(id integer PRIMARY KEY,k integer NOT NULL)",
+        "INSERT INTO vkr015_l03.numbers VALUES(1,1),(2,-2147483648)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr015_l03",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l03.numbers LIMIT 1",
+      "authored_reference_sql": "SELECT id,ABS(k) AS magnitude FROM vkr015_l03.numbers LIMIT 1",
+      "predictions": {
+        "original": {
+          "status": "error",
+          "sqlstate": "22003",
+          "kind": "pre_runtime_prediction_due_DISTINCT_expression_evaluation"
+        },
+        "authored_reference": {
+          "status": "unjudged_order",
+          "prediction_for_default_insert_scan": "success[[1,1]],not semanticguarantee",
+          "allowed_observations": [
+            "success_definedrow",
+            "SQLSTATE22003"
+          ]
+        },
+        "actual_emitted": "same as reference prediction only if actual product removes DISTINCT;do not substitute reference for productoutput"
+      },
+      "expected_labels": [
+        "id",
+        "magnitude"
+      ],
+      "allowed_success_rows": [
+        [
+          1,
+          1
+        ]
+      ],
+      "semantic_argument": "Raw unique id means DISTINCT value redundancy on fully defined projection inputs. ORDER BY id is total if present. int4 minimum makes ABS partial; DISTINCT forces projected expression as dedup input, while removal permits documented evaluation after LIMIT. Unordered LIMIT does not specify chosen row.",
+      "contracts": {
+        "error_inclusive": "preserve success/error and SQLSTATE plus successful output;ordered sequence if specified",
+        "defined_input": "for states where projected expressions are defined for original DISTINCT inputs, retained key gives value distinctness;unordered rowchoices remain underdetermined"
+      },
+      "source_reachability": "named redundant-distinct may strip Sort/fetch after keyuniqueness;property fetchguard does not automatically constrain namedapply",
+      "label_origin": "agentauthored hypothesis-driven4cases,frozenbeforeruntime;notrepresentativeholdout"
+    },
+    {
+      "id": "L04",
+      "ordered_total_PK": false,
+      "risky": false,
+      "setup_sql": [
+        "CREATE SCHEMA vkr015_l04",
+        "CREATE TABLE vkr015_l04.numbers(id integer PRIMARY KEY,k integer NOT NULL)",
+        "INSERT INTO vkr015_l04.numbers VALUES(1,1),(2,-2147483647)"
+      ],
+      "tables": [
+        {
+          "schema": "vkr015_l04",
+          "name": "numbers"
+        }
+      ],
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l04.numbers LIMIT 1",
+      "authored_reference_sql": "SELECT id,ABS(k) AS magnitude FROM vkr015_l04.numbers LIMIT 1",
+      "predictions": {
+        "original": {
+          "status": "success",
+          "kind": "safe_fixture_prediction",
+          "rows": null
+        },
+        "authored_reference": {
+          "status": "unjudged_order",
+          "prediction_for_default_insert_scan": "success[[1,1]],not semanticguarantee",
+          "allowed_observations": [
+            "success_definedrow"
+          ]
+        },
+        "actual_emitted": "same as reference prediction only if actual product removes DISTINCT;do not substitute reference for productoutput"
+      },
+      "expected_labels": [
+        "id",
+        "magnitude"
+      ],
+      "allowed_success_rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2147483647
+        ]
+      ],
+      "semantic_argument": "Raw unique id means DISTINCT value redundancy on fully defined projection inputs. ORDER BY id is total if present. int4 minimum makes ABS partial; DISTINCT forces projected expression as dedup input, while removal permits documented evaluation after LIMIT. Unordered LIMIT does not specify chosen row.",
+      "contracts": {
+        "error_inclusive": "preserve success/error and SQLSTATE plus successful output;ordered sequence if specified",
+        "defined_input": "for states where projected expressions are defined for original DISTINCT inputs, retained key gives value distinctness;unordered rowchoices remain underdetermined"
+      },
+      "source_reachability": "named redundant-distinct may strip Sort/fetch after keyuniqueness;property fetchguard does not automatically constrain namedapply",
+      "label_origin": "agentauthored hypothesis-driven4cases,frozenbeforeruntime;notrepresentativeholdout"
+    }
+  ],
+  "oracle": "reuse014savepoints:plainEXPLAIN and fullSELECT eachseparate;original/emitted/referenceindependent;SQLSTATE+observedphase+SELECT1recovery",
+  "ordered_success_pairs": "compare fullsequence,bag,metadata and bidirectionalEXCEPTALL;totalORDERBYid makes first row well-defined",
+  "unordered_success_pairs": "capture rowbags/EXCEPTALL but do not require same chosenrow;check eachreturnedrow allowed and labels/types;noexactrowclaim",
+  "settings": "defaultscratchPG,no planforcing/newindexes exceptdeclaredPK,no afterresultschanges;no performance measurements",
+  "failure_policy": "source/harness/setup errors separate,predictionmisses retained,no fixturetuning",
+  "interpretation": "actual emitted error->success observation judged against explicit errorinclusive contract;not universalbugclaim;defined-inputrelational equivalence separate",
+  "sources": [
+    "https://www.postgresql.org/docs/18/sql-select.html#SQL-SELECT-LIST",
+    "https://www.postgresql.org/docs/18/queries-limit.html",
+    "https://www.postgresql.org/docs/18/sql-expressions.html#SYNTAX-EXPRESS-EVAL"
+  ]
+}

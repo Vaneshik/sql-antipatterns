@@ -1,0 +1,86 @@
+{
+  "cycle": 207,
+  "cards": [
+    {
+      "id": "207-temporal-recovery",
+      "product": "Temporal Python SDK",
+      "signal": {
+        "url": "https://github.com/temporalio/sdk-python/issues/1976",
+        "title": "[Bug] Nondeterminism replaying local activity markers recorded after a FORCE_CLOSE_COMMAND workflow task failure (1.34.0)",
+        "created": "2026-10-16T02:16:51Z",
+        "status_at_read": "2026-11-22: closed, state_reason=not_planned; closed_at=2026-10-22T15:30:49Z; updated_at=2026-11-05T23:39:35Z",
+        "source_type": "Первичный публичный пользовательский bug report; исторический закрытый инцидент, не доказанная актуальная недостающая функция.",
+        "actual_read_scope": "Полный исходный body и тексты всех 5 комментариев; последний комментарий повторно прочитан отдельно без усечения. Вложения не скачивались.",
+        "reported_problem": "Автор: примерно 900 параллельных Activities, журналирование через Local Activities. После FORCE_CLOSE_COMMAND workflow остановился: 114 попыток за 16 часов, затем termination. Replay истории тем же SDK 1.34.0 дал Missing associated machine. Это боль восстановления задания.",
+        "maintainer_or_resolution": "Сопровождающие запросили историю/reproducer и версии, закрыли с предложением переоткрыть; подтвержденного диагноза исходного случая нет. Позднее автор и участник сообщили: новые исполнения 1.35.0 проходили, отдельные истории 1.32/1.34 не replay-ились после обновления. Связь с Core #1640 — их объяснение, не доказательство причины исходного инцидента.",
+        "version_scope": "Исходный production: Python SDK 1.34.0, Python 3.12, Server 1.31.1. Поздние проверки автора: 1.31,1.32,1.34,1.35, по два запуска; 1.33 не проверена."
+      },
+      "job": "После остановки массовой фоновой обработки подготовить проверяемое решение: какие исполнения можно продолжать, какие требуют ручного восстановления, как выпускать новые безопаснее.",
+      "ready_path": {
+        "url": "https://github.com/temporalio/sdk-rust/pull/1640",
+        "actual_read_scope": "Полный PR body, metadata и результат APPROVED; реализация не исследовалась. Создан 2026-10-08T20:53:58Z, merged 2026-10-14T13:54:35Z, commit 212e8150066527b57e792b80626fe0d14e7f1da1.",
+        "capability": "Merged исправление буферизует новую workflow task, пока предыдущая открыта, включая ожидание Local Activity; body содержит regression/load результаты. Оно не обещает починить ранее записанную неисполнимую историю."
+      },
+      "conditional_operation": "Условная прикладная операция: из разрешенного экспорта истории и журнала выпуска собрать паспорт инцидента с разделением старых поврежденных историй и новых запусков, затем планом сверки внешних результатов перед повторным заданием.",
+      "inputs": "История, run_id, точные SDK/server версии, worker logs, перечень уже выполненных внешних действий и их ключи идемпотентности.",
+      "usable_output": "Таблица исполнений с evidence, допустимым следующим действием и перечнем результатов для ручной сверки; воспроизводимый пакет для поддержки.",
+      "strong_ready_baseline": "Одинаково информированный инженер: изучает #1640, обновляет SDK с проверкой включения fix, пробует штатный Replayer на копии, использует обычные Activities или batching как заявленные обходы; отдельно сверяет эффекты перед новым запуском.",
+      "conditional_delta_or_reuse": "Вероятнее reuse-only: шаблон паспорта и сверки. Самостоятельный recovery engine не обоснован; выигрыш возможен лишь в уменьшении ручной сборки доказательств.",
+      "falsifier": "Если инженер с теми же экспортами и шаблоном штатных средств получает столь же полное решение быстрее, дополнительная операция лишняя.",
+      "one_person_feasibility": "Условная оценка: 2–4 недели на формат экспортов, извлечение, отчет и документацию; еще 1–2 недели на обезличивание и ручную оценку. Поддержка SDK/форматов и разбор эффектов входят в стоимость.",
+      "limits": "Один анекдот не валидирует спрос и причинность; исходная история закрыта. Никакого runtime здесь не было. Автоматическое восстановление поврежденной истории и exactly-once внешних эффектов не заявляются."
+    },
+    {
+      "id": "207-langgraph-review-queue",
+      "product": "LangGraph",
+      "signal": {
+        "url": "https://github.com/langchain-ai/langgraph/issues/9075",
+        "title": "Functional API: parallel @task interrupts are pending but invoke/get_state surface only one",
+        "created": "2026-09-25T10:00:32Z",
+        "status_at_read": "2026-11-22: open; 4 comments; updated_at=2026-10-16T02:46:33Z, closed_at=null",
+        "source_type": "Первичный публичный пользовательский bug report; открытый статус сам по себе не подтверждает воспроизведение на текущем релизе.",
+        "actual_read_scope": "Полный body с примером и версии, все 4 комментария. Упомянутые соседние issues, fork и предложенные тесты не читались.",
+        "reported_problem": "Автор: параллельные @task Functional API оставляют несколько interrupts в checkpointer, но invoke/get_state показывает один. Scalar resume отвергается; отсутствующих ID не хватает для полной карты ответов. StateGraph+Send, по автору, показывает все. Человек не может закончить пакет согласований.",
+        "maintainer_or_resolution": "Подтвержденного решения сопровождающего нет. VivekVRobo предлагает диагноз агрегации дочерних interrupts родительским entrypoint и сообщает fix на fork без опубликованного PR; это не готовая upstream capability. Другой участник предлагает StateGraph+Send, последовательные asks либо один interrupt со списком. Их полномочия сопровождающих не установлены.",
+        "version_scope": "Автор: langgraph==1.2.12, Python 3.13. Текущий релиз и воспроизводимость не запускались; современная документация не доказывает исправление Functional API."
+      },
+      "job": "Собрать вопросы агентных ветвей, показать человеку полную очередь, связать решения с вопросами и выдать согласованный пакет ответов.",
+      "ready_path": {
+        "url": "https://docs.langchain.com/oss/python/langgraph/interrupts#handling-multiple-interrupts",
+        "actual_read_scope": "Официальная секция Handling multiple interrupts: текст и полный StateGraph пример с двумя параллельными узлами, InMemorySaver, stream_events v3, interrupt IDs и Command(resume=resume_map); 2026-11-22.",
+        "capability": "Готовый StateGraph-путь собирает параллельные Interrupt и связывает ответы через ID; пример получает итоговый vals. Это готовая оркестрация согласований, не обещание эквивалентности Functional API."
+      },
+      "conditional_operation": "Условный интерфейс над штатным StateGraph: очередь вопросов с payload, ID и решением; проверка полноты карты resume; экспорт согласованного пакета.",
+      "inputs": "Граф независимых вопросов, thread_id, payload и interrupt IDs из публичного API, ответы и ожидаемая схема результата.",
+      "usable_output": "Пакет вопрос→решение→итог ветви с отметкой оставшихся ожиданий; иной артефакт, чем паспорт аварии Temporal.",
+      "strong_ready_baseline": "Инженер с теми же знаниями сразу выбирает официальный StateGraph-паттерн и ID map, сохраняет thread_id; для маленьких анкет использует один interrupt со списком, без нового механизма. В baseline входит время миграции Functional API и настройка устойчивого checkpointer.",
+      "conditional_delta_or_reuse": "Reuse-only достаточно, если штатный UI/код уже закрывает очередь. Условная добавка — удобный экспорт и полнота отображения; собственный планировщик и исправление ядра не требуются.",
+      "falsifier": "Если официальный пример плюс простая форма дают тот же полный пакет с меньшей суммарной стоимостью, новую оболочку отклонить; если текущий Functional API уже исправлен, причина миграции исчезает.",
+      "one_person_feasibility": "Условно 2–3 недели: схема очереди, форма, экспорт, обработка частичного ответа; 1–2 недели на хранение, восстановление сессии и оценку. Учет миграции, доступа и поддержки версий обязателен.",
+      "limits": "Только сигнал одного автора; спрос, экономия и причина не валидированы. Документация использует современный v3 API; совместимость с 1.2.12 не предполагалась. Не проверялись частичные resume, multi-user гонки и production persistence. Runtime отсутствует."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://github.com/temporalio/sdk-python/issues/1976",
+      "scope": "Полный body, metadata и все 5 comments; последний повторно отдельно",
+      "kind": "primary_signal"
+    },
+    {
+      "url": "https://github.com/temporalio/sdk-rust/pull/1640",
+      "scope": "Полный PR body, merge metadata и approval; без анализа implementation",
+      "kind": "official_ready_fix"
+    },
+    {
+      "url": "https://github.com/langchain-ai/langgraph/issues/9075",
+      "scope": "Полный body, metadata, все 4 comments",
+      "kind": "primary_signal"
+    },
+    {
+      "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+      "scope": "Handling multiple interrupts, полный двухузловой StateGraph пример и ID resume mapping",
+      "kind": "official_ready_docs"
+    }
+  ],
+  "domain_runtime": false
+}

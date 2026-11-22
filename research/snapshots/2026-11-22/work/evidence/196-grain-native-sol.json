@@ -1,0 +1,106 @@
+{
+  "id": "NATIVE196-GRAIN-FINITE",
+  "title": "Конечная native SQLite проверка order/item grains и неверного SUM(DISTINCT amount)",
+  "status": "Выполнено: два заранее объявленных finite cases; корректный готовый SQL совпал с ожиданиями, два неправильных расчёта ожидаемо отклонены.",
+  "source_and_contract": {
+    "retained_material": "evidence/195-structure-public-tasks-sol.json#MATERIAL195-ORDER-LINEITEM-GRAINS",
+    "source_url": "https://docs.cloud.google.com/looker/docs/best-practices/understanding-symmetric-aggregates",
+    "actual_read_scope": "В196 прочитана сохранённая карточка195. Новых primary URL не открывалось; фактическое чтение исходных таблиц/позднего противоречащего fragment выполнено195.",
+    "contract": "experiments/196/grain/contract-v1.json",
+    "contract_sha256": "55bf7f9f5e599207a71c1ba61a60577a31ba12bc1cdd80fee32d445f7788b9af",
+    "before_output": "contract-v1, пять SQL файлов и run.py сохранены и hashed в prerun-manifest ДО выполнения; hash совпал после выполнения. Ожидания не исправлялись по outputs.",
+    "variant": "Выбрана main source table с order3.total=50.36; поздний50.26 fragment сохранён как source inconsistency, не смешан с входом. Все USD представлены точными целыми cents.",
+    "provenance": "Source contract сообщает124.84/quantity7/fanout223.44. Прочие finite counts и bags вручную заданы до execution. Второй case полностью авторский. Это независимость ожиданий от проверяемого SQL output, не independent production labels."
+  },
+  "runtime": {
+    "engine": "Native SQLite через стандартный Python sqlite3; Looker/Malloy/DBeaver/PostgreSQL не запускались.",
+    "sqlite_version": "3.51.2",
+    "python": "3.12.14 (main, Aug 12 2026, 13:57:54) [GCC 15.3.0]",
+    "driver": "experiments/196/grain/run.py",
+    "exact_argv": [
+      "/run/current-system/sw/bin/python",
+      "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/196/grain/run.py"
+    ],
+    "command_record": "experiments/196/grain/command.json",
+    "exit_code": 0,
+    "stdout": "experiments/196/grain/stdout.log",
+    "stderr": "experiments/196/grain/stderr.log",
+    "stderr_bytes": 0,
+    "results": "experiments/196/grain/results.json",
+    "initial_failures": [],
+    "amendments": [],
+    "provider_calls": 0,
+    "installs": 0
+  },
+  "executed_operation": {
+    "input": "Main source3orders/6line-items и авторские2orders/3line-items, с independently declared per-case keys и expected answers.",
+    "action": "На каждом новом in-memory DB созданы tables с keys/FK, внесены входы. Выполнены готовый SQL preaggregation по order_id с LEFT JOIN, per-order query, base-table scalar control и два ошибочных joined aggregates.",
+    "output": "Сохранены actual summary/per-order bags и outputs неправильных запросов, сравнения с prereg. Bags сравнивались без зависимости от порядка; порядок ответа не считается смыслом.",
+    "native_method": "Обычные SQL GROUP BY/CTE/JOIN и base-table aggregates; не новый migration/analysis framework. independent-base.sql — альтернативный SQL control на тех же inputs, не дополнительный внешний oracle."
+  },
+  "cases": [
+    {
+      "id": "SOURCE195-MAIN-5036",
+      "kind": "Source-controlled finite illustration, выбранный непротиворечивый main variant.",
+      "actual_summary": {
+        "order_count": 3,
+        "customer_count": 3,
+        "order_total_cents": 12484,
+        "line_item_count": 6,
+        "item_quantity": 7
+      },
+      "actual_bad_totals_cents": {
+        "naive_join_sum": 22344,
+        "sum_distinct_amount": 7448
+      },
+      "finding": "Равные totals у разных заказов уже делают SUM(DISTINCT total) неправильным на самом sourcecase. Сохранять количество строк или quantity — не то же самое, что считать заказы."
+    },
+    {
+      "id": "AUTH196-SAME-CUSTOMER-EQUAL-ORDERS",
+      "kind": "Дополнительный author-fixed case; зафиксирован до родительского уточнения о достаточности sourcecase, затем сохранён без расширения. Не независимый внешний эпизод.",
+      "actual_summary": {
+        "order_count": 2,
+        "customer_count": 1,
+        "order_total_cents": 2000,
+        "line_item_count": 3,
+        "item_quantity": 4
+      },
+      "actual_bad_totals_cents": {
+        "naive_join_sum": 3000,
+        "sum_distinct_amount": 1000
+      },
+      "finding": "Один customer не означает один order, одна line row не означает одну единицу quantity. Равенство сумм разных заказов не допускает удаления факта."
+    }
+  ],
+  "checks": {
+    "all_predeclared_checks_passed": true,
+    "check_count": 14,
+    "failures": [],
+    "interpretation": "Число checks не разнообразие задач и не benchmark. Pass означает только совпадение конечных outputs с frozen ожиданиями. Expected bad totals были отрицательными контролями, а не initial failures."
+  },
+  "whole_ready_comparator_and_contribution": {
+    "ready_process": "Полностью native SQL+равноосведомлённый expert с теми же inputs, keys и meanings уже даёт правильные order/item answers. Готовые Looker semantic model/symmetric aggregates и Malloy из194 остаются сильными whole alternatives, но здесь их runtime не проверялся.",
+    "own_contribution": "Транскрипция с явной source-variant boundary, заранее заданные units/bags и actual finite native execution. Это механическая проверка доступного материала, не новый алгоритм и не доказанная полезность P194-MULTIGRAIN-DATA-PRODUCT.",
+    "native_enough": "Для этих полностью объявленных маленьких tables обычные SQL preaggregation/scalar queries достаточны; свой semantic-model язык или помощник не требуется."
+  },
+  "costs_and_limits": {
+    "measured_core_seconds": 0.002449174993671477,
+    "cost_interpretation": "Время внутри драйвера включает эти in-memory операции; не benchmark производительности. Startup, чтение source, объявление meanings, ручной вывод oracle, authoring/review и acquisition не включены, сопоставимых human timings нет.",
+    "not_established": [
+      "Произвольные joins, NULL/empty/dialect/precision corner cases и universal SQL equivalence.",
+      "Истинность cross-source identity/event mapping, история изменения соответствий или normative business meaning.",
+      "Завершённый multigrain data product194, recipient analysis near194, потребительское сопровождение или человеческая польза.",
+      "Работа Looker symmetric aggregates implementation; engine output тут SQLite и обычный SQL."
+    ],
+    "cleanup": "Оба DB только :memory:, connections закрыты. Нет контейнеров, сервисов, ports, внешнего state или постоянной установки; сохранены только собственные experiment files и этот evidence.",
+    "scope_preserved": "195/194 и shared/main не изменялись. Отсутствие новых других runs не отрицает ранее сохранённые actual experiments."
+  },
+  "materials": {
+    "manifest": "experiments/196/grain/manifest.json",
+    "manifest_sha256": "3b51e32a3d4876d9ab622151e7ff8da138224c57e38bafddfd35d8a6a64cb5b8",
+    "file_count_excluding_manifest": 12,
+    "prerun_manifest": "experiments/196/grain/prerun-manifest.json",
+    "prerun_files_unchanged": true
+  },
+  "freeze": "Финальный evidence и manifest. Не исправлять frozen contract-v1 или отрицательные source facts после результатов."
+}

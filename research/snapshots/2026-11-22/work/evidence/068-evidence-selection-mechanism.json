@@ -1,0 +1,53 @@
+{
+  "cycle": "068",
+  "retained_task": "Prepare a smaller reproducible SQL/application failure for another developer, after the user has an authorized isolated reproducible test",
+  "connection": "064sanitized-repro demand is adjacent: reducing a reproduction is NOT anonymization and does not by itself preserve privacy. This proposal neither copies production data nor claims that064 supplies an executable oracle.",
+  "dedup": "rg ddmin/delta debugging/Perses plus Whyline/CANNIER/iDFlakies found prior donor discussions in054/057 and adjacent files. A focused ddmin/delta debugging/C-Reduce/Perses search of045/050/054/057 donor files returned no match. Sequential selection is borrowed, not generic active-learning novelty.",
+  "donor": {
+    "title": "Simplifying and Isolating Failure-Inducing Input",
+    "authors": "Andreas Zeller and Ralf Hildebrandt",
+    "publication": "IEEE TSE28(2),2002",
+    "url": "https://www.st.cs.uni-saarland.de/publications/files/zeller-tse-2002.pdf",
+    "read_scope": "Testing outcomes sectionII, sectionIII definitions and ddmin Figure5/algorithm discussion, printed pages3–6; no implementation or benchmark run.",
+    "actual_mechanism": "Partition a known failing configuration. Test subsets and complements; retain a smaller failing configuration, otherwise increase granularity. A test distinguishes target failure from pass and unresolved. The stopping property is1-minimal with respect to selected removable entities/test, not globally smallest and not a causal explanation.",
+    "scope": "This already supplies sequential intervention selection. SQL dependency-aware grouping or bounded budgets do not by themselves establish new reduction theory."
+  },
+  "hypothetical_mechanism": {
+    "input": "One fixed initial failing local reproduction; explicit target-failure predicate and environment; ordered removable units (e.g. setup groups or statements); dependency/validity constraints; per-run resource budget and a record of observed outcomes.",
+    "selection": "Offer the next ddmin subset/complement deletion, grouping declared prerequisite setup with its dependent unit. User reviews the proposed local test; no action is executed by this artifact. Prefer no unsafe/environment mutation.",
+    "intervention": "In a future isolated evaluation with a closed reproducible test contract, replay the proposed reduced configuration with identical failure predicate and fixed environment; record PASS, same-target-FAIL, invalid/UNRESOLVED, duration and reset cost. Different error is not the target failure.",
+    "update": "Same-target-FAIL replaces the current candidate with the smaller case and changes the next proposal. Otherwise retain the known failing case, try complements or finer groups. Budget stop yields best observed reproducer and unfinished checks, not a minimality claim.",
+    "output": "Observed failure-preserving reduction plus exact retained setup, removed units, test history and scope of the predicate; never inferred business intent, privacy guarantee or complete root cause."
+  },
+  "two_authored_situations": [
+    {
+      "id": "native_enough",
+      "origin": "AUTHORED untested",
+      "situation": "Developer already has a tiny deterministic failure and a native/vendor reducer or ordinary manual bisection finds the same reduced case.",
+      "implication": "Reuse the existing reducer and attach its output; a new sequential selector adds no demonstrated value."
+    },
+    {
+      "id": "possible_value",
+      "origin": "AUTHORED untested",
+      "situation": "A long setup script repeatedly becomes invalid when prerequisite objects are removed separately. Developer can supply small dependency groups and an independent stable failure predicate.",
+      "implication": "Group-aware proposals may spend fewer tests on invalid cases while retaining the same observed target failure. Compare against a standard reducer given the identical groups; improvement over a deliberately syntax-blind baseline would be weak."
+    }
+  ],
+  "strong_comparators": [
+    "Off-the-shelf ddmin/reducer with exactly the same units, prerequisite grouping, predicate, caching, reset isolation and budget.",
+    "Expert sequential manual bisection with the same script, constraints, past outcomes and time budget; allow the expert to choose tests adaptively.",
+    "Known SQLreduce045 for supported PostgreSQL query/error scope plus manual reproduction recipe, with the same predicate/context; application/browser failures may need other harnesses."
+  ],
+  "costs": "Count initial reproduction/validity checks, environment setup and reset, dependency-group authoring, every failed/passing/unresolved replay, review time and total wall/resources. Smaller output alone does not prove cheaper investigation. No times predicted.",
+  "independent_evaluation": "Predeclare target symptom and acceptance predicate independently of selector output; retain an independently checked final replay in a future isolated test with a closed reproducible contract. Controlled authored failures can be valid evaluation tasks if labels/contracts precede outputs. Primary outcome: total cost to a reproducible reduced case meeting a fixed size/validity target; report unresolved/budget failures and resulting size.",
+  "falsifier": "Equal-information standard reduction or manual policy is as effective after setup, dependencies cost more to encode than they save, or unstable/environmental behavior invalidates the oracle. Then reuse/no-gap is the appropriate result.",
+  "missing_material": "No retained case currently supplies a closed stable application/SQL reproduction, removable-unit contract, reset procedure, resource accounting and independent target-failure oracle. Need those before claiming benefit; no automatic new corpus or experiment is started.",
+  "scope": "Constructive mechanism sketch only. No DB/performance/model calls, automatic execution, implementation, deployment, fixtures, shared maps/report/state edits, winner or novelty claim.",
+  "root_direct_baseline_correction": {
+    "prior": "045-problem-spaces.json P45-REPRODUCTION already uses SQLreduce and context-preserving reproduction recipe;036/037 also use delta debugging as baseline.",
+    "current_primary_read": "https://www.postgresql.org/about/news/sqlreduce-reduce-verbose-sql-queries-to-minimal-examples-2418/",
+    "scope": "Author announcement2022-03-09, lines19–44; no code/run.",
+    "observation": "SQLreduce already iteratively simplifies PostgreSQL queries while retaining the reported error. Generic ddmin and SQL-specific reduction are existing baselines; no new task discovery.",
+    "limit": "Historical announcement, not a current package/runtime audit; same observed error is not a root-cause or privacy proof."
+  }
+}

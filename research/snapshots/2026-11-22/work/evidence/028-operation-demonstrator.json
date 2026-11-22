@@ -1,0 +1,433 @@
+{
+  "id": "028-OPERATION-DEMONSTRATOR",
+  "at": "2026-11-22T01:40:51.837546+00:00",
+  "approved_test": "T27-OPERATION",
+  "status": "completed_paper_demonstrator_only",
+  "inputs": [
+    {
+      "path": "evidence/breadth-screen-workload-inputs-001.json",
+      "sha256": "1d7ff34f2e2c59e323022832af61995575ca7c2883559771b39c26bb2418861d"
+    },
+    {
+      "path": "evidence/breadth-small-test-portfolio-027.json",
+      "sha256": "1cbd99b6d702ac4f11a5506ea2195a6d2e7efa5736e3109452eb3f389a3c9377"
+    }
+  ],
+  "input_contract": {
+    "purpose": "Minimalinputcontract,notimplementedcollector/APIandnotcapturedtrace",
+    "required_for_operation_diagnosis": {
+      "operation_id": "Explicitcaller/testoperationboundary,nottoplevel/queryid",
+      "event_order": "OrderedSQLexecutioneventswithinboundary",
+      "sql_template": "ActualgeneratedSQL+normalizedtemplateandDB/dialectbinding",
+      "parameter_key_flow": "Producerresultkey→childparameterbindingwithsourcecallsite;notinferredfrommatchingvaluesalone",
+      "result_consumer": "Expectedentity/list/relationshipcontractorindependentlyprovidedintent",
+      "row_work": "Transferred/materializedrows/bytesorsoundboundifcomparingresourcecost",
+      "provenance": "Observed/sourceasserted/hypothetical/UNKNOWNforeachfield"
+    },
+    "optional_for_performance": "Elapsedtime,networkroundtripsandoperationfrequencyonlywhenclaiminglatency/workloadvalue;noneavailablehere",
+    "data_minimization": "Symbolickeybindings/callsiteIDs mayreplaceactualvalues ifsufficient;no productioncollectionauthorized."
+  },
+  "cases": [
+    {
+      "id": "O28-DJANGO",
+      "source_id": "E-DJANGO",
+      "input_record": {
+        "operation_id": {
+          "value": "test_m2m_forward:withassertNumQueries(2)",
+          "status": "SOURCE_READ_LEXICAL_BOUNDARY",
+          "not": "HTTPrequest/span"
+        },
+        "source_operation": {
+          "value": "lists=[list(b.authors.all())forbinBook.objects.prefetch_related(authors)]",
+          "status": "SOURCE_READ"
+        },
+        "ordered_sql_events": {
+          "value": null,
+          "status": "UNKNOWN_NOT_CAPTURED"
+        },
+        "actual_generated_sql": {
+          "value": null,
+          "status": "UNKNOWN_NOT_CAPTURED"
+        },
+        "parameter_key_flow": {
+          "value": null,
+          "status": "UNKNOWN_NO_RUNTIME_OR_MODEL_CLOSURE"
+        },
+        "consumer_contract": {
+          "value": "Nestedlistscomparedwithnormaliterationresults",
+          "status": "SOURCE_ASSERTED_NOT_EXECUTED"
+        },
+        "fixture_structure": {
+          "value": "4books,4authors,6declaredbook-authorassociationsinsetup",
+          "status": "SOURCE_READ_SETUP_NOT_DB_STATE",
+          "limitation": "Logicalsetupcountnotmeasuredtransferredrows/bytes;modelsclosureunread"
+        },
+        "query_count": {
+          "value": 2,
+          "status": "SOURCE_ASSERTED_FOR_THIS_FINITE_TEST_ONLY"
+        },
+        "rows_bytes_latency": {
+          "value": null,
+          "status": "UNKNOWN"
+        }
+      },
+      "partial_graph": {
+        "kind": "SOURCE_OPERATION_GRAPH_NOT_EXECUTION_TRACE",
+        "nodes": [
+          {
+            "id": "d0",
+            "kind": "lexicaloperationblock",
+            "status": "SOURCE_READ"
+          },
+          {
+            "id": "d1",
+            "kind": "BookQuerySetwithprefetch_related(authors)",
+            "status": "SOURCE_READ"
+          },
+          {
+            "id": "d2",
+            "kind": "eachbauthorsmaterialization",
+            "status": "SOURCE_READ"
+          },
+          {
+            "id": "d3",
+            "kind": "nestedlistconsumer",
+            "status": "SOURCE_READ"
+          },
+          {
+            "id": "d4",
+            "kind": "root/childSQLexecutionnodes",
+            "status": "UNKNOWN_NOT_CREATED"
+          }
+        ],
+        "edges": [
+          {
+            "from": "d0",
+            "to": "d1",
+            "relation": "scopescall",
+            "status": "SOURCE_READ"
+          },
+          {
+            "from": "d1",
+            "to": "d2",
+            "relation": "Pythoniterationoverb",
+            "status": "SOURCE_READ"
+          },
+          {
+            "from": "d2",
+            "to": "d3",
+            "relation": "listmaterialization",
+            "status": "SOURCE_READ"
+          },
+          {
+            "from": "d1",
+            "to": "d2",
+            "relation": "actualproducerkey→prefetchparameter/cacheflow",
+            "status": "UNKNOWN"
+          }
+        ]
+      },
+      "obligations": {
+        "output_identity": {
+          "status": "SOURCE_ASSERTED",
+          "evidence": "self.assertEqual(lists,normal_lists);noexecution/equalityimplementationaudit"
+        },
+        "statement_count": {
+          "status": "SOURCE_ASSERTED",
+          "value": 2,
+          "scope": "Givenfinitefixture;doesNOTestablishconstant2forallrootcardinalities"
+        },
+        "row_amplification": {
+          "status": "UNKNOWN",
+          "reason": "NoSQLrowcounts/dataexchangeorjoinedalternativeresults;6sourceassociationsnot6measuredDBrows"
+        },
+        "parameter_batch_limits": {
+          "status": "UNKNOWN",
+          "reason": "Noactualparameterlist/batchbehavior"
+        }
+      },
+      "decision": {
+        "operation_Nplus1_diagnosis": "UNPROVED_NO_EVENT_KEYFLOW",
+        "allowed_action": "Explainexistingprefetch/querycounttestandretainit;requestmissingtrace/modelclosureonlyifselectingworkloadresearchlater.",
+        "strategy_choice": "NO_NEW_OPTIMAL_LOADER_RECOMMENDATION",
+        "why": "Sourcealreadystatesnativeprefetchstrategy;cannotclaimspeeduporchoosejoinedalternativewithoutrow/identitytradeoffevidence."
+      },
+      "same_input_baseline": {
+        "method": "NativeDjangoprefetch+assertNumQueries andrequest-awareN+1/keyflowchecklist",
+        "receives": "Exactlysameoperation/sourceassertions/setupandmissingevents",
+        "action": "Explainknownprefetch/2queryassertion;abstainfromunobservedN+1/latency/joinstrategyclaims",
+        "comparison": "SAME_ACTION_AND_MISSING_INPUT_REQUIREMENTS;noadditionaldecisionpowerdemonstrated"
+      },
+      "source_evidence": {
+        "repo": "django/django",
+        "path": "tests/prefetch_related/tests.py",
+        "url": "https://github.com/django/django/blob/main/tests/prefetch_related/tests.py",
+        "git_blob_sha": "5be61fd3d868ac9710844ea3e6f257ee43ed8221",
+        "content_sha256": "cdb8b58de293766037e1423f5d5a52ef96a60615ba622449630dc8987276cbe4",
+        "capture": "ConnectorreportedfullfileGitblobSHA;contentSHA256pinsonlycapturedexcerpt/readrange,notfullfilebytes. Defaultbranchread2026-11-22;notrepositorycommitpin.",
+        "read_scope": "captured1-150;TestDataMixin55-82,forward/reverseprefetch91-118",
+        "cache": "evidence/breadth-screen-sources026/django_prefetch.json"
+      }
+    },
+    {
+      "id": "O28-SQLALCHEMY",
+      "source_id": "E-SQLALCHEMY",
+      "input_record": {
+        "operation_id": {
+          "value": "test_column_property_adaptationandtest_no_render_in_subquerycompilerinvocations",
+          "status": "SOURCE_READ_TEST_BOUNDARY",
+          "limitation": "Twocompilercontexts,NOTorderedexecutionsofoneserviceoperation"
+        },
+        "source_operation": {
+          "value": "select(X).options(joinedload(X.b));separatelyselect(User)versusselect(stmt.subquery())",
+          "status": "SOURCE_READ"
+        },
+        "actual_generated_sql": {
+          "value": "Literalassert_compileexpectedSELECT/LEFTJOINandderivedsubquerySQLavailablein026excerpt",
+          "status": "SOURCE_ASSERTED_EXPECTED_COMPILER_TEXT_NOT_OBSERVED_EXECUTION"
+        },
+        "ordered_sql_events": {
+          "value": null,
+          "status": "UNKNOWN"
+        },
+        "parameter_key_flow": {
+          "value": null,
+          "status": "UNKNOWN"
+        },
+        "schema": {
+          "value": "A/B/XPK/FKdeclarationsread;Users/Addressesexternalfixturesunread",
+          "status": "PARTIAL_SOURCE_READ"
+        },
+        "consumer_contract": {
+          "value": "Joinedloadcontextneedsrelatedentitycolumns;subquerycontextdoesnotrenderloaderjoin",
+          "status": "SOURCE_ASSERTED_COMPILER_PURPOSE",
+          "limitation": "Nohydrationexecution/identitymapequivalenceresult"
+        },
+        "query_count_rows_bytes": {
+          "value": null,
+          "status": "UNKNOWN"
+        }
+      },
+      "partial_graph": {
+        "kind": "COMPILER_CONTEXT_GRAPH_NOT_OPERATION_TRACE",
+        "nodes": [
+          {
+            "id": "s0",
+            "kind": "top_level_select_withjoinedload",
+            "status": "SOURCE_READ"
+          },
+          {
+            "id": "s1",
+            "kind": "expectedX/A/BcolumnsandLEFTJOIN",
+            "status": "SOURCE_ASSERTED_COMPILER_TEXT"
+          },
+          {
+            "id": "s2",
+            "kind": "derivedsubqueryconsumer",
+            "status": "SOURCE_READ"
+          },
+          {
+            "id": "s3",
+            "kind": "expectedUser-onlysubquerycolumns",
+            "status": "SOURCE_ASSERTED_COMPILER_TEXT"
+          },
+          {
+            "id": "s4",
+            "kind": "objectmaterialization/runtimefetch",
+            "status": "UNKNOWN"
+          }
+        ],
+        "edges": [
+          {
+            "from": "s0",
+            "to": "s1",
+            "relation": "compileexpectation",
+            "status": "SOURCE_ASSERTED"
+          },
+          {
+            "from": "s2",
+            "to": "s3",
+            "relation": "compileexpectation",
+            "status": "SOURCE_ASSERTED"
+          },
+          {
+            "from": "s1",
+            "to": "s4",
+            "relation": "hydration/rowidentityflow",
+            "status": "UNKNOWN_NOT_EXECUTED"
+          }
+        ],
+        "not_an_edge": "s0→s2isNOTatime/keyflowedge;theyaredifferentcompilationcontexts"
+      },
+      "obligations": {
+        "output_identity": {
+          "status": "PARTIAL_SOURCE_CONTRACT",
+          "evidence": "Relatedprojectedcolumns/compilationpurposeknown;actualassembledresultsnotobserved"
+        },
+        "statement_count": {
+          "status": "UNKNOWN",
+          "reason": "Compileassertionnotstatementexecutioncount"
+        },
+        "row_amplification": {
+          "status": "UNKNOWN",
+          "reason": "Norows/materializationcountsorcompletefixture;legitimatejoinshapeisnotbadfanoutbydefault"
+        },
+        "parameter_batch_limits": {
+          "status": "UNKNOWN"
+        }
+      },
+      "decision": {
+        "operation_Nplus1_diagnosis": "INPUT_INSUFFICIENT_COMPILER_CONTEXT_ONLY",
+        "allowed_action": "ExplainwhySQLshapebelongsloader/subquerycontextandroutepotentialchangetoORMsource;do notremovejoinsunderpartialoutputcontract.",
+        "strategy_choice": "NO_BATCH_OR_JOIN_LOADER_PERFORMANCE_CHOICE",
+        "full_output_boundary": "IfFULLrelationalobservableoutputpreserved,fixeddeterministicassemblypreserved;thisgraphdoesnotaddanextracorrectnessproof."
+      },
+      "same_input_baseline": {
+        "method": "NativeSQLAlchemyloader/compilercontract+request-awareN+1checklist+no-autofixgeneratedSQLpolicy",
+        "receives": "Samesource/compilertextandmissingruntime/fixtureinformation",
+        "action": "Explainlegitimateloadercontext,routewhere-to-edit,abstainfromN+1/resourceclaims",
+        "comparison": "SAME_ACTION;noevidencethatoperationgraphenablesanythingbeyondbaseline"
+      },
+      "source_evidence": {
+        "repo": "sqlalchemy/sqlalchemy",
+        "path": "test/orm/test_eager_relations.py",
+        "url": "https://github.com/sqlalchemy/sqlalchemy/blob/main/test/orm/test_eager_relations.py",
+        "git_blob_sha": "b2162344add97df505a2a06609e4de7f499cf3eb",
+        "content_sha256": "a7136adf003a534c89a87757952d0d4d1fd9125d1dd02f94b585db034853860e",
+        "capture": "ConnectorreportedfullfileGitblobSHA;contentSHA256pinsonlycapturedexcerpt/readrange,notfullfilebytes. Defaultbranchread2026-11-22;notrepositorycommitpin.",
+        "read_scope": "capturedoriginal170-270;columnpropertyadaptationandno_render_in_subquery",
+        "cache": "evidence/breadth-screen-sources026/sqlalchemy_eager.json"
+      }
+    },
+    {
+      "id": "O28-PGSTATS18",
+      "source_id": "E-PGSTATS18",
+      "input_record": {
+        "operation_id": {
+          "value": null,
+          "status": "ABSENT_FROM_DOCUMENTED_VIEW"
+        },
+        "aggregate_group_key": {
+          "value": [
+            "dbid",
+            "userid",
+            "queryid",
+            "toplevel"
+          ],
+          "status": "DOCUMENTED_SCHEMA_ONLY"
+        },
+        "actual_export_rows": {
+          "value": null,
+          "status": "NOT_COLLECTED"
+        },
+        "query_representation": {
+          "value": "RepresentativeSQL/normalizedqueryid",
+          "status": "DOCUMENTED_NOT_SEQUENCE_OR_PARAMETER_TRACE"
+        },
+        "ordered_sql_events": {
+          "value": null,
+          "status": "ABSENT_FROM_DOCUMENTED_VIEW"
+        },
+        "producer_parameter_key_flow": {
+          "value": null,
+          "status": "ABSENT_FROM_DOCUMENTED_VIEW"
+        },
+        "result_intent": {
+          "value": null,
+          "status": "UNKNOWN"
+        },
+        "exposure_metrics": {
+          "value": [
+            "calls",
+            "total_exec_time",
+            "rows/buffers"
+          ],
+          "status": "DOCUMENTED_FIELDS_ONLY_NO_VALUES"
+        }
+      },
+      "partial_graph": {
+        "kind": "REJECTED_FOR_OPERATION_GRAPH",
+        "nodes": [
+          {
+            "id": "p0",
+            "kind": "normalizedaggregatebucket",
+            "status": "DOCUMENTED_SCHEMA_ONLY"
+          }
+        ],
+        "edges": [],
+        "unknown_edges": [
+          "operation→events",
+          "rootresultkeys→childparameters",
+          "statement→sourcecallsite",
+          "SQLrows→objectconsumer"
+        ],
+        "reason": "Noobservedoperation/events/keyflow;cannotcreateexecutionnodesfromaggregatecalls."
+      },
+      "obligations": {
+        "output_identity": {
+          "status": "UNKNOWN"
+        },
+        "statement_count": {
+          "status": "AGGREGATE_FIELD_ONLY",
+          "reason": "callsnotperoperation/scalingcount;noactualexportvalue"
+        },
+        "row_amplification": {
+          "status": "UNKNOWN",
+          "reason": "Aggregaterowsarenotper-operationjoinedmaterializationorstrategycomparison"
+        },
+        "parameter_batch_limits": {
+          "status": "UNKNOWN"
+        }
+      },
+      "decision": {
+        "operation_Nplus1_diagnosis": "REJECT_INPUT_FOR_OPERATION_INFERENCE",
+        "allowed_action": "Describeworkloadexposurerankingcapability;ifexporteverauthorizedlater,rankaggregatestatisticswithoutN+1claim.",
+        "strategy_choice": "NONE"
+      },
+      "same_input_baseline": {
+        "method": "calls×mean_exec_time/total_exec_timeranking+request-awareN+1inputcheck",
+        "receives": "Samedocumentedfields/noactualexportortrace",
+        "action": "Noactualrankingwithoutvalues;operationinferenceunsupported;maydefinerankingcontract",
+        "comparison": "SAME_ACTION_AND_REFUSAL"
+      },
+      "identifiability_illustration": {
+        "status": "AUTHORED_THOUGHT_EXAMPLE_NOT_ACTUAL_TRACE_OR_DATASET",
+        "shared_hypothetical_event_multiset": [
+          "Preturnskeys1,2",
+          "Cparameter1",
+          "Cparameter2"
+        ],
+        "world_A": "OneoperationconsumesPkeysandissuesCperkey:possibleunbatcheddependency.",
+        "world_B": "PbackgroundoperationandtwoindependentCoperations:noobservedsharedproducerconsumeredge.",
+        "point": "SameaggregateSQLcallmultisetcanomitdifferentoperation/keyflowassignments. ThisdoesnotlabelanyrealworkloadN+1."
+      },
+      "source_evidence": {
+        "url": "https://www.postgresql.org/docs/18/pgstatstatements.html",
+        "read_scope": "F.32.1viewcolumns/userdbquerytop-levelgrouping;normalization/stabilitynotes;F.32.4planningtoggle",
+        "review": "Freshprimarywebread2026-11-22,notextensioninstallation/query"
+      }
+    }
+  ],
+  "comparison_summary": {
+    "source_cases": 3,
+    "same_input_baseline_actions_equal": 3,
+    "new_verified_operation_traces": 0,
+    "runtime_executions": 0,
+    "new_optimal_loader_choices_justified": 0,
+    "positive_engineering_observation": "Partialgraph/obligationvectorcanrepresentknownsourcepurposewithoutinventingevents,markmissingrowamplificationandrefuseaggregate-onlyN+1.",
+    "negative_method_observation": "NativeORM/request-awarebaselinewithsameinputreachesidenticalactions/refusals3/3;noadditionalgrouping/decisionpowerorutilitydemonstrated.",
+    "interpretation": "3/3issource-carddecisioncomparisonbyreasoning,notdiagnosticaccuracy,statisticalresultorindependentgroundtruth.",
+    "next_options": [
+      "Keepoperationcontractasaschemaforfuturedatareadinessratherthanbuilddetectornow.",
+      "Ifworkloadlineselectedlater,obtainpinnedfixtureclosureandactualorderedkeyflowtrace;inputmissingremainsresultuntilthen."
+    ],
+    "stop": "NoN+1collector/strategyoptimizer/frameworkuntilinput/dataandbaselinegapexist."
+  },
+  "boundaries": [
+    "Onlycurrent026evidenceused;noadditionalsource/articlesdownloaded.",
+    "NoinventedactualSQL/events/parametertrace,rowcounts,timingsorhumanintent.",
+    "NoSQL/ORM/Analyzer/solver/UI/LLM/containerexecution;nogeneratedcode/harness.",
+    "Sourceassertionsandmentallyreasonedexamplesarenotreproducedresults.",
+    "ED1deferred;noonebranchwinner."
+  ]
+}

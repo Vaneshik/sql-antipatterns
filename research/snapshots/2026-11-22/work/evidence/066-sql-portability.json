@@ -1,0 +1,41 @@
+{
+  "cycle": "066",
+  "task": "Move an existing developer query set from PostgreSQL to SQLite while preserving explicitly required behavior",
+  "dedup": "rg portability/SQLGlot/SQLx/dialect migration against035/038/050/058 evidence found035-window-array-baselines and050-consumer-contracts; inspected their scope. SQLGlot is a known ready tool, not a new competitor discovery. Exact2592 URL/title absent in all evidence JSON before case reading.",
+  "sources": [
+    {
+      "url": "https://github.com/tobymao/sqlglot/issues/2592",
+      "title": "Transpiling postgres extract() to sqlite",
+      "read_scope": "Issue body and both comments via GitHub connector. No linked PR, code or engine docs followed; no execution.",
+      "demand": "Author migrating a set of PostgreSQL queries to SQLite reports unchanged EXTRACT output failing in target engine and proposes alternatives.19.6.0 is their historical tool version.",
+      "discussion": "Maintainer questions date representation compatibility. Later contributor reports further type/context pitfalls and a bounded proposed repair, explicitly without a PostgreSQL rerun. These are source-reported observations, not our verified outputs.",
+      "state": "Closed/not_planned; created2023-11-24, updated2026-09-13. No accepted current repair established by reading.",
+      "intent_limit": "Source user expects working date extraction, but has not supplied full schema, stored date representation, timezone/session configuration or workflow acceptance contract."
+    },
+    {
+      "url": "https://sqlglot.com/sqlglot.html",
+      "title": "Official SQLGlot API documentation",
+      "read_scope": "FAQ source/target dialect and lenient parsing; formatting/transpiling examples; Unsupported Errors/type-information discussion. Current unpinned documentation, no package/version runtime check.",
+      "ready_mechanism": "Explicit read/write dialects, AST transpilation, unsupported warnings or RAISE/IMMEDIATE exceptions; schemas and qualify/annotate_types can support type-sensitive transformations but are not enabled by default. Documentation states parsing success is not execution validation.",
+      "coverage": "Ready translation and conservative unsupported handling already cover the basic task. Warning-free generation is not a universal equivalence certificate."
+    }
+  ],
+  "distinct_action": "Choose whether to accept a target-environment translation, provide missing type/representation assumptions, or retain/manual-port an unsupported workflow. Different from same-engine optimizer rewrites and migration validation of existing query consumers; practical overlap with prior SQLGlot/consumer-contract work remains.",
+  "small_hypothesis": "A migration review summary could expose which source/target environment assumptions the translator used, which intended behavior is declared, and which compatibility remains unverified. This may be editor integration/reuse only; not a new dialect translator or proof engine.",
+  "strong_baseline": "SQLGlot with explicit dialects, schema-aware options when appropriate, strict unsupported handling and expert source/target documentation checklist, using the exact same environment facts and user intent. Native target validation is an additional baseline only if both arms receive the same permitted observations.",
+  "inputs_required": [
+    "Engine/tool versions, query set and parameter types, source/target schema and actual representation mapping.",
+    "Relevant session settings, collation/timezone and allowed changes to errors, output types/order/NULL behavior as applicable.",
+    "Independently declared workflow acceptance tasks; inferred SQL meaning is not business intent."
+  ],
+  "outcome": "Correct accept/refuse/request-more-information decisions against a predeclared controlled task contract, plus setup effort; authored tasks are legitimate if oracle fixed independently of tool outputs. No measured result or universal equivalence assumed.",
+  "falsifier": "Strict translator plus same-information checklist makes the same decisions, or environment assumptions cannot be established. Then borrow native tooling without a distinct research claim.",
+  "missing_material": "One reported expression/context, no closed query+schema+environment+independent acceptance bundle. Later comments identify concerns, not ready corpus labels. Do not expand into date-edge-case audit.",
+  "scope": "One firsthand issue plus one official mechanism. No implementation/runtime/new corpus/PR, external messages, shared maps/state/report edits, winner or global novelty claim.",
+  "authored_contrast": {
+    "origin": "AUTHORED hypothetical task distinction, not source-reported test or executed translation",
+    "native_enough": "Developer explicitly wants a syntactic target-dialect draft and accepts manual verification; supply both dialects and schema. Native transpilation plus strict unsupported diagnostics already meets that requested action; extra summary adds no established value.",
+    "extra_intent_needed": "Developer instead requires the migrated report to retain its calendar-year classification. Source/target date representation and timezone policy are undeclared. A successful translation cannot select the intended policy; ask the owner for that contract and mark acceptance unresolved. This is an information requirement, not a claim that SQLGlot fails a particular input.",
+    "small_contribution": "A query-port review card separates draft generated, unsupported translation, environment facts missing and owner acceptance not specified; links to original native diagnostics. Compare to the same explicit checklist before claiming benefit."
+  }
+}

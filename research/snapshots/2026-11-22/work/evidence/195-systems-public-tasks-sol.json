@@ -1,0 +1,71 @@
+{
+  "id": "195-SYSTEMS-PUBLIC-TASKS-SOL",
+  "status": "final/frozen",
+  "title": "Внешние контексты и материалы для двух системных постановок194",
+  "cards": [
+    {
+      "id": "CTX195-SQL-PIPELINE-END-RESULT",
+      "pitch_id": "P194-SQL-ANALYTICAL-PACKAGE",
+      "title": "Проверить конечную таблицу связанного dbt-преобразования на бизнес-случаях",
+      "source": {
+        "url": "https://github.com/dbt-labs/dbt/discussions/10681",
+        "kind": "Firsthand developer question и последующий собственный implementation account; REUSE177, не новый demand case.",
+        "person": "IliaOzhmegov; отвечает b-per",
+        "date": "Вопрос2024-09-09; implementation account2024-09-11; последние прочитанные replies2024-09-12.",
+        "status_at_read": "Unanswered;1comment+6replies. Update timestamp не получен, статус не доказывает нынешний gap.",
+        "actual_read_scope": "Полный body123–124; основной ответ141–144; видимые replies158–178,189–266,273–285,295,305. Один предыдущий reply скрыт и не прочитан.",
+        "facts": "Автор хочет подменить sources/staging и проверить конечную fact table после промежуточных моделей. Сообщает о var-based source switch, business-case inputs/outputs, Python seed assembly и dbt build/equality; указывает неудобства и отсутствие изоляции случаев. Отвечающий предлагает conditional enabled для исключения ненужного теста, автор принимает совет. Это reported working approach, не наш запуск и не доказанное текущее отсутствие native решения."
+      },
+      "actual_whole_job": "Получить проверяемый итог многомодельного аналитического pipeline на заданных бизнес-случаях, а не только unit-проверку одного промежуточного SELECT.",
+      "fit194": {
+        "relation": "PARTIAL",
+        "directly_supported": "Связанные SQL-модели, переключаемые входы и конечный expected dataset; автор уже пытается закрыть end-to-end вычислительную работу.",
+        "not_supported": "Нет figures/report/editing claims, анализа dependency rebuild после изменений, DBeaver integration или спроса на наш продукт. Это dbt/test workflow, а не весь194analytic package."
+      },
+      "material_inventory": "Прочитаны реальные fragments sources/tests/commands и дерево business_cases с названиями input/output JSON/CSV. Содержимое этих case files, script assembler, полный DAG/схема и конечные expected values не опубликованы в прочитанном discussion. Ожидания заявлены как отдельные outputs, но их корректность/независимость проверить здесь нельзя. Скачивания/выполнения не было; license не читалась.",
+      "whole_ready_equal_expert": "Полный dbt seeds/source overrides/build/data equality tests, native unit tests там, где подходит, CI и равно информированный data engineer. Ему разрешены те же expected outputs, isolated schemas/reset и helpers. Конкретное предложенное b-per example изначально помечено untested; поздний author account — отдельное reported evidence.",
+      "conditional_contribution": "194 можно сохранить как инженерное доведение вычислительного пакета, но этот context скорее обосновывает поддержанные business-case execution/isolation и конечный consumer result, чем новый dependency engine. Возможный результат — удобный воспроизводимый проектный пакет с native dbt runner, не самостоятельный E2E framework. Полное native решение может оказаться достаточным.",
+      "independent_outcome_and_cost": "Заранее задать business inputs/expected final bags/schema/nulls, изоляцию и допустимые сценарии; совпадение с одним actual output не oracle. Считать specification, fixture assembly, environment/reset/build, проверку и сопровождение. Controlled authored tasks допустимы. Если native dbt+эксперт закрывает работу дешевле, reuse; потребность именно в SQL-client workflow не доказана."
+    },
+    {
+      "id": "CTX195-MICROSERVICE-WORKLOAD-PACKAGE",
+      "pitch_id": "P194-BACKEND-RESOURCE-RELEASE",
+      "title": "Исследовать пригодную конфигурацию backend на целых микросервисных операциях",
+      "source": {
+        "urls": [
+          "https://raw.githubusercontent.com/delimitrou/DeathStarBench/master/README.md",
+          "https://raw.githubusercontent.com/delimitrou/DeathStarBench/master/socialNetwork/README.md",
+          "https://raw.githubusercontent.com/delimitrou/DeathStarBench/master/socialNetwork/wrk2/scripts/social-network/compose-post.lua"
+        ],
+        "kind": "Author-controlled public benchmark/application package Cornell SAIL; не firsthand production complaint и не реальный release request.",
+        "date_version": "Корень связывает пакет с ASPLOS2019. Прочитан текущий moving master2026-11-22; immutable commit/release не получен.",
+        "actual_read_scope": "Root README0–24 целиком; SocialNetwork README0–114: operations/prerequisites/deployment/graph init/workload commands/traces/frontend; compose-post.lua0–75 целиком. Linked datasets/submodules/images/source services не скачаны и не прочитаны.",
+        "facts": "Пакет даёт end-to-end social-network операции, graph initialization, Docker deployment, wrk2 compose/read workload commands и Jaeger route. В actual Lua генераторе заданы user range, случайные payload/mentions/media и POST request; в этом файле нет response correctness assertion. Это готовый генератор нагрузки, не independent behavior oracle."
+      },
+      "actual_whole_job": "Авторский исследовательский материал позволяет изучать поведение backend через целые пользовательские операции и workload generation, а не один isolated kernel. Фактический source job — измерение/исследование микросервисов, не доказанный спрос на выпуск resource policy.",
+      "fit194": {
+        "relation": "PARTIAL: material route, not direct demand",
+        "supported": "Есть публичная application/workload structure для whole-service resource study и несколько service families в root inventory.",
+        "unknown": "Не установлены maintainer task о конкретном релизе, бизнес-SLO, resource budget, application alternatives или пригодность текущего build на нашем host. Нельзя назвать advertised набор уже runnable здесь."
+      },
+      "material_inventory": {
+        "inputs": "Social graph options, user initialization, request-generator parameters и фактический compose POST structure доступны в прочитанном материале. Generator seeds от времени; не deterministic task sequence без дальнейшей настройки.",
+        "outputs": "Документированы workload execution и trace inspection. Точные корректные responses/final storage states, resource envelope и independent thresholds не заданы в этих файлах.",
+        "setup": "Docker/Compose,Python3.5+,libraries/Lua, recursive submodules и build wrk2; README предупреждает not ARM. Ports и remote image dependencies указаны, но ничего не запускалось.",
+        "license": "Root README прямо говорит GPL version2 для DeathStarBench. Отдельный LICENSE, права linked social graph datasets и container images не читались; их лицензии не наследуются автоматически."
+      },
+      "whole_ready_equal_expert": "Сам DeathStarBench/wrk2/Jaeger и обычный profiler/monitoring, native resource controls/controller при пригодности и performance engineer. Эксперт имеет те же workloads, code alternatives, требования/бюджет, право менять request mix, делать проверки поведения и адаптивно настраивать ресурсы. Если нужен DCPerf/Benchpress, он тоже сравнивается как полный пригодный процесс, не обязательный dependency этого пакета.",
+      "conditional_contribution": "Материал подходит как один возможный donor для194whole-release empirical job: сопоставить реализации/policies по выполненной работе и ресурсам, добавив независимо определённые функциональные/SLO требования. Не следует строить новый controller ради benchmark. Содержательный engineering output — пригодная конфигурация с воспроизводимым workload package и указанными пределами; преимущество не доказано.",
+      "independent_outcome_and_cost": "До tuning требуется независимый contract операций и допустимые results/errors, SLO/resource constraints, другие workload classes и явная цена co-location. HTTP/RPS/latency сами не устанавливают сохранение смысла работы. Учитывать provisioning/data init, submodules/images, generator build, warmup/exploration, instrumentation, повторения и инженерный труд. Если полный native+expert workflow уже даёт тот же пригодный результат дешевле, reuse. Author-controlled tasks легитимны, но source outputs не наши результаты."
+    }
+  ],
+  "actual_read_urls": [
+    "https://github.com/dbt-labs/dbt/discussions/10681",
+    "https://raw.githubusercontent.com/delimitrou/DeathStarBench/master/README.md",
+    "https://raw.githubusercontent.com/delimitrou/DeathStarBench/master/socialNetwork/README.md",
+    "https://raw.githubusercontent.com/delimitrou/DeathStarBench/master/socialNetwork/wrk2/scripts/social-network/compose-post.lua"
+  ],
+  "discovery_only": [],
+  "source_boundary": "Четыре primaryURL прочитаны, не сохранены как runtime package. Первый REUSE известного177context, второй author-controlled material, не manufactured user demand. ОбаPARTIAL к194; текущие gaps/utility/prevalence не выводятся из материалов.",
+  "execution": "No install/runtime/provider/private/contact/main/shared edits; only this JSON. Source commands/code read, not executed;194raw unchanged."
+}

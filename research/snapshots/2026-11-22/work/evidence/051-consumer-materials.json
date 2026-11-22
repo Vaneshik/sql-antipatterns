@@ -1,0 +1,124 @@
+{
+  "cycle": 51,
+  "topic": "Verified source availability for two SQL-to-consumer contract examples",
+  "repository": "https://github.com/transact-rs/sqlx",
+  "package": "tests/postgres",
+  "tag": "v0.9.1",
+  "pin": "30f4eae0793ecaafbf6808623c84ff57e8001222",
+  "pin_evidence": "GitHub refs/tags/v0.9.1 returned a commit object with this SHA. Legacy launchbadge namespace returned a redirect; canonical transact-rs namespace used, not a different version.",
+  "scope": "One public upstream test package. Directory inventory plus two actual test examples analyzed/retained and the relevant supporting tweet DDL. No whole-tool/code audit, implementation, compilation, SQL execution, dependency installation or new benchmark corpus.",
+  "inventory": {
+    "url": "https://api.github.com/repos/transact-rs/sqlx/contents/tests/postgres?ref=30f4eae0793ecaafbf6808623c84ff57e8001222",
+    "capture": "051-consumer-source/inventory.json",
+    "entries": 20,
+    "files": 15,
+    "directories": 5,
+    "examples_selected": [
+      "macros.rs:test_query",
+      "macros.rs:test_non_null"
+    ],
+    "selection_limit": "Two examples from the beginning of macros.rs; not representative samples or a coverage-maximized corpus. Other test bodies were not evaluated as cases. Function names and directory metadata do not establish their behavior."
+  },
+  "source_files": [
+    {
+      "path": "tests/postgres/macros.rs",
+      "git_blob_sha1": "676811bc00a8cefeb2877f488d8e3c6e95a96608",
+      "source_bytes": 17164,
+      "url": "https://github.com/transact-rs/sqlx/blob/30f4eae0793ecaafbf6808623c84ff57e8001222/tests/postgres/macros.rs",
+      "read_scope": "Imports1–5 and selected tests7–44; function-name inventory used only for file orientation. Full source retrieved, only lines1–44 retained as source excerpt.",
+      "capture": "051-consumer-source/macros-lines1-44.rs",
+      "hash_scope": "Git blob SHA identifies upstream full file, not the shorter local excerpt; excerpt SHA256 recorded separately.",
+      "capture_sha256": "50deaba235a487d20c72e519e9cf4e3cdc4bb11672eff6607c82c870e2d02bcf",
+      "capture_bytes": 1137
+    },
+    {
+      "path": "tests/postgres/setup.sql",
+      "git_blob_sha1": "6a1b925abeed7ef8d2ff4f09915107c5a4c85952",
+      "source_bytes": 2186,
+      "url": "https://github.com/transact-rs/sqlx/blob/30f4eae0793ecaafbf6808623c84ff57e8001222/tests/postgres/setup.sql#L28-L34",
+      "read_scope": "Relevant CREATE TABLE tweet28–34; setup inventory also shows extension/type/role preparation elsewhere. No setup statement executed and no claim those unrelated objects are required by the two selected SQL examples.",
+      "capture": "051-consumer-source/setup.sql",
+      "capture_sha256": "601ea5c681a0cb513d0cc77c61964bec9b288df52fc8a048be22cdfb8fed5536",
+      "capture_bytes": 2187
+    }
+  ],
+  "examples": [
+    {
+      "id": "SQLX-POSTGRES-TEST-QUERY",
+      "source": "tests/postgres/macros.rs:7–22",
+      "source_url": "https://github.com/transact-rs/sqlx/blob/30f4eae0793ecaafbf6808623c84ff57e8001222/tests/postgres/macros.rs#L7-L22",
+      "literal_sql": "SELECT * from (VALUES (1, 'Herp Derpinson')) accounts(id, name) where id = $1",
+      "parameter": {
+        "value": 1,
+        "declared_rust_type": "i32"
+      },
+      "consumer_contract": "sqlx::query! generates an anonymous typed record; fetch_one requests the first result or a no-row error. Client accesses id and name as optional values, not as an explicitly named business struct.",
+      "source_expectation": {
+        "assertions": [
+          "account.id equals Some(1)",
+          "account.name.as_deref() equals Some of the source string"
+        ],
+        "assertion_lines": "18–19",
+        "kind": "Explicit upstream runtime assertions plus compile-time macro/type compatibility required by this source"
+      },
+      "input_closure": "Literal VALUES and bound integer supply SQL row data; no application table/DDL needed for this query itself. PostgreSQL connection and SQLx macro build metadata/harness are still required to execute the native test.",
+      "what_this_can_evaluate": "Whether an extractor preserves literal SQL, bound parameter type, field names, optional consumer operations and expected scalar values from an actual typed-query test.",
+      "cannot_establish": "No duplicate-row rejection, intended entity selection, application business meaning or all-database cardinality proof. Exactly one matching input row does not test the API's extra-row behavior.",
+      "actual_run": "NOT_PERFORMED; expected assertions read, not observed test output"
+    },
+    {
+      "id": "SQLX-POSTGRES-TEST-NON-NULL",
+      "source": "tests/postgres/macros.rs:24–44",
+      "source_url": "https://github.com/transact-rs/sqlx/blob/30f4eae0793ecaafbf6808623c84ff57e8001222/tests/postgres/macros.rs#L24-L44",
+      "supporting_schema": {
+        "path": "tests/postgres/setup.sql:28–34",
+        "facts": [
+          "tweet.id BIGSERIAL PRIMARY KEY",
+          "tweet.text TEXT NOT NULL",
+          "tweet.owner_id BIGINT with no NOT NULL",
+          "created_at TIMESTAMPTZ NOT NULL with NOW default"
+        ]
+      },
+      "literal_statements": [
+        "INSERT INTO tweet (text) VALUES ('Hello')",
+        "SELECT id, text, owner_id FROM tweet LIMIT 1"
+      ],
+      "consumer_contract": "A PostgreSQL transaction executes INSERT, then query! with fetch_one yields a record. id and text are consumed directly; owner_id is compared with None. Source comments rely on transaction drop/rollback after the test.",
+      "source_expectation": {
+        "assertions": [
+          "row.id is positive",
+          "row.text equals the inserted source string",
+          "row.owner_id equals None"
+        ],
+        "assertion_lines": "37–39",
+        "kind": "Explicit upstream runtime assertions, not captured successful execution"
+      },
+      "input_closure": "Supporting tweet DDL and inserted row are available. Fresh/otherwise suitable table state is an important harness assumption because SELECT uses LIMIT1 without ORDER BY. Full test isolation, search_path, build feature selection and live/offline macro metadata were not inspected or verified.",
+      "what_this_can_evaluate": "Source-to-consumer distinction between nonnullable scalar fields and nullable field expectations using a concrete table and API call.",
+      "cannot_establish": "Not proof that every LIMIT1 query is safe, that arbitrary existing tweet rows satisfy the assertions, or that SQLx catches all nullability mismatches. No locale/formatting contract is supplied.",
+      "actual_run": "NOT_PERFORMED; source assertions and transaction intent read only"
+    }
+  ],
+  "readiness_verdict": {
+    "verified_available": [
+      "Exact revision and upstream file inventory",
+      "Literal SQL and parameter where used",
+      "Actual consumer API/field operations and expected upstream assertions",
+      "Supporting table DDL for the table-based example"
+    ],
+    "sufficient_now": "Source-grounded comparison of what a query/consumer contract representation would have to retain. Public documentation availability from050 is now grounded in two concrete upstream tests.",
+    "missing_for_native_test_reproduction": [
+      "Verified Rust/package feature/toolchain invocation",
+      "Build-time database or matching offline macro metadata",
+      "Verified test database initialization/isolation and connection configuration"
+    ],
+    "missing_for_thesis_utility_or_bug_evaluation": [
+      "Independent developer task and intended business result",
+      "Real query-change before/after with accepted consumer outcome",
+      "Local observed compile/runtime result",
+      "Cardinality-negative and locale-roundtrip cases within this inspected sample"
+    ],
+    "strong_baseline": "The upstream SQLx macro/native assertions themselves, plus direct reading of SQL, DDL and caller fields. Do not relabel these legal tool tests as SQL anti-pattern positives or as real application-intent labels.",
+    "limits": "Two available source examples establish material availability, not detector accuracy, global test coverage, new contract inference, native runtime success or extra utility over SQLx. No implementation/prototype selected here."
+  }
+}

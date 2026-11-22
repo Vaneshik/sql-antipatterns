@@ -1,0 +1,44 @@
+{
+  "cycle": "118",
+  "scope": "Две primary research семьи2025, просмотр2026-11-22. Быстрый exactrg PageFlex/ForkintheRoad/osdi25-chai и relatedterms в полнойworklibrary не нашёл прежних substantivecards. Это localdedup, не доказательство новизны.112resource/recovery и115programspecialization известные соседи. Без runtime/install/кодового или полногоartifact/evaluationaudit.",
+  "cards": [
+    {
+      "id": "OS118-PAGEFLEX",
+      "title": "PageFlex: Flexible and Efficient User-space Delegation of Linux Paging Policies with eBPF",
+      "date_status": "USENIX ATC2025,July7–9,Boston,pp291–306; опубликованная работа, не2026preprint.",
+      "primary_url": "https://www.usenix.org/system/files/atc25-yelam.pdf",
+      "metadata_url": "https://www.usenix.org/conference/atc25/presentation/yelam",
+      "actual_read_scope": "Paperfrontmatter/intro;§3.1–3.2 PDFpp5–7(lines385–520),Table2PDFp10 иselectedHyperbolic/LeapexamplePDFp12(lines1005–1036). Остальнойалгоритм/полнаяevaluationнепрочитаны.",
+      "actual_task_and_method": "Платформенная задача — вытеснять холодные данные в дешёвую память без чрезмерного ущерба приложению. PageFlex оставляет core fault/reclaim в kernel, eBPFобрабатываетpagingevents, userspaceagentуправляетполитикой. Это изменённый runtimeмеханизм, не UIсовет.",
+      "input_action_output": {
+        "input": "Opt-in applicationmemory, pageevents/state, выбраннаяполитикаreclaim/prefetch и цели offload.",
+        "action": "Подключитьобработчикисобытий, собратьнужноесостояниеиприменятьрешенияpagein/out; возможнаспециализацияпорегионам/фазам.",
+        "output": "Фактическоеизменениеразмещения/подкачкистраницприработеприложения, а не меньшийbinary илиновыйSQL."
+      },
+      "source_example_eval_boundary": "АвторыпереносятHyperbolic/Leapполитики; Table2перечисляетRedis/Memcached иKVtraces, втомчислеproprietaryDB. Selectedresults сравниваютrefault/memoryoffload. Не собственныйэксперимент и не общийSLOгарант.",
+      "whole_ready_alternative": "ОбычныйLinuxpaging/готовыеtieringpolicies сэкспертнойнастройкой; PageFlexсэкспертом, темижеприложениями, memorytiers,целями иполнойстоимостьюhooks/scanning/agent. Нельзя сравнивать лишь с плохимфиксированнымлимитом.",
+      "possible_transfer_authored": "StandaloneOS/runtimeВКР: подобрать/сравнитьполитикуpagingпоразнымфазамнагрузки наготовомframework. Возможныйвклад — инженернаяреализацияполитикиилиэмпирика, не новаяидеяeBPFdelegation.",
+      "authored_example_unexecuted": "Приложение чередует большуюоднократнуюобработкуиинтерактивныйдоступкнебольшомучислуобъектов; проверитьполезностьразныхполитикпофазам. Этаиллюстрациянеизpaper.",
+      "native_enough_limits": "Еслистандартныйpagingвыполняетцель, новыйagentлишний. Нужны kernelintegration/privileges икорректнаямодельфаз; нетподтвержденияприменимостиктекущемуNixOS/плагину. Refault≠businesslatency. SQLнеобязателен;108storagephysicalcopy—другаяоперация."
+    },
+    {
+      "id": "OS118-AFAAS",
+      "title": "Fork in the Road: Reflections and Optimizations for Cold Start Latency in Production Serverless Systems",
+      "date_status": "OSDI2025,July7–9,Boston; опубликованнаяработа.",
+      "primary_url": "https://www.usenix.org/system/files/osdi25-chai-xiaohu.pdf",
+      "actual_read_scope": "Frontmatter/intro;§2selectedworkflow/gapsPDFpp4–5;§4.1–4.2openingPDFpp8–9(lines665–710),hierarchicalseedinsight658–664;§6.1methodologyopeningPDFp10(lines841–866). Полнаяsecurityanalysis/eval/prototypeнеаудированы.",
+      "actual_task_and_method": "AntGroupавторыисследуютproductioncoldstarts. AFaaSсокращаетruntimecontrolpath, используетfork/CoWиерархиюподготовленныхseeds иpoolingресурсов. Ихоперация — создать/активироватьновыйsandboxдлявызова, а неpagepolicyсуществующегопроцесса.",
+      "input_action_output": {
+        "input": "Функциясruntime/инициализацией, seeds, request иподдержанныйserverlesshost.",
+        "action": "Подготовитьобщие/runtime/usercodeseeds, fork/activateэкземпляр, использоватьподготовленныересурсыдляобработкивызова.",
+        "output": "Новыйисполняющийsandboxиответфункциисинойстоимостьюстарта; не универсальнаясохранённаясессияилиавторскоедоказательствоизоляции."
+      },
+      "source_example_eval_boundary": "§6.1описываетx86-64Xeon24cores/512GB/Linux5.10,wrkendtoendconcurrency иCatalyzer-basedbaselines. Productionaccount — сообщениеавторов, не нашдоступкплатформе; здесьнетпереносацитируемыхускорений.",
+      "whole_ready_alternative": "ПолныйnativeFaaS/Catalyzer-stylefork/snapshot/prewarmworkflowсэкспертом и темижекодом,нагрузкой,изоляцией/ресурсами. Учитыватьseedcreation,память,инициализацию,очередиивесьrequestpath,неодинforkmicrobenchmark.",
+      "possible_transfer_authored": "Standalonecloud/runtimeВКР: подготовкаограниченногопулаисполняемыхсреддлякороткихвычислений иэмпирическоеизучениевсегопутиобработки. Borrowedмеханизмможетполностьюпокрыватьзадачу; новыйforkнепредлагается.",
+      "authored_example_unexecuted": "Многоредковызываемыхобработчиковиспользуютобщиетяжёлыебиблиотеки; сравнитьreadyseed/poolworkflowсобычнымwarm/coldпроцессомприburst. Этонашаиллюстрация,неотдельныйsourcecase.",
+      "native_enough_limits": "Пристабильномwarmпулеразницыможетнебыть, seedsтратятресурсы; нельзянаследоватьsecurity/CoWcorrectnessкпроизвольнымвнешнимэффектам/соединениям. ИзменённаяruntimeinterfaceнеуниверсальныйOCIplugin. СущественныйreframeотSQL;115CutToolудаляетфункции, AFaaSменяетсозданиеэкземпляра."
+    }
+  ],
+  "breadth_conclusion": "Два разных действия: управлятьстраницамипамятивработающемпроцессе и создаватьновыйserverlesssandboxизподготовленногосостояния. Готовыеметодыиехpertworkflowмогутполностьюпокрыватьперенос. Нетwinner,installabilityclaim,SQLнасилияилинаучнойновизныизabstract."
+}

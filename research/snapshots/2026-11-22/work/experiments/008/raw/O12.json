@@ -1,0 +1,202 @@
+{
+  "experiment" : "EXP-008-FROZEN-CORPUS-BASELINE",
+  "case" : "O12",
+  "query" : "SELECT g AS group_id, COUNT(*) AS n FROM vkr007_12.facts GROUP BY g HAVING g>1 OR COUNT(*)>1",
+  "server" : [ {
+    "data_directory" : "/tmp/vkr008-pg.ttWn99/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "47751",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+  } ],
+  "jdbcDriverVersion" : "42.7.8",
+  "setupStatus" : "success",
+  "original" : {
+    "rowCount" : 3,
+    "rows" : [ [ null, 2 ], [ 2, 1 ], [ 1, 2 ] ],
+    "nullCountsByColumn" : [ 1, 0 ],
+    "metadata" : [ {
+      "label" : "group_id",
+      "jdbcType" : 4,
+      "typeName" : "int4",
+      "precision" : 10,
+      "scale" : 0,
+      "nullable" : 1
+    }, {
+      "label" : "n",
+      "jdbcType" : -5,
+      "typeName" : "int8",
+      "precision" : 19,
+      "scale" : 0,
+      "nullable" : 2
+    } ]
+  },
+  "originalExplain" : [ "HashAggregate", "  Group Key: g", "  Filter: ((g > 1) OR (count(*) > 1))", "  ->  Seq Scan on facts" ],
+  "loadedMetadata" : [ {
+    "schema" : "vkr007_12",
+    "table" : "facts",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "g",
+      "attnotnull" : false
+    } ],
+    "constraints" : [ ],
+    "indexes" : [ ],
+    "loaded" : true,
+    "fields" : [ {
+      "name" : "g",
+      "type" : "INTEGER",
+      "nullable" : true
+    } ],
+    "keys" : [ ]
+  } ],
+  "loaderStatus" : "success",
+  "initialRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "GROUP BY, HAVING и окна пока не поддерживаются.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "initialProperties" : [ {
+    "kind" : "empty",
+    "nodeId" : 8,
+    "scopeId" : 8,
+    "status" : "UNSUPPORTED",
+    "reason" : "aggregate fragment",
+    "obligations" : 0,
+    "representation" : "enumeration",
+    "elapsedMillis" : 0.032977
+  } ],
+  "initialPlan" : "LogicalProject(group_id=[$0], n=[$1])\n  LogicalFilter(condition=[OR(>($0, 1), >($1, 1))])\n    LogicalAggregate(group=[{0}], n=[COUNT()])\n      LogicalTableScan(table=[[vkr007_12, facts]])\n",
+  "initialTree" : {
+    "id" : 9,
+    "type" : "LogicalProject",
+    "attributes" : {
+      "group_id" : "$0",
+      "n" : "$1"
+    },
+    "fields" : [ "group_id: INTEGER", "n: BIGINT NOT NULL" ],
+    "inputs" : [ {
+      "id" : 8,
+      "type" : "LogicalFilter",
+      "attributes" : {
+        "condition" : "OR(>($0, 1), >($1, 1))"
+      },
+      "fields" : [ "g: INTEGER", "n: BIGINT NOT NULL" ],
+      "inputs" : [ {
+        "id" : 7,
+        "type" : "LogicalAggregate",
+        "attributes" : {
+          "group" : "{0}",
+          "n" : "COUNT()"
+        },
+        "fields" : [ "g: INTEGER", "n: BIGINT NOT NULL" ],
+        "inputs" : [ {
+          "id" : 6,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr007_12, facts]"
+          },
+          "fields" : [ "g: INTEGER" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "finalRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "GROUP BY, HAVING и окна пока не поддерживаются.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "finalProperties" : [ {
+    "kind" : "empty",
+    "nodeId" : 8,
+    "scopeId" : 8,
+    "status" : "UNSUPPORTED",
+    "reason" : "aggregate fragment",
+    "obligations" : 0,
+    "representation" : "enumeration",
+    "elapsedMillis" : 0.032977
+  } ],
+  "finalPlan" : "LogicalProject(group_id=[$0], n=[$1])\n  LogicalFilter(condition=[OR(>($0, 1), >($1, 1))])\n    LogicalAggregate(group=[{0}], n=[COUNT()])\n      LogicalTableScan(table=[[vkr007_12, facts]])\n",
+  "finalTree" : {
+    "id" : 9,
+    "type" : "LogicalProject",
+    "attributes" : {
+      "group_id" : "$0",
+      "n" : "$1"
+    },
+    "fields" : [ "group_id: INTEGER", "n: BIGINT NOT NULL" ],
+    "inputs" : [ {
+      "id" : 8,
+      "type" : "LogicalFilter",
+      "attributes" : {
+        "condition" : "OR(>($0, 1), >($1, 1))"
+      },
+      "fields" : [ "g: INTEGER", "n: BIGINT NOT NULL" ],
+      "inputs" : [ {
+        "id" : 7,
+        "type" : "LogicalAggregate",
+        "attributes" : {
+          "group" : "{0}",
+          "n" : "COUNT()"
+        },
+        "fields" : [ "g: INTEGER", "n: BIGINT NOT NULL" ],
+        "inputs" : [ {
+          "id" : 6,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr007_12, facts]"
+          },
+          "fields" : [ "g: INTEGER" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "changed" : false,
+  "emittedSql" : "SELECT g AS group_id, COUNT(*) AS n FROM vkr007_12.facts GROUP BY g HAVING g>1 OR COUNT(*)>1",
+  "analyzerStatus" : "success",
+  "emitted" : {
+    "rowCount" : 3,
+    "rows" : [ [ null, 2 ], [ 2, 1 ], [ 1, 2 ] ],
+    "nullCountsByColumn" : [ 1, 0 ],
+    "metadata" : [ {
+      "label" : "group_id",
+      "jdbcType" : 4,
+      "typeName" : "int4",
+      "precision" : 10,
+      "scale" : 0,
+      "nullable" : 1
+    }, {
+      "label" : "n",
+      "jdbcType" : -5,
+      "typeName" : "int8",
+      "precision" : 19,
+      "scale" : 0,
+      "nullable" : 2
+    } ]
+  },
+  "emittedExplain" : [ "HashAggregate", "  Group Key: g", "  Filter: ((g > 1) OR (count(*) > 1))", "  ->  Seq Scan on facts" ],
+  "emittedStatus" : "success",
+  "bagDifference" : [ {
+    "differences" : 0
+  } ],
+  "oracleStatus" : "success",
+  "captureStatus" : "completed",
+  "transactionRolledBack" : true
+}

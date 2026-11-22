@@ -1,0 +1,319 @@
+{
+  "cycle": 110,
+  "kind": "Broad authored design possibilities, no implemented prototypes or created corpora",
+  "selected": false,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "C110-SQL-CHANGE-TEST-AUTHORING",
+      "title": "Помощник подготовки регрессионного теста для изменения SQL",
+      "area": "code",
+      "evidence": "evidence/110-code-ideas-sol.json",
+      "card": {
+        "id": "C110-SQL-CHANGE-TEST-AUTHORING",
+        "title": "Помощник подготовки регрессионного теста для изменения SQL",
+        "contribution_type": "Инструмент рядом с текущим проектом; возможен инженерный и эмпирический вклад.",
+        "actor_problem": "Разработчик видит предложенное изменение SQL и должен проверить конкретное требование к результату, прежде чем включить изменение в приложение.",
+        "grounding_and_borrowed_full_method": {
+          "refs": [
+            "107-ai-human-landscape-sol.json#S107-AI-REVIEW",
+            "109-developer-needs-sol.json#D109-REVIEW",
+            "105-broader-work-reconciliation-sol.json",
+            "100-root-structural-review.json"
+          ],
+          "borrowed": "Обычный процесс review: исходный/изменённый код, явно сформулированное ожидаемое поведение, тест, исправление при необходимости, повторный review и CI. Существующий SQL-проект уже даёт пару исходного/предложенного SQL и diff; это локально проверенный asset, не готовый тестовый framework.",
+          "demand_limit": "D109-REVIEW просит учитывать объяснения при повторном review. Это НЕ спрос на autorepair или генерацию тестов. Переход к тестированию SQL — наша гипотеза, а не слова участника."
+        },
+        "authored_operation": {
+          "input": "Исходный и предложенный SQL, схема и явно выбранное разработчиком требование, например сохранить строки и значения; доступные тестовые данные.",
+          "action": "Пользователь выбирает требование и редактирует небольшой набор данных/ожидаемый результат. Инструмент собирает из пары SQL обычный редактируемый тест проекта; пользователь просматривает его и запускает штатным test runner. При отличии показываются сами результаты, а не автоматическое решение, какой запрос верен.",
+          "output": "Сохраняемый тест в репозитории, который можно повторно запускать при последующих правках; не только сообщение safe/unsafe."
+        },
+        "authored_unexecuted_example": "Предложена перестановка вычислений в запросе отчёта. Разработчик независимо задаёт тест с несколькими типами записей и ожидаемыми итогами. Помощник создаёт проверку обоих вариантов; ожидаемый результат не копируется из запуска нового SQL. Конкретная семантика преобразования здесь не утверждается.",
+        "native_fully_sufficient": "В проекте уже есть удобные SQL fixtures и test runner: разработчик быстро пишет такой тест вручную. Тогда генератор не даёт пользы и может добавлять лишние правки.",
+        "independent_outcome_check": "На заранее заданных изменениях с независимо подготовленными требованиями сравнить с полным IDE+test-runner+review процессом: корректно проверяемое поведение, пропущенные дефекты, ложные блокировки и весь труд подготовки/проверки теста. Прохождение конечных тестов не доказывает эквивалентность всех входов.",
+        "distance_overlap": "Небольшое/среднее расширение SQL-tool, если поддержаны схема и test integration. Пересечение прежних comparison recipes и query-regression идей признаётся: не новая теория проверки, не новое имя старого acceptance record. Отличающий результат — реальный тест проекта. THESIS-REVIEW-DECISION-ORDER — известный соседний review workflow, не источник нового algorithm claim. X103-CONCERN-TO-EXTRACTION решает иной adjacent outcome: вынести код в компонент, а не подготовить регрессионный тест.",
+        "reuse_classification": "REVISIT прежних regression/comparison ideas, включая T90-ANALYZER-RULE-CONTRACTS. Не новая исследовательская семья. Возможный практический delta — экспорт редактируемого теста в обычный проект потребителя вместо внутренних проверок каталога правил; что этот delta ещё не покрыт ранее/готовым tooling, не установлено."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "C110-DEPENDENCY-MIGRATION-TASK-CORPUS",
+      "title": "Корпус задач по согласованному обновлению зависимостей",
+      "area": "code",
+      "evidence": "evidence/110-code-ideas-sol.json",
+      "card": {
+        "id": "C110-DEPENDENCY-MIGRATION-TASK-CORPUS",
+        "title": "Корпус задач по согласованному обновлению зависимостей",
+        "contribution_type": "Корпус и способ эмпирической оценки готовых средств; новый алгоритм не требуется.",
+        "actor_problem": "Сопровождающему приложения нужно обновить несколько связанных библиотек, сохранить нужное поведение и понять, действительно ли предложенная миграция завершена.",
+        "grounding_and_borrowed_full_method": {
+          "refs": [
+            "109-developer-needs-sol.json#D109-MIGRATION",
+            "105-broader-work-reconciliation-sol.json (consumer migration)",
+            "099-interface-migration-sol.json",
+            "108-network-security-sol.json#S108-SUPPLY-CHAIN"
+          ],
+          "borrowed": "Документированные migration guides/codemods, dependency resolver, работа разработчика в ветке, build/tests/review. Coccinelle — прочитанный пример полного процесса преобразования, его применимость к Python не предполагается. Проверка происхождения сборки из108 — отдельная задача.",
+          "demand_limit": "PyNest30 подтверждает реальную задачу нескольких зависимостей и сообщение о её завершении; из него нельзя объявить готовый benchmark, отсутствие современных решений или измеренное ускорение."
+        },
+        "authored_operation": {
+          "input": "Небольшой набор разрешённых публичных проектов либо независимо созданных учебных проектов, исходная и целевая конфигурации зависимостей, отдельно сформулированные требования и проверки.",
+          "action": "Подготовить воспроизводимые задания: состояние до обновления, целевое состояние, проверяемые функции приложения и условия допустимого изменения. Оценивать итоговые patches от обычного разработчика, codemod и AI-помощника одним набором независимых проверок и экспертного review.",
+          "output": "Версионируемый корпус заданий и отчёт о том, какие части миграции покрываются готовыми средствами, а какие требуют человека. Не каталог названий несовместимых API."
+        },
+        "authored_unexecuted_example": "Учебный сервис должен перейти на согласованные версии web-framework и validation library, сохранив заранее заданные ответы нескольких endpoints. Одного успешного dependency install недостаточно; test expectations фиксируются до получения patches. Это авторская задача, не реконструкция PyNest.",
+        "native_fully_sufficient": "Стандартный codemod и официальный guide полностью выполняют все задания. Корпус тогда полезен как подтверждение готового решения; нельзя добавлять искусственные исключения ради победы своего инструмента.",
+        "independent_outcome_check": "Завершённость требуемых функций, новые регрессии, объём ручной доработки и полный труд настройки/обновления. Build pass отдельно от поведения. Публичный исторический patch не единственный допустимый ответ и не исчерпывающий oracle.",
+        "distance_overlap": "Большая самостоятельная software-maintenance ВКР; SQL-проект даёт опыт анализа/diff, не готовую инфраструктуру корпуса. Прямое пересечение105/099migration, но результат здесь материал и эмпирические выводы, не ещё один migration adapter.",
+        "reuse_classification": "REVISIT migration как задачи, новый предлагаемый здесь тип результата — корпус/эмпирический срез; сама идея benchmark не заявлена новой."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "C110-NEWCOMER-UNDERSTANDING-STUDY",
+      "title": "Когда AI помогает освоить незнакомый проект, а когда подменяет понимание",
+      "area": "code",
+      "evidence": "evidence/110-code-ideas-sol.json",
+      "card": {
+        "id": "C110-NEWCOMER-UNDERSTANDING-STUDY",
+        "title": "Когда AI помогает освоить незнакомый проект, а когда подменяет понимание",
+        "contribution_type": "Эмпирическая/HCI ВКР с готовыми инструментами; результат — исследование и практические рекомендации.",
+        "actor_problem": "Начинающий разработчик хочет понять относящийся к issue поток кода и самостоятельно выполнить небольшую правку, не просто получить чужой patch.",
+        "grounding_and_borrowed_full_method": {
+          "refs": [
+            "109-developer-needs-sol.json#D109-UNDERSTANDING",
+            "107-ai-human-landscape-sol.json#S107-LEARNING",
+            "105-broader-work-reconciliation-sol.json (legacy/accessibility distinctions)",
+            "106-representation-completion-sol.json"
+          ],
+          "borrowed": "Полный процесс новичка: README/CONTRIBUTING, поиск от поведения к связанным файлам, ветка, debugger/tests, обсуждение с наставником; AI объясняет отдельные функции. Python Tutor — готовая опора для исполнения учебных программ, не анализатор произвольного проекта. Projection Boxes наблюдает программирование, а не доказывает обучение.",
+          "demand_limit": "Обращение184383 подтверждает растерянность и желание понять flow. Принятый ответ и благодарность не подтверждают успешную contribution или улучшение навыка."
+        },
+        "authored_operation": {
+          "input": "Небольшие незнакомые проекты, независимо заданные задачи изменения и вопросы о relevant flow; участники с согласованным уровнем подготовки.",
+          "action": "Сравнить целые способы работы: обычные IDE/docs/tests с наставником и тот же набор с AI-помощью. После первой правки дать отдельную близкую задачу без готового ответа; проверять объяснение и способность продолжить работу самостоятельно.",
+          "output": "Эмпирическое описание условий, при которых помощь улучшает самостоятельное продолжение, и учебные рекомендации; не новый чатбот или схема ссылок."
+        },
+        "authored_unexecuted_example": "Новичок исправляет формат обработки входного файла с доступной AI-помощью, затем получает независимое требование к другому формату и должен найти нужный код и объяснить правку. Успешное выполнение первого задания ещё не означает понимания второго.",
+        "native_fully_sufficient": "Наставник и обычная IDE уже обеспечивают быстрое освоение и самостоятельный перенос; AI не даёт дополнительной пользы или ухудшает понимание. Это содержательный отрицательный результат, а не повод искать более удобную микрозадачу.",
+        "independent_outcome_check": "Корректность самостоятельной следующей правки и объяснения по заранее заданной рубрике, усилие участника/наставника, ошибки доверия и время всей работы. Контролируемые авторские задания допустимы; полное понимание бизнес-назначения из связей кода не выводится.",
+        "distance_overlap": "Большое смещение к developer learning/HCI, SQL необязателен. Пересечение107learning и105legacy-understanding; исходный вопрос зачем старый SQL существует/кто отвечает остаётся отдельным. Это не ещё одна визуализация и не измерение качества AI-ответа вместо обучения человека.",
+        "reuse_classification": "REVISIT learning/understanding как problem space; сравнение самостоятельного продолжения — эмпирическая постановка, не объявленная новым HCI-методом."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "I110-EXAMPLE-DATA-AUTHORING",
+      "title": "Подготовка данных через примеры с получением повторяемой программы",
+      "area": "data-systems",
+      "evidence": "evidence/110-data-systems-ideas-sol.json",
+      "card": {
+        "id": "I110-EXAMPLE-DATA-AUTHORING",
+        "title": "Подготовка данных через примеры с получением повторяемой программы",
+        "actor_job": "Аналитик собирает пригодный к работе набор из нескольких неоднородных источников: меняет форму таблиц, связывает записи, задаёт обработку неоднозначных совпадений.",
+        "artifact_and_contribution": "Интерактивный инструмент, выдающий изменённый датасет и редактируемую программу преобразования. Возможный вклад — инженерная связка и эмпирическое сравнение выполнения задачи; новый алгоритм synthesis не установлен.",
+        "borrowed_whole_methods": [
+          {
+            "method": "OpenRefine: формулы, соединение проектов, просмотр результата, история и повторное применение операций",
+            "local_evidence": [
+              "evidence/109-data-systems-needs-sol.json:N109-DATA-PREPARATION",
+              "evidence/068-branch-reuse-mechanism.json"
+            ]
+          },
+          {
+            "method": "Foofah/Morpheus: synthesis программы из примеров и спецификаций компонентов; не гарантия намерения на всех данных",
+            "local_evidence": [
+              "evidence/084-interactive-specification-method.json",
+              "evidence/086-synthesis-ready-comparison.json"
+            ]
+          }
+        ],
+        "authored_operation": {
+          "input": "Исходные таблицы; несколько желаемых фрагментов результата; явно заданные правила идентичности, множественных совпадений и сохранения записей.",
+          "action": "Строить программы известным synthesizer; показывать, как конкурирующие программы преобразуют исходные записи; пользователь меняет пример или правило, после чего инструмент пересобирает программу и весь результат.",
+          "output": "Рабочий набор данных вместе с программой, которую можно проверить, изменить и повторить на следующей версии входа. Это не ещё одна карточка рекомендации."
+        },
+        "authored_thought_example_unexecuted": "Нужно объединить заказы и справочник контрагентов, где одному ключу соответствуют несколько записей. По явно заданной политике одни задачи требуют нескольких строк, другие — выбранной актуальной записи. Пользователь задаёт требуемый результат на различающем примере; итоговая программа следует этому правилу, не угадывает его по имени поля.",
+        "native_fully_sufficient": "Ключи и правило совпадения уже известны, обычный OpenRefine cross/GREL или скрипт короток и понятен. Полный native workflow решает задачу без synthesis. Morpheus с теми же правилами может полностью покрывать и более сложный пример.",
+        "strong_same_info_baseline": "Полный OpenRefine/ручной transformation builder с экспертом и native PBE/constrained synthesizer: те же таблицы, примеры, правила, библиотека операций и бюджет. Не сравнение с constraint-blind или намеренно неудобным вариантом.",
+        "independent_outcome_check": "До решения зафиксировать спецификацию результата на новых входах, включая multiplicity и неоднозначность. Проверить конечные таблицы и применимость программы; измерить полный труд примеров, уточнений, исправлений и повторного применения. Если baseline не хуже по корректности/затратам, итог — reuse, а не поиск узкой отсутствующей кнопки.",
+        "meaningful_change_and_overlap": "Использователь непосредственно конструирует данные и программу, а не подтверждает диагноз. Задача уже известна в084–086 и109; здесь она возвращена как полноценная data-authoring ВКР, не новая family. Составные методы известны.",
+        "sql_distance": "Самостоятельный data tool или соседняя SQL-интеграция. SQL может быть выходным языком, но текущий analyzer не реализует полный synthesis/data-preparation workflow."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "I110-RECOVERY-OUTCOME-STUDY",
+      "title": "Сравнение стратегий восстановления по работоспособности приложения",
+      "area": "data-systems",
+      "evidence": "evidence/110-data-systems-ideas-sol.json",
+      "card": {
+        "id": "I110-RECOVERY-OUTCOME-STUDY",
+        "title": "Сравнение стратегий восстановления по работоспособности приложения",
+        "actor_job": "Оператор переносит или восстанавливает stateful приложение и должен получить не только созданные ресурсы, но и действительно пригодный к работе сервис.",
+        "artifact_and_contribution": "Эмпирическая systems ВКР: сравнительные результаты восстановления в явно заданных классах условий, проверяемые процедуры и объяснение границ применимости. Новая платформа или алгоритм recovery необязательны.",
+        "borrowed_whole_methods": [
+          {
+            "method": "Velero restore с политиками ресурсов/томов, настройкой целевой среды и экспертной диагностикой готовности",
+            "local_evidence": [
+              "evidence/079-reliability-breadth.json",
+              "evidence/109-data-systems-needs-sol.json:N109-STATEFUL-RESTORE"
+            ]
+          },
+          {
+            "method": "SRE восстановление/координация и явные прикладные гарантии распределённой системы",
+            "local_evidence": [
+              "evidence/107-systems-landscape-sol.json:S107-INCIDENT-RELIABILITY",
+              "evidence/107-systems-landscape-sol.json:S107-DISTRIBUTED-CONSISTENCY-RECOVERY"
+            ]
+          }
+        ],
+        "authored_operation": {
+          "input": "Определённое приложение, исходное состояние, допустимые сбои/целевые среды, native стратегии восстановления и независимо заданные проверки полезной работы.",
+          "action": "Применять полные стратегии восстановления, после чего выполнять одинаковые прикладные операции чтения/записи и проверки сохранённого состояния. Сравнить не только момент завершения инфраструктурной команды, но и достижение нужных пользователю свойств.",
+          "output": "Эмпирическая карта: какие стратегии и условия приводят к рабочему состоянию, сколько времени/ресурсов/ручных действий это требует и какие гарантии остаются непроверенными."
+        },
+        "authored_thought_example_unexecuted": "Два способа создают одинаковый набор объектов. В одном сервис принимает операции и читает ожидаемые данные; в другом pod существует, но приложение не может использовать хранилище. Исследование различает эти исходы, не назначая заранее причину второму.",
+        "native_fully_sufficient": "Штатный restore/runbook уже включает те же end-to-end проверки и стабильно восстанавливает сервис. Новый проверяющий слой ничего не добавляет; допустимый результат ВКР — подтверждение этого в заданных условиях и измеренная стоимость.",
+        "strong_same_info_baseline": "Полный native restore/replication/recovery workflow плюс опытный оператор с теми же данными, средой, целями, readiness/service checks и временем. Нельзя выдавать существование Kubernetes-объектов за лучший доступный baseline.",
+        "independent_outcome_check": "Отдельно зафиксировать требуемые прикладные операции, инварианты данных и разрешённые потери. Проверять достижение этих исходов и полные затраты восстановления; не выводить истинную причину из одного удачного retry. Controlled applications/scenarios допустимы; перенос на реальные deployments — отдельная граница.",
+        "meaningful_change_and_overlap": "Это исследование свойств и стоимости готовых стратегий, а не ещё один orchestration adapter.109Velero даёт реальный job, но его root cause/fix не установлены и здесь не доисследуются.107reliability/recovery — прямой overlap; семейство сохранено, не объявлено новым.",
+        "sql_distance": "Существенная самостоятельная systems постановка. БД может входить в приложение, но single-query RelNode не задаёт восстановимость, готовность сервиса и состояние внешних компонентов."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "I110-ADAPTIVE-RESOURCE-CONTROL",
+      "title": "Распределение ресурсов между конкурирующими нагрузками",
+      "area": "data-systems",
+      "evidence": "evidence/110-data-systems-ideas-sol.json",
+      "card": {
+        "id": "I110-ADAPTIVE-RESOURCE-CONTROL",
+        "title": "Распределение ресурсов между конкурирующими нагрузками",
+        "actor_job": "Платформенная команда обслуживает интерактивные сервисы и фоновые задания в общем бюджете, сохраняя приоритетные SLO при смене нагрузки.",
+        "artifact_and_contribution": "Работающий управляющий компонент или политика распределения плюс сравнение её компромиссов. Вклад может быть инженерным/эмпирическим; алгоритмический вклад требует отдельного сравнения с готовым адаптивным управлением и пока не установлен.",
+        "borrowed_whole_methods": [
+          {
+            "method": "Kubernetes requests/limits/scheduler и native VPA policy workflow; нужно учитывать реальную стоимость адаптации, а не только желаемое значение ресурсов",
+            "local_evidence": [
+              "evidence/107-systems-landscape-sol.json:S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+              "evidence/109-data-systems-needs-sol.json:N109-RESOURCE-FLEET"
+            ]
+          },
+          {
+            "method": "Бюджетированный экспериментальный подбор параметров как готовая вспомогательная техника",
+            "local_evidence": [
+              "evidence/078-cross-domain-breadth.json:BoTorch",
+              "evidence/102-resource-planning-sol.json:FLAML scope; не готовый общий controller ресурсов"
+            ]
+          }
+        ],
+        "authored_operation": {
+          "input": "Нагрузки, наблюдаемые runtime показатели, общий ресурсный бюджет, приоритеты/SLO и разрешённые способы изменения выделения.",
+          "action": "Определять профиль текущей нагрузки и перераспределять доступный бюджет между сервисами/стадиями. Проверять измеренный эффект следующей конфигурации; при нарушении заданных ограничений возвращаться к допустимому режиму. Любой прогноз используется как предположение, а не гарантия.",
+          "output": "Фактически применяемая политика allocation и измеренный frontier стоимость—качество обслуживания, а не объяснение caps или шаблон YAML."
+        },
+        "authored_thought_example_unexecuted": "Утренняя batch-задача конкурирует с web API. Пользователь разрешает замедлить batch, но ограничивает задержку API. Комбинация профиля фаз и приоритетов меняет распределение бюджета при всплеске, затем возвращает ресурсы batch; выигрыш заранее не предполагается.",
+        "native_fully_sufficient": "Одно однородное приложение, готовый autoscaler и штатные настройки уже выдерживают SLO с меньшей полной стоимостью. Дополнительный controller избыточен. Неизученная возможность текущего VPA не считается отсутствующей.",
+        "strong_same_info_baseline": "Полноценно настроенные native autoscalers/resource policies и экспертная оптимизация с теми же сигналами, приоритетами, действиями и бюджетом. Если используется optimizer, baseline получает тот же готовый optimizer и время настройки. Не только static defaults.",
+        "independent_outcome_check": "Задать SLO/приоритеты и новые профили нагрузок независимо от controller. Сравнить нарушения SLO, throughput/latency, стоимость ресурсов, отказы и стабильность переключений, включая profiling, настройку, обучение и простои. Экономия через нарушение заданных требований — не успех; равный native workflow означает reuse.",
+        "meaningful_change_and_overlap": "Изменяется реальное выделение ресурсов, а не формируется ещё одна карточка политики. Это широкое performance направление107; запрос109 подтверждает fleet job, но мы не проектируем узкую VPA floor-feature и не проверяем её реализацию.108storage/layout может быть actuator, но не обязателен.",
+        "sql_distance": "Самостоятельная performance/distributed-platform ВКР. БД/SQL возможны как workload; текущий analyzer не даёт telemetry, SLO oracle или исполнитель allocation."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "R110-REVIEW-CONTINUATION",
+      "title": "Продолжение совместного обзора после изменения способа работы",
+      "area": "human-research",
+      "evidence": "evidence/110-human-research-ideas-sol.json",
+      "card": {
+        "id": "R110-REVIEW-CONTINUATION",
+        "title": "Продолжение совместного обзора после изменения способа работы",
+        "result_type": "Ограниченный инструмент переноса и продолжения reviewproject; возможна инженерная ВКР.",
+        "actor_job": "Исследовательская группа переходит от нескольких screener к одному и хочет продолжить работу, используя уже разрешённые решения, а не начать заново или ошибочно принять imports за новый screening.",
+        "grounding": "109ASReview1923: пользователь реально объединил Exceloutputs, разрешил labelconflicts и импортировал priorlabels. Конкретные продолжение/analytics проблемы наблюдались им; предлагаемая операция целиком authored, не его прямое требование на новый продукт.",
+        "borrowed_whole_method": {
+          "local_evidence": "109researchcard;079SCREEN и107sciencecard",
+          "primary": "https://github.com/asreview/asreview/issues/1923",
+          "reuse": "NativeASReview project/labelimport/export и interactive reviewcycle; ordinary teamconflictresolution. Счётчик не oracleполноты."
+        },
+        "authored_operation": {
+          "input": "Разрешённые projectexports, identityrules для bibliographicrecords, explicit mergedlabels после человеческого разрешения конфликтов, текущие inclusioncriteria и список завершённых решений.",
+          "action": "Собрать импортируемый продолжаемый project: объединить записи по suppliedidentity, сохранить согласованные labels какpriors и сформировать remainingreviewqueue. Неразрешённые конфликты не превращать в исключения.",
+          "output": "Рабочий продолжаемый nativeproject с оставшимися задачами review; не отдельный журнал или универсальная оценка достоверности."
+        },
+        "thought_example": "AUTHORED_UNEXECUTED: два reviewer согласовали100records, у10разногласия. После разрешения6конфликтов в продолжение входят106решений,4остаются humanreview; импортированные решения не изображаются106новыми действиями текущего screener. Числа illustrative, не actualASReviewoutputs.",
+        "native_fully_sufficient_negative": "Если nativeprojectimport и обычное объединение уже создают тот же продолжаемый project без потери решений, пользоваться ими; новая оболочка не нужна. Не обещать фиксированную первую рекомендацию при стохастическом ranking.",
+        "simple_independent_outcome_check": "Для заранее заданных recordidentities/согласованных labels/criteria проверить, что продолжение содержит ровно положенные решения и unresolvedqueue. Отдельно считать усилия переноса и продолжения; совпадение labels не доказывает полноту обзора.",
+        "distance_overlap": "Standalone researchworkflow; SQLнеобязателен.107science/079screening/088collaboration overlap; это не новая activelearningstrategy или truthledger."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "L110-PRACTICE-TRANSFER",
+      "title": "Какая практика SQL помогает потом разбираться без подсказок",
+      "area": "human-research",
+      "evidence": "evidence/110-human-research-ideas-sol.json",
+      "card": {
+        "id": "L110-PRACTICE-TRANSFER",
+        "title": "Какая практика SQL помогает потом разбираться без подсказок",
+        "result_type": "Открытый учебный набор задач и эмпирическое сравнение практик; новый tutor не обязателен.",
+        "actor_job": "Учащийся хочет самостоятельно строить, исправлять и понимать SQL после практики, а преподаватель выбирает подходящую поддержку.",
+        "grounding": "109SQLPuzzles§4.2: actualthink-aloud learners по-разному ценили самостоятельное исправление, blockfeedback и аутентичное выполнение;092сохраняет classroom/evalграницы. Это studyexercise/предпочтения, не spontaneousзаявка на наш tutor.",
+        "borrowed_whole_method": {
+          "local_evidence": "109learningcard;092learning;100L100-READING-CHANGE-IMPACT;108empiricalSE",
+          "primary": "https://www.zihanwu.com/files/micro-parsons-sql.pdf",
+          "reuse": "Готовые Parsons/Runestone и textentrypractice с преподавательскими заданиями/feedback; nativecourse может быть полным решением."
+        },
+        "authored_operation": {
+          "input": "Независимо заданные учебные цели, schema/examples и пары заданий на practice и последующее самостоятельное применение; допустимые ответы/rubric.",
+          "action": "Создать сопоставимый материал для готовых способов практики и отдельные задания без исходных blocks/подсказок; сравнить, что учащийся способен сделать самостоятельно после каждого способа.",
+          "output": "Переиспользуемый taskbank/rubric и эмпирический ответ о границах переноса навыка; не просто ещё визуализация готового плана."
+        },
+        "thought_example": "AUTHORED_UNEXECUTED: learner правильно собираетSELECTизblocks, но затем должен безblocks найти и объяснить ошибку в другом запросе. Успешная сборка первого не подставляется как правильный ответ второго. Задания здесь не написаны/не исполнены.",
+        "native_fully_sufficient_negative": "Если existingcourse/Parsons уже даёт такой же независимый перенос и готовые задания отвечают исследовательскому вопросу, достаточно reuse/репликации; не нужен новый интерфейс. Не предполагать, что текстовый ввод или помощь всегда лучше.",
+        "simple_independent_outcome_check": "Проверять правильность самостоятельного ответа по заранее заданному rubric, отдельно от satisfaction и completionpractice. Полные authoring/trainingcosts учитываются; результатов участников здесь нет.",
+        "distance_overlap": "Близко поSQLдомену, но это educational/empiricalВКР.105learning/108tooladoption/107interactive overlap; корпус и исследование — результат, не новый learningalgorithm."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    },
+    {
+      "id": "A110-ACCESSIBLE-DATA-AUTHORING",
+      "title": "Самостоятельное создание представления данных доступным способом",
+      "area": "human-research",
+      "evidence": "evidence/110-human-research-ideas-sol.json",
+      "card": {
+        "id": "A110-ACCESSIBLE-DATA-AUTHORING",
+        "title": "Самостоятельное создание представления данных доступным способом",
+        "result_type": "Ограниченный accessibleauthoringinterface поверх готового representationengine либо HCIисследование такого взаимодействия.",
+        "actor_job": "Пользователь screenreader выбирает, что сравнить в данных, сам создаёт и меняет представление и проверяет конкретные значения без обязательной зрячей помощи.",
+        "grounding": "109Umwelt§7/7.3: actualBLVparticipants выбирали поля и создавали representations; перевод цели вencodings иногда требовалprompt. Это exploratorystudy, не подтверждение спроса на нашу SQLинтеграцию.",
+        "borrowed_whole_method": {
+          "local_evidence": "109accessibilitycard;102nonvisualaction;107interactivecard",
+          "primary": "https://vis.csail.mit.edu/pubs/umwelt.pdf",
+          "reuse": "NativeUmwelt structurededitor/viewer, linkedtext/audio/visual representations и самостоятельные edits. Не только descriptiongenerator."
+        },
+        "authored_operation": {
+          "input": "Разрешённый табличный snapshot, typedfields/явно заданные units, выбранные пользователем поля и grouping, предпочтительный способ взаимодействия.",
+          "action": "Собрать редактируемое представление через готовый engine; пользователь меняет группировку/порядок/выбранное подмножество, просматривает точные значения и продолжает работу. Не выводить businessintent из columnnames и не навязывать visualchartfirst.",
+          "output": "Пользовательское рабочее representation с выбранным subset и доступными действиями исследования, а не автоматический аналитический вывод."
+        },
+        "thought_example": "AUTHORED_UNEXECUTED: пользователь хочет сравнить месячные объёмы двух категорий и сначала слушает общий тренд, затем проверяет конкретный месяц в тексте; меняетgrouping и проверяет, что actualscope действительно сменился. Это не sourceparticipantcase и не executedinterface.",
+        "native_fully_sufficient_negative": "Если готовыйCSV и nativeUmwelt или accessibleтаблица уже позволяют выполнить сравнение и edits самостоятельно, новый адаптер не нужен. Нельзя обещать одинаковую выразительность всех модальностей или доступность безATпроверки.",
+        "simple_independent_outcome_check": "Заранее задать проверяемый вопрос по данным и требуемое создание/изменение representation; оценивать правильное самостоятельное завершение, помощь и полныйsetup/trainingeffort, не красотуchart или satisfactionalone.",
+        "distance_overlap": "StandaloneHCI/dataworkbench; SQLsnapshot optionalstartingasset.102/105/107accessibility и096contexttransfer явные overlaps; multimodalmethod уже известен."
+      },
+      "status": "AUTHORED_UNEXECUTED"
+    }
+  ],
+  "root_review": "evidence/110-contribution-delta-root.json",
+  "basis_landscape": "thesis-spaces-108.json",
+  "basis_needs": "needs-breadth-109.json",
+  "all_original_options_and_families_retained": true,
+  "counts_note": "Nine sketches across artifact and study types; not nine new scientific methods or independent families.",
+  "new_primary_sources": 0,
+  "runtime": false,
+  "next_policy": "Find other concrete donor mechanisms across several different fields, not automatic competitive deep dive of the latest nine sketches."
+}

@@ -1,0 +1,56 @@
+{
+  "id": "136-OBSERVABILITY-BREADTH-SOL",
+  "title": "Две разные задачи наблюдаемости: выбрать полезное ускорение и настроить своевременное вмешательство",
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "O136-OPTIMIZATION-IMPACT",
+      "completed_job": "Разработчик выбирает и реализует изменение, которое ускоряет законченные операции приложения, а не просто уменьшает время горячей функции.",
+      "primary": {
+        "url": "https://sigops.org/s/conferences/sosp/2015/current/2015-Monterey/090-curtsinger-online.pdf",
+        "date_kind": "Primary SOSP2015 paper, October4–7; исторический метод, не2026новинка.",
+        "read_scope": "Header; example41–86; virtual speedup126–137; implementation271–342; evaluation questions/setup622–635. Не все graphs/proofs/case patches.",
+        "method": "Coz экспериментально задерживает другие threads, имитируя ускорение выбранной строки, и измеряет progress points. Выбор строки/virtual speedup рандомизирован. Source evaluation рассматривает throughput на Memcached/SQLite/PARSEC; прочитанный setup не latency evaluation."
+      },
+      "ready": {
+        "url": "https://github.com/plasma-umass/coz/blob/master/README.md",
+        "blob_sha": "544dd02b39bcce0a7adbace99d043633ee5716fd",
+        "scope": "Full README returned; substantive Using Coz/progress points/results/requirements/limitations. Mutable master, commit pin не получен.",
+        "workflow": "Debug build → отметить единицу работы → causal profile → изменить код → отдельно проверить фактический результат. Current README отмечает native C/C++/Rust scope; service/API/model suggestions не обязательны для profiling и не запускались."
+      },
+      "borrow": "Различать cost attribution и эффект возможного вмешательства; задавать пользовательскую единицу завершённой работы до поиска hot spots.",
+      "authored_hypothesis": "ВКР как инженерное/эмпирическое исследование выбора оптимизаций по нескольким законченным user jobs: causal profiling + обычная correctness regression + независимый workload mix. Проверять не только improvement в одном progress point, но перенос между workload classes. Это не новый causal profiler и не гарантия найденного patch.",
+      "same_info_whole_native_expert": "Полный Coz/perf и опытный performance engineer с теми же source/workloads/progress definitions, правом экспериментировать и regression suite. Не ranking-only flamegraph без права на измерения.",
+      "cheap_falsifier": "На заранее выбранных workload classes native expert уже выбирает те же полезные изменения дешевле; дополнительная организация экспериментов не улучшает completed-job outcome.",
+      "limits_costs": "Virtual speedup не исполнимый patch и не доказательство сохранения semantics; profile validity зависит от workload/progress definition. Учитывать instrumentation, representative inputs, repetition, actual patch/testing и regressions. Никакого собственного run/benefit.",
+      "distance": "Standalone performance/software-engineering ВКР; SQL не обязателен. Current plugin может дать опыт before/after presentation, не causal runtime."
+    },
+    {
+      "id": "O136-ACTIONABLE-ALERTING",
+      "completed_job": "SRE-команда выпускает правила уведомлений, которые вовремя вызывают нужное действие при существенном ухудшении сервиса, не превращая каждый краткий всплеск в ночной page.",
+      "primary": {
+        "url": "https://sre.google/workbook/alerting-on-slos/",
+        "date_kind": "Official practitioner chapter SRE Workbook, историческая2018книга; current moving page прочитана2026-11-22, не новый paperbenchmark.",
+        "read_scope": "37–67 task/precision/recall/detection/reset;219–266 multiwindow rules;267–309 low traffic and interventions.",
+        "method": "SLO/error-budget задают burn-rate rules с long+short windows; page/ticket варианты и suppression связывают severity с действием. Chapter даёт Prometheus expressions. Low traffic и synthetic probes могут искажать полезность сигнала; impact и policy требуют решения команды.",
+        "evaluation_scope": "Практический workflow и разобранные стратегии/примеры, не controlled comparative user study или наши measured incident outcomes."
+      },
+      "whole_ready_alternative": "Полный Prometheus-compatible rule stack + routing/suppression и on-call expert/runbooks с теми же SLIs, incidents, business impact и policies. Chapter задаёт целый путь выбора правил, а не только отдельную формулу. Никакой local installation не установлена.",
+      "borrow": "Оценивать наблюдаемость по своевременному действию и reset, а не числу detected anomalies; отдельно выбирать customer-relevant SLI.",
+      "authored_hypothesis": "ВКР как корпус/эмпирическое исследование переноса alert policies между различными traffic regimes: совместить native multiwindow alerting с независимо размеченными сценариями, где команде нужен page, ticket либо отсутствие вмешательства. Возможен configuration authoring artifact, но core burn-rate method известен; не incident chatbot.",
+      "thought_contrast": "AUTHORED/UNEXECUTED: одинаковый процент ошибок на массовом retryable endpoint и редком высокозначимом действии не задаёт одинаковый human response. Owner выбирает impact; инструмент не выводит его из метрик.",
+      "same_info_whole_native_expert": "Опытный SRE с теми же streams, independently fixed impact/response targets и full native alert/routing tools. Разрешены разные параметры, aggregation и ручной policy review.",
+      "cheap_falsifier": "Сильный native tuning уже воспроизводит нужные decisions и detection/reset trade-offs при меньшей стоимости; новая настройка не нужна. Accuracy against собственных generated alerts не независимый oracle.",
+      "limits_costs": "Alert не root cause, remediation или доступность guarantee. Нужны независимые expected actions; учитывать rule maintenance, probes, paging burden, missed incidents и review. Реальные incidents/private data не читались, runtime нет.",
+      "distance": "Standalone observability/empirical devinfra ВКР, шире SQL. Это service-response policy, не query optimizer или report readiness."
+    }
+  ],
+  "actual_read_urls": [
+    "https://sigops.org/s/conferences/sosp/2015/current/2015-Monterey/090-curtsinger-online.pdf",
+    "https://github.com/plasma-umass/coz/blob/master/README.md",
+    "https://sre.google/workbook/alerting-on-slos/"
+  ],
+  "discovery_only": "Один web discovery по causal profiling/continuous profiling. Другие Coz tech-report/USENIX/search pages и Pyroscope query не прочитаны как methods; не считаются extra donors.",
+  "overlap": "130/108 incident reliability/performance/team adoption известны; exact Coz/causal profiling и SRE chapter URL rg по sources не дали hits. Pivot/OTel/Whyline и incident chatbot/trace viewer не переименованы. Новые прочитанные источники не новые macrofamilies. Первая задача — выбрать code intervention, вторая — настроить human response; не две панели наблюдения.",
+  "execution": "Только этот JSON. No profiling/load/alerts/runtime/install, code/private/participants/shared/main/external writes. No winner или own benefit/novelty claim."
+}

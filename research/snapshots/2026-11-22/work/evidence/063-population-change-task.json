@@ -1,0 +1,34 @@
+{
+  "id": "063-POPULATION-CHANGE-TASK",
+  "date_utc": "2026-11-22T04:18:13.085966+00:00",
+  "scope": "One firsthand discussion and one official current mechanism. No code, fixtures, runtime, causal estimate or branch continuation.",
+  "search_selection": "Bounded issue searches: reference/current drift top3; seasonality top2; segment/drift top2(no results). Selected171 for actual interpretation task, not recent detector implementation bugs. Exact issueURL rg before full read: no hits. Official mechanism intentionally reuses053Evidently; not new algorithm.",
+  "firsthand": {
+    "url": "https://github.com/evidentlyai/evidently/issues/171",
+    "title": "Grafana dashboard detect data drift even though both reference and production data are same",
+    "read_scope": "Full body and all4comments via GitHub connector; embedded images and linked Kaggle dataset not independently inspected.",
+    "status": "Closed completed2022-03-24; created2022-02-28. Live fetched2026-11-22.",
+    "complaint": "User reports an alert despite copying reference data into production; later clarifies replacing example Bike dataset with weather data.",
+    "source_resolution": "Comment1076402972 explains seasonal weather and subset versus whole distribution. Reporter1077529295 acknowledges understanding. Earlier1061744138 mentions window size/season changes. This is accepted explanation in conversation, not locally verified causal diagnosis.",
+    "task_fit": "Directly grounds distinguishing same source dataset from same compared population/window. It does NOT directly request SQL/model version attribution; that extension is ours. No SQL fault or model change demonstrated."
+  },
+  "existing_mechanism": {
+    "url": "https://docs.evidentlyai.com/metrics/explainer_drift",
+    "read_scope": "Current official explainer lines25–60, comparison/data requirements/tabular defaults/plots. Moving documentation, not pinned implementation audit.",
+    "mechanism": "Reference/current column distributions are compared using type/sample-size-dependent tests or distances; thresholds/methods configurable, distribution plots inspectable. Missing/infinite entries are filtered; missingness requires separate checks.",
+    "coverage": "Ready comparison and visual inspection baseline. A changed window/subset can legitimately differ despite identical underlying file. Neither drift flag nor no flag identifies SQL/model cause, cohort identity or correctness.",
+    "limits": "Tests concern distributions, not causal attribution. Correlation/dependence, reference choice, seasonality and thresholds affect interpretation; docs do not establish universal calibration. No automatic matching of selection predicates or query versions verified."
+  },
+  "own_transfer": {
+    "scenario": "Analyst sees changed report or drift alert and asks whether the compared runs actually selected the same population.",
+    "minimal_inputs": "Both selected-data snapshots/profiles plus explicit selection predicates/cohort definition, time bounds/timezone, source snapshot identifiers and query/model version where available; missing fields UNKNOWN.",
+    "output": "Side-by-side comparison basis: same source versus same rows/cohort/window/query are separate statements. Show changed/missing selection metadata before considering distribution evidence; do not assign cause.",
+    "hypothesis": "A compact comparison-basis explanation might prevent treating a seasonal subset comparison as a query regression. This is documentation/context integration until a gain beyond a same-info checklist is shown.",
+    "same_info_baseline": "Native Evidently plots/drift/missingness checks plus manual inspection of the exact same windows, predicates, source IDs and version records. Ordinary source/version diff is included, not withheld.",
+    "independent_outcome": "For a dated real comparison task, independently maintained run manifests and analyst/steward confirmation establish actual selected population and intended comparison; drift score or issue closure alone is not that oracle.",
+    "metric_falsifier": "Correct identification of comparison mismatch/UNKNOWN without false SQL-cause claims, with abstention coverage reported. Equal performance to native+manual checklist, or needing unavailable metadata for every useful distinction, defeats a research-level benefit.",
+    "missing_data": "No independent run manifests, source snapshots, selection SQL, query/model revisions or labeled changed-report tasks. Issue explanation is firsthand resolution only.",
+    "distance_overlap": "Medium/large beyond single-query RelNode rules: needs paired runs and external population/version metadata. Direct overlap053drift idea; new evidence here is actual window-interpretation demand, not a fresh detector.",
+    "novelty": "UNKNOWN; reuse/no gap is legitimate. No winner."
+  }
+}

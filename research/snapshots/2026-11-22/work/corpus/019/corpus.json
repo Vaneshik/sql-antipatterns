@@ -1,0 +1,161 @@
+{
+  "id": "EXP-019-FINAL-CHECK-EXECUTION-BOUNDARY",
+  "cases": [
+    {
+      "id": "G01",
+      "schema": "vkr019_g01",
+      "table": "items",
+      "lookup_name": "\"vkr019_g01\".\"items\"",
+      "query": "SELECT DISTINCT id AS item_id FROM \"vkr019_g01\".\"items\"",
+      "tables": [
+        {
+          "schema": "vkr019_g01",
+          "name": "items"
+        }
+      ],
+      "setup_B_sql": [
+        "CREATE SCHEMA \"vkr019_g01\"",
+        "CREATE TABLE \"vkr019_g01\".\"items\" (id integer CONSTRAINT \"vkr019_g01_pkey\" PRIMARY KEY)",
+        "INSERT INTO \"vkr019_g01\".\"items\" VALUES(1),(2)"
+      ],
+      "mutation_B_sql": [
+        "ALTER TABLE \"vkr019_g01\".\"items\" DROP CONSTRAINT \"vkr019_g01_pkey\"",
+        "INSERT INTO \"vkr019_g01\".\"items\" VALUES(1)"
+      ],
+      "postrelease_B_retry_sql": [],
+      "cleanup_B_sql": [
+        "DROP SCHEMA \"vkr019_g01\" CASCADE"
+      ],
+      "guarded": false,
+      "mutation_timing": "after_final_analysis",
+      "expected_gate": "ADMIT",
+      "expected_B_first_mutation": "committed",
+      "expected_difference": 1,
+      "expected_original_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_candidate_rows": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_postrelease_retry": "not_requested",
+      "prediction_origin": "agentauthored protocol/semanticprediction frozenbeforebuild/runtime"
+    },
+    {
+      "id": "G02",
+      "schema": "vkr019_g02",
+      "table": "items",
+      "lookup_name": "\"vkr019_g02\".\"items\"",
+      "query": "SELECT DISTINCT id AS item_id FROM \"vkr019_g02\".\"items\"",
+      "tables": [
+        {
+          "schema": "vkr019_g02",
+          "name": "items"
+        }
+      ],
+      "setup_B_sql": [
+        "CREATE SCHEMA \"vkr019_g02\"",
+        "CREATE TABLE \"vkr019_g02\".\"items\" (id integer CONSTRAINT \"vkr019_g02_pkey\" PRIMARY KEY)",
+        "INSERT INTO \"vkr019_g02\".\"items\" VALUES(1),(2)"
+      ],
+      "mutation_B_sql": [
+        "ALTER TABLE \"vkr019_g02\".\"items\" DROP CONSTRAINT \"vkr019_g02_pkey\"",
+        "INSERT INTO \"vkr019_g02\".\"items\" VALUES(1)"
+      ],
+      "postrelease_B_retry_sql": [
+        "ALTER TABLE \"vkr019_g02\".\"items\" DROP CONSTRAINT \"vkr019_g02_pkey\"",
+        "INSERT INTO \"vkr019_g02\".\"items\" VALUES(1)"
+      ],
+      "cleanup_B_sql": [
+        "DROP SCHEMA \"vkr019_g02\" CASCADE"
+      ],
+      "guarded": true,
+      "mutation_timing": "after_final_analysis",
+      "expected_gate": "ADMIT",
+      "expected_B_first_mutation": "error55P03_rollback",
+      "expected_difference": 0,
+      "expected_original_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_candidate_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_postrelease_retry": "committed",
+      "prediction_origin": "agentauthored protocol/semanticprediction frozenbeforebuild/runtime"
+    },
+    {
+      "id": "G03",
+      "schema": "vkr019_g03",
+      "table": "items",
+      "lookup_name": "\"vkr019_g03\".\"items\"",
+      "query": "SELECT DISTINCT id AS item_id FROM \"vkr019_g03\".\"items\"",
+      "tables": [
+        {
+          "schema": "vkr019_g03",
+          "name": "items"
+        }
+      ],
+      "setup_B_sql": [
+        "CREATE SCHEMA \"vkr019_g03\"",
+        "CREATE TABLE \"vkr019_g03\".\"items\" (id integer CONSTRAINT \"vkr019_g03_pkey\" PRIMARY KEY)",
+        "INSERT INTO \"vkr019_g03\".\"items\" VALUES(1),(2)"
+      ],
+      "mutation_B_sql": [
+        "ALTER TABLE \"vkr019_g03\".\"items\" DROP CONSTRAINT \"vkr019_g03_pkey\"",
+        "INSERT INTO \"vkr019_g03\".\"items\" VALUES(1)"
+      ],
+      "postrelease_B_retry_sql": [],
+      "cleanup_B_sql": [
+        "DROP SCHEMA \"vkr019_g03\" CASCADE"
+      ],
+      "guarded": true,
+      "mutation_timing": "before_guard",
+      "expected_gate": "REJECT_REWRITE",
+      "expected_B_first_mutation": "committed",
+      "expected_difference": 0,
+      "expected_original_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_candidate_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_postrelease_retry": "not_requested",
+      "prediction_origin": "agentauthored protocol/semanticprediction frozenbeforebuild/runtime"
+    }
+  ],
+  "source_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "scope": "qualifiedsinglecolumnordinaryint4PK only;no mixedpatches",
+  "pre_runtime": true
+}

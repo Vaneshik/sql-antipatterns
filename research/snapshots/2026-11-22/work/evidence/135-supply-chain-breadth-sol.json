@@ -1,0 +1,66 @@
+{
+  "id": "B135-SUPPLY-CHAIN-TASKS",
+  "title": "Две разные ВКР: воспроизводимый выпуск и сопровождение обновлений зависимостей",
+  "cycle": 135,
+  "date": "2026-11-22",
+  "dedup": "Сверены source registry/full130map и113/120 по reproducible builds/diffoscope/Renovate/dependency updates; exact выбранные URL не обнаружены.113gh digest/attestation и120CodeQL остаются известными соседями. Источники новые для выбранного чтения, не доказательство новой мировой темы.",
+  "cards": [
+    {
+      "id": "B135-REBUILD-RELEASE",
+      "title": "Довести выпуск до независимой воспроизводимой сборки",
+      "who_job_result": "Release/backend-инженер должен получить повторно собираемый артефакт и понятный способ исправлять различия между окружениями. Результат ВКР: инженерный процесс восстановления воспроизводимой сборки либо эмпирическое исследование причин/стоимости таких изменений на разных build stacks.",
+      "demand": {
+        "url": "https://github.com/astral-sh/uv/issues/13096",
+        "title": "Use of random temp paths by uv build adds nondeterminism into build environments",
+        "created": "2025-04-25T03:01:27Z",
+        "updated": "2025-04-28T21:29:06Z",
+        "state_at_fetch": "open",
+        "scope": "Body+metadata; первые2 комментария2829649494/2831124563. Gist, wheel, linkedRustissue/code не открывались.",
+        "actual_request": "Автор сообщает разные binaries при повторных uv build, связывает их с случайными temp paths и хочет не вносить лишнюю недетерминированность. Rust/Maturin — его пример; сам отмечает различие local script и CI.",
+        "limits": "Это reported reproduction, не наш запуск. Первый ответ относит leak к Rust; автор возражает о более общем frontend scope. Root cause/fix/current capability не установлены; open не unmetgap."
+      },
+      "ready_whole_solution": {
+        "url": "https://maven.apache.org/guides/mini/guide-reproducible-builds.html",
+        "scope": "Official guide lines106–153 и154–199: configuration, build/rebuild compare, third-party caveat, diffoscope troubleshooting/example. Moving docs, no version pin.",
+        "workflow": "Maven предлагает проверить плагины, настроить reproducible output, сравнить повторную сборку с reference, разобрать различия через diffoscope и изменить ответственный plugin. Прямо различает локальное совпадение и сборку в независимом окружении.",
+        "task_fit": "Это полный готовый workflow для Java/Maven, не исправление uv/Rust. Cross-stack перенос остаётся инженерной работой, не обещанной совместимостью."
+      },
+      "borrow_and_authored_hypothesis": "Заимствовать цикл rebuild→содержательный diff→изменение build recipe→повторная независимая сборка. Авторская гипотеза: единый рабочий процесс для нескольких backend build chains снижает труд доведения выпуска до объявленной воспроизводимости. Это integration/empirical вклад; уже готового Maven+эксперта может быть достаточно. Не предлагать просто ещё один digest viewer.",
+      "quick_reject_and_baseline": "Дать полному native build tool+diffoscope+эксперту те же source/toolchain/environment facts и право исправлять recipe. Если они заканчивают задачу не хуже, новая интеграция не нужна. Проверять независимо заданные артефакты и изменения среды; считать повторные сборки, настройку, review и поддержку. Не требовать нового алгоритма.",
+      "boundaries_interest": "Воспроизводимость bytes не доказывает отсутствие уязвимостей, доверенность исходников или правильность бизнес-поведения. Attestation113 доказывает другой тип связи. Сильная связь с backend/systems/release engineering; substantial reframe от SQL plugin."
+    },
+    {
+      "id": "B135-DEPENDENCY-UPDATE-BATCHES",
+      "title": "Обновлять зависимости без блокировки всей очереди одним неудачным изменением",
+      "who_job_result": "Команда backend-проекта хочет получать совместимые обновления, не тратить всё время на PR шум и не задерживать независимые полезные изменения. Результат ВКР: инженерный pipeline подготовки/проверки обновлений либо эмпирическое сравнение способов объединения и разбиения обновлений.",
+      "demand": {
+        "url": "https://github.com/renovatebot/renovate/issues/4404",
+        "title": "roll up updates into single PR",
+        "created": "2019-08-29T19:19:53Z",
+        "updated": "2026-10-23T09:47:55Z",
+        "state_at_fetch": "open",
+        "scope": "Body+metadata, первые2 комментария737270134/737276811; остальные18 не использованы.",
+        "actual_request": "Технический proposal различает packages, которые нужно обновить вместе, и объединение ради снижения шума. Предлагает сначала проверить отдельные branches, затем собрать rollup; спрашивает о новых версиях, rebase, устаревших проверках и расписании.",
+        "limits": "Это реальный developer/maintainer task proposal, не интервью многих команд. Старый запрос не доказательство отсутствия готовой функции сегодня. Индивидуально passed tests не гарантия совместного результата."
+      },
+      "ready_whole_solution": {
+        "url": "https://docs.renovatebot.com/key-concepts/automerge/",
+        "scope": "Official current docs lines89–122,135–166,184–223: tests/current-base, manual branch changes, grouped example и GitHub merge queue setup. Moving docs, no pin.",
+        "workflow": "Renovate связывает update branches, required checks, актуальность base и native automerge; документирует grouped presets и merge queue integration. При нужных source changes разрешает исправлять branch и делать manual merge. Это готовый цикл до включения обновления, не только список версий.",
+        "coverage_limit": "Прочитанное не устанавливает точную реализацию rollupName4404; merge queue и предлагаемый rollup не объявляются эквивалентными. Проверка текущей установки не выполнялась."
+      },
+      "borrow_and_authored_hypothesis": "Различать обязательные связанные upgrades и добровольные batches ради уменьшения работы; включать повторную проверку композиции и изменившейся base. Авторская гипотеза — эмпирически определить, какие стратегии дают законченные совместимые обновления при приемлемом CI/review труде. Инструмент может быть обычной интеграцией Renovate/CI; новый алгоритм и новый gap не установлены.",
+      "quick_reject_and_baseline": "Полный настроенный Renovate+native merge queue+эксперт с теми же constraints, branches, CI и правом разбивать/объединять/исправлять изменения. Проверять независимо заданное consumer behavior и успешное обновление, а не число PR или только зелёный unit test. Считать CI, retries/rebases, review, задержку и maintenance. Если ready процесс уже достаточен, reuse или сравнительная эмпирика без нового инструмента.",
+      "boundaries_interest": "Fresh dependency не автоматически безопасная, semver не гарантия совместимости, passing CI ограничен тестами. Это работа с эволюцией build/runtime зависимостей, не CodeQL model maintenance120 и не авторизация публикации. Backend/DevOps/systems подходят, SQL не требуется."
+    }
+  ],
+  "actual_opened_new_urls": [
+    "https://github.com/astral-sh/uv/issues/13096",
+    "https://github.com/renovatebot/renovate/issues/4404",
+    "https://maven.apache.org/guides/mini/guide-reproducible-builds.html",
+    "https://docs.renovatebot.com/key-concepts/automerge/"
+  ],
+  "discovery_only": "Поиск также показал uv22183,Renovate11680, tutorial/config pages, сторонние обзоры и discussions; они не выбраны как доказательства. Крупный log11680 в поиске не аудит. Linked articles/patches не читались.",
+  "difference": "Первый результат — заново получить один объявленный артефакт из исходников в другом окружении. Второй — намеренно изменить dependency graph и довести обновление до рабочего состояния. Не два provenance viewers и не два review adapters.",
+  "execution": "Ничего не установлено, не собранo, не опубликовано, секреты не запрашивались; только этот JSON, shared maps/state/source не менялись."
+}

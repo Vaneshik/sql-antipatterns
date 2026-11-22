@@ -1,0 +1,22 @@
+{
+  "fixture_sha256": "5a21370b7b966274cece4dadf704a1d6c34485bedd6283e1f964f53d613a5d17",
+  "case_count": 10,
+  "nonnull_sizes": [
+    10000,
+    50000
+  ],
+  "status": "static configuration review passed; runtime pending",
+  "observations": [
+    "Safe CHECK domain accommodates all generated unique integers; no minint overflow input.",
+    "ABS fixed 1percent and100percent output selectivity; NULL additions rejected by predicates.",
+    "LEFT JOIN control uses stock source and includes left duplicates/NULLs.",
+    "Two warmup pairs plus ten measured pairs with balanced original/emitted first order.",
+    "Exact emitted SQL is to be gated by full row-bag and metadata comparison before timing."
+  ],
+  "limitations": [
+    "Only warm-cache small deterministic fixtures.",
+    "Default settings captured but host isolation is not guaranteed.",
+    "Two NULL rows are a semantic witness, not a NULL fraction sensitivity study.",
+    "No VACUUM means index-only scan visibility conditions may differ from vacuumed production data; report heap fetches/plans."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "EXP-014-ERROR-SEMANTICS-PROPOSAL",
+  "question_id": "RQ-003",
+  "status": "proposal_not_executed",
+  "question": "Do actual reachable deterministic-expression rewrites preserve successful results and PostgreSQL errors, including SQLSTATE?",
+  "bounded_scope": "source reachability review then predeclared small differential corpus,roughly6cases plus safe counterparts; no general totality engine/productchanges",
+  "hypotheses_not_findings": [
+    "deterministic predicate/expression checks alone do not establish totality",
+    "HAVING->WHERE or join removal might change evaluation of division/finite-int overflow; PG own planning/reordering can affect reachability"
+  ],
+  "pre_runtime_requirements": [
+    "inspect actual Analyzer/property/SqlRewrite guards and PG planning before labelling any bug",
+    "freeze SQL/DDL/data, expected original and candidate outcome class and SQLSTATE or explicit unjudged expectation before Analyzer",
+    "separate setup/parse/plan/analyzer/output failures; evaluate original/emitted in separate transaction/savepoints",
+    "safe controls and actual correctness bags/labels/types when both outputs succeed",
+    "preserve emitted SQL and PG EXPLAIN where possible; error outcome not converted to bagpass",
+    "Use separate savepoints for original and emitted executions: one error must not abort the second; capture SQLSTATE and error phase per variant, retain unjudged ambiguity."
+  ],
+  "runtime_boundary": "isolated PG/JDBC only; production unchanged; not run in013",
+  "input": "evidence/error-semantics-preflight.json",
+  "evaluation_latitude": "AND/OR predicate order is not guaranteed; CASE has constant-folding/aggregate exceptions. Observed error mismatch and definite product bug must be distinguished using actual reachable rewrite and primary PG semantics."
+}

@@ -1,0 +1,192 @@
+{
+  "id": "029-METRIC-INPUT-PREFLIGHT",
+  "date": "2026-11-22",
+  "status": "COMPLETED_STATIC_INPUT_INVENTORY_NO_IMPLEMENTATION",
+  "selection": "Fixed mixed5: exact externalA07/A08 plus all three authored028 edit-before examples; no success-based replacements.",
+  "queries": [
+    {
+      "id": "A07",
+      "origin": "EXTERNAL_ACTUAL_SOURCE_SQL",
+      "source": {
+        "repo": "duckdb/duckdb",
+        "path": "test/sql/subquery/scalar/test_complex_correlated_subquery.test",
+        "url": "https://github.com/duckdb/duckdb/blob/main/test/sql/subquery/scalar/test_complex_correlated_subquery.test",
+        "git_blob_sha": "c4b8d7e0fc3a47624f8e843f628af551d789d6ea",
+        "content_sha256": "019453e8a0c0ba34e105c78a94b293cd75e6b31f69e4b85c329d1ac0592b4e62",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "whole228linefile;particularlyDDL/data6-12,correlatedSUM126-134,window146-155",
+        "cache": "evidence/breadth-screen-sources026/duckdb_correlation.json"
+      },
+      "source_query_line": 128,
+      "source_ddl_lines": [
+        8,
+        12
+      ],
+      "captured_text_sha256": "019453e8a0c0ba34e105c78a94b293cd75e6b31f69e4b85c329d1ac0592b4e62",
+      "sql": "SELECT i, (SELECT SUM(s1.i) FROM integers s1 LEFT OUTER JOIN integers s2 ON s1.i=s2.i OR s1.i=i1.i-1) AS j FROM integers i1 ORDER BY i;",
+      "sql_sha256": "36409b4e85816c4438b9da5ea9d1095d097c112e97c3658bcadfd0c9312c6011",
+      "literal_schema": "CREATE TABLE integers(i INTEGER)",
+      "literal_setup": "INSERT INTO integers VALUES (1), (2), (3), (NULL)",
+      "schema_constraints": "No PK/FK/UNIQUE/NOT NULL declared in this source DDL. Do not invent any.",
+      "readiness": "LITERAL_SQL_DDL_DATA_AVAILABLE; target dialect/engine support not established without runtime",
+      "slots": {
+        "syntactic": "Scalar subquery aggregate SUM(s1.i), LEFT join, OR join condition, two query blocks, outer ORDER BY and references to i1.i.",
+        "typed_rel": "Resolve unqualified i and correlated scopes, int SUM result type, nullability through LEFT JOIN, actual correlation sets and lineage after validation.",
+        "intent": "Whether joined-bag total or independent total is wanted stays UNKNOWN; regression source expected output is a separate source_asserted contract."
+      },
+      "regression_control": "LEGAL_SOURCE_EXPECTATION_NOT_ANTIPATTERN_LABEL",
+      "baseline_plain_ast": "Same aggregate/window, query-block, join-kind and reference features are available to a plain AST walker. No extra automatic semantic contract inferred."
+    },
+    {
+      "id": "A08",
+      "origin": "EXTERNAL_ACTUAL_SOURCE_SQL",
+      "source": {
+        "repo": "duckdb/duckdb",
+        "path": "test/sql/subquery/scalar/test_complex_correlated_subquery.test",
+        "url": "https://github.com/duckdb/duckdb/blob/main/test/sql/subquery/scalar/test_complex_correlated_subquery.test",
+        "git_blob_sha": "c4b8d7e0fc3a47624f8e843f628af551d789d6ea",
+        "content_sha256": "019453e8a0c0ba34e105c78a94b293cd75e6b31f69e4b85c329d1ac0592b4e62",
+        "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+        "read_scope": "whole228linefile;particularlyDDL/data6-12,correlatedSUM126-134,window146-155",
+        "cache": "evidence/breadth-screen-sources026/duckdb_correlation.json"
+      },
+      "source_query_line": 149,
+      "source_ddl_lines": [
+        8,
+        12
+      ],
+      "captured_text_sha256": "019453e8a0c0ba34e105c78a94b293cd75e6b31f69e4b85c329d1ac0592b4e62",
+      "sql": "SELECT i, (SELECT row_number() OVER (ORDER BY i)) FROM integers i1 ORDER BY i;",
+      "sql_sha256": "fb89f71f478a5df14cf1cbfa5c513329db75995789b42a43475e424fd0032e48",
+      "literal_schema": "CREATE TABLE integers(i INTEGER)",
+      "literal_setup": "INSERT INTO integers VALUES (1), (2), (3), (NULL)",
+      "schema_constraints": "No PK/FK/UNIQUE/NOT NULL declared in this source DDL. Do not invent any.",
+      "readiness": "LITERAL_SQL_DDL_DATA_AVAILABLE; target dialect/engine support not established without runtime",
+      "slots": {
+        "syntactic": "row_number window in scalar subquery, inner ORDER BY i, outer ORDER BY i, no inner FROM.",
+        "typed_rel": "Resolve inner i to outer scope and window evaluation level; output type/nullability and correlation lineage. Syntax alone can flag inner block but should not claim validated binding.",
+        "intent": "Whether application wants global ranking remains UNKNOWN; source explicitly documents one-row subquery rank1 as legal behavior."
+      },
+      "regression_control": "LEGAL_SOURCE_EXPECTATION_NOT_ANTIPATTERN_LABEL",
+      "baseline_plain_ast": "Same aggregate/window, query-block, join-kind and reference features are available to a plain AST walker. No extra automatic semantic contract inferred."
+    },
+    {
+      "id": "E28-KEYWORD",
+      "origin": "AUTHORED_028_ILLUSTRATION_NOT_EXTERNAL",
+      "source_path": "evidence/028-edit-recipes-demonstrator.json",
+      "source_json_line": 15,
+      "source_file_sha256": "940e8cc3c1ec27a3560513b1b7321e69e7dea88b151b8324a8a8053b6bce239d",
+      "sql": "-- approved detail report\nSELECT l.id\nFROM demo.left_rows AS l\nLEFT JOIN demo.right_rows AS r /* detail source */\n  ON r.left_id = l.id\nWHERE r.status = 1; -- approved details\n",
+      "sql_sha256": "9ad52591bcdeac679223a4290d5b72d7bb7ed00b8da402ac48fc123acf9ab597",
+      "schema_available": {
+        "status": "PARTIAL_AUTHORED_TYPE_OR_KEY_FRAME_ONLY_NO_LITERAL_DDL",
+        "frame": "Ordinary builtin int4 join/status comparisons, no volatile expressions or external semantics; WHERE r.status=1 rejects the NULL-extended rows. Matching right rows retain their original multiplicity. No right-side uniqueness premise is required for this join-strength change.",
+        "columns_named_in_sql": "Available as text references, not a complete catalog/type map.",
+        "missing": "No CREATE TABLE, explicit complete column declarations/nullability or catalog fixture in028. Do not silently generate a schema and label it already available."
+      },
+      "readiness": "AST_TEXT_SCREEN_ONLY; NOT_READY_FOR_TYPED_REL_OR_EXECUTABLE_FIXTURE",
+      "slots": {
+        "syntactic": "One LEFT JOIN, ON equality, WHERE equality r.status=1, projection l.id, no aggregate/window.",
+        "typed_rel": "Resolve l/r columns and builtin operator types; derive null-rejecting filter if supported; catalog keys/cardinalities absent.",
+        "intent": "Report purpose/approved wording in comments does not establish actual user intent; UNKNOWN."
+      },
+      "baseline_plain_ast": "A normal AST feature extractor can recover these syntax slots. Extra output format/provenance does not imply additional information or intent."
+    },
+    {
+      "id": "E28-CLAUSE",
+      "origin": "AUTHORED_028_ILLUSTRATION_NOT_EXTERNAL",
+      "source_path": "evidence/028-edit-recipes-demonstrator.json",
+      "source_json_line": 40,
+      "source_file_sha256": "940e8cc3c1ec27a3560513b1b7321e69e7dea88b151b8324a8a8053b6bce239d",
+      "sql": "SELECT region, COUNT(*) AS n\nFROM demo.sales\nWHERE active = TRUE /* existing criterion */\nGROUP BY region\nHAVING region > 10 /* key criterion */\n   AND COUNT(*) > 1; -- group size criterion\n",
+      "sql_sha256": "086e119768e1523a88dc0d903a509ef96f8a761f16d9e6e1e21934d7566fbfac",
+      "schema_available": {
+        "status": "PARTIAL_AUTHORED_TYPE_OR_KEY_FRAME_ONLY_NO_LITERAL_DDL",
+        "frame": "Single ordinary nonempty GROUP BY region, builtin int4/bool comparisons, no windows, grouping sets or partial/volatile expressions. Region is the grouping key; COUNT condition remains an aggregate-level condition.",
+        "columns_named_in_sql": "Available as text references, not a complete catalog/type map.",
+        "missing": "No CREATE TABLE, explicit complete column declarations/nullability or catalog fixture in028. Do not silently generate a schema and label it already available."
+      },
+      "readiness": "AST_TEXT_SCREEN_ONLY; NOT_READY_FOR_TYPED_REL_OR_EXECUTABLE_FIXTURE",
+      "slots": {
+        "syntactic": "COUNT(*) metric, GROUP BY region, WHERE active=TRUE, HAVING conjunction region>10 and COUNT(*)>1.",
+        "typed_rel": "Resolve region/active types, COUNT output, grouping-key binding; classify aggregate versus key predicate after validation.",
+        "intent": "Business definition of region groups and filter thresholds UNKNOWN; literal clauses state current expression only."
+      },
+      "baseline_plain_ast": "A normal AST feature extractor can recover these syntax slots. Extra output format/provenance does not imply additional information or intent."
+    },
+    {
+      "id": "E28-STRUCTURAL",
+      "origin": "AUTHORED_028_ILLUSTRATION_NOT_EXTERNAL",
+      "source_path": "evidence/028-edit-recipes-demonstrator.json",
+      "source_json_line": 73,
+      "source_file_sha256": "940e8cc3c1ec27a3560513b1b7321e69e7dea88b151b8324a8a8053b6bce239d",
+      "sql": "SELECT DISTINCT c.id, c.name /* customer label */\nFROM demo.customers AS c\nJOIN demo.orders AS o\n  ON o.customer_id = c.id\nWHERE o.status = 1; -- qualifying orders\n",
+      "sql_sha256": "99704f707ef4d25eb839c939fa313b9ddfa84dc7146db69d84be39b65ab6e8eb",
+      "schema_available": {
+        "status": "PARTIAL_AUTHORED_TYPE_OR_KEY_FRAME_ONLY_NO_LITERAL_DDL",
+        "frame": "c.id is a trusted nonnull unique key and is projected unchanged. Only customer columns are exported. The right-side conditions are the shown builtin comparisons; no pagination, windows, UDFs or outer references beyond the explicitly correlated c.id. This is a stated illustrative frame, not actual catalog verification.",
+        "columns_named_in_sql": "Available as text references, not a complete catalog/type map.",
+        "missing": "No CREATE TABLE, explicit complete column declarations/nullability or catalog fixture in028. Do not silently generate a schema and label it already available."
+      },
+      "readiness": "AST_TEXT_SCREEN_ONLY; NOT_READY_FOR_TYPED_REL_OR_EXECUTABLE_FIXTURE",
+      "slots": {
+        "syntactic": "DISTINCT over c.id,c.name, INNER JOIN orders, equality key-shaped condition and status filter; no aggregate.",
+        "typed_rel": "Resolve names/types and verify c.id nonnull uniqueness from a catalog before any DISTINCT/EXISTS eligibility claim. Authored assumption is not catalog evidence.",
+        "intent": "Existence-only versus counting/order-reporting business goal UNKNOWN; output has no orders columns but intent cannot be inferred solely from this."
+      },
+      "baseline_plain_ast": "A normal AST feature extractor can recover these syntax slots. Extra output format/provenance does not imply additional information or intent."
+    }
+  ],
+  "orm_guide_exclusion": {
+    "cases": [
+      "A01",
+      "A02",
+      "A04"
+    ],
+    "reason": "026 guide supplies ORM expressions and partial models/expected behavior, not literal generated SQL. Not eligible as literal SQL extraction inputs today. No DjangoSQL synthesized.",
+    "source": {
+      "repo": "django/django",
+      "path": "docs/topics/db/aggregation.txt",
+      "url": "https://github.com/django/django/blob/main/docs/topics/db/aggregation.txt",
+      "git_blob_sha": "be6234f4e0251e4b3c97e743856f295f0bfa2ee7",
+      "content_sha256": "cde353287eaf48dc2a19fba38c7401169ca269fadbc2a7cd8804865d4ad68bc0",
+      "capture": "2026-11-22defaultbranchcontents;blobhashpinscapturedfile,NOTarepositorycommitSHA",
+      "read_scope": "modeldefinitions20-46;combining219-252;annotate/filter420-491;values510-579;ordering583-638;empty657-692",
+      "cache": "evidence/breadth-screen-sources026/django_aggregation.json"
+    }
+  },
+  "summary": {
+    "literal_sql_queries": 5,
+    "external_literal_sql_ddl_data_ready": 2,
+    "authored_literal_sql_partial_schema_only": 3,
+    "business_intent_inferred": 0,
+    "automatic_extraction_runs": 0,
+    "full_mixed_typed_corpus_ready": false
+  },
+  "proposed_extraction_boundary": {
+    "plain_ast_baseline": [
+      "query-block nesting",
+      "aggregate/window call syntax and arguments",
+      "GROUP BY expressions",
+      "join kinds and ON clauses",
+      "WHERE/HAVING predicate locations",
+      "DISTINCT and ORDER BY presence",
+      "identifier text and syntactic qualifiers"
+    ],
+    "typed_rel_additional_input_required": [
+      "validated bindings and outer-reference resolution",
+      "builtin type/overload resolution and aggregate output type",
+      "nullability and key facts from supplied schema",
+      "post-validation lineage; not arbitrary business identity"
+    ],
+    "must_remain_unknown": [
+      "desired metric grain and multiplicity unit",
+      "intended filter stage and empty output policy unless user explicitly supplies",
+      "whether legal regression multiplicity is a bug",
+      "optimal repair/performance action"
+    ],
+    "negative_controls": "Keyword and DISTINCT-only cases have no aggregate measure: emit zero aggregate-measure contracts, not a fictional COUNT. Window case belongs to a different metric family, not SUM fanout."
+  },
+  "protocol_review_recommendation": "Approve syntax extraction only on all5 if desired. Typed validation requires separate authorization/fixture completion: external2 already have DDL; authored3 need an explicitly authored catalog frozen and labeled before any parser/JVM/SQL run. Extraction success must be scored against syntax slots and UNKNOWN preservation, not source-author intent labels.",
+  "limits": "No new source/articles/scouting/heldout access; only frozen cache and028 artifact read. No SQL/JVM/parser/Analyzer/solver/container runs, no implementation or main/state/source edits. Git blob versus repository commit boundary retained from026; content hashes pin captured text."
+}

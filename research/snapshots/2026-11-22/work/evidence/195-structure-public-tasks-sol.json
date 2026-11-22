@@ -1,0 +1,105 @@
+{
+  "id": "TASKS195-STRUCTURE-PITCHES",
+  "scope": "Два разных публичных основания для 194: firsthand discussion и авторский учебный материал. Это не две подтверждённые нерешённые потребности и не испытание наших концепций.",
+  "actual_read_urls": [
+    {
+      "url": "https://github.com/getredash/redash/discussions/6618",
+      "title": "Parameter passing from \"query results\" query to underlying query",
+      "read_scope": "143–155: всё тело; 160–205: оба comments и единственный reply. Дата создания 2023-11-23; Closed/Answered; ответ 2023-11-24, поздние сообщения 2025-09-23 и 2026-03-25. Точная updated_at не показана, неизвестна.",
+      "role": "Первичный firsthand task; HTML, без linked discussions/fixes/code."
+    },
+    {
+      "url": "https://redash.io/help/user-guide/querying/query-results-data-source/",
+      "title": "Querying Existing Query Results",
+      "read_scope": "119–205: overview, setup, SQLite joins, cached/live results, permissions, parameterized source query syntax и example. Unversioned текущая документация, просмотр 2026-11-22; publication/update date не показана.",
+      "role": "Официальный готовый workflow; не доказательство его работы на установке автора."
+    },
+    {
+      "url": "https://docs.cloud.google.com/looker/docs/best-practices/understanding-symmetric-aggregates",
+      "title": "Understanding symmetric aggregates",
+      "read_scope": "157–209: таблицы и ожидаемые результаты; 210–268: SQL и объясняющий пример; 270–273: notice и update2025-07-22.",
+      "role": "Первичный author-controlled материал и native механизм; не наблюдение пользователя и не скачанный dataset."
+    },
+    {
+      "url": "https://docs.cloud.google.com/looker/docs/working-with-joins",
+      "title": "Working with joins in LookML",
+      "read_scope": "299–515: Explore, join/type/relationship/sql_on, testing, chained/aliased joins, keys; 514–580: наличие dialect support table, но rendered status icons не интерпретировались; 585–588: notice/update2026-11-10.",
+      "role": "Whole ready authoring workflow, без linked references и setup/service запуска."
+    }
+  ],
+  "cards": [
+    {
+      "id": "TASK195-PARAMETERIZED-RECIPIENT-ANALYSIS",
+      "target_pitch": "evidence/194-structure-thesis-pitches-sol.json#P194-BOUND-SCOPE-QUERY-AUTHORING",
+      "title": "Передать branch в два исходных JSON запроса и получить число нарушений по владельцу",
+      "case_kind": "Первичный публичный firsthand вопрос K-Lohse, не наш controlled example.",
+      "source_facts": "Автор объединяет ответы двух ограниченных JSON API: нарушения MISRA с filename и владельцев файлов. Нужен branch-параметр в обоих источниках и итоговый count по owner. Предложенный им workaround — запросить варианты, объединить и фильтровать. Maintainer в 2023 подтвердил отсутствие поддержки; в 2025 участник сослался на новую документацию, в 2026 другой спросил, заработало ли. Успешный запуск не сообщён.",
+      "actual_material": {
+        "available": "В теле два URL-шаблона с {{ branch }} и текст SQL join/group/count. Это описание структуры данных и конечного вопроса, а не только parameter UI.",
+        "read_not_run": "В SQL автора встречаются ComponetOwner/ComponentOwner и query2/query_2. Сохранено как неточный исходный текст; не объявлено корректным runnable artifact.",
+        "independent_expected": "Функциональное ожидание задано до наших outputs: для выбранной ветки объединить нарушения и владельцев по Filename и посчитать нарушения на владельца. Численные ответы в источнике отсутствуют.",
+        "missing": "Нет JSON responses, публичного API endpoint, branch snapshots, owner uniqueness/cardinality, политики unowned/нескольких owners, dedup identity нарушений и expected numeric results. Эти факты нельзя угадать из join. Нет API credentials, они не запрашивались."
+      },
+      "fit194": {
+        "direct": "Прямое основание для finished recipient analysis и согласованной передачи параметра в несколько dependencies.",
+        "partial": "Источник не просит frozen cohort или local exceptions и не описывает scoped parameter import. Источник API/QRDS, а не DBeaver/Calcite; прямой внешний task fit не делает его нашим plugin demand.",
+        "not_proxy": "Правильный branch и совпадающая membership не доказывают правильное NrOfIssues. Неоднозначные owner mappings могут изменить multiplicity и итоговую агрегацию."
+      },
+      "ready_native": {
+        "source": "https://redash.io/help/user-guide/querying/query-results-data-source/",
+        "established": "Документированы QRDS join/post-processing, SQLite в памяти и param_query_<id>_{URL-encoded parameters}. Есть cached/live варианты, проверки прав исходных источников и memory boundary.",
+        "whole_process": "Равноосведомлённый expert сохраняет оба JSON source queries, связывает общий branch с каждым parameterized QRDS reference, пишет и проверяет итоговый join/count. Альтернатива — выгрузка обеих таблиц и обычный SQL с теми же правилами и ожидаемыми ответами. Native configuration может целиком решить эту работу.",
+        "boundary": "Текущая документация уже ослабляет historical missing-feature claim. Ни Closed/Answered, ни новая syntax не доказывают устранение именно этого case на конкретной версии. Cache freshness не гарантирует согласованный snapshot двух API."
+      },
+      "concept_implication": "Сохранить 194 как conditional integration/empirical topic: помогает ли единая структура bindings закончить правильный анализ при действительно разных local settings? Для показанного общего branch сначала использовать native QRDS, а не строить свой framework. Source workaround приписан автору, готовая syntax — документации, наша гипотеза — не source request.",
+      "independent_outcome_and_cost": "Нужны независимо фиксированные JSON snapshots и правила owner/issue identity, затем expected per-owner counts; schema pass или успешная подстановка не oracle. Считать настройку источников/прав, получение mappings, freshness, encoding, написание SQL, review и сопровождение. Native-enough negative: expert на полном QRDS получает правильный ответ с не большей общей стоимостью — новый authoring интерфейс не нужен.",
+      "remaining_broad_question": "Какие целые задачи повторного использования анализа требуют разных областей параметров, а какие уже полностью решаются одним общим параметром и native dependency queries?"
+    },
+    {
+      "id": "MATERIAL195-ORDER-LINEITEM-GRAINS",
+      "target_pitch": "evidence/194-structure-thesis-pitches-sol.json#P194-MULTIGRAIN-DATA-PRODUCT",
+      "title": "Считать показатели заказа и его отдельных позиций в одной аналитической модели",
+      "case_kind": "Авторский учебный материал Google/Looker, не unsolicited issue, production incident или наша выполненная задача.",
+      "source_facts": "Приведены 3 orders и 6 order_items: source order total124.84, quantity7. Joined total223.44 иллюстрирует fanout. Заказ и позиция — разные явно заданные grains. Looker использует declared unique primary keys и правильные relationships для symmetric aggregates; это уже готовое ядро.",
+      "actual_material": {
+        "available": "Таблицы inline содержат order_id/user_id/total/order_date и order_id/item_id/quantity/unit_price; прочитан joined result, SQL и объяснение. Отдельная workflow страница содержит настоящий LookML Explore/join, поля, aliases и testing steps. Files/data archive не приобретались.",
+        "independent_expected": "Ожидания source author объявлены независимо от нашего решения: общий order total124.84 и quantity7. Они пригодны как внешний учебный contract после явного выбора непротиворечивой версии входа; не являются доказанными outputs нашей системы.",
+        "source_inconsistency": "В исходной и joined таблицах order3.total=50.36, в поздней объясняющей таблице249–252 —50.26, а следующий hashed example снова50.36. Источник не исправлен и варианты не смешаны в silently fixed oracle. Отдельные line items и сумма quantity также нельзя называть одним count без определения.",
+        "missing": "Нет самостоятельного versioned bundle, raw identity observations, cross-source entity mapping, event-delivery duplicates, истории изменения соответствий, нескольких consumer jobs или owner decisions. user_id — declared key в примере, не независимое доказательство тождества реальных людей. Установленная версия/доступ к Looker не проверены."
+      },
+      "fit194": {
+        "direct_subset": "Материал прямо демонстрирует разные единицы мер и готовый semantic-model процесс, ослабляя необходимость собственного generic multigrain DSL.",
+        "partial": "Не покрывает целиком сопровождаемый data product с изменяемым identity lookup. Две таблицы без истории обновлений не являются benchmark его сопровождения.",
+        "not_equivalent": "Fanout-safe order aggregate не доказывает правильную entity resolution, event identity, semantic intent или все будущие consumer answers."
+      },
+      "ready_native": {
+        "source": "https://docs.cloud.google.com/looker/docs/working-with-joins",
+        "established": "Whole workflow: объявить Explore/views, join type/relationship/sql_on, ключи, использовать поля и проверять Explore. Поддержаны chained joins и aliases. Нужны unique non-NULL primary keys и подходящий SQL dialect; доступ/версия не проверены.",
+        "whole_process": "Полный Looker/LookML + domain/data expert с теми же keys, meanings и expected results может предоставить пригодные analyses. Разрешены равноосведомлённый эксперт с SQL/preaggregation и готовые Malloy/MetricFlow workflow из194, а также native identity pipeline при добавлении нужного lookup. Baseline не наивный flat join.",
+        "license_read": "Обе страницы прямо сообщают CC BY4.0 для content и Apache2.0 для code samples, unless otherwise noted. Тексты лицензий и условия продукта не открывались; software/data rights из notices не выводятся.",
+        "availability": "Публичный читаемый материал готов; working installation, полная модель/data package и consumer deployment неизвестны. Это не отсутствие готового продукта Looker."
+      },
+      "concept_implication": "194 следует удержать как доменную engineering/empirical возможность с полноценным native semantic layer. Авторская доработка — исследовать сопровождение разных consumer units при изменении реального identity lookup; текущий материал даёт нижний grain contract, но не мотивацию на новую lookup систему и не новый метод symmetric aggregates.",
+      "independent_outcome_and_cost": "Для этого материала сначала зафиксировать конкретный source table variant и expected separate measures. Для whole194 дополнительно нужны независимо заданные entity/event correspondences, update history и правильные ответы потребителей. Учитывать acquisition/labels, модель, права/инфраструктуру, SQL execution, review и последующие изменения. Native-enough negative: готовая LookML/Malloy модель уже даёт все нужные меры и обновления с меньшими затратами — достаточно reuse.",
+      "remaining_broad_question": "Где сопровождение аналитического продукта зависит от новых фактов о тождестве, а где весь труд уже заключается в корректной настройке готового semantic layer?"
+    }
+  ],
+  "dedup_and_provenance": "Локальный exact URL/title scan выбранных sources/evidence не показал прежнего чтения этих discussion/Looker URL. Это лишь локальная проверка, не заявление о новой method family: semantic-layer/joins известны040/194. Карточки194 и старые карты не менялись.",
+  "discovery_only": [
+    "Поисковая выдача показывала Redash query_results.py/queries.py/changelog и другие issues, Malloy publisher/preaggregation, сторонние mirrors и Looker aggregate-awareness; content этих routes не использован как прочитанный источник.",
+    "GitHub connector search_issues с переданными arguments вернул InvalidActionArgumentsError; источник discussion прочитан через public HTML. Это ошибка вызова, не доказательство недоступности GitHub или отсутствия API capability.",
+    "Старую связанную Redash1709 discussion, linked fixes, README/packages и dialect reference pages не открывали."
+  ],
+  "execution": {
+    "primary_urls_actually_opened": 4,
+    "domain_runs": 0,
+    "installations": 0,
+    "provider_calls": 0,
+    "captures": 0,
+    "writes": [
+      "evidence/195-structure-public-tasks-sol.json"
+    ],
+    "boundary": "Локально только JSON authoring/parse/hash и ограниченный поиск текста. Публичные example outputs не наши выполнения; 195 не отрицает старые actual runs."
+  },
+  "freeze": "Финальный raw evidence; не переписывать после передачи root. Нет ранжирования или выбора темы."
+}

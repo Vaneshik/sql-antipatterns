@@ -1,0 +1,22 @@
+182:       if target_message_id.present?
+183:         condition = nil
+184: 
+185:         if include_target_message_id
+186:           condition = direction == PAST ? "<=" : ">="
+187:         else
+188:           condition = direction == PAST ? "<" : ">"
+189:         end
+190: 
+191:         messages = messages.where(<<~SQL, target_message_id: target_message_id.to_i)
+192:           (chat_messages.created_at, chat_messages.id) #{condition}
+193:           (SELECT created_at, id FROM chat_messages WHERE id = :target_message_id)
+194:         SQL
+195:       end
+196: 
+197:       order = direction == FUTURE ? "ASC" : "DESC"
+198: 
+199:       messages =
+200:         messages
+201:           .order("chat_messages.created_at #{order}, chat_messages.id #{order}")
+202:           .limit(page_size)
+203:           .to_a

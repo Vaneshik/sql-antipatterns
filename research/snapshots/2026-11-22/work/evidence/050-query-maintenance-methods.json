@@ -1,0 +1,53 @@
+{
+  "cycle": "050",
+  "scope": "Task-oriented comprehension/maintenance of authored SQL. Two primary research systems, no implementation, corpus acquisition, runtime or benchmark.",
+  "overlap_check": {
+    "local": "evidence/scout001/WindOctober-Logos-README.md inspected.",
+    "name_collision": "WindOctober Logos2026 certified rewrite verifier is different from Kokkalis etal Logos2012 narrative generator here. Do not merge evidence or capabilities.",
+    "existing_project": "Project already displays relational plan and matched/proved RelNode IDs. Another graph or highlight alone is not new to the project."
+  },
+  "methods": [
+    {
+      "name": "QueryVis",
+      "primary": "https://queryvis.com/download/sigmod2020-Queryvis.pdf",
+      "example": "https://queryvis.com/example.html",
+      "read_scope": "Paper introduction/related-work distinction, sections6.1–6.3 study design/results; official example page.",
+      "mechanism": "Logic-based diagrams represent relations, predicates and nesting/quantifier relationships to expose query logic rather than an execution plan.",
+      "documented_task": "Interpret which query expresses a requirement; official examples contrast NO/ONLY/ALL red-boat reservations, with structurally similar student/movie queries.",
+      "evaluation": "Author study:42 participants, nine multiple-choice interpretation questions, SQL/diagram/both conditions. SQL baseline already formatted/highlighted. Diagram-only time reduction reported20% (p<0.001); combined view time difference about1% (p=.30). Error differences have weak evidence.",
+      "availability": "Paper points to stimuli/raw data/analysis at https://osf.io/mycr2 and official demo; supplemental contents and current executable usability not inspected.",
+      "limits": "Do not transfer study outcome to this project or to maintenance edits. Published interpretation task is narrower than fixing real business SQL; no full-dialect coverage claim."
+    },
+    {
+      "name": "Logos2012 / λόγος",
+      "primary": "https://www.madgik.di.uoa.gr/sites/default/files/2018-06/logos.pdf",
+      "supporting_primary": "https://research.ibm.com/publications/logoz-a-system-for-translating-queries-into-narratives",
+      "read_scope": "Four-page SIGMOD2012 demo paper: introduction examples and graph/template mechanism; institutional publication abstract.",
+      "mechanism": "Build directed query graphs with extensible linguistic templates; graph traversal composes narratives. Schema/domain labels support meaningful descriptions beyond literal table-by-table narration.",
+      "documented_task": "Understand an existing query: actor/movie GROUPBY with count(distinct movie year)=1 is narrated as actors whose movies share one year. Another multi-relation movie example motivates compact domain phrasing instead of a long join-by-join description.",
+      "evaluation": "Inspected source is a system demonstration, not evidence of a controlled maintenance-task benefit. No measured improvement transferred.",
+      "availability": "Paper/example accessible; implementation/source/test availability not established in bounded read, UNKNOWN not absent.",
+      "limits": "Narrative correctness depends on supported expressions and domain annotations. Intuitive wording is not an independently supplied business-intent oracle; NULL/empty-set subtleties must not be erased."
+    }
+  ],
+  "distinctions": {
+    "relational_plan": "Shows relational/physical operations and optimizer representation. It can explain processing and support proof locations, but source-level quantifier/correlation logic may not remain immediately recognizable after normalization. This is a representational distinction, not evidence current plan UI fails users.",
+    "source_logic_and_layout": "QueryVis-like abstraction describes what authored SQL expresses; source links preserve where an edit belongs. Formatting alone changes presentation, not logical scope.",
+    "business_intent": "Neither a diagram nor a narrative proves the author wanted that behavior. External requirement/test or user confirmation remains necessary.",
+    "row_provenance_and_lineage": "Not explaining why a particular result row exists, not040 distinguishing-example intent feedback, not045 catalog dependency lineage. Data-independent logic comprehension is the task here."
+  },
+  "bounded_adaptation": {
+    "product_task": "When a developer reviews an existing nested SQL query before a requested change, show a source-linked compact description of quantifier/predicate scope alongside the existing plan. Let the developer identify which condition/subquery owns the requested change, rather than add a second generic graph.",
+    "ordinary_implementation_baseline": "Reuse known query visualization/narrative techniques; not new visualization theory or semantic reasoning.",
+    "required_inputs": "Supported typed SQL with explicit correlation/scope, schema labels when narrative needs them, and a separately stated maintenance request/expected behavior.",
+    "strongest_ready_baseline": "QueryVis for supported logic; domain-aware Logos-like narrative where available; formatted SQL plus manual block/scope annotation and existing project plan/node highlighting. Give all the same SQL/schema/task information.",
+    "observables_if_later_evaluated": "Correctly identify relevant scope/source region and choose a behavior-consistent edit; review effort and errors. Avoid using diagram comprehension alone as proof of maintainability.",
+    "falsifier": "If existing plan+formatted SQL/manual annotations or ready QueryVis gives the same correct edit with comparable effort, no incremental utility is established. Combined diagrams may add visual burden; paper combined-time result cautions against assuming benefit."
+  },
+  "data_readiness": {
+    "available": "Published interpretation examples and advertised study materials; paper demonstration SQL examples.",
+    "missing": "Locally verified stimuli/package, supported-dialect inventory and realistic versioned maintenance tasks with independent requested changes and expected outcomes. No real developer study here.",
+    "selection_limit": "This is method grounding, not a ready maintenance benchmark and not a reason to expand the analyzer to arbitrary SQL."
+  },
+  "claim_boundary": "Existing methods materially cover SQL logic visualization and narration. A project-specific maintenance task integration is a product hypothesis; novelty and benefit UNKNOWN."
+}

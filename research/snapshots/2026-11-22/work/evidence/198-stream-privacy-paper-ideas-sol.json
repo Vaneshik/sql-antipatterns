@@ -1,0 +1,77 @@
+{
+  "id": "PAPERS198-STREAM-PRIVACY",
+  "title": "Две разные paper-led возможности: изменяющийся потоковый результат и защищённые данные для внешней работы",
+  "framing": "Широкий проход по двум finished jobs, без обязательной склейки статей, выбора темы или нового алгоритма. Даты исторические:2015 и2021, не свежие2026 методы. Мотивация статьи, наблюдения её авторов и наши возможности различаются.",
+  "cards": [
+    {
+      "id": "IDEA198-EVOLVING-EVENTTIME-RESULT",
+      "title": "Доставлять корректируемый результат анализа поздних событий до конечного потребителя",
+      "job_and_artifact": "Data engineer создаёт потоковый анализ сессий/использования и пригодный для получателя обновляемый результат. ВКР может дать рабочую producer–consumer интеграцию или эмпирические выводы о том, какие режимы выдачи позволяют завершить реальные задачи при late/corrected data.",
+      "paper": {
+        "title": "The Dataflow Model: A Practical Approach to Balancing Correctness, Latency, and Cost in Massive-Scale, Unbounded, Out-of-Order Data Processing",
+        "authors": "Tyler Akidau et al., Google",
+        "publication": "PVLDB8(12),2015; publisherPDFtitle/copyright/year прочитаны. Это исторический источник.",
+        "url": "https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf",
+        "mechanism": "Event-time windows задают группировку; triggers — выдачу panes; discarding/accumulating/retracting — отношение новых результатов к прежним. Пересчёт может отменить предыдущий вклад, что важно при дальнейших группировках. Watermark не универсальное свидетельство полноты.",
+        "source_evidence": "§3.3 содержит авторские accounts billing/backfill задач Google;§2.4 — разработанные авторами примеры вывода. Это system design/experience evidence, не сравнительный user study нашей интеграции. Заявлены реализации, но их современная доступность не проверялась.",
+        "read_scope": "Title/p0;§2.2.2 selected merging;§2.3pp5–6;§2.4 selected figures7–14 и late datum;§3.1/§3.3 selected billing/backfill accounts. Не весь paper/code/implementation audit.",
+        "notice": "Наp0 виден CC BY-NC-ND3.0 notice статьи; software license из него не выводится."
+      },
+      "attributed_creative_borrowing": "Взять представление связей и генерацию usable artifacts из evidence/193-language-performance-ready-sol.json#READY193-DSL-WORKBENCH: объявленные producer result modes и ожидания consumer становятся связанными элементами authoring, из которых создаются обычный stream job и конкретное обновление consumer. Языковая проверка структуры сама по себе не доказывает семантическую совместимость.",
+      "changed_operation": "Человек задаёт смысл сессии/окна, допустимые задержки и исправления, а также то, что consumer умеет делать с прежним результатом. Система помогает создать actual native pipeline вместе с нужным consumer-side применением replacement/delta/retraction. Конечный артефакт — работающий аналитический поток с правильным потребительским состоянием, а не новая панель параметров.",
+      "consequential_choice": "Получатель поддерживает замену/отмену прежних результатов либо требует зафиксированный итог. При втором варианте надо отдельно выбрать cutoff/late correction process; простое ускорение trigger не делает ответ окончательным. Нельзя молча подавить поздние события ради красивого final flag.",
+      "full_ready_comparator": "Полный native Dataflow/Beam-style workflow с источником, окнами, triggers, sink и реализацией consumer, плюс equally informed adaptive expert. Retained146/147 уже содержат Flink/DBSP/CEP и consumer/session задачи; они разрешены там, где поддерживают нужную операцию. Исторические API и современные engines не объявляются семантически одинаковыми без проверки.",
+      "hypothesis_and_help": "Проверяемая возможность: совместное создание producer и consumer по явным режимам исправления снижает ошибки конечного результата и стоимость изменений относительно полного native процесса. Сам Dataflow уже содержит ключевую семантику — возможен known integration/empirical contribution, а не новый streaming model.",
+      "independent_outcome": "Независимо заданные meanings, event histories и допустимые последовательности результатов/итоговые состояния потребителя; completion, latency и полная стоимость. Не только emitted message count или последний pane. Controlled author-fixed tasks допустимы; external cases нужны для отдельной переносимости.",
+      "materials_feasibility_negative": "Статья публична и содержит примеры; реальные Google inputs/consumer requirements не получены. Одному человеку подходит ограниченный класс целых работ на готовом engine без создания нового движка и без API модели. Считать постановку semantics, sink/consumer разработку, replay/review, инфраструктуру и maintenance. Native expert может полностью решить работу; тогда исследование показывает достаточность reuse. Полный ready runner здесь не устанавливался.",
+      "overlap_and_distance": "REVISIT широкого L108-STREAM-INCREMENTAL; близко T147-FINAL-SESSION-DELIVERY/S146-INCREMENTAL-RELATIONAL-DATA-PRODUCT. Это не новая семья по имени Dataflow, не продолжение197 shared-table concurrency и не SQL/grain196. Самостоятельная systems/data ВКР."
+    },
+    {
+      "id": "IDEA198-USEFUL-PRIVATE-TABLE-RELEASE",
+      "title": "Выпускать защищённые данные, на которых внешний получатель действительно завершает аналитическую работу",
+      "job_and_artifact": "Data curator готовит синтетическую таблицу для внешнего исследователя/разработчика вместе с обычными программами её использования. ВКР может дать доменную release-интеграцию или эмпирическое сравнение того, какие целые получательские задачи выдерживают выбранную privacy policy.",
+      "paper": {
+        "title": "PrivSyn: Differentially Private Data Synthesis",
+        "authors": "Zhikun Zhang et al.",
+        "publication": "USENIX Security2021, publisher page and PDF coverAugust11–13; не год crawler/download.",
+        "url": "https://www.usenix.org/system/files/sec21-zhang-zhikun.pdf",
+        "mechanism": "Curator задаёт dataset и privacy budget; privately выбираются marginals, добавляется Gaussian noise, согласуются статистики, GUM постепенно изменяет synthetic records. Затем работа только с защищённым выпуском является post-processing.",
+        "source_evidence": "§6:4tabular datasets, marginal/range-query errors и classification; сравниваются готовые методы. Это статистические author experiments, не проверка воспроизводимости ошибок приложений. §8 ограничивает метод tabular data и отмечает потерю части высокоразмерных зависимостей.",
+        "read_scope": "§2neighbor definition;§3four stages;§5.2 actual update example/Fig3;§5.4Algorithm3;§6.1/selected6.2comparisons;§8limits. Proof/code/artifact install не audited.",
+        "assumption": "Neighboring datasets отличаются одной записью. Если один человек даёт много записей, person-level policy нельзя считать полученной автоматически. Paper-wide фразу о любых downstream tasks не трактуем как accuracy guarantee."
+      },
+      "attributed_creative_borrowing": "Из retained094Sickle/evidence/094-demonstration-method-breadth.json взять частичную вычислительную спецификацию нужной пользователю работы, а из187/188 protected-release ветки — целый recipient job. Спецификация помогает определить независимую полезность выпуска и создать actual analysis program; она не заменяет DP механизм и не разрешает раскрывать приватные examples.",
+      "changed_operation": "До выпуска определить несколько разрешённых потребительских операций и нужный уровень точности. Использовать готовый DP synthesizer для получения table; подготовить обычные runnable analyses получателя и выяснить, какие операции завершаются правильно в их допусках. Артефакт — usable protected data release и программы работы с ним, либо отрицательный результат о непригодности этой формы публикации.",
+      "consequential_choice": "Публиковать один reusable synthetic table либо отказаться от этой формы для задачи, зависящей от редкой комбинации/точного случая. Нельзя вернуть редкую исходную запись в bundle только ради воспроизведения бага. Extra selection/validation/repeated releases с обращением к private input требуют соответствующего privacy accounting; post-processing это не прикрывает.",
+      "full_ready_comparator": "Полный PrivSyn/PGM-style synthesis workflow + equally informed privacy/domain expert, те же privacy unit/budget, подготовка domains и native downstream programs. ARX retained188 — разрешённая альтернатива лишь при той же требуемой protection policy, а не автоматически DP-эквивалент. Expert может вручную выбрать workload, проверить utility и отказаться от выпуска.",
+      "hypothesis_and_help": "Возможная empirical ВКР: меняется ли выбор пригодной формы выпуска, если оценивать завершение заранее заданных получательских работ вместо одной средней статистической ошибки? Это условный вопрос, не claim что существующие инструменты не умеют domain utility. Новая synthesis algorithm не требуется.",
+      "independent_outcome": "Protection проверяется относительно явно заданных соседства/unit/budget и механизма; полезность — по независимо объявленным задачам и допускам на допустимых данных. Correlation error не равна successful analysis, а successful analysis не доказывает privacy. Exact bug preservation, исходные значения и arbitrary future tasks не обещаются.",
+      "materials_feasibility_negative": "Публичный paper называет datasets и experimental components, но data/code/licenses/current installation не acquired. Для одного человека реалистичны открытые tabular данные и несколько законченных задач с готовым synthesizer; не полная репликация большого paper hardware. Current Codex/Sol достаточно для authoring/review, отдельный provider не предполагается. Считать data/domain preparation, budget accounting, compute, validation, publication/review и maintenance. Если full native expert уже получает тот же результат, reuse достаточен; если нужная задача теряется, честный итог — unsuitable release.",
+      "overlap_and_distance": "S107-DATA-1/полезный protected release187/188 и private repro092/103 известны. Новый локально прочитанный механизм не делает семью новой. Перенос к reproducible debugging только partial: PrivSyn не поддерживает произвольную последовательную/stream семантику и точный failing trace. Это самостоятельная privacy/data thesis, не supply-chain acceptance182 и не197 threat modeling."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf",
+      "role": "Первичный publisher paper; actual scopes в первой карточке."
+    },
+    {
+      "url": "https://www.usenix.org/system/files/sec21-zhang-zhikun.pdf",
+      "role": "Первичный publisher paper; actual scopes во второй карточке."
+    },
+    {
+      "url": "https://www.usenix.org/conference/usenixsecurity21/presentation/zhang-zhikun",
+      "role": "Полная короткая publisher page/BibTeX; publication metadata, не отдельное исследование."
+    }
+  ],
+  "dedup_and_discovery": "Exact titles/URLs/PrivSyn/arxiv2012.15128 searched in local sources/evidence: direct прежнего hit не найдено. Тематические streaming/privacy prior families явно retained. Cambridge mirror, Dataflow publication page, PrivSyn preprint/workshop variants, сторонний одноимённый implementation и HeteroFedSyn были discovery-only и не использованы как прочитанные методы. Никакой artifact chain.",
+  "execution": {
+    "domain_runs": 0,
+    "installs": 0,
+    "provider_calls": 0,
+    "captures": 0,
+    "only_new_file": "evidence/198-stream-privacy-paper-ideas-sol.json",
+    "scope": "Локальное JSON authoring и чтение primary papers; source experiments не наши runs/benefits.197/196/shared/main не менялись."
+  },
+  "freeze": "Финальные две самостоятельные возможности без ранжирования; дальнейший runtime/protocol не начат."
+}

@@ -1,0 +1,28 @@
+{
+  "status": "future research question; not an observed counterexample or implemented remedy",
+  "sources": [
+    {
+      "url": "https://www.postgresql.org/docs/18/transaction-iso.html",
+      "section": "13.2.1",
+      "supported_fact": "At Read Committed, successive SELECT commands may observe different committed states, including within one transaction."
+    },
+    {
+      "url": "https://www.postgresql.org/docs/18/ddl-schemas.html",
+      "section": "5.10.3",
+      "supported_fact": "An unqualified table name resolves to the first matching table in the search path."
+    }
+  ],
+  "local_observation": "PostgresSchema.load resolves names and fetches columns and keys through separate catalog queries. Current017 repair concerns identity during one analysis, not validity of retained evidence at later execution.",
+  "inference": "Analysis-local binding normalization alone does not establish a certificate lifetime across later session or DDL changes.",
+  "next_questions": [
+    "What metadata/session assumptions must accompany a persisted rewrite result?",
+    "Can a controlled two-session schedule change a premise between metadata reads or between analysis and execution?",
+    "Which revalidation or locking policy preserves that premise without silently changing the caller transaction?"
+  ],
+  "experimental_boundaries": [
+    "Keep this outside017 to preserve causal attribution.",
+    "Record exact transaction isolation, search_path, catalog versions and timeline; distinguish catalog reads from query parser binding.",
+    "Do not infer that repeatable read alone solves catalog, locking or later execution races.",
+    "Use scratch two-session PostgreSQL only; no changes to user databases."
+  ]
+}

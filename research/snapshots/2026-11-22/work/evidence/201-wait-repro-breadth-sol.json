@@ -1,0 +1,104 @@
+{
+  "id": "201-WAIT-REPRO-BREADTH-SOL",
+  "status": "final/frozen",
+  "scope": "Две старые самостоятельные задачи, REVISIT. Прочитаны выбранные тела четырех официальных страниц; без запуска, установки и проверки работающей интеграции. Польза и новизна не установлены.",
+  "cards": [
+    {
+      "id": "C201-REMOTE-WORK-CONTINUATION",
+      "original": {
+        "id": "BREADTH-WAIT",
+        "original_goal": "Сохранён: DB query wait и выбор operational действия.",
+        "full_ready_baseline": "Native Lock Manager/DB diagnostics+DBA runbook с теми же сессиями/сигналами."
+      },
+      "title": "Закончить нужную удаленную работу, выбрав ждать, отсоединиться или отменить",
+      "whole_problem": "Инженер запустил дорогое чтение либо изменение данных. Интерфейс долго ждет или потерял связь; нужно получить требуемый результат или безопасно отказаться, не повторив уже выполненное изменение и не потеряв нужную работу. Это исходная DB wait задача, расширенная учетом жизненного цикла, а не задача уменьшения latency.",
+      "source_facts": "PostgreSQL libpq различает отправку cancel и ее эффект: завершение/ошибку команды надо наблюдать отдельно. Snowflake документирует async submit, сохранение query ID, продолжение при предусмотренном отключении и получение результата другой связью. Поведение зависит от session settings и способа закрытия; отмена по ID тоже native. Это готовые процессы, не доказательство универсального JDBC detach.",
+      "ready_whole_equal_expert": "Native driver/session management, query IDs/status/results, DB lock/session diagnostics, явное завершение транзакции и адаптивный DBA runbook. Равно информированный эксперт знает необходимые результаты, допустимые эффекты, timeout/session настройки и права; может отделить долгую работу в отдельную поддержанную сессию и восстановить результат без нового инструмента.",
+      "conditional_changed_operation": {
+        "input": "Задание пользователя: сохранить результат или прекратить работу; connection/session/query identity, известный режим транзакции и разрешенные действия.",
+        "action": "Заимствовать durable-workflow идею reconciliation, но применять только поддержанные драйвером операции: после разрыва сначала восстановить наблюдение исходной работы, затем разрешать повтор/получение результата/отмену по реально установленному исходу. При неопределенном commit не выдавать автоматический retry за безопасное продолжение.",
+        "output": "Возобновленная исходная работа с полученным результатом либо подтвержденный допустимый отказ; если исход неустановим — передача конкретного неразрешенного случая оператору. Не просто новая кнопка cancel.",
+        "meaningful_question": "Сокращает ли поддержанный recovery path потери результата и ошибочные повторы относительно полного native+expert процесса, учитывая цену настройки? Это инженерная и эмпирическая гипотеза; ядро уже известно."
+      },
+      "overlap": [
+        "evidence/179-wait-budget-sol.json",
+        "evidence/189-wait-budget-sol.json",
+        "evidence/184-systems-transfers-sol.json",
+        "evidence/197-systems-breadth-sol.json"
+      ],
+      "independent_outcome": "Заранее заданные допустимые финальные DB состояния и нужный результат; отдельно фактический remote outcome, число повторных эффектов и завершение работы человеком. Cancel requested не считается remote stopped; потеря соединения не устанавливает rollback/commit.",
+      "materials_feasibility_cost": "Есть публичные driver examples и спецификации. Нет whole пользовательского корпуса с независимо известными исходами и правами. Контролируемые authored задачи допустимы. Одному разработчику реалистична одна явно ограниченная DB/driver связка; все JDBC/облака нереалистичны. Учитывать управление сессиями, хранение идентификаторов, polling, удержание ресурсов, recovery и ручное разрешение неоднозначности.",
+      "negative": "Если native async client уже полностью сохраняет работу и эксперт столь же надежно разрешает случаи, остается reuse/оценка удобства. Нельзя обещать recoverability неподдерживаемой операции или exactly-once внешнего эффекта.",
+      "sources": [
+        {
+          "url": "https://www.postgresql.org/docs/current/libpq-cancel.html",
+          "scope": "Свежий current redirect на PostgreSQL19; §32.7.1 строки24–57, blocking/nonblocking cancel. Версия18 автоматически не предполагается.",
+          "kind": "official API documentation; REUSE known cancellation boundary"
+        },
+        {
+          "url": "https://docs.snowflake.com/en/developer-guide/python-connector/python-connector-example",
+          "scope": "Свежие разделы async305–338, results437–448, timeout510–528, reconnect565–607. Остальная длинная страница не аудирована.",
+          "kind": "official concrete connector workflow"
+        }
+      ]
+    },
+    {
+      "id": "C201-POLICY-AND-FAILURE-REPRO",
+      "original": [
+        {
+          "id": "SANITIZED-REPRO",
+          "original_goal": "Сохранён: приватный материал заменить пригодным recipient repro.",
+          "full_ready_baseline": "Полный consistent masking/generation+client replay+независимые privacy/symptom/recipient checks;103joint recipe."
+        },
+        {
+          "id": "BREADTH-SANITIZE",
+          "original_goal": "Сохранён: данные для приватного воспроизведения.",
+          "full_ready_baseline": "Native masking/generator+reset/replay и независимые contracts; ordinary public fixture где достаточно."
+        }
+      ],
+      "title": "Передать получателю разрешенный материал, на котором действительно виден нужный сбой",
+      "whole_problem": "Разработчик не может отправить исходную базу или execution trace наружу, а получателю нужен работоспособный отчет для следующего диагностического шага. Одновременно заданы правила раскрытия и наблюдаемый сбой; ни одно не выводится из другого.",
+      "source_facts": "rr дает запись и повтор одной Linux execution с отладчиком, включая переносимые traces; точное воспроизведение хранит также данные исполнения и само не является очисткой. PostgreSQL Anonymizer предоставляет declarative masking и варианты экспорта/замены; quickstart содержит конкретный setup и masked SELECT. Это два доступных компонента, а не готовая гарантия их совместимости.",
+      "ready_whole_equal_expert": "Полная native preparation: выбрать разрешенный public substitute либо согласованную маскировку/генерацию, минимизировать материал, собрать окружение/reset/client replay, отдельно проверить disclosure и симптом, передать bundle и проверить пригодность получателю. Равно информированный эксперт имеет те же требования, failure predicate и инструменты, может отказаться от выдачи trace и подготовить synthetic reproducer. rr/SQLreduce/Anonymizer не следует искусственно ограничивать одной командой.",
+      "conditional_changed_operation": {
+        "input": "Явно supplied release policy для всех выходных файлов и metadata, шаги/среда сбоя, независимо заданный recipient-visible failure и требуемый следующий диагностический шаг.",
+        "action": "Заимствовать counterexample-guided candidate refinement: при разрушении симптома менять способ замены только в разрешенном пространстве, а при конфликте требований переключаться с точного trace на новый synthetic setup/replay либо возвращать infeasible. Не редактировать произвольно rr trace, считая replay сохраненным.",
+        "output": "Пакет разрешенных inputs/setup/replay, на котором получатель наблюдает оговоренный сбой и может выполнить следующий шаг; либо обоснованно неподготовленный пакет с конфликтующими требованиями. Это изменение подготовки материала, не privacy summary.",
+        "meaningful_question": "Помогает ли совместный поиск разрешенной замены и воспроизводителя завершить передачу чаще/дешевле, чем эксперт с теми же native средствами? Совместная recipe уже присутствовала в103/190; здесь честный REVISIT/engineering или empirical вариант, не новая теория."
+      },
+      "overlap": [
+        "evidence/190-repro-partial-materials-sol.json#M190-SYMPTOM-PRESERVING-REPRO",
+        "evidence/069-sql-reducer-baseline.json",
+        "evidence/075-portfolio-developer.json",
+        "evidence/198-systems-paper-ideas-sol.json"
+      ],
+      "independent_outcome": "Disclosure policy задается до подготовки; recipient failure и диагностическое продолжение проверяются отдельно от успешного запуска. Приватность не выводится из повторяемости; сохранение SQL результата не обязательно сохраняет баг. PrivSyn198 не обещает точный trace или редкий сбой.",
+      "materials_feasibility_cost": "Публичные documentation inputs и rr пример доступны для компонентов; нет публичного joint private-like policy/failure/recipient пакета. Независимо authored задачи легитимны, но не доказательство спроса/пользы. Одному человеку реалистичен ограниченный класс приложений и явных правил раскрытия, не универсальная гарантия отсутствия утечек. Считать настройку, запись, преобразования, неудачные кандидаты, ручную проверку, размер и recipient setup.",
+      "negative": "Готовая публичная fixture может полностью решить задачу. Если disclosure запрещает сам причинный признак и разрешенной замены нет, completion обещать нельзя. Если ручная native recipe столь же эффективна, итог — reuse или эмпирическая характеристика границ.",
+      "sources": [
+        {
+          "url": "https://rr-project.org/",
+          "scope": "Свежий body32–101: record/replay, данные replay и reverse debugging example;132–133 мотивация. Не читались build/license/portable trace companion и не проверена текущая установка.",
+          "kind": "official concrete debugging walkthrough; REUSE known rr"
+        },
+        {
+          "url": "https://postgresql-anonymizer.readthedocs.io/en/stable/",
+          "scope": "Свежий stable body7–22 и quickstart28–89; testimonials не использованы как evidence. Moving version, лицензия не читалась.",
+          "kind": "official masking setup example; REUSE190"
+        }
+      ]
+    }
+  ],
+  "execution": {
+    "runtime": false,
+    "install": false,
+    "private_data": false,
+    "shared_edits": false
+  },
+  "actual_read_urls": [
+    "https://www.postgresql.org/docs/current/libpq-cancel.html",
+    "https://docs.snowflake.com/en/developer-guide/python-connector/python-connector-example",
+    "https://rr-project.org/",
+    "https://postgresql-anonymizer.readthedocs.io/en/stable/"
+  ]
+}

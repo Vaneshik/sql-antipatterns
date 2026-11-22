@@ -1,0 +1,59 @@
+{
+  "source": {
+    "repo": "dbt-labs/metricflow",
+    "pin": "013590e5ceffbeb7f07be2f2458d5c7eb46b2d16",
+    "path": "metricflow_semantics/test_helpers/semantic_manifest_yamls/simple_manifest/semantic_models/accounts_source.yaml",
+    "sha256": "4d897b3886c0175fb00754fcad24d898194301431462b022c6e6678dcba61346",
+    "measure_lines": [
+      33,
+      40
+    ]
+  },
+  "adapter_contract": {
+    "origin": "EXPLICIT_MANUAL_JSON_PROJECTION_OF_EXTERNAL_DECLARATION_NOT_NATIVE_METRICFLOW_PARSER",
+    "measure": "total_account_balance_first_day_of_month",
+    "aggregation": "sum",
+    "expression": "account_balance",
+    "non_additive_dimension": "ds_month",
+    "window_choice": "min",
+    "window_groupings": []
+  },
+  "catalog_binding": {
+    "origin": "AUTHORED_NO_LIVE_CATALOG",
+    "table": "demo.accounts",
+    "measure_column": "balance_value",
+    "dimension_column": "month_start",
+    "column_types": {
+      "balance_value": "NUMERIC",
+      "month_start": "DATE"
+    },
+    "narrow_frame": "month_start denotes the already-month-grained ds_month dimension; no filters/groupings/joins. This is a declared adapter frame, not validated data constraint or native MetricFlow roundtrip.",
+    "trusted_primary_keys": []
+  },
+  "cases": [
+    {
+      "id": "NO_BOUNDARY",
+      "origin": "AUTHORED_SQL",
+      "bound": true,
+      "sql": "SELECT SUM(a.balance_value) AS metric FROM demo.accounts AS a"
+    },
+    {
+      "id": "EXPLICIT_MIN_BOUNDARY",
+      "origin": "AUTHORED_SQL",
+      "bound": true,
+      "sql": "SELECT SUM(a.balance_value) AS metric FROM demo.accounts AS a WHERE a.month_start = (SELECT MIN(b.month_start) FROM demo.accounts AS b)"
+    },
+    {
+      "id": "UNBOUND",
+      "origin": "AUTHORED_SQL",
+      "bound": false,
+      "sql": "SELECT SUM(a.balance_value) AS metric FROM demo.accounts AS a"
+    },
+    {
+      "id": "AUTHORED_WINDOW_UNKNOWN",
+      "origin": "AUTHORED_GUARD_REGRESSION_CONTROL",
+      "bound": true,
+      "sql": "SELECT SUM(a.balance_value) OVER () AS metric FROM demo.accounts AS a"
+    }
+  ]
+}

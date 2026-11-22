@@ -1,0 +1,165 @@
+{
+  "id": "037-QUERY-CHANGE-REVIEW",
+  "source_case": "SQLMeshTestingCTE documentation, codeblob8bf0fe0cbf0190cc089948243c1ca34166500383",
+  "status": "ACTUAL_NATIVE_PG18_6_REPLAY_NOT_SQLMESH_EXECUTION",
+  "phases": 17,
+  "success_phases": 16,
+  "literal_source_native_SQLSTATE": "42601",
+  "source_adapter": "Remove exactly one trailing SELECT-list comma beforeFROM. SourceSQL/YAML preserved; sourceengine/transpilation notrun.",
+  "authored_variants": 1,
+  "fixture_closure": "Authored nullableint4DDL +exact3sourceinputrows, no keys/FKs; stable isolatedcluster/no concurrentmutation.",
+  "source_expected_checks": {
+    "source-query-vs-source-expectation": {
+      "actual_minus_expected": 0,
+      "expected_minus_actual": 0
+    },
+    "source-cte-vs-source-expectation": {
+      "actual_minus_expected": 0,
+      "expected_minus_actual": 0
+    }
+  },
+  "declared_expected_checks": {
+    "variant-query-vs-declared-delta": {
+      "actual_minus_expected": 0,
+      "expected_minus_actual": 0
+    },
+    "variant-cte-vs-declared-delta": {
+      "actual_minus_expected": 0,
+      "expected_minus_actual": 0
+    }
+  },
+  "observed_bag_deltas": {
+    "query": {
+      "old_minus_new": 0,
+      "new_minus_old": 1
+    },
+    "cte": {
+      "old_minus_new": 0,
+      "new_minus_old": 1
+    }
+  },
+  "policies": [
+    {
+      "mode": "PRESERVE_BEHAVIOR",
+      "status": "REGRESSION_ON_THIS_FIXTURE",
+      "reason": "Same input fixture yields one additional CTE row and one additional grouped row; source expectations no longer match. Mode is supplied, not inferred."
+    },
+    {
+      "mode": "INTENDED_MEMBERSHIP_DELTA",
+      "status": "DECLARED_EXPECTATION_MET_ON_THIS_FIXTURE",
+      "reason": "Both predeclared authored query/CTE expectations match by bag0/0; no global equivalence or independenthumanapproval."
+    },
+    {
+      "mode": "UNKNOWN_INTENT",
+      "status": "DIFFERENCE_REQUIRES_INTENT",
+      "reason": "Actual difference is known; no correctness label follows from afterSQL/capture alone."
+    }
+  ],
+  "actual_query_rows": {
+    "before": [
+      {
+        "item_id": "1",
+        "num_orders": "2"
+      }
+    ],
+    "after": [
+      {
+        "item_id": "1",
+        "num_orders": "2"
+      },
+      {
+        "item_id": "2",
+        "num_orders": "1"
+      }
+    ]
+  },
+  "actual_cte_rows": {
+    "before": [
+      {
+        "id": "1",
+        "item_id": "1"
+      },
+      {
+        "id": "2",
+        "item_id": "1"
+      }
+    ],
+    "after": [
+      {
+        "id": "1",
+        "item_id": "1"
+      },
+      {
+        "id": "2",
+        "item_id": "1"
+      },
+      {
+        "id": "3",
+        "item_id": "2"
+      }
+    ]
+  },
+  "actual_labels_types": {
+    "native-source": [
+      {
+        "Column": "item_id",
+        "Type": "integer"
+      },
+      {
+        "Column": "num_orders",
+        "Type": "bigint"
+      }
+    ],
+    "authored-variant": [
+      {
+        "Column": "item_id",
+        "Type": "integer"
+      },
+      {
+        "Column": "num_orders",
+        "Type": "bigint"
+      }
+    ],
+    "native-source-cte": [
+      {
+        "Column": "id",
+        "Type": "integer"
+      },
+      {
+        "Column": "item_id",
+        "Type": "integer"
+      }
+    ],
+    "authored-variant-cte": [
+      {
+        "Column": "id",
+        "Type": "integer"
+      },
+      {
+        "Column": "item_id",
+        "Type": "integer"
+      }
+    ]
+  },
+  "oracle_dimensions": {
+    "bag": "bidirectionalEXCEPTALL includingmultiplicity",
+    "grain": "notused; item_idduplicateswithinCTE, no nonnulluniqueness asserted",
+    "order": "UNJUDGED, noORDERBY",
+    "labels_types": "psqlgdescobservedpairsequal; sourceYAMLdoesnotasserttype/nullabilitycontract",
+    "errors": "pervariantSQLSTATE; rawsourcePGsyntaxerror separatefromadaptedoutputs"
+  },
+  "baseline": "Same ordinaryunitfixture/EXCEPTALL/checklist reaches identicalpolicydispositions. This smallscript executes the explicit checklist, not a competingnewinferencealgorithm.",
+  "observed_capture_vs_truth": "Expected sourceYAML and authoredrequirement declared before execution; captured result is actualevidence, not silentlypromotedtoindependenttruth.",
+  "cleanup": {
+    "scratch": "/tmp/vkr037-review-jax4oxnk",
+    "pid": 1127795,
+    "started": true,
+    "listen_addresses": "",
+    "Unix_socket_only": true,
+    "stop_exit": 0,
+    "poststop_status_exit": 3,
+    "pid_exists": false,
+    "scratch_exists": false,
+    "socket_exists": false
+  }
+}

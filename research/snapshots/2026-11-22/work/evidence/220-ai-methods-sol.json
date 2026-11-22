@@ -1,0 +1,71 @@
+{
+  "cycle": 220,
+  "lane": "ai-engineering",
+  "cards": [
+    {
+      "id": "M220-SHINKAEVOLVE-PROGRAM-EVOLUTION",
+      "title": "ShinkaEvolve: выбор исполняемых программ через эволюцию, новизну и адаптивный выбор модели",
+      "publication": {
+        "title": "ShinkaEvolve: Towards Open-Ended And Sample-Efficient Program Evolution",
+        "url": "https://arxiv.org/html/2509.19349v1",
+        "version": "arXiv 2509.19349v1",
+        "date": "2025-09-17",
+        "venue_status": "Прочитан preprint v1; существование conference paper ICLR 2026 подтверждено официальной proceedings page https://proceedings.iclr.cc/paper_files/paper/2026/hash/7886b9bafe76c52fd568db10ff9772df-Abstract-Conference.html. Его текст отдельно не изучен."
+      },
+      "read_scope": "BODY §3.1–3.3, §4.1–4.4 и §5–6; metadata/submission history arXiv. Не аудит всех 52 страниц/appendices/кода. Два URL одного paper не считаются двумя методами.",
+      "source_whole_job": "Вход: исходная программа, изменяемые блоки, числовая цель и evaluator. Действие: порождать и исполнять варианты. Выход: лучшая найденная исполняемая программа и оценки; постановку цели задаёт человек.",
+      "mechanism": "Архив и islands; parent sampling сочетает fitness и число потомков. LLM делает diff/rewrite/crossover. Embedding similarity с дополнительным LLM judgement отклоняет похожие варианты. UCB-подобный выбор модели вознаграждает улучшение относительно родителя/начала. Execution feedback возвращается в архив.",
+      "source_claims_and_limits": "Авторы показывают circle packing, AIME scaffolds, ALE-Bench и MoE losses; 150 evaluations относится к circle packing. §4.3 отмечает близость к seed и риск переобучения. §6 требует человеческого evaluator и числовой цели; API расходы остаются барьером. Это авторские результаты, не наше воспроизведение.",
+      "already_in_source": "Execution, несколько моделей, multiobjective metrics, immutable blocks, feedback, crossover и meta-scratchpad уже предусмотрены. Их добавление не наша новизна.",
+      "authored_transfer": {
+        "whole_result": "Условный перенос: получить пригодный к выпуску memory-bounded streaming ETL converter для заданных JSONL→Parquet данных с корректными nullable/schema semantics, а не лучший отдельный kernel.",
+        "operation": "Если evaluator независимо проверяет полную конверсию и имеется изменяемая реализация: эволюционировать целую стратегию batching/encoding/spill, сохраняя semantic oracle неизменным. Fitness учитывать время целого задания при жёстком лимите памяти; выбирать результат только после проверки на отложенных сочетаниях skew, nullable columns и размеров. Это смена инженерной задачи, не новый алгоритм эволюции.",
+        "hypothesis": "Архив качественно разных стратегий поможет выбрать конвертер, который сохраняет результат и лимит памяти при смене структуры входа, дешевле прямого экспертного tuning. Свойство не следует из результатов paper."
+      },
+      "strong_baseline": "Готовый Arrow/DuckDB pipeline с инженерным подбором batch size, codecs и spill; плюс полный ShinkaEvolve без предлагаемой task-specific операции. Инженер и coding agent получают те же данные/схему/oracle, ресурсы, profiler и возможность адаптивно менять реализацию; одинаковая полная стоимость постановки, поиска, проверки. Не сравнивать только с naive Python loop.",
+      "falsifier": "Заранее определить корректность полного набора записей/типов, peak RSS и полное время. Перенос опровергается, если преимущество исчезает на отложенных структурах данных, достигается нарушением semantics/памяти либо готовый адаптивно настроенный pipeline даёт такой же результат дешевле с учетом поиска.",
+      "prior_overlap": "Точного title/arXiv URL в work/sources.json и cards 203/206 не найдено. Семейство программной оптимизации уже присутствует: Minotaur в203; сходство цели не делает этот донор повторным чтением. Глобальная новизна и отсутствие иных эволюционных систем не заявляются.",
+      "missing_evidence": [
+        "Нет реализации переноса, evaluator и измерений; новое окружение не создавалось.",
+        "Текущая доступность нужных моделей/API и embeddings, лимиты, цена запросов, код и artifact не проверены.",
+        "Не установлено, окупит ли поиск стоимость разработки ETL evaluator и проверок; portability и корректность на всех схемах неизвестны."
+      ]
+    },
+    {
+      "id": "M220-LADU-META-RAG-UPGRADES",
+      "title": "LADU: иерархическая локализация изменений для завершения обновления зависимости",
+      "publication": {
+        "title": "LLM Agents for Automated Dependency Upgrades",
+        "url": "https://arxiv.org/html/2510.03480v1",
+        "version": "arXiv 2510.03480v1",
+        "date": "2025-10-03",
+        "venue_status": "Прочитан preprint v1. ArXiv metadata сообщает v2 от2025-11-24 и комментарий Accepted to AISM Workshop at ASE 2005: год записан именно так и не исправлен нами; точная workshop publication по этому комментарию не установлена."
+      },
+      "read_scope": "BODY §III-A/B preprocessing/control/code/workflow и §IV-A/B/C synthetic setup/results/discussion, §V; таблицыI–II. Meta-RAG donor paper из references не изучен и не посчитан отдельным прочитанным методом.",
+      "source_whole_job": "Вход: Java repository, целевая версия и migration guide. Выход: изменённый repository после build/unit tests либо handover человеку. В source цель — завершить upgrade, не просто рекомендовать места правок.",
+      "mechanism": "AST-согласованные однострочные summaries файлов/classes/functions. Control сначала выбирает файлы, затем units для чтения/изменения; Code получает исходные units и правит. Summaries обновляются. pom/yml рассматриваются отдельно. Compile/test errors направляются обратно; повтор ошибки/невозможность исправить приводит к остановке.",
+      "source_claims_and_limits": "Три synthetic repositories промышленного Java framework; сравнение LADU/GPT-4o с OpenHands/Claude3.7 смешивает framework и модель. 71.4% — precision удалённых строк одного перехода (5/7), не общая вероятность успешной миграции. Сами авторы отмечают недостаточные tests, не покрывающие deployment YAML. Tokens summary generation учтены.",
+      "already_in_source": "Multiagent роли, RAG summaries, migration guide, pom/yml, compile/test repair loop, обновление summaries и human handover уже native. Зелёные tests в source не удостоверяют полную deployment compatibility.",
+      "authored_transfer": {
+        "whole_result": "Условный перенос на завершённую замену logging backend в Java сервисе: зависимости, код, runtime configuration, packaging и работающий журнал приложения с сохранением MDC/correlation и masking.",
+        "operation": "При наличии заданного logging contract локализовать не только Java units, но и связанный путь config→binding→packaging→runtime output; выбирать комплект совместных изменений. Summary routing служит сжатию контекста для реализации whole replacement, а не очередным отчётом о пропусках. Независимые примеры результата журнала задаются до генерации. Это предложенная task-specific сборка известной локализации и migration, не доказанный новый метод.",
+        "hypothesis": "Совместная локализация причинно связанных code/config/runtime units уменьшит случаи зелёной сборки с потерянными logging properties без большего суммарного времени по сравнению с сильным обычным migration workflow."
+      },
+      "strong_baseline": "Готовые migration guides/codemods и опытный Java инженер с coding agent; а также полный LADU. Всем те же repository, contracts, runtime observations, tests, поиск, профиль доступных моделей и бюджет. Baseline может адаптивно обнаружить и исправить config/packaging, а не ограничен заменой imports. Итог сравнивать как работающий replacement, учитывая ручные исправления и summaries.",
+      "falsifier": "До реализации определить входные запросы и обязательные события/поля, masking, отсутствие duplicate/lost records и допустимые расходы. Перенос не полезен, если baseline на тех же фактах завершает замену столь же полно и дешевле, либо локализация пропускает runtime binding/config, либо эффект объясняется дополнительными фактами, скрытыми от baseline.",
+      "prior_overlap": "Точного title/arXiv URL в work/sources.json и cards203/206 не найдено. Задача migration уже знакома: sources.json содержит Django upgrade guide/ django-upgrade в209 и Flink schema evolution в219. Новый здесь конкретный прочитанный LADU donor, не идея миграции или compile/test feedback.",
+      "missing_evidence": [
+        "Transfer не реализован и не измерен; runtime harness и сервис не создавались.",
+        "Не установлены code/artifact availability и стоимость переноса в текущем Codex; отдельный model API не предполагается.",
+        "Не доказано покрытие межфайловых runtime dependencies summaries или сохранение logging semantics.",
+        "Нужна проверка точной workshop metadata по отдельному официальному proceedings, если venue существенно для отбора."
+      ]
+    }
+  ],
+  "limits": [
+    "Только чтение первичных research body и ограниченная проверка publication metadata; две статьи, без установки/загрузки artifacts/runtime/benchmarks/API.",
+    "Два существенно разных действия: числовой поиск программы и направленная локализация для dependency migration.",
+    "Переносы условные авторские предложения; качество исходного метода и пригодность complete jobs не подтверждены локальным запуском.",
+    "Обязательные203/206 и title/URL metadata sources.json проверены; остальные evidence files не исследованы исчерпывающе. Нельзя заявлять полное отсутствие повторов в истории."
+  ]
+}

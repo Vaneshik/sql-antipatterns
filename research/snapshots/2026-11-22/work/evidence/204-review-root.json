@@ -1,0 +1,119 @@
+{
+  "cycle": 204,
+  "status": "reviewed",
+  "raw_sha256": {
+    "evidence/204-data-free-sol.json": "e86a1c1b31f43c3b1bd1ae3290462c5fe04282289f6ce7fae9f563dfb14ec819",
+    "evidence/204-data-literature-sol.json": "bd2c5c3e75435cbe8ce8a3c48f0eb9d71a0ea06139c8e7df2002299d7816bdc1",
+    "evidence/204-operations-free-sol.json": "6ec78d5cfb4c392a4bee07d6cf94856199698d71422e7618a28244728f9ee666",
+    "evidence/204-operations-literature-sol.json": "c2cada07412709d0ecaaeb53e16b7c9ffafece3b523df0900eaf9bfff37eb42d",
+    "evidence/204-release-free-sol.json": "681d7cbc5233d96d63cac3e638a31c8d4b8238cfc315a5e16a54caaadbae4e1b",
+    "evidence/204-release-literature-sol.json": "bf67d5835e3614c977603de3f1432369aad92a3b71e98145852140e679311286"
+  },
+  "raw_proposals": 12,
+  "operation_navigation_groups": 8,
+  "comparison": [
+    {
+      "id": "DATA-MEANING",
+      "area": "Данные",
+      "operation": "Перенос аналитического замысла в целевой SQL",
+      "proposal_ids": [
+        "IDEA204-01",
+        "IDEA204-03"
+      ],
+      "relationship": "Редактируемая карта смысла и разметка сохраняемых требований — варианты одной операции.",
+      "nearest_ready_core": "SQLGlot + одинаковая LLM/ручная правка; AST diff уже готов.",
+      "conditional_usefulness": "Меньше потерянных требований при полной стоимости вопросов и разметки."
+    },
+    {
+      "id": "DATA-EXAMPLES",
+      "area": "Данные",
+      "operation": "Выбор трактовки через различающие результаты",
+      "proposal_ids": [
+        "IDEA204-02",
+        "IDEA204-04"
+      ],
+      "relationship": "Реальные строки и синтезированные мини-данные сохраняются как разные режимы, без обязательного слияния.",
+      "nearest_ready_core": "XData уже строит различающие данные и требует человеческого intended output.",
+      "conditional_usefulness": "Точнее выбрать нужный смысл новой задачи; не просто найти различие."
+    },
+    {
+      "id": "OPS-BUDGET",
+      "area": "Эксплуатация",
+      "operation": "Ресурсы, очереди и допуск нескольких классов",
+      "proposal_ids": [
+        "IDEA204-05",
+        "IDEA204-07"
+      ],
+      "relationship": "Офлайн подбор конфигурации и динамический контроллер — разные варианты, не единый готовый алгоритм.",
+      "nearest_ready_core": "PARTIES/weighted fair share/готовые очереди с теми же данными и настройкой.",
+      "conditional_usefulness": "Соблюдение фоновых обязательств вместе с interactive SLA после overhead."
+    },
+    {
+      "id": "OPS-STAGES",
+      "area": "Эксплуатация",
+      "operation": "Группировка стадий и точек сохранения работы",
+      "proposal_ids": [
+        "IDEA204-06"
+      ],
+      "relationship": "Отдельная постановка внутри задания; не сводить к распределению бюджета.",
+      "nearest_ready_core": "Workflow/checkpoint systems названы по памяти, ближайший аналог ещё НЕ проверен.",
+      "conditional_usefulness": "Цена обмена, памяти и повторной работы при объявленных границах эффектов."
+    },
+    {
+      "id": "OPS-TRANSITION",
+      "area": "Эксплуатация",
+      "operation": "Порядок применения ресурсной конфигурации",
+      "proposal_ids": [
+        "IDEA204-08"
+      ],
+      "relationship": "Отдельно от выбора целевой конфигурации и runtime admission.",
+      "nearest_ready_core": "VPA уже resize/fallback/defer; сильная база с PDB и ручным rollout.",
+      "conditional_usefulness": "Рабочий путь перехода при временном пике ресурсов, drain и обязательной работе."
+    },
+    {
+      "id": "RELEASE-VARIANTS",
+      "area": "Релизы",
+      "operation": "Сборка пригодного разрешённого варианта",
+      "proposal_ids": [
+        "IDEA204-09",
+        "IDEA204-11"
+      ],
+      "relationship": "Выбор вариантов и объяснимый поиск — альтернативы общей операции.",
+      "nearest_ready_core": "Готовый пакетный/сборочный механизм + Sigstore/CUE + те же тесты и перебор.",
+      "conditional_usefulness": "Меньше ручных правок/сборок до работающего допустимого артефакта."
+    },
+    {
+      "id": "RELEASE-EMBEDDED",
+      "area": "Релизы",
+      "operation": "Ремонт включённого компонента после упаковки",
+      "proposal_ids": [
+        "IDEA204-10"
+      ],
+      "relationship": "Сохранить отдельно как возможный build-transformation инструмент.",
+      "nearest_ready_core": "Maven Shade/build provenance упомянуты по памяти; операции ремонта ещё не проверены.",
+      "conditional_usefulness": "Пригодный repaired artifact; карта преобразований не доказывает истинность исходного provenance."
+    },
+    {
+      "id": "RELEASE-CONSUMER",
+      "area": "Релизы",
+      "operation": "Путь обновления и разрешённого продолжения у потребителя",
+      "proposal_ids": [
+        "IDEA204-12"
+      ],
+      "relationship": "Отдельная операция потребителя, не принудительное добавление к сборщику.",
+      "nearest_ready_core": "Consumer verification + canary/rollback уже сильный готовый процесс.",
+      "conditional_usefulness": "Работающее разрешённое состояние с сохранением записей; запрещённый old digest не fallback."
+    }
+  ],
+  "conclusions": [
+    "Packet separation did not establish independence; similar proposals visibly converge.",
+    "No forced merge, no selected winner and no novelty from agreement.",
+    "OPS-STAGES and RELEASE-EMBEDDED nearest-ready-core still memory-only; keep unknown rather than fabricate source-backed gaps.",
+    "Source-native methods not owncontributions: AST diff, distinguishing-data/humanoracle, QoSfeedback/isolation, VPAresize, provenance/admission.",
+    "Missing human/operator benefits remain unmeasured; candidatecoverage, businessmeaning, ledger/effects, trustedfacts, completecomposition and rollback limits remain.",
+    "No experimental validation of adapted SciPIP workflow; no SEC database or model scoring implemented."
+  ],
+  "root_source_check": "evidence/204-source-check-root.json",
+  "selected": false,
+  "domain_runtime": false
+}

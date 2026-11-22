@@ -1,0 +1,16 @@
+{
+  "id": "182-NETWORK-CONTRACT-V1",
+  "fixed_before_capture_decode": true,
+  "question": "Какие ICMP echo request/reply и IP fragments наблюдаются в публичном примере, и можно ли передать отдельный фрагмент capture для проверки fragmentation?",
+  "source_expectation": "Wireshark SampleCaptures описывает ipv4frags.pcap как ICMP Echo request (1400B) response with Fragments (MTU=1000 on one side).",
+  "expected_properties": [
+    "Есть ICMP echo request и echo reply либо их фрагментированное представление.",
+    "Есть IPv4 fragmentation: MF flag или ненулевой fragment offset.",
+    "Экспорт по предикату ip.flags.mf==1 || ip.frag_offset>0 содержит все и только совпадающие исходные кадры; raw packet bytes сохраняются."
+  ],
+  "not_predeclared": [
+    "Точное число кадров, endpoints, timestamps и направление фрагментации неизвестны.",
+    "Не утверждаем причину выбора MTU, сбой приложения, packet loss или пользу человеку."
+  ],
+  "oracle": "Внешнее описание sample для качественных свойств; независимый stdlib parser pcap/Ethernet/IPv4 для fragment predicate и byte-for-byte export. Его вывод не используется как заранее заданные точные packet counts."
+}

@@ -1,0 +1,203 @@
+{
+  "experiment": "EXP-006-PG18-VALIDITY-ABLATION",
+  "status": "completed",
+  "new_runtime": "3 arm executions, 3 cases each, in one new PG18.6 scratch cluster",
+  "baseline": "preserved experiments/005/result.json; not a new run",
+  "arms": [
+    {
+      "arm": "A-rowtype-only",
+      "runtimeCompleted": true,
+      "transactionRolledBack": true,
+      "server": [
+        {
+          "data_directory": "/tmp/vkr006-pg.O0gB7j/data",
+          "listen_addresses": "127.0.0.1",
+          "port": "33029",
+          "version": "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+        }
+      ],
+      "cases": [
+        {
+          "case": "valid_positive",
+          "nullable": false,
+          "keys": [
+            [
+              0
+            ]
+          ],
+          "changed": true,
+          "optimizedSql": "SELECT k\nFROM validation_probe.valid_positive",
+          "nullBefore": 0,
+          "nullAfter": 0,
+          "bagDifference": 0,
+          "namedRedundantDistinct": [
+            "FOUND"
+          ],
+          "propertyDistinct": [
+            "PROVED"
+          ]
+        },
+        {
+          "case": "nullable_negative",
+          "nullable": true,
+          "keys": [],
+          "changed": false,
+          "optimizedSql": "SELECT DISTINCT k FROM validation_probe.nullable_negative",
+          "nullBefore": 1,
+          "nullAfter": 1,
+          "bagDifference": 0,
+          "namedRedundantDistinct": [],
+          "propertyDistinct": [
+            "UNKNOWN"
+          ]
+        },
+        {
+          "case": "not_valid_target",
+          "nullable": true,
+          "keys": [
+            [
+              0
+            ]
+          ],
+          "changed": true,
+          "optimizedSql": "SELECT k\nFROM validation_probe.not_valid_target",
+          "nullBefore": 1,
+          "nullAfter": 2,
+          "bagDifference": 1,
+          "namedRedundantDistinct": [
+            "FOUND"
+          ],
+          "propertyDistinct": [
+            "UNKNOWN"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "B-key-only",
+      "runtimeCompleted": true,
+      "transactionRolledBack": true,
+      "server": [
+        {
+          "data_directory": "/tmp/vkr006-pg.O0gB7j/data",
+          "listen_addresses": "127.0.0.1",
+          "port": "33029",
+          "version": "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+        }
+      ],
+      "cases": [
+        {
+          "case": "valid_positive",
+          "nullable": false,
+          "keys": [
+            [
+              0
+            ]
+          ],
+          "changed": true,
+          "optimizedSql": "SELECT k\nFROM validation_probe.valid_positive",
+          "nullBefore": 0,
+          "nullAfter": 0,
+          "bagDifference": 0,
+          "namedRedundantDistinct": [
+            "FOUND"
+          ],
+          "propertyDistinct": [
+            "PROVED"
+          ]
+        },
+        {
+          "case": "nullable_negative",
+          "nullable": true,
+          "keys": [],
+          "changed": false,
+          "optimizedSql": "SELECT DISTINCT k FROM validation_probe.nullable_negative",
+          "nullBefore": 1,
+          "nullAfter": 1,
+          "bagDifference": 0,
+          "namedRedundantDistinct": [],
+          "propertyDistinct": [
+            "UNKNOWN"
+          ]
+        },
+        {
+          "case": "not_valid_target",
+          "nullable": false,
+          "keys": [],
+          "changed": false,
+          "optimizedSql": "SELECT DISTINCT k FROM validation_probe.not_valid_target",
+          "nullBefore": 1,
+          "nullAfter": 1,
+          "bagDifference": 0,
+          "namedRedundantDistinct": [],
+          "propertyDistinct": [
+            "UNKNOWN"
+          ]
+        }
+      ]
+    },
+    {
+      "arm": "C-both-consistent",
+      "runtimeCompleted": true,
+      "transactionRolledBack": true,
+      "server": [
+        {
+          "data_directory": "/tmp/vkr006-pg.O0gB7j/data",
+          "listen_addresses": "127.0.0.1",
+          "port": "33029",
+          "version": "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+        }
+      ],
+      "cases": [
+        {
+          "case": "valid_positive",
+          "nullable": false,
+          "keys": [
+            [
+              0
+            ]
+          ],
+          "changed": true,
+          "optimizedSql": "SELECT k\nFROM validation_probe.valid_positive",
+          "nullBefore": 0,
+          "nullAfter": 0,
+          "bagDifference": 0,
+          "namedRedundantDistinct": [
+            "FOUND"
+          ],
+          "propertyDistinct": [
+            "PROVED"
+          ]
+        },
+        {
+          "case": "nullable_negative",
+          "nullable": true,
+          "keys": [],
+          "changed": false,
+          "optimizedSql": "SELECT DISTINCT k FROM validation_probe.nullable_negative",
+          "nullBefore": 1,
+          "nullAfter": 1,
+          "bagDifference": 0,
+          "namedRedundantDistinct": [],
+          "propertyDistinct": [
+            "UNKNOWN"
+          ]
+        },
+        {
+          "case": "not_valid_target",
+          "nullable": true,
+          "keys": [],
+          "changed": false,
+          "optimizedSql": "SELECT DISTINCT k FROM validation_probe.not_valid_target",
+          "nullBefore": 1,
+          "nullAfter": 1,
+          "bagDifference": 0,
+          "namedRedundantDistinct": [],
+          "propertyDistinct": [
+            "UNKNOWN"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "cycle": "049",
+  "selection": "Fixed before issue reading by evidence/049-selection.json; first original-sheet Configuration row. Convenience illustration, no replacement, not representative benchmark.",
+  "coordinates": {
+    "taxonomy": "Sheet1 row295; D295 Configuration; E295 Incompatible database driver version",
+    "studied_sheet_row": 1583,
+    "issue": "dbeaver-10247",
+    "source_commit_metadata": null
+  },
+  "source": "https://github.com/dbeaver/dbeaver/issues/10247",
+  "read_scope": "Complete issue body and the one visible author follow-up; activity/closure. Related5392 not followed, no linked patch/PR followed.",
+  "actual_user_task": "Connect DBeaver to a Netezza database and pass connection testing before writing/running SQL.",
+  "reported_environment": "Windows10; Netezza7.2.1; IBM JDBC; several DBeaver7.1/7.2 CE versions tried.",
+  "expected_behavior": "Establish a working database connection; reporter contrasts working SQuirreL connection.",
+  "observed_by_author": "Connection test raises NullPointerException in Netezza handshake code.",
+  "reported_action": "Author says Enterprise Edition Netezza driver worked and closes issue as completed.",
+  "label_evidence": "Supports driver/connection compatibility as a relevant context. Does NOT pin exact incompatible driver version, establish a driver/server version mismatch, or prove why the alternative worked. Dataset label remains author coding, not independently verified root cause.",
+  "inputs_available": [
+    "Reported DB/client environment, driver family, handshake stack trace and author-confirmed alternative driver outcome."
+  ],
+  "inputs_missing": [
+    "Exact original and successful JDBC artifact versions/hashes.",
+    "Sanitized complete connection properties and Java runtime details.",
+    "Minimal reproducible server/setup; native API trace or accepted code patch.",
+    "Any SQL text, query schema/result or intended relational transformation."
+  ],
+  "native_developer_action": "Use established driver management/support workflow to compare supported connection configuration and driver choice. This historical report is not a recommendation to install a particular edition or driver today.",
+  "current_SQL_Analyzer_fit": {
+    "source": "sql-antipatterns-source/demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:64",
+    "interface": "analyze(SQL, SchemaPlus) parses/validates a read-only query; no connection handshake or JDBC artifact compatibility inputs.",
+    "assessment": "No SQL exists to inspect at the failing stage. Rewriting selected SQL cannot resolve this report on the available evidence."
+  },
+  "strong_baseline": "Existing DBeaver connection test/logs and driver configuration support, plus a manual environment/version checklist. Not SQL lint or a new query-level rule.",
+  "boundaries": [
+    "No current installation, connection attempt, runtime, archive chase or root-cause inference from taxonomy alone.",
+    "No accepted patch/test claimed: author-confirmed operational resolution is the available closure.",
+    "No automated compatibility detector, benchmark accuracy or novelty claim."
+  ]
+}

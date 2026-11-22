@@ -1,0 +1,92 @@
+{
+  "id": "128-MODELING-FRAMINGS-SOL",
+  "title": "Две ВКР о спецификациях: проектировать процесс и сопровождать контракты существующего кода",
+  "date": "2026-11-22",
+  "basis": [
+    "evidence/127-modeling-breadth-sol.json",
+    "evidence/121-evidence-reconciliation-sol.json",
+    "evidence/123-publication-design-sol.json"
+  ],
+  "scope": "Две standaloneпостановки с разными входами/результатами. Только локальные материалы, authoredtaskcontractsнеисполнены. Новыйалгоритм необязателен, repeat/reuse не скрывается.",
+  "cards": [
+    {
+      "id": "S128-DESIGN-SPECIFICATION",
+      "title": "Редактируемая модель рабочего процесса с проверкой заданных требований",
+      "user_job": "Архитектор проектирует statefulworkflow и должен довести правила переходов до согласованного поведения до внедрения. Например распределение оборудования/заявок, а не SQLrewrite.",
+      "result_artifact": "Executablemodel с independentlydeclaredproperties, обоснованное изменение transitionrules и материал для дальнейшей реализации. Возможны specificationinterface/engineeringworkbench либо эмпирическое исследование nativeworkflow.",
+      "borrowed_whole_method": {
+        "ref": "evidence/127-modeling-breadth-sol.json#M127-DESIGN-COUNTEREXAMPLE",
+        "ready": "NativeQuint specification/simulation/verify/counterexamplereview и expertmodelauthoring. Modelchecker иизвестнаяпедагогикамоделирования не изобретаются."
+      },
+      "old_new_action_output": {
+        "old": "Эксперт пишет модель/property, получаетcounterexample и редактируетmodel вnativeeditor.",
+        "new": "Автор собирает модель для явно заданного рабочего процесса, редактирует allowedtransitions и сам разбирает concretecounterexamples; результат — завершённая изменённая executablemodel, а не только противоречиваядиаграмма или ответLLM.",
+        "precise_authored_delta": "Изменённыйuserartifactотнеформальногоописания к редактируемойспецификации — известнаяwholeoperationQuint. Отдельныймеханическийdeltaна127неустановлен. ЧестнаяВКР: domainadapter/interfaceилиэмпирическоеcomparison, REUSEосновногометода."
+      },
+      "independently_fixed_unexecuted_taskcontract": {
+        "origin": "AUTHORED_BEFORE_OUTPUTS; no model/code/run created",
+        "domain": "Два участника A/B и одна единица оборудования. owner ∈ {free,A,B}; отдельно pendingA/pendingB ∈ Boolean. Начало: free, обе заявки false. Actions request(x), grant(x), release(x), cancel(x).",
+        "requirements": [
+          "Взаимное исключение владения обеспечено типом owner; это representation invariant, само по себе не содержательная проверка корректности переходов.",
+          "request(x) устанавливает pending(x); grant(x) разрешён только при owner=free и pending(x)=true, устанавливает owner=x и снимает только заявку x.",
+          "cancel(x) снимает pending(x), не изменяя owner; release(x) разрешён только при owner=x и устанавливает free, не изменяя заявки другого участника."
+        ],
+        "requested_output": "Редактируемая модель, допускающая заданные allowed sequences, запрещающая заданные forbidden actions и сохраняющая указанные frame effects; отдельно явный scope checking. Взаимное исключение single-enum не засчитывать достаточным результатом.",
+        "guard": "Не добавлятьliveness/fairness/authorizationclaim безтребования. Finitebounds/modelassumptionsзадаютсяотдельно, не изобретаетсяunboundedproof.",
+        "independent_allowed_forbidden_sequences": {
+          "allowed": [
+            "Из начала: request(A), grant(A), request(B), release(A), grant(B). После grant(B): owner=B, обе заявки false.",
+            "Из начала: request(A), cancel(A), request(B), grant(B). После grant(B): owner=B."
+          ],
+          "forbidden": [
+            "grant(A) из начального состояния: нет заявки.",
+            "request(A), cancel(A), grant(A): отменённая заявка не разрешает grant.",
+            "request(A), grant(A), request(B), grant(B): ресурс занят.",
+            "request(A), grant(A), release(B): освобождение не владельцем."
+          ],
+          "frame_check": "request(A), grant(A), request(B), cancel(B): owner должен остаться A; cancel не освобождает и не передаёт оборудование.",
+          "status": "Все последовательности AUTHORED, зафиксированы независимо от будущей модели; не исполнены. Они проверяют guards и frame effects, а не только исключение двойного владения по типу."
+        }
+      },
+      "strong_full_same_info_expertbaseline": "NativeQuint/подходящийreadyformaltool+expert с темжеописаниемпроцесса, state/actionvocabulary, properties, bounds, diagrams иправомредактироватьмодель. Не сравниватьсоднимтекстовымописаниембезchecker.",
+      "native_fully_sufficient": "Эксперт вnativeeditor быстростроит/исправляеттужеmodel; interfaceнеулучшаетcompletedtask. Тогдаreuseилиэмпирическийnullresultполноценны.",
+      "check_cost_falsifier": "Независимаярубрикапроверяетmodelagainstfixedallowed/forbiddenbehavior иправильнуюинтерпретациюbounds; отдельнополныеspecification/modelreview/solve/iterationзатраты. Еслиnativewholeworkflowравноцененилипроще — нетbenefitclaim. Провереннаяboundedmodelнеcodeconformance/productionproof.",
+      "lineage_distance": "078/080Alloymodelingknown;127Quintreadyworkflow. Это не123publicationrefresh: здесь меняется designbehavior, ане повторноиспользуетсяresult. Standaloneformal/HCI/devtools; SQLsource/diffassetsoptional, specificationinputsновые."
+    },
+    {
+      "id": "S128-OBSERVED-CONTRACT-AUTHORING",
+      "title": "Переход от наблюдаемых закономерностей к проверяемым контрактам программы",
+      "user_job": "Сопровождающий существующийкод хочет зафиксировать действительные требования и защитить их при изменениях, когда availabletests покрываюттолько часть случаев.",
+      "result_artifact": "Reviewedcontract/assertion/testpackage плюс эмпирическое исследование того, какие observedcandidates можно обоснованно сохранить. Не автоматическаяdocumentationизlogs и не universalverification.",
+      "borrowed_whole_method": {
+        "ref": "evidence/127-modeling-breadth-sol.json#M127-OBSERVED-CONTRACT-DISCOVERY",
+        "ready": "NativeDaikon instrumentation/inference/annotations+expertcontractreview+обычныеtests/staticchecks. Runtimecandidateinferenceизвестно, не новыйminer."
+      },
+      "old_new_action_output": {
+        "old": "Эксперт читаетruntimevalues/Daikoncandidates и вручную решает, что записатькакcontract.",
+        "new": "Сопровождающий используетcandidate как редактируемую заготовку, сопоставляет её с independently suppliedrequirements и отдельнымиinputs, выпускает обычные assertions/tests или явноотклоняетслучайнуюзакономерность.",
+        "precise_authored_delta": "Завершённыйoutputсдвинут отспискаlikelyinvariants кизменённомуcontract/testpackage. Это knownreview/validationcomposition; новогоinferenceилиdisambiguationalgorithmнеустановлено. Возможнаengineering/empiricalВКР, не обязательнаяноваяплатформа."
+      },
+      "independently_fixed_unexecuted_taskcontract": {
+        "origin": "AUTHORED_BEFORE_OUTPUTS; no program/instrumentation/tests run",
+        "domain": "Очередьзадач сcapacity, count иordereditems; ownerдопускаетcapacity1–20.",
+        "requirements": [
+          "1≤capacity≤20; count=len(ordereditems); 0≤count≤capacity.",
+          "При count<capacity успешный enqueue добавляет ровно один item в конец и увеличивает count на один.",
+          "При count>0 успешный dequeue возвращает первый item, удаляет его и уменьшает count на один.",
+          "При count=0 dequeue возвращает заранее выбранный отказ EMPTY без изменения состояния; при count=capacity enqueue возвращает отказ FULL без изменения состояния.",
+          "Допустимые capacity не ограничены числом 3."
+        ],
+        "observations_scenario": "Suppliedinitialtracesдляиллюстрациисодержаттолькоcapacity3 иcount≤3; hypotheticalcandidatecapacity=3нельзяпринятькакownerrequirement.",
+        "requested_output": "Сохранитьобоснованныеcontracts, отвергнутьслучайныйfixedcapacity ивыдатьпроверкинаindependentlychosen capacity5/порядокitems. Этоdesignspecification, не generatedDaikonoutput.",
+        "guard": "Граница3явноавторскаяиллюстрацияложногообобщения, не установленныйbugDaikon. Новыеслучаи/ожиданиянеберутсяизвыходасамогопроверяемогометода. EMPTY/FULL — заранее авторски выбранные outcomes task contract, не вывод из Daikon или наблюдений."
+      },
+      "strong_full_same_info_expertbaseline": "NativeDaikon+эксперт с темижеtraces, code/docs, ownerrequirements, independentinputs ивозможностьюписатьassertions/tests; обычныйdebugger/staticcheckerallowed. Неinformationadvantageновомуtool.",
+      "native_fully_sufficient": "Готовыеcontractsinprojectилиочевидныеownerrequirements позволяютэкспертунаписатьпроверкибезmining; extraadapterне нужен. Еслитребование неизвестно, minerнеполучаетправопревратитьнаблюдениевистину.",
+      "check_cost_falsifier": "Независимаярубрикапроверяетправильностьretained/rejectedcontracts иordinarytestpackage; считатьtracecollection/instrumentation/runtimeoverhead, review/labelauthoring, falseclaims иmaintenance. Same-infoexpertнехуже→reuse/nullresult; candidateagreementнаблюдениямнеuniversaltruth илиinferredintent.",
+      "lineage_distance": "105legacy/missingfacts/119modelmaintenanceсоседи, нообъектздесьпрограммныйcontract, неtaintmodel. Не123replay/refresh и неfailuretriage. Standaloneprogramcomprehension/devtools; SQLнеforceddomain."
+    }
+  ],
+  "reconciliation": "Перваяпостановкаисходитизжелаемогоbehavior и меняетdesign; втораяисходитизexistingprogramobservations, ноdesiredcontractsполучаетотнезависимоговладельца/author. Одинуровеньнеoracleдлядругого. Controlledauthoredtasksвалидныбезproductiongate, ниодиннеисполнен.",
+  "stop": "No newsource/runtime/install/private/outreach/prototype/main/shared maps/state/report edits/winner."
+}

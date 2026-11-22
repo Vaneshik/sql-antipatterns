@@ -1,0 +1,252 @@
+{
+  "cycle": 203,
+  "kind": "Six selected2024–2025primarymethods with diverse mechanism families and conditional owntransfers",
+  "cards": [
+    {
+      "id": "M203-CHATAFL-STATEFUL-BUG-DISCOVERY",
+      "area": "Stateful protocol testing",
+      "paper_label": "ChatAFL · NDSS2024",
+      "method_family": "Структура сообщений, seeds и исследование состояний",
+      "conditional_idea": "Сопровождать corpus глубоких protocol scenarios между версиями с повторной привязкой session values.",
+      "root_boundary": "Differential/protocol testing известно; coverage не oracle дефекта.",
+      "primary_url": "https://mboehme.github.io/paper/NDSS24-chatafl.pdf",
+      "source_card": {
+        "file": "evidence/203-testing-performance-methods-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "M203-CHATAFL-STATEFUL-BUG-DISCOVERY"
+      },
+      "opportunity": {
+        "id": "M203-CHATAFL-STATEFUL-BUG-DISCOVERY",
+        "job": "Разработчик сетевого сервера хочет получить воспроизводимые ошибки, до которых обычные мутации не доходят из-за структуры и порядка сообщений.",
+        "possible_artifact": "Законченная кампания stateful fuzzing: seed corpus, работающий harness/reset, воспроизводимые сообщения сбоя и разобранные причины. Это поиск ошибок, не очередность review или тестов.",
+        "primary": {
+          "title": "Large Language Model guided Protocol Fuzzing",
+          "venue_year": "NDSS2024, 26 February–1 March2024",
+          "url": "https://mboehme.github.io/paper/NDSS24-chatafl.pdf",
+          "read_scope": "PDF p0 metadata; §IV выбранные body556–681,766–825,850–951; §V962–1019; §VI selected1025–1055,1091–1111 и1153–1203. Не full paper/appendix/artifact audit."
+        },
+        "method_and_evidence": "ChatAFL расширяет AFLNet: извлекает грамматики через few-shot prompting и согласование ответов, структурно мутирует сообщения, дополняет seeds и спрашивает следующие сообщения при coverage plateau. Grammatical keywords отделены от изменяемых значений. Авторы изучили шесть text-protocol implementations, десять24h повторов; сравнили AFLNet/NSFuzz-v, coverage и ASAN crash replay. В выбранном ablation показан различный вклад компонентов; богатые seeds уменьшают пользу дополнения. Response-code states не являются полным истинным автоматом. Это авторские результаты, не наши gains.",
+        "whole_ready_same_info": "Полный ChatAFL либо AFLNet/NSFuzz с качественными seeds, ручной грамматикой, reset/replay и security-testing экспертом. Эксперт имеет те же спецификации, бюджет и среды, может менять grammar и seeds адаптивно; не сравнивать с намеренно плохими случайными байтами.",
+        "own_conditional_operation": {
+          "donors": [
+            "ChatAFL structure/state exploration",
+            "evidence/084-incremental-dependency-method.json: явное разделение стабильной структуры и изменяемых частей вычисления, только концептуальный перенос"
+          ],
+          "input": "Несколько версий реализации одного протокола, существующий corpus, явные допустимые compatibility differences и воспроизводимые crash oracles.",
+          "changed_action": "Не просто дополнять corpus: превращать успешные достигшие глубокого состояния последовательности в параметризованные сценарии обновления сервера, повторно связывая session-dependent значения в каждой версии; искать расхождения и failures после version transition.",
+          "output": "Пригодный regression corpus для обновления stateful сервера, с воспроизводимым переходом и конкретным наблюдаемым дефектом.",
+          "delta_status": "Это авторская условная смена job с exploration одной версии на сопровождение версий. Параметризованный protocol testing/differential fuzzing уже известны; данная связка не заявлена новым методом. Заимствование incremental representation не означает готовую безопасную переиспользуемость session state.",
+          "falsifier": "Если готовый экспертный differential/protocol harness строит тот же устойчивый corpus с меньшей полной ценой либо адаптация дает только законные version differences, самостоятельная польза отсутствует."
+        },
+        "outcome_material_feasibility": "Независимый oracle: reproducible crash/sanitizer defect или заранее заданное запрещенное различие, не LLM мнение и не coverage сама по себе. Paper указывает ProfuzzBench и версии subjects; artifact route advertised, здесь не проверялся. Одному человеку реалистичен ограниченный набор локальных серверов и версий, но сборка/reset/triage, модельные вызовы, nondeterminism и replay могут доминировать. Безопасные изолированные будущие испытания отдельно; сейчас ничего не запускалось.",
+        "overlap": "Старые structured-input fuzzing157/158 и network breadth154: REVISIT problem family, новый прочитанный конкретный donor. Не SQL/replica/layout follow-up."
+      }
+    },
+    {
+      "id": "M203-URSA-MICROSERVICE-RESOURCE-ALLOCATION",
+      "area": "Ресурсы микросервисов",
+      "paper_label": "Ursa · HPCA2024",
+      "method_family": "Ограниченное backpressure-профилирование + MIP allocation",
+      "conditional_idea": "Сравнивать разнесение классов по worker pools вместе с replica allocation и полной стоимостью.",
+      "root_boundary": "Isolation/placement известны; selective reprofile уже native.",
+      "primary_url": "https://people.csail.mit.edu/delimitrou/papers/2024.hpca.ursa.pdf",
+      "source_card": {
+        "file": "evidence/203-testing-performance-methods-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "M203-URSA-MICROSERVICE-RESOURCE-ALLOCATION"
+      },
+      "opportunity": {
+        "id": "M203-URSA-MICROSERVICE-RESOURCE-ALLOCATION",
+        "job": "Backend/platform инженер должен выделять replicas разным сервисам так, чтобы целое приложение обслуживало разные классы запросов в заданные сроки при меньших ресурсах.",
+        "possible_artifact": "Работающая конфигурация ресурсного управления и воспроизводимое сравнение нескольких приложений/смесей запросов с полными затратами, а не один быстрый endpoint.",
+        "primary": {
+          "title": "Ursa: Lightweight Resource Management for Cloud-Native Microservices",
+          "venue_year": "IEEE HPCA2024, подтверждено первой страницей",
+          "url": "https://people.csail.mit.edu/delimitrou/papers/2024.hpca.ursa.pdf",
+          "read_scope": "PDF p0 metadata/introduction; §IV selected341–348; limitations681–690; profiling/design691–792; evaluation941–1050,1059–1119,1166–1170. Не весь model derivation/results и не artifact audit."
+        },
+        "method_and_evidence": "Ursa профилирует сервисы по отдельности до backpressure/SLA границы, затем MIP связывает end-to-end требования с per-service thresholds; Kubernetes меняет replicas. Требуются topology, request paths и latency targets. Reprofile обновленных сервисов уже предусмотрен. Авторы исследуют три Dapr приложения с RPC/MQ, классы/приоритеты, Poisson load на восьми машинах; сравнивают Sinan/Firm и autoscaling, включая ручную настройку. Выбранный evaluation сравнивает exploration и model accuracy. Dynamic paths/failure constraints в прочитанном месте обозначены future work. Независимость сервисов условна, не универсальна; авторский результат не наш выигрыш.",
+        "whole_ready_same_info": "Полный Ursa либо хорошо настроенные native Kubernetes/autoscaling средства и adaptive performance эксперт; также paper Sinan/Firm whole approaches с равными workload/topology/SLA фактами. Нельзя объявить baseline только default CPU threshold или не учитывать предварительное профилирование.",
+        "own_conditional_operation": {
+          "donors": [
+            "Ursa class/priority resource representation и ограниченное profiling",
+            "evidence/175-workload-scenarios-sol.json: whole workload outcome вместо локального ускорения"
+          ],
+          "input": "Потоки разных классов запросов, допустимые способы разнесения worker pools и independently supplied latency/completion requirements.",
+          "changed_action": "Сравнивать не только число replicas в существующей topology, но и допустимое разнесение конфликтующих классов по отдельным worker pools, затем выбирать целую deployment configuration с учетом duplication/queue overhead.",
+          "output": "Применимая схема исполнения приложения: какие классы разделены, где общие workers, какие replica thresholds используются, и измеренный компромисс всего workload.",
+          "delta_status": "Условная операция меняет структуру исполнения, а не только thresholds. Workload isolation и совместное placement/allocation уже известны; отсутствие такой операции в выбранных разделах Ursa не доказывает gap. Возможен инженерный/эмпирический вклад без нового scheduler.",
+          "falsifier": "Если native pools+эксперт с теми же требованиями выбирают тот же результат дешевле либо isolation overhead съедает выгоду без нарушения требований, добавочный механизм не нужен."
+        },
+        "outcome_material_feasibility": "Раздельно проверять правильность и completion прикладных операций, latency distributions каждого класса, ресурсы и полную стоимость profiling/reconfiguration. Paper дает конкретные приложения/setup, доступность runnable artifact здесь не проверена. Одному человеку реалистичен ограниченный application stack и несколько существенно разных mixes; воспроизведение масштаба авторов не обещается. Инструментирование, solver, tracing, warmup и ошибки profiling входят в цену; ранняя остановка exploration не означает отсутствие SLA violations.",
+        "overlap": "Autothrottle161 и whole-resource119/120/194 уже известны; это другой прочитанный analytical-model donor, не новая задача resource management. Не объявлять selective reprofile нашей идеей."
+      }
+    },
+    {
+      "id": "P203-RESEARCH-IDEA-PORTFOLIO",
+      "area": "Исследовательские предложения",
+      "paper_label": "SciPIP · preprintv1,2024",
+      "method_family": "Разнообразный поиск литературы + две ветви идей",
+      "conditional_idea": "Сохранять разные постановки и проверяемые действия, не объединяя их принудительно.",
+      "root_boundary": "Предложения и модельные оценки не устанавливают научную истинность или глобальную новизну.",
+      "primary_url": "https://arxiv.org/html/2410.23166v1",
+      "source_card": {
+        "file": "evidence/203-science-understanding-methods-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "P203-RESEARCH-IDEA-PORTFOLIO"
+      },
+      "opportunity": {
+        "id": "P203-RESEARCH-IDEA-PORTFOLIO",
+        "job": "Исследователь превращает широкую проблему в содержательные альтернативы исследования и выбирает пригодную для дальнейшей проверки идею. Конечный artifact — обоснованное исследовательское предложение, не доказанное открытие.",
+        "primary": {
+          "url": "https://arxiv.org/html/2410.23166v1",
+          "title": "SciPIP: An LLM-based Scientific Paper Idea Proposer",
+          "version_date_status": "arxiv2410.23166v1,30Oct2024; прочитан конкретный preprint. Journal/conference publication этого текста здесь не проверялась.",
+          "actual_read_scope": "Header47–54; methods94–142 semantics/entities/co-citations/clustering и dual-path; evaluation164–209 retrospective matching и noveltyprotocol.",
+          "mechanism": "SEC retrieval объединяет semantic/entity/co-citation candidates, clustering уменьшает повторные идеи; dual paths сочетают literature-derived proposals и brainstorming.",
+          "evaluation_limits": "NLP backgrounds/ACL2024 retrospective matching; GPT-4o оценивает similarity и novelty после retrieval. Это surrogate proposal evaluation, не проверка научной истинности/оригинальности всей литературы или выполненных открытий.",
+          "availability": "Code/database advertised в paper, но repository/data/setup не читались/не получены; currentmodel/APIcompatibility неизвестна."
+        },
+        "whole_ready_alternative": "Полный SciPIP или известные whole research-ideation процессы/co-scientist там, где подходит задача, плюс равно информированный domain expert с literature retrieval, brainstorming, nearestwork reading и проверкой реализуемости. Sourcecomparison только idea part AI Scientist не означает победу над полным researchworkflow.",
+        "own_conditional_operation": {
+          "input": "Broad problem, доступные методы/данные, ограничения исследования и найденные papers.",
+          "action": "Заимствовать SEC diversity, но формировать не принудительно слитую идею: по независимым problem formulations сохранить несколько альтернативных investigation operations, каждую связать с конкретным changed action и потенциально опровергающим наблюдением. Donor146/147requirementsdiscovery помогает пересматривать сам вопрос, если retrieved methods решают иной job.",
+          "output": "Портфель разных исполнимых research proposals с первым содержательным шагом и условиями отказа; не новый summary/ranking по LLMscore.",
+          "delta": "SciPIP уже retrieval+brainstorm+combination. Условный delta — сохранить несовместимые постановки до выбора вместо объединения ради общей идеи; неизвестно, насколько wholeexistingtools уже это делают. Это не новая family и не claim новогоалгоритма."
+        },
+        "hypothesis_falsifier": "Полезно, если раннее принудительное объединение скрывает разные научные задачи. Проверять независимую domain оценку пригодности и фактическую способность начать исследование при той же информации/ресурсах, не количествоидей/новыйбренд. Если nativeexpert/SciPIP варианты уже дают тот же usableportfolio дешевле, reuse. Неподдержанные связи/нереализуемые методы — отрицательный исход.",
+        "data_and_one_person_feasibility": "Публичные papers/backgrounds и независимо авторски заданные research briefs доступны как путь; paperdatabase только advertised. Посильны scoped domainintegration/corpus/эмпирика, безобучения LLM. Считать retrieval/index/contextreading, domainreview, proposal revision и modelcost. CurrentCodex неавтоматический providerendpoint; новые datasets/tasks в 203 не получены.",
+        "overlap_distance": "Known079opportunitysearch/140researchideation/167IDEAgent/159researchagents; сравнивается другая постановка, не новаямакросемья. Самостоятельная scienceworkflow ВКР,SQL необязателен."
+      }
+    },
+    {
+      "id": "P203-EXPLANATION-AS-EXECUTABLE-INTERPRETATION",
+      "area": "Понимание кода",
+      "paper_label": "Explaining Code with a Purpose · preprintv1,2024",
+      "method_family": "Объяснение как исполняемая интерпретация",
+      "conditional_idea": "Разбирать расхождение: ошибся ученик в смысле или модель в интерпретации объяснения.",
+      "root_boundary": "Generated testpass не доказательство понимания и последующего самостоятельного чтения.",
+      "primary_url": "https://arxiv.org/html/2403.06050v1",
+      "source_card": {
+        "file": "evidence/203-science-understanding-methods-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "P203-EXPLANATION-AS-EXECUTABLE-INTERPRETATION"
+      },
+      "opportunity": {
+        "id": "P203-EXPLANATION-AS-EXECUTABLE-INTERPRETATION",
+        "job": "Учащийся читает незнакомую функцию и объясняет её назначение; преподаватель получает проверяемый материал о понимании. Дальнейшее самостоятельное чтение нового кода — отдельный outcome.",
+        "primary": {
+          "url": "https://arxiv.org/html/2403.06050v1",
+          "title": "Explaining Code with a Purpose: An Integrated Approach for Developing Code Comprehension and Prompting Skills",
+          "version_date_status": "arxiv2403.06050v1,10Mar2024. Текстпомечен ITiCSE2024,8–10July, но DOI/ISBNplaceholder; финальную publisher версию не утверждаем прочитанной.",
+          "actual_read_scope": "Header35–61; methods89–103; feedbackmethods135–137; results139–162; limitations215–222.",
+          "mechanism": "Studentplainlanguageexplanation служит prompt длягенерации кода; test suite сравнивает generatedbehavior сисходным. PrairieLearn связывает объяснение, codeoutput и feedback.",
+          "evidence_limits": "Курс 889enrolled,8tasks вдвух labs; source сообщает высокий completion и relationshipSOLOlevel с success. Это taskattempts/studentperceptions, не causalnewunaidedability. Paper признаёт stochasticgrading ивозможность верногокода изповерхностного объяснения.",
+          "data_scope": "Прочитаны taskdescriptions/таблица completion/метод; fullstudentresponses/tests/исполняемый assessmentpackage не получены."
+        },
+        "whole_ready_alternative": "Полный EiPE/PrairieLearncourse с LLMregeneration+tests и experiencedteacher, либо native tracing/debugger+independenthumanrubric. Равноинформированный преподаватель может обсуждать альтернативные объяснения, проверять tests идать unseenquery/function безпомощи. Не baseline только genericquiz.",
+        "own_conditional_operation": {
+          "input": "Новый codefragment, learnerexplanation, независимый behaviorcontract инабордопустимых inputs.",
+          "action": "Использовать regeneratedcode как конкретнуюинтерпретацию объяснения, анеавтооценкуличности: когда она расходится с reference, ученик выбирает, неверноописан смысл илиневерноинтерпретирован prompt. Контрастные executions показывают различие; преподавательразбирает ambiguity. Затемпомощьснимается надругом fragment. Donor198TiCoder даётконкретные behavior distinctions, но здесьневыбирается generatedsolution вместообъяснения.",
+          "output": "Исправленное содержательное объяснение иотдельное independentunaidedreading действие, не принятиеподсказки/только greenregeneratedcode.",
+          "delta": "Source уже explanation→code→tests ипредлагает multiplecompletions. Нашаусловнаяоперация — отличать learnersemanticerror от modelinterpretationerror впроцессе объяснения, вместо penalty заодну stochasticgeneration. Это можетоказатьсяобычным teacherworkflow, novelty неустановлена."
+        },
+        "hypothesis_falsifier": "Гипотеза: явное разделение двухпричинразногласия уменьшает исправлениеправильных объяснений подмодель иулучшаетпоследующее самостоятельное чтение. Опровержение — teacher/nativefeedback получает тотже outcome дешевле, ученики учатся только promptstyle иливремярастётбез transfer. Agreement с LLM/testsuite не oracle полнотыпонимания.",
+        "data_and_one_person_feasibility": "Нужны independentlyfixedfunctions/tests/rubrics идругаянераскрытаязадача; controlledauthored материалывалидны. Посильна scopedintegration или corpus/empiricalstudy. Genuinelearningclaim требуетлюдей/контроля priorability; безнихтолько mechanism/materialreadiness. Считать teacherreview, testdesign, generationvariance, learnerrevision/modelcost; никакой provider доступнепредполагается.",
+        "overlap_distance": "Known176learning/201AutoMCQ, но read/explainfunction→executableinterpretation другой mechanism.199probe выбиралнаблюдение repo, этот method разбираеткачествообъяснения. SQL можетбытьбудущимпереносом,не forceSQL/196exercisefollowup."
+      }
+    },
+    {
+      "id": "M203-SOURCE-TO-COMPONENT-INVENTORY",
+      "area": "Состав компонентов релиза",
+      "paper_label": "Code-level external component trees ·2025",
+      "method_family": "Фильтрация usage и иерархическое сжатие компонентов",
+      "conditional_idea": "Сохранять usage witnesses и допустимые package identities до разрешения ownership.",
+      "root_boundary": "Component membership не издательская authenticity; consensus scanner может ошибаться.",
+      "primary_url": "https://www.nature.com/articles/s41598-025-29762-0",
+      "source_card": {
+        "file": "evidence/203-supply-language-methods-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "M203-SOURCE-TO-COMPONENT-INVENTORY"
+      },
+      "opportunity": {
+        "id": "M203-SOURCE-TO-COMPONENT-INVENTORY",
+        "title": "Получить объяснимый состав компонентов конкретного программного релиза",
+        "macro": "S108-SUPPLY-CHAIN — direct subset, не весь release acceptance",
+        "whole_job_and_artifact": "Сопровождающий продукт готовит пригодный для передачи потребителю SBOM: какие внешние компоненты принадлежат выбранной сборке, откуда взяты их координаты и какие сведения ещё не подтверждены. Итог — machine-readable inventory, связанный с исходниками, зависимостями и конкретным artifact. Подпись издателя и отсутствие уязвимостей — отдельные утверждения.",
+        "paper": {
+          "title": "SBOM generation based on code-level external component trees",
+          "authors": "Xianglong Kong, Hangyi Zhuo, Xinyuan Miao, Wei Huang, Jiayu Du",
+          "venue_date": "Scientific Reports 15, 45277; опубликовано 24 ноября 2025. DOI 10.1038/s41598-025-29762-0.",
+          "url": "https://www.nature.com/articles/s41598-025-29762-0"
+        },
+        "actual_mechanism": "Вход — source и dependency metadata. AST imports проходят фильтры native/project/unused; добавляются выбранные config/reflection cases. Иерархическое дерево имён с частотами сжимается в representative components, координаты дополняются из repository; доступные transitive sources разбираются рекурсивно. Выход — SBOM. Это анализ состава, не криптографический proof происхождения.",
+        "source_evidence_and_limits": "30 проектов: 26 Java, 2 Scala, 2 Python. Benchmark: consensus outputs и ручная проверка расхождений; авторы прямо допускают общую ошибку consensus. Publishing metadata исключены из оценки. Static usage не dynamic reachability; custom configs и environment-only dependencies ограничивают полноту. Сравнивались default configurations; сообщённые precision/recall не переносятся на наш продукт.",
+        "complete_ready_alternative": "Полный native package-manager/build inventory + подходящие CycloneDX/cdxgen/Microsoft SBOM tools, анализ доставленных файлов, release provenance verification и review владельца. Равно информированный adaptive expert получает source, configs, package contents, build scope, mappings и budget; может объединять результаты и разбирать расхождения. Native tools не ограничиваются default settings из paper.",
+        "conditional_operation": {
+          "attributed_donors": "ECT-фильтрация и tree abstraction — эта работа. Сохранение нескольких допустимых identity correspondences и проверка решения на них — retained 070 entity-review; owner mappings не выводятся из совпадения имени.",
+          "input": "Выбранный release artifact/build scope, source-level usage witnesses, package metadata и явные ownership facts; нет предположения, что namespace однозначно равен package/version.",
+          "changed_action_output": "Вместо немедленного слияния всех одинаковых namespace prefixes формировать provenance-preserving component map: удерживать исходные usage witnesses и допустимые package owners до разрешения конфликтов. Из разрешённого map собирать реальный release SBOM с точными component identities; unresolved membership остаётся явно unresolved. Это операция построения inventory, не новая подпись или рекомендация удалить library.",
+          "exact_delta_question": "Уменьшает ли witness-preserving mapping ошибки component/version attribution при shading, vendoring и split packages по сравнению с полным настроенным native процессом? ECT уже строит SBOM, а entity resolution уже известен; такая интеграция и её полезность условны. Отсутствие обсуждения этих случаев в статье не доказывает отсутствие готового решения.",
+          "consequential_choice": "Абстрагировать имя ради читаемости только после разрешения ownership либо раньше. Слишком раннее сжатие может стереть различие, слишком позднее — повысить стоимость review."
+        },
+        "independent_outcome_material_feasibility": "Авторы дают online benchmark/tool routes; здесь они не открывались и не приобретались, install/license readiness UNKNOWN. Нужны независимо известные package-content/build facts и выбранный release scope, а не consensus scanner как единственный oracle. Проверять правильные identities/versions и полноту по заявленному scope, отдельно issuer/subject acceptance. Один человек может исследовать ограниченный ecosystem subset и сделать adapter; получение ground truth — часть труда, а не основание отвергнуть тему.",
+        "full_cost_native_enough_falsifier": "Учитывать получение source/transitive packages, parsing, build facts, ручное сопоставление, review и сопровождение. Если native package/build inventory уже однозначно связывает доставленные компоненты и expert не ошибается дешевле, достаточно reuse. Если map теряет реальные компоненты или review дороже без выигрыша, гипотеза полезности не подтверждена.",
+        "nearest_retained_and_distance": "181/182 supply acceptance и 187/188 protected-release/API темы не закрывают component inventory. 182 verification проверял origin criterion конкретного release, не completeness SBOM. 070 identity механика — заимствованный generic core. Для DBeaver возможно только как отдельная tooling/release тема; SQL rewrites не дают provenance автоматически.",
+        "contribution_status": "Условная инженерная/эмпирическая работа; известный SBOM core, не новый proof происхождения и не заявка на новый алгоритм."
+      }
+    },
+    {
+      "id": "M203-SIMD-OPTIMIZATION-DISCOVERY",
+      "area": "Компиляторные оптимизации",
+      "paper_label": "Minotaur · OOPSLA2024/arxivv3",
+      "method_family": "LLVM cuts + символический синтез + refinement/cost",
+      "conditional_idea": "Строить пригодное семейство target rewrites/executables под общий deployment objective.",
+      "root_boundary": "Offlinecache/multiversioning известны; localcost не wholeworkload benefit, checker/семантика ограничены.",
+      "primary_url": "https://arxiv.org/html/2306.00229v3",
+      "source_card": {
+        "file": "evidence/203-supply-language-methods-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "M203-SIMD-OPTIMIZATION-DISCOVERY"
+      },
+      "opportunity": {
+        "id": "M203-SIMD-OPTIMIZATION-DISCOVERY",
+        "title": "Найти и перенести полезные оптимизации в компилятор и готовую программу",
+        "macro": "L108-COMPILERS-LANGUAGES-DSL — direct compiler subset, не создание всего языка",
+        "whole_job_and_artifact": "Разработчик компилятора улучшает генерацию кода для вычислительных приложений. Результат — пригодная реализация compiler optimization или специализированный executable, сохраняющий объявленную семантику и полезный на целевых машинах; не только более короткое IR.",
+        "paper": {
+          "title": "Minotaur: A SIMD-Oriented Synthesizing Superoptimizer",
+          "authors": "Zhengyang Liu, Stefan Mada, John Regehr",
+          "publication": "PACM Programming Languages 8, OOPSLA2, article326, октябрь2024; DOI10.1145/3689766.",
+          "read_version": "arXiv:2306.00229v3, 2 сентября2024; v1 31 мая2023. Случайно открытый v2(12 июля2023) прочитан как historical background, его integer-only scope и числа не смешаны с v3.",
+          "url": "https://arxiv.org/html/2306.00229v3"
+        },
+        "actual_mechanism": "Из LLVM function извлекаются loop-free cuts по data/control/memory dependencies; неизвестное становится free input. Синтез перечисляет concrete instructions с symbolic constants. Alive2 проверяет refinement/подбирает constants; LLVM-MCA выбирает более дешёвый вариант. Rewrite применяется и кешируется; есть native offline cache-infer. Это готовый search-and-transform механизм.",
+        "source_evidence_and_limits": "v3: depth experiment на 2386 C functions; в основном evaluation B=4. Авторы проверяли приложения и SPEC, сохраняют caveat bugs in semantics/extraction/checker/solver. Рассмотрены LLVM18 и две x86 машины. Loop-free refinement не независимая спецификация приложения; uOps estimate не end-to-end speed guarantee. Новые ISA и runtime compatibility здесь не проверялись.",
+        "complete_ready_alternative": "Полный LLVM optimization pipeline/PGO, Minotaur online или offline, Alive2, LLVM-MCA, профиль приложения, реальные benchmarks и adaptive compiler expert. Эксперт имеет те же hardware targets, objective, source/IR и время synthesis/measurement; может вручную выбирать cuts, проводить multiversioning/autotuning и внедрять найденные правила upstream. Не сравнивать только с одним -O3 без этих возможностей.",
+        "conditional_operation": {
+          "attributed_donors": "Cut extraction, partially symbolic synthesis, checked rewrites и offline cache — Minotaur. Различение deployable product configurations и их допустимых комбинаций — retained FeatureIDE/171; это известное whole core, не наша новая вариативность.",
+          "input": "Семейство computational programs/DSL-generated kernels, объявленные допустимые CPU/ISA targets и build variants, общий compile budget и independently stated deployment objective.",
+          "changed_action_output": "Строить семейство реально компилируемых вариантов: извлечённые cuts сохраняются с target applicability, synthesis ищет допустимые rewrites для разных targets, а native multiversioning/dispatch собирает доставляемую программу для заданного набора машин. Выбор версий производится по общему deployment objective и затратам, а не по единственному локальному uOps минимуму. Результат — вариант compiler recipe и executable family, не список быстрых snippets.",
+          "exact_delta_question": "Когда межмашинные различия достаточно велики, приносит ли семейный выбор проверенных rewrites больше пользы на целом workload, чем одинаковый бюджет независимой Minotaur/autotuning работы по target? Это условная инженерная/эмпирическая постановка; Minotaur cache/offline и native compiler multiversioning уже покрывают большую часть операции. Нельзя считать её новым методом только из-за нового objective.",
+          "consequential_choice": "Один переносимый бинарник, несколько target binaries или runtime dispatch. Дополнительные версии расходуют compile time, размер и проверку; допустимые target predicates должны быть независимы от измеренного speedup."
+        },
+        "independent_outcome_material_feasibility": "Статья называет FlexC, GMP, libYUV, SPEC и ссылки на инструменты; репозитории/лицензии/доступ к SPEC в этом цикле не проверены. Для one-person ВКР можно ограничиться открытыми приложениями и доступными targets; второй CPU или воспроизводимые measurement resources нужны явно. Refinement — oracle compiler semantics в поддержанной модели, application outputs/workload objective задаются отдельно. Проверяется полученная программа и whole-workload эффект, а не число найденных rewrites.",
+        "full_cost_native_enough_falsifier": "Считать cold/warm synthesis, cache population, compilation, code size, dispatch overhead, measurement и сопровождение instruction semantics. Если native Minotaur+PGO/multiversioning+эксперт с теми же facts уже получают тот же результат дешевле, reuse sufficient. Если локально дешёвые rewrites не дают whole-workload выигрыша либо версии слишком дороги, дополнительная family optimization не оправдана.",
+        "nearest_retained_and_distance": "LLVM/MLIR, Rosette/egg, Synantic и FeatureIDE уже retained. Это не 202 API consumer transition и не ещё один test-selector. 183 performance repair и 176 application data-path variants — смежные цели; здесь artifact — compiler/ISA-specific code-generation family. Для текущего Java/Calcite/DBeaver проекта перенос ограничен: LLVM semantics не SQL equivalence. Скорее самостоятельная compiler тема.",
+        "contribution_status": "Известная superoptimization основа; условный инженерный/эмпирический вклад. Новизна и полезность семейной постановки не установлены."
+      }
+    }
+  ],
+  "selected": false,
+  "ranked": false,
+  "runtime": false,
+  "root_review": "evidence/203-review-root.json",
+  "full_retained_map": "thesis-landscape-200.json"
+}

@@ -1,0 +1,223 @@
+{
+  "cycle": 147,
+  "kind": "six_task_contexts_and_complete_ready_comparators",
+  "cards": [
+    {
+      "id": "D147-CONSUMABLE-COMPACT-PARQUET",
+      "title": "Выгрузить данные компактно, сохранив нужный порядок и пригодность чтения",
+      "firsthand": {
+        "url": "https://github.com/duckdb/duckdb/issues/18984",
+        "title": "Parquet V2 delta encoding worsens compression by ~300%",
+        "created_at": "2025-09-13T12:00:38Z",
+        "updated_at": "2026-11-20T14:34:36Z",
+        "state_at_fetch": "open",
+        "read_scope": "Issue body и первые4из7 комментариев:3303980969,3311539003,3352505926,3380774860. Остальные комментарии, attachment, linked implementation/blog не читались.",
+        "actual_request": "Автор экспортирует колонку amount в ParquetV2 с Zstd и сообщает увеличение файла относительноV1. В ответ на сортировку объясняет: нельзя одновременно отсортировать все колонки, а нужный порядок может уже задаваться timestamps. Требуется подходящее encoding перед общим compressor, не произвольная перестановка данных.",
+        "reported_vs_verified": "Размеры и эксперименты — сообщения участников, не наши измерения. Комментатор сообщает выбор RLE_DICTIONARY в1.4.0 для исходного файла; это ограничивает актуальность исходного симптома, но не доказывает общий fix/current gap. Он отдельно подчёркивает tradeoff скорости и размера. Изменённый шумом dataset не эквивалентный повтор оригинала."
+      },
+      "ready_workflow": {
+        "url": "https://duckdb.org/docs/2.0/data/parquet/tips",
+        "read_scope": "Официальные2.0 LTS docs24–80: чтение/запись, row groups, files, sorting.",
+        "actual_operation": "Native COPY создаёт пригодные Parquet files; доступны row-group/file organization и сортировка по потребительскому filter key. Документация объясняет компромисс compression, memory, parallel scans и pruning. Не обещает оптимальную комбинацию для произвольного dataset.",
+        "same_info_expert": "Полный DuckDB reader/writer и специалист с теми же данными, версией, требованиями к ordering/consumer и workload; разрешены V1/V2, codecs/settings, metadata inspection и допустимый rewrite. Не только дефолтV2 как единственный baseline."
+      },
+      "operation": "Данные и заданные ограничения потребителя → выбрать и выполнить допустимый native export/rewrite, проверить чтение и стоимость → компактный совместимый dataset. Это пользовательская цель; универсальный autotuner в источнике не запрошен.",
+      "146_fit": "ALP полезен только для подходящих floating-point колонок и совместимого reader. В issue type INT64 и Parquet encoding: нельзя выдавать ALP за прямой fix или без проверки внедрять иной формат. Общий перенос — оценивать всю цепочку encoding+compression+consumer, а не один ratio.",
+      "possible_thesis": "Инженерный инструмент подготовки dataset либо эмпирическая работа о выборе доступного формата под несколько потребительских операций и явные ограничения. Core native workflow уже существует; отдельный algorithm не обязателен.",
+      "independent_outcome_cost_falsifier": "Заранее задать schema, bag/порядок где он нужен, значения и consumer queries. Проверить roundtrip и пригодность чтения; считать rewriteCPU/RAM/tempdisk/space/IO/read costs и selection effort на разных колонках/workloads. Если native эксперт завершает job не хуже, reuse достаточно; меньший файл ценой недопустимого порядка/типа не успех.",
+      "materials_unknown": "Исходный attachment объявлен, но не скачан; нет нашего независимо проверенного schema/data/consumer workload. Не выводить prevalence или текущий missing feature из одного исторического issue.",
+      "overlap": "Соседство131–134physical preparation и146ALP; новый firsthand constraint — конфликт сортировок/encoding+codec, не новая family по названию.",
+      "source_card_file": "evidence/147-storage-tasks-sol.json"
+    },
+    {
+      "id": "D147-REPLICATED-SEARCH-RESULT",
+      "title": "Получить допустимый поисковый результат при выбранной согласованности реплик",
+      "firsthand": {
+        "url": "https://github.com/qdrant/qdrant/issues/11502",
+        "title": "Majority read consistency drops valid sparse search results due to replica-local IDF score differences",
+        "created_at": "2026-11-12T03:25:55Z",
+        "updated_at": "2026-11-15T19:05:13Z",
+        "state_at_fetch": "open; labels bug/accepted",
+        "read_scope": "Body и оба комментария6821081441/6899662469; linked source/patch/test не читались.",
+        "actual_request": "ПользовательQdrant1.20 сообщает потерю sparse IDF search hits при majority, включая filter на один существующий document, и хочет сохранить корректные результаты при выбранной read consistency. Это не требование semantic relevance и не обычный вопрос ускорения ANN.",
+        "reported_vs_verified": "Self-hit цифры и replica observations — авторские сообщения, не rerun. Maintainer считает, что похоже на bug, отвергает сравнение replica-local versions и простое удаление score check; временно спрашивает о возможности consistency1. Другой участник предлагает общие IDF statistics с дополнительным roundtrip. Это proposal, не accepted implementation/fix; accepted label не merged patch."
+      },
+      "ready_workflow": {
+        "url": "https://qdrant.tech/documentation/scaling/distributed_deployment/",
+        "read_scope": "Официальные moving docs255–347: cluster bootstrap, peer visibility, cluster state и необходимость отдельно настроить replication/data placement; весь1066-line документ не аудитирован.",
+        "actual_operation": "Готовый Qdrant distributed workflow настраивает peers и размещение/репликацию, предоставляет cluster inspection. Включение cluster mode само по себе не реплицирует данные. Этот scope не доказывает отсутствие/наличие исправления sparse majority issue.",
+        "same_info_expert": "Полный native Qdrant deployment/query/diagnostic workflow+эксперт с теми же vectors, metadata, replica states, consistency requirement и возможностью проверять версии/конфигурацию. Consistency1 допустим только если independently supplied requirement позволяет ослабление; иначе это не равный успешный исход."
+      },
+      "operation": "Заданные данные, replica состояние и требования согласованности → настроить/диагностировать native distributed search и проверить результат без скрытого ослабления требования → пригодный search service либо воспроизводимый отклонённый результат с открытым defect. Собственная задача сопровождения шире одной proposed codefix.",
+      "146_fit": "ACORN — dense filtered ANN index, а здесь sparse scoring и cross-replica result reconciliation. Прямой перенос НЕ подтверждён; улучшение обхода graph не лечит agreement. Полезная связь только в раздельной проверке eligible population, retrieval quality и распределённой consistency.",
+      "possible_thesis": "Эмпирическое или инженерное сопровождение search consumer при разных native consistency/scoring configurations, с independently fixed expected results и видимыми tradeoffs. Не новый quorum algorithm, не автоматическое ослабление semantics и не доказанная рыночная потребность в новом UI.",
+      "independent_outcome_cost_falsifier": "Независимо задать допустимые replica states, score policy, filtered population и consistency contract; проверить ids и разрешённые расхождения отдельно от semantic relevance/latency. Self-hit не универсальный gold oracle: document может не быть nearest при данной метрике. Считать deployment/data preparation, synchronization/indexing, diagnostic effort, запросы/extra network rounds и retries. Если native workflow уже полностью решает job, reuse; результат полученный лишь ослаблением обязательной consistency не успех.",
+      "materials_unknown": "Body даёт steps и sample observations, но полный corpus/replica state/independent oracle не приложен в прочитанном scope. Рабочий reproducer, текущий fix и applicability на иных datasets неизвестны.",
+      "overlap": "Distributed reliability и search consumer, соседство079/136recovery и146search; не sanitizedrepro/DBwait/ANNrecall по переименованию.",
+      "source_card_file": "evidence/147-storage-tasks-sol.json"
+    },
+    {
+      "id": "T147-CONSUMER-READABLE-CHANGE-EVENTS",
+      "title": "Доставить изменение данных в форме, которую действительно использует получатель",
+      "firsthand_task": {
+        "url": "https://github.com/feldera/feldera/issues/7750",
+        "title": "[connectors] Debezium JSON output loses the deleted row for Kafka Connect consumers",
+        "actor": "mihaibudiu: непосредственный developer/practitioner report при работе с connector; не независимое исследование клиентов или распространённости проблемы.",
+        "dates_and_status": {
+          "created_at": "2026-10-30T19:39:00Z",
+          "updated_at": "2026-11-05T08:35:11Z",
+          "state": "closed",
+          "state_reason": "completed",
+          "closed_at": "2026-11-05T08:35:11Z",
+          "fetched_on": "2026-11-22"
+        },
+        "actual_read_scope": "GitHub connector: полное body и обе comments. Указанные в body code/test links и issue7723 не открывались; patch/commit/fixture не проверялись.",
+        "reported_action_and_problem": "Автор хочет, чтобы Kafka Connect consumer получил старую строку удаления. По report, Feldera JSON payload содержит before, но schema объявляет только after/op, поэтому schema-aware conversion теряет before. Это отличается от проверки сырого JSON.",
+        "reported_boundary": "В body отдельно указано: JDBC sink, удаляющий по record key, и reader сырого JSON не имеют того же эффекта. Потребители старых полей из value затронуты. Исходные версии в примере — Feldera v0.372.0 links и Kafka Connect JsonConverter3.9.0.",
+        "response_and_truth_boundary": "Две comments говорят о назначении ответственных и low priority. Текущая metadata completed не является прочитанным доказательством исправления. Приведённый автором Java результат — source observation, не наш runtime и не подтверждение всех consumers.",
+        "comment_urls": [
+          "https://github.com/feldera/feldera/issues/7750#issuecomment-6532078477",
+          "https://github.com/feldera/feldera/issues/7750#issuecomment-6532569024"
+        ]
+      },
+      "ready_workflow": {
+        "url": "https://raw.githubusercontent.com/debezium/debezium/main/documentation/modules/ROOT/pages/transformations/event-flattening.adoc",
+        "title": "Debezium New Record State Extraction, official documentation source",
+        "version_boundary": "Mutable main прочитан 2026-11-22; commit/release не закреплён. Published stable page дала403. Не объявляется тождество main и установленного stable или исправление Feldera.",
+        "actual_read_scope": "Полный полученный documentation file319lines, особенно18–25,46–158 и234–248: downstream purpose, envelope, placement на source/sink, explicit delete/tombstone configuration.",
+        "native_operation": "Готовый SMT можно настроить у source или sink. Sink-side размещение сохраняет исходный envelope в Kafka. Explicit rewrite преобразует before удаления в плоские поля и __deleted marker; есть отдельные tombstone modes и добавление metadata. Output формат выбирается по потребителю, а не только по удобству producer.",
+        "limits": "SMT предполагает пригодное исходное change event. Он не восстанавливает before, уже потерянный при типизированном преобразовании schema. Нельзя незаметно заменить tombstone marker на прикладное удаление: требование получателя задаётся отдельно.",
+        "whole_ready_comparator": "Полный настроенный native producer/connector → Kafka envelope/schema → Kafka Connect converter → выбранный SMT → target consumer, плюс эксперт и end-to-end проверки. Доступ к тем же версиям, keys, schemas, sequence и expected target state обязателен. Это сильнее одного JSON-preview; native pipeline может полностью покрыть задачу."
+      },
+      "finished_operation": {
+        "input": "Договорённый поток create/update/delete, schema/key и явно заданный способ обработки изменений конкретным потребителем.",
+        "action": "Согласовать формат producer и типизированного consumer, настроить native conversion/SMT на подходящей стороне, применить последовательность к target и проверить содержимое.",
+        "output": "Пригодный consumer pipeline/config и реально обновляемое целевое состояние, включая требуемые старые поля, если потребитель их использует."
+      },
+      "fit_to_146": "DBSP может корректно вычислить удаление relation, но это не гарантирует его перенос через envelope/schema/consumer. SASE temporal pattern здесь не требуется. Это прямой consumer-end работы L108-STREAM-INCREMENTAL, рядом с 050/051 application contracts; исходный request не про общий новый compiler.",
+      "authored_broad_thesis_possibility": {
+        "status": "AUTHORED, UNEXECUTED; engineering/empirical/corpus или reuse, научная новизна не установлена.",
+        "job_and_artifact": "Исследовать завершённый перенос непрерывного data product между разными классами получателей: исполнимый native проект и независимая оценка того, сохраняется ли intended update/delete effect после сериализации и применения. Это широкая задача change-delivery interoperability, не patch одного schema field.",
+        "native_fully_sufficient": "Если поддерживаемые producer schema, native converter/SMT и выбранный sink уже дают весь требуемый результат, дополнительный adapter не нужен. Сам issue не доказывает спрос на отдельный продукт.",
+        "independent_outcome": "До исполнения фиксировать logical update sequence и expected consumer state/required change fields; отдельно проверить raw envelope, typed converted record и конечное применение. Наблюдённый output не становится oracle. Controlled author tasks с фиксированными expectations допустимы.",
+        "full_cost_and_falsifier": "Учитывать настройку, schema/version compatibility, storage/network envelope overhead, replay/recovery, validation и поддержку. Если полный native+expert с той же информацией не хуже по correct completed transfers и полной цене, новая инженерная надстройка не улучшает задачу. Correct decoding не доказывает exactly-once или business meaning."
+      },
+      "materials_and_unknowns": "Body даёт SQL/config fragments и сокращённый message example; сокращённое не выдаётся за полный executable fixture. Не получены полный deployment, все версии, source dataset, target consumer setup, accepted patch/tests. Private data не нужны для заранее заданных controlled integration tasks.",
+      "project_distance": "SQL/data-adjacent либо самостоятельная integration/testing ВКР. Текущий RelNode проект не предоставляет Kafka runtime, format consumer или target-state evaluator.",
+      "source_card_file": "evidence/147-stream-tasks-sol.json"
+    },
+    {
+      "id": "T147-FINAL-SESSION-DELIVERY",
+      "title": "Получить завершённые пользовательские сессии, когда поток замолчал",
+      "firsthand_task": {
+        "url": "https://github.com/confluentinc/ksql/issues/9760",
+        "title": "Force emit single-event session in Session window with emit final after grace period expires",
+        "actor": "lightsailpro напрямую описывает свои события и downstream workload; дополнительные commenters сообщают похожий контекст. Это task demand, не наблюдение нашей системы или текущей версии.",
+        "dates_and_status": {
+          "created_at": "2023-01-11T18:56:05Z",
+          "updated_at": "2023-07-06T14:31:18Z",
+          "state": "open",
+          "closed_at": null,
+          "fetched_on": "2026-11-22"
+        },
+        "actual_read_scope": "GitHub connector: полное body и все7comments. Linked docs в comments отдельно не открывались; ни code, ни fixes, ни другие issues не исследовались.",
+        "reported_action_and_problem": "В ksql0.28 автор sessionizes события с gap15min/grace10min и EMIT FINAL. Для single-event sessions он не получает завершённый результат без следующего события, которое может не прийти. EMIT CHANGES перегружает его downstream промежуточными версиями.",
+        "response": "Commenter объясняет stream-time и предлагает heartbeats; suhas-satish подтверждает объяснение и исторически пишет, что изменения нет в roadmap. Другой commenter отмечает сложности heartbeat для keyed/kafka-connect ingestion; BPerry24 описывает свою такую же задачу и просит яснее документацию, затем обещает изучить workaround.",
+        "truth_boundary": "Прочитано реальное требование final-result delivery и обсуждение вариантов. Нет подтверждения принятого workaround, нового deployment или актуальной ошибки; open status старой issue не доказывает нынешний пробел. Event-time progress и желаемый wall-clock deadline нельзя отождествлять.",
+        "comment_read_ids": [
+          1380021945,
+          1382176785,
+          1456332057,
+          1591930405,
+          1622381100,
+          1622564996,
+          1623788382
+        ]
+      },
+      "ready_workflow": {
+        "url": "https://docs.confluent.io/platform/current/ksqldb/concepts/time-and-windows-in-ksqldb-queries.html",
+        "title": "Time and Windows in ksqlDB for Confluent Platform",
+        "version_boundary": "Current documentation URL, Last updated Aug10,2026; точная deployed version не проверена. Документ не доказывает поведение reporter version0.28 или сегодняшнее исправление.",
+        "actual_read_scope": "Основной текст lines9–280: time semantics, timestamp configuration, session windows, grace, emission/retention, SQL examples и EMIT FINAL. Навигационные install/deployment links не открывались.",
+        "native_operation": "Настроить источник времени и ключ, выбрать session/window aggregation, grace и emission; native EMIT FINAL подавляет промежуточные результаты до закрытия окна. Stream-time определяется максимальным timestamp обработанных records. Документ показывает полные SQL examples windowed aggregation и поясняет consumer без updates.",
+        "limits": "Прочитанная страница не устанавливает гарантированное wall-clock завершение при отсутствии входа. Grace — не независимый timer. Heartbeat из issue является предложением, а не доказанным решением для всех keys/partitions. UDF текущего времени не автоматически scheduling/closure contract.",
+        "whole_ready_comparator": "Полный ksqlDB/Kafka workflow с экспертом: согласованная time semantics, native session/grace/EMIT FINAL, downstream consumer и проверенный progress mechanism, если он допустим. Разрешён также полный известный Flink/stateful workflow с явной time/late policy; capability из146 не выдаётся за уже реализованную замену session job."
+      },
+      "finished_operation": {
+        "input": "Keyed activity records и независимо согласованное определение сессии, допустимого опоздания, момента публикации и поведения после финализации.",
+        "action": "Построить native session pipeline, явно выбрать способ продвижения времени и применение final output; проверить и тихие периоды, и delayed/replayed records.",
+        "output": "Поток завершённых сессий, пригодный для ограниченного downstream, с предсказуемым правилом публикации и судьбой позднего изменения."
+      },
+      "fit_to_146": "SASE/FlinkCEP релевантны state, time и episode construction, но sessionization не тождественна произвольному CEP pattern. В146 FlinkCEP late data после watermark не участвует в matching; это не готовая гарантия исправляемых session finals. DBSP поддерживает изменения результата, но не выбирает time-completion policy за пользователя.",
+      "authored_broad_thesis_possibility": {
+        "status": "AUTHORED, UNEXECUTED; возможна инженерная или эмпирическая ВКР, не новый watermark/CEP algorithm.",
+        "job_and_artifact": "Разработка и сравнение законченных session-result workflows для потребителей с разными возможностями исправлений: исполнимый pipeline + receiver и исследование trade-off между завершённым действием, ожиданием и поздним пересмотром. Смысл задачи — downstream operation, не отдельная опция timeout.",
+        "native_fully_sufficient": "При непрерывном входе или уже согласованном native progress policy и consumer, принимающем updates, обычный native workflow может быть полностью достаточен. Дополнительный authoring инструмент не обязателен.",
+        "independent_outcome": "Заранее зафиксировать session membership, разрешённые revisions, логическое время и deadline в выбранной шкале; проверить output и завершённое действие receiver. Молчание источника само не доказывает полноту. Controlled tasks с независимо установленной политикой допустимы, даже если нет production traces.",
+        "full_cost_and_falsifier": "Считать настройку времени/keys, heartbeat или watermark generation, state/buffering, replay/restart, late reconciliation, receiver throughput и время ожидания. Если full native+expert даёт ту же корректную завершённую работу с не большей общей ценой, отдельная надстройка не нужна. Политика, ускорившая финал ценой запрещённых пропусков/revisions, не считается успехом."
+      },
+      "materials_and_unknowns": "В body есть settings и version, но нет полного event trace, key/partition layout, deployment/consumer или независимо ожидаемых session outputs. Comments содержат реальные constraints и предложения, не подтверждённый результат принятия. Новый корпус или fixture не создавался.",
+      "project_distance": "Самостоятельная stream/data application или эмпирическая systems ВКР. SQL-представление знакомо текущему проекту, однако event-time runtime и receiver в нём не установлены. Это не DB wait, human wait или report-period readiness под новым именем.",
+      "source_card_file": "evidence/147-stream-tasks-sol.json"
+    },
+    {
+      "id": "Q147-REDISCOVER-LIVE-SERVICE",
+      "source": {
+        "url": "https://mojdigital.blog.gov.uk/2026/03/18/what-we-learned-from-revisiting-a-live-service/",
+        "speakers": "Emma Nicol и Amy Laurence, Justice Digital; first-person practitioner field account.",
+        "date_status": "Опубликовано18March2026; public retrospective, не issue с verifiedfix/current service audit.",
+        "read_scope": "Full substantive14–55; изображения/linked materials не открывались.",
+        "actual_experience": "Перед planned major service change команда обнаружила, что накопленные research материалы не показывают, какие needs уже закрыты и что актуально. Сочетала history review, новые разговоры/journey work, коллективное обсуждение и приоритизацию; после6weeks получила более ясный набор возможностей.",
+        "completed_output": "Согласованный backlog/opportunity direction и реалистичный разговор с programme team перед дальнейшей реализацией; не утверждение, что вся реформа или service change завершены.",
+        "fit_limit": "Это rediscovery существующего сервиса ДО новых изменений, не discovery до первого-ever implementation. Reported alignment — practitioner interpretation, не controlled effect или доказанная полнота требований."
+      },
+      "ready_workflow": {
+        "url": "https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works",
+        "kind_date": "Official Service Manual, published2016-08-04,lastupdated2021-06-21; current page read2026-11-22.",
+        "read_scope": "72–175: goal/problem/constraints/research/sharing/team/finish decision; dates184–207.",
+        "whole_workflow": "Проверить исходное решение как постановку проблемы → исследовать users/context/hard-soft constraints → согласовать scope и варианты → решить продолжать ли alpha. Прекратить работу — допустимый результат. Это полноценный ready process, не один template или software feature.",
+        "limits": "Guidance не comparative efficacy trial; owner policy/реальные user findings не выводятся автоматически. No installed tool premise."
+      },
+      "operation": "Исторические needs/assumptions и новые обстоятельства → проверить актуальность через fresh user research и совместно переформулировать pain points → выбранные проблемы/приоритеты для следующей фазы.",
+      "possible_thesis": "Эмпирическое исследование пересмотра постановки на живом продукте либо domain integration ready discovery; измерять качество нового problem brief и последующую выполнимость, не объём архива. Это authored proposal, source не просит новую систему.",
+      "baseline": "Полная multidisciplinary discovery team с теми же историческими материалами, доступом к пользователям и временем; native workshops/journey maps/обычные research tools разрешены.",
+      "independent_outcome_falsifier": "Независимо проверять, отражает ли brief актуальные подтверждённые user tasks/constraints и позволяет ли выбрать следующий шаг. Отдельно stakeholder agreement. Если native процесс достаточен или новый слой только увеличивает archive review, reuse/null result.",
+      "costs_unknowns": "Учитывать history triage, свежий research, рабочую среду, участие пользователей, synthesis и programme negotiation. Raw research/independent labels не опубликованы; опубликованный account — task grounding, не runnable corpus. Не требовать private data для допустимости controlled задачи.",
+      "146_fit": "Example Mapping полезен при уточнении конкретных stories, но не заменяет получение новых наблюдений. KAOS не выводит актуальные needs из старого архива. G16/legacy context известны; не новая family.",
+      "source_card_file": "evidence/147-requirements-tasks-sol.json"
+    },
+    {
+      "id": "Q147-CROSS-SERVICE-OBLIGATIONS",
+      "source": {
+        "url": "https://technology.blog.gov.uk/2016/02/08/the-role-of-an-architect-in-discovery/",
+        "speaker": "James Stewart, first-person GDS practitioner reflection о discovery projects2015.",
+        "date_status": "8February2016; исторический опыт, не current architecture/process claim.",
+        "read_scope": "13–55 substantive; linked projects/maps не открывались.",
+        "actual_experience": "После серии discoveries команда обсуждает неясную роль архитектора: локально ненужный компонент может обслуживать другие services; legacy data/interfaces и contractual constraints меняют допустимые варианты.",
+        "example_boundary": "Пример case-management component — авторская practitioner иллюстрация проблемы; это не конкретный независимо наблюдённый outage или закрытый project case.",
+        "completed_output": "Понятые cross-service обязательства/ограничения и следующий alpha scope/team capabilities, прежде чем выбирать замену технологии. Не выполненная миграция."
+      },
+      "ready_workflow": {
+        "url": "https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works",
+        "kind_date": "Official Service Manual, published2016-08-04,lastupdated2021-06-21; current page read2026-11-22.",
+        "read_scope": "72–175: goal/problem/constraints/research/sharing/team/finish decision; dates184–207.",
+        "whole_workflow": "Проверить исходное решение как постановку проблемы → исследовать users/context/hard-soft constraints → согласовать scope и варианты → решить продолжать ли alpha. Прекратить работу — допустимый результат. Это полноценный ready process, не один template или software feature.",
+        "limits": "Guidance не comparative efficacy trial; owner policy/реальные user findings не выводятся автоматически. No installed tool premise."
+      },
+      "operation": "Предполагаемая замена/удаление компонента плюс организационный контекст → архитектурное discovery с потребителями/operations/commercial expertise → постановка, учитывающая внешние обязанности и допустимые направления проверки.",
+      "possible_thesis": "Корпус/эмпирика постановок изменений, где локальный redesign конфликтует с нуждами других consumers; результат — проверенный problem/options brief, не автоматический dependency graph или API migration. Source illustrated constraint motivates topic, не demand на proposed tool.",
+      "baseline": "Полный service discovery + опытный architect/operations/domain stakeholders с теми же фактическими интерфейсами, контрактами и правом выяснять неясное. Code lineage и interviews доступны одинаково.",
+      "independent_outcome_falsifier": "В controlled author-fixed tasks внешние obligations фиксируются независимо; проверять, не исключает ли итоговая постановка обязательный consumer outcome. Нельзя угадать обязанность только из call frequency. Если ready expert process уже раскрывает их дешевле, tool unnecessary.",
+      "costs_unknowns": "Цена boundary mapping, stakeholders, legacy investigation и commercial constraints; raw cases/interface contracts не приложены. Current materials — general practitioner account, не executable fixture/causal study.",
+      "146_fit": "KAOS goal/responsibility/obstacle модель может организовать supplied obligations; не создаёт их фактического знания. Example Mapping может уточнять concrete scope, не substitute cross-organisation discovery. Overlap145G16 иG09legacy/handoff честный.",
+      "source_card_file": "evidence/147-requirements-tasks-sol.json"
+    }
+  ],
+  "root_review": "evidence/147-task-fit-root.json",
+  "root_primary_reading": "evidence/147-primary-reading-root.json",
+  "full_landscape": "thesis-landscape-145.json",
+  "method_donors": "primary-method-breadth-146.json",
+  "selected": false,
+  "ranked": false,
+  "new_domain_runtime": false
+}

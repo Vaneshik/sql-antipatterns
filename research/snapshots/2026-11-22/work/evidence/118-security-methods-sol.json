@@ -1,0 +1,58 @@
+{
+  "id": "118-SECURITY-METHODS-SOL",
+  "date": "2026-11-22",
+  "scope": "Два разных completedoperations: найти repo-level candidatevulnerabilitypaths; получить и проверить candidatepatch из crashcontext. Read-onlypaperresearch, не сканирование/атака/repairrun.",
+  "dedup": "Targetedrg IRIS/CodeQL/LLMstaticanalysis/SAN2PATCH/repairterms вsources/evidence передвыбором не дал substantivepriorhit. Общиеprogramrepair/fixmining/semanticpatch/SASTtooladoption известны112; новые papers не объявляются новыми family/algorithms.",
+  "cards": [
+    {
+      "id": "S118-SPEC-TO-SECURITY-PATH",
+      "title": "Дополнить модель анализа приложения и получить проверяемые кандидаты проблемных путей",
+      "primary": {
+        "url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/582d4e27fa24168f3af1f4582655034b-Paper-Conference.pdf",
+        "title": "IRIS: LLM-Assisted Static Analysis for Detecting Security Vulnerabilities",
+        "authors": "ZiyangLi,SaikatDutta,MayurNaik",
+        "publication": "PublisherPDFheader:publishedconferencepaperICLR2025; not2026.",
+        "actual_read_scope": "Header/Fig1;§3.1–3.4 lines321–499;§3.5opening501–503;§4curation/Fig5 and§5.1/Table1selected644–695. Appendixfindsnippets not fullappendixaudit.",
+        "source_facts": "IRIS extracts external API/internal parameter candidates, uses LLMs to infer source/sink specifications, runs CodeQL taint analysis and contextually triages paths. Specification inference here does not infer sanitizers. Figure1 illustrates a request-to-resource path. Evaluation:120Java vulnerabilities, fourCWEclasses;GPT-4 detects55 versus CodeQL27. Table1AvgFDR84.82% versus90.03% uses a coarse patched-location proxy; unknown true findings can count false. Smaller models do not uniformly improve FDR. No same-information expert-custom-specification comparison is established.",
+        "availability": "Paper advertises publiccode/dataset; repository/license/setup not inspected here. API/model/build readiness unknown under currentCodex-only constraint."
+      },
+      "input_action_output": {
+        "input": "Разрешённый Javaрепозиторий, конкретный класс уязвимостей, извлечённые programfacts/APIcontext и исходные taintspecs.",
+        "action": "Создать дополнительные явные model/specificationcandidates, использовать готовый interproceduralanalysis для поиска путей и затем разобрать context.",
+        "output": "Candidatepaths с explanations для дальнейшей проверки; не исправленное приложение и не доказанный exploit."
+      },
+      "source_vs_authored_example": "Request→resourcepath — sourcefigureillustration, не наш observedincident. AUTHOREDtransfer: authorcontrolledframeworkadapter помогает специалисту создать/review taintmodels для API, затем запускается обычный SASTworkflow; ничего не создано/неисполнено.",
+      "whole_ready_expert_baseline": "CodeQL/подходящийSAST+экспертные customsource/sink/sanitizerspecs+тот же repo/API/docs/context+обычныйtriage и независимые проверки. SourcebuiltinCodeQL comparison слабее этого same-info wholeworkflow; самpaper не закрывает его.",
+      "assumptions_limits": "Taintroleproposal не авторитетное определение inputtrust; staticpath не feasibility/exploit/productionexposure. Unreadmanualsamplepotentialattacks не подтверждённые exploits. Ошибочно отфильтрованныйpath может скрыть проблему. Modelcapability/coverage влияют; нельзя обещать securityguarantee.",
+      "possible_thesis_transfer": "ВКР об авторстве/проверке спецификаций для developeranalysis либо эмпирике augmentationwholeworkflow: специалист получает редактируемую модель, а не только ответLLM. Engineering/reusehypothesis, не новый taintalgorithm.",
+      "native_fully_sufficient": "Поддерживаемый framework/API уже имеет точные native/models и подходящие queries; экспертный SASTworkflow даёт те же кандидаты безLLM.",
+      "distance_fit": "Standaloneapplicationsecurity/devtool; currentSQLplugin optionalreferenceUI, не входнойsecuritymodel.112toolmaintenance/108migration соседствуют; SQLintent/privacy/authorization не сводятся кtaint."
+    },
+    {
+      "id": "S118-LOG-TO-CANDIDATE-PATCH",
+      "title": "От наблюдаемого сбоя к проверяемому исправлению",
+      "primary": {
+        "url": "https://www.usenix.org/system/files/usenixsecurity25-kim-youngjoon.pdf",
+        "title": "Logs In, Patches Out: Automated Vulnerability Repair via Tree-of-Thought LLM Analysis",
+        "authors": "YoungjoonKim,SungukShin,HyoungshickKim,JiwonYoon",
+        "publication": "Officialproceedingsfrontmatter:34thUSENIXSecurity,13–15August2025.",
+        "actual_read_scope": "Header;Figure6/§3.1 lines317–371;§3.4selected566–628;§4setup/validation629–673;§4.4/Table4 997–1034. No fullprompt/treealgorithm/artifactaudit.",
+        "source_facts": "SAN2PATCH generates candidates from sanitizer logs/source through comprehension, localization, strategy and patch stages, with AST/function context retrieval. End-to-end validation additionally requires PoC input, build/execution instructions and functionality tests. Evaluation uses39reproducible VulnLoc cases after four exclusions, plus27SAN2VULN cases. Validation builds, replays originalPoC and uses available project tests;Table4separates vulnerability-test passing candidates from manually validated final successes. Figure5illustrates a libxml2boundscheck patch.",
+        "availability": "ImplementedPython/modelAPIpipeline reported; currentartifact/license/providercompatibility/installability not inspected. No localpatch/build/testorPoCexecution."
+      },
+      "input_action_output": {
+        "input": "Разрешённый failingprogram/source, sanitizercontext и отдельно предоставленные validationmaterials/expectedbehavior.",
+        "action": "Построить несколько кандидатных изменений с контекстом, затем применить обычный build/repro/regressionvalidation и отказаться от непрошедших.",
+        "output": "Candidatepatch с конкретными testresults/ограничениями; не универсально доказанное исправление."
+      },
+      "source_vs_authored_example": "Libxml2boundscheck — paperworkedexample, не нашаавторскаяправка. AUTHOREDtransfer: repairassistant собирает контекст диагностического сообщения и выпускает reviewablepatch с независимыми regressionchecks; сам известный repairworkflow может полностью покрыть задачу.",
+      "whole_ready_expert_baseline": "Специалист/готовыйAPR с теми же source/logs/PoC/build/tests/domainknowledge и правом на multiplecandidates; полноценные debugger/sanitizer/review/regressiontools. Учитывать получение logs/fixtures/tests, environment, candidate/reviewcost, а не только prompttime.",
+      "assumptions_limits": "Фраза logs/sourceonly относится к generation, не wholepipeline. Crashdisappearance не functionalitypreservation/securityproof; availabletests неполны, developerpatchagreement не единственная correctness. Sourceinferenceofintent не ownercontract. Никакой проверки реальных систем/атак не производилось.",
+      "possible_thesis_transfer": "Engineering/empiricalВКР о complete repairpackages и качестве независимо проверенных изменений, либо corpusзадач при заданном поведении. Не переименовывать treeprompting или testfeedback в новое изобретение.",
+      "native_fully_sufficient": "Небольшой понятный сбой с готовым testcase/regressions исправляется обычным expertworkflow быстрее; новый orchestrator не нужен.",
+      "distance_fit": "Standaloneprogramrepair/security; SQLanalyzer может дать sourceanchors/diff какasset, но sanitizer/sourcebuild/ownerbehaviorcontracts дополнительные.112finiteSQLне securitypatchbenchmark;110testauthoring overlap отдельно."
+    }
+  ],
+  "comparison_boundary": "Paperreportedbenchmarks не наша reproduction/humanbenefit или текущая потребность. Два outputsразличаются: candidatepathreport и candidatepatch. Strongwholecomparators разрешены; globalnovelty не установлена, победителя нет.",
+  "stop": "No install/runtime/scans/attacks/private/outreach/fullcodeaudit/artifactchain/prototype/shared maps/state/report edits/winner."
+}

@@ -1,0 +1,116 @@
+{
+  "id": "030-BREADTH-LIFECYCLE",
+  "at": "2026-11-22T01:50:47.231537+00:00",
+  "status": "four_distinct_lifecycle_RQs_no_winner",
+  "scope_anchor": "CurrentREADME:singleSQLRelNodeDBeaverdiagnostic/fixesforPostgreSQL. Thesearepossiblelifecycleintegrations,notautomaticthesisscopeoverhaul.",
+  "directions": [
+    {
+      "id": "L30-MIGRATIONS",
+      "stage": "Изменение схемы и выпуск приложения",
+      "developer_problem": "Новая схема совместима с новым SQL, но ломает ещё работающую версию приложения или меняет интерфейс его запросов.",
+      "research_question": "Можно ли до миграции показать конкретный набор затронутых запросов и тип риска: binding/error, output shape/type или изменение допустимых данных?",
+      "idea_adaptation": "Связать два снимка схемы с корпусом запросов двух release-версий; показывать blast radius и безопасный порядок deploy. RelNode/schema analysis — один слой отчёта, не универсальный migration verifier.",
+      "scope": "AdjacentCI/releaseintegration;requiresversionedquery/schemahistory,beyondcurrentonequeryDBeaveraction.",
+      "primary_sources": [
+        {
+          "url": "https://docs.sqlc.dev/en/v1.31.1/howto/verify.html",
+          "read_scope": "Entire81-linepage;exampleDDL/query/addcreated_atambiguity;expectedworkflow/authentication/tagselection",
+          "source_observation": "sqlc verify checks previously pushed queries against a changed schema; documented example adds a same-named column and makes old ORDER BY ambiguous. It uses sqlc Cloud and tagged schema/query uploads. This is documented behavior, not reproduced here."
+        },
+        {
+          "url": "https://docs.sqlc.dev/en/latest/howto/ci-cd.html",
+          "read_scope": "ShortCI/CDworkflowpage:diff/vet/verify/push",
+          "source_observation": "Existing CI commands distinguish generated-code drift, lint and prior-query compatibility. Wrapper alone is not new research."
+        }
+      ],
+      "data_available": "Small exactDDL/query/changeexample inofficialdocs;local024showsprovenancefailureandoutputarityrisk. Publicrelease-alignedschema/querytestcorpusnotestablished. sqlc repositorysearchpins3ad8b20fb02b5bea81591b673da0758b8685d951 examples, butfullclosurewasnotfetched.",
+      "strong_baseline": "Localprepare/typecheckofoldqueriesonnewschemaandstandardmigrationchecklist;sqlcverifyworkflowforitsdeclaredscope. Noadvantagemanufacturedbyignoringexistingchecks.",
+      "smallest_falsifiable_evaluation": "Inventory6versionedmigration/querypairswithknownexpectedcompatibility. Compareaffected-querysetandriskclassificationtobinding/typecheck+manualchecklist;stopifonlyrenames/bindingerrorsalreadycaughtorhistoryunavailable. Noexecutionnow.",
+      "nonclaims": "No cloud push/upload/auth, migration/DBexecution, currentcodebug, oruniversalcompatibilityproof."
+    },
+    {
+      "id": "L30-QUERY-REVIEW",
+      "stage": "Review изменения SQL/model в pull request",
+      "developer_problem": "Текстовый diff не показывает, какие строки/колонки и downstream-модели реально изменятся и какие изменения намеренные.",
+      "research_question": "Помогает ли сочетание логического change summary, явного change intent и ограниченного data diff выбрать нужные regression checks при review?",
+      "idea_adaptation": "Разделить schema/interface delta, row-selection/value delta и downstream impact. Предлагать review evidence и тесты, а не переписывать запрос автоматически или считать afterSQL истиной.",
+      "scope": "Adjacentquery-version/model-DAGreview;reusesplananalysisbutneedsbefore/afterversionedinputs.",
+      "primary_sources": [
+        {
+          "url": "https://sqlmesh.readthedocs.io/en/stable/concepts/plans/",
+          "read_scope": "Plans/createflow197-233;breaking/nonbreaking/forwardonlycategories",
+          "source_observation": "SQLMesh plans list direct and indirect model changes and categorize downstream recomputation; WHERE changes are a documented breaking example."
+        },
+        {
+          "url": "https://sqlmesh.readthedocs.io/en/stable/guides/tablediff/",
+          "read_scope": "Schema/rowdiff172-182;quickstartexample187-236;grainchecks322-376",
+          "source_observation": "Table diff compares existing model/table versions, schema and row values, using join keys/grain; duplicate or NULL grain makes interpretation problematic. This is data comparison, not universal SQL equivalence."
+        }
+      ],
+      "data_available": "Officialquickstartmodelchangesandtable_diffexamples;current024publicpairsdemonstratewhyhistoricalcontext/afterSQLcannotbesilenttruth. RealPRintentandmatchedsnapshotsstillmissing.",
+      "strong_baseline": "SQLMeshplan+table_diffandplainSQL/ASTdiffwithsamebefore/after/data;manualreviewchecklist.",
+      "smallest_falsifiable_evaluation": "SixPR/modelchangesacrossfilter,projection,type,aggregationfamilieswithdeclaredintent;comparewhichchecks/reviewdecisionsareactionablebeyondexistingplan/data-diff. RetainUNKNOWNintentandsnapshotmismatch;noassumednewmethod.",
+      "nonclaims": "NoSQLMeshplanapplication, DBtablecreation/datareads, neweditIRengineorobservedreview-timebenefit."
+    },
+    {
+      "id": "L30-CI-ADEQUACY",
+      "stage": "Regression tests в CI",
+      "developer_problem": "SQL-тесты проходят на обычных данных, но не содержат NULL, дубликатов, пустых групп или пограничных дат, способных обнаружить ошибку.",
+      "research_question": "Может ли analyzer находить недостающие semantic test situations и предлагать regression fixtures полезнее фиксированного corner-case checklist?",
+      "idea_adaptation": "Связать известные query-pattern risks с недостающим видом входных данных; экспортировать test suggestion в существующий dbt/SQLMesh workflow. Не строить новую test platform и не выдавать генерацию данных за oracle намерения.",
+      "scope": "Closetocurrentanalyzer/evaluationcomponent;headlessCIexportisanadditionalinterface.",
+      "primary_sources": [
+        {
+          "url": "https://sqlmesh.readthedocs.io/en/stable/concepts/tests/",
+          "read_scope": "Testing249-256;model/YAMLexample261-335;CTEexample336-423",
+          "source_observation": "SQLMesh tests supply model inputs and expected query/CTE outputs in YAML; they can run in CI or when a plan is created."
+        },
+        {
+          "url": "https://docs.getdbt.com/docs/build/unit-tests",
+          "read_scope": "Unit-testdefinition/prerequisites119-150;platform/localexecutioncaveats175-190readbutnotusedasPGsupportclaim",
+          "source_observation": "dbt unit tests use static model inputs; docs recommend complex logic cases and list feature/platform limits. No blanket portability or PostgreSQL-local-run support inferred."
+        }
+      ],
+      "data_available": "Officialsmallmodel/YAMLfixtureexamplesandcurrent026source-regressioncases. Independentrealtestsuites/buggyqueryvariantsnotcollected. FreshXData/scopedmutationpriorartisrecordedin030-breadth-methods.json.",
+      "strong_baseline": "Existingdbt/SQLMeshtestsplusfixedNULL/duplicate/empty/boundarychecklist;targetedmutationtoolswherefragmentfits.",
+      "smallest_falsifiable_evaluation": "Fourmodel/testfixtureswithfrozenbugclasses;askwhethermissing-inputsuggestionskillpreviouslysurvivingsemanticmutantsatthesamefixturebudget. Ifchecklistalreadycoversallornon-equivalentintentassumed,additionalvalueunshown. Evaluationproposalonly.",
+      "nonclaims": "NoCIrun,newmutantgenerator,testdataDBexecutionorprecision/coverageclaim."
+    },
+    {
+      "id": "L30-PRODUCTION",
+      "stage": "Инцидент и выбор SQL для исследования",
+      "developer_problem": "Самый дорогой statement на сервере не всегда определяет пользовательскую задержку, а множество lint warnings отвлекает от фактической причины.",
+      "research_question": "Помогает ли связь SQL advice с request/owner/release context выбрать более полезное вмешательство, чем сортировка по total execution time?",
+      "idea_adaptation": "Связать существующие предупреждения с обезличенным workload window, client spans и версией приложения; отделять server work, retries и client materialization. Не восстанавливать N+1/причинность из одних агрегатов.",
+      "scope": "Explicitproduction/workloadcontextpivot;noaccessorcollectionpermissionimplied.",
+      "primary_sources": [
+        {
+          "url": "https://opentelemetry.io/docs/specs/semconv/db/database-spans/",
+          "read_scope": "DBattribute table,clientduration603-606,sanitization607-612,summary613-638,SQLcommenter706+",
+          "source_observation": "OpenTelemetry defines database client spans, query text/summary and opt-in parameter attributes; query text sanitization and low-cardinality summaries matter. These are telemetry conventions, not an available real trace or causal inference result."
+        },
+        {
+          "url": "https://www.postgresql.org/docs/18/pgstatstatements.html",
+          "read_scope": "Reusedcurrent026F32.1field/normalizationreview",
+          "source_observation": "Aggregate statement statistics provide exposure, not operation-level event/keyflow. Noexporthasbeencollected."
+        }
+      ],
+      "data_available": "PublicspecificationsandproductAPIexamples;localactual013executorplansand026sourcefixturesaredevelopmentonly. Actualproductiontrace,request/businesscriticalityandoutcomelabelsmissing. See030-breadth-problems.jsonpganalyzebaseline.",
+      "strong_baseline": "Runtimepercentage/total_exec_timeranking+nativeAPM/requestprofiler+ORMprofileronthesamewindow.",
+      "smallest_falsifiable_evaluation": "Oneversionedpublicoropt-inanonymizedworkloadwindowwithindependentinvestigationoutcomes;comparetop-Kusefulinvestigationsandcorrectinterventionagainstexistingranking/APM. Ifnorealoutcomelabelsoridenticalactions,claimintegrationonly.",
+      "nonclaims": "No tracing enabled, application/DB queried, telemetry collected or operational diagnosis performed."
+    }
+  ],
+  "local_evidence_reused": [
+    "reports/024.md:publicpairprovenance/outputinterface",
+    "reports/026.md:sourcefixturesvsworkload/intentdata",
+    "reports/028.md:manualconsistencydoesnotmeasureautomationutility"
+  ],
+  "read_depth": "Targetedofficialdocs/searchsnippets,notfullimplementation/paperornewbenchmark. Exactsectionsperdirection.",
+  "steering": "029implementationdeferred;widenproblem/decision/evaluationunitratherthanrenameoneIR.",
+  "boundaries": [
+    "Read-onlysource/docs;noSQL/Analyzer/solver/ORM/UI/LLM/cloudwrites/benchmark/code/runtime.",
+    "NoautomaticuseofsqlcCloud/SQLMeshplanorproductioninstrumentation.",
+    "Noestablishedglobalnoveltyorpracticalbenefit;eachcandidatehasexistingstrongbaseline."
+  ]
+}

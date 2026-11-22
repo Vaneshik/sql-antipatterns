@@ -1,0 +1,178 @@
+{
+  "id": "182-NETWORK-FEASIBILITY-SOL",
+  "status": "final/frozen",
+  "job": "Публичная сохранённая запись → native сводка и фильтрация → передаваемый фрагмент обмена с проверкой сохранности.",
+  "relation181": "Материальная проверка части S108-NETWORK. Не оценка полного расследования или нового продукта. Freeze181 не изменён.",
+  "contract": "experiments/182/network/contract-v1.json",
+  "source": {
+    "source_url": "https://wiki.wireshark.org/uploads/__moin_import__/attachments/SampleCaptures/ipv4frags.pcap",
+    "sha256": "d0b1965aa0c7f9792ee1922f18b1c4e67a45f014fbd324c18dda0dd280605ec4",
+    "size": 2990,
+    "pin": "Content hash; mutable attachment URL, no upstream commit established.",
+    "permission_scope": "Official SampleCaptures page explicitly invites test-drive use. Attachment-specific license not established; no assertion of unrestricted redistribution."
+  },
+  "actual_read_urls": [
+    "https://wiki.wireshark.org/SampleCaptures",
+    "https://wiki.wireshark.org/uploads/__moin_import__/attachments/SampleCaptures/ipv4frags.pcap"
+  ],
+  "read_scope": "SampleCaptures introduction190–198 and exact attachment description214; binary attachment downloaded locally. Other sample list items not used as evidence. Web binary fetch failed unsupported content-type; actual bytes obtained with curl.",
+  "runtime": {
+    "version": "TShark4.6.9 Git2d548b197c75; version.stdout records full build/runtime information and GPLv2-or-later tool notice. This is not attachment licensing.",
+    "setup_command": "nix shell nixpkgs#wireshark-cli -c tshark --version",
+    "setup": "PATH initially lacked tshark. Nix fetched binary-cache closure: reported13 paths,38.1MiB download/203.1MiB unpacked; no source compilation observed. Initial channel resolution used moving nixpkgs-unstable. Exact executable store path and build commit recorded.",
+    "timing_limits": "Total setup wall time was not instrumented, so no precise setup elapsed is claimed. curl fetch elapsed and each six native invocation elapsed are recorded separately; warm one-case command time is not a performance benchmark.",
+    "native_commands": [
+      {
+        "argv": [
+          "/nix/store/0a26s8sylp1qki89jr2hsca2bprv68w5-wireshark-cli-4.6.9/bin/tshark",
+          "--version"
+        ],
+        "exit": 0,
+        "elapsed_seconds": 0.1619739979505539,
+        "stdout": "version.stdout",
+        "stderr": "version.stderr"
+      },
+      {
+        "argv": [
+          "/nix/store/0a26s8sylp1qki89jr2hsca2bprv68w5-wireshark-cli-4.6.9/bin/tshark",
+          "-r",
+          "ipv4frags.pcap",
+          "-n",
+          "-T",
+          "fields",
+          "-E",
+          "header=y",
+          "-e",
+          "frame.number",
+          "-e",
+          "ip.src",
+          "-e",
+          "ip.dst",
+          "-e",
+          "ip.id",
+          "-e",
+          "ip.flags.mf",
+          "-e",
+          "ip.frag_offset",
+          "-e",
+          "icmp.type"
+        ],
+        "exit": 0,
+        "elapsed_seconds": 0.1702382400399074,
+        "stdout": "summary.stdout",
+        "stderr": "summary.stderr"
+      },
+      {
+        "argv": [
+          "/nix/store/0a26s8sylp1qki89jr2hsca2bprv68w5-wireshark-cli-4.6.9/bin/tshark",
+          "-r",
+          "ipv4frags.pcap",
+          "-n",
+          "-q",
+          "-z",
+          "io,phs"
+        ],
+        "exit": 0,
+        "elapsed_seconds": 0.16164708696305752,
+        "stdout": "protocols.stdout",
+        "stderr": "protocols.stderr"
+      },
+      {
+        "argv": [
+          "/nix/store/0a26s8sylp1qki89jr2hsca2bprv68w5-wireshark-cli-4.6.9/bin/tshark",
+          "-r",
+          "ipv4frags.pcap",
+          "-n",
+          "-Y",
+          "ip.flags.mf == 1 || ip.frag_offset > 0",
+          "-T",
+          "fields",
+          "-e",
+          "frame.number"
+        ],
+        "exit": 0,
+        "elapsed_seconds": 0.15808763098903,
+        "stdout": "selected.stdout",
+        "stderr": "selected.stderr"
+      },
+      {
+        "argv": [
+          "/nix/store/0a26s8sylp1qki89jr2hsca2bprv68w5-wireshark-cli-4.6.9/bin/tshark",
+          "-r",
+          "ipv4frags.pcap",
+          "-n",
+          "-Y",
+          "ip.flags.mf == 1 || ip.frag_offset > 0",
+          "-F",
+          "pcap",
+          "-w",
+          "fragments.pcap"
+        ],
+        "exit": 0,
+        "elapsed_seconds": 0.15942619898123667,
+        "stdout": "export.stdout",
+        "stderr": "export.stderr"
+      },
+      {
+        "argv": [
+          "/nix/store/0a26s8sylp1qki89jr2hsca2bprv68w5-wireshark-cli-4.6.9/bin/tshark",
+          "-r",
+          "fragments.pcap",
+          "-n",
+          "-T",
+          "fields",
+          "-e",
+          "frame.number",
+          "-e",
+          "ip.flags.mf",
+          "-e",
+          "ip.frag_offset"
+        ],
+        "exit": 0,
+        "elapsed_seconds": 0.1503843340324238,
+        "stdout": "export_check.stdout",
+        "stderr": "export_check.stderr"
+      }
+    ],
+    "failure": "Initial urllib fetch timed out with45second socket timeout; one bounded curl retry succeeded. download-attempt.json/stderr/headers preserve retry evidence."
+  },
+  "actual_checks": {
+    "source_packets": 3,
+    "fragment_indices_stdlib": [
+      1,
+      2
+    ],
+    "fragment_indices_tshark": [
+      1,
+      2
+    ],
+    "selected_indices_equal": true,
+    "export_raw_packets_equal": true,
+    "has_echo_request": true,
+    "has_echo_reply": true,
+    "has_fragments": true,
+    "independence": "stdlib Ethernet/IPv4 header decode; exact counts not predeclared expected values; checks external qualitative source description and export integrity, not root cause"
+  },
+  "independence": "Question/qualitative expected properties fixed before output. Source description is external qualitative expectation; stdlib independently checks fragmentation predicate and raw export integrity. Exact three/two counts are observations, not independently predeclared expected numbers. No post-output contract correction.",
+  "obtained": [
+    "2990-byte source capture",
+    "Three observed source packets; native and stdlib identify frames1,2 as IPv4 fragments",
+    "Echo request/reply observed by independent header decoder",
+    "Exported fragment raw packets exactly equal corresponding source raw packets",
+    "Summary/protocol hierarchy/selected indices, command logs, version, hashes and reproducible script"
+  ],
+  "not_obtained": [
+    "Full application/protocol incident with independently known root cause",
+    "Proof of actual configured MTU beyond source description",
+    "Human benefit, comparative investigation accuracy or latency superiority",
+    "Current entire Wireshark workflow audit or attachment-specific license"
+  ],
+  "cost_and_cleanup": "Includes initial download failure and Nix cache acquisition; no paid API, live capture, system profile change or container. Processes completed. Only own experiment/evidence files retained; Nix store cache not removed.",
+  "material_paths": {
+    "directory": "experiments/182/network/",
+    "hash_manifest": "experiments/182/network/manifest.json",
+    "checks": "experiments/182/network/checks.json",
+    "commands": "experiments/182/network/commands.json"
+  },
+  "execution": "Actual native offline tshark and Python header checks completed. No SQL, private data, contact, publication or common/main project edits."
+}

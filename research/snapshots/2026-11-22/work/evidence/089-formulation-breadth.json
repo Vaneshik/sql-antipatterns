@@ -1,0 +1,54 @@
+{
+  "id": "089-FORMULATION-BREADTH",
+  "date_utc": "2026-11-22T06:22:28.014131+00:00",
+  "scope": "Две разные задачи обнаружения незаданного, не approval queue/acceptance record. Прочитаны087index/088context; exact rg Stepwise/Phasewise/KJ+/Unstated Requirements не выявил прежних содержательных карточек. Conceptual overlaps явно сохранены; exactname absence не novelty.",
+  "cards": [
+    {
+      "id": "F89-ANALYSIS-ASSUMPTIONS",
+      "title": "Превратить недоопределённую аналитическую просьбу в уточняемую вычислительную задачу",
+      "job_outcome": "Аналитик знает, что хочет исследовать, но не задал все трактовки данных и результата. Outcome — пересмотренные input/output assumptions и план, по которым можно строить анализ, а не запись одобрения уже выбранного результата.",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2407.02651v2",
+          "metadata_url": "https://www.microsoft.com/en-us/research/publication/improving-steering-and-verification-in-ai-assisted-data-analysis-with-interactive-task-decomposition/",
+          "title": "Improving Steering and Verification in AI-Assisted Data Analysis with Interactive Task Decomposition",
+          "status": "UIST2024, DOI10.1145/3654777.3676345; arXiv v2 Aug1,2024; official publication page October2024.",
+          "read_scope": "FullHTML targeted§3.1 lines165–171,§4.1.1–4.1.7 lines192–230,§4.3 and§5.1. Not wholepaper/eval audit.",
+          "actual_mechanism_and_task": "Formative15-person study records corrections of implicit AI assumptions; one participant wanted multi-class row mapping rather than one closest class. Phasewise uses dataset summary+task to produce editable per-column/input-output assumptions, then editable plan, then code; Stepwise exposes subgoal assumptions/actions. Users can inspect data, add missing columns and change assumptions. Controlled comparison18participants is reported; no new efficacy measurement here.",
+          "representation_limit": "Generated explanations/assumptions are editable proposals, not faithful model cognition or verified facts. Research prototypes; install/current product readiness not checked."
+        }
+      ],
+      "borrowable_ready_method": "Использовать открытое представление input/output assumptions и доступ к исходным данным до code generation. Ready research mechanism занимает editable assumptions; стандартный notebook+same-info structured plan — практический baseline.",
+      "authored_combination": "Добавить к начальной постановке две существенно разные интерпретации результата, полученные из явного набора допустимых analysis operations; аналитик может отвергнуть обе или переформулировать вопрос. Изменяется операция formulation: поиск альтернативных задач, не только правка предложенного плана. Это гипотеза и известная ambiguity/disambiguation область, не заявленный новый алгоритм.",
+      "authored_scenario": "Просьба «покажи изменение активности» допускает число активных пользователей или активность на одного пользователя; выбор меняет вопрос и data needs. Колонки/код сами не устанавливают правильную цель. Не внешний reported example.",
+      "same_info_baseline": "Native Phasewise/Stepwise или notebook с теми же данными, альтернативами, assumptions и свободным диалогом; ручная формулировка нескольких analysis questions. Не сравнивать с немым однократным промптом.",
+      "rq_falsifier": "Приводит ли явное рассмотрение альтернативных постановок к более подходящему итоговому вопросу по независимым task goals, чем native editable plan при той же информации/времени? Если альтернативы лишь повторяют известные вопросы или native dialogue уже делает то же, reuse-only.",
+      "overlap_distance": "078DataFormulator authoring,026intentcards и085PBEambiguity — прямые overlaps; difference в артефакте постановки аналитической задачи, не однозначная новая семья. Standalone data-analysis/HCI; current SQL/schema can supply facts but cannot infer intent.",
+      "limits": "Source task study genuine, proposed combination authored. Нет полноты elicitation, semantic proof, current installation или собственных участников."
+    },
+    {
+      "id": "F89-MISSING-STAKEHOLDERS",
+      "title": "Обнаружить незаявленные потребности и побочные затраты за пределами исходной команды",
+      "job_outcome": "Команда формирует новую систему/услугу и ещё не знает, чьи задачи или ограничения упускает. Outcome — найденные context/need/activity relations и альтернативное определение проблемы, а не согласование готовой версии.",
+      "sources": [
+        {
+          "url": "https://www.sei.cmu.edu/blog/eliciting-and-analyzing-unstated-requirements/",
+          "title": "Eliciting and Analyzing Unstated Requirements",
+          "status": "Michael Konrad, SEI primary researcher report September15,2014; historical method, current tool readiness unverified.",
+          "read_scope": "Actual substantive body63–109: problem, KJ steps87–94, stakeholder/externality challenges96–104, status107–109.",
+          "actual_method_and_task": "Researchers target unstated needs in geographically distributed sociotechnical ecosystems. KJ+ adapts open interviews: existing knowledge→probing questions→context/need/activity statements→affinity groups→candidate needs/solutions→Kano analysis. Missing stakeholders may carry cross-cutting concerns; local benefits can impose external costs. At publication training/initial tools existed and comparative pilots were future work. No completed efficacy study is established by this post.",
+          "representation_limit": "Affinity grouping and Kano categories organise elicited evidence; they do not prove stakeholder completeness or objectively rank social value. iPhone speculation in article is not adopted as demand evidence."
+        }
+      ],
+      "borrowable_ready_method": "Готовая методика KJ interviews/affinity workshop и Kano questions; полноценный поддерживаемый KJ+software здесь не проверен. Можно использовать обычную доску/заметки без новой платформы.",
+      "authored_combination": "При формировании candidate need явно предложить смену точки зрения: кто выполняет дополнительную работу/несёт риск из-за выбранного решения, даже если не участвовал в интервью? Из новых activity statements перестроить problem boundary и список следующих исследований. Это требование к inquiry process, не approval/policy engine.",
+      "authored_scenario": "Ускорение самостоятельного экспорта отчётов аналитиками может переносить работу на тех, кто поддерживает data contracts/доступ/поддержку. Не автоматически ограничивать экспорт: выяснить реальные activities, альтернативы и затраты у разных ролей. Это иллюстрация, не source incident.",
+      "same_info_baseline": "Обычный KJ/affinity+stakeholder mapping/Kano с теми же интервью, участниками, временем и материалами; опытный facilitator может поставить те же вопросы без AI. Новая система не должна получать дополнительные интервью только в своей ветке.",
+      "rq_falsifier": "Помогает ли viewpoint-change procedure обнаруживать независимо признанные пропущенные потребности/альтернативные постановки лучше того же workshop, включая стоимость обсуждения? Если вызывает лишь фантазийные риски/дубли или опытный facilitator уже достигает того же, reuse method. Missing dataset сейчас не причина отвергнуть inquiry job.",
+      "overlap_distance": "078LLooMconcepts и старые taxonomy/requirements встречаются, но grouping не весьjob: надо обнаружить отсутствующие роли и пересмотреть границы.088consumerchange исходит из уже известного артефакта, здесь новая problemdefinition. Standalone requirements/HCI research; SQLplugin необязателен, RelNode почти не переиспользуется.",
+      "limits": "Primary researcher method account, не firsthand named userissue. Не заявлять реальную общую потребность конкретной команды, completeness или benefit. Новый algorithm не установлен."
+    }
+  ],
+  "synthesis": "Два разных выхода: вычислительная формулировка для конкретного анализа; социально-техническая постановка с новыми участниками/потребностями. Оба допускают reframe до выбора решения, а не ещё один acceptance record.",
+  "boundary": "No runtime/code/modelcalls/prototype/study/fixture/corpus/private data/shared edits/winner or global novelty. One method family per card, no automatic follow-up."
+}

@@ -1,0 +1,206 @@
+{
+  "id": "030-BREADTH-METHODS",
+  "date": "2026-11-22",
+  "status": "Four-paradigm breadth research artifact;029 implementation deferred",
+  "directions": [
+    {
+      "id": "M30-DATA",
+      "paradigm": "Query-directed synthetic test data and mutation adequacy",
+      "developer_pain": "A rewrite passes existing fixtures because they contain no duplicate, orphan, threshold-boundary or unmatched row that exposes its mistake. Production data cannot be shared.",
+      "primary_sources": [
+        {
+          "url": "https://arxiv.org/html/2409.18821v1",
+          "read_scope": "Abstract; introduction/background lines103-162; section headings. Result tables, tuple counts, constraint generation and mutation goal read; not full implementation/experiments.",
+          "read_date": "2026-11-22"
+        },
+        {
+          "repo": "anse1/sqlsmith",
+          "sha": "146e8a525bda77bbc16a7b43712ed872c5aa4433",
+          "committer_date": "2026-11-16T11:25:33Z",
+          "license_metadata": "GPL-3.0",
+          "read_scope": "repository metadata + web-read README only; no code audit",
+          "url": "https://github.com/anse1/sqlsmith/tree/146e8a525bda77bbc16a7b43712ed872c5aa4433"
+        }
+      ],
+      "established_mechanism": "2024 XData work describes bounded tuple-count multiset encoding, intermediate result tables and SMT-generated datasets targeting mutation differences; SQLsmith supplies schema-aware random query generation. They solve different input-generation tasks.",
+      "borrow_adapt": "Target data generation to the analyzer candidate and its declared premises rather than rely on one hand fixture. Preserve schema constraints; record unsupported SQL/UNKNOWN, not a fictitious all-query guarantee.",
+      "testable_combination": "For each warning, export a small test obligation pack: candidate edit, plausible semantic mutant, declared constraints, and data features needed to distinguish them. A generator chooses a fixture; a developer can save the fixture as a regression even when no rewrite is admitted.",
+      "strongest_simple_baseline": "Fixed hand-authored NULL/duplicate/orphan/boundary fixtures plus bounded random data on the identical supported SQL fragment; XData already directly targets mutant-killing, so generation itself is not novel.",
+      "evaluation_input_available": "Current authored query pairs/counterexamples and exact external DuckDB regression DDL; these are development material, not independent evaluation. Candidate corpus needs a separate freeze, complete schema and legal-multiplicity controls. XData repo URL guessed during search returned404, so code availability not established here.",
+      "cheap_first_screen": "Map five fixed current rewrite pairs to which data feature can expose an error and whether existing fixtures already cover it. Only if a gap exists choose generation; no execution now.",
+      "falsifier": "The obligation pack produces no discriminating fixture beyond the fixed corner-case suite with the same facts, or generated data violates declared constraints.",
+      "limits": "No intention oracle from generated data: a mismatch reveals differing behavior, not which query the developer wanted. SQLsmith GPL metadata means no copying into permissive project without license review; XData paper license is not a code license."
+    },
+    {
+      "id": "M30-ORACLE",
+      "paradigm": "Differential and metamorphic testing instead of requiring a golden query",
+      "developer_pain": "A transformation may look plausible but no manually trusted expected result is available, especially across plan choices or complex feature combinations.",
+      "primary_sources": [
+        {
+          "repo": "sqlancer/sqlancer",
+          "sha": "a513c87781ed879e5aae6bc78f8b6c6056bd7a99",
+          "committer_date": "2026-11-15T15:44:50Z",
+          "license_metadata": "MIT",
+          "read_scope": "repository metadata + web-read README only; no code audit",
+          "url": "https://github.com/sqlancer/sqlancer/tree/a513c87781ed879e5aae6bc78f8b6c6056bd7a99"
+        },
+        {
+          "url": "https://bajinsheng.github.io/assets/pdf/dqp_sigmod24.pdf",
+          "read_scope": "Primary author paper search-extracted summary only; full paper not read. SQLancer README supplies DQP description.",
+          "read_date": "2026-11-22"
+        }
+      ],
+      "established_mechanism": "SQLancer README catalogs TLP partition-and-recombine, NoREC reference construction, DQP comparisons across query plans, and reduction logs. PQS is explicitly listed as unmaintained. These are DBMS testing oracles, not business-intent judges.",
+      "borrow_adapt": "Use applicable metamorphic relations as independent regression oracles for the analyzer emission/binding pipeline, with per-relation feature eligibility. Separate engine mismatch from analyzer rewrite mismatch.",
+      "testable_combination": "A candidate replay bundle records original/rewrite plus a relation triangle: original→metamorphic variant and rewrite→same relation, with optional alternate-plan control. Disagreement location helps distinguish a broken relation/domain assumption, SQL emission defect, and engine-sensitive behavior; ambiguous cases stay unresolved.",
+      "strongest_simple_baseline": "Direct original-versus-rewrite bag/result comparison on fixed data plus one standard SQLancer oracle. The triangle must improve fault localization, not merely run three queries.",
+      "evaluation_input_available": "SQLancer public repository has test-oracle code and reproducible bug logging; current project emission/counterexample cases provide development pairs. No bug dataset or oracle implementation was downloaded/audited in this pass.",
+      "cheap_first_screen": "Draw oracle triangles for three already known development failures and one legal control, list which mismatch patterns are identifiable versus observationally identical. Do not claim unique causal attribution without evidence.",
+      "falsifier": "Every triangle disagreement maps to the same unresolved possibilities as direct comparison, or chosen metamorphic relation is invalid for bag/order/NULL/error semantics.",
+      "limits": "Finite passing tests are not equivalence proofs. Plan settings themselves may change allowed behavior in under-specified queries. MIT metadata needs dependency/license audit before borrowing code."
+    },
+    {
+      "id": "M30-MIGRATE",
+      "paradigm": "Residual migration repair and cross-dialect compatibility assessment",
+      "developer_pain": "A converter handles common syntax but leaves unsupported fragments or silently changes type/NULL/error behavior; developer must decide what to fix and test next.",
+      "primary_sources": [
+        {
+          "url": "https://arxiv.org/html/2403.08375v1",
+          "read_scope": "Complete short paper sections1-3/conclusion lines56-88; residual converter-error task, data scarcity, tree transforms, verification requirement.",
+          "read_date": "2026-11-22"
+        },
+        {
+          "url": "https://github.com/tobymao/sqlglot/blob/089891f2521780e2c5b243005017af9db62f25a6/README.md",
+          "read_scope": "Reused frozen breadth README; transpilation, unsupported errors, explicitly not validation.",
+          "read_date": "2026-11-22"
+        }
+      ],
+      "established_mechanism": "ICSE-SEIP2024 frames input as source fragment plus converter error, discusses manual rules, tree-transform imitation and LLM proposals, and demands target grammar/semantic validation. SQLGlot offers dialect AST/generation and incompatibility reporting; parse success is explicitly not validation.",
+      "borrow_adapt": "Add a migration-assistance mode that consumes an explicit source/target version and converter diagnostic, rather than labeling every dialect-specific expression an antipattern.",
+      "testable_combination": "Build a repair dependency queue: group residual failures by required semantic contract (type conversion, string NULL policy, identifier resolution, ordering) and suggest one minimal compatibility test that can unblock several fragments. Keep “syntax translated” separate from “behavior checked”.",
+      "strongest_simple_baseline": "Converter assessment report + per-error manual migration checklist and SQLGlot unsupported warnings. Grouping must reduce duplicated investigation while preserving distinct contracts.",
+      "evaluation_input_available": "Existing PG/Calcite mismatch evidence is development inspiration only; SQLGlot public examples are available. The2024 paper explicitly reports lack of public residual-error data at publication, so no representative migration corpus claimed. Need frozen public source+target schema+version/error examples before evaluation.",
+      "cheap_first_screen": "For three existing development compatibility risks, write residual error/contract/test triples and compare grouping to manual error-category grouping. No translation or target runtime now.",
+      "falsifier": "Queue groups fragments with different NULL/type semantics or offers exactly the same worklist as converter error grouping with no reusable contract/test.",
+      "limits": "Do not claim a complete translation benchmark or current universal absence of public datasets based on a2024 statement. Cross-engine equivalence is a scope extension, not existing PG-target correctness."
+    },
+    {
+      "id": "M30-SEARCH",
+      "paradigm": "Learned rule-sequence search and evidence-guided proposal discovery",
+      "developer_pain": "Many existing rules can apply but ordering/search is costly; unconstrained proposed rewrites may be unsafe or simply reproduce known transformations.",
+      "primary_sources": [
+        {
+          "repo": "XuanheZhou/LearnedRewrite",
+          "sha": "4fd732bff7b8443e16f5b8400628c9048438397e",
+          "committer_date": "2023-07-25T11:02:49Z",
+          "license_metadata": null,
+          "read_scope": "repository metadata + web-read README only; no code audit",
+          "url": "https://github.com/XuanheZhou/LearnedRewrite/tree/4fd732bff7b8443e16f5b8400628c9048438397e"
+        },
+        {
+          "url": "https://github.com/curtis-sun/LLM4Rewrite/blob/c9c90e5d7867888c3aaba86e4fc9e6d48f53b375/README.md",
+          "read_scope": "Reused pinned R-Bot README: structure/semantic evidence retrieval, stepwise rule selection, artifact folders; code not audited.",
+          "read_date": "2026-11-22"
+        }
+      ],
+      "established_mechanism": "LearnedRewrite README describes Calcite-based rewrite-sequence selection with query/schema/statistics and cites MCTS; it lists equivalence verification among future improvements. R-Bot retrieves rewrite evidence and selects/orders existing rules using an LLM.",
+      "borrow_adapt": "Treat learned/LLM output as search proposals, retain rule IDs/order and evaluation provenance, and admit only independently checked candidates. Do not treat a model probability or source rewrite as correctness evidence.",
+      "testable_combination": "Search a diagnostic discovery frontier rather than only the fastest query: reward proposals that cover a previously unrepresented, testable failure/assumption class; keep novelty-to-local-catalog, validity and performance as separate axes. Emit a candidate catalog motif only with reproducible schema+counterexample/regression contract.",
+      "strongest_simple_baseline": "Uniform enumeration or deterministic AST-feature rule ordering plus manual duplicate clustering and exactly the same validation budget. R-Bot already offers retrieval, so LLM+validator alone is not the delta.",
+      "evaluation_input_available": "LearnedRewrite README points to TPC-H schema/testSQL and rule-selection branch; R-Bot points to Calcite/TPC-H/DSB inputs and structured evidence. Existing project catalog provides local duplicate definitions. No dataset read/model call performed; Calcite overlap must be quarantined from independent evaluation.",
+      "cheap_first_screen": "Manually score five fixed candidate rule sequences by duplicate class, missing schema and available witness; check whether frontier scoring would select any testable class missed by plain structural novelty. No candidate generation/model execution now.",
+      "falsifier": "Frontier reward only re-labels AST novelty, favors unsupported/invalid rewrites, or yields no extra validated motif at equal validation budget.",
+      "limits": "Current fetched LearnedRewrite head dates2023; reachable public artifact is not evidence of active maintenance. License metadata is absent, so do not copy code. R-Bot Apache metadata does not cover all retrieved external evidence automatically."
+    }
+  ],
+  "novelty": "Global novelty UNKNOWN and not claimed for any combination. Directions are new-to-project opportunities; established generation/oracle/translation/search mechanisms explicitly credited.",
+  "comparison": "DATA changes the test database, ORACLE changes how results can be checked, MIGRATE changes target language/context, SEARCH changes candidate exploration. These are different research paradigms, not four refinements of metric slots.",
+  "currentness": "Fresh official repository metadata pins collected for SQLancer/SQLsmith/LearnedRewrite; current head dates retained. Research papers are exact2024 versions, complemented by current reachable repositories. No assertion these are latest papers in their fields.",
+  "read_depth": "Bounded primary reading only,1-2sources per direction. SQLancer mechanisms from README; DQP author paper only search extract. No exhaustive novelty/implementation audit.",
+  "scope": "No SQL/JVM/ORM/parser/Analyzer/solver/container/model runtime, no new framework/code, no heldout data inspection, no main/source/state changes. Only separate evidence JSON metadata artifacts written.",
+  "next_step": "Keep four alternatives open. Pick a small paper first screen based on developer pain and input readiness, not on how quickly a success example can be found.",
+  "within_single_query_thesis": {
+    "purpose": "Broader rule/source landscape inside current query+schema analyzer, not mandatory product scope expansion. Six additional families; no deep semantic audit.",
+    "source_read_date": "2026-11-22",
+    "coverage": [
+      {
+        "family": "Window frame/peer semantics",
+        "primary_url": "https://www.postgresql.org/docs/18/functions-window.html",
+        "read_scope": "Table9.67 and frame notes, web lines36-44",
+        "source_fact": "last_value uses the window frame; default ends at current row last peer. Ordered aggregate defaults can produce running rather than whole-partition results.",
+        "extractable": "Window function, partition/order terms, explicit/default frame",
+        "unknown": "Intended running versus whole-partition metric; tie policy."
+      },
+      {
+        "family": "Top-N/pagination determinism",
+        "primary_url": "https://www.postgresql.org/docs/18/queries-limit.html",
+        "read_scope": "7.6 unique-order note, web32-37",
+        "source_fact": "LIMIT requires a unique order for a predictable subset; OFFSET still skips rows before LIMIT.",
+        "extractable": "LIMIT/OFFSET, ORDER BY columns; catalog uniqueness can support a sufficient total-order check.",
+        "unknown": "Whether arbitrary representatives are acceptable; concurrency snapshot consistency is a separate requirement, not solved by adding a key."
+      },
+      {
+        "family": "Temporal ranges, truncation and casts",
+        "primary_url": "https://www.postgresql.org/docs/18/functions-datetime.html",
+        "read_scope": "Section inventory, AT TIME ZONE/AT LOCAL examples and TimeZone/date sensitivity web433-452; not full cast semantics",
+        "source_fact": "Time-zone interpretation depends on input type and zone; time-with-zone conversion without a date can depend on current date.",
+        "extractable": "Temporal functions/casts, literal zone, timestamp versus timestamptz if schema supplied.",
+        "unknown": "Intended civil calendar/zone and correctness of any half-open-range rewrite. No automatic “one day=24hours” premise."
+      },
+      {
+        "family": "Correlated/LATERAL aggregates",
+        "primary_url": "https://www.postgresql.org/docs/18/queries-table-expressions.html",
+        "read_scope": "7.2.1.5 LATERAL web316-351",
+        "source_fact": "LATERAL can reference prior FROM items and is evaluated per supplying row; LEFT LATERAL can preserve rows for empty output.",
+        "extractable": "Correlation edges, subquery aggregate and join kind. Existing externalA07/A08 supply legal controls.",
+        "unknown": "Whether repeated computation is expensive; engine decorrelation and intended empty-group handling."
+      },
+      {
+        "family": "CTE materialization",
+        "primary_url": "https://www.postgresql.org/docs/18/queries-with.html",
+        "read_scope": "7.8.3 notes/examples web234-271",
+        "source_fact": "NOT MATERIALIZED can enable pushed restrictions but duplicate computation; materialization can avoid reevaluating an expensive function.",
+        "extractable": "Reference count, explicit hints and function calls; volatility requires resolved function metadata.",
+        "unknown": "Which strategy wins for actual data/plans. No unconditional inline/materialize rule."
+      },
+      {
+        "family": "JSON/array expansion",
+        "primary_url": "https://www.postgresql.org/docs/18/functions-json.html",
+        "read_scope": "Table9.51 json_array_elements/jsonb_array_elements web137-149; array counterpart not separately read",
+        "source_fact": "json[b]_array_elements expands a top-level array into a set.",
+        "extractable": "Set-returning JSON expansion, lateral linkage and multiple independent expansions.",
+        "unknown": "Intended zip versus Cartesian product, empty-array parent preservation, allowed JSON shapes. Not all expansion is a bug."
+      }
+    ],
+    "three_promising_cases": [
+      {
+        "case": "W30-WINDOW",
+        "shape": "last_value(value) OVER (PARTITION BY entity ORDER BY event_time) without explicit frame",
+        "origin": "Authored shape inspired by official documented caveat; not an external bug example",
+        "developer_action": "Explain current-row/peer-frame result; ask whether final partition value is intended. Only then suggest an explicit frame and tie order.",
+        "simple_baseline": "A standard default-window-frame lint message plus manual frame checklist",
+        "cheap_screen": "Two mental rows with distinct timestamps, plus a peer/tie variant; contrast default/current frame with full partition. No execution or inferred user answer.",
+        "risk": "Blindly extending frame changes intentional running semantics."
+      },
+      {
+        "case": "W30-PAGE",
+        "shape": "ORDER BY created_at LIMIT page_size OFFSET page_start, where created_at is not declared unique",
+        "origin": "Authored shape grounded in PG unique-order guidance",
+        "developer_action": "Report unestablished stable ordering; suggest a trusted key tie-breaker only if stable pagination is a requirement. Do not call query wrong if arbitrary tie choice is acceptable.",
+        "simple_baseline": "Require ORDER BY plus manual uniqueness check; strongest baseline already checks full sort-key uniqueness",
+        "cheap_screen": "Paper key/ordering table: no order, nonunique timestamp, timestamp+nonnullPK, expression order with unknown binding; check confidence and conditional advice.",
+        "risk": "Unique ordering within one snapshot does not prevent page movement across concurrent writes."
+      },
+      {
+        "case": "W30-TIME",
+        "shape": "date_trunc/day or timestamp-to-date predicate proposed to become a timestamp range",
+        "origin": "Candidate family, not an asserted valid rewrite; no concrete SQL pair or bound invented",
+        "developer_action": "Surface required timestamp type and civil-zone contract before suggesting a range; route unknown cases to compatibility explanation.",
+        "simple_baseline": "Type/TimeZone-aware manual date-boundary checklist and native expression-index advice",
+        "cheap_screen": "Inventory same logical “day” request for timestamp vs timestamptz and explicit vs session zone, plus DST boundary as UNKNOWN until exact type semantics reviewed.",
+        "risk": "This pass supplies coverage/readiness, not proof of range equivalence or index benefit."
+      }
+    ],
+    "scope_note": "Single-query families can be screened with plain AST/schema/context baselines; global novelty UNKNOWN. They need not depend on migration/workload collectors or continue029 metric extraction."
+  }
+}

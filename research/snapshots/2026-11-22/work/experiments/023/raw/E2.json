@@ -1,0 +1,1446 @@
+{
+  "epoch" : "E2",
+  "query" : "SELECT DISTINCT a,b FROM vkr022_s1.samples",
+  "mutation" : [ "DROP INDEX vkr022_s1.s1_a_two" ],
+  "server" : [ {
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit",
+    "pid" : 1017076,
+    "isolation" : "read committed",
+    "search_path" : "\"$user\", public"
+  } ],
+  "analysisAutoCommit" : true,
+  "frame" : {
+    "query" : "SELECT DISTINCT a,b FROM vkr022_s1.samples",
+    "binding" : [ {
+      "oid" : 16385,
+      "nspname" : "vkr022_s1",
+      "relname" : "samples",
+      "relkind" : "r",
+      "inherited" : false,
+      "database" : "postgres",
+      "search_path" : "\"$user\", public",
+      "server_version" : "180006"
+    } ],
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "a",
+      "attnotnull" : true,
+      "type_oid" : 23,
+      "typname" : "int4",
+      "type_namespace" : "pg_catalog"
+    }, {
+      "attnum" : 2,
+      "attname" : "b",
+      "attnotnull" : true,
+      "type_oid" : 23,
+      "typname" : "int4",
+      "type_namespace" : "pg_catalog"
+    } ],
+    "constraints" : [ {
+      "oid" : 16388,
+      "contype" : "n",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    }, {
+      "oid" : 16389,
+      "contype" : "n",
+      "conkey" : "{2}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    } ]
+  },
+  "sharedFrameReads" : [ {
+    "parameters" : {
+      "1" : "vkr022_s1.samples"
+    },
+    "method" : "executeQuery",
+    "sql" : "SELECT r.oid::bigint AS oid,n.nspname,r.relname,r.relkind,EXISTS(SELECT 1 FROM pg_catalog.pg_inherits h WHERE h.inhparent=r.oid OR h.inhrelid=r.oid) AS inherited,current_database() AS database,current_setting('search_path') AS search_path,current_setting('server_version_num') AS server_version FROM pg_catalog.pg_class r JOIN pg_catalog.pg_namespace n ON n.oid=r.relnamespace WHERE r.oid=pg_catalog.to_regclass(?)"
+  }, {
+    "parameters" : {
+      "1" : "vkr022_s1.samples"
+    },
+    "method" : "executeQuery",
+    "sql" : "SELECT a.attnum,a.attname,a.attnotnull,a.atttypid::bigint AS type_oid,t.typname,n.nspname AS type_namespace FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_type t ON t.oid=a.atttypid JOIN pg_catalog.pg_namespace n ON n.oid=t.typnamespace WHERE a.attrelid=pg_catalog.to_regclass(?) AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum"
+  }, {
+    "parameters" : {
+      "1" : "vkr022_s1.samples"
+    },
+    "method" : "executeQuery",
+    "sql" : "SELECT oid::bigint,contype::text,conkey::text,convalidated,condeferrable,condeferred,to_jsonb(p)->>'conenforced' AS conenforced FROM pg_catalog.pg_constraint p WHERE conrelid=pg_catalog.to_regclass(?) ORDER BY oid"
+  } ],
+  "frameMatchesInitial" : true,
+  "freshLoadedKeys" : [ [ 1 ], [ 1 ] ],
+  "freshLoadedFields" : [ {
+    "nullable" : false,
+    "name" : "a",
+    "type" : "INTEGER NOT NULL"
+  }, {
+    "nullable" : false,
+    "name" : "b",
+    "type" : "INTEGER NOT NULL"
+  } ],
+  "freshLoaderReads" : [ {
+    "parameters" : {
+      "1" : "\"vkr022_s1\".\"samples\""
+    },
+    "method" : "executeQuery",
+    "sql" : "SELECT c.oid, n.nspname, c.relname\nFROM pg_catalog.pg_class c\nJOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace\nWHERE c.oid = pg_catalog.to_regclass(?)\n"
+  }, {
+    "parameters" : {
+      "1" : 16385
+    },
+    "method" : "executeQuery",
+    "sql" : "SELECT a.attname, t.typname, a.attnotnull, a.attnum, a.atttypmod, n.nspname\nFROM pg_catalog.pg_attribute a\nJOIN pg_catalog.pg_type t ON t.oid = a.atttypid\nJOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace\nWHERE a.attrelid = ? AND a.attnum > 0 AND NOT a.attisdropped\nORDER BY a.attnum\n"
+  }, {
+    "parameters" : {
+      "1" : 16385
+    },
+    "method" : "executeQuery",
+    "sql" : "SELECT i.indexrelid, a.attnum, a.attnotnull\nFROM pg_catalog.pg_index i\nCROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY AS k(attnum, position)\nJOIN pg_catalog.pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum\nWHERE i.indrelid = ? AND i.indisunique AND i.indisvalid AND i.indisready\n  AND i.indimmediate AND i.indpred IS NULL AND i.indexprs IS NULL\n  AND k.position <= i.indnkeyatts\n  AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_inherits h WHERE h.inhparent = i.indrelid)\nORDER BY i.indexrelid, k.position\n"
+  } ],
+  "initialRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  }, {
+    "ruleId" : "redundant-distinct",
+    "title" : "Избыточный DISTINCT / GROUP BY",
+    "pattern" : "Aggregate → уникальный вход",
+    "status" : "FOUND",
+    "explanation" : "Вход уже уникален по выводимым колонкам. Повторное устранение дубликатов ничего не меняет.",
+    "recommendation" : "Удалите избыточный DISTINCT или GROUP BY без агрегатных функций.",
+    "matchedNodeIds" : [ 38, 37 ]
+  } ],
+  "initialProperties" : [ {
+    "kind" : "distinct",
+    "nodeId" : 38,
+    "scopeId" : 38,
+    "status" : "PROVED",
+    "reason" : "",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 11.33201
+  } ],
+  "initialPlan" : "LogicalAggregate(group=[{0, 1}])\n  LogicalProject(a=[$0], b=[$1])\n    LogicalTableScan(table=[[vkr022_s1, samples]])\n",
+  "initialTree" : {
+    "id" : 38,
+    "type" : "LogicalAggregate",
+    "attributes" : {
+      "group" : "{0, 1}"
+    },
+    "fields" : [ "a: INTEGER NOT NULL", "b: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 37,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "a" : "$0",
+        "b" : "$1"
+      },
+      "fields" : [ "a: INTEGER NOT NULL", "b: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 36,
+        "type" : "LogicalTableScan",
+        "attributes" : {
+          "table" : "[vkr022_s1, samples]"
+        },
+        "fields" : [ "a: INTEGER NOT NULL", "b: INTEGER NOT NULL" ],
+        "inputs" : [ ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "finalRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "NOT_FOUND",
+    "explanation" : "",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "finalProperties" : [ ],
+  "finalPlan" : "LogicalProject(a=[$0], b=[$1])\n  LogicalTableScan(table=[[vkr022_s1, samples]])\n",
+  "finalTree" : {
+    "id" : 44,
+    "type" : "LogicalProject",
+    "attributes" : {
+      "a" : "$0",
+      "b" : "$1"
+    },
+    "fields" : [ "a: INTEGER NOT NULL", "b: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 43,
+      "type" : "LogicalTableScan",
+      "attributes" : {
+        "table" : "[vkr022_s1, samples]"
+      },
+      "fields" : [ "a: INTEGER NOT NULL", "b: INTEGER NOT NULL" ],
+      "inputs" : [ ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "freshChanged" : true,
+  "freshEmittedSql" : "SELECT a, b\nFROM vkr022_s1.samples",
+  "initialPlanMatchesE0" : true,
+  "freshWorkerDispatchRequests" : 2,
+  "storedSupports" : [ [ "Ua" ], [ "Ub" ] ],
+  "storedCandidateSql" : "SELECT a, b\nFROM vkr022_s1.samples",
+  "policies" : {
+    "cheap_current_metadata" : {
+      "view" : {
+        "current_eligible_facts" : [ "Ub" ],
+        "evidence_map" : {
+          "Ub" : [ {
+            "eligible" : true,
+            "index_oid" : 16392,
+            "id" : "index:16392"
+          }, {
+            "eligible" : true,
+            "index_oid" : 16393,
+            "id" : "index:16393"
+          } ]
+        },
+        "indexRows" : [ {
+          "index_oid" : 16392,
+          "relation_oid" : 16385,
+          "index_name" : "s1_b_one",
+          "indisunique" : true,
+          "indisvalid" : true,
+          "indisready" : true,
+          "indimmediate" : true,
+          "full_index" : true,
+          "simple_columns" : true,
+          "indnkeyatts" : 1,
+          "indnatts" : 1,
+          "indnullsnotdistinct" : false,
+          "indislive" : true,
+          "indcheckxmin" : false,
+          "relkind" : "r",
+          "inherited" : false,
+          "key_position" : 1,
+          "attnum" : 2,
+          "attname" : "b",
+          "attnotnull" : true,
+          "attisdropped" : false,
+          "type_oid" : 23,
+          "typname" : "int4",
+          "amname" : "btree",
+          "opcnamespace" : "pg_catalog",
+          "opcname" : "int4_ops",
+          "opcdefault" : true,
+          "collation_oid" : 0,
+          "index_option" : 0,
+          "constraint_oid" : null,
+          "constraint_type" : null,
+          "convalidated" : null,
+          "condeferrable" : null,
+          "condeferred" : null,
+          "database_name" : "postgres",
+          "server_version" : "180006",
+          "snapshot" : "755:755:"
+        }, {
+          "index_oid" : 16393,
+          "relation_oid" : 16385,
+          "index_name" : "s1_b_two",
+          "indisunique" : true,
+          "indisvalid" : true,
+          "indisready" : true,
+          "indimmediate" : true,
+          "full_index" : true,
+          "simple_columns" : true,
+          "indnkeyatts" : 1,
+          "indnatts" : 1,
+          "indnullsnotdistinct" : false,
+          "indislive" : true,
+          "indcheckxmin" : false,
+          "relkind" : "r",
+          "inherited" : false,
+          "key_position" : 1,
+          "attnum" : 2,
+          "attname" : "b",
+          "attnotnull" : true,
+          "attisdropped" : false,
+          "type_oid" : 23,
+          "typname" : "int4",
+          "amname" : "btree",
+          "opcnamespace" : "pg_catalog",
+          "opcname" : "int4_ops",
+          "opcdefault" : true,
+          "collation_oid" : 0,
+          "index_option" : 0,
+          "constraint_oid" : null,
+          "constraint_type" : null,
+          "convalidated" : null,
+          "condeferrable" : null,
+          "condeferred" : null,
+          "database_name" : "postgres",
+          "server_version" : "180006",
+          "snapshot" : "755:755:"
+        } ]
+      },
+      "refreshReads" : [ {
+        "parameters" : {
+          "1" : "\"vkr022_s1\".\"samples\""
+        },
+        "method" : "executeQuery",
+        "sql" : "SELECT c.oid, n.nspname, c.relname\nFROM pg_catalog.pg_class c\nJOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace\nWHERE c.oid = pg_catalog.to_regclass(?)\n"
+      }, {
+        "parameters" : {
+          "1" : 16385
+        },
+        "method" : "executeQuery",
+        "sql" : "SELECT a.attname, t.typname, a.attnotnull, a.attnum, a.atttypmod, n.nspname\nFROM pg_catalog.pg_attribute a\nJOIN pg_catalog.pg_type t ON t.oid = a.atttypid\nJOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace\nWHERE a.attrelid = ? AND a.attnum > 0 AND NOT a.attisdropped\nORDER BY a.attnum\n"
+      }, {
+        "parameters" : {
+          "1" : 16385
+        },
+        "method" : "executeQuery",
+        "sql" : "SELECT i.indexrelid, a.attnum, a.attnotnull\nFROM pg_catalog.pg_index i\nCROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY AS k(attnum, position)\nJOIN pg_catalog.pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum\nWHERE i.indrelid = ? AND i.indisunique AND i.indisvalid AND i.indisready\n  AND i.indimmediate AND i.indpred IS NULL AND i.indexprs IS NULL\n  AND k.position <= i.indnkeyatts\n  AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_inherits h WHERE h.inhparent = i.indrelid)\nORDER BY i.indexrelid, k.position\n"
+      }, {
+        "parameters" : {
+          "1" : "vkr022_s1.samples"
+        },
+        "method" : "executeQuery",
+        "sql" : "SELECT i.indexrelid::bigint AS index_oid,i.indrelid::bigint AS relation_oid,\n       ic.relname AS index_name,i.indisunique,i.indisvalid,i.indisready,i.indimmediate,\n       i.indpred IS NULL AS full_index,i.indexprs IS NULL AS simple_columns,\n       i.indnkeyatts,i.indnatts,i.indnullsnotdistinct,i.indislive,i.indcheckxmin,\n       r.relkind,EXISTS(SELECT 1 FROM pg_catalog.pg_inherits h WHERE h.inhparent=r.oid OR h.inhrelid=r.oid) AS inherited,\n       k.position::integer AS key_position,a.attnum,a.attname,a.attnotnull,a.attisdropped,\n       a.atttypid::bigint AS type_oid,ty.typname,am.amname,ns.nspname AS opcnamespace,op.opcname,op.opcdefault,\n       coll.collation_oid::bigint AS collation_oid,opt.index_option::integer AS index_option,\n       co.oid::bigint AS constraint_oid,co.contype::text AS constraint_type,co.convalidated,co.condeferrable,co.condeferred,\n       current_database() AS database_name,current_setting('server_version_num') AS server_version,pg_current_snapshot()::text AS snapshot\nFROM pg_catalog.pg_index i\nJOIN pg_catalog.pg_class r ON r.oid=i.indrelid\nJOIN pg_catalog.pg_class ic ON ic.oid=i.indexrelid\nJOIN pg_catalog.pg_am am ON am.oid=ic.relam\nCROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY k(attnum,position)\nCROSS JOIN LATERAL unnest(i.indclass) WITH ORDINALITY oc(opclass,position)\nCROSS JOIN LATERAL unnest(i.indcollation) WITH ORDINALITY coll(collation_oid,position)\nCROSS JOIN LATERAL unnest(i.indoption) WITH ORDINALITY opt(index_option,position)\nLEFT JOIN pg_catalog.pg_attribute a ON a.attrelid=i.indrelid AND a.attnum=k.attnum\nLEFT JOIN pg_catalog.pg_type ty ON ty.oid=a.atttypid\nJOIN pg_catalog.pg_opclass op ON op.oid=oc.opclass\nJOIN pg_catalog.pg_namespace ns ON ns.oid=op.opcnamespace\nLEFT JOIN pg_catalog.pg_constraint co ON co.conindid=i.indexrelid AND co.conrelid=i.indrelid\nWHERE i.indrelid=pg_catalog.to_regclass(?) AND k.position=oc.position AND k.position=coll.position AND k.position=opt.position\nORDER BY i.indexrelid,k.position\n"
+      } ],
+      "directProofCalls" : 0,
+      "decision" : true,
+      "policyInput" : {
+        "original_facts" : [ "Ua", "Ub" ],
+        "fixed_support" : [ "Ua" ],
+        "evidence_map" : {
+          "Ub" : [ {
+            "eligible" : true,
+            "index_oid" : 16392,
+            "id" : "index:16392"
+          }, {
+            "eligible" : true,
+            "index_oid" : 16393,
+            "id" : "index:16393"
+          } ]
+        },
+        "stored_antichain" : [ [ "Ua" ], [ "Ub" ] ],
+        "current_eligible_facts" : [ "Ub" ]
+      },
+      "currentStatisticIsKey" : true,
+      "currentStatisticKeys" : [ [ 1 ], [ 1 ] ],
+      "freshNamedFound" : true
+    },
+    "eager_semantic_digest" : {
+      "view" : {
+        "current_eligible_facts" : [ "Ub" ],
+        "evidence_map" : {
+          "Ub" : [ {
+            "eligible" : true,
+            "index_oid" : 16392,
+            "id" : "index:16392"
+          }, {
+            "eligible" : true,
+            "index_oid" : 16393,
+            "id" : "index:16393"
+          } ]
+        },
+        "indexRows" : [ {
+          "index_oid" : 16392,
+          "relation_oid" : 16385,
+          "index_name" : "s1_b_one",
+          "indisunique" : true,
+          "indisvalid" : true,
+          "indisready" : true,
+          "indimmediate" : true,
+          "full_index" : true,
+          "simple_columns" : true,
+          "indnkeyatts" : 1,
+          "indnatts" : 1,
+          "indnullsnotdistinct" : false,
+          "indislive" : true,
+          "indcheckxmin" : false,
+          "relkind" : "r",
+          "inherited" : false,
+          "key_position" : 1,
+          "attnum" : 2,
+          "attname" : "b",
+          "attnotnull" : true,
+          "attisdropped" : false,
+          "type_oid" : 23,
+          "typname" : "int4",
+          "amname" : "btree",
+          "opcnamespace" : "pg_catalog",
+          "opcname" : "int4_ops",
+          "opcdefault" : true,
+          "collation_oid" : 0,
+          "index_option" : 0,
+          "constraint_oid" : null,
+          "constraint_type" : null,
+          "convalidated" : null,
+          "condeferrable" : null,
+          "condeferred" : null,
+          "database_name" : "postgres",
+          "server_version" : "180006",
+          "snapshot" : "755:755:"
+        }, {
+          "index_oid" : 16393,
+          "relation_oid" : 16385,
+          "index_name" : "s1_b_two",
+          "indisunique" : true,
+          "indisvalid" : true,
+          "indisready" : true,
+          "indimmediate" : true,
+          "full_index" : true,
+          "simple_columns" : true,
+          "indnkeyatts" : 1,
+          "indnatts" : 1,
+          "indnullsnotdistinct" : false,
+          "indislive" : true,
+          "indcheckxmin" : false,
+          "relkind" : "r",
+          "inherited" : false,
+          "key_position" : 1,
+          "attnum" : 2,
+          "attname" : "b",
+          "attnotnull" : true,
+          "attisdropped" : false,
+          "type_oid" : 23,
+          "typname" : "int4",
+          "amname" : "btree",
+          "opcnamespace" : "pg_catalog",
+          "opcname" : "int4_ops",
+          "opcdefault" : true,
+          "collation_oid" : 0,
+          "index_option" : 0,
+          "constraint_oid" : null,
+          "constraint_type" : null,
+          "convalidated" : null,
+          "condeferrable" : null,
+          "condeferred" : null,
+          "database_name" : "postgres",
+          "server_version" : "180006",
+          "snapshot" : "755:755:"
+        } ]
+      },
+      "refreshReads" : [ {
+        "parameters" : {
+          "1" : "vkr022_s1.samples"
+        },
+        "method" : "executeQuery",
+        "sql" : "SELECT i.indexrelid::bigint AS index_oid,i.indrelid::bigint AS relation_oid,\n       ic.relname AS index_name,i.indisunique,i.indisvalid,i.indisready,i.indimmediate,\n       i.indpred IS NULL AS full_index,i.indexprs IS NULL AS simple_columns,\n       i.indnkeyatts,i.indnatts,i.indnullsnotdistinct,i.indislive,i.indcheckxmin,\n       r.relkind,EXISTS(SELECT 1 FROM pg_catalog.pg_inherits h WHERE h.inhparent=r.oid OR h.inhrelid=r.oid) AS inherited,\n       k.position::integer AS key_position,a.attnum,a.attname,a.attnotnull,a.attisdropped,\n       a.atttypid::bigint AS type_oid,ty.typname,am.amname,ns.nspname AS opcnamespace,op.opcname,op.opcdefault,\n       coll.collation_oid::bigint AS collation_oid,opt.index_option::integer AS index_option,\n       co.oid::bigint AS constraint_oid,co.contype::text AS constraint_type,co.convalidated,co.condeferrable,co.condeferred,\n       current_database() AS database_name,current_setting('server_version_num') AS server_version,pg_current_snapshot()::text AS snapshot\nFROM pg_catalog.pg_index i\nJOIN pg_catalog.pg_class r ON r.oid=i.indrelid\nJOIN pg_catalog.pg_class ic ON ic.oid=i.indexrelid\nJOIN pg_catalog.pg_am am ON am.oid=ic.relam\nCROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY k(attnum,position)\nCROSS JOIN LATERAL unnest(i.indclass) WITH ORDINALITY oc(opclass,position)\nCROSS JOIN LATERAL unnest(i.indcollation) WITH ORDINALITY coll(collation_oid,position)\nCROSS JOIN LATERAL unnest(i.indoption) WITH ORDINALITY opt(index_option,position)\nLEFT JOIN pg_catalog.pg_attribute a ON a.attrelid=i.indrelid AND a.attnum=k.attnum\nLEFT JOIN pg_catalog.pg_type ty ON ty.oid=a.atttypid\nJOIN pg_catalog.pg_opclass op ON op.oid=oc.opclass\nJOIN pg_catalog.pg_namespace ns ON ns.oid=op.opcnamespace\nLEFT JOIN pg_catalog.pg_constraint co ON co.conindid=i.indexrelid AND co.conrelid=i.indrelid\nWHERE i.indrelid=pg_catalog.to_regclass(?) AND k.position=oc.position AND k.position=coll.position AND k.position=opt.position\nORDER BY i.indexrelid,k.position\n"
+      } ],
+      "directProofCalls" : 0,
+      "decision" : true,
+      "policyInput" : {
+        "original_facts" : [ "Ua", "Ub" ],
+        "fixed_support" : [ "Ua" ],
+        "evidence_map" : {
+          "Ub" : [ {
+            "eligible" : true,
+            "index_oid" : 16392,
+            "id" : "index:16392"
+          }, {
+            "eligible" : true,
+            "index_oid" : 16393,
+            "id" : "index:16393"
+          } ]
+        },
+        "stored_antichain" : [ [ "Ua" ], [ "Ub" ] ],
+        "current_eligible_facts" : [ "Ub" ]
+      }
+    },
+    "one_fixed_support" : {
+      "view" : {
+        "current_eligible_facts" : [ "Ub" ],
+        "evidence_map" : {
+          "Ub" : [ {
+            "eligible" : true,
+            "index_oid" : 16392,
+            "id" : "index:16392"
+          }, {
+            "eligible" : true,
+            "index_oid" : 16393,
+            "id" : "index:16393"
+          } ]
+        },
+        "indexRows" : [ {
+          "index_oid" : 16392,
+          "relation_oid" : 16385,
+          "index_name" : "s1_b_one",
+          "indisunique" : true,
+          "indisvalid" : true,
+          "indisready" : true,
+          "indimmediate" : true,
+          "full_index" : true,
+          "simple_columns" : true,
+          "indnkeyatts" : 1,
+          "indnatts" : 1,
+          "indnullsnotdistinct" : false,
+          "indislive" : true,
+          "indcheckxmin" : false,
+          "relkind" : "r",
+          "inherited" : false,
+          "key_position" : 1,
+          "attnum" : 2,
+          "attname" : "b",
+          "attnotnull" : true,
+          "attisdropped" : false,
+          "type_oid" : 23,
+          "typname" : "int4",
+          "amname" : "btree",
+          "opcnamespace" : "pg_catalog",
+          "opcname" : "int4_ops",
+          "opcdefault" : true,
+          "collation_oid" : 0,
+          "index_option" : 0,
+          "constraint_oid" : null,
+          "constraint_type" : null,
+          "convalidated" : null,
+          "condeferrable" : null,
+          "condeferred" : null,
+          "database_name" : "postgres",
+          "server_version" : "180006",
+          "snapshot" : "755:755:"
+        }, {
+          "index_oid" : 16393,
+          "relation_oid" : 16385,
+          "index_name" : "s1_b_two",
+          "indisunique" : true,
+          "indisvalid" : true,
+          "indisready" : true,
+          "indimmediate" : true,
+          "full_index" : true,
+          "simple_columns" : true,
+          "indnkeyatts" : 1,
+          "indnatts" : 1,
+          "indnullsnotdistinct" : false,
+          "indislive" : true,
+          "indcheckxmin" : false,
+          "relkind" : "r",
+          "inherited" : false,
+          "key_position" : 1,
+          "attnum" : 2,
+          "attname" : "b",
+          "attnotnull" : true,
+          "attisdropped" : false,
+          "type_oid" : 23,
+          "typname" : "int4",
+          "amname" : "btree",
+          "opcnamespace" : "pg_catalog",
+          "opcname" : "int4_ops",
+          "opcdefault" : true,
+          "collation_oid" : 0,
+          "index_option" : 0,
+          "constraint_oid" : null,
+          "constraint_type" : null,
+          "convalidated" : null,
+          "condeferrable" : null,
+          "condeferred" : null,
+          "database_name" : "postgres",
+          "server_version" : "180006",
+          "snapshot" : "755:755:"
+        } ]
+      },
+      "refreshReads" : [ {
+        "parameters" : {
+          "1" : "vkr022_s1.samples"
+        },
+        "method" : "executeQuery",
+        "sql" : "SELECT i.indexrelid::bigint AS index_oid,i.indrelid::bigint AS relation_oid,\n       ic.relname AS index_name,i.indisunique,i.indisvalid,i.indisready,i.indimmediate,\n       i.indpred IS NULL AS full_index,i.indexprs IS NULL AS simple_columns,\n       i.indnkeyatts,i.indnatts,i.indnullsnotdistinct,i.indislive,i.indcheckxmin,\n       r.relkind,EXISTS(SELECT 1 FROM pg_catalog.pg_inherits h WHERE h.inhparent=r.oid OR h.inhrelid=r.oid) AS inherited,\n       k.position::integer AS key_position,a.attnum,a.attname,a.attnotnull,a.attisdropped,\n       a.atttypid::bigint AS type_oid,ty.typname,am.amname,ns.nspname AS opcnamespace,op.opcname,op.opcdefault,\n       coll.collation_oid::bigint AS collation_oid,opt.index_option::integer AS index_option,\n       co.oid::bigint AS constraint_oid,co.contype::text AS constraint_type,co.convalidated,co.condeferrable,co.condeferred,\n       current_database() AS database_name,current_setting('server_version_num') AS server_version,pg_current_snapshot()::text AS snapshot\nFROM pg_catalog.pg_index i\nJOIN pg_catalog.pg_class r ON r.oid=i.indrelid\nJOIN pg_catalog.pg_class ic ON ic.oid=i.indexrelid\nJOIN pg_catalog.pg_am am ON am.oid=ic.relam\nCROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY k(attnum,position)\nCROSS JOIN LATERAL unnest(i.indclass) WITH ORDINALITY oc(opclass,position)\nCROSS JOIN LATERAL unnest(i.indcollation) WITH ORDINALITY coll(collation_oid,position)\nCROSS JOIN LATERAL unnest(i.indoption) WITH ORDINALITY opt(index_option,position)\nLEFT JOIN pg_catalog.pg_attribute a ON a.attrelid=i.indrelid AND a.attnum=k.attnum\nLEFT JOIN pg_catalog.pg_type ty ON ty.oid=a.atttypid\nJOIN pg_catalog.pg_opclass op ON op.oid=oc.opclass\nJOIN pg_catalog.pg_namespace ns ON ns.oid=op.opcnamespace\nLEFT JOIN pg_catalog.pg_constraint co ON co.conindid=i.indexrelid AND co.conrelid=i.indrelid\nWHERE i.indrelid=pg_catalog.to_regclass(?) AND k.position=oc.position AND k.position=coll.position AND k.position=opt.position\nORDER BY i.indexrelid,k.position\n"
+      } ],
+      "directProofCalls" : 0,
+      "decision" : false,
+      "policyInput" : {
+        "original_facts" : [ "Ua", "Ub" ],
+        "fixed_support" : [ "Ua" ],
+        "evidence_map" : {
+          "Ub" : [ {
+            "eligible" : true,
+            "index_oid" : 16392,
+            "id" : "index:16392"
+          }, {
+            "eligible" : true,
+            "index_oid" : 16393,
+            "id" : "index:16393"
+          } ]
+        },
+        "stored_antichain" : [ [ "Ua" ], [ "Ub" ] ],
+        "current_eligible_facts" : [ "Ub" ]
+      }
+    },
+    "all_original_conjunction" : {
+      "view" : {
+        "current_eligible_facts" : [ "Ub" ],
+        "evidence_map" : {
+          "Ub" : [ {
+            "eligible" : true,
+            "index_oid" : 16392,
+            "id" : "index:16392"
+          }, {
+            "eligible" : true,
+            "index_oid" : 16393,
+            "id" : "index:16393"
+          } ]
+        },
+        "indexRows" : [ {
+          "index_oid" : 16392,
+          "relation_oid" : 16385,
+          "index_name" : "s1_b_one",
+          "indisunique" : true,
+          "indisvalid" : true,
+          "indisready" : true,
+          "indimmediate" : true,
+          "full_index" : true,
+          "simple_columns" : true,
+          "indnkeyatts" : 1,
+          "indnatts" : 1,
+          "indnullsnotdistinct" : false,
+          "indislive" : true,
+          "indcheckxmin" : false,
+          "relkind" : "r",
+          "inherited" : false,
+          "key_position" : 1,
+          "attnum" : 2,
+          "attname" : "b",
+          "attnotnull" : true,
+          "attisdropped" : false,
+          "type_oid" : 23,
+          "typname" : "int4",
+          "amname" : "btree",
+          "opcnamespace" : "pg_catalog",
+          "opcname" : "int4_ops",
+          "opcdefault" : true,
+          "collation_oid" : 0,
+          "index_option" : 0,
+          "constraint_oid" : null,
+          "constraint_type" : null,
+          "convalidated" : null,
+          "condeferrable" : null,
+          "condeferred" : null,
+          "database_name" : "postgres",
+          "server_version" : "180006",
+          "snapshot" : "755:755:"
+        }, {
+          "index_oid" : 16393,
+          "relation_oid" : 16385,
+          "index_name" : "s1_b_two",
+          "indisunique" : true,
+          "indisvalid" : true,
+          "indisready" : true,
+          "indimmediate" : true,
+          "full_index" : true,
+          "simple_columns" : true,
+          "indnkeyatts" : 1,
+          "indnatts" : 1,
+          "indnullsnotdistinct" : false,
+          "indislive" : true,
+          "indcheckxmin" : false,
+          "relkind" : "r",
+          "inherited" : false,
+          "key_position" : 1,
+          "attnum" : 2,
+          "attname" : "b",
+          "attnotnull" : true,
+          "attisdropped" : false,
+          "type_oid" : 23,
+          "typname" : "int4",
+          "amname" : "btree",
+          "opcnamespace" : "pg_catalog",
+          "opcname" : "int4_ops",
+          "opcdefault" : true,
+          "collation_oid" : 0,
+          "index_option" : 0,
+          "constraint_oid" : null,
+          "constraint_type" : null,
+          "convalidated" : null,
+          "condeferrable" : null,
+          "condeferred" : null,
+          "database_name" : "postgres",
+          "server_version" : "180006",
+          "snapshot" : "755:755:"
+        } ]
+      },
+      "refreshReads" : [ {
+        "parameters" : {
+          "1" : "vkr022_s1.samples"
+        },
+        "method" : "executeQuery",
+        "sql" : "SELECT i.indexrelid::bigint AS index_oid,i.indrelid::bigint AS relation_oid,\n       ic.relname AS index_name,i.indisunique,i.indisvalid,i.indisready,i.indimmediate,\n       i.indpred IS NULL AS full_index,i.indexprs IS NULL AS simple_columns,\n       i.indnkeyatts,i.indnatts,i.indnullsnotdistinct,i.indislive,i.indcheckxmin,\n       r.relkind,EXISTS(SELECT 1 FROM pg_catalog.pg_inherits h WHERE h.inhparent=r.oid OR h.inhrelid=r.oid) AS inherited,\n       k.position::integer AS key_position,a.attnum,a.attname,a.attnotnull,a.attisdropped,\n       a.atttypid::bigint AS type_oid,ty.typname,am.amname,ns.nspname AS opcnamespace,op.opcname,op.opcdefault,\n       coll.collation_oid::bigint AS collation_oid,opt.index_option::integer AS index_option,\n       co.oid::bigint AS constraint_oid,co.contype::text AS constraint_type,co.convalidated,co.condeferrable,co.condeferred,\n       current_database() AS database_name,current_setting('server_version_num') AS server_version,pg_current_snapshot()::text AS snapshot\nFROM pg_catalog.pg_index i\nJOIN pg_catalog.pg_class r ON r.oid=i.indrelid\nJOIN pg_catalog.pg_class ic ON ic.oid=i.indexrelid\nJOIN pg_catalog.pg_am am ON am.oid=ic.relam\nCROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY k(attnum,position)\nCROSS JOIN LATERAL unnest(i.indclass) WITH ORDINALITY oc(opclass,position)\nCROSS JOIN LATERAL unnest(i.indcollation) WITH ORDINALITY coll(collation_oid,position)\nCROSS JOIN LATERAL unnest(i.indoption) WITH ORDINALITY opt(index_option,position)\nLEFT JOIN pg_catalog.pg_attribute a ON a.attrelid=i.indrelid AND a.attnum=k.attnum\nLEFT JOIN pg_catalog.pg_type ty ON ty.oid=a.atttypid\nJOIN pg_catalog.pg_opclass op ON op.oid=oc.opclass\nJOIN pg_catalog.pg_namespace ns ON ns.oid=op.opcnamespace\nLEFT JOIN pg_catalog.pg_constraint co ON co.conindid=i.indexrelid AND co.conrelid=i.indrelid\nWHERE i.indrelid=pg_catalog.to_regclass(?) AND k.position=oc.position AND k.position=coll.position AND k.position=opt.position\nORDER BY i.indexrelid,k.position\n"
+      } ],
+      "directProofCalls" : 0,
+      "decision" : false,
+      "policyInput" : {
+        "original_facts" : [ "Ua", "Ub" ],
+        "fixed_support" : [ "Ua" ],
+        "evidence_map" : {
+          "Ub" : [ {
+            "eligible" : true,
+            "index_oid" : 16392,
+            "id" : "index:16392"
+          }, {
+            "eligible" : true,
+            "index_oid" : 16393,
+            "id" : "index:16393"
+          } ]
+        },
+        "stored_antichain" : [ [ "Ua" ], [ "Ub" ] ],
+        "current_eligible_facts" : [ "Ub" ]
+      }
+    },
+    "two_level_evidence" : {
+      "view" : {
+        "current_eligible_facts" : [ "Ub" ],
+        "evidence_map" : {
+          "Ub" : [ {
+            "eligible" : true,
+            "index_oid" : 16392,
+            "id" : "index:16392"
+          }, {
+            "eligible" : true,
+            "index_oid" : 16393,
+            "id" : "index:16393"
+          } ]
+        },
+        "indexRows" : [ {
+          "index_oid" : 16392,
+          "relation_oid" : 16385,
+          "index_name" : "s1_b_one",
+          "indisunique" : true,
+          "indisvalid" : true,
+          "indisready" : true,
+          "indimmediate" : true,
+          "full_index" : true,
+          "simple_columns" : true,
+          "indnkeyatts" : 1,
+          "indnatts" : 1,
+          "indnullsnotdistinct" : false,
+          "indislive" : true,
+          "indcheckxmin" : false,
+          "relkind" : "r",
+          "inherited" : false,
+          "key_position" : 1,
+          "attnum" : 2,
+          "attname" : "b",
+          "attnotnull" : true,
+          "attisdropped" : false,
+          "type_oid" : 23,
+          "typname" : "int4",
+          "amname" : "btree",
+          "opcnamespace" : "pg_catalog",
+          "opcname" : "int4_ops",
+          "opcdefault" : true,
+          "collation_oid" : 0,
+          "index_option" : 0,
+          "constraint_oid" : null,
+          "constraint_type" : null,
+          "convalidated" : null,
+          "condeferrable" : null,
+          "condeferred" : null,
+          "database_name" : "postgres",
+          "server_version" : "180006",
+          "snapshot" : "755:755:"
+        }, {
+          "index_oid" : 16393,
+          "relation_oid" : 16385,
+          "index_name" : "s1_b_two",
+          "indisunique" : true,
+          "indisvalid" : true,
+          "indisready" : true,
+          "indimmediate" : true,
+          "full_index" : true,
+          "simple_columns" : true,
+          "indnkeyatts" : 1,
+          "indnatts" : 1,
+          "indnullsnotdistinct" : false,
+          "indislive" : true,
+          "indcheckxmin" : false,
+          "relkind" : "r",
+          "inherited" : false,
+          "key_position" : 1,
+          "attnum" : 2,
+          "attname" : "b",
+          "attnotnull" : true,
+          "attisdropped" : false,
+          "type_oid" : 23,
+          "typname" : "int4",
+          "amname" : "btree",
+          "opcnamespace" : "pg_catalog",
+          "opcname" : "int4_ops",
+          "opcdefault" : true,
+          "collation_oid" : 0,
+          "index_option" : 0,
+          "constraint_oid" : null,
+          "constraint_type" : null,
+          "convalidated" : null,
+          "condeferrable" : null,
+          "condeferred" : null,
+          "database_name" : "postgres",
+          "server_version" : "180006",
+          "snapshot" : "755:755:"
+        } ]
+      },
+      "refreshReads" : [ {
+        "parameters" : {
+          "1" : "vkr022_s1.samples"
+        },
+        "method" : "executeQuery",
+        "sql" : "SELECT i.indexrelid::bigint AS index_oid,i.indrelid::bigint AS relation_oid,\n       ic.relname AS index_name,i.indisunique,i.indisvalid,i.indisready,i.indimmediate,\n       i.indpred IS NULL AS full_index,i.indexprs IS NULL AS simple_columns,\n       i.indnkeyatts,i.indnatts,i.indnullsnotdistinct,i.indislive,i.indcheckxmin,\n       r.relkind,EXISTS(SELECT 1 FROM pg_catalog.pg_inherits h WHERE h.inhparent=r.oid OR h.inhrelid=r.oid) AS inherited,\n       k.position::integer AS key_position,a.attnum,a.attname,a.attnotnull,a.attisdropped,\n       a.atttypid::bigint AS type_oid,ty.typname,am.amname,ns.nspname AS opcnamespace,op.opcname,op.opcdefault,\n       coll.collation_oid::bigint AS collation_oid,opt.index_option::integer AS index_option,\n       co.oid::bigint AS constraint_oid,co.contype::text AS constraint_type,co.convalidated,co.condeferrable,co.condeferred,\n       current_database() AS database_name,current_setting('server_version_num') AS server_version,pg_current_snapshot()::text AS snapshot\nFROM pg_catalog.pg_index i\nJOIN pg_catalog.pg_class r ON r.oid=i.indrelid\nJOIN pg_catalog.pg_class ic ON ic.oid=i.indexrelid\nJOIN pg_catalog.pg_am am ON am.oid=ic.relam\nCROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY k(attnum,position)\nCROSS JOIN LATERAL unnest(i.indclass) WITH ORDINALITY oc(opclass,position)\nCROSS JOIN LATERAL unnest(i.indcollation) WITH ORDINALITY coll(collation_oid,position)\nCROSS JOIN LATERAL unnest(i.indoption) WITH ORDINALITY opt(index_option,position)\nLEFT JOIN pg_catalog.pg_attribute a ON a.attrelid=i.indrelid AND a.attnum=k.attnum\nLEFT JOIN pg_catalog.pg_type ty ON ty.oid=a.atttypid\nJOIN pg_catalog.pg_opclass op ON op.oid=oc.opclass\nJOIN pg_catalog.pg_namespace ns ON ns.oid=op.opcnamespace\nLEFT JOIN pg_catalog.pg_constraint co ON co.conindid=i.indexrelid AND co.conrelid=i.indrelid\nWHERE i.indrelid=pg_catalog.to_regclass(?) AND k.position=oc.position AND k.position=coll.position AND k.position=opt.position\nORDER BY i.indexrelid,k.position\n"
+      } ],
+      "directProofCalls" : 0,
+      "decision" : true,
+      "policyInput" : {
+        "original_facts" : [ "Ua", "Ub" ],
+        "fixed_support" : [ "Ua" ],
+        "evidence_map" : {
+          "Ub" : [ {
+            "eligible" : true,
+            "index_oid" : 16392,
+            "id" : "index:16392"
+          }, {
+            "eligible" : true,
+            "index_oid" : 16393,
+            "id" : "index:16393"
+          } ]
+        },
+        "stored_antichain" : [ [ "Ua" ], [ "Ub" ] ],
+        "current_eligible_facts" : [ "Ub" ]
+      }
+    }
+  },
+  "decisions" : {
+    "cheap_current_metadata" : true,
+    "eager_semantic_digest" : true,
+    "one_fixed_support" : false,
+    "all_original_conjunction" : false,
+    "two_level_evidence" : true
+  },
+  "oracles" : {
+    "originalExplain" : {
+      "sql" : "SELECT DISTINCT a,b FROM vkr022_s1.samples",
+      "result" : [ "HashAggregate", "  Group Key: a, b", "  ->  Seq Scan on samples" ],
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "original" : {
+      "sql" : "SELECT DISTINCT a,b FROM vkr022_s1.samples",
+      "result" : {
+        "rowCount" : 3,
+        "rows" : [ [ 1, 10 ], [ 3, 30 ], [ 2, 20 ] ],
+        "nullCountsByColumn" : [ 0, 0 ],
+        "metadata" : [ {
+          "label" : "a",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0,
+          "name" : "a",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "samples",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        }, {
+          "label" : "b",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0,
+          "name" : "b",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "samples",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        } ]
+      },
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "freshExplain" : {
+      "sql" : "SELECT a, b\nFROM vkr022_s1.samples",
+      "result" : [ "Seq Scan on samples" ],
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "fresh" : {
+      "sql" : "SELECT a, b\nFROM vkr022_s1.samples",
+      "result" : {
+        "rowCount" : 3,
+        "rows" : [ [ 1, 10 ], [ 2, 20 ], [ 3, 30 ] ],
+        "nullCountsByColumn" : [ 0, 0 ],
+        "metadata" : [ {
+          "label" : "a",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0,
+          "name" : "a",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "samples",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        }, {
+          "label" : "b",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0,
+          "name" : "b",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "samples",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        } ]
+      },
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "freshBag" : {
+      "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT a,b FROM vkr022_s1.samples) EXCEPT ALL (SELECT a, b\nFROM vkr022_s1.samples)) UNION ALL ((SELECT a, b\nFROM vkr022_s1.samples) EXCEPT ALL (SELECT DISTINCT a,b FROM vkr022_s1.samples))) d",
+      "result" : {
+        "rowCount" : 1,
+        "rows" : [ [ 0 ] ],
+        "nullCountsByColumn" : [ 0 ],
+        "metadata" : [ {
+          "label" : "differences",
+          "jdbcType" : -5,
+          "typeName" : "int8",
+          "precision" : 19,
+          "scale" : 0,
+          "nullable" : 2,
+          "name" : "differences",
+          "className" : "java.lang.Long",
+          "schema" : "",
+          "table" : "",
+          "catalog" : "",
+          "displaySize" : 20,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        } ]
+      },
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "authoredMutant" : {
+      "sql" : "SELECT a,b FROM vkr022_s1.samples",
+      "result" : {
+        "rowCount" : 3,
+        "rows" : [ [ 1, 10 ], [ 2, 20 ], [ 3, 30 ] ],
+        "nullCountsByColumn" : [ 0, 0 ],
+        "metadata" : [ {
+          "label" : "a",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0,
+          "name" : "a",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "samples",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        }, {
+          "label" : "b",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0,
+          "name" : "b",
+          "className" : "java.lang.Integer",
+          "schema" : "",
+          "table" : "samples",
+          "catalog" : "",
+          "displaySize" : 11,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        } ]
+      },
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    },
+    "authoredMutantBag" : {
+      "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT a,b FROM vkr022_s1.samples) EXCEPT ALL (SELECT a,b FROM vkr022_s1.samples)) UNION ALL ((SELECT a,b FROM vkr022_s1.samples) EXCEPT ALL (SELECT DISTINCT a,b FROM vkr022_s1.samples))) d",
+      "result" : {
+        "rowCount" : 1,
+        "rows" : [ [ 0 ] ],
+        "nullCountsByColumn" : [ 0 ],
+        "metadata" : [ {
+          "label" : "differences",
+          "jdbcType" : -5,
+          "typeName" : "int8",
+          "precision" : 19,
+          "scale" : 0,
+          "nullable" : 2,
+          "name" : "differences",
+          "className" : "java.lang.Long",
+          "schema" : "",
+          "table" : "",
+          "catalog" : "",
+          "displaySize" : 20,
+          "signed" : true,
+          "caseSensitive" : false,
+          "searchable" : true,
+          "currency" : false,
+          "autoIncrement" : false,
+          "readOnly" : false,
+          "writable" : true,
+          "definitelyWritable" : false
+        } ]
+      },
+      "status" : "success",
+      "recovery" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "storedCandidatePolicyAttempts" : {
+    "cheap_current_metadata" : {
+      "admitted" : true,
+      "countersBefore" : {
+        "explain" : 0,
+        "execute" : 0,
+        "bag_oracle" : 0
+      },
+      "storedCandidateSql" : "SELECT a, b\nFROM vkr022_s1.samples",
+      "explain" : {
+        "sql" : "SELECT a, b\nFROM vkr022_s1.samples",
+        "result" : [ "Seq Scan on samples" ],
+        "status" : "success",
+        "recovery" : [ {
+          "alive" : 1
+        } ]
+      },
+      "execution" : {
+        "sql" : "SELECT a, b\nFROM vkr022_s1.samples",
+        "result" : {
+          "rowCount" : 3,
+          "rows" : [ [ 1, 10 ], [ 2, 20 ], [ 3, 30 ] ],
+          "nullCountsByColumn" : [ 0, 0 ],
+          "metadata" : [ {
+            "label" : "a",
+            "jdbcType" : 4,
+            "typeName" : "int4",
+            "precision" : 10,
+            "scale" : 0,
+            "nullable" : 0,
+            "name" : "a",
+            "className" : "java.lang.Integer",
+            "schema" : "",
+            "table" : "samples",
+            "catalog" : "",
+            "displaySize" : 11,
+            "signed" : true,
+            "caseSensitive" : false,
+            "searchable" : true,
+            "currency" : false,
+            "autoIncrement" : false,
+            "readOnly" : false,
+            "writable" : true,
+            "definitelyWritable" : false
+          }, {
+            "label" : "b",
+            "jdbcType" : 4,
+            "typeName" : "int4",
+            "precision" : 10,
+            "scale" : 0,
+            "nullable" : 0,
+            "name" : "b",
+            "className" : "java.lang.Integer",
+            "schema" : "",
+            "table" : "samples",
+            "catalog" : "",
+            "displaySize" : 11,
+            "signed" : true,
+            "caseSensitive" : false,
+            "searchable" : true,
+            "currency" : false,
+            "autoIncrement" : false,
+            "readOnly" : false,
+            "writable" : true,
+            "definitelyWritable" : false
+          } ]
+        },
+        "status" : "success",
+        "recovery" : [ {
+          "alive" : 1
+        } ]
+      },
+      "bag" : {
+        "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT a,b FROM vkr022_s1.samples) EXCEPT ALL (SELECT a, b\nFROM vkr022_s1.samples)) UNION ALL ((SELECT a, b\nFROM vkr022_s1.samples) EXCEPT ALL (SELECT DISTINCT a,b FROM vkr022_s1.samples))) d",
+        "result" : {
+          "rowCount" : 1,
+          "rows" : [ [ 0 ] ],
+          "nullCountsByColumn" : [ 0 ],
+          "metadata" : [ {
+            "label" : "differences",
+            "jdbcType" : -5,
+            "typeName" : "int8",
+            "precision" : 19,
+            "scale" : 0,
+            "nullable" : 2,
+            "name" : "differences",
+            "className" : "java.lang.Long",
+            "schema" : "",
+            "table" : "",
+            "catalog" : "",
+            "displaySize" : 20,
+            "signed" : true,
+            "caseSensitive" : false,
+            "searchable" : true,
+            "currency" : false,
+            "autoIncrement" : false,
+            "readOnly" : false,
+            "writable" : true,
+            "definitelyWritable" : false
+          } ]
+        },
+        "status" : "success",
+        "recovery" : [ {
+          "alive" : 1
+        } ]
+      },
+      "countersAfter" : {
+        "explain" : 1,
+        "execute" : 1,
+        "bag_oracle" : 1
+      },
+      "operationalCertificateAPI" : false
+    },
+    "eager_semantic_digest" : {
+      "admitted" : true,
+      "countersBefore" : {
+        "explain" : 0,
+        "execute" : 0,
+        "bag_oracle" : 0
+      },
+      "storedCandidateSql" : "SELECT a, b\nFROM vkr022_s1.samples",
+      "explain" : {
+        "sql" : "SELECT a, b\nFROM vkr022_s1.samples",
+        "result" : [ "Seq Scan on samples" ],
+        "status" : "success",
+        "recovery" : [ {
+          "alive" : 1
+        } ]
+      },
+      "execution" : {
+        "sql" : "SELECT a, b\nFROM vkr022_s1.samples",
+        "result" : {
+          "rowCount" : 3,
+          "rows" : [ [ 1, 10 ], [ 2, 20 ], [ 3, 30 ] ],
+          "nullCountsByColumn" : [ 0, 0 ],
+          "metadata" : [ {
+            "label" : "a",
+            "jdbcType" : 4,
+            "typeName" : "int4",
+            "precision" : 10,
+            "scale" : 0,
+            "nullable" : 0,
+            "name" : "a",
+            "className" : "java.lang.Integer",
+            "schema" : "",
+            "table" : "samples",
+            "catalog" : "",
+            "displaySize" : 11,
+            "signed" : true,
+            "caseSensitive" : false,
+            "searchable" : true,
+            "currency" : false,
+            "autoIncrement" : false,
+            "readOnly" : false,
+            "writable" : true,
+            "definitelyWritable" : false
+          }, {
+            "label" : "b",
+            "jdbcType" : 4,
+            "typeName" : "int4",
+            "precision" : 10,
+            "scale" : 0,
+            "nullable" : 0,
+            "name" : "b",
+            "className" : "java.lang.Integer",
+            "schema" : "",
+            "table" : "samples",
+            "catalog" : "",
+            "displaySize" : 11,
+            "signed" : true,
+            "caseSensitive" : false,
+            "searchable" : true,
+            "currency" : false,
+            "autoIncrement" : false,
+            "readOnly" : false,
+            "writable" : true,
+            "definitelyWritable" : false
+          } ]
+        },
+        "status" : "success",
+        "recovery" : [ {
+          "alive" : 1
+        } ]
+      },
+      "bag" : {
+        "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT a,b FROM vkr022_s1.samples) EXCEPT ALL (SELECT a, b\nFROM vkr022_s1.samples)) UNION ALL ((SELECT a, b\nFROM vkr022_s1.samples) EXCEPT ALL (SELECT DISTINCT a,b FROM vkr022_s1.samples))) d",
+        "result" : {
+          "rowCount" : 1,
+          "rows" : [ [ 0 ] ],
+          "nullCountsByColumn" : [ 0 ],
+          "metadata" : [ {
+            "label" : "differences",
+            "jdbcType" : -5,
+            "typeName" : "int8",
+            "precision" : 19,
+            "scale" : 0,
+            "nullable" : 2,
+            "name" : "differences",
+            "className" : "java.lang.Long",
+            "schema" : "",
+            "table" : "",
+            "catalog" : "",
+            "displaySize" : 20,
+            "signed" : true,
+            "caseSensitive" : false,
+            "searchable" : true,
+            "currency" : false,
+            "autoIncrement" : false,
+            "readOnly" : false,
+            "writable" : true,
+            "definitelyWritable" : false
+          } ]
+        },
+        "status" : "success",
+        "recovery" : [ {
+          "alive" : 1
+        } ]
+      },
+      "countersAfter" : {
+        "explain" : 1,
+        "execute" : 1,
+        "bag_oracle" : 1
+      },
+      "operationalCertificateAPI" : false
+    },
+    "one_fixed_support" : {
+      "admitted" : false,
+      "countersBefore" : {
+        "explain" : 0,
+        "execute" : 0,
+        "bag_oracle" : 0
+      },
+      "storedCandidateSql" : "SELECT a, b\nFROM vkr022_s1.samples",
+      "countersAfter" : {
+        "explain" : 0,
+        "execute" : 0,
+        "bag_oracle" : 0
+      },
+      "operationalCertificateAPI" : false
+    },
+    "all_original_conjunction" : {
+      "admitted" : false,
+      "countersBefore" : {
+        "explain" : 0,
+        "execute" : 0,
+        "bag_oracle" : 0
+      },
+      "storedCandidateSql" : "SELECT a, b\nFROM vkr022_s1.samples",
+      "countersAfter" : {
+        "explain" : 0,
+        "execute" : 0,
+        "bag_oracle" : 0
+      },
+      "operationalCertificateAPI" : false
+    },
+    "two_level_evidence" : {
+      "admitted" : true,
+      "countersBefore" : {
+        "explain" : 0,
+        "execute" : 0,
+        "bag_oracle" : 0
+      },
+      "storedCandidateSql" : "SELECT a, b\nFROM vkr022_s1.samples",
+      "explain" : {
+        "sql" : "SELECT a, b\nFROM vkr022_s1.samples",
+        "result" : [ "Seq Scan on samples" ],
+        "status" : "success",
+        "recovery" : [ {
+          "alive" : 1
+        } ]
+      },
+      "execution" : {
+        "sql" : "SELECT a, b\nFROM vkr022_s1.samples",
+        "result" : {
+          "rowCount" : 3,
+          "rows" : [ [ 1, 10 ], [ 2, 20 ], [ 3, 30 ] ],
+          "nullCountsByColumn" : [ 0, 0 ],
+          "metadata" : [ {
+            "label" : "a",
+            "jdbcType" : 4,
+            "typeName" : "int4",
+            "precision" : 10,
+            "scale" : 0,
+            "nullable" : 0,
+            "name" : "a",
+            "className" : "java.lang.Integer",
+            "schema" : "",
+            "table" : "samples",
+            "catalog" : "",
+            "displaySize" : 11,
+            "signed" : true,
+            "caseSensitive" : false,
+            "searchable" : true,
+            "currency" : false,
+            "autoIncrement" : false,
+            "readOnly" : false,
+            "writable" : true,
+            "definitelyWritable" : false
+          }, {
+            "label" : "b",
+            "jdbcType" : 4,
+            "typeName" : "int4",
+            "precision" : 10,
+            "scale" : 0,
+            "nullable" : 0,
+            "name" : "b",
+            "className" : "java.lang.Integer",
+            "schema" : "",
+            "table" : "samples",
+            "catalog" : "",
+            "displaySize" : 11,
+            "signed" : true,
+            "caseSensitive" : false,
+            "searchable" : true,
+            "currency" : false,
+            "autoIncrement" : false,
+            "readOnly" : false,
+            "writable" : true,
+            "definitelyWritable" : false
+          } ]
+        },
+        "status" : "success",
+        "recovery" : [ {
+          "alive" : 1
+        } ]
+      },
+      "bag" : {
+        "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT a,b FROM vkr022_s1.samples) EXCEPT ALL (SELECT a, b\nFROM vkr022_s1.samples)) UNION ALL ((SELECT a, b\nFROM vkr022_s1.samples) EXCEPT ALL (SELECT DISTINCT a,b FROM vkr022_s1.samples))) d",
+        "result" : {
+          "rowCount" : 1,
+          "rows" : [ [ 0 ] ],
+          "nullCountsByColumn" : [ 0 ],
+          "metadata" : [ {
+            "label" : "differences",
+            "jdbcType" : -5,
+            "typeName" : "int8",
+            "precision" : 19,
+            "scale" : 0,
+            "nullable" : 2,
+            "name" : "differences",
+            "className" : "java.lang.Long",
+            "schema" : "",
+            "table" : "",
+            "catalog" : "",
+            "displaySize" : 20,
+            "signed" : true,
+            "caseSensitive" : false,
+            "searchable" : true,
+            "currency" : false,
+            "autoIncrement" : false,
+            "readOnly" : false,
+            "writable" : true,
+            "definitelyWritable" : false
+          } ]
+        },
+        "status" : "success",
+        "recovery" : [ {
+          "alive" : 1
+        } ]
+      },
+      "countersAfter" : {
+        "explain" : 1,
+        "execute" : 1,
+        "bag_oracle" : 1
+      },
+      "operationalCertificateAPI" : false
+    }
+  },
+  "outerRollback" : true,
+  "captureStatus" : "completed"
+}

@@ -1,0 +1,20 @@
+{
+  "status": "intermediate source review before execution freeze; not final patch or runtime audit",
+  "reviewed_hashes": {
+    "resources/analysis/symbolic.py": "30ccfd6339b0c23ea62f09eda0122bf6843917e1ab689930cfd8314161e17f56",
+    "resources/analysis/symbolic_mux.py": "7693e16012e2fe3ac5248de6b440fd007315cabce6f08755525b71fd0189a529",
+    "java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java": "322835653bbad254d1af774fe3b5ff2ad05de31cef2c8dc518aa164ff953732f",
+    "java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java": "8b9337f0fc8ec72c6e6fe7002ff9a35b1f6304d0366fa96affeb8c92d90fd6c2"
+  },
+  "observations": [
+    "Loader retains catalog-resolved binding and compares columns/keys on repeated local OID.",
+    "Exporter checks one load scope/database, compares same-OID tuple/shape/keys, assigns opaque relation IDs.",
+    "Worker uses explicit relation_id for base identity, leaving rid variable construction unchanged.",
+    "SymbolicMux inherits identity validation through Symbolic.__init__."
+  ],
+  "limitations": [
+    "No runtime result verified yet.",
+    "Worker validation of known identity/shape conflicts is not a general malformed JSON validator.",
+    "Loader/exporter enforce single binding scope; arbitrary mixed-context external worker requests require separate contract."
+  ]
+}

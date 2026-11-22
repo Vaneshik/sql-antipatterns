@@ -1,0 +1,23 @@
+# Заимствование механизмов — 103
+
+Три разные авторские спецификации, а не реализованные инструменты или выбранные темы. Новых первоисточников и runtime в этом цикле нет. Заимствование идеи представления/поиска не переносит автоматически гарантии чужого метода.
+
+| Задача | Вход → преобразование → выход | Что заимствовано | Когда достаточно готового |
+| --- | --- | --- | --- |
+| Подготовить публичный setup и replay, которые получатель сможет выполнить | Disclosure policy, authorized setup/action context, independent symptom predicate, allowed generators/reference bindings. **→** Одно public assignment совместно строит fixture references и replay arguments; structure/disclosure checks и future replay отдельно. **→** Recipient bundle: generated setup, replay, reset/environment instructions и scoped symptom assertion. Сейчас только спецификация. | Input replacement/replay092; constrained construction086; representation analogy094. Sickle/EXQUISITE/FLAML не готовые sanitizer engines. | Consistent masking+synthetic fixtures+native replay+эксперт уже могут совместно менять setup и inputs с теми же constraints. [Подробности](evidence/103-private-repro-transfer-sol.json) |
+| Извлечь обследованный расчёт и обновить его конкретные вызовы | Explicit change requirement, accessible source revision, supported bindings/effects, selected concern, known callers и independent tests. **→** Concern selection→редактируемый extraction request→qualified ready refactoring backend→component definition+changed callsites. **→** Editable component/caller patch и test recipe. Ничего не сгенерировано и не выполнено. | ConcernGraphs092; equal-view/selection idea Umwelt102; Node-RED extraction086; mage098. Tabular model не готовый code graph. | Accessible native IDE Extract Function/component с теми же зависимостями/requirements/tests может полностью покрыть действие. [Подробности](evidence/103-legacy-understanding-transfer-sol.json) |
+| Подготовить policy-permitted вариант отчёта или конкретное действие ожидания | Owner population/period/qualifications, allowed alternatives, source-partition evidence, permissions, finite operators и timing estimates. **→** Из разрешённых вариантов составить exact binding/scope/caption recipe; missing prerequisite остаётся missing, deadline отдельно. **→** Report-preparation recipe или wait/inspect request. Нет generated SQL, report build или publication. | Native checks/date semantics061/071; constrained components086. EXQUISITE observation idea не создаёт completion fact; FLAML не hard-deadline scheduler. | Native partitioned report script/templates+Dagster/Airflow+эксперт с тем же policy уже могут создавать тот же рецепт и подпись. [Подробности](evidence/103-report-readiness-transfer-sol.json) |
+
+## Какие обещания не следуют из переноса
+
+**Приватный reproducer.** Joint setup/replay устраняет несогласованные ссылки только при правильном mapping. Отдельно нужны disclosure compliance, целевой symptom и запуск получателем без original data. Сохранение одного сообщения об ошибке не доказывает ту же cause; небольшой search budget не делает пакет приватным. Если сохранение нужной структуры запрещено, нельзя молча ослабить policy.
+
+**Legacy.** Здесь предложен соседний шаг сопровождения: превратить выбранный concern в реальную операцию извлечения. Он не отвечает, почему существует старый SQL, кому нужен его смысл и кто за него отвечает. Исходный BREADTH-LEGACY остаётся открыт; structural maintenance не подменяет этот outcome. Umwelt — источник идеи coequal editing, а не готовый source-code refactoring/AT backend.
+
+**Отчёт.** Из policy-permitted period selection071 получается более конкретный preparation recipe с bindings и обязательной подписью. Это ограниченная адаптация, которую существующие report templates могут полностью покрывать. Свежесть, полнота, репрезентативность, deadline и право чтения — разные условия. Компилятор не получает отсутствующие coverage facts.
+
+## Что можно проверять
+
+Для каждого направления допустимы independently specified controlled tasks; expected output нельзя брать из ответа proposed system. Сравнивать с полным native процессом и теми же policy/binding/evaluator facts, включая expert authoring, reset/review, упаковку и подготовку. Польза человеку не измерена. Если готовый процесс дешевле и так же корректен, reuse/negative finding — достаточный результат исследования; узкая missing feature не выдумывается для спасения новизны.
+
+[Root review](evidence/103-transfer-boundaries-root.json) отдельно удерживает исходные цели. [Общая карта097](thesis-landscape-097.md) не заменяется последней тройкой. Следом ротация других ранних контекстов: возобновление работы после ожидания, интерпретация audit и field identity при изменениях источников.

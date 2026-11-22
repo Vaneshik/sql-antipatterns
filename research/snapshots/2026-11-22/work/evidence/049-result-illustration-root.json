@@ -1,0 +1,48 @@
+{
+  "id": "049-RESULT-ILLUSTRATION",
+  "selection": "049-selection.json: first original taxonomy row for SQL Query Result; no replacement",
+  "dataset_provenance": {
+    "pin": "1907b3695584ad5a70b8f9814a24217712d2af82",
+    "taxonomy_row": 266,
+    "studied_row": 1076,
+    "author_category": "SQL Query Result",
+    "author_root_cause": "Incorrect entity object conversion"
+  },
+  "source": {
+    "issue": "https://github.com/BroadleafCommerce/BroadleafCommerce/issues/542",
+    "title": "Pricing conversion problem after starting tomcat with custom user.language and user.region values",
+    "created": "2013-11-15",
+    "closed": "2013-11-20",
+    "read_scope": "Issue body and all7comments returned by one per_page10 request. Exactly one commit from dataset list inspected, first listed70acd440; no transitive issue/revert archaeology."
+  },
+  "user_task_and_expectation": "Save a product with retail/sale prices in a Romanian locale. Prices display using comma decimal separator, but validation rejects the submitted value. Successful localized display should not make the corresponding price impossible to save.",
+  "reported_context": "Tomcat user.language=ro and user.region=RO; reporter names BasicFieldTypeValidator. Exact product data/value and complete application setup are not supplied.",
+  "source_explanation": {
+    "maintainer_comment": "https://github.com/BroadleafCommerce/BroadleafCommerce/issues/542#issuecomment-28855141",
+    "claim": "Maintainer attributes inconsistency to use of JVM locale in some money display paths but different locale handling elsewhere; also discusses missing configured Broadleaf locale and Java fallback.",
+    "status": "External source explanation, not a locally verified cause. Taxonomy label is broader than a claim about JDBC row decoding."
+  },
+  "one_inspected_commit": {
+    "url": "https://github.com/BroadleafCommerce/BroadleafCommerce/commit/70acd4406bbba63b932739a08c70d01d6148440f",
+    "parent": "2e43d1b4b2a7cae14ea6299418a9659a139de3b9",
+    "date": "2013-11-20",
+    "source_match": "Commit message explicitly references issue542 and locale/currency consistency, unlike a bare commit-link match.",
+    "materially_read": "Seven changed-file hunks; relevant formatter construction, field parser/validator and locale/currency fallback. Import rearrangements not treated as semantic findings.",
+    "mechanism": "BasicPersistenceModule obtains formatter from request locale; field parsing/validation uses that formatter rather than locale-insensitive numeric constructors. BroadleafRequestContext falls back to default Java locale when configured locale is absent.",
+    "boundary": "No added test file/hunk appears in the inspected changed-file list. No test execution, current-branch ancestry or complete correctness verification."
+  },
+  "history_limit": {
+    "followup": "https://github.com/BroadleafCommerce/BroadleafCommerce/issues/542#issuecomment-52274902",
+    "reported": "A2014maintainer comment says the original fix was reverted in3.0.10-GA and3.1.2-GA and opens1079 for regression. Another user reports continued failure and posts a locale-forcing workaround.",
+    "not_done": "No1079/698/revert commit inspection or current release test. Closed issue plus original fix commit does not establish final resolved behavior."
+  },
+  "available_and_missing": {
+    "available": "Explicit user task, locale settings, named validation path, relevant original Java patch and follow-up history.",
+    "sql_in_comments": "Maintainer supplies UPDATE/INSERT currency/locale configuration recipe. This is not a broken query/repaired query pair, complete DDL/data fixture or before-fails/after-passes test.",
+    "missing": "Exact application/version/data closure, literal failing input value, focused regression assertions, effective locale across all stages and final non-reverted resolution."
+  },
+  "analyzer_fit": "Current SQL+SchemaPlus/RelNode cannot see UI formatting, submitted string, Java parser or request locale. Rewriting the configuration SQL would not diagnose the demonstrated display/validation contract.",
+  "existing_action_and_baseline": "Application-level formatter/parser alignment and ordinary locale-specific field round-trip/regression tests with the same input/context. Source already discusses configuration and code changes; no new method established.",
+  "own_hypothesis": "For cross-layer result/consumer tasks, preserve representation context and expected user action rather than treating all conversion labels as query rewrites. This is a scope/evidence lesson, not new type theory or proven automation value.",
+  "performed": "Read-only public source inspection and this artifact. No SQL/app/parser/IDE runtime, new fixture, benchmark, publication or product edits."
+}

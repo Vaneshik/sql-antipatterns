@@ -1,0 +1,106 @@
+{
+  "id": "BREADTH197-CROSS-DOMAIN",
+  "title": "Четыре самостоятельных пространства ВКР вне SQL/grain",
+  "framing": "Широкое освежение карты, без ранжирования и выбора темы. Ни одна документация ниже не является новым firsthand запросом. Known cores, авторские возможности и непроверенная выполнимость разделены.",
+  "local_scope": "Прочитаны21 macro ID и broad questions thesis-landscape-191.json, headers/selected contributions171/183/193, запись sources.json READ-160-4 и ID160networkcard, ID128Quintcard. Это bounded overlap check, не повторное чтение всего retained корпуса. Старые поля/карты не изменены.",
+  "cards": [
+    {
+      "id": "B197-NETWORK-CHANGE",
+      "area": "Сети",
+      "title": "Подготовить сетевое изменение с правильным результатом для сервисов",
+      "person_job": "Сетевой инженер меняет маршрутизацию или ACL и получает пригодную конфигурацию, которая выполняет новую задачу и сохраняет требуемую связность других сервисов.",
+      "ready_core": "Batfish уже поддерживает offline snapshots, reachability и differential reachability. Прочитанный tutorial перемещает трафик с core router и проверяет intended effect вместе с collateral changes; это целый известный процесс, а не только traceroute.",
+      "conditional_idea": "ВКР как инженерная среда подготовки сетевых изменений или эмпирическое исследование: из заданных service requirements создавать несколько допустимых конфигурационных изменений и выбирать пригодное по проверяемым последствиям. Заимствовать constraints/allowed actions из S128-DESIGN-SPECIFICATION (Quint), а device-specific анализ оставить Batfish. Требования переводит и проверяет человек; модель процесса не становится автоматически моделью устройства.",
+      "artifact": "Редактируемая конфигурация и воспроизводимая подготовка изменения для целой сервисной задачи; условно также исследовательский результат о стоимости корректной подготовки.",
+      "full_comparator": "Полный Batfish workflow + equally informed adaptive network expert, native automation/templates и необходимые проверки сервиса. Expert получает те же topology/configs/intent и может составить те же alternatives и queries. Ни отсутствие найденного counterexample, ни offline final snapshots не доказывают правильность всех переходных состояний реальной сети.",
+      "evaluation_materials": "Минимально осмысленно — несколько законченных maintenance/access changes с заранее заданными требуемыми и запрещёнными последствиями, сравнение конечной конфигурации и всей стоимости подготовки. Tutorial публикует маршруты к configs и output examples; сами configs в197 не скачаны, независимый service oracle отсутствует.",
+      "feasibility_negative": "Одному человеку реалистичны ограниченный набор устройств и integration/empirical thesis. Считать acquisition/parser coverage, формулирование intent, authoring, review и обслуживание. Если native expert уже получает тот же результат дешевле, достаточно reuse; unsupported model нельзя считать проверенной сетью.",
+      "overlap": "Честный REVISIT N160-PREDEPLOYMENT-NETWORK-CHANGE и S108-NETWORK; не новая семья. Отличается от packet diagnosis113, protocol tests131–134 и placement119/120 целевой работой с конфигурацией; широкая цель160 уже была известна. SQL-проект не требуется."
+    },
+    {
+      "id": "B197-THREAT-MODEL-EVOLUTION",
+      "area": "Безопасность приложений",
+      "title": "Сопровождать архитектурную модель угроз при развитии приложения",
+      "person_job": "Разработчик и security reviewer меняют приложение, уточняют trust boundaries и выбирают необходимые меры защиты, получая актуальную модель и проверенное изменение приложения.",
+      "ready_core": "OWASP pytm из описания архитектуры генерирует DFD, sequence diagram и relevant threats. README содержит рабочий путь model→report/diagrams, controls, assumptions/overrides, sourceFiles и freshness option. Это готовая модельная платформа; rule output не доказывает отсутствие уязвимостей.",
+      "conditional_idea": "Использовать attributed change correspondence из retained084RefactoringMiner/183language-evolution, чтобы при переносе компонентов переоткрывать связанные элементы настоящей threat model, а подтверждённые части сохранять. Человек уточняет смысл новых flows и controls, после чего изменяет приложение. Гипотеза — такая поддержка уменьшает стоимость актуализации модели и пропуски существенных изменённых угроз; это integration/empirical possibility, не доказанный новый метод.",
+      "artifact": "Сопровождаемый threat-model-as-code для выбранного класса приложений плюс реальные изменения защитных механизмов и их функциональная проверка; не ещё один каталог findings.",
+      "full_comparator": "Полный pytm + architecture/security expert с теми же diff, исходниками, declared threat model и native tests. Он может сам обновить модель, assumptions и controls. Freshness по датам уже есть; предлагаемая работа не должна переименовать эту функцию в новизну. AST correspondence не восстанавливает trust semantics.",
+      "evaluation_materials": "Несколько открытых приложений с понятными архитектурными изменениями и заранее независимыми requirements/expected threat implications. README model и report templates advertised, выбранные source files не acquired. Реальная безопасность требует отдельно заданной модели атак и проверки controls; генерация красивой DFD не outcome.",
+      "feasibility_negative": "Одному человеку допустимы ограниченный домен, adapter или empirical result без universal threat detector. Затраты: architecture elicitation, mappings, expert review, actual code changes/tests и maintenance. Если обычный model-as-code review уже даёт тот же результат быстрее, native процесс достаточен.",
+      "overlap": "S108-APPLICATION-SECURITY уже retained; это архитектурная preventive/evolution работа, а не переименование IRIS/CodeQL model migration119, sanitizer patch118 или release acceptance181/182. Не углубляет Argus/Omniglot. Связь с DBeaver только факультативная."
+    },
+    {
+      "id": "B197-SHARED-TABLE-WRITERS",
+      "area": "Хранение данных",
+      "title": "Согласованно обновлять общую таблицу несколькими producer jobs",
+      "person_job": "Команда data platform запускает backfills, merges и maintenance над общей таблицей и получает правильные опубликованные версии без потери требуемых обновлений и неприемлемой стоимости конфликтов.",
+      "ready_core": "Delta Lake документирует snapshot reads и optimistic write workflow: read, stage files, validate/commit либо conflict exception. Есть conflict matrix и готовый пример явного ограничения partition scope; partitioning может уменьшить конфликты и одновременно ухудшить другие характеристики.",
+      "conditional_idea": "Заимствовать explicit dependency/identity contracts из084NominalAdapton и различение share/fork из085computation-document, но применять их к намерениям producer work: какие batches независимы, какие меняют один объект, где нужна новая версия. Исследовать выбор между готовыми partition-scoped writes, serial queues и обычными OCC retries по конечной работе и общей стоимости. Это authored cross-domain framing/empirical thesis; memo identity не является transaction ID или готовым механизмом exactly-once.",
+      "artifact": "Рабочая политика и интеграция запуска producer jobs для определённой платформы либо воспроизводимый сравнительный результат на нескольких pipeline workloads. Изменяется исполнение целой нагрузки, а не сообщение об одном conflict exception.",
+      "full_comparator": "Полный Delta workflow и equally informed data expert с теми же scopes, keys и workload, native partitions/explicit conditions/retries/queues и existing orchestration. Они уже могут реализовать предлагаемые режимы. ACID не задаёт бизнес-смысл merge и не выбирает правильную conflicting update policy.",
+      "evaluation_materials": "Нужны несколько публичных или author-fixed workload histories, independent final states/allowed histories и ресурсные ограничения. На странице прочитаны реальные Scala merge patterns, но data/workloads не приобретались. Проверять все требуемые обновления, completion/cost и consumer snapshot, а не только количество successful commits.",
+      "feasibility_negative": "Одному человеку реалистична empirical/integration работа на одной открытой table platform с несколькими типами workloads; создание нового storage engine не требуется. Считать создание контрактов, инфраструктуру, перерасчёт/retries и сопровождение. Если native настройки уже оптимальны или coordination overhead выше выгоды, вывод отрицательный.",
+      "overlap": "L108-STORAGE-INDEX-LAYOUT и S107-DISTRIBUTED-CONSISTENCY-RECOVERY известны. Это не повтор TTL169, layout-copy111/114, read-only multigrain product194 или CDC closure149/151. Новизна concurrency family не заявлена."
+    },
+    {
+      "id": "B197-CROSS-PLATFORM-BUILD",
+      "area": "Сборка и языковые инструменты",
+      "title": "Получить работающий релиз программы для другой платформы",
+      "person_job": "Maintainer переносит сборку проекта на другую ОС/архитектуру и поставляет пригодный executable с нужными возможностями и действительно выполненными целевыми проверками.",
+      "ready_core": "Meson имеет cross files, build/host/target distinctions, sysroot/pkg-config настройки, exe_wrapper и native build-time generators. Cross setup/compile уже готов. Документация прямо предупреждает о пропуске cross executable tests без нужного wrapper; совпадение CPU/system ещё не означает runtime compatibility.",
+      "conditional_idea": "Соединить готовую cross-build систему с attributed FeatureIDE product constraints из T171-PRODUCT-FAMILY-MAINTENANCE: различать возможности запуска build-time tools и функции поставляемой программы и получать поддерживаемые cross definitions и release variants. Гипотеза — явное разделение этих зависимостей снижает стоимость получения функционального целевого релиза. Общий feature-model→configs→build/test pipeline уже известен; возможны конкретная инженерная реализация или empirical result.",
+      "artifact": "Поддерживаемая сборка и рабочие целевые релизы существующего проекта, либо исследование переносимости build-time generators и validation coverage на разных проектах. Это не новый generic DSL/framework по умолчанию.",
+      "full_comparator": "Полный Meson с native generators, cross files, wrappers и equally informed build expert плюс existing feature/config tools и CI/target tests. Они могут сделать ту же интеграцию. Проверка сборки не заменяет запуск функций целевой программы; emulator и настоящая платформа также имеют разные границы.",
+      "evaluation_materials": "Минимально — несколько открытых проектов с генераторами/зависимостями и двумя заявленными host environments, заранее заданные функциональные задания и accounting skipped tests. Inline cross-file examples доступны, но проекты/toolchains/images не acquired. VT-Labs170 только documented/captured starting asset, не доказан подходящим cross-build проектом.",
+      "feasibility_negative": "Одному человеку доступна ограниченная пара платформ и reuse существующих toolchains; нужны реальные или эмулируемые hosts и независимые functional checks. Считать bootstrap, toolchain acquisition, config authoring, execution/review и поддержку. Если native files+expert уже полностью достаточны, собственная система не нужна.",
+      "overlap": "D108-INFRA-1/L108-COMPILERS-LANGUAGES-DSL и T171-PRODUCT-FAMILY-MAINTENANCE retained. Отличается от T171-APPLICATION-MIGRATION-OUTCOMES по storage platform и C183-LANGUAGE-EVOLUTION-RELEASE по syntax evolution; это build/host compatibility. Не forced SQL, не новая семья по названию Meson."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://batfish.org/",
+      "scope": "0–40: обзор и перечисленные change-validation workflows;179–219: publication labels. REVISIT160; видео/бумаги/linked code не открывались.",
+      "version": "Live landing, просмотр2026-11-22; runtime/version не проверены."
+    },
+    {
+      "url": "https://batfish.readthedocs.io/en/latest/notebooks/linked/introduction-to-forwarding-change-validation.html",
+      "scope": "5–24 task;25–188 current/proposed snapshot и native queries;189–321 counterexample/repair/recheck;322–423 начало второго ACL scenario. Последующие части не заявляются прочитанными.",
+      "version": "Rendered pybatfish0.36.0 documentation; не installed runtime. Source examples не наши outputs."
+    },
+    {
+      "url": "https://github.com/OWASP/pytm",
+      "scope": "README210–263 goal/features/setup;265–367 AI route mention, args, controls/assumptions/sourceFiles/freshness;368–376 начало example. Linked code/AI skills/licenses не открывались.",
+      "version": "Live master README; commit не pinned, requirements прочитаны, installation/license неизвестны."
+    },
+    {
+      "url": "https://docs.delta.io/concurrency-control/",
+      "requested_url": "https://docs.delta.io/latest/concurrency-control.html",
+      "scope": "79–109 snapshot/OCC/conflict matrix/partition boundary;114–176 две actual merge examples. Не прочитаны linked storage compatibility/setup, не audit всех versions.",
+      "version": "Live unversioned redirect, просмотр2026-11-22; version/license не установлены."
+    },
+    {
+      "url": "https://mesonbuild.com/Cross-compilation.html",
+      "scope": "33–109 cross-file example, relative machines/wrappers/properties;114–170 machine entries, setup/introspection, native generators, standard-library scope.",
+      "version": "Live docs; отдельные since-version notes не версия нашего runtime. License/setup не проверены."
+    }
+  ],
+  "failed_routes": [
+    {
+      "url": "https://batfish.readthedocs.io/en/latest/notebooks/differentialForwarding.html",
+      "result": "Web tool Internal Error/inaccessible; content не читался. Перешли к фактическому tutorial, без повторных retries."
+    }
+  ],
+  "discovery_only": "Поиск Batfish показал differentialQuestions, failure analysis, GitHub symbolic-engine README и papers; только выбранный tutorial открыт. Остальные search snippets не считаются прочитанными source bodies.",
+  "known_vs_conjecture": "Known: перечисленные native операции по фактически прочитанным docs. Conjecture: полезность четырёх собственных адаптаций и их сравнение с полным native expert. Unknown не означает feature absence. Это четыре задачи/пространства, не четыре новых алгоритма.",
+  "execution": {
+    "domain_runs": 0,
+    "installations": 0,
+    "traffic_or_configuration_changes": 0,
+    "provider_calls": 0,
+    "new_source_captures": 0,
+    "write_only": "evidence/197-cross-domain-breadth-sol.json",
+    "boundary": "196 не продолжался; предыдущие frozen files/shared maps/main не изменялись."
+  },
+  "freeze": "Финальный standalone breadth evidence; без ранжирования и автоматического углубления."
+}

@@ -1,0 +1,61 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "commit": {
+      "sha": "004a96740fb990c7d6dc39bd305b08852635ec5d",
+      "message": "Show better error when blocking conftest files via `-p` (#14018)\n\nShow a clear message when `-p` is used for a  `conftest.py` file, instead of raising an internal assertion error.\n\nFixes #13634",
+      "url": "https://api.github.com/repos/pytest-dev/pytest/commits/004a96740fb990c7d6dc39bd305b08852635ec5d",
+      "html_url": "https://github.com/pytest-dev/pytest/commit/004a96740fb990c7d6dc39bd305b08852635ec5d",
+      "diff": "@@ -312,6 +312,7 @@ Michael Goerz\n Michael Krebs\n Michael Seifert\n Michael Vogt\n+Michael Reznik\n Michal Wajszczuk\n Michał Górny\n Michał Zięba\n@@ -0,0 +1,5 @@\n+Blocking a ``conftest.py`` file using the ``-p no:`` option is now explicitly disallowed.\n+\n+Previously this resulted in an internal assertion failure during plugin loading.\n+\n+Pytest now raises a clear ``UsageError`` explaining that conftest files are not plugins and cannot be disabled via ``-p``.\n@@ -816,6 +816,12 @@ def consider_pluginarg(self, arg: str) -> None:\n             if name in essential_plugins:\n                 raise UsageError(f\"plugin {name} cannot be disabled\")\n \n+            if name.endswith(\"conftest.py\"):\n+                raise UsageError(\n+                    f\"Blocking conftest files using -p is not supported: -p no:{name}\\n\"\n+                    \"conftest.py files are not plugins and cannot be disabled via -p.\\n\"\n+                )\n+\n             # PR #4304: remove stepwise if cacheprovider is blocked.\n             if name == \"cacheprovider\":\n                 self.set_blocked(\"stepwise\")\n@@ -2475,6 +2475,10 @@ def test_config_does_not_load_blocked_plugin_from_args(pytester: Pytester) -> No\n     result.stderr.fnmatch_lines([\"*: error: unrecognized arguments: -s\"])\n     assert result.ret == ExitCode.USAGE_ERROR\n \n+    result = pytester.runpytest(str(p), \"-p no:/path/to/conftest.py\", \"-s\")\n+    result.stderr.fnmatch_lines([\"ERROR:*Blocking conftest files*\"])\n+    assert result.ret == ExitCode.USAGE_ERROR\n+\n \n def test_invocation_args(pytester: Pytester) -> None:\n     \"\"\"Ensure that Config.invocation_* arguments are correctly defined\"\"\"",
+      "files": [
+        {
+          "filename": "AUTHORS",
+          "patch": "@@ -312,6 +312,7 @@ Michael Goerz\n Michael Krebs\n Michael Seifert\n Michael Vogt\n+Michael Reznik\n Michal Wajszczuk\n Michał Górny\n Michał Zięba"
+        },
+        {
+          "filename": "changelog/13634.bugfix.rst",
+          "patch": "@@ -0,0 +1,5 @@\n+Blocking a ``conftest.py`` file using the ``-p no:`` option is now explicitly disallowed.\n+\n+Previously this resulted in an internal assertion failure during plugin loading.\n+\n+Pytest now raises a clear ``UsageError`` explaining that conftest files are not plugins and cannot be disabled via ``-p``."
+        },
+        {
+          "filename": "src/_pytest/config/__init__.py",
+          "patch": "@@ -816,6 +816,12 @@ def consider_pluginarg(self, arg: str) -> None:\n             if name in essential_plugins:\n                 raise UsageError(f\"plugin {name} cannot be disabled\")\n \n+            if name.endswith(\"conftest.py\"):\n+                raise UsageError(\n+                    f\"Blocking conftest files using -p is not supported: -p no:{name}\\n\"\n+                    \"conftest.py files are not plugins and cannot be disabled via -p.\\n\"\n+                )\n+\n             # PR #4304: remove stepwise if cacheprovider is blocked.\n             if name == \"cacheprovider\":\n                 self.set_blocked(\"stepwise\")"
+        },
+        {
+          "filename": "testing/test_config.py",
+          "patch": "@@ -2475,6 +2475,10 @@ def test_config_does_not_load_blocked_plugin_from_args(pytester: Pytester) -> No\n     result.stderr.fnmatch_lines([\"*: error: unrecognized arguments: -s\"])\n     assert result.ret == ExitCode.USAGE_ERROR\n \n+    result = pytester.runpytest(str(p), \"-p no:/path/to/conftest.py\", \"-s\")\n+    result.stderr.fnmatch_lines([\"ERROR:*Blocking conftest files*\"])\n+    assert result.ret == ExitCode.USAGE_ERROR\n+\n \n def test_invocation_args(pytester: Pytester) -> None:\n     \"\"\"Ensure that Config.invocation_* arguments are correctly defined\"\"\""
+        }
+      ],
+      "repository_full_name": "pytest-dev/pytest",
+      "comments": null,
+      "author": {
+        "login": "Bubble-Interface",
+        "name": null,
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/23104968?v=4",
+        "id": 23104968
+      },
+      "committer": {
+        "login": "web-flow",
+        "name": null,
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+        "id": 19864447
+      },
+      "created_at": "2025-12-29T11:16:10Z",
+      "git_author_email": null,
+      "display_url": "https://github.com/pytest-dev/pytest/commit/004a96740fb990c7d6dc39bd305b08852635ec5d",
+      "display_title": "Show better error when blocking conftest files via `-p` (#14018)"
+    },
+    "url": "https://github.com/pytest-dev/pytest/commit/004a96740fb990c7d6dc39bd305b08852635ec5d",
+    "title": "Show better error when blocking conftest files via `-p` (#14018)\n\nShow a clear message when `-p` is used for a  `conftest.py` file, instead of raising an internal assertion error.\n\nFixes #13634",
+    "diff": "@@ -312,6 +312,7 @@ Michael Goerz\n Michael Krebs\n Michael Seifert\n Michael Vogt\n+Michael Reznik\n Michal Wajszczuk\n Michał Górny\n Michał Zięba\n@@ -0,0 +1,5 @@\n+Blocking a ``conftest.py`` file using the ``-p no:`` option is now explicitly disallowed.\n+\n+Previously this resulted in an internal assertion failure during plugin loading.\n+\n+Pytest now raises a clear ``UsageError`` explaining that conftest files are not plugins and cannot be disabled via ``-p``.\n@@ -816,6 +816,12 @@ def consider_pluginarg(self, arg: str) -> None:\n             if name in essential_plugins:\n                 raise UsageError(f\"plugin {name} cannot be disabled\")\n \n+            if name.endswith(\"conftest.py\"):\n+                raise UsageError(\n+                    f\"Blocking conftest files using -p is not supported: -p no:{name}\\n\"\n+                    \"conftest.py files are not plugins and cannot be disabled via -p.\\n\"\n+                )\n+\n             # PR #4304: remove stepwise if cacheprovider is blocked.\n             if name == \"cacheprovider\":\n                 self.set_blocked(\"stepwise\")\n@@ -2475,6 +2475,10 @@ def test_config_does_not_load_blocked_plugin_from_args(pytester: Pytester) -> No\n     result.stderr.fnmatch_lines([\"*: error: unrecognized arguments: -s\"])\n     assert result.ret == ExitCode.USAGE_ERROR\n \n+    result = pytester.runpytest(str(p), \"-p no:/path/to/conftest.py\", \"-s\")\n+    result.stderr.fnmatch_lines([\"ERROR:*Blocking conftest files*\"])\n+    assert result.ret == ExitCode.USAGE_ERROR\n+\n \n def test_invocation_args(pytester: Pytester) -> None:\n     \"\"\"Ensure that Config.invocation_* arguments are correctly defined\"\"\"",
+    "display_url": "https://github.com/pytest-dev/pytest/commit/004a96740fb990c7d6dc39bd305b08852635ec5d",
+    "display_title": "Show better error when blocking conftest files via `-p` (#14018)\n\nShow a clear message when `-p` is used for a  `conftest.py` file, instead of raising an internal assertion error.\n\nFixes #13634"
+  },
+  "isError": false
+}

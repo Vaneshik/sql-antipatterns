@@ -1,0 +1,24 @@
+{
+  "id": "EXP-015-LIMIT-PARTIAL-EXPRESSION-PROPOSAL",
+  "question_id": "RQ-003",
+  "status": "proposal_not_executed",
+  "input": "evidence/limit-evaluation-preflight.json",
+  "source_grounding": [
+    "SqlRewrite.applyProperties39-42 rejects fetch/offset",
+    "SqlRewrite.apply101 unwraps SqlOrderBy;redundant-distinct153 strips Project/Sort to matchedAggregate",
+    "named uniqueness from retained rawPKid can coexist with ABS(k) partialexpression"
+  ],
+  "scope": "stock pinned actualJDBC,4predeclaredcases ordered/unordered x risky/safe; no planforcing or metadata/productpatch",
+  "table": "id integer PRIMARY KEY,k integer; rows(1,1),(2,-2147483648) risky; safe changes second k to-2147483647",
+  "ordered_query_template": "SELECT DISTINCT id,ABS(k) AS magnitude FROM schema.t ORDER BY id LIMIT 1",
+  "unordered_query_template": "SELECT DISTINCT id,ABS(k) AS magnitude FROM schema.t LIMIT 1",
+  "hypothesis_not_finding": "Removing DISTINCT might move output-expression evaluation after LIMIT; safe first/risky later gives potential observed error->success despite retained totalORDERBYid. Actual reachability/PGplan/outcome pending.",
+  "freeze_before_runtime": [
+    "exactSQL/schema/data/versions andexpectedoriginal/candidate outcome predictions with explicit uncertainlabels",
+    "ordered safe expected sequence[[1,1]]; unordered choices unjudged,do notscore arbitraryrowselection asbug",
+    "riskypredictions require PGSELECTLIST evaluationdocs review and actualSQLSTATE;no guaranteederrorclaim untiladjudication"
+  ],
+  "oracle": "reuse014independentplainEXPLAIN/SELECTsavepoints,SQLSTATE+phase/recovery;actualemittedonlyproductfinding;successpairsbags/metadata and orderedsequence;authored referencesseparate",
+  "interpretation": "observed error mismatch distinct from definitebug;primaryPG evaluationlatitude and exactplans required;no results-drivenindexes/settings/fixturechanges",
+  "not_run_in014": true
+}

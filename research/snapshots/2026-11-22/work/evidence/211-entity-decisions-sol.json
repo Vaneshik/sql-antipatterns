@@ -1,0 +1,63 @@
+{
+  "cycle": 211,
+  "cards": [
+    {
+      "id": "211-DECISION-LINK-REVIEW",
+      "original_id": "DECISION-LINK-REVIEW",
+      "original_goal_exact": "Сохранён: выбирать неоднозначные links по риску аналитического решения.",
+      "full_ready_baseline_exact": "Roomba/QDA+эксперт с теми же query/uncertainty/decision facts; готовый linkage workflow.",
+      "primary": {
+        "title": "Soliciting User Feedback in a Dataspace System; QDA: A Query-Driven Approach to Entity Resolution",
+        "url": "https://digicoll.lib.berkeley.edu/nanna/record/137572/files/EECS-2007-38.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0",
+        "version": "UCB/EECS-2007-38, 2007-03-27; QDA IEEE TKDE 29(2), February 2017",
+        "actual_read_scope": "Roomba PDF body sections 3–3.3 and 4.1, fetched via urllib and pdftotext in memory; QDA PDF pp.4–6, sections 4.1–4.4 and Algorithm 1; no implementation run."
+      },
+      "ready_core": "Готовое ядро Roomba вычисляет ожидаемый выигрыш качества workload после подтверждения/опровержения match, упорядочивает вопросы и пересчитывает эквивалентности после ответа. QDA исключает edges, которые не изменят selection answer, используя predicate/combine semantics. Это полный цикл выбора и применения подтверждения, но source utility — качество query results, не потери конечного решения.",
+      "conditional_operation": "Условный перенос, не результат источника: заранее зафиксировать решение «группа превышает порог», допустимые совместные partitions и loss ложного действия/пропуска. Для каждого доступного review вычислять изменение минимального ожидаемого decision loss с учётом стоимости, запросить независимый ответ, обновить partition, повторить до бюджета. Если вероятности не калиброваны, выдавать сценарную чувствительность и набор возможных решений, без названия risk estimate.",
+      "inputs": "Исходные записи, кандидаты и ограничения transitivity, independently assigned correspondences, workload, решение и loss, время ответов, калибровочный и отложенный splits. Confidence matcher сам по себе не oracle.",
+      "usable_output": "Применённые review answers, обновлённый linkage snapshot, итоговое аналитическое действие с trace причин и журналом затрат; отдельно decision errors/regret по отложенному oracle и individual link accuracy.",
+      "strong_ready_baseline": "Сохранён весь baseline дословно выше. Настроенный эксперт получает те же records, uncertainty, queries, decision/loss и бюджет, может применять свои правила, QDA pruning и Roomba ordering, пересчитывать после ответов. Честный исход — только повторное использование готового процесса; преимущество новой обёртки не предполагается.",
+      "falsifier": "При одинаковом полном бюджете процесс не снижает отложенный decision loss против этого адаптивного эксперта, либо настройка/калибровка съедает экономию review. Повышение pair accuracy при неизменном/худшем решении опровергает прикладную гипотезу.",
+      "data_and_one_person_cost": "Вариант минимум: вручную заданные небольшие совместные partitions и пороговые решения, проверяемые одним человеком; это synthetic feasibility, не реальные identities. Реальный вариант требует разрешённых records и внешнего gold/второго разметчика, доступность неизвестна. Плановая оценка одного исполнителя: 2–4 дня схемы и loss, 3–5 дней подготовки/разметки, 2–4 дня адаптации baseline, 1–2 дня оценки; отдельно время эксперта, compute, разрешения, повторные review и сопровождение. Это смета, не измерение.",
+      "limits": "Roomba использует confidence как probability, independence/полноту кандидатов и локальное приближение; QDA гарантирует эквивалентность заданному ER/query, не истину решения. Прочитанные bodies не устанавливают собственную пользу, доступность исполняемого Roomba или новизну; runtime отсутствует."
+    },
+    {
+      "id": "211-BREADTH-ENTITY",
+      "original_id": "BREADTH-ENTITY",
+      "original_goal_exact": "Сохранён: сопоставить реальные сущности, отделяя события.",
+      "full_ready_baseline_exact": "Splink production lookup/OpenRefine reconciliation+SQL/ETL и экспертные правила.",
+      "primary": {
+        "title": "Running Splink in Production at the Ministry of Justice",
+        "url": "https://moj-analytical-services.github.io/splink4_legacy_docs/blog/2026/01/29/running-splink-in-production.html",
+        "version": "Blog 2026-01-29, Splink 4 legacy docs snapshot read 2026-11-22; exact installed package/commit not established",
+        "actual_read_scope": "HTML body L235–338,365–503,506–583: pipeline, preparation, training, edges, clusters, publication, consolidation, reliability; footnotes unread."
+      },
+      "ready_core": "Документированный production процесс нормализует источники, сохраняет модель, вычисляет edges, строит clusters и публикует lookup для downstream join. Отдельные person/journey продукты и source_database/source_id показывают пригодный способ связать записи с entity без обязательного удаления исходных interactions. Источник прямо исключает evaluation strategy и threshold selection из своей области.",
+      "conditional_operation": "Условная локальная адаптация: определить person и event независимо; оставить event ledger неизменяемым с независимым event_id, source key и временем. Построить nodes для person identifiers, настроить блокировки/сравнения, получить edges и clusters, разрешить проверенные исключения экспертными правилами, опубликовать версионированный source→person lookup. Присоединить lookup к каждому event; при неоднозначной кардинальности остановить выпуск, исправить correspondence и повторить. Выпустить consumer aggregate по людям и событиям только после сопоставления с независимыми labels.",
+      "inputs": "Разрешённые person records из двух источников, отдельный ledger взаимодействий, определения entity/event, gold correspondences и expected consumer answers. Один source_id не объявляется event identity; повторяющееся значение и история изменения поля не задают same-person oracle.",
+      "usable_output": "Lookup source→person с snapshot/model/config, сохранившийся event ledger, event→person join, список unresolved cases, независимые merge/split ошибки и consumer totals. Исходные события остаются проверяемыми даже при ошибке cluster.",
+      "strong_ready_baseline": "Дословный полный baseline сохранён выше. Равно информированный эксперт получает все identifiers, labels обучения, event определения и consumer queries, может настроить Splink/OpenRefine, SQL/ETL, thresholds и custom rules, исправлять блокировки и неоднозначные joins. Повторное применение этого процесса уже допустимый итог; отдельный новый matching метод не установлен.",
+      "falsifier": "На отложенных реальных correspondences нет улучшения merge/split либо consumer correctness относительно настроенного baseline при полной стоимости; любая потеря/дублирование независимого event или ошибочный person join опровергает whole-job claim даже при красивых cluster charts.",
+      "data_and_one_person_cost": "Минимальный материал — небольшой synthetic ledger с известными людьми, омонимами, сменой адреса, повторными событиями и выгрузками: проверяет контракт, не реальную accuracy. Для реального утверждения нужен разрешённый набор с независимо известными persons/events; доступность и лицензия неизвестны. План одного исполнителя: 2–3 дня подготовки, 3–5 дней настройки/review, 2–3 дня joins/оценки; отдельно независимый adjudication, compute/storage, доступ к данным и сопровождение.",
+      "limits": "Это повторное чтение готового workflow, не новый runtime. Стабильный ID и сохранность количества строк не доказывают правильную entity identity или event identity. MoJ account не переносит свою accuracy на наши данные; точная runtime версия и доступ к реальному gold не проверены. Отсутствие evaluation в статье не доказывает отсутствие метода вообще."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://digicoll.lib.berkeley.edu/nanna/record/137572/files/EECS-2007-38.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0",
+      "scope": "PDF sections 3–3.3 and 4.1 via in-memory urllib/pdftotext; body output available, remainder not relied on",
+      "kind": "primary method report body"
+    },
+    {
+      "url": "https://ics.uci.edu/~dvk/pub/J19_TKDE17_Hotham.pdf",
+      "scope": "PDF pp.4–6, sections 4.1–4.4, Algorithm 1",
+      "kind": "primary method paper body"
+    },
+    {
+      "url": "https://moj-analytical-services.github.io/splink4_legacy_docs/blog/2026/01/29/running-splink-in-production.html",
+      "scope": "HTML body lines 235–338,365–503,506–583",
+      "kind": "primary production workflow documentation"
+    }
+  ],
+  "domain_runtime": false
+}

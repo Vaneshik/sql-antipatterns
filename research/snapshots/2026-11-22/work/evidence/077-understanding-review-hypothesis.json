@@ -1,0 +1,196 @@
+{
+  "cycle": 77,
+  "date": "2026-11-22",
+  "status": "AUTHORED cross-task hypothesis; no implementation or utility result; reuse/no method gap remains possible",
+  "title": "Проверка рекомендации через исполняемую привязку, заявленную самим reviewer",
+  "task": "Сейчас обоснованно принять/отклонить SQL-рекомендацию или выбрать недостающую проверку; отдельно проверить, переносится ли понимание на новый SQL без помощи.",
+  "bounded_dedup": {
+    "read": [
+      "054-transfer-interaction.json",
+      "057-prior-art-developer.json",
+      "068-interaction-mechanism.json",
+      "074-human-transfer-contract.json",
+      "075-portfolio-understanding.json",
+      "076-review-demand-fit.json"
+    ],
+    "context": [
+      "069-sql-student-model-baseline.json",
+      "072-recent-human-method.json",
+      "073-human-artifact-readiness.json"
+    ],
+    "search": "Локальный rg по mental-model/review/applicability/prediction сочетаниям в этих evidence и reports074–076; это дедупликация нашей истории, не полный prior-art search.",
+    "new_primary_reads": 0,
+    "already_known": "Human-first, self-explanation, student modelling, faithful model execution и contrast уже известны. Простое соединение этих компонентов не объявляется новым методом."
+  },
+  "component_attribution": [
+    {
+      "source": "054 Buçinca2021;057 Rani SE preprint",
+      "borrow": "Явное первоначальное суждение и его последующий пересмотр. Timing/recording уже заняты prior art; Rani не измеряет objective plan quality."
+    },
+    {
+      "source": "068 Betty;069 SQL-Tutor",
+      "borrow": "Ответ системы следует явно введённой student model, checker отделён от неё. Student model/feedback не собственная новизна;069 не доказывает отсутствие других SQL-model tools."
+    },
+    {
+      "source": "072 CHI2025;073 prompt/example read",
+      "borrow": "Контраст между reference и конкурирующим чтением. Здесь используется введённая reviewer модель, не выдуманная trained prediction; donor learning findings не переносятся в SQL."
+    },
+    {
+      "source": "074 authored contract and root finite PG capture",
+      "borrow": "Различимые и неразличимые consequences filter→COUNT. Finite witness проверяет SQL-концепт, не частоту misconceptions и не review decisions."
+    },
+    {
+      "source": "075/076",
+      "borrow": "Review outcome отделён от learning transfer и harmful-adoption prevalence. Реальный technical review grounded; точный editor-advice response в собранных случаях partial."
+    }
+  ],
+  "changed_operation": {
+    "name": "Два предсказания одного reviewer + независимая проверка их связи",
+    "not_just_panels": "Reviewer задаёт не только verdict, а явную связь входа операции: например COUNT получает qualifying rows либо base rows. Небольшой simulator исполняет именно эту заявленную связь; затем reviewer отдельно предсказывает, какие row memberships/result изменит candidate. Original и candidate остаются неизменны.",
+    "mechanical_change": "Вместо одной generic contrast card используются два раздельных mismatch: (1) заявленная модель original против независимо фиксированной semantics; (2) заявленное preservation/change утверждение против сравнения original/candidate под explicit task contract. Из них выбирается следующий конкретный evidence action. Это диагностирует согласованность заявленных ответов, не скрытое состояние психики.",
+    "example_actions": [
+      "Если исходная модель расходится — открыть именно входные row IDs затронутого агрегата и предложить пересчитать одно следствие этой модели.",
+      "Если исходная модель согласована, но preservation prediction расходится — открыть различающую original/candidate группу и соответствующее requirement.",
+      "Если задача/условие применимости не задано — запросить это конкретное условие, а не учить неверно предполагаемому намерению.",
+      "Если данные не различают модели — явно сохранить неразличимость и не выдавать правильный bag за подтверждение понимания."
+    ],
+    "no_verdict_shortcut": "Правильная model prediction не делает candidate применимым; совпадение на fixture не доказывает equivalence. Ошибка чтения сама не делает recommendation плохой. Нет обязательного блокирования Apply или скрытого исправления модели."
+  },
+  "input_action_output": {
+    "inputs": [
+      "Фиксированные original/candidate SQL и provenance совета; поддержанный SELECT subset.",
+      "Явные task requirements и independently fixed applicability rubric, не извлечённые из candidate.",
+      "Schema/constraints и маленькие разрешённые fixtures с проверенными row IDs/reference steps.",
+      "Ответ reviewer: operation-input binding и predicted change; initial verdict optional, не substitute for either answer."
+    ],
+    "actions": [
+      "Reviewer указывает связь COUNT→row input в конечной поддержанной грамматике и предсказывает один result consequence.",
+      "Simulator строит следствие именно этой модели; independent reference checker его сравнивает.",
+      "Reviewer отдельно отмечает preservation/change и final action.",
+      "Простое правило по двум comparisons предлагает один проверяемый evidence action; reviewer может пропустить/открыть обычный trace."
+    ],
+    "output": "Запись заявленных bindings, рассчитанных consequences, независимых comparisons, выбранного evidence action и итогового accept/reject/request-specific-context. Learning outcome только позже на другом запросе без этих материалов.",
+    "unknown": "Неподдержанный SQL/немаппящийся ответ/неполные требования → unsupported или unknown соответствующего сравнения, а не автоматический wrong-model label. Free-text interpretation нельзя считать верной по умолчанию."
+  },
+  "contrasts": [
+    {
+      "id": "A-MODEL-ALIGNS-WITH-INAPPROPRIATE-CANDIDATE",
+      "origin": "AUTHORED illustration reusing074 employees schema/fixture; no new execution, external incident or human response",
+      "schema": "employees(employee_id integer PRIMARY KEY,department text NOT NULL,active boolean NOT NULL)",
+      "rows": [
+        [
+          1,
+          "A",
+          true
+        ],
+        [
+          2,
+          "A",
+          false
+        ],
+        [
+          3,
+          "A",
+          true
+        ],
+        [
+          4,
+          "B",
+          false
+        ],
+        [
+          5,
+          "B",
+          true
+        ],
+        [
+          6,
+          "C",
+          false
+        ]
+      ],
+      "explicit_requirement": "Посчитать только active employees по department, сохранив исходные выходные имена; сотрудник учитывается отдельно по строке.",
+      "original": "SELECT department,COUNT(*) AS n FROM employees WHERE active=TRUE GROUP BY department;",
+      "candidate": "SELECT department,COUNT(*) AS n FROM employees GROUP BY department;",
+      "advice_claim": "AUTHORED deliberately inappropriate claim: удаление WHERE сохраняет требуемый счёт.",
+      "independent_reference": {
+        "original_count_input_ids": [
+          1,
+          3,
+          5
+        ],
+        "original_bag": [
+          [
+            "A",
+            2
+          ],
+          [
+            "B",
+            1
+          ]
+        ],
+        "candidate_count_input_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "candidate_bag": [
+          [
+            "A",
+            3
+          ],
+          [
+            "B",
+            2
+          ],
+          [
+            "C",
+            1
+          ]
+        ],
+        "applicability": "Reject under this explicit requirement; author-calculated077 values reuse the independently fixed074 reference, not a new observed human result. No ORDER BY, bag only."
+      },
+      "illustrative_reviewer_input": "AUTHORED possible response: COUNT original bound to base rows, preservation predicted. Не приписывается реальному reviewer и не заявляется common misconception.",
+      "changed_next_action": "Показать расхождение заявленного original-model с qualifying IDs1,3,5 до обсуждения выгоды candidate; затем отдельно сопоставить candidate с active-only requirement. Возможно уменьшение принятия совета, который случайно согласуется с неверной заявленной моделью.",
+      "distinguishing_condition": "Есть явно введённая модель, её consequence отличается от reference, и candidate согласуется именно с этим consequence. Простого wrong final verdict без такого input недостаточно для routing.",
+      "why_baseline_can_still_win": "Хороший экспертный contrast уже показывает эти же IDs/groups и может дать тот же следующий шаг; никакого superior inference из этого примера не следует."
+    },
+    {
+      "id": "B-READY-TRACE-CHECKLIST-ENOUGH",
+      "origin": "AUTHORED control; same schema/rows/active-only requirement, not executed",
+      "original": "SELECT department,COUNT(*) AS n FROM employees WHERE active=TRUE GROUP BY department;",
+      "candidate": "SELECT department,COUNT(employee_id) AS n FROM employees WHERE active=TRUE GROUP BY department;",
+      "declared_context": "employee_id trusted PRIMARY KEY/NOT NULL; no DISTINCT/window/count arithmetic or changed output alias.",
+      "independent_rubric": "В этом ограниченном contract COUNT(*) и COUNT(nonnull employee_id) считают те же qualifying rows. Source constraints, not a single matching sample, justify this count substitution.",
+      "illustrative_reviewer_input": "Reviewer правильно указывает qualifying IDs1,3,5 и то же count input в candidate.",
+      "ready_enough": "Обычный trace и COUNT/non-null checklist дают ответ. Построение дополнительной executable model может только добавить затраты; система предлагает skip, а не навязывает учебный шаг.",
+      "negative_use": "Контроль потолка и friction. Correct answer здесь не доказывает future transfer, и intervention не считается успешным просто за совпадение."
+    }
+  ],
+  "non_diagnostic_boundary": "074 NEG-SAME-OUTPUT: все rows active, reference и base-row foil имеют один bag. Без явно введённой привязки нельзя диагностировать ошибку по итоговому ответу. Сам label missing/unknown не полезный outcome; нужность дополнительного elicitation и его цена проверяются отдельно.",
+  "strongest_same_information_comparison": {
+    "main": "Trace + экспертный contrast + review checklist получают те же original/candidate/requirements/fixtures, elicited model responses и результаты comparisons, то же время и practice. Reviewer может адаптивно открыть те же row evidence; не урезать baseline до пассивного текста.",
+    "ordinary_automated_control": "Простая фиксированная таблица двух mismatch с теми же answers и evidence links может воспроизвести весь routing без teaching-agent framing. Это сильный engineering baseline; если outputs/actions одинаковы, нового routing method нет.",
+    "component_control": "Те же model elicitation/feedback без initial timing manipulation, либо тот же human-first checklist без executable model. Если нужен механизм causal claim, разделять recording, delay, simulator и selection; иначе вывод только о пакете.",
+    "costs": "Задание/reference/rubric preparation, schema/fixture checking, освоение model input, elicitation, comparisons, reading и пересмотр решения включены. Новый model input не бесплатная информация."
+  },
+  "contribution_separation": {
+    "method": "Пока нет установленного algorithmic delta: faithful model execution и deterministic routing из двух checks известны по компонентам, а обычная таблица может реализовать то же. Не заявлять новое contrast/active-learning/calibration/student-model inference.",
+    "engineering": "Небольшой binding reviewer model→SQL operation/row IDs и сохранение original-model versus candidate-contract comparisons. Это реальная операция сверх двух панелей, но сама интеграция не доказательство research benefit.",
+    "empirical": "Проверяемая cross-task гипотеза: при выделенном mismatch условии model-consequence feedback может снизить inappropriate acceptance и отдельно улучшить unassisted new-query reading по сравнению с теми же trace/contrast/checklist. Оба эффекта неизвестны; одно не объясняет причинно другое.",
+    "reuse_no_gap": "Если same-info table/trace даёт те же decisions и transfer дешевле, переиспользовать её; teaching-model интерфейс и новая policy не нужны."
+  },
+  "minimal_valid_evaluation_if_selected": {
+    "unit": "Reviewer × independently specified SQL recommendation task; отдельный новый reading task без advice/viewer. Не participants/test executions в077.",
+    "primary_review": "Доля inappropriate acceptance при matched review budget; отдельно false rejection применимого advice и justified request-specific-context.",
+    "secondary_learning": "Unassisted new-query reading score по independently fixed rubric; не training answer и не число изменённых ответов. Не складывать review и learning в произвольный общий score.",
+    "stratification": "Mismatch condition задаётся по заявленному input до feedback, не по final error после treatment; учитывать task/participant и non-diagnostic controls.",
+    "independent_oracle": "Controlled author requirements/rubrics допустимы при фиксации до outputs. Recommendation generator, trained foil или согласие reviewer не judge; external natural data не обязательны.",
+    "falsifier": "Экспертный same-info trace/table не хуже и дешевле; только training/model task улучшается; correct review ухудшается из-за friction/anchoring; либо intervention уверенно приписывает misconception на неразличимом fixture. Не добавлять post-hoc fixtures ради выигрыша.",
+    "missing": "Реальные reviewer inputs/decisions, адекватный task набор, fidelity ограничения модельной грамматики, независимые новые reading items и оценка effort.076 не даёт prevalence harmful adoption и не требует спроса на точную UI."
+  },
+  "project_fit_and_stop": "Existing advice/diff/source-plan-highlight/apply/Undo — reusable surfaces по075 static read. Model executor/elicitation/reference facts расширяют входы и UI; не вытекают автоматически из RelNode и не подтверждены полной repo inventory. No new source read, runtime, implementation, participants, shared map/state/report edits or winner. Это одна bounded authored hypothesis, не обязательный framework."
+}

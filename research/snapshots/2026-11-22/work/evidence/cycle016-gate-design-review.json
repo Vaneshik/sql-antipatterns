@@ -1,0 +1,30 @@
+{
+  "status": "design review before experimental prototype; no implementation or outcomes",
+  "trigger": "EXP015 actual named redundant-distinct error22003 to success with ORDER BY primary key LIMIT1",
+  "candidate_arms": [
+    {
+      "arm": "A",
+      "policy": "Disable named redundant-distinct when fetch or offset present.",
+      "tradeoff": "Conservative for this route; misses safe limited queries."
+    },
+    {
+      "arm": "B",
+      "policy": "Allow only a deliberately narrow whole-query total-expression fragment under fetch/offset; fail closed outside it.",
+      "tradeoff": "Can retain direct-column safe cases but requires explicit semantics/type/scope contract."
+    }
+  ],
+  "review_findings": [
+    "Checking output projection alone does not establish totality of the input: WHERE and JOIN conditions can also raise errors.",
+    "A limited query may avoid evaluating later rows in a filter after removal of a blocking deduplication operator. This is a hypothesis requiring a separate frozen witness.",
+    "Any prototype must inspect outer SqlOrderBy fetch/offset as well as SqlSelect fields.",
+    "Cannot silently claim same-basename or NOT VALID metadata bugs fixed.",
+    "Do not infer runtime-safe data from type or field nullability alone."
+  ],
+  "suggested_controls": [
+    "Frozen015four cases unchanged.",
+    "Simple direct-key projection orderedLIMIT safepositive to distinguish blanket and narrow gates.",
+    "Partial WHERE expression with direct-key projection, labelled pre-runtime hypothesis.",
+    "No-limit known-safe removal to detect accidental all-query disablement."
+  ],
+  "limits": "Prototype experiment only; a selective allowlist on an isolated scope does not prove global error preservation."
+}

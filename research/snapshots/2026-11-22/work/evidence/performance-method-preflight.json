@@ -1,0 +1,31 @@
+{
+  "question": "RQ-005",
+  "status": "method guidance before experiment013; no performance measurements yet",
+  "sources": [
+    {
+      "url": "https://www.postgresql.org/docs/18/sql-explain.html",
+      "facts": [
+        "EXPLAIN ANALYZE introduces profiling overhead.",
+        "Statistics should be current for planning.",
+        "TIMING OFF still measures whole-statement execution time."
+      ]
+    },
+    {
+      "url": "https://www.postgresql.org/docs/18/using-explain.html",
+      "facts": [
+        "Machine-readable JSON plans support automated analysis.",
+        "Execution time excludes parsing, rewriting and planning; network delivery is not measured.",
+        "Buffer counts include child nodes and are non-distinct."
+      ]
+    }
+  ],
+  "proposed_controls": [
+    "Freeze query pairs and datasets before timing; retain all measurements including regressions.",
+    "Run actual row-bag and output metadata oracles on each generated fixture before timing; avoid COUNT wrapper as the only timed query.",
+    "Use EXPLAIN (ANALYZE, BUFFERS, TIMING OFF, FORMAT JSON) for executor work; do not label this end-to-end client latency.",
+    "Report warm cache explicitly, alternate original/emitted order, use repeated pairs and distributions not only best run.",
+    "Record settings, statistics, host load context and spill/temp blocks; never sum inclusive parent+child buffers.",
+    "Include an optimizer-already-removes-work control.",
+    "Separate stock Analyzer SQL from conditional-metadata prototype SQL; no global speedup claim."
+  ]
+}

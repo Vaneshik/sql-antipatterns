@@ -1,0 +1,87 @@
+{
+  "id": "049-API-ILLUSTRATION",
+  "recorded_utc": "2026-11-22T03:22:04.123444+00:00",
+  "selection": {
+    "protocol": "049-selection.json",
+    "fixed_taxonomy_row": 333,
+    "cells": "Sheet1 D333=API; E333=Bugs in database access APIs",
+    "studied_row": 886,
+    "pin": "1907b3695584ad5a70b8f9814a24217712d2af82",
+    "no_replacement": true
+  },
+  "author_label": {
+    "App": "broadleafcommerce",
+    "Issue": "broadleafcommerce-81",
+    "ID": "81",
+    "Category": "API",
+    "Root cause": "Bugs in database access APIs"
+  },
+  "source_issue": {
+    "url": "https://github.com/BroadleafCommerce/BroadleafCommerce/issues/81",
+    "title": "ProductDaoImpl possibly using obsolete Join on allProducts",
+    "created_at": "2013-06-10T18:45:25Z",
+    "closed_at": "2013-11-11T18:00:29Z",
+    "read_scope": "Issue body plus all12comments via first10+remaining2; issue-events commit identifiers read for metadata only, no linked target opened.",
+    "user_task": "Browse front-end product categories after disabling Solr and using database-backed search.",
+    "observed_symptom": "Unable to resolve attribute [allProducts] against path",
+    "expected_behavior": "Category product browsing should work using DatabaseSearchService; result values/order not specified in the report.",
+    "available_literal_code": "category.join(\"allProducts\") in readFilteredActiveProductsByCategory; this is Java Criteria API, not literal application SQL.",
+    "environment": "Reporter3.0.0-SNAPSHOT checked out2013-06-10; dependency/schema exactpin not supplied."
+  },
+  "discussion": {
+    "cause_status": "Reported and maintainer-attributed, not independently reproduced or dependency-audited",
+    "initial_report": "Reporter suspects obsolete allProducts association after CategoryProductXrefs refactor.",
+    "maintainer_comment": "2013-10-20 comment26664784 attributes the attempted embedded-key join to a Hibernate limitation and links HHH-5792. That external ticket was NOT opened under this bounded task.",
+    "proposed_change": "Comment shows CategoryProductXrefImpl root and joins through embedded categoryProductXref; discusses removing composite/embedded key and adding direct category/product members with uniqueness. These are proposals, not a verified accepted patch here.",
+    "version_tradeoff": "Schema change considered inappropriate for3.0line; Solr workaround suggested; final comment moves target to3.1.0-GA.",
+    "exact_comment_urls": [
+      "https://github.com/BroadleafCommerce/BroadleafCommerce/issues/81#issuecomment-26664784",
+      "https://github.com/BroadleafCommerce/BroadleafCommerce/issues/81#issuecomment-26686583",
+      "https://github.com/BroadleafCommerce/BroadleafCommerce/issues/81#issuecomment-27579041"
+    ],
+    "do_not_equate": "Author taxonomy API label and maintainer Hibernate attribution do not by themselves establish a current Hibernate defect, a wrong SQL query, or a bad database constraint."
+  },
+  "one_metadata_commit_inspection": {
+    "selection_rule": "First literal commit URL in frozen studied-row metadata, no resampling after seeing content.",
+    "url": "https://github.com/BroadleafCommerce/BroadleafCommerce/commit/d812078e086c1cf175df23a38e16d138c74bcfd2",
+    "sha": "d812078e086c1cf175df23a38e16d138c74bcfd2",
+    "message": "Additional Challenge Questions added (Ticket #81)",
+    "patch_scope": "Both changed files: BroadleafCommerce/BroadleafCommerceAdminWeb/config/mysql/challenge_question.txt and BroadleafCommerce/BroadleafCommerceDemo/config/mysql/challenge_question.txt; additions are challenge-question seed text.",
+    "finding": "This commit is unrelated to the reported ProductDao/Criteria association issue despite Ticket #81 text. Treat metadata association as unverified/noisy, not accepted fix evidence.",
+    "other_metadata_commits": "Five remaining row-associated commits not opened; no transitive Enterprise/Hibernate audit.",
+    "accepted_fix_or_test": "UNKNOWN in inspected scope; closed issue status alone does not establish exact fixing patch or test."
+  },
+  "data_readiness": {
+    "ready": [
+      "Public symptom and task",
+      "Small Java Criteria join snippet",
+      "Maintainer diagnosis/proposed mapping change/version constraint",
+      "Existing workaround guidance"
+    ],
+    "missing": [
+      "Actual generated SQL: none captured",
+      "Exact application/ORM/schema revision and entity mappings",
+      "Concrete category/product data and expected result",
+      "Accepted relevant patch and regression test",
+      "Native SQL fixture closure"
+    ],
+    "diagnosis_readiness": "Enough to illustrate ORM mapping/API-context triage; insufficient for executable SQL diagnostic ground truth."
+  },
+  "current_analyzer_fit": {
+    "source_basis": "048-sql-schema-scope.json exact pinned Analyzer64–96; query-only parse and catalog validation;121–126 rule dispatch",
+    "fit": "Selected literal SQL AST/Rel cannot represent the failing Java Criteria association resolution before SQL generation. A database Rel may never be produced for this symptom.",
+    "necessary_additional_input": "ORM entity mapping/version, exact API call and exception context; no column-name or Rel-shape heuristic substitutes for these."
+  },
+  "developer_action": {
+    "existing": "Check mapped association names and supported embedded-key joins for exact framework/application version; use documented application workaround/version plan with maintainers. Do not auto-change schema from this report.",
+    "own_hypothesis": "Optional route diagnostic request to ORM mapping/context review when generated SQL is absent and association-resolution exception occurs. Engineering triage idea only, no new detection rule or demonstrated usefulness.",
+    "strongest_baseline": "Read the exception and existing issue/framework guidance; manually inspect Criteria mapping with identical inputs.",
+    "falsifier": "If routing supplies no actionable information beyond that ordinary exception/manual mapping review, retain a linked checklist instead of extending SQL Analyzer."
+  },
+  "limits": [
+    "One fixed convenience illustration, not prevalence or label accuracy",
+    "No runtime/parser/query/solver or fixture reconstruction",
+    "No replacement after unrelated first commit",
+    "No product/main/state changes"
+  ]
+}

@@ -1,0 +1,94 @@
+{
+ "id": "B171-TWO-SYSTEMS-CONCEPTS",
+ "title": "Две концепции с разными результатами: вернуть систему и предоставить разрешённый поиск",
+ "cycle": 171,
+ "cards": [
+  {
+   "id": "C171-RECONSTRUCTABLE-SYSTEM",
+   "title": "Восстанавливаемое окружение как поставляемый продукт",
+   "person_finished_work": "Администратор возвращает рабочий сервер на чистом диске или другой машине: с нужными томами, загрузкой, данными и службами. Законченная работа — пригодное окружение, а не наличие backup archive.",
+   "history": [
+    {
+     "stage": "draft",
+     "text": "Собрать backup tool, filesystem snapshots и автоматическую проверку восстановления в одну систему."
+    },
+    {
+     "stage": "critique",
+     "text": "Disaster-recovery средства готовы; автор 169 вручную сохраняет topology/attributes, send/receive восстанавливает subvolume. Ещё одна проверка backup не меняет работу."
+    },
+    {
+     "stage": "revised_concept",
+     "text": "Поставлять с данными исполняемый способ реконструкции: отделить данные от структуры и порядка её создания. Для объявленной цели получать последовательность подготовки, restore и запуска служб; меняется способ реконструкции."
+    }
+   ],
+   "product": "Генератор и исполнитель recovery-пакета для поддерживаемых Linux-конфигураций: исходное состояние, зависимости создания объектов, native backups и target-specific действия. Итог — рабочее окружение; здесь не реализовано.",
+   "input_action_output": "Требуемые тома/mounts/атрибуты/службы, пригодные копии и возможности цели → зависимости подготовки и native restore операции → работающая система либо объяснённая несовместимость. Структуру из файлов не угадывать.",
+   "own_substantive_assumption": "Отделённое от backup layout описание реконструкции позволит менять цель и способ переноса без повторного ручного восстановления скрытых предпосылок. Предполагаемый выигрыш — меньше пропусков prerequisites и повторных попыток, не новый backup format.",
+   "borrowed_whole_basis": [
+    {
+     "ref": "169-systems-contexts-sol.json#T169-RESTORE-USABLE-SYSTEM",
+     "borrow": "File backup плюс явное восстановление topology/attributes — действующий авторский workaround."
+    },
+    {
+     "url": "https://btrfs.readthedocs.io/en/latest/Send-receive.html",
+     "borrow": "Filesystem-native full/incremental transfer восстанавливает subvolume, но не автоматически всю bootable машину."
+    },
+    {
+     "ref": "135-supply-chain-breadth-sol.json#B135-REBUILD-RELEASE",
+     "borrow": "Разделить воспроизводимый способ получения результата и конкретный уже полученный артефакт. Это перенос принципа, не claim о готовом recovery API."
+    }
+   ],
+   "full_ready_expert_competitor": "Полный native disaster recovery: file backup/Btrfs send/receive, конфигурация, подготовка загрузки и администратор с теми же требованиями/копиями/целью. Разрешены scripts и ручные изменения; готовая исполняемая reconstruction recipe может уже хватать.",
+   "minimum_independent_material": "Заданные исходные/целевые окружения, обязательные службы/данные и допустимые смены IDs, пригодные копии с объявленной application consistency. Авторские учебные окружения допустимы.",
+   "independent_utility_and_cost": "Возвращение служб/данных, ручные исправления и весь труд подготовки/поддержки/restore; учитывать source description, test restores, storage и несовместимость. Равенство файлов недостаточно.",
+   "negative_outcome": "Native recipe+администратор переносится не хуже — генерация не нужна. Для неизменного appliance готового образа может хватить. Неизвестный смысл приложения topology не восстановит.",
+   "lineage_and_distance": "Вне 17 строк 168, grounded 169; сосед reproducible work/declared infrastructure. Далеко от SQL, не 167 proof и не новая теория.",
+   "contribution_status": "Инженерная концепция с проверяемым предположением о переносимости труда. Новизна неизвестна; эквивалентный готовый процесс — допустимый отрицательный результат."
+  },
+  {
+   "id": "C171-PERMISSION-AWARE-SEARCH-SERVICE",
+   "title": "Поисковый сервис, выбирающий способ работы с правами",
+   "person_finished_work": "Команда многоарендного портала предоставляет пользователю пригодную упорядоченную выдачу по разным типам сущностей, учитывая действующие права и их изменения.",
+   "history": [
+    {
+     "stage": "draft",
+     "text": "Сделать один batch endpoint вместо многих ListObjects, чтобы поиск был быстрее."
+    },
+    {
+     "stage": "critique",
+     "text": "Меньше calls не меньше работы. OpenFGA уже предлагает search→check, IDs→search и local index→check. Endpoint не решает полноту выдачи и изменение прав."
+    },
+    {
+     "stage": "revised_concept",
+     "text": "Search executor с несколькими native планами одного запроса: выбор по cardinality/форме доступа и продолжение выдачи с заданным порядком/правами. Меняется способ исполнения, не policy engine."
+    }
+   ],
+   "product": "Backend-компонент с единым search API, адаптерами search/authorization и несколькими планами. Результат — сервис и сравнение архитектур, не новый язык политик.",
+   "input_action_output": "Search/filter/sort, пользователь, policy/model и native операции → rights-first/search-first/local-index план и нужные страницы/проверки → разрешённая выдача с объявленной семантикой продолжения. Counts/consistency заданы, не обещаны автоматически.",
+   "own_substantive_assumption": "Разная query selectivity и форма прав делают единственный порядок невыгодным для всего портала. Выбор плана по текущей работе может уменьшить поиск/authorization без ухудшения выдачи. Если expert tuning уже достаточно — executor не нужен.",
+   "borrowed_whole_basis": [
+    {
+     "ref": "169-systems-contexts-sol.json#T169-AUTHORIZED-SEARCH",
+     "borrow": "Реальный request across100–200types: дорогой reported ListObjects workflow, а не установленная необходимость нового endpoint."
+    },
+    {
+     "url": "https://openfga.dev/docs/interacting/search-with-permissions",
+     "borrow": "Три готовые архитектуры и критерии выбора; native основу не выдавать за собственный метод."
+    },
+    {
+     "ref": "164-wide-portfolio-sol.json#B159-INTERACTIVE-DATA-EXPLORATION",
+     "borrow": "Сохранять законченный consumer job, а не считать набор найденных IDs самодостаточным аналитическим результатом."
+    }
+   ],
+   "full_ready_expert_competitor": "Полные search engine+OpenFGA с любыми тремя архитектурами, batching/indexing/cache/pagination и экспертом. Те же статистики/требования; разрешено адаптивное routing code. Не только исходные N calls автора.",
+   "minimum_independent_material": "Search/order/access requirements, corpus/policy graphs с независимо заданными разрешениями, разные запросы и изменения прав. Traces/native ответы не oracle; авторские задачи допустимы.",
+   "independent_utility_and_cost": "Разрешённость, полнота/порядок и вся цена: индексы/статистики, проверки/страницы, stale state, tuning/support. Не сравнивать разную информацию или consistency.",
+   "negative_outcome": "Native expert routing не дороже при том же результате — новый метод не нужен. Малому стабильному поиску достаточно search→BatchCheck. Переключение планов само может стоить больше.",
+   "lineage_and_distance": "Grounded169, вне 17 строк 168; сосед query planning/access 143, не ANN 167 или SQL proof. Backend/security reframe, не новый family count.",
+   "contribution_status": "Гипотеза полезности выбора плана; планы/cost-based подходы известны. Engineering/empirical результат возможен; алгоритмическая и глобальная новизна неизвестны."
+  }
+ ],
+ "read_scope": "Выборочно прочитаны 17 целей 168 и фактические контексты 169/170; заимствованы ранее прочитанные 135/164/169. Новых primary чтений 171 нет. Не audit готовых продуктов.",
+ "distinction": "Первая концепция конструирует пригодное восстановленное окружение; вторая исполняет пользовательский поиск. Не два resource controllers и не две сводки/approval records.",
+ "execution": "Обе UNEXECUTED. Нет runtime, fixtures, протокола, установки или shared edits; только этот финальный JSON."
+}

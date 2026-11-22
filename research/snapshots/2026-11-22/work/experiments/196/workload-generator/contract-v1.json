@@ -1,0 +1,23 @@
+{
+  "id": "196-GENERATOR-CONTRACT-V1",
+  "before_native_generator_execution": true,
+  "source_url": "https://raw.githubusercontent.com/delimitrou/DeathStarBench/master/socialNetwork/wrk2/scripts/social-network/compose-post.lua",
+  "source_sha256": "a1292c6002d43908b5504eadd4e97770c179dda83c1b938389f3ad315378d79d",
+  "source_bytes": 2532,
+  "revision": "moving master; pinned by acquired bytes SHA, not immutable upstream commit",
+  "source_read_scope": "Full76-line script, no source modifications. socket.gettime randomseed, getenv max_user_index default962, request builder and wrk.format return.",
+  "declared_harness": "Lua interpreter executes publisher source unchanged. package.preload.socket supplies fixed gettime; wrk.format captures method/path/header/body and returns body. Real os.getenv controls max_user_index=8. No network/socket implementation or actual wrk HTTP formatter/backend.",
+  "expected_properties": [
+    "20requests per invocation; method POST; exact source URL http://localhost:8080/wrk2-api/post/compose",
+    "Content-Type application/x-www-form-urlencoded; body has username,user_id,text,media_ids,media_types,post_type",
+    "user_id integer0..7; username equals username_<id>; post_type0",
+    "base text256 alphanumeric characters, optional mentions/URLs; mentions valid user IDs different from author",
+    "media arrays valid JSON with equal counts and png types; note sourceinclusive loops yield1..5media even num_media0",
+    "Two separate native Lua processes, same interpreter/source/fixed clock/env, produce identical captured requests"
+  ],
+  "not_expected": [
+    "No assertion different clock necessarily produces different outputs",
+    "No HTTP encoding/backend acceptance/response correctness, latency,SLO,release or fullDeathStarBench execution"
+  ],
+  "license_scope": "195root README read GPLv2; separate LICENSE and socket/wrk package rights not newly audited."
+}

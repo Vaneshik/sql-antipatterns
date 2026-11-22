@@ -1,0 +1,60 @@
+{
+  "id": "179-SCOPE-EXPLORATION-SOL",
+  "title": "Две разные исходные цели: перенос аналитического контекста и исследование результата",
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "CONTEXT-TRANSFER",
+      "title": "Переносить выбранный аналитический scope между разными представлениями",
+      "original_goal": "Сохранён: перенос аналитического scope между представлениями.",
+      "full_ready_baseline": "Tableau/B2/native linked representation+экспертная mapping-настройка; Umwelt в поддержанном домене.",
+      "person_finished_job": "Аналитик выбирает интересующую группу в одном представлении и продолжает работу в другом с корректно перенесённой областью анализа. Итог — осмысленно связанная дальнейшая выборка/агрегация, а не просто открытый соседний chart. Это перенос аналитического scope, не передача материала другому человеку.",
+      "potential_thesis_artifact": "Рабочая среда связанных SQL/table/chart представлений, корпус задач перехода между ними или эмпирическое исследование способов сохранения scope. Новый универсальный mapping алгоритм не обязателен.",
+      "primary_reuse": {
+        "url": "https://help.tableau.com/current/pro/desktop/en-us/actions_filter.htm",
+        "kind": "Current official Tableau Desktop/Web Authoring help; known family, REUSE, не новая user study.",
+        "scope": "7–8 механизм/пример;13–57 создание action и clear-selection поведение;60–64 ограничения matching. Video не просмотрено, workbook не получен.",
+        "known": "Native filter action передаёт значения source fields как filters target sheet. Автор задаёт source/target, hover/select/menu, поведение при снятии выбора и выбранные field mappings. Для relational sources допускаются разные имена fields; список target ограничен типом. Это уже законченный конфигурируемый процесс, не новая идея linked views.",
+        "boundary": "Совпадение типов и настроенная связь не доказывают общность смысла, ключей или grain. Documented house example не наш experiment."
+      },
+      "whole_same_info_expert": "Полный Tableau/B2/поддерживаемый linked-view workflow, исходные SQL/данные/metadata и эксперт, который может вручную задать mapping, изменить нужный запрос и grouping. Umwelt учитывается только в поддержанном домене. Нельзя запрещать native эксперту знания о сущностях, которыми обладает новая среда.",
+      "attributed_borrowing": "Точный retained173 origin плюс ранее известные056/057/096 context-transfer методы; новая live страница подтверждает native action workflow. Не использовать165/166 collaborative comments как прямое решение scope/grain переноса.",
+      "conditional_contribution": "Авторская гипотеза: явное различение того, что переносится — выбранные объекты, значения группы или условие агрегата, — помогает пользователю сохранить вопрос при переходе. Возможна инженерная интеграция/материалы/эмпирика, если эти различия действительно существенны для задач. Native action mapping может уже быть полностью достаточен.",
+      "materials_independent_criteria": "Доступны docs и авторский example; реальные workbooks/linked schemas/intent labels здесь не получены. Для независимой проверки нужны вопросы, source selection, соответствия сущностей/отношений и ожидаемый target scope; авторские controlled задачи допустимы. SQL count equality не доказывает смысловую эквивалентность, LLM/user labels не oracle intent. Не все переходы обязаны сохранять один grain: иногда его намеренно меняют.",
+      "full_cost_negative": "Считать настройку связей, изучение данных, вычисления и исправления неверно перенесённого контекста. При прямом одинаковом ключе native Tableau filter actions достаточны; дополнительная среда только усложнит работу. Неясный mapping должен привести к уточнению, а не к выдуманному смыслу."
+    },
+    {
+      "id": "RESULT-EXPLORATION",
+      "title": "Исследовать содержательные подмножества уже полученного результата запроса",
+      "original_goal": "Сохранён: исследовать существенные различия/подмножества результата.",
+      "full_ready_baseline": "DBeaver filters/history+UpSet/notebook; Umwelt/table/script где задача соответствует.",
+      "person_finished_job": "Аналитик изучает результат SQL: находит пересечения и различия групп, выбирает интересное подмножество и проверяет его свойства, чтобы сделать относящийся к задаче вывод. Итог — объяснённый subset/сравнение и пригодное продолжение анализа. Это не поиск нового dataset и не автоматически причинное объяснение различий.",
+      "potential_thesis_artifact": "Интерактивный result-exploration инструмент рядом с SQL IDE, корпус вопросов о результатах либо сравнительное исследование workflows. Можно заимствовать визуализации целиком; число новых charts не самостоятельный исследовательский результат.",
+      "primary_reuse": {
+        "url": "https://upset.app/",
+        "kind": "Official method/implementation overview maintained by Alexander Lex, updated29April2026; historical UpSet2014 указан явно. Known retained baseline, REUSE.",
+        "scope": "7–53 matrix/intersections/sorting/use conditions/unequal sizes;73–89 selected output possibilities. Linked paper и implementations не открывались.",
+        "known": "UpSet показывает membership intersections матрицей и cardinalities рядом; позволяет сравнивать комбинации групп, сортировать и рассматривать attributes. Документ предупреждает о влиянии различного размера sets и отличает анализ всех комбинаций от pairwise comparison. FAQ относит экспорт элементов intersection именно к interactive UpSet2, не всем реализациям.",
+        "boundary": "Это описательный анализ множеств. Число пересечений не статистическая значимость или причинность; source overview не наша оценка полезности."
+      },
+      "whole_same_info_expert": "DBeaver filters/history и SQL/table operations плюс подходящий UpSet/notebook/script с опытным аналитиком. Эксперт получает тот же полный результат, смысл групп и вопрос; может адаптивно строить subsets, показывать размеры исходных sets и проверять строки. Для простой задачи обычная таблица или script может быть сильнее сложной визуализации.",
+      "attributed_borrowing": "Точный173 retained RESULT-EXPLORATION; известные result exploration/context families. DataScout172 выбирает источники, authorized search169/171 ограничивает доступную выдачу: оба лишь соседние задачи, не closure exploration. UpSet matrix/count/sort заимствуется открыто.",
+      "conditional_contribution": "Авторская гипотеза: связанный цикл «увидеть структуру групп → выбрать содержательный subset → проверить исходные строки/свойства → продолжить SQL» помогает завершать аналитические вопросы с меньшими потерями контекста. Это возможная engineering/corpus/empirical ВКР, не новый set algorithm и не недоказанная missing feature UpSet/DBeaver.",
+      "materials_independent_criteria": "Публичная страница содержит объясняющие figures и examples, но actual datasets/программы178/179 не получены и не выполнялись. Нужны explicit universe, идентичность элемента, определения sets, query result и независимые вопросы/ожидаемые допустимые findings. Авторские задания допустимы; исследовательская ценность выбранного subset требует task criteria, а не собственного score инструмента.",
+      "full_cost_negative": "Считать подготовку set membership, очистку данных, построение representations, вычисления и проверку вывода. Если различие видно обычным sort/filter или pairwise matrix, native средства достаточны. При огромном числе групп, потере item identity или cherry-picking красивых пересечений новая среда может вредить."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://help.tableau.com/current/pro/desktop/en-us/actions_filter.htm",
+      "scope": "7–8,13–57,60–64; official native workflow reread"
+    },
+    {
+      "url": "https://upset.app/",
+      "scope": "7–53,73–89 selected; official historical method/current overview reread"
+    }
+  ],
+  "local_read_scope": "evidence/173-original-goals-sol.json:точные2rows; original_goal/full_ready_baseline скопированы без изменений. Full173 retained goals, не новая179macrofamily. Нет source chain из178.",
+  "portfolio_boundary": "Два finished outcomes различаются; не winner/ranking. Human handoff, dataset discovery и result exploration не взаимозаменяются. Готовая native система и адаптивный equally informed эксперт могут полностью закрывать задачу. Польза и глобальная новизна не установлены.",
+  "execution": "Только чтение2primaryURLs и этот JSON. Нет runtime/install/prototype/fixtures/contact/private data/shared/main edits. Doc examples не наши результаты; файл после final заморожен."
+}

@@ -1,0 +1,233 @@
+{
+  "cycle": 131,
+  "kind": "three_primary_task_accounts_with_complete_native_workflows",
+  "cards": [
+    {
+      "id": "S131-CUSTOM-DATA-COMPACTION",
+      "title": "Обновлять физические файлы таблицы без повторного включения старых данных",
+      "cycle": 131,
+      "read_on": "2026-11-22",
+      "dedup": {
+        "checked": "sources.json, thesis-landscape-130.json и130-original-reconciliation-sol.json: storage/compaction keywords; exact issue URL затем rg по локальным JSON/MD, совпадений нет.",
+        "lineage": "Файловая compaction Delta-таблицы и фиксация замены файлов, а не Rechunker chunk layout, SIEVE cache eviction, PageFlex paging или RESULTDB extraction. Общая область physical data preparation уже известна; не новая область по названию."
+      },
+      "firsthand_task": {
+        "url": "https://github.com/delta-io/delta-rs/issues/4480",
+        "title": "[Feature]: Support committing AddAction and RemoveAction together in Python",
+        "reporter": "lukoou3",
+        "created_at": "2026-05-25T09:54:56Z",
+        "updated_at": "2026-09-16T10:26:32Z",
+        "closed_at": "2026-09-16T10:26:32Z",
+        "state_at_fetch": "closed; state_reason completed",
+        "actual_read_scope": "Полное тело issue через GitHub connector; единственный возвращённый комментарий4831344173, текст take, без технического подтверждения. Linked PR/code/patch не читались.",
+        "actor_action_output": "Автор строит Python-сервис загрузки CSV-логов в Delta. Сам пишет Parquet и регистрирует новые файлы; для собственного compaction/rewrite хочет в одной транзакции добавить новые и исключить заменённые файлы. Нужен пригодный обновлённый dataset, не просто ещё один набор файлов.",
+        "reported_problem": "По описанию автора доступный тогда Python entrypoint принимает AddAction. При простом добавлении compacted файлов старые остаются активны, поэтому читатель получил бы дубликаты. Это объяснение запроса, не наш воспроизведённый дефект.",
+        "reported_alternative": "Автор прямо признаёт встроенный compact пригодным для обычного объединения; его запрос относится к собственному rewrite pipeline. Ручную запись transaction log считает небезопасным обходом обработки транзакций.",
+        "closure_limit": "Закрытие completed и назначение исполнителя не устанавливают текущую API-сигнатуру, принятую правку или проверенную доступность решения. Одно issue не распространённость и не текущий unmet gap."
+      },
+      "ready_workflow": {
+        "url": "https://delta-io.github.io/delta-rs/1.6.4/usage/optimize/small-file-compaction-with-optimize/",
+        "version_scope": "Версионированные официальные docs1.6.4; commit не устанавливался.",
+        "actual_read_scope": "Строки112–119,120–139,209–225,268–351,354–390,424–511,512–568. Python пример/метрики и жизненный цикл файлов; Rust не отдельный API-аудит.",
+        "input_action_output": "Частые append создают мелкие Parquet-файлы. Открыть DeltaTable, выполнить optimize.compact; при необходимости выбрать partition_filters. Документация показывает100 файлов→5 и затем21→1 для одной partition; это авторский пример, не наше измерение. Старые файлы исключаются логически; физическая очистка отдельна и учитывает retention.",
+        "material": "На странице есть генератор учебных наблюдений, append, метрики и transaction-log excerpt. Ссылка на notebook видна, notebook не открыт.",
+        "native_coverage": "Полный готовый путь обычной compaction уже есть. Произвольный пользовательский rewrite/его Python transaction API из этих docs не установлен.",
+        "retention_boundary": "Документация предупреждает против учебного отключения retention в production; такие команды не исполнялись. Физическая очистка может затронуть возможность чтения старых версий."
+      },
+      "possible_thesis_not_source_request": {
+        "job": "Инженерная или эмпирическая работа о сопровождении file-based ingestion: получить физически удобный dataset, не изменив заданное логическое содержание.",
+        "concrete_operation": "Для ограниченного ingestion pipeline различать обычную compaction и действительно нужный custom rewrite, выбирать готовый путь и проверять обновлённый dataset обычным reader. Если custom rewrite нужен, сначала установить поддерживаемую транзакционную операцию; не предлагать обход log.",
+        "own_delta_status": "Нового алгоритма нет. При обычной compaction готовый workflow полностью достаточен. Возможный вклад — интеграция полного процесса или исследование его стоимости/ошибок; независимое основание для нового интерфейса пока отсутствует."
+      },
+      "strong_same_info_native_expert": "Полный delta-rs compact и эксперт с теми же файлами, partition scheme, ingestion/update правилами и reader workload; доступны штатные API и проверка данных. Для custom rewrite comparator получает тот же код и может применить актуальный поддерживаемый transactional writer. Нельзя сравнивать со слепым append новых файлов или запрещать native compaction.",
+      "independent_outcome": "Заранее независимо зафиксировать исходные записи и допустимый rewrite: после compaction тот же bag записей в reader, без потерь/добавленных дубликатов; для custom преобразования отдельно задать ожидаемое изменение. Проверять активный snapshot и не путать его с физическим удалением. Скорость/экономия требуют отдельных измерений на нескольких independently fixed workloads, здесь не измерялись.",
+      "full_costs": "Чтение и запись данных, временные и сохраняемые старые файлы, storage requests, compute/memory, transaction conflicts/retries, координация ingestion/readers, подготовка проверок, эксплуатация/retention, поддержка custom code. Меньше активных файлов не автоматически меньше совокупная стоимость.",
+      "falsifier_native_enough": "Если native compact/готовый writer завершает весь job правильно с теми же фактами дешевле новой интеграции, результат reuse-only. Если улучшение числа файлов сопровождается изменением bag, неудобством reader или неокупаемой записью, полезность не подтверждена.",
+      "project_distance": "Смежная data-engineering ВКР, заметно шире single-query DBeaver analyzer. Нужны работа с файлами/table transactions и reader; текущий Analyzer.Result не таблицы данных. Не требовать новой теории хранения.",
+      "actually_opened_new_urls": [
+        {
+          "url": "https://github.com/delta-io/delta-rs/issues/4480",
+          "scope": "Body + metadata + единственный комментарий через connector."
+        },
+        {
+          "url": "https://delta-io.github.io/delta-rs/1.6.4/usage/optimize/small-file-compaction-with-optimize/",
+          "scope": "Указанные участки официального примера."
+        }
+      ],
+      "failed_open": [
+        {
+          "url": "https://delta-io.github.io/delta-rs/usage/optimize/small-file-compaction-with-optimize/",
+          "result": "404; заменён версионированным URL."
+        }
+      ],
+      "discovery_only": [
+        "GitHub search repo:delta-io/delta-rs is:issue small files optimize вернул4480,4512,4724; тела4512/4724 видны в поиске, дальнейшее чтение/комментарии не использовались как основной case.",
+        "Web search small-file compaction: остальные найденные страницы/API/блоги не открывались и не считаются подтверждением."
+      ],
+      "execution": "Ничего не установлено и не исполнено; не выполнялись storage/API-записи. Только этот JSON.",
+      "source_card_file": "evidence/131-storage-task-sol.json"
+    },
+    {
+      "id": "131-STREAM-TASK-SOL",
+      "title": "Изменить upstream-схему, сохранив осмысленную работу CDC-процесса с входящим sink",
+      "date": "2026-11-22",
+      "scope": "Один public report и один official ready workflow; без runtime, installs, code audit и shared edits.",
+      "dedup": {
+        "checked": "130 macro row L108-STREAM-INCREMENTAL и rg exact28094/auto.schema.change/docs route по sources/evidence. Exact issue и новый pinned docs route ранее не найдены.",
+        "lineage": "Сохранена исходная streaming/incremental семья, известные Flink/Pinot workflows. Это schema transition при продолжающемся изменении данных, не cache freshness/SIEVE, Ply events, Daikon inference или MARTE replay. Связь с field identity/schema evolution известна; не новая macro-family."
+      },
+      "primary_task": {
+        "url": "https://github.com/risingwavelabs/risingwave/issues/28094",
+        "title": "auto.schema.change drops a CDC table column that an incoming sink writes, silently discarding the sink’s values",
+        "kind": "Первичный developer report с авторским воспроизведением; не независимый наш run и не интервью end-user.",
+        "created_at": "2026-11-19T21:19:29Z",
+        "updated_at": "2026-11-19T21:19:40Z",
+        "state_at_fetch": "open; 0 comments, fetched2026-11-22",
+        "read_scope": "Полное issue body/metadata и пустой comments result через GitHub connector. Linked20277/codepaths не открывались; объяснение внутренней причины остаётся атрибуцией reporter.",
+        "version_reported": "main at5d7a0e1194, MySQL8.0, local risedev deployment. Не проверено на всех releases.",
+        "actual_action": "Разработчик соединяет MySQL CDC table с внутренним входящим sink, затем удаляет upstream column b и продолжает вставки в sink source.",
+        "reported_outcome": "До изменения target содержит b; после DROP b в target остаются id/a, новый sink row теряет b=4, хотя stored sink SQL всё ещё выбирает b. Reporter приводит setup, SELECT outputs и logs.",
+        "desired_outcome": "Не допускать незаметного отбрасывания значений: reporter оставляет два решения на выбор — отклонить конфликтующее изменение или применить его с предупреждением/event log, называющим sink. Одна окончательная политика ещё не утверждена.",
+        "status_limit": "Open report не доказывает текущую общую product gap, принятую причину или отсутствие иных средств. Fix/PR/runtime не проверялись."
+      },
+      "ready_workflow": {
+        "url": "https://github.com/risingwavelabs/risingwave-docs/blob/d97b128e4103aa98b2f02887beb03d9ef3ba499f/ingestion/sources/mysql/mysql-cdc.mdx",
+        "repo_commit": "d97b128e4103aa98b2f02887beb03d9ef3ba499f",
+        "blob_sha": "e63cb4e4d367e1867e0c8bcc2d99370f497de417",
+        "read_scope": "Connector returned full file; substantively read prerequisites/connect/parameters, Examples, Auto schema change and Monitor direct CDC. Type mapping/dbt incidental, no linked setup pages read.",
+        "native_operation": "Настроенный MySQL → shared CDC source → keyed RisingWave tables → upstream schema change → DESCRIBE и progress/offset inspection. Документированы literal CREATE examples и наблюдение добавленных столбцов.",
+        "contract": "auto.schema.change включает ADD COLUMN с constant default и DROP COLUMN; помечено premium. snapshot=false пропускает historical backfill; progress проверяется internal state и сравнением binlog offsets. Это не гарантия сохранения каждой downstream операции.",
+        "prerequisites": "Доступный MySQL/RisingWave, upstream configuration/privileges, connectivity и feature entitlement; детали linked prerequisites не переаудированы. Никакого текущего setup/run нет.",
+        "coverage_limit": "Читаемый end-to-end ingestion/change/inspection route готов. Защита именно входящего sink в этом scope не установлена; нельзя вывести feature absence из неполного чтения. Offset advancement не подтверждает сохранность b."
+      },
+      "input_action_output": {
+        "input": "До/после upstream DDL, CDC и incoming-sink definitions, column bindings, independently chosen drop policy, relevant offsets и expected rows.",
+        "action": "Эксперт определяет зависимые записи/потребителей, выбирает native согласованный migration sequence и проверяет схему, данные и сообщения после изменения. При конфликте применяет заранее выбранное reject либо explicit-warning поведение.",
+        "output": "Завершённое контролируемое изменение streaming pipeline с проверенным выбранным outcome; не только successful DDL или advancing offset.",
+        "source_vs_authored": "Источник просит устранить silent loss и предлагает две политики. Полная подготовка migration/check sequence выше — авторская широкая постановка, не дословный запрос на новый IDE/planner.",
+        "contribution_status": "Инженерный migration/testing workflow или эмпирическое сравнение полного процесса. Native expert/manual dependency check может полностью покрыть задачу; новый алгоритм не заявляется."
+      },
+      "whole_same_info_native_expert_baseline": "Полный RisingWave/MySQL native source/table/sink/DDL, catalog definitions, logs/internal progress tools, обычные независимые regression checks и эксперт с теми же данными, выбранной политикой и правом менять порядок миграции/схему. Не сравнивать с одним CREATE SOURCE или мониторингом offset без проверки target values.",
+      "independent_desired_outcome": "Reporter outputs дают внешнюю спецификацию наблюдаемой проблемы, но альтернативы reject/warn не единый owner target. Перед будущим сравнением независимо фиксируется одна допустимая политика, ожидаемые rows/schema/diagnostics и проверка непропавших разрешённых значений. Source setup пригоден как публичный authored reproduction route; среда, feature access и результат не воспроизведены нами.",
+      "costs_falsifier": "Учитывать подготовку среды/feature access, разбор upstream и incoming dependencies, согласование drop policy, остановку/перестройку/backfill при необходимости, validation, downtime и сопровождение. Если native expert с теми же требованиями уже завершает изменение столь же надёжно и дешевле, отдельный инструмент не нужен. Счётчик offsets/отсутствие error само по себе не outcome oracle.",
+      "project_distance": "Близко к database tooling, но текущий selected-query Analyzer не установлен как streaming migration orchestrator. Новые inputs — upstream DDL history, active CDC/sink graph и explicit owner policy. No forced SQL plugin integration.",
+      "new_urls_actually_read": [
+        "https://github.com/risingwavelabs/risingwave/issues/28094",
+        "https://github.com/risingwavelabs/risingwave/issues/28094#comments",
+        "https://github.com/risingwavelabs/risingwave-docs/blob/d97b128e4103aa98b2f02887beb03d9ef3ba499f/ingestion/sources/mysql/mysql-cdc.mdx"
+      ],
+      "discovery_only": [
+        "GitHub issue searches: apache/flink-kubernetes-operator upgrade/state and apache/flink savepoint searches returned no matches; risingwave alter/materialized top3 returned28094 plus28139/27378; only28094 selected.",
+        "Web search returned official tutorial/blog/assistant and release-note snippets; not read as ready method. Guessed docs URL inaccessible, guessed repository path404.",
+        "GitHub tree metadata at pinned commit used only to locate correct mysql path."
+      ],
+      "execution": "No SQL, engine, schema mutation, install, private access, source audit, participants or shared state edits.",
+      "source_card_file": "evidence/131-stream-task-sol.json"
+    },
+    {
+      "id": "T131-WEBSOCKET-PIPELINE-VALIDATION",
+      "title": "Автоматически проверить обмен сообщениями WebSocket API в pipeline",
+      "cycle": 131,
+      "date": "2026-11-22",
+      "status": "Первичный запрос и готовый workflow прочитаны; исполнения и проверки продукта не было",
+      "scope": "Одна задача разработчика API, шире SQL. Только чтение публичных issue и документации. Никакого подключения к WebSocket endpoint, генерации трафика, установки или запуска k6/Bruno.",
+      "local_context_and_dedup": {
+        "read": [
+          "thesis-landscape-130.json: kind, index_scope, index_count_note, whole_map_corrections",
+          "evidence/113-network-stream-tasks-sol.json: source identities двух карточек",
+          "evidence/118-network-infra-sol.json: dedup и identities двух карточек"
+        ],
+        "search": "До детального чтения точный URL Bruno8074 и URL k6 WebSockets/названия grpcurl, Bruno, WebSocket проверены rg по локальным evidence, sources и карте130; совпадений выбранного запроса не найдено. Это локальная проверка повторов, не доказательство новизны.",
+        "distinction": "113mitmproxy6322 — анализ различий уже полученных polling responses и привязка к flow. Здесь желаемый результат — повторяемая автоматическая проверка двустороннего API. Velo/placement118–120 и MARTE replay не являются выбранной задачей. Общая testing/fuzzing macro-family107 сохраняется; новая задача не объявляется новой большой областью.",
+        "map_guard": "266 provenance coordinates карты130 не являются 266 независимыми идеями. Готовый workflow, материал для проверки и измеренная польза различаются."
+      },
+      "task_source": {
+        "url": "https://github.com/usebruno/bruno/issues/8074",
+        "title": "CLI support for WebSocket",
+        "kind": "Первичный публичный запрос разработчика о собственном использовании инструмента",
+        "author": "ekbestt",
+        "created_at": "2026-05-22T12:05:26Z",
+        "updated_at": "2026-08-21T12:37:13Z",
+        "state_at_fetch": "open",
+        "closed_at": null,
+        "comments_reported_and_read": 2,
+        "read_scope": "GitHub connector: полное тело и metadata issue; все два возвращённых comments. Comment4518494528 — автоматическое предположение CodeRabbit о duplicate5283; comment5369884670 — повторный вопрос автора о состоянии. Даты comments connector не предоставил. Ссылку5283, код, PR и patches не открывали.",
+        "actor_job": "Пользователь Bruno хочет выполнять проверки WebSocket API в автоматических testing pipelines через CLI runner bru run.",
+        "actual_request": "Добавить WebSocket в CLI runner. Автор отмечает улучшение удобства, а не блокировку использования Bruno.",
+        "observed_response": "В прочитанном discussion нет ответа maintainer с подтверждённым решением. Bot duplicate suggestion не подтверждает ни дубликат, ни реализацию.",
+        "not_established": [
+          "Конкретный endpoint, сообщения, authentication, ожидаемая последовательность и прикладные assertions не представлены.",
+          "Статус open не доказывает отсутствие поддержки в текущем Bruno. Текущие релизы и реализация Bruno не проверялись.",
+          "Это не сообщение о нагрузочном пределе, security incident или установленном дефекте протокола."
+        ]
+      },
+      "ready_workflow": {
+        "tool": "Grafana k6 с явно написанным WebSocket test script и критериями результата",
+        "version_boundary": "Официальные страницы latest при чтении отображают v2.4.x. Release, commit и работающая локальная установка не проверялись.",
+        "sources": [
+          {
+            "url": "https://grafana.com/docs/k6/latest/using-k6/protocols/websockets/",
+            "kind": "Официальная текущая документация и конкретные примеры",
+            "read_scope": "Строки31–191: overview, рекомендация модуля, базовый script, error handling, timers, timeout и multiple event handlers; строка206 — отображаемая версия. Навигационный каталог не считается прочитанными документами.",
+            "facts": "Страница рекомендует k6/websockets для новых тестов, но её конкретные примеры используют k6/ws. Они задают соединение, обработчики open/message/close/error, отправку сообщения и ping, явное закрытие и проверку handshake101. Соединение удерживает event loop до закрытия. Этот пример не является готовым прикладным oracle: он в основном выводит сообщения, а не проверяет их бизнес-содержание."
+          },
+          {
+            "url": "https://grafana.com/docs/k6/latest/using-k6/thresholds/",
+            "kind": "Официальный контракт автоматического результата теста",
+            "read_scope": "Строки32–87: pass/fail, автоматизация, пример результата и exit code; строки392–455: сочетание checks и thresholds, включая tagged checks. Остальная навигация и linked tutorials не читались.",
+            "facts": "Thresholds задают pass/fail по метрикам; нарушение приводит к ненулевому exit code. Одни checks exit status не меняют. Документация показывает threshold на checks и возможность ограничить его tags. Для pipeline требуется согласованная проверка результата, а не только логирование ответов."
+          }
+        ],
+        "input": "JavaScript сценарий, доступный тестовый endpoint, данные и credentials тестовой среды, явные ожидаемые сообщения/порядок/тайминги и критерии успеха.",
+        "action": "Эксперт готовит сценарий соединения и обмена, проверяет ответы и завершение, задаёт достаточные критерии failures и включает выполнение в pipeline. Ожидаемое число/наличие сообщений и timeout должны проверяться отдельно: checks, выполняемые только при получении ответа, сами по себе не устанавливают полноту обмена. Поведение пустых метрик здесь не проверялось. Для новых тестов учитывается рекомендованный модуль, а не механически копируется старый пример.",
+        "output": "Редактируемый исполняемый test script и результат запуска с проверками/метриками и exit status для pipeline. Здесь получена только документация такого процесса, не этот runtime output.",
+        "whole_workflow_coverage": "Существенная готовая альтернатива для задачи автоматизированной проверки WebSocket уже есть. Она не обещает автоматическую миграцию Bruno collections и не выводит правильный прикладной oracle из фактически полученных ответов. Наличие k6 не доказывает, что автору подходит смена инструмента и поддержка второго набора тестов."
+      },
+      "bounded_constructive_option": {
+        "classification": "Готовое переиспользование прежде всего; условная инженерная или эмпирическая ВКР, алгоритмическая новизна не установлена",
+        "authored_not_source_request": "Среда подготовки повторяемых protocol conversation tests: пользователь редактирует состояния взаимодействия, исходящие сообщения и ожидаемые реакции; результатом становится обычный поддерживаемый native test script с assertions и gate. Это наша формулировка более широкой работы, не требование issue8074 и не подтверждённая отсутствующая функция k6.",
+        "input_action_output": "Вход — явный контракт API, тестовые данные и выбранная последовательность действий. Действие — построить и отредактировать обмен, привязать проверки к требуемым реакциям и завершению, выбрать критерии failure. Выход — native script, пригодный для обычного pipeline, с читаемой привязкой требований к assertions.",
+        "illustrative_unexecuted_contrast": "AUTHORED: подписка должна подтвердиться до публикации тестового события; затем должен прийти ответ с заданным correlation ID. Одной успешной handshake-проверки недостаточно. Пользователь должен задать эти ожидания независимо от наблюдённого ответа; они не извлекаются из issue.",
+        "native_fully_sufficient": "Если команда уже поддерживает полный k6 script с теми же message assertions, обработкой отсутствующего ответа и нужными gates, новый интерфейс не нужен. Рекомендуется использовать этот workflow; исследование может честно получить reuse-only или нулевой результат.",
+        "project_distance": "Существенная самостоятельная постановка testing/devtools. Текущий SQL/DBeaver анализ одного запроса не предоставляет protocol session, endpoint contract или pipeline runner; перенос не выдаётся за очередное RelNode правило."
+      },
+      "comparison_and_evaluation": {
+        "strong_same_info_baseline": "Полный native k6 workflow плюс опытный разработчик и обычный редактор/CI. Он получает тот же контракт, credentials тестовой среды, endpoint, сообщения, ожидаемые реакции, тайминги, error cases и время на подготовку; вправе использовать рекомендованный модуль, assertions, tagged metrics и thresholds. Сравнение с handshake-only примером было бы слабым.",
+        "independent_outcome": "Заранее фиксированные задачи с контролируемым тестовым сервисом и ожидаемыми разрешёнными/ошибочными обменами допустимы. Проверять, что полученный script обнаруживает заданные нарушения и завершает разрешённый обмен без ложного отказа, а pipeline действительно получает нужный результат. Oracle задаётся автором контракта до результатов, не самим генератором и не фактом успешного подключения.",
+        "full_costs": [
+          "Подготовка контракта и тестового endpoint, auth/test data и воспроизводимого состояния.",
+          "Написание, исправление, проверка и дальнейшее сопровождение сценариев и gates.",
+          "Время выполнения, генерация нагрузки и очистка состояния; сетевые сбои и нестабильность ожиданий.",
+          "Миграция/дублирование Bruno collections, обучение второму инструменту и разбор ложных failures."
+        ],
+        "falsifier": "При тех же данных и полном учёте затрат native k6 плюс эксперт даёт столь же корректные и сопровождаемые проверки с сопоставимыми усилиями либо новый способ увеличивает ложные failures/ошибочные gates. Тогда заявлять преимущество нельзя; готовое переиспользование остаётся полезным результатом.",
+        "materials_now": "Доступны текст задачи, bounded discussion и официальные скриптовые примеры/контракт gate. Конкретные API payloads, независимые ожидаемые ответы, тестовый сервер и результаты автора не предоставлены. Они нужны для будущей проверки, но их отсутствие сейчас не отменяет существование задачи."
+      },
+      "urls_opened_for_substantive_read": [
+        "https://github.com/usebruno/bruno/issues/8074",
+        "https://github.com/usebruno/bruno/issues/8074#issuecomment-4518494528",
+        "https://github.com/usebruno/bruno/issues/8074#issuecomment-5369884670",
+        "https://grafana.com/docs/k6/latest/using-k6/protocols/websockets/",
+        "https://grafana.com/docs/k6/latest/using-k6/thresholds/"
+      ],
+      "discovery_only_not_read_as_evidence": [
+        "GitHub search repo:fullstorydev/grpcurl bidirectional interactive: no returned issues",
+        "https://github.com/usebruno/bruno/issues/9127",
+        "https://github.com/usebruno/bruno/issues/5801",
+        "https://github.com/usebruno/bruno/issues/5283: bot-linked candidate, not followed"
+      ],
+      "stop": "Одна задача и один ready workflow; никаких дальнейших source chains, code audits, runtime, private data или shared-map edits. Нынешний статический этап не является постоянным запретом на последующие контролируемые эксперименты.",
+      "source_card_file": "evidence/131-network-task-sol.json"
+    }
+  ],
+  "root_review": "evidence/131-task-fit-root.json",
+  "root_supplements": [
+    "evidence/131-stream-reading-root.json",
+    "evidence/131-network-reading-root.json"
+  ],
+  "full_landscape": "thesis-landscape-130.json",
+  "selected": false,
+  "ranked": false,
+  "domain_runtime": false,
+  "own_benefit_established": false
+}

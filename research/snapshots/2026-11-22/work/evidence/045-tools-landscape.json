@@ -1,0 +1,67 @@
+{
+  "cycle": "045",
+  "purpose": "Breadth of existing product problems, not a competitor ranking or detailed commit audit. Three categories beyond individual editor lint inspections.",
+  "prior_review": {
+    "038": "Parameter-case investigation using predicate statistics/associated plans; not relabeled as a new category here.",
+    "040": "Interactive candidate/example disambiguation; excluded from this landscape.",
+    "042": "SQLFluff context-sensitive AST rules/refusals/fixes; used as existing baseline, not repeated as a category."
+  },
+  "categories": [
+    {
+      "category": "Team database-change review and enforcement",
+      "user_task": "Developer submits SQL; DBA/team must apply environment-specific standards consistently before rollout, including how warnings affect delivery.",
+      "ready_tool": "Bytebase SQL Review Policy",
+      "primary_sources": [
+        "https://docs.bytebase.com/sql-review/review-policy",
+        "https://docs.bytebase.com/sql-review/review-rules"
+      ],
+      "read_scope": "Policy page including scope, enforcement and skipped parsing; rules page affected-row/DML EXPLAIN sections.",
+      "documented_mechanism": "Rules carry parameters/severity, attach to environment or project, and run when changes are created/modified. Environment policy takes precedence, rather than merging policies. Workflow/CI settings determine blocking. Some row-limit checks use EXPLAIN. Oversized SQL skips parsing-based rules and reports a finding.",
+      "limits": "Policy compliance is not SQL semantic correctness; EXPLAIN rows are not executed affected-row proof. A skipped review is not a passing review. Rule/engine support varies; no source implementation or account functionality tested.",
+      "borrowable_piece": "Offer an exportable team-selected diagnostic policy with explicit target environment and skipped-check state so editor feedback can match CI expectations. This is integration/product work, not a novel rule system.",
+      "needed_inputs": "Team policy, engine/environment identity, SQL change set and CI format; actual catalog/connection needed for checks that require EXPLAIN.",
+      "strong_simple_baseline": "Existing Bytebase review or ordinary CI rules with the same configuration plus a normal human SQL review checklist. Do not claim value merely by moving an existing warning into DBeaver.",
+      "evaluation_question": "Can editor-to-CI agreement prevent contradictory findings or skipped checks being mistaken for pass? No advantage established."
+    },
+    {
+      "category": "Schema evolution and migration compatibility",
+      "user_task": "Application developer/release engineer changes a schema and must detect destructive, breaking or operationally hazardous migration steps before applying them.",
+      "ready_tool": "Atlas migration linting",
+      "primary_sources": [
+        "https://www.atlasgo.io/versioned/lint"
+      ],
+      "read_scope": "Verifying Migration Safety: flags, changeset detection, branch/latest-N modes and nolint.",
+      "documented_mechanism": "Analyzes selected migrations against a dev database simulating schema changes; changeset can be selected by branch comparison or latest N. Reports destructive/breaking changes and lock/rewrite concerns. Scoped nolint suppressions are supported.",
+      "limits": "Requires appropriate dev database and migration context; replay of schema changes is not proof against live data or production concurrency. Current page says migrate lint requires Pro starting v0.38; do not describe the complete command as freely available based on older material.",
+      "borrowable_piece": "Connect a query diagnostic to a pending schema change: ask which stored query relies on a column/type being changed, rather than suggest a query rewrite in isolation. Initial feasible unit is a known repository query and explicit migration diff, not automatic discovery of all consumers.",
+      "needed_inputs": "Migration order/base schema, engine version, query references and explicit deployment assumptions. Project currently lacks a migration-consumer corpus in this cycle.",
+      "strong_simple_baseline": "Atlas itself plus ordinary schema diff and compiler/query checks for known consumers. Any dependency display must beat a simple searchable column-reference list on the same repository.",
+      "evaluation_question": "Does linking a specific affected query help choose migration sequencing/backfill or application change beyond existing diff warnings? Unmeasured; not a general cache/proof framework."
+    },
+    {
+      "category": "Data-result assertions and recurring semantic quality checks",
+      "user_task": "Analytics engineer maintains a SQL model whose outputs must keep declared business properties as code and upstream data change.",
+      "ready_tool": "dbt data tests",
+      "primary_sources": [
+        "https://docs.getdbt.com/docs/build/data-tests"
+      ],
+      "read_scope": "Overview, singular/generic examples, built-in tests, storing failures and extra failure context.",
+      "documented_mechanism": "User-written or parameterized SELECT queries return violating records. Built-ins cover unique/not-null/accepted-values/relationships; singular tests express business-specific conditions. Failing rows can be retained and contextual columns selected for debugging.",
+      "concrete_example": "Documentation asserts nonnegative per-order payment totals by selecting groups whose sum is negative. This is a declared business assertion, not intent inferred from SQL.",
+      "limits": "A passing test describes the tested data and specified assertion, not permanent equivalence or complete correctness. Misstated grain/expectation can make tests misleading; stored failures are data artifacts. No dbt run or customer data inspected.",
+      "borrowable_piece": "For an accepted diagnostic action, let the user save an explicitly chosen result invariant as an ordinary failing-rows SQL test with useful source keys. Reuse dbt format rather than invent a certificate or intent manifest.",
+      "needed_inputs": "User-declared invariant and grain, stable model/query binding, sample/source context and an existing test runner. No inferred business truth from generated outputs.",
+      "strong_simple_baseline": "Handwritten singular dbt test or a saved SQL assertion run by the existing CI tool. Generation must be judged against that direct workflow, not no tests.",
+      "evaluation_question": "Can contextual failure rows reduce diagnosis effort or missing regression checks compared with manually authored same-invariant tests? No current benefit claim."
+    }
+  ],
+  "cross_category_distinction": "Decision units differ: team delivery policy, schema/application evolution, and recurring output assertions. All may use SQL parsing, but none is just a renamed 038 parameter dashboard or 040 clarification prompt. Tools overlap in capabilities; categories are practical tasks, not exclusive taxonomic claims.",
+  "claim_boundaries": [
+    "Documentation establishes shipped/documented mechanisms, not reproduced effectiveness.",
+    "Borrowed features are product adaptation ideas; thesis research contribution and global novelty UNKNOWN.",
+    "No winner, benchmark, performance ranking, installation, runtime or implementation.",
+    "Soda documentation retrieval failed with redirect loop; selected dbt primary documentation instead, without claiming Soda lacks functionality."
+  ],
+  "scope": "Read prior038/040/042 artifact top-level context and fresh primary product documentation. No main/source/state edits.",
+  "novelty_to_portfolio": "NOT_NEW_CATEGORY_CLAIM: migrations, contracts and review workflow already appeared in the wider030–044 portfolio. This artifact grounds three existing adjacent tasks in ready-made packages and possible reuse; synthesis should classify them as repeat/combination as appropriate, not new research branches."
+}

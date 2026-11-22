@@ -1,0 +1,85 @@
+[ {
+  "sql" : "select * from unnest(ARRAY[1,2], ARRAY['foo','bar','baz']) as x(a,b)",
+  "id" : "EXT31-ARRAY-ZIP-PADDING",
+  "uncollectFacts" : [ {
+    "actualJavaClass" : "org.apache.calcite.rel.core.Uncollect",
+    "relationalInputCount" : 1,
+    "withOrdinality" : false,
+    "arrayOperandCount" : 2,
+    "inputRowType" : "RecordType(INTEGER NOT NULL ARRAY NOT NULL EXPR$0, CHAR(3) NOT NULL ARRAY NOT NULL EXPR$1) NOT NULL",
+    "outputRowType" : "RecordType(INTEGER NOT NULL EXPR$0, CHAR(3) NOT NULL EXPR$1) NOT NULL",
+    "outputFieldNullability" : [ {
+      "name" : "EXPR$0",
+      "nullable" : false
+    }, {
+      "name" : "EXPR$1",
+      "nullable" : false
+    } ],
+    "arrays" : [ {
+      "name" : "EXPR$0",
+      "arrayType" : "INTEGER NOT NULL ARRAY NOT NULL",
+      "elementType" : "INTEGER NOT NULL",
+      "shape" : "ONE_DIMENSIONAL_SCALAR",
+      "literalConstructorLength" : 2,
+      "rexClass" : "org.apache.calcite.rex.RexCall"
+    }, {
+      "name" : "EXPR$1",
+      "arrayType" : "CHAR(3) NOT NULL ARRAY NOT NULL",
+      "elementType" : "CHAR(3) NOT NULL",
+      "shape" : "ONE_DIMENSIONAL_SCALAR",
+      "literalConstructorLength" : 3,
+      "rexClass" : "org.apache.calcite.rex.RexCall"
+    } ],
+    "lengthMismatch" : true,
+    "paddingRiskUnderPGContract" : "PRESENT",
+    "zipSemantics" : "SOURCE_PG_MULTIARG_UNNEST_CONTRACT; not inferred from a RelNode class name",
+    "diagnostic" : "Multi-array expansion has unequal literal lengths; PostgreSQL pads shorter arrays. Confirm padding is intended.",
+    "businessIntent" : "UNKNOWN",
+    "russianExplanation" : "Два литеральных массива имеют длины 2 и 3. По контракту PostgreSQL multi-UNNEST получается 3 строки, в последней a дополнено SQL NULL. Фактический Calcite RelType здесь отмечает оба поля NOT NULL: это граница соответствия типов backend-контракту, а не доказательство неправильного выполнения Calcite. Намерение пользователя неизвестно."
+  } ],
+  "java" : "21.0.12.1",
+  "origin" : "externalPGdocumentation",
+  "calcite" : "1.42.0"
+}, {
+  "sql" : "select * from unnest(ARRAY[1,2], ARRAY['foo','bar']) as x(a,b)",
+  "id" : "AUTHORED-EQUAL-LENGTH-CONTROL",
+  "uncollectFacts" : [ {
+    "actualJavaClass" : "org.apache.calcite.rel.core.Uncollect",
+    "relationalInputCount" : 1,
+    "withOrdinality" : false,
+    "arrayOperandCount" : 2,
+    "inputRowType" : "RecordType(INTEGER NOT NULL ARRAY NOT NULL EXPR$0, CHAR(3) NOT NULL ARRAY NOT NULL EXPR$1) NOT NULL",
+    "outputRowType" : "RecordType(INTEGER NOT NULL EXPR$0, CHAR(3) NOT NULL EXPR$1) NOT NULL",
+    "outputFieldNullability" : [ {
+      "name" : "EXPR$0",
+      "nullable" : false
+    }, {
+      "name" : "EXPR$1",
+      "nullable" : false
+    } ],
+    "arrays" : [ {
+      "name" : "EXPR$0",
+      "arrayType" : "INTEGER NOT NULL ARRAY NOT NULL",
+      "elementType" : "INTEGER NOT NULL",
+      "shape" : "ONE_DIMENSIONAL_SCALAR",
+      "literalConstructorLength" : 2,
+      "rexClass" : "org.apache.calcite.rex.RexCall"
+    }, {
+      "name" : "EXPR$1",
+      "arrayType" : "CHAR(3) NOT NULL ARRAY NOT NULL",
+      "elementType" : "CHAR(3) NOT NULL",
+      "shape" : "ONE_DIMENSIONAL_SCALAR",
+      "literalConstructorLength" : 2,
+      "rexClass" : "org.apache.calcite.rex.RexCall"
+    } ],
+    "lengthMismatch" : false,
+    "paddingRiskUnderPGContract" : "ABSENT_FOR_THESE_LITERAL_LENGTHS",
+    "zipSemantics" : "SOURCE_PG_MULTIARG_UNNEST_CONTRACT; not inferred from a RelNode class name",
+    "diagnostic" : "No unequal-length advisory for this literal control.",
+    "businessIntent" : "UNKNOWN",
+    "russianExplanation" : "Два литеральных массива имеют равные длины 2 и 2; предупреждение о дополнении короткого массива не требуется. Это не проверка всех возможных NULL/shape случаев."
+  } ],
+  "java" : "21.0.12.1",
+  "origin" : "authoredControl",
+  "calcite" : "1.42.0"
+} ]

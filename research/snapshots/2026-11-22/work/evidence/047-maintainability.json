@@ -1,0 +1,80 @@
+{
+  "id": "047-MAINTAINABILITY",
+  "at": "2026-11-22T03:13:10.146162+00:00",
+  "scope": "Problem-led bounded screen: understanding and editing an existing large SQL source file/query. Not optimizer tuning, a semantic corner-case grid, row provenance or onboarding catalog.",
+  "search_bound": "Three initial targeted web queries; three small GitHub issue searches; two selected issue bodies/all10+4comments; relevant official refactoring/rule documentation. Three primary source families:SQLFluff,DBeaver,JetBrains. No prototype/corpus/commit audit/runtime.",
+  "public_user_problems": [
+    {
+      "id": "M47-COMPREHEND",
+      "source": "https://github.com/sqlfluff/sqlfluff/issues/89",
+      "created": "2019-12-09",
+      "status_at_read": "Closed, updated2021-02-19. Closed state alone not evidence every requested capability shipped.",
+      "read_scope": "Issue body and all10comments; concrete inherited SQL in comments563405895/563453457/563454396; discussion683236397/715528481.",
+      "user_task": "Engineer inherits a working monolithic SELECT and must understand/change its logic without losing track of logical pieces and joins.",
+      "input": "Reported50+line queries, nested derived tables and multiple joins; actual supplied examples contain template variables/string interpolation. They are source evidence, not a ready standalone fixture.",
+      "requested_action": "Suggest decomposition into descriptively named CTEs. Discussion narrows a first rule to subqueries within JOIN because they spread related join logic across screens.",
+      "why_a_tool_matters": "The reporter says indentation alone did not make inherited code understandable. Their task is navigating/modifying logical chunks, not fixing a reported wrong result.",
+      "source_claim_vs_verified": "One developer report plus discussion, no frequency estimate/comprehension study. A suggested nesting/line-count threshold and CTE extraction are not proof that every subquery is bad."
+    },
+    {
+      "id": "M47-EDIT-REFERENCES",
+      "source": "https://github.com/dbeaver/dbeaver/issues/583",
+      "created": "2016-07-07",
+      "status_at_read": "Open, issue metadata updated2025-03-04; historical comments, not installed current feature test.",
+      "read_scope": "Full short body/all4comments231095930,231097909,232013305,1062967984.",
+      "user_task": "Developer edits large SQL scripts and wants coordinated replacement/rename of table aliases and their references.",
+      "input": "Large script plus selected name/caret; no concrete full script supplied in this issue.",
+      "requested_action": "Eclipse-style Quick Fix/refactoring and rename/highlight all alias references, with selectable occurrence scope.",
+      "why_a_tool_matters": "Text replacement requires manually locating occurrences; user asks for a context-aware editing action across references.",
+      "source_claim_vs_verified": "Maintainer in2016 calls backend model insufficient and leaves request. This historical statement does not prove nativeDBeaver2026 lacks the feature;042already found later semantic/completion infrastructure. No current app execution or feature absence claim."
+    }
+  ],
+  "closest_existing_solutions": [
+    {
+      "tool": "DataGrip code refactoring",
+      "source": "https://www.jetbrains.com/help/datagrip/refactoring-source-code.html",
+      "version": "2026.3 documentation,17August2026, read2026-11-22",
+      "read_scope": "Rename6-30;Extract34-55;Preview56-64.",
+      "documented_action": "Rename code updates usages; subquery can be extracted as CTE; query can be extracted as table function with parameters. Some refactorings have preview/usage selection.",
+      "relevance": "Directly supplies structural editing actions users request. Treat ready IDE as a serious baseline, not plain search/replace.",
+      "limit": "Documentation read, not licensedIDE run or implementation/test audit. Applicability for every nested/correlated/templated source and comments-preservation not verified. Object rename may differ from a pure local SQL edit."
+    },
+    {
+      "tool": "SQLFluff structure.subquery ST05",
+      "source": "https://docs.sqlfluff.com/en/stable/reference/rules/structure#st05-structure-subquery",
+      "version": "Current stable docs, versionnumber not pinned; read2026-11-22",
+      "read_scope": "ST05section452-495; no surrounding rules used as new findings.",
+      "documented_action": "Published JOIN-subquery to named-CTE example; auto-fixable. Default allows FROM subqueries and discourages JOIN subqueries; forbid_subquery_in config includes join/from/both. Dialects without CTE support should disable it.",
+      "relevance": "Already offers the issue89first structural convention and a rewrite action; cannot call CTE extraction new-to-tools.",
+      "limit": "No code/test/runtime inspection here. Style convention and documented fix are not universal equivalence/performance/readability proofs."
+    }
+  ],
+  "problem_reformulation": {
+    "possible_thesis_title": "Помощник понимания и структурного сопровождения сложных SQL-запросов в редакторе",
+    "user": "Maintainer/reviewer of an existing long query, not an operator optimizing production or analyst discovering unknown schema.",
+    "input_artifact": "SQL source with names/comments/templates, selected maintenance task and supported binding/dialect context.",
+    "output_artifact": "Meaningful navigable chunks and reviewable coordinated source edits; user can retain the original structure or choose local extraction/rename.",
+    "candidate_question": "Есть ли польза от task-aware выбора границ редактирования/объяснения логических частей сверх готовых extract-CTE/rename и форматирования?",
+    "own_transfer": "Текущий match/plan UI можно дополнить source-oriented navigation вокруг выбранного maintenance task, показывая interfaces/dependencies выбранного chunk и только затем готовую refactoring action. Не добавлять ещё один hardcoded all-subqueries-to-CTEs rule.",
+    "difference_from_prior045_046": "Не DataHub usage/catalog navigation и не сохранённый data invariant. Объект — один существующий SQL source и работа по его сопровождению. Пересекается с028atomic edits, но меняется задача/evaluation: comprehension and correct maintenance, не новый edit IR.",
+    "project_reuse": "DBeaver UI, source selection, diff/Undo и некоторые binding checks пригодны. Calcite RelNode может помочь проверить часть структуры, но не сохраняет сам по себе source names/comments/templating intent.",
+    "boundary_cost": "Нужны sourceAST/spans/occurrencebindings и maintenance tasks; relational correctness worker не решает readability. Это смена исследовательской цели внутри SQLeditor, не обязательное расширение всей платформы."
+  },
+  "strong_baseline": "ReadyDataGriprename/extractCTE+SQLFluffST05whereeligible; otherwise formatted source, ordinary search/reference navigation and expert manual decomposition. Samequery/dialect/task/context forcomparison.",
+  "data_readiness": {
+    "available": "Public actual developer descriptions and inherited largeSQL examples inSQLFluff89; historical DBeaverrequest; exact public tool action documentation.",
+    "missing": "Independent maintainer tasks/answers; before/after edits judged useful, source schemas/templates and runtime closure; actual current DBeaver/DataGrip behavior and human effort/errors.",
+    "not_a_dataset": "Two requests do not estimate prevalence or yield positive SQL bug labels. Longquery/CTEcount not a validated maintainability metric."
+  },
+  "smallest_serious_screen_not_selected_for_execution": "Use a few real inherited-query maintenance tasks and ask whether correct location/edit can be reached with existing tools. Only if a task is demonstrably not well served, test task-bound chunk presentation; account for setup and review effort, not just fewer lines.",
+  "residual_hypothesis": "Meaningful task-bound decomposition/selection may help; generic rename/extractCTE is already covered. No evidence of added benefit yet, and existingtools may be adequate.",
+  "falsifier": "Existing formatting/reference navigation/refactoring actions let maintainers perform the same edits with the same errors/effort. Then reuse ready tools or simplify currentthesis; do not build a new query-understanding framework.",
+  "performed": "Read-only primary source/docs plus this JSON. No installedIDE/parser/DB/test/model calls, implementation/corpus/commit audit or product/state edits. Root owns047synthesis.",
+  "nonclaims": [
+    "No newrefactoringtheory",
+    "No confirmed current nativeDBeaverfeatureabsence",
+    "No automatic CTE readability/performance improvement",
+    "No request-frequency/generalization/humanutility result",
+    "No single winner or automatic nextprototype"
+  ]
+}

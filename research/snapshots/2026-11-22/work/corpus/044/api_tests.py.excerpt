@@ -1,0 +1,33 @@
+175:         self.login(ADMIN_USERNAME)
+176:         table = self.get_virtual_dataset()
+177:         table.normalize_columns = False
+178:         self.client.get(f"api/v1/datasource/table/{table.id}/column/col2/values/")  # noqa: F841
+179:         denormalize_name_mock.assert_called_with(ANY, "col2")
+180: 
+181:     @pytest.mark.usefixtures("app_context", "virtual_dataset")
+182:     def test_get_column_values_with_rls(self):
+183:         self.login(ADMIN_USERNAME)
+184:         table = self.get_virtual_dataset()
+185:         with patch.object(
+186:             table, "get_sqla_row_level_filters", return_value=[TextClause("col2 = 'b'")]
+187:         ):
+188:             rv = self.client.get(
+189:                 f"api/v1/datasource/table/{table.id}/column/col2/values/"
+190:             )
+191:             self.assertEqual(rv.status_code, 200)
+192:             response = json.loads(rv.data.decode("utf-8"))
+193:             self.assertEqual(response["result"], ["b"])
+194: 
+195:     @pytest.mark.usefixtures("app_context", "virtual_dataset")
+196:     def test_get_column_values_with_rls_no_values(self):
+197:         self.login(ADMIN_USERNAME)
+198:         table = self.get_virtual_dataset()
+199:         with patch.object(
+200:             table, "get_sqla_row_level_filters", return_value=[TextClause("col2 = 'q'")]
+201:         ):
+202:             rv = self.client.get(
+203:                 f"api/v1/datasource/table/{table.id}/column/col2/values/"
+204:             )
+205:             self.assertEqual(rv.status_code, 200)
+206:             response = json.loads(rv.data.decode("utf-8"))
+207:             self.assertEqual(response["result"], [])

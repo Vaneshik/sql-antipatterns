@@ -1,0 +1,154 @@
+{
+  "sqlglot_version": "28.9.0",
+  "dialect": "postgres",
+  "scope": "AST extraction on exact source/prototype inputs; supplied explicit PG frame and UNNEST contracts, unknown business intent. No inferred types, default-frame interpretation, DB execution, semantic equivalence or user utility claim. Initial three-input output preserved separately; final input set includes the existing authored window control.",
+  "cases": [
+    {
+      "id": "WP31-01",
+      "origin": "EXACT_EXTERNAL_SOURCE",
+      "sql": "WITH t(id, k) AS (\n  VALUES\n    (1, 1),\n    (2, 1)\n)\nSELECT\n  id,\n  SUM(1) OVER (\n    ORDER BY k\n    RANGE BETWEEN CURRENT ROW AND CURRENT ROW\n  ) AS current_row_frame,\n  SUM(1) OVER (\n    ORDER BY k\n    RANGE BETWEEN 0 PRECEDING AND 0 PRECEDING\n  ) AS zero_preceding_frame,\n  SUM(1) OVER (\n    ORDER BY k\n    RANGE BETWEEN 0 FOLLOWING AND 0 FOLLOWING\n  ) AS zero_following_frame\nFROM t\nORDER BY id;",
+      "features": {
+        "windows": [
+          {
+            "output_alias": "current_row_frame",
+            "function": "sum",
+            "expression": "SUM(1)",
+            "partition": [],
+            "order": "ORDER BY k",
+            "explicit_frame": {
+              "kind": "RANGE",
+              "start": "CURRENT ROW",
+              "start_side": null,
+              "end": "CURRENT ROW",
+              "end_side": null,
+              "exclude": null
+            },
+            "frame_category_supplied_pg_contract": "PEER_GROUP",
+            "intent": "UNKNOWN"
+          },
+          {
+            "output_alias": "zero_preceding_frame",
+            "function": "sum",
+            "expression": "SUM(1)",
+            "partition": [],
+            "order": "ORDER BY k",
+            "explicit_frame": {
+              "kind": "RANGE",
+              "start": "0",
+              "start_side": "PRECEDING",
+              "end": "0",
+              "end_side": "PRECEDING",
+              "exclude": null
+            },
+            "frame_category_supplied_pg_contract": "PEER_GROUP",
+            "intent": "UNKNOWN"
+          },
+          {
+            "output_alias": "zero_following_frame",
+            "function": "sum",
+            "expression": "SUM(1)",
+            "partition": [],
+            "order": "ORDER BY k",
+            "explicit_frame": {
+              "kind": "RANGE",
+              "start": "0",
+              "start_side": "FOLLOWING",
+              "end": "0",
+              "end_side": "FOLLOWING",
+              "exclude": null
+            },
+            "frame_category_supplied_pg_contract": "PEER_GROUP",
+            "intent": "UNKNOWN"
+          }
+        ],
+        "unnests": []
+      }
+    },
+    {
+      "id": "W35-AUTHORED-LEGAL-CONTROL",
+      "origin": "CLEARLY_AUTHORED_LEGAL_CONTROL",
+      "sql": "WITH t(id,k) AS (VALUES (1,1),(2,1),(3,2))\nSELECT id,\n SUM(1) OVER (ORDER BY k,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_rows,\n SUM(1) OVER (ORDER BY k RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS whole_partition\nFROM t ORDER BY id;",
+      "features": {
+        "windows": [
+          {
+            "output_alias": "running_rows",
+            "function": "sum",
+            "expression": "SUM(1)",
+            "partition": [],
+            "order": "ORDER BY k, id",
+            "explicit_frame": {
+              "kind": "ROWS",
+              "start": "UNBOUNDED",
+              "start_side": "PRECEDING",
+              "end": "CURRENT ROW",
+              "end_side": null,
+              "exclude": null
+            },
+            "frame_category_supplied_pg_contract": "RUNNING_ROWS",
+            "intent": "UNKNOWN"
+          },
+          {
+            "output_alias": "whole_partition",
+            "function": "sum",
+            "expression": "SUM(1)",
+            "partition": [],
+            "order": "ORDER BY k",
+            "explicit_frame": {
+              "kind": "RANGE",
+              "start": "UNBOUNDED",
+              "start_side": "PRECEDING",
+              "end": "UNBOUNDED",
+              "end_side": "FOLLOWING",
+              "exclude": null
+            },
+            "frame_category_supplied_pg_contract": "WHOLE_PARTITION",
+            "intent": "UNKNOWN"
+          }
+        ],
+        "unnests": []
+      }
+    },
+    {
+      "id": "EXT31-ARRAY-ZIP-PADDING",
+      "origin": "externalPGdocumentation",
+      "sql": "select * from unnest(ARRAY[1,2], ARRAY['foo','bar','baz']) as x(a,b)",
+      "features": {
+        "windows": [],
+        "unnests": [
+          {
+            "array_operand_count": 2,
+            "literal_lengths": [
+              2,
+              3
+            ],
+            "length_mismatch": true,
+            "action": "EXPLAIN_PG_PADDING_ASK_INTENT",
+            "backend_contract": "Supplied PostgreSQL multiargument UNNEST contract; not inferred from AST.",
+            "intent": "UNKNOWN"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AUTHORED-EQUAL-LENGTH-CONTROL",
+      "origin": "authoredControl",
+      "sql": "select * from unnest(ARRAY[1,2], ARRAY['foo','bar']) as x(a,b)",
+      "features": {
+        "windows": [],
+        "unnests": [
+          {
+            "array_operand_count": 2,
+            "literal_lengths": [
+              2,
+              2
+            ],
+            "length_mismatch": false,
+            "action": "NO_LENGTH_MISMATCH_ADVISORY",
+            "backend_contract": "Supplied PostgreSQL multiargument UNNEST contract; not inferred from AST.",
+            "intent": "UNKNOWN"
+          }
+        ]
+      }
+    }
+  ]
+}

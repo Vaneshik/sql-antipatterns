@@ -1,0 +1,1 @@
+SELECT json_build_object('version',version(),'listen_addresses',current_setting('listen_addresses'),'socket',current_setting('unix_socket_directories'),'isolation',current_setting('transaction_isolation'),'server_addr',inet_server_addr());

@@ -1,0 +1,160 @@
+{
+  "cycle": 124,
+  "kind": "three_primary_research_operation_readings",
+  "selected": false,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "D124-RESULT-SUBDATABASE",
+      "title": "Возвращать из запроса связанные сокращённые таблицы вместо одной развёрнутой",
+      "cycle": "124",
+      "primary": {
+        "title": "Extending SQL to Return a Subdatabase",
+        "authors": "Joris Nix, Jens Dittrich",
+        "url": "https://bigdata.uni-saarland.de/publications/Nix,%20Dittrich%20-%20Extending%20SQL%20to%20Return%20a%20Subdatabase.pdf",
+        "publication": "PACMMOD3(3),Article154,SIGMOD2025; publisher18June2025; DOI10.1145/3725291.",
+        "metadata_url": "https://doi.org/10.1145/3725291",
+        "kind": "Первичная исследовательская статья; не firsthand demand и не наша реализация.",
+        "read_date": "2026-11-22",
+        "actual_read_scope": "§1examplePDFpp2–4;§2.2–2.3definitionsPDFp6;§3.1–3.2rewriteexamplePDFpp7–8;§6setup/datasetPDFpp16–17 и§6.4openingPDFp21. Не полный algorithm/proofs/evaluation/artifactaudit."
+      },
+      "dedup": "Exact title/DOI/RESULTDB/NixDittrich searched whole workJSON/Markdown: прежнего содержательного hitнет.121/122/123иAnyBlox/Rechunker/PBEknown. Localfirstreadнеglobalnovelty.",
+      "source_method_example_eval": "RESULTDB возвращает сокращённые projected inputrelations; relationship-preserving вариант добавляет joinattributes. Пример customers/orders/products показывает повтор имён в обычном joinoutput. RM1использует несколькоSELECTDISTINCT,RM2материализует общий результат. Авторы оцениваютJOB/IMDb и реализациюmutable/rewritesPostgreSQL16.2;§6.4задаётtransfer100Mbpsиpostjoin. Этоauthorbenchmark,ненашrun.",
+      "input_action_output": {
+        "input": "Поддержанный select/project/join запрос, согласованное состояние relations и выбранная семантика результата/проекций.",
+        "action": "Получить отдельные reducedrelations для участвующих projectedtables; при необходимости включить связи для последующего join. Это изменение формы результата и процесса retrieval, не безусловноэквивалентная замена пользовательского однотабличного API.",
+        "output": "Набор связанных уменьшенных relations; если потребителю нужна исходная flatтаблица, отдельный postjoin с соответствующими данными/условиями."
+      },
+      "materially_different": "AnyBlox переноситdecoderкданным; Rechunkerпереписываетфизическуюнарезкупри техжезначениях; PBEстроитпрограмму изпримера;123проверяетпригодностьготовойвыгрузки. RESULTDBменяет resultmodel одногоSQLretrieval: возвращаетнесколькоreducedrelations. Это инойартефакт, не универсальныйexportchecker.",
+      "assumptions_nontransfer": [
+        "Прочитанные определенияSPJ/setsemantics; статья обсуждаетbags,но arbitrarySQL/aggregation/LIMIT/errorsсовместимость здесь не доказана.",
+        "Joinattributes/keys иsnapshotconsistency необходимо обеспечить явно. BEGINTRANSACTION впримере не универсальная гарантия одинаковогоsnapshot при любыхDBisolationdefaults.",
+        "Проецирование без identity может схлопнутьразличимыеобъекты; semantics/dedup не должны выводиться из displaynames.",
+        "Reducedrelationsнеprivacyguarantee/полныйреферентнозамкнутыйbackup. Не переносить sourceprovenance илиbusinessmeaning автоматически."
+      ],
+      "source_vs_own_example": "Sourceexample — customers/productsиauthorJOBstudy. Авторскаянеисполненнаяиллюстрация: получателюнужныустройстваиихсобытиядлянесколькихопераций, поэтому связанныетаблицымогутбытьудобнее повторяющегосяflatфайла. Самапотребностьнеустановлена122MetabaseARRAYreport.",
+      "whole_same_info_comparator": "ReadyRESULTDB/rewriteapproachсэкспертомлибообычныйSQL/transaction+несколькосогласованныхexports/CTE/materialization иnativeflatquery. Одинаковыеrelations,projections,keys,snapshot,consumeroperations,формат/сжатие,каналиресурсы; включитьpostjoin/reader. Не baselineтольконаивныйширокийCSV.",
+      "native_enough": "ПотребителюужеудобныотдельныеSQLexportsлибоflatрезультатмал: дополнительнаяподдержкаRESULTDBнепомогает. Relationshipkeysмогутувеличитьвыход; подготовка/postjoinможетперекрытьэкономию.",
+      "possible_transfer": "SQL/dataВКР может реализоватьинженерный retrieval/exportworkflow наготовыхrewritesилиэмпирическисравнитьформырезультатадляразныхconsumerjobs. Новыйqueryoptimizer/языкнеобязателен; coreRESULTDBужеавторскийготовыйметод. CurrentDBeaverpluginпоказываетSQL/plan,нонеявляетсяготовымmultiresultconsumer.",
+      "independent_outcome": "Независимозадатьrelationsиconsumeroperations, проверитькаждыйreducedrelation ипри заявленииflatвосстановления—результатpostjoin сявнойbag/set/NULLполитикой. Отдельноизмерятьquery/материализацию/сериализацию/реальныетрансферы/postjoin/человеческиезатраты. Меньшедублирующихсябайтовнесчитаетсяполнымускорениемилисохранениемсмысла.",
+      "artifact_access": "PDFреальнопрочитан;статьяописываетреализацию, ноrepo/license/build/currentinstallabilityнеаудированы. PaperCCBYнеcodepermissions. Никакихданных/кода/benchmarkнеустановлено.",
+      "access_limits": "ПервыйкандидатNestedParquetIsFlat2025имелтриauthorhosttimeouts,поэтомунеиспользованкакпрочитанныйметод. Выбрандругойдоступныйprimarypaper;searchsnippetsнеоснованиеегоалгоритмическихclaims.",
+      "claim_boundary": "Материальнодругаяоперацияотизвестныхdonors, но ни новаядлямираидея,нивыигрышбудущейВКРнеустановлены. Готовыйfullworkflowможетполностьюпокрытьзадачу. Безprototype/runtime/sharedstate/winner.",
+      "source_card_file": "evidence/124-data-operation-sol.json"
+    },
+    {
+      "id": "M124-HAND-GROUNDED-NONVISUAL-INSPECTION",
+      "cycle": 124,
+      "date": "2026-11-22",
+      "title": "TouchScribe: физическое действие как выбор предмета и вида невизуального описания",
+      "status": "ONE_NEW_LOCAL_PRIMARY_METHOD_READ; SOURCE_STUDY_NOT_OUR_BENEFIT",
+      "dedup": {
+        "scope": "Exact TouchScribe/title/DOI и hand-object interaction по local evidence/sources: ранее не найдено.121/122/123 accessibility/learning boundaries прочитаны ранее; это не global novelty search.",
+        "local_delta": "В отличие от123reader-selected numeric comparison table, здесь меняется физическое взаимодействие: hand/object contact и motion управляют обновлением и типом описания живой сцены. Это не новая версия Highcharts/Umwelt/DynaVis; прежняя broad accessibility семья сохраняется."
+      },
+      "primary": {
+        "title": "TouchScribe: Augmenting Non-Visual Hand-Object Interactions with Automated Live Visual Descriptions",
+        "authors": "Ruei-Che Chang, Rosiana Natalie, Wenqian Xu, Jovan Zheng Feng Yap, Tiange Luo, Venkatesh Potluri, Anhong Guo",
+        "url": "https://guoanhong.com/papers/CHI26-TouchScribe.pdf",
+        "doi": "10.1145/3772318.3791308",
+        "publication_boundary": "Авторский PDF содержит ACM reference CHI2026,April13–17,Barcelona,18pages и DOI; это conference-paper format2026, не2025preprint. Отдельная publisher DOI page инструментом не открылась, publication metadata в этом проходе проверена по самому первичному PDF, не по независимой базе.",
+        "read_scope": "Cover/ACMreference; Figure2 и §3.1–3.7 system/gesture/keyframe/description/priority mechanisms; §4.1–4.4 participants/tasks/analysis/limitations, Table2; §5.1–5.3 taskcompletion/experience; §7.2–7.3 selected limitations. §6technical results целиком не читались, algorithms/code/artifacts/appendix audit не проводились. PDFpage4 visual render inspected Figure2/design goals/gesture mapping.",
+        "acquisition": "web.open отказал из-за размера20,149,483B; primary PDF скачан read-only во временный /tmp, SHA25637a35eb4e24751fb8295ec445b49889a504294116c667900b9dcb34c3b264602. pdftotext прочитан, page4 rendered/viewed с NixPoppler. Bundledpdftoppm не запустился из-за genericLinuxdynamicloader; Nixnativepath сработал. Это document-reading tools, не исполнение TouchScribe.",
+        "artifact_visibility": "Публичный paper доступен. Authorrepo/currentinstall/license/dependencyclosure не исследовались; prototype implementation description не working-install claim."
+      },
+      "source_operation": {
+        "task": "BLV пользователь исследует, различает, сортирует или выбирает физические объекты по визуальным свойствам, недоступным одному осязанию.",
+        "input": "Egocentric live video и hand landmarks; contact/gesture states, object crops, optional speech question.",
+        "steps": [
+          "Распознать hand states и сгладить последовательность; stable change или flip выделяет keyframe.",
+          "Определить hand-object contact; жест выбирает обзор/детали, цвет, текст или сравнение.",
+          "Выдать state feedback и descriptions; explicit query/specific gesture может прервать narration."
+        ],
+        "output": "Произнесённые сведения, по которым пользователь продолжает реальное исследование/выбор объекта.",
+        "source_example": "Hold+point получает цвет, hold+swipe-up — текст; два предмета в руках — сравнение. Это авторские prototype operations, не наш тест.",
+        "representation": "Связка gesture-state/object-contact/keyframe→typed description request, а не только generative summary wholeimage."
+      },
+      "source_evaluation": {
+        "scope": "8BLV participants, practice+4seatedlab tasks: cup inspection, bottle comparison, sorting, constrained product selection. Report27/32 completed tasks; authors also collected ratings/interviews and technical logs. Это source study, не наши участники.",
+        "limits": "Не прочитано controlled same-info baseline comparison. Researchers adjusted camera/lighting; interruptions, recognition/text errors и latency ограничивают практичность. Task finding в пространстве не фокус; lab completion не everyday safety/independent learning guarantee.",
+        "evidence_boundary": "Participant ratings/current-app comments не objective comparative win. Source specified tasks валидны, но не наш закрытый reproducible task/oracle bundle."
+      },
+      "whole_ready_expert_comparison": {
+        "baseline": "Полный TouchScribe-native workflow и экспертная настройка поддержанных жестов, камеры и descriptions; для альтернативы полноценная camera/OCR/VQA assistance с теми же live frames, предметами, taskfacts и возможностью повторного запроса/поворота. При human-assisted сравнении помощь/приватность/стоимость не скрываются; нельзя выдать преимущество новой информации за эффект interaction.",
+        "native_fully_sufficient": "Один хорошо видимый label или два различимых предмета: готовый OCR/VQA/TouchScribe workflow уже позволяет правильно выбрать объект; новый control layer не нужен.",
+        "full_costs": "Hardware/network/modelaccess, camera framing/calibration, gesture learning, description errors/latency, interruptions, verification и помощь учитываются, не только время modelresponse.",
+        "availability_guard": "Названия alternative apps присутствуют в paper, но их текущие feature/version capabilities здесь не проверены. Comparator это спецификация полного допустимого процесса, не наш measured toolranking."
+      },
+      "one_authored_transfer_hypothesis": {
+        "scope": "Самостоятельная HCI/accessibility ВКР про задачно управляемое физическое исследование; связь с SQL не обязательна.",
+        "input_action_output": "Явное задание на проверку предметов + допустимые object/gesture mappings → пользователь выбирает объект действием, получает явное подтверждение system-perceived target/state и затем нужную информацию → самостоятельно сортирует/выбирает предмет и может проверить причину выбора.",
+        "what_is_borrowed": "Action-grounded target selection, state feedback и priority between feedback streams уже центральный метод TouchScribe. Нельзя назвать их нашими новыми операциями.",
+        "authored_possible_change": "Инженерно подготовить whole task workflow с явными допустимыми information requests и независимым outcome; эмпирически сравнить его с полноценно настроенной native процедурой. Новый recognition algorithm не обязателен; mechanical delta сверх готового метода сейчас не установлен, reuse — честный результат.",
+        "unexecuted_contrast": "AUTHORED: в задаче сортировки похожих неопасных упаковок по заданному label state feedback может помочь заметить, что описание относится к другому предмету; если обычный OCR с правильным framing уже делает это надёжно, native достаточно. Никакой пользы/безопасности не наблюдалось.",
+        "independent_outcome": "Заранее заданные предметы/labels/taskanswer позволяют независимо проверить фактическую сортировку/выбор, targetassociation и полный труд. Constructed author task допустим; автоматически захваченное описание не становится expected answer.",
+        "falsifier": "При тех же наблюдениях и возможностях полный native workflow не хуже по самостоятельному правильному завершению/полным затратам, либо новые interruptions/ошибочная target binding ухудшают исход. Это reuse/negative empirical result без narrower rescue.",
+        "nontransfer": "Physical hand intent не semantic keyboard focus; не переносится автоматически на arbitrary chart/graph/SQLplan. Не заменяет числовую таблицу123 и не решает её businessmeaning; доступное выполнение не доказательство обучения. Камера/сервисы требуют отдельного решения privacy/consent, paper не даёт такого разрешения."
+      },
+      "local_links": [
+        "evidence/121-macro-reconciliation-sol.json#/rows/11",
+        "evidence/122-learning-access-tasks-sol.json",
+        "evidence/123-access-design-sol.json"
+      ],
+      "claims_and_stop": "Один materiallydifferent locallyread research mechanism2026, не новая научная техника нашего проекта. No install, prototype, TouchScribe runtime, participants, code/artifact audit, new dataset, private data, outreach, sharedmaps/state edits, winner or automatic next experiment.",
+      "source_card_file": "evidence/124-access-operation-sol.json"
+    },
+    {
+      "id": "124-RESEARCH-OPERATION-SOL",
+      "title": "Повторить или изменить testbedэксперимент из опубликованного артефакта",
+      "date": "2026-11-22",
+      "status": "ONE_PUBLISHED2025_PRIMARY_METHOD_READ_NO_EXECUTION",
+      "dedup": "QuicklocalrgMARTE/title/hauser_rep2025 поsources/evidence не дал substantivepriorhit.121researchrepro,122Quarto,123publicationrecipe,085computationaldocs и099ReproZip остаются известными neighbors; новыйsource не globalnovelty.",
+      "primary": {
+        "url": "https://www.net.in.tum.de/fileadmin/bibtex/publications/papers/hauser_rep2025.pdf",
+        "title": "MARTE: Malleable and Automated Reproduction for Testbed-driven Experiments",
+        "publication_verified": "PDFfrontmatter/reference:ACMREP2025,July29–31,Vancouver;DOI10.1145/3736731.3746154. AuthorsHauser,Warmuth,Kempf,Lachnit,Carle.",
+        "actual_read_scope": "Header/reference0–61;§5/Fig2selected425–519;§6opening523–588;§8demonstration692–803. Not fullrecord/replayalgorithm/§7/publicartifactaudit.",
+        "source_method_example_eval": "MARTE retains executable scripts plus invocation/dependency configuration for editable reproduction, or records requests to the pos experiment controller for replay. Results/environment metadata are packaged in RO-Crate; a new execution produces a new artifact. Replay loses original loops/conditions and supports repeating the recorded experiment; malleable reproduction permits edits. The demo runs QUIC goodput measurements on two servers, replays on the same pair, then edits interface names for another pair. It compares trends/repeated measurements, not human effort or arbitrary experiment correctness.",
+        "source_kind": "Implementedresearchmethod and author demonstration, not firsthandrequest/fieldstudy.",
+        "material_access": "FullprimaryPDF readable. Paperadvertises ZenodoDOI10.5281/zenodo.15747497; artifact/code/license/installability/testbedaccess not opened or verified. PaperCCBY4.0 does not establish softwarelicense."
+      },
+      "input_operation_output": {
+        "input": "Разрешённый testbedexperiment: executable orchestration scripts, invocation/extra dependencies и доступныйcontroller/testbed; для replay — запись controllerinstructions.",
+        "operation": "Заново выполнить recordedsequence либо изменить сохранённый высокоуровневый experiment и выполнить новую версию; получить реальныеmeasurementoutputs вместе с новымartifact.",
+        "output": "Новый experimentrun/resultpackage, пригодный для сравнения с исходным. Это не только открытыйархив или повторноеоформлениепубликации."
+      },
+      "delta_vs_local_workflows": [
+        {
+          "ref": "evidence/122-research-tasks-sol.json",
+          "difference": "Quarto freeze переиспользует computationaloutputs дляrender и выполняетdocuments приrefresh. MARTEоперация непосредственно orchestrates multi-node testbedexperiment и сохраняет controller-levelrecording; не ещё frozenrender."
+        },
+        {
+          "ref": "evidence/123-publication-design-sol.json",
+          "difference": "123собирает процедуру выпуска по ownerrefreshrequirements; MARTEявляется конкретным existingexecution/reproductionbackend в своёмtestbeddomain, может занять эту частьполностью."
+        },
+        {
+          "ref": "evidence/085-computation-document-hypothesis.json",
+          "difference": "085share/forkidentity дляpurecomputationgraph не даёт testbedreset/networkmeasurement/effects. MARTEне автоматически решает произвольноеbranchidentity или minimaldependencyrefresh."
+        }
+      ],
+      "whole_ready_expert_same_info_baseline": "NativeMARTE/pos или подходящая готовая testbedautomation+эксперт с темиже scripts/configs/hardware/topology/results и правом на modification. Учитывать подготовкуnodeimages/network/reset/build/measurement/evaluation/artifactreview; не сравнивать только с ручнымreadme илиcontainerstartup.",
+      "possible_authored_transfer": {
+        "status": "Engineering/empirical/reusehypothesis; no newreplayalgorithm",
+        "job": "Исследователь продолжает опубликованный systemsэксперимент на своей разрешённой среде и хочет получить новую изменённую серию измерений, а не просто проверитьналичиефайлов.",
+        "action": "Подготовить редактируемый experimentpackage из suppliedscripts/environmentbindings, явноразделяя exactreplay и intentionalvariant, затем использовать готовыйbackend и независимо сравнить требуемыеoutputs.",
+        "authored_unexecuted_example": "Владелец хочет поменять размервхода и числоworkers для вычислительногоbenchmark, сохранив заданную процедуру подготовки/оценки. Сохранённые scriptsпозволяют variant; линейныйrecord сам не становится редактируемым parameterprogram. Это авторскаяиллюстрация, не MARTEдемо/запуск."
+      },
+      "native_fully_sufficient": "Доступен поддержанныйpos/testbed и полный MARTEartifact: nativeedit/reexecute уже даёт требуемыйrun. Для простого локальногоscript обычныйrunpackage/environmentmanager может быть проще; новыйадаптерне нужен.",
+      "assumptions_nontransfer": "Controllerlog не гарантируетполноту внешнихeffects/dependencies. Hardwarecompatibility/credentials/permissions и безопасныеreset нельзя вывести изRO-Crate. Сходствоperformancecurve не логическаяэквивалентность/истинностьresearchclaim; publication и personmetadata не authoritycertificate. Paperdemoне нашmeasuredbenefit.",
+      "independent_outcome": "Зафиксировать исследовательскую задачу и expectedfunctionaloutputs/measurementprocedure независимо до runs; для стохастическихperformanceзадач отдельнообосновать допустимоеcomparison, не требоватьпобитовогоравенства. Controlledauthoredtasksвалидныбезproductiondata. Same-info nativeworkflow mayfullycover; полныеcosts/failedruns/ручныеchanges учитываются. Никаких результатов здесь нет.",
+      "distance": "Standalone researchinfrastructure/systemsworkflow; SQLproject optionalbenchmarksubject, неforcedhost. Existingdiff/sourceassets не testbedcontroller.",
+      "limits": "Нетsourceomissiongap/globalnoveltyclaim/fullalgorithm/code/artifactaudit/install/runtime/private/outreach/prototype/shared maps/state/report edits/winner/automaticdeepening.",
+      "source_card_file": "evidence/124-research-operation-sol.json"
+    }
+  ],
+  "root_review": "evidence/124-operation-review-root.json",
+  "full_landscape": "thesis-landscape-121.json",
+  "previous_designs": "workflow-designs-123.json",
+  "new_runtime": false,
+  "novelty_or_user_benefit_established": false
+}

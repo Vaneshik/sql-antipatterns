@@ -1,0 +1,299 @@
+{
+  "cycle": 172,
+  "kind": "Broad primary methods and separately attributed thesis possibilities",
+  "selected": false,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "M172-OMNIGLOT",
+      "kind": "primary system/method",
+      "title": "Building Bridges: Safe Interactions with Foreign Languages through Omniglot",
+      "primary": {
+        "title": "Building Bridges: Safe Interactions with Foreign Languages through Omniglot",
+        "url": "https://www.usenix.org/system/files/osdi25-schuermann.pdf",
+        "date_status": "OSDI, 7–9 июля 2025; опубликованная работа.",
+        "authors": "Leon Schuermann, Jack Toubes, Tyler Potyondy, Pat Pannuto, Mae Milano, Amit Levy"
+      },
+      "finished_job": "Systems-разработчик доводит Rust-приложение или embedded-компонент до работы с нужными foreign libraries, не отдавая им безопасность host memory/type invariants. Это использование существующих функций, не переписывание всей библиотеки.",
+      "source_method_or_facts": {
+        "input": "C headers, foreign library и подходящий isolation runtime.",
+        "action": "Генерировать bindings, запускать foreign code в ограниченной памяти; проверять tainted values перед использованием в Rust. Типизированные scopes ограничивают время доступа и взаимодействие с runtime.",
+        "output": "Пригодный safe FFI и использующее библиотеку приложение.",
+        "whole_borrow": "Заимствовать целиком bindings/runtime/validation workflow, а не считать memory sandbox достаточной.",
+        "actual_eval": "§6: Tock/RISC-V PMP и Linux/x86 MPK; crypto, LittleFS, LwIP, Brotli, libsodium, libpng. Сравнены unsafe FFI, isolation-only и IPC-based Sandcrust; latency/overheads — авторские измерения, не наши.",
+        "limits": "Нужны isolation/concurrency primitives и доверие runtime/compiler/bindings. Strong/weak runtime имеют разную threat model. Для libpng longjmp потребовался C wrapper. Пригодность не переносится на произвольную библиотеку автоматически."
+      },
+      "author_evidence": "§6: Tock/RISC-V PMP и Linux/x86 MPK; crypto, LittleFS, LwIP, Brotli, libsodium, libpng. Сравнены unsafe FFI, isolation-only и IPC-based Sandcrust; latency/overheads — авторские измерения, не наши.",
+      "evidence_limits": "Нужны isolation/concurrency primitives и доверие runtime/compiler/bindings. Strong/weak runtime имеют разную threat model. Для libpng longjmp потребовался C wrapper. Пригодность не переносится на произвольную библиотеку автоматически.",
+      "whole_ready_alternative": "Полный Omniglot и эксперт, либо IPC/process-isolated сервис с сериализацией/Sandcrust и эксперт, с одинаковыми библиотеками, API и threat model. Unsafe FFI не равноценный safety baseline; rewrite библиотек — иной дорогой путь.",
+      "source_card": {
+        "file": "evidence/172-systems-primary-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "M172-OMNIGLOT"
+      },
+      "material_readiness": "Paper/поиск рекламируют repository; не открывался, сборка/доступность API/license не проверены."
+    },
+    {
+      "id": "M172-CEGS",
+      "kind": "primary system/method",
+      "title": "CEGS: Configuration Example Generalizing Synthesizer",
+      "primary": {
+        "title": "CEGS: Configuration Example Generalizing Synthesizer",
+        "url": "https://www.usenix.org/system/files/nsdi25-liu-jianmin.pdf",
+        "date_status": "NSDI, 28–30 апреля 2025; опубликованная работа.",
+        "authors": "Jianmin Liu, Li Chen, Dan Li, Yukai Miao"
+      },
+      "finished_job": "NetOps-инженер получает согласованные конфигурации устройств для требуемой маршрутизации в заданной сети, вместо ручного переноса примера из vendor manual.",
+      "source_method_or_facts": {
+        "input": "Device documentation, topology JSON и natural-language intents.",
+        "action": "Найти пример, сопоставить роли/окрестности устройств, получить LLM templates с symbolic parameters; локально/глобально проверить и исправить; NetComplete заполняет параметры.",
+        "output": "Конкретные network configurations для заданных intents.",
+        "whole_borrow": "Пример→topology association→templates→formal filling; не просто prompt, и не собственный новый formal synthesizer.",
+        "actual_eval": "§4: Cisco configs, 20 TopologyZoo networks 20–754 routers и составная 1094-router topology; шесть routing intent types. Intents constructed from sampled paths с GPT-4o descriptions и expert examples. Batfish проверяет требуемые paths/failover. Это не production rollout.",
+        "limits": "Manual diagram conversion включает proofreading. Correctness зависит от верного intent formalization; авторы признают dataset-specific accuracy и возможность согласованной ошибки template/specification. LLM/GNN обучение и corpus preparation не бесплатны."
+      },
+      "author_evidence": "§4: Cisco configs, 20 TopologyZoo networks 20–754 routers и составная 1094-router topology; шесть routing intent types. Intents constructed from sampled paths с GPT-4o descriptions и expert examples. Batfish проверяет требуемые paths/failover. Это не production rollout.",
+      "evidence_limits": "Manual diagram conversion включает proofreading. Correctness зависит от верного intent formalization; авторы признают dataset-specific accuracy и возможность согласованной ошибки template/specification. LLM/GNN обучение и corpus preparation не бесплатны.",
+      "whole_ready_alternative": "Полный CEGS, либо NetComplete с экспертно подготовленными templates, либо full netlab/Batfish+NetOps с ручной генерацией/проверкой. Всем одинаковые manuals/topology/declared intents; экспертная подготовка разрешена. Проверка модели не доказательство deployed network.",
+      "source_card": {
+        "file": "evidence/172-systems-primary-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "M172-CEGS"
+      },
+      "material_readiness": "Source implementation иmaterials только описаны статьёй; repo/build/license не проверены."
+    },
+    {
+      "id": "M172-ARGUS-TRAIT-DEBUGGING",
+      "kind": "primary system/method",
+      "title": "An Interactive Debugger for Rust Trait Errors",
+      "primary": {
+        "title": "An Interactive Debugger for Rust Trait Errors",
+        "authors": "Gavin Gray, Will Crichton, Shriram Krishnamurthi",
+        "url": "https://cs.brown.edu/people/sk/Publications/Papers/Published/gck-int-debug-rust-trait-errors/paper.pdf",
+        "publication": "PACMPL9, PLDI, Article199, June2025; DOI10.1145/3729302. Дата проверена в заголовке опубликованного PDF, не по поисковому crawl.",
+        "read_scope": "Опубликованный PDF: metadata; §3.1–3.2; §3.3 opening/Fig10; §5.1 methodology/results; §5.3; selected §5.2. Не полный аудит."
+      },
+      "finished_job": "Разработчик использует библиотеку с type-level API и хочет получить исправленную работающую интеграцию, а не непонятное сообщение о failed trait bound.",
+      "source_method_or_facts": {
+        "input": "Неудавшийся Rust trait inference и дерево обязательств компилятора.",
+        "action": "Bottom-up/top-down раскрытие обязательств, контекстные определения и полные типы; inertia ранжирует failing predicates.",
+        "output": "Исследуемая IDE-диагностика; разработчик исправляет код и перепроверяет. Намерение приложения не выводится."
+      },
+      "author_evidence": "В основном within-subject study25 Rust-разработчиков, по4задачи из7 авторских задач с реальными/синтетическими библиотеками, лимит10минут. Авторы сообщают84% против38% локализаций, медианы3:03 против9:58. Результат fixing слабее; это участники авторов, не наши.",
+      "evidence_limits": "Задачи основаны на внешних проблемах, но отобраны/сконструированы авторами; generalization на obscure errors ограничена. Локализация не равна сохранению поведения большого приложения. Изученные результаты не доказывают пользу любого нового debugger.",
+      "whole_ready_alternative": "Сам Argus + опытный разработчик + обычные compiler/IDE/library docs и проверки приложения; разрешить все те же ресурсы. Дополнительный инструмент может оказаться излишним. Current installability/совместимость с сегодняшним rustc не проверялись.",
+      "source_card": {
+        "file": "evidence/172-data-dev-primary-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "M172-ARGUS-TRAIT-DEBUGGING"
+      },
+      "material_readiness": "Artifact/dependencies не открывались; локальный runner не проверен."
+    },
+    {
+      "id": "M172-DATASCOUT-DISCOVERY",
+      "kind": "primary system/method",
+      "title": "Rethinking Dataset Discovery with DataScout",
+      "primary": {
+        "title": "Rethinking Dataset Discovery with DataScout",
+        "authors": "Rachel Lin, Bhavya Chopra, Wenjing Lin, Shreya Shankar, Madelon Hulsebos, Aditya G. Parameswaran",
+        "url": "https://ir.cwi.nl/pub/36204/36204.pdf",
+        "publication": "UIST2025, опубликовано28.09.2025; DOI10.1145/3746059.3747727. Дата27.01.2026 на обложке относится к PDF download header, не публикации.",
+        "read_scope": "Опубликованный PDF: metadata; architecture172–178; §5.2–5.3/Fig4; §6/Table3; §7 opening/Table4 и963–990; §8.1–8.3. Не все appendix/related work."
+      },
+      "finished_job": "Аналитик ищет пригодные исходные данные для своей задачи; результат — осмысленно выбранные наборы, после чего ещё требуется реальная подготовка/анализ.",
+      "source_method_or_facts": {
+        "input": "Текст задачи и индекс коллекции с метаданными/атрибутами.",
+        "action": "Гипотетические схемы для ранжирования; переформулировки из результатов, фильтры атрибутов/гранулярности и relevance indicators.",
+        "output": "Управляемые результаты выбора данных; offline indexing и online LLM assistance."
+      },
+      "author_evidence": "Within-subject study12 экспертов со своей задачей: Kaggle, semantic baseline, DataScout;4участника также были в formative study. Индекс6500 популярных Kaggle datasets дополнен300 task-specific. Успех — promising initial inspection, фиксированного правильного target нет; downstream analysis не измерялся.",
+      "evidence_limits": "Заявлено10/12 перспективных выборов против7/12 и6/12; это не recall или downstream-пригодность. Коллекция/baselines ограничивают переносимость. LLM-интерпретация не проверенный факт.",
+      "whole_ready_alternative": "Полный DataScout + аналитик с теми же наборами/метаданными и обычной подготовкой SQL/KNIME/notebook; также native catalog/search + эксперт может полностью решить задачу. Нельзя сравнивать с ослабленной одной строкой keyword search, если требуется whole job.",
+      "source_card": {
+        "file": "evidence/172-data-dev-primary-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "M172-DATASCOUT-DISCOVERY"
+      },
+      "material_readiness": "Artifact/provider setup не читались; локальная установка/API-доступ неизвестны."
+    },
+    {
+      "id": "M172-MAGENTIC-UI",
+      "kind": "primary system/method",
+      "title": "Magentic-UI: Towards Human-in-the-loop Agentic Systems",
+      "primary": {
+        "url": "https://arxiv.org/html/2507.22358v1",
+        "identifier": "arXiv:2507.22358v1",
+        "date_status": "30 July 2025, прочитанная версия preprint; последующий publication status не проверялся.",
+        "scope": "Header94–104; авторский пример118–120; §3 lines151–179; §4 selected180–191; §7.3 lines350–365; §7.4 lines366–403. Не полный safety/artifact audit."
+      },
+      "finished_job": "Человек доводит делегированную web-задачу до результата, сохраняя возможность вмешаться. Shuttle booking в статье — авторский сценарий, не наблюдённый запрос.",
+      "source_method_or_facts": {
+        "person_finished_job": "Человек доводит делегированную web-задачу до результата, сохраняя возможность вмешаться. Shuttle booking в статье — авторский сценарий, не наблюдённый запрос.",
+        "input_action_output": "Запрос → редактируемый естественно-языковой план → принятие и исполнение. Пользователь может остановить агента, действовать в общем браузере и вернуть управление; агент запрашивает помощь. Выход — результат операции, который человек проверяет.",
+        "selected_evaluation": "§7.3:162 GAIA tasks, LLM-simulated users; дополнительный человеческий план либо более сильная модель меняют доступную информацию/способности. Авторы отмечают утечку ответа в 6% соответствующих задач. §7.4:12 участников, часовая сессия, три одновременные задачи; это качественная оценка, не длительное сравнительное исследование производительности. Долговременную память здесь не изучали.",
+        "limits": "Участники отмечали задержки, многословие и неполное принятие изменений плана. Симулированный пользователь не реальный человек; полезность под контролем не гарантия безопасности или успешности каждой операции."
+      },
+      "author_evidence": "§7.3:162 GAIA tasks, LLM-simulated users; дополнительный человеческий план либо более сильная модель меняют доступную информацию/способности. Авторы отмечают утечку ответа в 6% соответствующих задач. §7.4:12 участников, часовая сессия, три одновременные задачи; это качественная оценка, не длительное сравнительное исследование производительности. Долговременную память здесь не изучали.",
+      "evidence_limits": "Участники отмечали задержки, многословие и неполное принятие изменений плана. Симулированный пользователь не реальный человек; полезность под контролем не гарантия безопасности или успешности каждой операции.",
+      "whole_ready_alternative": "Полный Magentic-UI с опытным пользователем и обычная ручная работа в браузере/таблицах с теми же исходными сведениями и доступом. Нельзя отнимать у native эксперта редактирование плана и вмешательство.",
+      "source_card": {
+        "file": "evidence/172-human-ai-primary-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "M172-MAGENTIC-UI"
+      },
+      "material_readiness": "Known family: human delegation/automation078–083,115/116; это не новая макросемья. Отличается от171 research-question/mentoring. Репозиторий рекламируется статьёй, здесь не читался и не устанавливался; ключи, host и фактическая доступность неизвестны."
+    },
+    {
+      "id": "M172-DESIGN-IN-USE-WRITING",
+      "kind": "primary empirical study",
+      "title": "Investigating How Computer Science Researchers Design Their Co-Writing Experiences With AI",
+      "primary": {
+        "url": "https://tommasocalo.github.io/papers/25-llmwriting-chi.pdf",
+        "identifier": "DOI:10.1145/3706598.3713205",
+        "date_status": "CHI2025, published25April2025 по publisher metadata; conference26April–1May2025 подтверждена author PDF. Это эмпирический метод, не новая установленная система.",
+        "scope": "PDF header0–46; §3 selected289–347; §4.3.4 lines791–857 и пример P3 lines776–790; §5.3 lines1086–1118. §5.1 implications только выбранные passages, не реализация."
+      },
+      "finished_job": "Исследователь пишет собственный научный документ, подбирая и сочетая инструменты, а не делегируя получение нового исследовательского вывода.",
+      "source_method_or_facts": {
+        "person_finished_job": "Исследователь пишет собственный научный документ, подбирая и сочетая инструменты, а не делегируя получение нового исследовательского вывода.",
+        "method": "19 CS-исследователей:30 минут наблюдения за текущим writing project через screen sharing, затем retrospective interviews. Анализ design-in-use показывает, как люди приспосабливают инструменты к работе.",
+        "input_action_output": "Собственный черновик → последовательная доработка разными помощниками, сравнение вариантов или распределение функций → авторский текст. P3 создал VSCode extension с локальным выбором фрагмента и сравнением правки; другие участники соединяли ChatGPT и Grammarly. Это наблюдённые способы работы, не автоматическая гарантия качества.",
+        "evaluation_limits": "Нет причинного сравнения эффективности нового продукта. Короткая сессия, один экран, выборка преимущественно ранних карьерных стадий и мужчин, только CS. Design implications о reusable pipelines не равны готовой реализации."
+      },
+      "author_evidence": null,
+      "evidence_limits": "Нет причинного сравнения эффективности нового продукта. Короткая сессия, один экран, выборка преимущественно ранних карьерных стадий и мужчин, только CS. Design implications о reusable pipelines не равны готовой реализации.",
+      "whole_ready_alternative": "Автор с редактором документа, tracked changes/diff, привычными AI-инструментами и экспертным чтением. В статье реально присутствует интегрированный VSCode путь P3; native конкурента нельзя свести к неудобному copy/paste.",
+      "source_card": {
+        "file": "evidence/172-human-ai-primary-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "M172-DESIGN-IN-USE-WRITING"
+      },
+      "material_readiness": "Known: Wordcraft157/158, научное authoring122/123 и knowledge work; здесь фактически прочитана другая работа, не новая семья. Не повтор171 research brief или learning. Доступен author PDF; участнические записи и author extension не получены. Платные возможности и API доступа не предполагаются."
+    }
+  ],
+  "authored_possibilities": [
+    {
+      "id": "H172-NATIVE-COMPONENT-REUSE",
+      "kind": "authored thesis possibility",
+      "title": "Безопасное повторное использование native-компонентов",
+      "source_method_id": "M172-OMNIGLOT",
+      "possibility": {
+        "title": "Среда безопасного повторного использования native-компонентов в backend/systems продуктах",
+        "operation": "Из явных API/use cases и требований изоляции подготовить законченный способ подключения библиотек: bindings, необходимые wrappers, lifecycle/error handling и работающее приложение. Результат — пригодная граница host/library, а не список unsafe мест.",
+        "hypothesis": "Общая схема подключения и обработки lifecycle разных библиотек может снизить повторный ручной труд и ошибки интеграции без ухудшения заданной защиты относительно самостоятельного использования полного native toolchain. Нового isolation алгоритма не требуется.",
+        "independent_input_outcome": "Независимо заданные функции приложения, разрешённые взаимодействия и safety assumptions; разные library API. Проверить завершённые операции и все development/runtime/support costs, не только скорость вызова.",
+        "negative": "Если полный Omniglot или process isolation+эксперт уже выполняют job с не большей полной ценой, дополнительная среда не нужна. Простым библиотекам native bindings могут полностью хватать. Системная безопасность приложения шире FFI guarantees."
+      },
+      "whole_ready_alternative": "Полный Omniglot и эксперт, либо IPC/process-isolated сервис с сериализацией/Sandcrust и эксперт, с одинаковыми библиотеками, API и threat model. Unsafe FFI не равноценный safety baseline; rewrite библиотек — иной дорогой путь.",
+      "negative_and_cost": "Если полный Omniglot или process isolation+эксперт уже выполняют job с не большей полной ценой, дополнительная среда не нужна. Простым библиотекам native bindings могут полностью хватать. Системная безопасность приложения шире FFI guarantees.",
+      "known_overlap": "Exact-title/Omniglot rg по evidence без совпадений — bounded local check. Сосед isolation 159/168, но job — безопасное library reuse, а не общий запуск чужих программ; отличен от storage-platform migration 171. Substantial systems/security reframe от SQL. Глобальная новизна авторского переноса не установлена.",
+      "status": "unexecuted; novelty and usefulness unestablished; not a new method count"
+    },
+    {
+      "id": "H172-NETWORK-DEPLOYMENT-PREPARATION",
+      "kind": "authored thesis possibility",
+      "title": "Подготовка нового сетевого развёртывания",
+      "source_method_id": "M172-CEGS",
+      "possibility": {
+        "title": "Рабочая среда подготовки нового сетевого развёртывания",
+        "operation": "Оператор задаёт связи/запреты/резервирование и поддерживаемые устройства; система готовит пригодный configuration project с проверяемыми артефактами и обычным deployment path. Требования подтверждает человек; генерация не изобретает организационную политику.",
+        "hypothesis": "Использование документированных примеров как структурируемого материала всей работы, а не разовых подсказок, может уменьшить труд подготовки пригодной конфигурации и исправлений на новых топологиях относительно полного native+эксперта. Это широкая инженерная/эмпирическая возможность, не заявленная новая synthesis theory.",
+        "independent_input_outcome": "Независимо задать связи и запреты, topologies и device support. Сравнить законченные configuration jobs, нарушения требований, ручные исправления и полные corpus/model/solver/operator costs. Не принимать generated spec за независимый oracle.",
+        "negative": "Если CEGS или экспертные templates/netlab/Batfish уже заканчивают те же jobs не хуже, собственный слой не нужен. Для стабильной типовой сети готовые templates достаточны; unsupported vendor нельзя объявлять решённым."
+      },
+      "whole_ready_alternative": "Полный CEGS, либо NetComplete с экспертно подготовленными templates, либо full netlab/Batfish+NetOps с ручной генерацией/проверкой. Всем одинаковые manuals/topology/declared intents; экспертная подготовка разрешена. Проверка модели не доказательство deployed network.",
+      "negative_and_cost": "Если CEGS или экспертные templates/netlab/Batfish уже заканчивают те же jobs не хуже, собственный слой не нужен. Для стабильной типовой сети готовые templates достаточны; unsupported vendor нельзя объявлять решённым.",
+      "known_overlap": "CEGS/exact-title rg без совпадений, но network 155/Batfish 160 известны. Это новая первичная опора, не новая мировая задача. Отличен от product-family maintenance 171: цель — первоначальная пригодная конфигурация сети, не сопровождение вариантов продукта. Соседство остаётся. SQL не требуется.",
+      "status": "unexecuted; novelty and usefulness unestablished; not a new method count"
+    },
+    {
+      "id": "H172-INFERENCE-INTEGRATION",
+      "kind": "authored thesis possibility",
+      "title": "Диагностика при интеграции сложных библиотечных API",
+      "source_method_id": "M172-ARGUS-TRAIT-DEBUGGING",
+      "possibility": {
+        "type": "Эмпирическая ВКР о диагностике при интеграции сложных API; инженерный адаптер допустим при необходимости.",
+        "changed_work": "Перенести единицу результата с одиночной ошибки на завершённое изменение приложения, где исправление одного ограничения может проявить другое. Сравнивать полный процесс с интерактивным inference и столь же информированный native/expert workflow.",
+        "hypothesis": "Интерактивная диагностика полезнее на задачах с незнакомыми цепочками библиотечных ограничений, но её цена может перевесить выигрыш на простых или знакомых API. Это проверяемое условие, не новый алгоритм.",
+        "independent_utility": "Завершённая требуемая интеграция по независимо заданному поведению, ошибки неверного исправления и полное время, включая setup, обучение инструменту и чтение документации.",
+        "negative": "Если знакомство с API/native diagnostics объясняет тот же результат, либо улучшена только локализация без завершения работы, заявленная дополнительная польза не подтверждена."
+      },
+      "whole_ready_alternative": "Сам Argus + опытный разработчик + обычные compiler/IDE/library docs и проверки приложения; разрешить все те же ресурсы. Дополнительный инструмент может оказаться излишним. Current installability/совместимость с сегодняшним rustc не проверялись.",
+      "negative_and_cost": "Если знакомство с API/native diagnostics объясняет тот же результат, либо улучшена только локализация без завершения работы, заявленная дополнительная польза не подтверждена.",
+      "known_overlap": "Возврат168 testing/debugging/language tooling; смежность старым proof-search/EXQUISITE166 и139 языковым инструментам. Это не обучение171 и не новая семья потому, что найдено имя Argus. Возможна самостоятельная devtools ВКР; SQL не требуется.",
+      "status": "unexecuted; novelty and usefulness unestablished; not a new method count"
+    },
+    {
+      "id": "H172-DISCOVERY-TO-USABLE-DATA",
+      "kind": "authored thesis possibility",
+      "title": "От найденных данных к пригодному аналитическому входу",
+      "source_method_id": "M172-DATASCOUT-DISCOVERY",
+      "possibility": {
+        "type": "Система перехода от обнаруженных наборов к выполнимому аналитическому входу либо эмпирическая ВКР об этом переходе.",
+        "changed_work": "После выбора наборов аналитик строит реальную подготовку для своего вопроса; найденная несовместимость состава/гранулярности возвращает поиск к другим источникам. Итог — используемый набор и редактируемая подготовка, а не shortlist или объяснение релевантности.",
+        "hypothesis": "Обратная связь от реальной подготовки уменьшит число привлекательных, но непригодных выборов при сложном сочетании источников; на простой задаче она только увеличит затраты. Соединение discovery/wrangling известно; научная новизна не установлена.",
+        "independent_utility": "Завершение независимо заданной аналитической работы и правильность подготовленных данных; учитывать поиск, inspection, доступ, подготовку, ошибки и стоимость моделей. Авторские контролируемые задачи допустимы.",
+        "negative": "Если полный native DataScout/catalog + эксперт/wrangling с теми же фактами даёт тот же результат дешевле, достаточно reuse. Высокая удовлетворённость поиском сама по себе гипотезу не подтверждает."
+      },
+      "whole_ready_alternative": "Полный DataScout + аналитик с теми же наборами/метаданными и обычной подготовкой SQL/KNIME/notebook; также native catalog/search + эксперт может полностью решить задачу. Нельзя сравнивать с ослабленной одной строкой keyword search, если требуется whole job.",
+      "negative_and_cost": "Если полный native DataScout/catalog + эксперт/wrangling с теми же фактами даёт тот же результат дешевле, достаточно reuse. Высокая удовлетворённость поиском сама по себе гипотезу не подтверждает.",
+      "known_overlap": "Возврат data discovery094Thetis/095field selection и168data/exploration; смежность старым integration/PBE, не новое поле. Отличается от permission-aware search171 и перестроения search index170: здесь выбирают данные для потребителя. Прямой перенос в SQL-проект не предполагается.",
+      "status": "unexecuted; novelty and usefulness unestablished; not a new method count"
+    },
+    {
+      "id": "H172-HUMAN-AGENT-HANDOFF",
+      "kind": "authored thesis possibility",
+      "title": "Передача работы между человеком и web-агентом",
+      "source_method_id": "M172-MAGENTIC-UI",
+      "possibility": "Самостоятельный инструмент или исследование распределения труда при нескольких законченных цифровых задачах: человек выбирает, какую часть забрать себе и какую оставить агенту, а система перестраивает оставшуюся работу вокруг фактически выполненного человеком. Содержательная гипотеза — полезно не больше подтверждений, а меньшая цена повторной передачи контекста при сохранении результата. Это во многом уже native ядро; возможен инженерный или эмпирический вклад без нового механизма.",
+      "whole_ready_alternative": "Полный Magentic-UI с опытным пользователем и обычная ручная работа в браузере/таблицах с теми же исходными сведениями и доступом. Нельзя отнимать у native эксперта редактирование плана и вмешательство.",
+      "negative_and_cost": "Если полный native takeover уже сохраняет контекст либо ручное выполнение дешевле, новая оболочка не нужна. Проверять конечный результат независимо от агентного сообщения; считать ожидание, надзор, исправления, модельные вызовы и настройку.",
+      "known_overlap": "Known family: human delegation/automation078–083,115/116; это не новая макросемья. Отличается от171 research-question/mentoring. Репозиторий рекламируется статьёй, здесь не читался и не устанавливался; ключи, host и фактическая доступность неизвестны.",
+      "status": "unexecuted; novelty and usefulness unestablished; not a new method count"
+    },
+    {
+      "id": "H172-AUTHOR-CONTROLLED-WRITING",
+      "kind": "authored thesis possibility",
+      "title": "Авторский замысел при последовательных правках текста",
+      "source_method_id": "M172-DESIGN-IN-USE-WRITING",
+      "possibility": "ВКР о сохранении авторского замысла при последовательных правках научного текста: рабочий редактор позволяет задавать цель конкретного прохода — структура, ясность или стиль — и собирать окончательную версию из альтернатив, не подменяя содержание рейтингом гладкости. Гипотеза: разделение целей проходов помогает автору сохранить смысл при изменении формы. Это известные writing/editing действия; возможный результат — инструмент для определённого authoring процесса либо независимые данные о полезных и вредных последовательностях, а не обещание нового генератора.",
+      "whole_ready_alternative": "Автор с редактором документа, tracked changes/diff, привычными AI-инструментами и экспертным чтением. В статье реально присутствует интегрированный VSCode путь P3; native конкурента нельзя свести к неудобному copy/paste.",
+      "negative_and_cost": "Если обычный редактор с опытным автором столь же хорошо сохраняет смысл и требует меньше труда, новый процесс избыточен. Независимое сравнение содержания с авторскими исходными намерениями важнее grammar score; учитывать review, отклонённые варианты, setup и стоимость инструментов.",
+      "known_overlap": "Known: Wordcraft157/158, научное authoring122/123 и knowledge work; здесь фактически прочитана другая работа, не новая семья. Не повтор171 research brief или learning. Доступен author PDF; участнические записи и author extension не получены. Платные возможности и API доступа не предполагаются.",
+      "status": "unexecuted; novelty and usefulness unestablished; not a new method count"
+    }
+  ],
+  "counts": {
+    "primary_works": 6,
+    "system_or_method_works": 5,
+    "observational_studies": 1,
+    "authored_possibilities": 6,
+    "claimed_new_methods": 0
+  },
+  "root_review": [
+    "Шесть первичных работ2025:5систем/методов и1наблюдательное исследование письма. Это6новых прочитанных здесь источников, не6новых научных семейств и не6проверенно устанавливаемых приложений.",
+    "Отдельно сохранены6авторских возможностей ВКР. Нельзя считать одну и ту же nestedвозможность и её отдельную запись двумя идеями. Пара работ не навязывается как обязательная комбинация.",
+    "Omniglot: guarantees зависят от runtime/threat model; unsafeFFI не равный по защите baseline. Native integration не делает всё приложение безопасным.",
+    "CEGS: requirements descriptions/formalization частично производятся из sampledpaths/GPT/expert examples. Сгенерированная спецификация не независимый oracle и модельная проверка не productiondeployment.",
+    "Argus: локализация trait-error отличается от правильного завершения интеграции. Sourceучастники и результаты не наши; текущая совместимость rustc не проверена.",
+    "DataScout: root независимо прочитал metadata/introarchitecture и selectedstudy. Published28Sep2025, Jan2026 на обложке — downloadheader.12studyучастников,4такжеformative; нельзя считать8+12 независимыми20людьми. Индекс6500popular+300task-specific; успех=promisinginspection, не downstreamanalysis или полный recall.",
+    "Magentic-UI: GAIA с simulatedusers отделён от12-person qualitative study; answerleakage caveat сохранён. Nativeplanediting/takeover — уже readycore, не собственное изобретение.",
+    "Co-writing: наблюдаемая оркестрация19CSавторов и конкретный VSCodeextensionучастника не универсальная новая система и не причинное доказательство эффективности интерфейса.",
+    "Новых собственных запусков, участников, установок, APIвызовов моделей или изменений проекта нет. Artifacts/provideraccess/currentinstallability не аудированы. Бounded evals источников не подтверждают пользу наших6возможностей."
+  ],
+  "review_file": "evidence/172-primary-review-root.json",
+  "full_retained_map": "thesis-landscape-164.json",
+  "next_action": "Свести широкие результаты165–172 с полной картой164, сохранив исходные9вариантов/10семейств/17групп/21макропространство и460старых координат. Добавлять typed records с точной provenance: методы, наблюдения, обзорные направления, авторские концепции и actualmaterial отдельно. Ретроспективно включить сохранённые166/167 без возобновления их узкого поиска; не превращать число записей в число новых идей.",
+  "execution": {
+    "own_runtime": false,
+    "human_study": false,
+    "artifact_installation": false,
+    "main_project_changes": false
+  }
+}

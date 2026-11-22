@@ -1,0 +1,103 @@
+{
+  "cycle": "042",
+  "version": "SQLFluff tag3.5.0 resolved via official GitHub ref API",
+  "commit": "7f5ad66db2fe906827280fd6dfef6eb83565b4e8",
+  "ref_url": "https://api.github.com/repos/sqlfluff/sqlfluff/git/ref/tags/3.5.0",
+  "version_limit": "Pinned release snapshot, not asserted latest release.",
+  "scope": "Actual complete rule code and corresponding YAML fixtures read. No install, linter execution or SQL runtime. Three detailed rules; AM08 code/fixtures also fetched during bounded selection but not relied on as an automatic fix.",
+  "rules": [
+    {
+      "id": "ST03",
+      "name": "structure.unused_cte",
+      "trigger": "Collect SELECT CTE definitions, excluding data-modifying definitions, then remove names found in recursive table references; remaining names are linted. Case-normalized matching and Query analysis are used.",
+      "refusal_context": "INSERT/UPDATE/DELETE/MERGE CTE definitions excluded because they may execute even when unreferenced. This does not analyze arbitrary function effects or prove removable code harmless.",
+      "quickfix": "No LintFix emitted; diagnostic only in inspected code. Documentation suggests removal but is not an actual automatic deletion.",
+      "fixtures": [
+        "test_fail_cte_defined_but_unused_1",
+        "test_pass_cte_defined_and_used_case_insensitive",
+        "test_fail_postgres_dml_ctes_not_flagged"
+      ],
+      "baseline_implication": "Unused CTE and a DML safety exception already have an implemented AST/scope-analysis baseline. A thesis cannot call this merely token syntax checking or claim basic detection is new.",
+      "code": "https://github.com/sqlfluff/sqlfluff/blob/7f5ad66db2fe906827280fd6dfef6eb83565b4e8/src/sqlfluff/rules/structure/ST03.py",
+      "tests": "https://github.com/sqlfluff/sqlfluff/blob/7f5ad66db2fe906827280fd6dfef6eb83565b4e8/test/fixtures/rules/std_rule_cases/ST03.yml",
+      "cached_files": [
+        {
+          "path": "evidence/042-sqlfluff-sources/ST03.py",
+          "bytes": 3047,
+          "sha256": "25dbcb7a50b05bca9ad438e1107395c7664bed88481df51a783c8543660a3619"
+        },
+        {
+          "path": "evidence/042-sqlfluff-sources/ST03.yml",
+          "bytes": 8358,
+          "sha256": "ed22dd73f504bd0a7b17569e8851ce24cd5a9b57a5dc3cf785d82b5162c5e4b4"
+        }
+      ]
+    },
+    {
+      "id": "ST11",
+      "name": "structure.unused_join",
+      "trigger": "Tracks FROM and explicit LEFT/RIGHT/FULL joins, qualified column and wildcard references across SELECT/WHERE/GROUP/ORDER/HAVING/QUALIFY and references from other join clauses/subqueries. Reports candidates not otherwise referenced.",
+      "refusal_context": "Aborts SELECT analysis on unqualified column reference in checked clauses; INNER/CROSS not targeted as unused joins. References in another join can preserve a stepping-stone table. Case-insensitive comparison is deliberate; no catalog column binding or key/cardinality proof.",
+      "quickfix": "is_fix_compatible=False; no fix because missing use versus mistaken join is ambiguous. Warning does not establish removal equivalence or performance benefit.",
+      "fixtures": [
+        "test_fail_unused_table_in_join",
+        "test_pass_unqualified_select",
+        "test_pass_inner_unreferenced",
+        "test_pass_subquery",
+        "test_fail_subquery",
+        "test_pass_table_expression_function_6558"
+      ],
+      "baseline_implication": "An existing tool already recognizes relational use/context and abstains when attribution is ambiguous. Any proposed typed recommendation must compare added catalog/cardinality or developer-action value against this actual warning and no-autofix baseline.",
+      "code": "https://github.com/sqlfluff/sqlfluff/blob/7f5ad66db2fe906827280fd6dfef6eb83565b4e8/src/sqlfluff/rules/structure/ST11.py",
+      "tests": "https://github.com/sqlfluff/sqlfluff/blob/7f5ad66db2fe906827280fd6dfef6eb83565b4e8/test/fixtures/rules/std_rule_cases/ST11.yml",
+      "cached_files": [
+        {
+          "path": "evidence/042-sqlfluff-sources/ST11.py",
+          "bytes": 11927,
+          "sha256": "83812d5b8ba71105cb201d5a8a3bc23b766a0e37d289a3cad5c58f74b97b087c"
+        },
+        {
+          "path": "evidence/042-sqlfluff-sources/ST11.yml",
+          "bytes": 4252,
+          "sha256": "4f0b0a3f22603f1e84aee42f4ddc1d76f94573ed1b51f9f2a9674db516df6b4f"
+        }
+      ]
+    },
+    {
+      "id": "ST08",
+      "name": "structure.distinct",
+      "trigger": "Finds bracketed first SELECT expression under modifier, or DISTINCT-like function node in single-child expression. Removes redundant brackets; preserves necessary grouping and adds spacing when brackets remain part of a larger expression.",
+      "refusal_context": "Function-path subquery is excluded; DISTINCT ON and already-spaced grouped arithmetic pass fixtures. This does not remove DISTINCT or prove uniqueness.",
+      "quickfix": "Actual LintFix.replace and ReflowSequence edits. SELECT DISTINCT(a), b becomes SELECT DISTINCT a, b; grouped arithmetic retains its parentheses.",
+      "fixtures": [
+        "test_fail_distinct_with_parenthesis_6",
+        "test_fail_distinct_with_parenthesis_2",
+        "test_fail_distinct_with_parenthesis_7",
+        "test_pass_distinct_subquery_inside_count"
+      ],
+      "baseline_implication": "A readable-scope explanation and structure-aware fix already exist. Contrast intended per-column vs full-row duplicate behavior must not be sold as a new observation; semantic query changes need independent intent, whereas this fix retains DISTINCT.",
+      "code": "https://github.com/sqlfluff/sqlfluff/blob/7f5ad66db2fe906827280fd6dfef6eb83565b4e8/src/sqlfluff/rules/structure/ST08.py",
+      "tests": "https://github.com/sqlfluff/sqlfluff/blob/7f5ad66db2fe906827280fd6dfef6eb83565b4e8/test/fixtures/rules/std_rule_cases/ST08.yml",
+      "cached_files": [
+        {
+          "path": "evidence/042-sqlfluff-sources/ST08.py",
+          "bytes": 5344,
+          "sha256": "a9cbeea10509025a46454a80159e44789dad986717948cbed56d5ca2574e3514"
+        },
+        {
+          "path": "evidence/042-sqlfluff-sources/ST08.yml",
+          "bytes": 1580,
+          "sha256": "09829fec5fc5d4ebbdc35da2e45acad95af90948a1d267efbdbfaff6bb846b9b"
+        }
+      ]
+    }
+  ],
+  "test_evidence_limit": "External fixture pass/fail/fix labels are repository expectations, not real developer intent labels, independent semantic proofs or successful test executions in this cycle.",
+  "comparison_to_project": [
+    "Simple AST baseline must include name/reference analysis, dialect exceptions, wildcard/subquery use and explicit refusal, not straw-man regex matching.",
+    "For 040/041 candidate interaction, existing no-autofix warnings are a strong alternative to asking more questions. A new question must produce a developer action beyond what this warning and manual preview already support.",
+    "For diagnostic explanation, compare against existing rule descriptions and concrete fix examples; informational wording alone is a product feature.",
+    "Possible project additions are typed/catalog-grounded certainty or distinguishing examples where semantic actions remain ambiguous; utility and novelty UNKNOWN."
+  ],
+  "honesty_boundary": "No absence claim about other SQLFluff capabilities and no global novelty claim. No claim that these diagnostics certify whole-query behavior."
+}

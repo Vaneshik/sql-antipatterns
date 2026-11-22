@@ -1,0 +1,76 @@
+{
+  "id": "032-WINDOW-PAGINATION-FIXES",
+  "date": "2026-11-22",
+  "status": "Two materially inspected external developer-change candidates; no runtime",
+  "search_limits": {
+    "scope": "Initial3 targeted web searches covering Django/SQLAlchemy and app pagination;2 follow-up targeted window searches. Inspected SQLAlchemy3650 lead but retained at most2 cases: applicationTwenty and Django windowcompiler. No metadata harvest or resampling for diagnostic accuracy.",
+    "selection_reason": "Prefer actual app pagination defect with merged test changes, plus a distinct window-scope failure with explicit intended/rejected behavior. Not a representative sample.",
+    "stopping": "Stopped after2 qualifying candidates; DjangoGitHubcommitAPI rate-limited403, so official ticket embedded diff is the inspected fix evidence rather than claimed direct commit audit."
+  },
+  "cases": [
+    {
+      "id": "FIX32-PAGE",
+      "repo": "twentyhq/twenty",
+      "bug_layer": "APPLICATION_QUERY_BUILDER_AND_CURSOR_SERIALIZATION; not DBMS engine bug",
+      "issue_url": "https://github.com/twentyhq/twenty/issues/27804",
+      "fix_url": "https://github.com/twentyhq/twenty/pull/27977",
+      "fix_commit": "ce52ef667f4a3271523d8fc50e6883bd72a4ca2f",
+      "head_sha": "a8e61f38e5594bccc6493a7de718f3d07db904d7",
+      "reported_query": "GraphQL people ordered by createdAt AscNullsLast, first1, then after returned cursor. Actual generated SQL not shown in issue and not invented here.",
+      "reported_setup": "Two different IDs have createdAt values within one millisecond, with submillisecond order opposite ID order.",
+      "reported_incorrect_outcome": "FirstpageA and hasNextPage=true; continuation empty rather than expectedB. Reporter also describes repeats in other directions.",
+      "intended_behavior": "Traverse each matching record once, with cursor continuation aligned to actual SQL order.",
+      "mechanism_read": "Issue distinguishes database microsecond ordering from millisecond cursor values. Merged PR preserves raw timestamp text in per-query decoding and uses exact cursor comparisons while retaining public date-filter behavior. Merely appending a unique ID does not repair disagreement in the leading timestamp value.",
+      "fix_test_evidence": {
+        "materially_read": "PRbody and changed-file patches for keyset utility and complete returned integration-test patch.",
+        "paths": [
+          "packages/twenty-server/src/engine/api/utils/build-cursor-keyset-condition.utils.ts",
+          "packages/twenty-server/test/integration/graphql/suites/cursor-pagination-order-by.integration-spec.ts"
+        ],
+        "test_contract": "Added cases create5 opportunities with submillisecond timestamps and assert complete forward/backward ID traversal; additional relation-date cases and public millisecond-filter checks.",
+        "execution_status": "AuthorPRreports111focused unit tests; integrationregressions retained but NOT rerun for final simplification. We ran none.",
+        "source_pin_metadata": "evidence/032-primary/twenty-pr-metadata.json"
+      },
+      "data_readiness": {
+        "available": "Issue APIreproduction values and intended nextpage; merged integration data/assertions and exact source revision.",
+        "missing": "Standalone literal SQL+DDL, model/service dependency closure, exact deployed affected version, local reproduction. This is not a ready isolated SQLfixture."
+      },
+      "possible_borrowed_idea": "Diagnose order-key representation mismatch: compare cursor serialization/comparator precision with ORDERBY type semantics. Could surface a targeted timestamp-pagination risk; requires cursor/application inputs beyond oneSQL, so singlequery analyzer alone must abstain.",
+      "strong_simple_baseline": "Standard keysetpagination checklist including identical lexicographic keys/types/precision; unique-order-only lint would miss this defect.",
+      "classification": "Actualreported appbug plus mergedfix/tests; correctness not independently reproduced."
+    },
+    {
+      "id": "FIX32-WINDOW",
+      "repo": "django/django",
+      "bug_layer": "ORM_COMPILATION_AND_WINDOW_SCOPE; not a demonstrated application SQL antipattern or DBMS bug",
+      "issue_url": "https://code.djangoproject.com/ticket/34368",
+      "pr_url": "https://github.com/django/django/pull/16597",
+      "fix_commit": "c67ea79aa981ae82595d89f8018a41fcd842e7c9",
+      "fix_url": "https://github.com/django/django/commit/c67ea79aa981ae82595d89f8018a41fcd842e7c9",
+      "reported_query": "Employee annotation Rank partitioned by department/order salary, referenced through OuterRef from scalar subquery; official ticket includes ORMtest and generated/desired literal SQL.",
+      "reported_incorrect_outcome": "Originally ValueError from missing compilation connection. After passing connection, discussion identifies window evaluation shifted into subquery rather than preserving outer window result.",
+      "intended_behavior": "Outer rank would need evaluation in a wrapping query before dependent scalar subquery. Accepted fix deliberately rejects unsupported outerwindow references with NotSupportedError rather than claiming that full intended computation is implemented.",
+      "fix_test_evidence": {
+        "materially_read": "Official ticket description/comments2-3, embedded expressions/compiler/tests diff, resolution9/backport10. DirectGitHubAPI403notread.",
+        "paths": [
+          "django/db/models/expressions.py",
+          "django/db/models/sql/compiler.py",
+          "tests/expressions_window/tests.py"
+        ],
+        "test_contract": "Test adds rank annotation and dependent OuterRef, asserting explicit NotSupportedError; compiler change passes connection.",
+        "execution_status": "Sourcepatch read only, no localtest execution; successful intended result is NOT established."
+      },
+      "data_readiness": {
+        "available": "Literal generated/desired SQL in official discussion, ORMtestshape and fixedcommit.",
+        "missing": "Full Employee/Classification models/data fixture closure not fetched. Errorcontract could be tested before DBexecution, but no such test run performed in032."
+      },
+      "possible_borrowed_idea": "Track window evaluation level and emit a scope-preservation diagnostic before suggesting correlated/subquery transformations; explicit unsupported is preferable to compiling a misleading windowlevel. New-to-project only.",
+      "strong_simple_baseline": "Typedouter-reference/windowcontainment check plus explicit unsupportedfeature rule. No need for an LLM/generalproofframework to reproduce the guard.",
+      "classification": "Compilercrash+semantics discussion with accepted rejection/testfix; not an externallyconfirmed usermistake or implemented windowqueryrepair."
+    }
+  ],
+  "cross_case_result": "Two different failure mechanisms with explicit developer expectations and sourcefix/test evidence. Neither is another generic JOIN/DISTINCT warning. OnlyTwenty is an application-level pagination fix; Django is honestly an ORM compiler boundary.",
+  "provenance_boundary": "Issue report, maintainers analysis and author testpassclaims are distinct from independent validation. Botcomments are not used as truth. No before/after SQL authored and passed off as external.",
+  "copyright": "Mostly short paraphrases; no full issue body/source file copied into this artifact. Exact links and small metadata retained.",
+  "boundaries": "No SQL/parser/JVM/Analyzer/solver/container/runtime/modelcalls; no source/main/state changes or heldoutcorpusinspection; no noveltyproof."
+}

@@ -1,0 +1,348 @@
+{
+  "version": "Calcite1.42.0",
+  "commit": "c01f6b5519d4a906cf41bbe7843f5929662cf5fd",
+  "cycle": 9,
+  "mode": "source/tests reading only; no execution",
+  "rows": [
+    {
+      "corpus_id": "O01",
+      "thesis_authority_008": "named Calcite uniqueness; property also PROVED",
+      "candidate_rules": [
+        "AGGREGATE_REMOVE"
+      ],
+      "source_level_guards": [
+        "SIMPLE nonempty group; supported/no aggregate calls",
+        "mq.areColumnsUnique(input,groupSet)==true; projected PK retained"
+      ],
+      "official_tests_read": [
+        "testAggregateRemove2",
+        "testAggregateRemove6",
+        "testAggregateRemove7"
+      ],
+      "known_gap_or_uncertainty": "Direct family overlap; need run to establish exact aliases/project wrappers and firing.",
+      "source_refs": [
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/AggregateRemoveRule.java",
+          "read_scope": "84-169"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/metadata/RelMdColumnUniqueness.java",
+          "read_scope": "98-111,228-291,509-522"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/test/java/org/apache/calcite/test/RelOptRulesTest.java",
+          "read_scope": "8065-8145"
+        }
+      ],
+      "rule_present": "source_verified",
+      "configured_in_thesis": "no explicit optimization program found; parser/validator/rel conversion and its internal transformations still occur",
+      "fired_in_009": "not run",
+      "status": "source-backed candidate baseline, not reproduced plan or equivalence result"
+    },
+    {
+      "corpus_id": "O03",
+      "thesis_authority_008": "property distinct PROVED; named redundant-distinct absent",
+      "candidate_rules": [
+        "AGGREGATE_REMOVE",
+        "PROJECT_REDUCE_EXPRESSIONS (candidate scalar prep)"
+      ],
+      "source_level_guards": [
+        "Same uniqueness gate; Project uniqueness maps direct input refs and restricted casts, not general conditional injective ABS",
+        "Filter uniqueness adds constant columns from predicates; k>=0 is not a fixed constant",
+        "RexSimplify dispatch has generic expression handling, no inspected ABS conditional injectivity branch"
+      ],
+      "official_tests_read": [
+        "testAggregateRemove2",
+        "testColumnUniquenessForFilterWithConstantColumns (RelMetadataTest)"
+      ],
+      "known_gap_or_uncertainty": "Conditional-ABS opportunity is plausible extra proof relative to inspected metadata path, not proof no configured Calcite program can transform it; no exact ABS official test found/read.",
+      "source_refs": [
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/metadata/RelMdColumnUniqueness.java",
+          "read_scope": "108-111,228-291,509-522"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rex/RexSimplify.java",
+          "read_scope": "270-346,408-415"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/test/java/org/apache/calcite/test/RelMetadataTest.java",
+          "read_scope": "1935-1955"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/ReduceExpressionsRule.java",
+          "read_scope": "308-330 project uses input predicates;709-741 RexSimplify"
+        }
+      ],
+      "rule_present": "source_verified",
+      "configured_in_thesis": "no explicit optimization program found; parser/validator/rel conversion and its internal transformations still occur",
+      "fired_in_009": "not run",
+      "status": "source-backed candidate baseline, not reproduced plan or equivalence result"
+    },
+    {
+      "corpus_id": "O04",
+      "thesis_authority_008": "property join_remove PROVED",
+      "candidate_rules": [
+        "PROJECT_JOIN_REMOVE"
+      ],
+      "source_level_guards": [
+        "Project must not reference removed side",
+        "LEFT/RIGHT join; join columns on removed side unique per metadata",
+        "LEFT returns copied project on kept side; RIGHT shifts ordinals"
+      ],
+      "official_tests_read": [
+        "testProjectJoinRemove4",
+        "testProjectJoinRemove5",
+        "testProjectJoinRemove6",
+        "testProjectJoinRemove7"
+      ],
+      "known_gap_or_uncertainty": "Direct plan family overlap. AggregateJoinRemove also handles dedup-insensitive outer cases, outside this bag-sensitive O04.",
+      "source_refs": [
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/ProjectJoinRemoveRule.java",
+          "read_scope": "82-166"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/AggregateJoinRemoveRule.java",
+          "read_scope": "82-138"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/test/java/org/apache/calcite/test/RelOptRulesTest.java",
+          "read_scope": "8326-8379"
+        }
+      ],
+      "rule_present": "source_verified",
+      "configured_in_thesis": "no explicit optimization program found; parser/validator/rel conversion and its internal transformations still occur",
+      "fired_in_009": "not run",
+      "status": "source-backed candidate baseline, not reproduced plan or equivalence result"
+    },
+    {
+      "corpus_id": "O06",
+      "thesis_authority_008": "named left-join-filter via Calcite Strong",
+      "candidate_rules": [
+        "FILTER_INTO_JOIN (smart default)"
+      ],
+      "source_level_guards": [
+        "Filter above Join; smart configuration calls RelOptUtil.simplifyJoin on above filters",
+        "Null rejection can strengthen outer join; rewrite may push predicates and restore output types"
+      ],
+      "official_tests_read": [
+        "testLeftOuterJoinSimplificationToInner"
+      ],
+      "known_gap_or_uncertainty": "Direct family overlap including RIGHT; output WHERE/ON layout may differ while plan semantics align. Not executed here.",
+      "source_refs": [
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/FilterJoinRule.java",
+          "read_scope": "97-111,225-266,528-545"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/test/java/org/apache/calcite/test/RelOptRulesTest.java",
+          "read_scope": "1235-1247"
+        }
+      ],
+      "rule_present": "source_verified",
+      "configured_in_thesis": "no explicit optimization program found; parser/validator/rel conversion and its internal transformations still occur",
+      "fired_in_009": "not run",
+      "status": "source-backed candidate baseline, not reproduced plan or equivalence result"
+    },
+    {
+      "corpus_id": "O08",
+      "thesis_authority_008": "property outer_inner PROVED on RIGHT",
+      "candidate_rules": [
+        "FILTER_INTO_JOIN (smart default)"
+      ],
+      "source_level_guards": [
+        "Filter above Join; smart configuration calls RelOptUtil.simplifyJoin on above filters",
+        "Null rejection can strengthen outer join; rewrite may push predicates and restore output types"
+      ],
+      "official_tests_read": [
+        "testRightOuterJoinSimplificationToInner"
+      ],
+      "known_gap_or_uncertainty": "Direct family overlap including RIGHT; output WHERE/ON layout may differ while plan semantics align. Not executed here.",
+      "source_refs": [
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/FilterJoinRule.java",
+          "read_scope": "97-111,225-266,528-545"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/test/java/org/apache/calcite/test/RelOptRulesTest.java",
+          "read_scope": "1235-1247"
+        }
+      ],
+      "rule_present": "source_verified",
+      "configured_in_thesis": "no explicit optimization program found; parser/validator/rel conversion and its internal transformations still occur",
+      "fired_in_009": "not run",
+      "status": "source-backed candidate baseline, not reproduced plan or equivalence result"
+    },
+    {
+      "corpus_id": "O09",
+      "thesis_authority_008": "named existence rewrite; no Z3 authority",
+      "candidate_rules": [
+        "AGGREGATE_PROJECT_MERGE",
+        "AGGREGATE_JOIN_TRANSPOSE_EXTENDED (candidate preparation)",
+        "PROJECT_TO_SEMI_JOIN / AGGREGATE_TO_SEMI_JOIN",
+        "AGGREGATE_REMOVE (only if top group is unique)"
+      ],
+      "source_level_guards": [
+        "Direct SemiJoinRule requires right Aggregate and exact equi join keys equal its whole group; JOIN_ON_UNIQUE_TO_SEMI_JOIN requires right-key uniqueness",
+        "Original right base relation in this corpus is not unique, so those direct guards alone do not match",
+        "Extended aggregate-join transpose can introduce right grouping depending on metadata/equi predicates; chain and wrappers/order need execution"
+      ],
+      "official_tests_read": [
+        "testSemiJoinRule",
+        "testAggregateToSemiJoinRule",
+        "testSemiJoinRuleWithJoinOnUniqueInputWithAlias",
+        "testPushAggregateThroughJoinDistinct"
+      ],
+      "known_gap_or_uncertainty": "Source-backed multi-rule candidate only; no verified chain for this exact case. Drop dedup only after left-PK uniqueness; keep Sort/limit/offset.",
+      "source_refs": [
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/SemiJoinRule.java",
+          "read_scope": "72-159,164-209,319-403"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/AggregateJoinTransposeRule.java",
+          "read_scope": "149-234,302-321,365-397"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/test/java/org/apache/calcite/test/RelOptRulesTest.java",
+          "read_scope": "2047-2115,7679-7691"
+        }
+      ],
+      "rule_present": "source_verified",
+      "configured_in_thesis": "no explicit optimization program found; parser/validator/rel conversion and its internal transformations still occur",
+      "fired_in_009": "not run",
+      "status": "source-backed candidate baseline, not reproduced plan or equivalence result"
+    },
+    {
+      "corpus_id": "O10",
+      "thesis_authority_008": "named existence rewrite; no Z3 authority",
+      "candidate_rules": [
+        "AGGREGATE_PROJECT_MERGE",
+        "AGGREGATE_JOIN_TRANSPOSE_EXTENDED (candidate preparation)",
+        "PROJECT_TO_SEMI_JOIN / AGGREGATE_TO_SEMI_JOIN",
+        "AGGREGATE_REMOVE (only if top group is unique)"
+      ],
+      "source_level_guards": [
+        "Direct SemiJoinRule requires right Aggregate and exact equi join keys equal its whole group; JOIN_ON_UNIQUE_TO_SEMI_JOIN requires right-key uniqueness",
+        "Original right base relation in this corpus is not unique, so those direct guards alone do not match",
+        "Extended aggregate-join transpose can introduce right grouping depending on metadata/equi predicates; chain and wrappers/order need execution"
+      ],
+      "official_tests_read": [
+        "testSemiJoinRule",
+        "testAggregateToSemiJoinRule",
+        "testSemiJoinRuleWithJoinOnUniqueInputWithAlias",
+        "testPushAggregateThroughJoinDistinct"
+      ],
+      "known_gap_or_uncertainty": "Source-backed multi-rule candidate only; no verified chain for this exact case. Retain dedup for duplicate left tags.",
+      "source_refs": [
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/SemiJoinRule.java",
+          "read_scope": "72-159,164-209,319-403"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/AggregateJoinTransposeRule.java",
+          "read_scope": "149-234,302-321,365-397"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/test/java/org/apache/calcite/test/RelOptRulesTest.java",
+          "read_scope": "2047-2115,7679-7691"
+        }
+      ],
+      "rule_present": "source_verified",
+      "configured_in_thesis": "no explicit optimization program found; parser/validator/rel conversion and its internal transformations still occur",
+      "fired_in_009": "not run",
+      "status": "source-backed candidate baseline, not reproduced plan or equivalence result"
+    },
+    {
+      "corpus_id": "O11",
+      "thesis_authority_008": "named group-filter dependency rewrite; no solver aggregate proof",
+      "candidate_rules": [
+        "FILTER_AGGREGATE_TRANSPOSE"
+      ],
+      "source_level_guards": [
+        "Nonempty grouping; split AND conjuncts",
+        "Push references contained in group output slots; retain COUNT-dependent terms above Aggregate",
+        "Grouping sets additionally require shared group keys"
+      ],
+      "official_tests_read": [
+        "testPushFilterPastAgg",
+        "testPushFilterPastAggTwo",
+        "testPushFilterPastAggThree",
+        "testDoNotPushFilterThroughAggregateWithoutGroupKeys"
+      ],
+      "known_gap_or_uncertainty": "Direct family overlap; main rule body is not a general PostgreSQL exception/volatility equivalence proof.",
+      "source_refs": [
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/FilterAggregateTransposeRule.java",
+          "read_scope": "93-183"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/test/java/org/apache/calcite/test/RelOptRulesTest.java",
+          "read_scope": "1298-1304,1369-1420"
+        }
+      ],
+      "rule_present": "source_verified",
+      "configured_in_thesis": "no explicit optimization program found; parser/validator/rel conversion and its internal transformations still occur",
+      "fired_in_009": "not run",
+      "status": "source-backed candidate baseline, not reproduced plan or equivalence result"
+    },
+    {
+      "corpus_id": "O13",
+      "thesis_authority_008": "property union PROVED",
+      "candidate_rules": [
+        "UNION_TO_DISTINCT",
+        "AGGREGATE_REMOVE",
+        "PROJECT_FILTER_TRANSPOSE + UNION_FILTER_TO_FILTER (alternative same-source strategy)"
+      ],
+      "source_level_guards": [
+        "UNION_TO_DISTINCT retains dedup Aggregate over UNION ALL, not unconditional ALL replacement",
+        "Default SetOp uniqueness returns false for ALL; checked path does not infer cross-branch disjointness",
+        "UNION_FILTER_TO_FILTER merges deterministic subquery-free filters with common source and adds distinct; then key metadata may remove dedup",
+        "Official tests configure PROJECT_FILTER_TRANSPOSE before this alternative"
+      ],
+      "official_tests_read": [
+        "testUnionToDistinctRule",
+        "testUnionToFilterRuleWithTwoFilters",
+        "testUnionToFilterRuleWithNonDeterministicProject"
+      ],
+      "known_gap_or_uncertainty": "Do not infer solver-exclusive opportunity: same-source UNION may collapse to one filtered scan rather than UNION ALL. Exact O13 alternative chain not executed; independent-source disjointness remains outside corpus.",
+      "source_refs": [
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/UnionToDistinctRule.java",
+          "read_scope": "76-109"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/metadata/RelMdColumnUniqueness.java",
+          "read_scope": "136-142"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/rules/SetOpToFilterRule.java",
+          "read_scope": "113-216"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/metadata/RelMdPredicates.java",
+          "read_scope": "438-490"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/test/java/org/apache/calcite/test/RelOptRulesTest.java",
+          "read_scope": "909-912,11422-11459"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/rel/metadata/RelMdUniqueKeys.java",
+          "read_scope": "432-440 Union ALL yields empty key set"
+        },
+        {
+          "url": "https://github.com/apache/calcite/blob/c01f6b5519d4a906cf41bbe7843f5929662cf5fd/core/src/main/java/org/apache/calcite/tools/RelBuilder.java",
+          "read_scope": "2715-2747 aggregate elision;5333-5340 aggregateUnique meaning/default"
+        }
+      ],
+      "rule_present": "source_verified",
+      "configured_in_thesis": "no explicit optimization program found; parser/validator/rel conversion and its internal transformations still occur",
+      "fired_in_009": "not run",
+      "status": "source-backed candidate baseline, not reproduced plan or equivalence result"
+    }
+  ],
+  "global_limit": "Nine observed thesis successes are not nine novel transformations; existence/configuration/firing/equivalence are different evidence levels.",
+  "configuration_note": "Analyzer.java89 sets aggregateUnique=true,simplify=false for conversion. Exact RelBuilder5333 says aggregateUnique=true deliberately retains Aggregate even if input already unique. No explicitly configured post-conversion Hep/Programs found; conversion has internal transformations."
+}

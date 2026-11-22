@@ -1,0 +1,144 @@
+{
+  "cycle": 190,
+  "id": "MATERIAL190-DRIFT-AND-AUDIT",
+  "title": "Материалы для понимания смены популяции и объяснения recorded доступа",
+  "status": "FINAL_FROZEN",
+  "cards": [
+    {
+      "id": "MAT190-BREADTH-DRIFT",
+      "canonical_goal_id": "BREADTH-DRIFT",
+      "original_goal": "Сохранён: понять изменение популяции/результата.",
+      "full_ready_baseline": "Evidently/Datafold+два извлечения и экспертный comparison-basis checklist.",
+      "whole_job": "Аналитик должен объяснить, что изменилось в сравниваемой популяции/результате и что из этого следует для заданного вывода. Distribution difference не автоматически ошибка pipeline, причинный эффект или неверный отчёт.",
+      "material_package": {
+        "primary_urls": [
+          "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+          "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip"
+        ],
+        "kind": "Реальные опубликованные агрегированные наблюдения и описание автора/репозитория; это data package, не новый firsthand feature request.",
+        "date_revision": "UCI donated2013-12-19; данные2011–2012. Immutable release tag не указан; полученные bytes фиксируются SHA256.",
+        "actually_acquired": {
+          "archive": "experiments/190/drift-audit/bike-sharing.zip",
+          "bytes": 279992,
+          "sha256": "b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401",
+          "members": [
+            {
+              "name": "Readme.txt",
+              "bytes": 5607,
+              "scope": "Извлечён, текст прочитан полностью."
+            },
+            {
+              "name": "day.csv",
+              "bytes": 57569,
+              "scope": "Извлечён; CSV разобран только для shape/header и выборочного чтения первых3/последних2строк:731data rows,16columns. Содержательная проверка всех731строк не заявляется."
+            },
+            {
+              "name": "hour.csv",
+              "bytes": 1156736,
+              "scope": "Находится внутри retained ZIP; отдельно не извлекался/не анализировался, кроме archive inventory."
+            }
+          ]
+        },
+        "actual_content": "day.csv содержит даты, сезон/год/месяц, holiday/weekday/workingday, weather и casual/registered/cnt. Первая прочитанная дата2011-01-01 имеет cnt985; последняя2012-12-31 имеет cnt2729. Это чтение значений, не проверка причин изменения или расчёт drift.",
+        "history_owner_context": "README описывает агрегацию Capital Bikeshare поездок и добавление погоды. Есть временная ось и units daily/hourly counts; нет полных event rows, истории изменений сервиса/охвата или задания владельца на сравнение конкретных окон.",
+        "source_conflicts_preserved": [
+          "UCI catalog season1=winter,2=spring,3=summer,4=fall; archived README1=springer,2=summer,3=fall,4=winter. Значения не переименовывались, authoritative interpretation не выбиралась по интуиции.",
+          "Catalog hourly instances17389, README17379; реальный hour.csv shape не проверялся. Не «исправлено» по описанию.",
+          "Catalog даёт temp normalization через min/max, README описывает деление на41; это отдельная source-definition ambiguity, а не проверенный data bug."
+        ],
+        "license_actually_read": "UCI catalog170–174 явно называет CC BY4.0 и attribution; архивный README раздел License просит цитировать Fanaee-T/Gama2013. CC text по внешней ссылке не открывался. Не выводится лицензия других пакетов или исходных external services.",
+        "source_read_scope": "UCI body13–17,57–83,158–174; downloaded ZIP inventory, полный Readme и выбранные фактические CSV строки. Linked introductory paper/event labels не открывались."
+      },
+      "independent_expected_outcome_and_limits": "Нет заданного автором reference/current split, independently fixed объяснения population change или expected final analytical answer. CSV и labels season не benchmark explanation сами по себе. Month/year не доказывают causal weather effect; истинная смена membership/coverage из агрегатов не восстанавливается. Содержательные source contradictions делают доменную спецификацию обязательной.",
+      "whole_ready_workflow_same_facts": "Полный Evidently/Datafold, два явно подготовленных извлечения, distribution/missingness checks, plots/SQL/notebook и равно осведомлённый adaptive expert с теми же timestamps, определениям counts и источниками. Ему разрешены те же фильтры, сравнимые окна, объяснения и отказ causal claim. Retained063/070/178 scope; в190 эти инструменты не запускались и их текущие APIs не перечитывались.",
+      "material_based_conditional_idea": "Инженерная/эмпирическая ВКР о завершённых вопросах к временным агрегатам: из одного versioned source получать сравнение фактически наблюдаемой популяции и отдельно сравнение при owner-declared сопоставимом отборе, затем доводить оба до аналитического ответа. На этих данных можно подготовить задачи с независимо объявленными окнами/interpretations и исследовать, когда полный native process приводит к ненадлежащему выравниванию. Это REVISIT070paired extraction, не новая causal attribution методика или ещё один metadata checklist.",
+      "outcome_cost_native_enough": "Outcome — правильный ответ на независимо заданный вопрос и корректные пределы объяснения, отдельно от detector flag. Считать authoring/domain clarification, acquisition, filtering, comparisons, expert/recipient time и сопровождение. Если native notebook/Evidently с теми же facts уже даёт нужные paired outputs/answer, достаточно reuse; если отсутствуют cause/coverage facts, честный вывод остаётся ограниченным.",
+      "distance": "Смежная SQL/data ВКР: SQL пригоден для извлечений; current analyzer не знает intended population. Не полевая identity задача189 и не подмена полного BREADTH-DRIFT тремя просмотренными строками."
+    },
+    {
+      "id": "MAT190-BREADTH-AUDIT",
+      "canonical_goal_id": "BREADTH-AUDIT",
+      "original_goal": "Сохранён: объяснить recorded доступ через доверенные identity links.",
+      "full_ready_baseline": "CloudTrail/native audit+trusted issuance mapping и экспертный exact-ID investigation.",
+      "whole_job": "Следователь/администратор объясняет recorded действие через доверенную цепочку principal/session/issuance и выдаёт обоснованную атрибуцию account/application либо сохраняет неоднозначность. Не устанавливает физического оператора, право доступа или намерение только по журнальному имени.",
+      "material_package": {
+        "primary_urls": [
+          "https://aws.amazon.com/blogs/security/how-to-relate-iam-role-activity-to-corporate-identity/",
+          "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_monitor.html"
+        ],
+        "kind": "Официальные publisher-authored illustrative events и workflow; REVISIT104, теперь actual selected content capture. Это не logs живого клиента, реальный incident или независимо засвидетельствованная workforce identity.",
+        "date_revision": "Blog13Apr2021 с corrections14Apr/8Sep2021; eventTime примеров2021/guide2020. Live fetch22Nov2026, hashes HTML и Last-Modified в acquisition.json не immutable semantic release/paper pin.",
+        "actually_acquired": "5selected pre blocks: blog indices8/9/10/11 и guide12. Исходные фрагменты не достраивались. Public EXAMPLE credentials/expired illustrative token из publisher example не использовались для действий.",
+        "literal_content": [
+          {
+            "file": "aws_blog-event-08.txt",
+            "parseable_json": true,
+            "scope": "AssumeRole: IAMUser user_1; request/response sourceIdentity Admin; response temporary accessKeyId и assumed-role ARN."
+          },
+          {
+            "file": "aws_blog-event-09.txt",
+            "parseable_json": true,
+            "scope": "ListRoles: AssumedRole, matching example session ARN/accessKeyId, sessionContext sourceIdentity Admin."
+          },
+          {
+            "file": "aws_blog-event-10.txt",
+            "parseable_json": false,
+            "scope": "Chained AssumeRole request к другой account/role; source ends после requestParameters без полного envelope. Сохранён как source fragment."
+          },
+          {
+            "file": "aws_blog-event-11.txt",
+            "parseable_json": true,
+            "scope": "ListPolicies во второй example account; sessionContext sourceIdentity Admin. Не полный independently validated chain."
+          },
+          {
+            "file": "aws_guide-event-12.txt",
+            "parseable_json": false,
+            "scope": "Guide sample начинается с eventVersion без полного объекта; request sourceIdentity-source-value. Не исправлялся до JSON."
+          }
+        ],
+        "history_owner_context": "Source narrative даёт роли и ожидаемую propagation sourceIdentity; фактические JSON поля позволяют изучать recorded связи. Полного federation assertion, trusted IdP mapping, production trust policies, collection gaps/retention и независимого физического пользователя нет.",
+        "independent_expected_boundary": "Publisher narrative и events совместно иллюстрируют один intended mechanism, не отдельно зафиксированный oracle следователя. user_1 и sourceIdentity Admin различны; последнее не доказательство human Admin. Reused EXAMPLE key strings/role IDs нельзя автоматически трактовать как глобальные уникальные identifiers вне scopes.",
+        "license_actually_read": "В selected blog/guide не прочитан отдельный open-data/reuse license. Public доступ и copyright publisher не переименованы в CC/open-license. License files/terms не открывались.",
+        "source_read_scope": "Blog213–230 narrative/date и actual4pre blocks целиком; IAM guide7–15,35–57 whole setup/trust/exception, actual event fragment. Полные live HTML получены для извлечения/hash, не retained и не заявлены полностью прочитанными."
+      },
+      "whole_ready_workflow_same_facts": "Native IAM/CloudTrail + заранее контролируемое identity issuance, role assumptions, raw event inspection/exact scoped-ID correlation и адаптивный эксперт. Guide уже включает preproduction setup/test/log review, затем production policy/monitoring. Эксперт получает те же evidence/rights/trust assumptions и может искать необходимые records. AWS не контролирует sourceIdentity value; service-on-behalf exception и trust boundary остаются. Это whole process, не сравнение с одним grep.",
+      "material_based_conditional_idea": "Подготовить исследовательский материал законченных attribution tasks с несколькими role/session/account scopes и явным status каждого external identity link; выполнять native correlation до подтверждённого account/application либо justified limit. Source captures дают реальные форматы, но scenario expectations/issuer facts нужно фиксировать независимо, не извлекать «правильного человека» из sourceIdentity. Empirical question: когда полный native экспертный процесс совершает unsupported attribution при правдоподобном display label и какие реальные дополнительные records меняют итог? Это REVISIT070evidence correlation, не новый security algorithm или интерфейс-реестр.",
+      "outcome_cost_native_enough": "Independent outcome — допустимая связь target action→recorded session→trusted issuer context по заранее заданным authorized facts; отдельно coverage/ambiguity, ложные person/permission claims и effort. Для corpus понадобятся independent task contracts/issuance evidence и более полные histories; заранее заданные controlled cases допустимы. Считать instrumentation/collection/retention, redaction, searching/correlation, follow-up records, expert time и support. Native полностью достаточен при trusted sourceIdentity и полном evidence; при отсутствии issuer facts нужен scoped unresolved result, не «умное» угадывание.",
+      "distance": "Самостоятельная audit/investigation ВКР или SQL adapter к реально имеющимся audit/application logs. Материал AWS не доказывает такую telemetry в текущем DBeaver plugin. Происхождение artifact182 и field history189 — другие задачи."
+    }
+  ],
+  "materials_manifest": {
+    "path": "experiments/190/drift-audit/manifest.json",
+    "sha256": "0da5648d7a42c9275d0b8140e75d89f462059745507038f928c011fdcbc76483",
+    "retained_files_before_manifest": 9,
+    "entries": "Relative filename→{bytes,sha256}; source response hashes additionally in acquisition.json. ZIP includes hour.csv but no separate extraction/analysis. No executable fetched or installed."
+  },
+  "actual_read_urls": [
+    "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+    "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip",
+    "https://aws.amazon.com/blogs/security/how-to-relate-iam-role-activity-to-corporate-identity/",
+    "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_monitor.html"
+  ],
+  "discovery_only": {
+    "local": "Exact186goals и retained063population/104audit/070audit прочитаны bounded; tools metadata обнаружены для GitHub fetch, но отдельные repositories/issues/files не получались.",
+    "web": "Search previews по public CloudTrail datasets/Evidently examples; сторонние demo repos/OWASP/Reddit не открывались и не используются как primary evidence. Одна targeted official example search вернула0; не источник global absence.",
+    "failure_and_scope": "Selected4sources доступны; JSON parse failures для2source fragments сохранены как материал, не исправлены и не названы failed investigation. Нет расширения linked papers/docs/code."
+  },
+  "execution": {
+    "actual": "Read-only HTTP acquisition, ZIP inventory/selected extraction, CSV shape+selected rows, HTML pre extraction и JSON format checks. Это source-material inspection, не domain runtime experiment.",
+    "native_domain_runs": 0,
+    "drift_detector_or_sql_analysis": false,
+    "cloud_api_or_audit_engine_run": false,
+    "install_or_services": false,
+    "provider_calls": 0,
+    "private_data_or_contact": false,
+    "main_shared_edits": false,
+    "only_outputs": [
+      "evidence/190-drift-audit-materials-sol.json",
+      "experiments/190/drift-audit/"
+    ]
+  },
+  "novelty_or_human_benefit_established": false,
+  "ranked": false,
+  "interpretation": "Два вида доступных материалов и две разные исходные цели сохранены. Приобретённые bytes, authored inventory, publisher examples и actual executed domain outcomes считаются раздельно; готовый benchmark/whole-user success не заявлены."
+}

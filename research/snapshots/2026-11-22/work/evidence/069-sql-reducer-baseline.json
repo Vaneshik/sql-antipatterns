@@ -1,0 +1,47 @@
+{
+  "cycle": "069",
+  "target": "M68-REDUCE-REPRO direct ready-solution challenge",
+  "local_read": [
+    "evidence/068-evidence-selection-mechanism.json including root correction",
+    "evidence/068-existing-baseline-root.json",
+    "reports/068.md",
+    "evidence/045-problem-spaces.json P45-REPRODUCTION",
+    "evidence/065-substitution-materials.json"
+  ],
+  "prior_correction": "SQLreduce and symptom/context recipe already in045;068 is retained-task mechanism specification, not a new discovery.",
+  "primary_artifact": {
+    "repository": "https://github.com/credativ/sqlreduce",
+    "commit": "568c8a9a31601ead7128d0b067658b4d5a26821d",
+    "resolution": "Public GitHub commits/master metadata resolved current commit; no latest release/version claim. Connector used for source ranges; API metadata fallback for tree/ref.",
+    "files": [
+      {
+        "path": "sqlreduce/__init__.py",
+        "url": "https://github.com/credativ/sqlreduce/blob/568c8a9a31601ead7128d0b067658b4d5a26821d/sqlreduce/__init__.py",
+        "git_blob": "8581a6748d616cc5e454ca373d29d9cb656ba4f1",
+        "sha256": "7c718eca711b31acc90b5245f9d6d33f02d658d5ac34635e811e8525091798b7",
+        "read_scope": "36–112 run_query/try_reduce;1042–1088 concrete transforms;1135–1215 loop/initialization. Whole raw file fetched in memory only to locate functions/hash; no claim of whole-code audit."
+      },
+      {
+        "path": "sqlreduce/main.py",
+        "url": "https://github.com/credativ/sqlreduce/blob/568c8a9a31601ead7128d0b067658b4d5a26821d/sqlreduce/main.py",
+        "git_blob": "b1b0d1b57d93cbd6516f49588fb0514838643f22",
+        "read_scope": "Full short CLI file: options, delegation and statistics."
+      }
+    ],
+    "mechanism_observed": "Each candidate opens a PostgreSQL connection and sets a statement timeout. Default predicate compares the first pgerror line; --sqlstate compares pgcode (or CRASH). AST transformations include tuple-element deletion, subquery promotion, NULL replacement and attribute removal. Duplicate generated SQL is skipped; a matching predicate accepts the reduction and restarts traversal.",
+    "important_behavior": "Initial original/regenerated mismatch warns and ordinarily continues; debug raises. Connection establishment retries with sleep, so statement timeout is not a global budget. CLI reports runtime and seen/iteration counts.",
+    "predicate_limit": "Matching error text or SQLSTATE preserves that observation, not root cause, query semantics or rows. No result-fetch oracle appears in inspected run_query. A no-error input sets expected_error to no error; success alone is not a wrong-result predicate.",
+    "context_limit": "Fresh connections do not preserve a prior client session. The inspected interface reduces parsed SQL and uses supplied database context; it does not select browser navigation/cache actions or automatically collect missing application setup. No claim that multi-statement SQL cannot be parsed/reduced."
+  },
+  "ready_parts": "Use existing structural SQL reduction, parser/generator, candidate dedup and observed error predicate. Reimplementing068 generic sequential search would add no established value over this ready baseline.",
+  "mechanical_delta_if_any": "For a client-level reproduction, the extra work is an explicit external symptom evaluator and controlled action/reset/environment recipe; this is harness/integration, not a new reducer algorithm. A generic reducer with the identical evaluator and dependency groups is the fair direct competitor. No implementation proposed here.",
+  "applicability_to065": {
+    "case": "Observable public weather.parquet/pages reproduction in065-substitution-materials.json",
+    "why_not_drop_in": "Reported failure is empty rendered rows after navigation/cache state with DuckDB/browser, not a PostgreSQL error string. SQL may execute successfully while client display fails; fresh PostgreSQL executions do not exercise that lifecycle.",
+    "valid_oracle": "Reporter-defined nonempty display expectation across the specified navigation is a legitimate external regression contract. Its independent runtime reproduction remains unverified and maintainer nonreproduction is retained. Private-original equivalence is not required to maintain this public case.",
+    "native_manual_baseline": "Existing public repro plus browser regression/action replay, developer reduction and dependency checklist with the same captured state and expected display. Do not strip browser/cache evidence from baseline or use SQLSTATE as a surrogate."
+  },
+  "cost_accounting": "Include initial reproduction and original/regenerated validation, dependency/group annotation, all attempted connections/candidates, resets/cache preparation, browser startup and observation, unresolved outcomes and final replay. Report total wall/resources and retained-case size; statement timeout alone is not an end-to-end cost bound. No predicted speedup.",
+  "evaluation_and_falsifier": "Oracle must be fixed independently of reduced output and distinguish target failure from parse/setup/different failures. Controlled authored contracts are legitimate if declared before outputs. If existing SQLreduce/generic reducer plus identical client evaluator/manual workflow achieves the same useful case at equal or lower total cost, reuse/no-gap; if the initial public failure is not reproducible, reduction utility remains unmeasured.",
+  "scope": "Bounded source inspection only; no install/runtime/DB/browser test, fixtures/new corpus, patch/PR, shared maps/state/report edits, winner or novelty claim."
+}

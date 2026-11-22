@@ -1,0 +1,75 @@
+{
+  "id": "187-STORAGE-STREAM-TASKS-SOL",
+  "status": "final/frozen",
+  "title": "Две разные законченные работы: обслуживание хранения и изменение stateful потока",
+  "cards": [
+    {
+      "id": "TASK187-SPACE-RELEASING-INDEX-MAINTENANCE",
+      "macro_id": "L108-STORAGE-INDEX-LAYOUT",
+      "title": "Закончить обслуживание индекса при ограниченном свободном месте",
+      "firsthand": {
+        "url": "https://github.com/ClickHouse/ClickHouse/issues/112106",
+        "person": "4ertus2, внешний пользователь ClickHouse",
+        "created": "2026-07-27T13:59:40Z",
+        "updated": "2026-09-11T14:00:34Z",
+        "status_at_read": "open;9comments. Это не доказательство нынешнего отсутствия исправления.",
+        "scope": "GitHub connector: полный body/metadata; comments endpoint получил9comments. Содержательно использованы body и comments5093603806,5119898603,5318204304,5318875511; остальные не основание patch-claims. Linked PR/code/tests не открывались.",
+        "actual_task": "Пользователь хочет удалить secondary index и освободить место; mutation откладывается с Exceed max source part size. Указана версия26.3.15. Позже автор явно отвергает предположение о наличии второго диска и прав detach/attach.",
+        "reported_response": "Другой участник описывает shape-dependent rewrite и предлагает PR; уточняет границы DROP INDEX/PROJECTION и отвергает универсальную льготу всем DROP. Это reported investigation/proposal, не наш аудит кода или принятый fix. Maintainer выражает сомнение, исход PR здесь не установлен."
+      },
+      "finished_job": "Оператор завершает допустимое изменение физического индекса/parts, получает требуемое освобождение места и сохраняет нужные данные/доступность в рамках своих ресурсов и полномочий.",
+      "ready_primary": {
+        "url": "https://clickhouse.com/docs/reference/statements/alter/partition",
+        "route": "https://clickhouse.com/docs/sql-reference/statements/alter/partition → /docs/reference/statements/alter/partition",
+        "scope": "Официальная moving docs: операции392–408; DETACH409–420; MOVE PARTITION/PART565–579. Версия не закреплена.",
+        "known": "Документированы штатные перемещения parts между configured disks/volumes, их ошибки и нереплицируемость; detach убирает данные из видимой таблицы до attach. Наличие операции не даёт свободного места или прав и не делает её подходящим решением данного эпизода."
+      },
+      "whole_same_info_expert": "Native system.mutations/parts/disks, документация поддержанной версии, storage policy, ALTER maintenance и DBA с теми же ресурсами/правами. Полный процесс проверяет причину postponement, форму parts, доступную ёмкость и разрешённые альтернативы, выполняет подходящую штатную процедуру или согласует upgrade/ресурсы, затем проверяет данные, свободное место и завершение mutation. Expert может отвергнуть неприменимый workaround, а не обязан исполнить MOVE.",
+      "proposed_revised_concept": "Авторская гипотеза — инженерный помощник подготовки и доведения maintenance job до завершения под реальными capacity/permission constraints: не рекомендовать команду по имени операции, а выбрать применимую последовательность с проверкой требуемого результата. Это не запрос автора на наш продукт и не новый scheduler. Готовый DBA-процесс может полностью покрыть задачу.",
+      "borrowing_overlap": "Physical operation accounting и whole-job constraints заимствуются из штатного процесса. REVISIT storage/layout macro, рядом с131/132OREO, но задача здесь освобождение места/индекс при ограничениях, не adaptive layout scheduling или SQL micro-proof.",
+      "independent_outcome_materials": "Нужны независимо заданные исходные данные/индексы, требуемые потребительские результаты, права, запас места и допустимая доступность. Проверять сохранность данных, завершение операции и фактическое место отдельно. Issue даёт task/reproduction outline и наблюдения; полный dataset/config/accepted patch отсутствует в прочитанном материале. Controlled authored workloads валидны.",
+      "cost_native_enough": "Считать резерв/пиковое место, I/O/время обслуживания, нагрузку, DBA-труд, permissions, downtime и поддержку версий. Если штатная процедура/upgrade+эксперт закрывает job дешевле, достаточно reuse. Нельзя обещать обслуживание при нулевой ёмкости или заимствовать непроверенную PR-льготу."
+    },
+    {
+      "id": "TASK187-STATEFUL-STREAM-UPGRADE",
+      "macro_id": "L108-STREAM-INCREMENTAL",
+      "title": "Изменить потоковое приложение, сохранив совместимое накопленное состояние",
+      "firsthand": {
+        "url": "https://issues.apache.org/jira/browse/FLINK-9376",
+        "person": "Tzu-Li (Gordon) Tai, разработчик Flink; первичная developer-authored feature task, не production incident клиента.",
+        "created": "2018-05-16 09:30, timezone не указан",
+        "updated": "2022-10-31 09:56, timezone не указан",
+        "resolved": "2018-11-28 06:53, timezone не указан",
+        "status_at_read": "Closed/Fixed, fix version1.7.0. Это прямо исторически реализованная задача, не нынешний gap.",
+        "scope": "Jira details/release note, Description55–68, subtask list89–104, reporter/dates107–125. Activity/comments не загружены и не прочитаны; linked PR6325/code/docs не открывались.",
+        "actual_task": "Разработчик формулирует переход от старого сериализованного state к новому serializer при восстановлении до обработки. Текст различает backends и явно исключает произвольную migration map/type change: ticket сосредоточен на чтении старым и записи новым serializer. Не приписываем ему поддержку любой смены бизнес-смысла состояния."
+      },
+      "finished_job": "Инженер выпускает новую логику stateful streaming job, восстанавливает нужный state и продолжает требуемую обработку с корректными downstream effects, а не только успешно запускает новый JAR.",
+      "ready_primary": {
+        "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/upgrading/",
+        "version": "Страница помеченаv2.3.0, mutable stable route; не установленная версия.",
+        "scope": "Savepoint restore518–524; Application State Compatibility525–568; selected Table/SQL planner warning571–575; framework in-place/shadow procedures694–720.",
+        "known": "Готовый workflow использует savepoint/совместимость state и explicit operator IDs; unmatched state может быть явно отброшен. Внешние writes не откатываются вместе с savepoint, поэтому повторная выдача зависит от sink и требует проверки. Для framework upgrade описаны in-place и shadow copy. Restore success не доказывает корректность новой обработки."
+      },
+      "whole_same_info_expert": "Native Flink savepoint/restore, serializer compatibility checks, application migration logic там, где поддержана, in-place либо shadow deployment и равно информированный stream expert. У него те же graph/UID/state versions, inputs, sink semantics и требования; разрешены обычные replay/integration tests, дополнительные migration steps и отказ от неподдержанного изменения.",
+      "proposed_revised_concept": "Авторская возможность — инженерный процесс выпуска stateful change, соединяющий штатную миграцию состояния с проверкой требуемого поведения источников/синков после продолжения. Вход — old/new job, mapping state и явно заданное изменение; результат — применённая поддержанная transition и regression material либо точная причина, почему надо переработать migration. Не новая savepoint-система и не exactly-once по одному успешному restart.",
+      "borrowing_overlap": "Заимствуется готовый state compatibility и lifecycle deployment. Соседство184/185fault-history полезно для внешних effects, но не заменяет state schema/meaning migration. REVISIT L108-STREAM-INCREMENTAL; incremental build и report rebuild — другие jobs.",
+      "independent_outcome_materials": "Независимо задаются смысл старого/нового состояния, допустимое преобразование, source positions и ожидаемые outputs/effects. Проверять retained state и результат продолжения отдельно от числа retries/restore status. Jira даёт developer task и scope, docs — команды/ограничения; actual state files, paired job versions, datasets и полный ready evaluation bundle здесь не получены. Контролируемые авторские задачи допустимы.",
+      "cost_native_enough": "Учитывать миграцию/совместимость, snapshot storage, двойную инфраструктуру shadow approach, downtime, replay, sink reconciliation и сопровождение. Если штатный Flink+эксперт завершает переход надёжнее/дешевле, native достаточно. Отбрасывание unmatched state может нарушить задачу даже при успешном старте; произвольная type/meaning migration не следует из данного ticket."
+    }
+  ],
+  "actual_read_urls": [
+    "https://github.com/ClickHouse/ClickHouse/issues/112106",
+    "https://clickhouse.com/docs/reference/statements/alter/partition",
+    "https://issues.apache.org/jira/browse/FLINK-9376",
+    "https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/upgrading/"
+  ],
+  "discovery_only": [
+    "GitHub search ClickHouse OPTIMIZE/disk space:132948,6093 не выбраны",
+    "GitHub Flink schema evolution/operator savepoint upgrade searches: empty",
+    "Web search Flink savepoint/schema: альтернативные Jira и статьи не открывались"
+  ],
+  "discovery_failures": "Connector searches по apache/flink и apache/flink-kubernetes-operator не дали нужных results; web primary Jira fallback. Search miss не отсутствие задачи/решения.",
+  "local_scope": "В thesis-landscape-186.json подтверждены exact macro IDs L108-STORAGE-INDEX-LAYOUT и L108-STREAM-INCREMENTAL; library rg exact112106/FLINK-9376 до записи не нашёл. Это не глобальная novelty/absence проверка.",
+  "execution": "Только публичное чтение и собственный JSON, без runtime/install/prototype/code/patch audit/private/contact/shared/main edits. Reports/comments не наши измерения."
+}

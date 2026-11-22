@@ -1,0 +1,103 @@
+{
+  "at": "2026-11-22T01:14:00.171205+00:00",
+  "label_origin": "agent/source-derivedstaticreasoning;notindependenthumanlabels",
+  "no_runtime": true,
+  "assessments": [
+    {
+      "id": "redmine:64",
+      "split": "heldout",
+      "literal_pair_change": "WHERE single-column IN subquery -> correlated EXISTS",
+      "defined_input_bag_argument": "Bothfiltersretainouterrow iff at leastoneequalnonNULLsubqueryvalue exists. IN mayyieldUNKNOWN whileEXISTSfalse,butbothrejectinWHERE;outermultiplicityunchanged. ThisisTRUE-set argument,not equalityofprojectedBooleantruthvalues.",
+      "unresolved": "Rawprojects.status isint(11),literalARCHIVEDnonnumeric;MySQL/PGcomparisoncoercion differs. No successfulPGtypechecking/errorbehaviorclaimed. enabled_modules.name stringcomparison alsohascollationmapping obligation.",
+      "raw_output_shape": {
+        "before_columns": 15,
+        "after_columns": 15
+      },
+      "pair_verdict": "CONDITIONAL_defined_input_filter_bag_argument_only;typed_error_contract_UNJUDGED",
+      "named_diagnostic_truth": "UNJUDGED_notderivedfromauthorsPredicatepushdowndescription"
+    },
+    {
+      "id": "diaspora:57",
+      "split": "heldout",
+      "literal_pair_change": "RemoveINNERJOINaspects;replaceaspects.id IN(1) withaspect_visibilities.aspect_id IN(1)",
+      "raw_evidence": [
+        "aspect_visibilities.aspect_id declaredFK ->aspects.id",
+        "aspects.id declaredPK",
+        "aspect_id declaredNN butlocalIN(1) alreadyrejectsNULL"
+      ],
+      "sufficient_condition_argument": "IfFKexistence andaspects.iduniqueness actuallyhold, eachretainedaspect_visibility withaspect_id=1 hasexactlyonematchingaspect. RemovingJOINandmovingpredicate preservesbagmultiplicity andposts.* output. NN isnotnecessarybecausepredicateisNULLrejecting.",
+      "minimality": "Not asserted: no all-support enumeration, universalproof or actualcatalogvalidation.",
+      "raw_output_shape": {
+        "before_columns": 18,
+        "after_columns": 18
+      },
+      "pair_verdict": "CONDITIONAL_onFKexistence/uniqueness;historical/patchedfacts_UNJUDGED",
+      "named_diagnostic_truth": "UNJUDGED_sourceJoinEliminationnotcurrentruletruth"
+    },
+    {
+      "id": "redmine:65",
+      "split": "heldout",
+      "literal_pair_change": "INsubquery -> INNERJOINderivedroot_id withSELECT DISTINCT *",
+      "raw_output_shape": {
+        "before_columns": 24,
+        "after_columns": 25,
+        "extra_after_column": "i2.root_id"
+      },
+      "schema_parametric_argument": "ForanyvalidcommonbindingwhereissueshasNcolumns,theunqualifiedstarbeforeoutputsN;afterJOINONaddsone-column derivedtableandunqualifiedstaroutputsN+1. DISTINCT changesrowsnotarity. NoPK/FK/NNassumptionrepairsoutputarity.",
+      "pair_verdict": "LITERAL_PAIR_OUTPUT_INTERFACE_MISMATCH;notfullobservationalEQunderproject20metadata/aritycontract",
+      "historical_caveat": "TSVSQLisexternalprovidedexample,not independentlyrecoveredoriginalapplicationSQL. No claimoriginalcommit orWeTuneverifiedruleiswrong.",
+      "named_diagnostic_truth": "UNJUDGED_sourceSubquerytojoinnottruthlabel"
+    },
+    {
+      "id": "solidus:79",
+      "split": "development",
+      "literal_pair_change": "RemoveINNERJOINspree_orders,retainDISTINCTp.*",
+      "raw_evidence": [
+        "spree_orders_promotions.order_id DEFAULTNULL",
+        "noFKfromorders_promotions toordersinrawCREATEblock",
+        "orders.idPKdoesnotimplyexistenceofmatchedorder"
+      ],
+      "raw_counterexamples": [
+        {
+          "id": "W-NULL",
+          "p": {
+            "id": 1
+          },
+          "op": {
+            "id": 1,
+            "promotion_id": 1,
+            "order_id": null
+          },
+          "orders": [],
+          "before": "empty",
+          "after": "onepoutput",
+          "status": "authoredlogicalcounterinstance_notexecuted"
+        },
+        {
+          "id": "W-ORPHAN",
+          "p": {
+            "id": 1
+          },
+          "op": {
+            "id": 1,
+            "promotion_id": 1,
+            "order_id": 99
+          },
+          "orders": [],
+          "before": "empty",
+          "after": "onepoutput",
+          "status": "authoredlogicalcounterinstance_notexecuted"
+        }
+      ],
+      "row_completion": "Othernullablecolumns may beNULL/default;onlyidNN/PKrelevant;noexistingactualdataasserted.",
+      "raw_output_shape": {
+        "before_columns": 15,
+        "after_columns": 15
+      },
+      "pair_verdict": "NOT_universally_EQ_underRAW2020unpatchedDDL;patched/historicalcontext_UNJUDGED",
+      "named_diagnostic_truth": "UNJUDGED_authorJoinEliminationisnotindependenttruth"
+    }
+  ],
+  "execution_truth": "NoPG/Analyzer/solver/applicationruntime;logicalwitnessesunexecuted",
+  "global_admission": "All4blockedforfaithfulPGbenchmark/historicaltruth;individualobligationscanstillberefutedorsupportedconditionallywithoutglobalcontext."
+}

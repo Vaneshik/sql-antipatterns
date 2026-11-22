@@ -1,0 +1,127 @@
+{
+  "checked_at": "2026-11-21T22:41:08.907923+00:00",
+  "scope": "Raw saved planner outputs audit, not SQL equivalence execution",
+  "rows": [
+    {
+      "case": "O01",
+      "program": "P0-conversion-only",
+      "status": "completed",
+      "plan_parity": true,
+      "changed": false,
+      "productions_after": [],
+      "final_plan": "LogicalAggregate(group=[{0, 1}])\n  LogicalProject(item id=[$0], amount=[$1])\n    LogicalTableScan(table=[[vkr007_01, items]])\n"
+    },
+    {
+      "case": "O01",
+      "program": "P1-aggregate-removal",
+      "status": "completed",
+      "plan_parity": true,
+      "changed": true,
+      "productions_after": [
+        "AggregateRemoveRule",
+        "ProjectRemoveRule"
+      ],
+      "final_plan": "LogicalTableScan(table=[[vkr007_01, items]])\n"
+    },
+    {
+      "case": "O01",
+      "program": "P2-source-derived-preparation",
+      "status": "completed",
+      "plan_parity": true,
+      "changed": true,
+      "productions_after": [
+        "ProjectRemoveRule",
+        "AggregateRemoveRule"
+      ],
+      "final_plan": "LogicalTableScan(table=[[vkr007_01, items]])\n"
+    },
+    {
+      "case": "O03",
+      "program": "P0-conversion-only",
+      "status": "completed",
+      "plan_parity": true,
+      "changed": false,
+      "productions_after": [],
+      "final_plan": "LogicalAggregate(group=[{0}])\n  LogicalProject(magnitude=[ABS($0)])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_03, numbers]])\n"
+    },
+    {
+      "case": "O03",
+      "program": "P1-aggregate-removal",
+      "status": "completed",
+      "plan_parity": true,
+      "changed": false,
+      "productions_after": [],
+      "final_plan": "LogicalAggregate(group=[{0}])\n  LogicalProject(magnitude=[ABS($0)])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_03, numbers]])\n"
+    },
+    {
+      "case": "O03",
+      "program": "P2-source-derived-preparation",
+      "status": "completed",
+      "plan_parity": true,
+      "changed": false,
+      "productions_after": [],
+      "final_plan": "LogicalAggregate(group=[{0}])\n  LogicalProject(magnitude=[ABS($0)])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_03, numbers]])\n"
+    },
+    {
+      "case": "O13",
+      "program": "P0-conversion-only",
+      "status": "completed",
+      "plan_parity": true,
+      "changed": false,
+      "productions_after": [],
+      "final_plan": "LogicalUnion(all=[false])\n  LogicalProject(item_id=[$0])\n    LogicalFilter(condition=[<($0, 0)])\n      LogicalTableScan(table=[[vkr007_13, items]])\n  LogicalProject(item_id=[$0])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_13, items]])\n"
+    },
+    {
+      "case": "O13",
+      "program": "P1-aggregate-removal",
+      "status": "completed",
+      "plan_parity": true,
+      "changed": true,
+      "productions_after": [
+        "ProjectRemoveRule",
+        "ProjectRemoveRule"
+      ],
+      "final_plan": "LogicalUnion(all=[false])\n  LogicalFilter(condition=[<($0, 0)])\n    LogicalTableScan(table=[[vkr007_13, items]])\n  LogicalFilter(condition=[>=($0, 0)])\n    LogicalTableScan(table=[[vkr007_13, items]])\n"
+    },
+    {
+      "case": "O13",
+      "program": "P2-source-derived-preparation",
+      "status": "completed",
+      "plan_parity": true,
+      "changed": true,
+      "productions_after": [
+        "ProjectRemoveRule",
+        "ProjectRemoveRule",
+        "SetOpToFilterRule"
+      ],
+      "final_plan": "LogicalTableScan(table=[[vkr007_13, items]])\n"
+    },
+    {
+      "case": "O14",
+      "program": "P0-conversion-only",
+      "status": "completed",
+      "plan_parity": true,
+      "changed": false,
+      "productions_after": [],
+      "final_plan": "LogicalUnion(all=[false])\n  LogicalProject(bucket=[$1])\n    LogicalFilter(condition=[<($0, 0)])\n      LogicalTableScan(table=[[vkr007_14, items]])\n  LogicalProject(bucket=[$1])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_14, items]])\n"
+    },
+    {
+      "case": "O14",
+      "program": "P1-aggregate-removal",
+      "status": "completed",
+      "plan_parity": true,
+      "changed": false,
+      "productions_after": [],
+      "final_plan": "LogicalUnion(all=[false])\n  LogicalProject(bucket=[$1])\n    LogicalFilter(condition=[<($0, 0)])\n      LogicalTableScan(table=[[vkr007_14, items]])\n  LogicalProject(bucket=[$1])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_14, items]])\n"
+    },
+    {
+      "case": "O14",
+      "program": "P2-source-derived-preparation",
+      "status": "completed",
+      "plan_parity": true,
+      "changed": false,
+      "productions_after": [],
+      "final_plan": "LogicalUnion(all=[false])\n  LogicalProject(bucket=[$1])\n    LogicalFilter(condition=[<($0, 0)])\n      LogicalTableScan(table=[[vkr007_14, items]])\n  LogicalProject(bucket=[$1])\n    LogicalFilter(condition=[>=($0, 0)])\n      LogicalTableScan(table=[[vkr007_14, items]])\n"
+    }
+  ]
+}

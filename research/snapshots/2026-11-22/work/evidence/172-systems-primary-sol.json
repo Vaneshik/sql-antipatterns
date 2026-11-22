@@ -1,0 +1,74 @@
+{
+ "id": "B172-TWO-SYSTEMS-PRIMARY-JOBS",
+ "title": "Два направления 2025: безопасное использование библиотек и подготовка сетевой конфигурации",
+ "cycle": 172,
+ "cards": [
+  {
+   "id": "M172-OMNIGLOT",
+   "title": "Использовать существующие native-библиотеки в безопасном системном приложении",
+   "paper": {
+    "title": "Building Bridges: Safe Interactions with Foreign Languages through Omniglot",
+    "url": "https://www.usenix.org/system/files/osdi25-schuermann.pdf",
+    "date_status": "OSDI, 7–9 июля 2025; опубликованная работа.",
+    "authors": "Leon Schuermann, Jack Toubes, Tyler Potyondy, Pat Pannuto, Mae Milano, Amit Levy"
+   },
+   "finished_job": "Systems-разработчик доводит Rust-приложение или embedded-компонент до работы с нужными foreign libraries, не отдавая им безопасность host memory/type invariants. Это использование существующих функций, не переписывание всей библиотеки.",
+   "source_mechanism": {
+    "input": "C headers, foreign library и подходящий isolation runtime.",
+    "action": "Генерировать bindings, запускать foreign code в ограниченной памяти; проверять tainted values перед использованием в Rust. Типизированные scopes ограничивают время доступа и взаимодействие с runtime.",
+    "output": "Пригодный safe FFI и использующее библиотеку приложение.",
+    "whole_borrow": "Заимствовать целиком bindings/runtime/validation workflow, а не считать memory sandbox достаточной.",
+    "actual_eval": "§6: Tock/RISC-V PMP и Linux/x86 MPK; crypto, LittleFS, LwIP, Brotli, libsodium, libpng. Сравнены unsafe FFI, isolation-only и IPC-based Sandcrust; latency/overheads — авторские измерения, не наши.",
+    "limits": "Нужны isolation/concurrency primitives и доверие runtime/compiler/bindings. Strong/weak runtime имеют разную threat model. Для libpng longjmp потребовался C wrapper. Пригодность не переносится на произвольную библиотеку автоматически."
+   },
+   "actual_read_scope": "§4 overview/threat model414–468, preceding validation/concurrency389–413; §6/Table2/setup 972–1029; §6.2–6.3 selected 1072–1140. Не доказательство soundness и не аудит кода/артефакта.",
+   "whole_ready_alternative": "Полный Omniglot и эксперт, либо IPC/process-isolated сервис с сериализацией/Sandcrust и эксперт, с одинаковыми библиотеками, API и threat model. Unsafe FFI не равноценный safety baseline; rewrite библиотек — иной дорогой путь.",
+   "authored_thesis_possibility": {
+    "title": "Среда безопасного повторного использования native-компонентов в backend/systems продуктах",
+    "operation": "Из явных API/use cases и требований изоляции подготовить законченный способ подключения библиотек: bindings, необходимые wrappers, lifecycle/error handling и работающее приложение. Результат — пригодная граница host/library, а не список unsafe мест.",
+    "hypothesis": "Общая схема подключения и обработки lifecycle разных библиотек может снизить повторный ручной труд и ошибки интеграции без ухудшения заданной защиты относительно самостоятельного использования полного native toolchain. Нового isolation алгоритма не требуется.",
+    "independent_input_outcome": "Независимо заданные функции приложения, разрешённые взаимодействия и safety assumptions; разные library API. Проверить завершённые операции и все development/runtime/support costs, не только скорость вызова.",
+    "negative": "Если полный Omniglot или process isolation+эксперт уже выполняют job с не большей полной ценой, дополнительная среда не нужна. Простым библиотекам native bindings могут полностью хватать. Системная безопасность приложения шире FFI guarantees."
+   },
+   "overlap_distance": "Exact-title/Omniglot rg по evidence без совпадений — bounded local check. Сосед isolation 159/168, но job — безопасное library reuse, а не общий запуск чужих программ; отличен от storage-platform migration 171. Substantial systems/security reframe от SQL. Глобальная новизна авторского переноса не установлена.",
+   "artifact_readiness": "Paper/поиск рекламируют repository; не открывался, сборка/доступность API/license не проверены."
+  },
+  {
+   "id": "M172-CEGS",
+   "title": "Получить сетевую конфигурацию для новой топологии из документации и требований",
+   "paper": {
+    "title": "CEGS: Configuration Example Generalizing Synthesizer",
+    "url": "https://www.usenix.org/system/files/nsdi25-liu-jianmin.pdf",
+    "date_status": "NSDI, 28–30 апреля 2025; опубликованная работа.",
+    "authors": "Jianmin Liu, Li Chen, Dan Li, Yukai Miao"
+   },
+   "finished_job": "NetOps-инженер получает согласованные конфигурации устройств для требуемой маршрутизации в заданной сети, вместо ручного переноса примера из vendor manual.",
+   "source_mechanism": {
+    "input": "Device documentation, topology JSON и natural-language intents.",
+    "action": "Найти пример, сопоставить роли/окрестности устройств, получить LLM templates с symbolic parameters; локально/глобально проверить и исправить; NetComplete заполняет параметры.",
+    "output": "Конкретные network configurations для заданных intents.",
+    "whole_borrow": "Пример→topology association→templates→formal filling; не просто prompt, и не собственный новый formal synthesizer.",
+    "actual_eval": "§4: Cisco configs, 20 TopologyZoo networks 20–754 routers и составная 1094-router topology; шесть routing intent types. Intents constructed from sampled paths с GPT-4o descriptions и expert examples. Batfish проверяет требуемые paths/failover. Это не production rollout.",
+    "limits": "Manual diagram conversion включает proofreading. Correctness зависит от верного intent formalization; авторы признают dataset-specific accuracy и возможность согласованной ошибки template/specification. LLM/GNN обучение и corpus preparation не бесплатны."
+   },
+   "actual_read_scope": "§3 overview/template generation323–410; §3.3.3–3.3.4/§4setup879–978; validation986–1015; limitation 173–176 и footnote 867–869. Не все GNN derivations или evaluation tables.",
+   "whole_ready_alternative": "Полный CEGS, либо NetComplete с экспертно подготовленными templates, либо full netlab/Batfish+NetOps с ручной генерацией/проверкой. Всем одинаковые manuals/topology/declared intents; экспертная подготовка разрешена. Проверка модели не доказательство deployed network.",
+   "authored_thesis_possibility": {
+    "title": "Рабочая среда подготовки нового сетевого развёртывания",
+    "operation": "Оператор задаёт связи/запреты/резервирование и поддерживаемые устройства; система готовит пригодный configuration project с проверяемыми артефактами и обычным deployment path. Требования подтверждает человек; генерация не изобретает организационную политику.",
+    "hypothesis": "Использование документированных примеров как структурируемого материала всей работы, а не разовых подсказок, может уменьшить труд подготовки пригодной конфигурации и исправлений на новых топологиях относительно полного native+эксперта. Это широкая инженерная/эмпирическая возможность, не заявленная новая synthesis theory.",
+    "independent_input_outcome": "Независимо задать связи и запреты, topologies и device support. Сравнить законченные configuration jobs, нарушения требований, ручные исправления и полные corpus/model/solver/operator costs. Не принимать generated spec за независимый oracle.",
+    "negative": "Если CEGS или экспертные templates/netlab/Batfish уже заканчивают те же jobs не хуже, собственный слой не нужен. Для стабильной типовой сети готовые templates достаточны; unsupported vendor нельзя объявлять решённым."
+   },
+   "overlap_distance": "CEGS/exact-title rg без совпадений, но network 155/Batfish 160 известны. Это новая первичная опора, не новая мировая задача. Отличен от product-family maintenance 171: цель — первоначальная пригодная конфигурация сети, не сопровождение вариантов продукта. Соседство остаётся. SQL не требуется.",
+   "artifact_readiness": "Source implementation иmaterials только описаны статьёй; repo/build/license не проверены."
+  }
+ ],
+ "selection_scope": "Прочитаны шесть IDs/titles broad-thesis-concepts-171.json. Два разных finished jobs, не nearest-method audit 171 и не обязательная комбинация. Exact title/ID дедупликация bounded по JSON evidence.",
+ "actual_read_urls": [
+  "https://www.usenix.org/system/files/osdi25-schuermann.pdf",
+  "https://www.usenix.org/system/files/nsdi25-liu-jianmin.pdf"
+ ],
+ "discovery_only": "Search snippets: official presentation/session metadata, authorrepo/video links; не отдельные substantive reads. Иные papers не используются как established coverage.",
+ "execution": "Оба источника прочитаны; собственные возможности UNEXECUTED. Без runtime/install/fixtures/protocol/artifact audit/shared edits. Новые источники не равно новые идеи или unmet gap."
+}

@@ -1,0 +1,83 @@
+{
+  "id": "197-SYSTEMS-BREADTH-SOL",
+  "status": "final/frozen",
+  "title": "Четыре разные большие задачи для backend/systems ВКР",
+  "cards": [
+    {
+      "id": "F197-INCIDENT-TEAM-RECOVERY",
+      "family": "Эксплуатационное расследование и координация",
+      "user_problem": "Дежурная команда должна восстановить сервис при неполных сигналах и параллельных действиях нескольких людей. Требуется не только назвать причину, но согласовать вмешательства и не усугубить ущерб.",
+      "primary": {
+        "url": "https://sre.google/workbook/incident-response/",
+        "kind": "Первичное руководство Google/PagerDuty с описаниями реальных инцидентов; историческая книга2018, current webpage. REUSE известного SRE направления.",
+        "scope": "Problem43–60, roles79–80, case-study introduction81–94 и выбранные lessons119/237–242. Не полный аудит всех четырёх case studies.",
+        "known": "Разделены восстановление сервиса и управление людьми/коммуникацией. Готовый ICS-derived процесс задаёт роли, раннюю эскалацию и координацию; первые case passages показывают взаимосвязь rollout, quota и ущерба. Это author account, не наша comparative evaluation."
+      },
+      "ready_whole_baseline": "SRE/PagerDuty incident process, native alerting/metrics/logs/traces, runbooks и равно информированная адаптивная on-call команда. Разрешены обычные rollback, эскалация и текущие коммуникационные инструменты.",
+      "conditional_idea": "ВКР-инструмент для согласованного исполнения разных инженерных действий во время инцидента: сопоставить предложенные действия затрагиваемым сервисам, обнаружить конфликтующие одновременные изменения и помочь команде выбрать порядок. Выход — реально выполненное согласованное восстановление, а не ещё postmortem summary. Заимствуются native incident roles и общая картина работ; новизна/отсутствие такого продукта не установлены.",
+      "meaningful_check_materials": "Независимо авторские командные сценарии с общей topology, допустимыми actions и известным service outcome; сравнить восстановление, вредные конфликты и общий труд с полным native процессом. Публичная глава даёт деятельность/lessons, но не raw telemetry и runnable cases.",
+      "one_person_feasibility": "Реалистично как ограниченная интеграция в готовые incident tools либо controlled empirical work. Полноценная production platform и доказательство пользы для реальных команд значительно шире одной ВКР.",
+      "negative_and_overlap": "Если роли/коммуникация native процесса уже предотвращают те же конфликты дешевле, reuse. REVISIT107/159/183incident; новое здесь лишь возможный фокус на конфликте действий команды, не утверждение новой family. От recovery ниже отличается работой людей с активным сервисным ущербом."
+    },
+    {
+      "id": "F197-APPLICATION-DISASTER-RECOVERY",
+      "family": "Восстановление приложения и его данных после потери инфраструктуры",
+      "user_problem": "Оператор должен не просто иметь backup, а вернуть пригодную работу приложения после потери кластера с допустимой потерей данных и временем простоя.",
+      "primary": {
+        "url": "https://velero.io/docs/main/disaster-case/",
+        "kind": "Официальный конкретный disaster-recovery workflow; main development docs с явным предупреждением об unstable/неточности. Не приписывается стабильному установленному релизу.",
+        "scope": "Warning90; full disaster procedure93–122. Linked providers/hooks/data mover docs не открывались.",
+        "known": "Native workflow: scheduled backup, read-only backup storage на время восстановления, restore выбранного backup и возврат storage в read-write. Документирует ресурсный restore, но сам по себе не независимое подтверждение прикладной согласованности."
+      },
+      "ready_whole_baseline": "Velero с подходящими plugins/storage и штатными application/database backup/restore procedures, verification/операционным runbook и equally informed expert. Ему доступны те же backups, keys/config/requirements и возможности custom hooks/checks.",
+      "conditional_idea": "ВКР как поддерживаемый recovery package для класса приложений: собрать из native backup/restore и app initialization последовательность, которая доводит восстановление до independently заданных пользовательских операций. Выход — применённая recovery procedure и проверенный пригодный deployment с ограничениями, а не универсальный backup checker. Genericcore уже готов; engineering/empirical вклад возможен без нового алгоритма.",
+      "meaningful_check_materials": "Несколько публичных или авторских приложений с independently fixed state/operations, backup points и допустимыми потерями; сравнить фактические ответы, RPO/RTO и full effort. Команды процедуры доступны, но backup data/приложение/expected recovery state здесь не получены.",
+      "one_person_feasibility": "Ограниченный application class и native integration выполнимее универсального disaster platform. Нужна инфраструктура/storage для будущей проверки; сейчас ничего не развёрнуто.",
+      "negative_and_overlap": "Если native Velero+app runbook уже восстанавливают задачу проще, reuse. Пересечение171ReaR и193wholeworkflow известно: здесь app/Kubernetes recovery, не новая общая reconstruction idea и не replica consistency under partitions. Restore object success не доказывает business recovery."
+    },
+    {
+      "id": "F197-ASYNC-WORK-OWNERSHIP",
+      "family": "Архитектура конкурентной работы и ограниченных очередей",
+      "user_problem": "Backend-разработчику нужно безопасно разделять I/O-ресурс между конкурентными задачами, возвращать правильные ответы и не накапливать неограниченную работу при нагрузке/отмене клиентов.",
+      "primary": {
+        "url": "https://tokio.rs/tokio/tutorial/channels",
+        "kind": "Официальный worked tutorial Tokio/Rust; moving page без pinned crate version. Авторский учебный client/server, не production demand claim.",
+        "scope": "Problem25–63; command/response workflow167–283; full bounded/backpressure discussion285–312. Linked whole code не открывался.",
+        "known": "Готовый manager task владеет connection, получает commands по channel и возвращает oneshot responses. Bounded queues/concurrency требуют application-specific limits; потеря интереса receiver отдельно от операции. Это ready архитектурный приём, не автоматическая гарантия всей системы."
+      },
+      "ready_whole_baseline": "Полный Tokio channels/manager/task lifecycle, native tracing/tests и async expert с теми же code/requirements/load. Эксперт вправе выбирать mutex/pool/actor alternative, bounded concurrency и обычные cancellation handling.",
+      "conditional_idea": "ВКР как инженерная библиотека или сравнительный корпус перехода существующего backend-компонента от shared mutable I/O к ограниченной модели владения работой. Артефакт — изменённый работающий компонент с сохранёнными ответами и явными overload/cancellation semantics; не ещё граф задач. Механизм заимствуется из native Tokio, преимущество зависит от приложения.",
+      "meaningful_check_materials": "Tutorial даёт конкретные commands/response path; independently заданные операция/порядок/ошибки и нагрузочные классы должны быть отдельными. Проверять correctness ответов, завершение/отмену работы и memory/backlog/effort, а не только races или throughput. Полный material package/working build не проверен.",
+      "one_person_feasibility": "Один поддержанный backend module и несколько controlled task/load cases реалистичны; автоматический рефакторинг любого async Rust и общий race oracle слишком широки.",
+      "negative_and_overlap": "При alreadybounded pool/manager новая библиотека лишняя; сериализация через один manager может ухудшить нужную конкурентность. REVISIT151/189async lifecycle, но finished output здесь изменённая архитектура компонента, не DB cancellation. Не утверждаем новую actor model."
+    },
+    {
+      "id": "F197-EVENT-WORKER-RESOURCE-OPERATIONS",
+      "family": "Ресурсное управление обработчиками очередей",
+      "user_problem": "Платформенная команда должна обработать изменяющийся поток заданий с приемлемыми задержками и расходом ресурсов, включая длинные задачи, не теряя обязательную работу при уменьшении числа workers.",
+      "primary": {
+        "url": "https://keda.sh/docs/2.18/concepts/scaling-deployments/",
+        "kind": "Официальная versioned KEDA2.18 docs; не установленная текущая версия.",
+        "scope": "Activation/scaling275–289; long-running executions324–336. Остальные scaler implementations не аудитировались.",
+        "known": "Native KEDA разделяет0↔1 activation и1↔N HPA scaling. Документирует риск прекращения worker почти в конце долгой обработки; предлагает lifecycle/graceful completion либо Jobs. Эти alternatives уже готовы, не новая идея нашей ВКР."
+      },
+      "ready_whole_baseline": "KEDA+HPA, подходящий queue scaler, native worker shutdown/retry semantics или Kubernetes Jobs, monitoring и равно информированный resource expert. У него те же task durations, arrival patterns, SLO и knobs, право выбрать Jobs вместо Deployment.",
+      "conditional_idea": "ВКР как инженерно-эмпирическая рабочая среда выбора execution model и resource policy для event backend: сравнить не только thresholds, но Deployment-vs-Jobs и обработку завершения задач; результат — пригодный deployment/worker configuration с проверенными tradeoffs. Заимствуются готовые KEDA modes и application lifecycle, новый autoscaler не обязателен.",
+      "meaningful_check_materials": "Независимо задать job effects, сроки/допустимые повторы, queue arrival/duration classes и ресурсные ограничения; проверять завершённую полезную работу, нарушения и полную стоимость. Native authored3-hour example — мотивация, не измерение или готовый workload. Нужен выбранный worker application; controlled packages допустимы.",
+      "one_person_feasibility": "Один worker type и несколько workload classes/готовые policies подходят для одной ВКР; production-wide resource platform и универсальная SLO гарантия нет.",
+      "negative_and_overlap": "Если native Jobs/KEDA+эксперт уже дают лучший выбор дешевле, reuse. Overlap160/161/165/194resource известен; здесь выбор модели event-work execution, не повтор обучения CPUcontroller или checkpoint research. НизкийCPU при потерянных заданиях не успех."
+    }
+  ],
+  "actual_read_urls": [
+    "https://sre.google/workbook/incident-response/",
+    "https://velero.io/docs/main/disaster-case/",
+    "https://tokio.rs/tokio/tutorial/channels",
+    "https://keda.sh/docs/2.18/concepts/scaling-deployments/"
+  ],
+  "failed_routes": [
+    "https://docs.temporal.io/develop/go/async-message-passing:tool inaccessible; discarded, no capability claims"
+  ],
+  "local_scope": "Selected191map headers:21macro,9originaloptions,10families; current queue basis195 and196material status read. Historical overlaps acknowledged rather than counting four newly discovered families.",
+  "boundaries": "Это широта выбора, не winner/новизна/доказанная польза. Источники — ready authored workflows и один practitioner incident chapter, не четыре независимо установленных массовых потребности. Engineering/corpus/empirical/reuse допустимы.",
+  "execution": "No runtime/install/prototype/faultinjection/livecapture/private/contact/main/shared edit; only this JSON and primary reading.196 не продолжался."
+}

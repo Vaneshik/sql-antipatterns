@@ -1,0 +1,122 @@
+[
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/postgres",
+      "--version"
+    ],
+    "name": "version",
+    "exit": 0,
+    "elapsed_s": 0.037509282992687076
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/initdb",
+      "-D",
+      "/tmp/vkr196-pg-y59z6fhr/data",
+      "-U",
+      "vkr196",
+      "-A",
+      "trust",
+      "--no-locale",
+      "--encoding=UTF8"
+    ],
+    "name": "initdb",
+    "exit": 0,
+    "elapsed_s": 0.7239534769905731
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/pg_ctl",
+      "-D",
+      "/tmp/vkr196-pg-y59z6fhr/data",
+      "-l",
+      "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/196/pgexercise/server.log",
+      "-o",
+      "-k /tmp/vkr196-pg-y59z6fhr/socket -h '' -p 5196",
+      "-w",
+      "start"
+    ],
+    "name": "start",
+    "exit": 0,
+    "elapsed_s": 0.11786689999280497
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/psql",
+      "-X",
+      "-h",
+      "/tmp/vkr196-pg-y59z6fhr/socket",
+      "-p",
+      "5196",
+      "-U",
+      "vkr196",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-d",
+      "postgres",
+      "-f",
+      "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/196/pgexercise/clubdata.sql"
+    ],
+    "name": "raw-load",
+    "exit": 0,
+    "elapsed_s": 0.30792105197906494
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/psql",
+      "-X",
+      "-h",
+      "/tmp/vkr196-pg-y59z6fhr/socket",
+      "-p",
+      "5196",
+      "-U",
+      "vkr196",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-d",
+      "exercises",
+      "--csv",
+      "-c",
+      "SELECT (SELECT count(*) FROM cd.members) members,(SELECT count(*) FROM cd.facilities) facilities,(SELECT count(*) FROM cd.bookings) bookings;"
+    ],
+    "name": "source-counts",
+    "exit": 0,
+    "elapsed_s": 0.010466861946042627
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/psql",
+      "-X",
+      "-h",
+      "/tmp/vkr196-pg-y59z6fhr/socket",
+      "-p",
+      "5196",
+      "-U",
+      "vkr196",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-d",
+      "exercises",
+      "--csv",
+      "-f",
+      "/home/vnshk/Documents/Codex/2026-11-22/new-chat/vkr-research/work/experiments/196/pgexercise/reference.sql"
+    ],
+    "name": "reference",
+    "exit": 0,
+    "elapsed_s": 0.009915742033626884
+  },
+  {
+    "argv": [
+      "/nix/store/flrwlz8saddhrcqy03csrxi28a3aa4bj-postgresql-18.6/bin/pg_ctl",
+      "-D",
+      "/tmp/vkr196-pg-y59z6fhr/data",
+      "-m",
+      "fast",
+      "-w",
+      "stop"
+    ],
+    "name": "stop",
+    "exit": 0,
+    "elapsed_s": 0.1022470150492154
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "cycle": "089",
+  "scope": "Two measurement/acquisition jobs, two primary papers materially read. No runtime, dataset download, installation, new corpus or shared-map edit.",
+  "dedup": "Exact CrowdTruth, Measurement and Fairness, Jacobs+Wallach and construct-validity terms searched existing evidence JSON: no hits.087/088 distinguish prior pipeline quality, model criticism and next-condition selection; conceptual overlaps retained below, not claimed new methods.",
+  "cards": [
+    {
+      "id": "M89-ANNOTATION-AMBIGUITY",
+      "title": "Собирать разметку, сохраняя неоднозначность вместо принудительного единственного ответа",
+      "job_outcome": "Организатор разметки получает распределённые аннотации и сведения о том, где нужны дополнительные суждения, уточнение схемы или сохранение нескольких допустимых интерпретаций. Низкое согласие не превращается автоматически в ошибку работника.",
+      "primary": {
+        "title": "CrowdTruth2.0: Quality Metrics for Crowdsourcing with Disagreement",
+        "url": "https://ceur-ws.org/Vol-2276/paper2.pdf",
+        "date_status": "2018 workshop paper; describes ongoing work, not a recent2025–2026 system.",
+        "read_scope": "Introduction;§2.1 annotation vectors;§2.2 formulas/iteration pp3–6;conclusion.",
+        "actual_method": "Represent each worker’s selections as a vector. Iteratively calculate mutually weighted worker, media-unit and annotation scores until a change threshold is reached. Weighted cosine agreement and per-unit annotation scores preserve disagreement. Closed/open answer spaces differ; annotation quality is fixed to one for open tasks.",
+        "task_and_evidence": "Authors motivate ground-truth collection for semantic interpretation and cite relation extraction/frame/topic applications. This paper supplies metric definitions and references, not a fresh comparative experiment or identifiable firsthand request. Code linked, not inspected/run."
+      },
+      "ready_reuse": "Use the ready disagreement representation/aggregation and standard annotation platform/export. No new uncertainty metric, active-learning optimizer or claim that these scores identify the true cause of disagreement.",
+      "authored_transfer": "An annotation-workbench adapter could compare three explicit next collection actions on the same disputed items: gather more independent judgments, revise the annotation instructions, or retain multiple interpretations. The organizer supplies task goals; the system exposes existing scores and concrete disagreements rather than automatically blaming workers. This action-comparison extension is authored, not demonstrated by the paper.",
+      "possible_contribution": "Engineering: preserve per-rater choices and instructions/version provenance instead of exporting only a winner. Empirical: assess whether this helps organizers avoid unnecessary relabeling or unsupported worker exclusion versus the same platform and scores. A new action-selection algorithm is not established.",
+      "strongest_same_information_baseline": "Ready CrowdTruth outputs plus per-item/per-rater table, raw examples, instruction versions and expert manual triage; ordinary majority vote is only an additional weaker reference. Same annotation budget and all review/setup costs.",
+      "falsifier": "Same-info manual triage chooses equally useful actions with no extra effort, or proposed presentation merely repackages existing ambiguity scores. Correlated systematic annotation mistakes can produce high agreement; disagreement alone cannot establish ambiguity or worker incompetence.",
+      "project_distance_and_overlap": "Large standalone annotation-tool reframe; SQL recommendation datasets could be one application but are not required. Adjacent to075quality evaluation and078ASReview acquisition, distinct job is constructing/retaining human measurement rather than optimizing a pipeline or choosing the next model experiment."
+    },
+    {
+      "id": "M89-CONSTRUCT-OPERATIONALIZATION",
+      "title": "Проверять, представляет ли измеряемый показатель нужное понятие",
+      "job_outcome": "Исследователь/аналитик выясняет, какие предположения связывают наблюдаемые поля с изучаемым понятием, и выбирает дополнительное измерение либо ограничивает интерпретацию. Технически точный расчёт не принимается за валидность показателя.",
+      "primary": {
+        "title": "Measurement and Fairness",
+        "authors": "Abigail Z.Jacobs;Hanna Wallach",
+        "url": "https://arxiv.org/html/1912.05511v3",
+        "date_status": "v3 dated12Mar2021;FAccT2021;DOI10.1145/3442188.3445901.",
+        "read_scope": "Metadata;§2.5 patient benefit;§3 introduction/reliability;§3.2 validity and content validity.",
+        "actual_method": "Separate a theoretical construct from its observable operationalization; make assumptions explicit. Assess test–retest reliability and multiple forms of construct validity, including content, convergent and discriminant evidence. Validity is gradual and requires critical reasoning. Example: healthcare cost can proxy care need poorly when access differs; reliability variation can also reflect real construct change.",
+        "task_and_evidence": "Conceptual synthesis applying measurement theory to published cases, not an intervention/user study or automated detector. Underlying case studies were not independently reread."
+      },
+      "ready_reuse": "Measurement modeling and construct-validity reasoning are established methods. Native statistical notebooks, documented metric definitions and expert measurement review are direct baselines; DoWhy causal analysis is adjacent but not a substitute for declaring what is measured.",
+      "authored_transfer": "A metric-authoring assistant could require an explicit construct→observable mapping and help the author formulate one discriminating measurement/check: would the indicator change if access/recording frequency changed while the intended object stayed the same? Output is a proposed check and qualified interpretation, not an automatic fairness/validity verdict.",
+      "possible_contribution": "Engineering: connect actual field definitions and acquisition provenance to a measurement-model record. Empirical: compare detection of unsupported interpretations and choice of useful supplementary measurement against expert templates with identical facts. No new validity theory or general automatic diagnosis claimed.",
+      "strongest_same_information_baseline": "Same construct definition, field/acquisition documentation, domain assumptions, available supplementary measurements and existing reliability/validity template reviewed in an ordinary notebook/table by an expert. Count elicitation/domain-work costs; do not compare to undocumented SQL alone.",
+      "falsifier": "The same-info expert template supports the same checks more easily, or the system suggests a proxy mismatch without supplied construct/domain evidence. Accurate prediction of an operational label does not validate the theoretical construct; missing construct definition prevents a justified conclusion.",
+      "project_distance_and_overlap": "Moderate-to-large analytics reframe or standalone research-method tool. Existing SQL can expose how a numeric metric is computed, but does not supply the construct or intended interpretation. Overlaps old metric contracts/population interpretation; new emphasis is acquisition/operationalization adequacy, not SQL correctness, policy acceptance, model ranking or pipeline quality."
+    }
+  ],
+  "comparison": "Card1 concerns how human annotations become measurements and what ambiguity survives collection. Card2 concerns whether even reliable measurements represent the intended object. They may coexist but neither reduces to adding more data or selecting the best-fit model.",
+  "evaluation_boundary": "Authored controlled tasks with independently declared aims and expected reasoning are legitimate later evaluation material. No such tasks, performance or user benefit were generated here; no winner selected. Source methods ready, proposed combinations hypothetical."
+}

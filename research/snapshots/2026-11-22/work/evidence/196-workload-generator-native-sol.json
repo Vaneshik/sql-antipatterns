@@ -1,0 +1,191 @@
+{
+  "id": "196-WORKLOAD-GENERATOR-NATIVE-SOL",
+  "status": "final/frozen",
+  "title": "Реальный Lua request generator в явно ограниченном harness",
+  "origin": "evidence/195-systems-public-tasks-sol.json#CTX195-MICROSERVICE-WORKLOAD-PACKAGE",
+  "scope": "LOWER-SCOPE native component check only, not service/application correctness or resource-release evaluation.",
+  "contract_before_execution": "experiments/196/workload-generator/contract-v1.json",
+  "source": {
+    "url": "https://raw.githubusercontent.com/delimitrou/DeathStarBench/master/socialNetwork/wrk2/scripts/social-network/compose-post.lua",
+    "bytes": 2532,
+    "sha256_before_execution": "a1292c6002d43908b5504eadd4e97770c179dda83c1b938389f3ad315378d79d",
+    "sha256_after_execution": "a1292c6002d43908b5504eadd4e97770c179dda83c1b938389f3ad315378d79d",
+    "revision": "moving master; pinned by acquired bytes SHA, not immutable upstream commit",
+    "publisher_bytes_modified": false,
+    "read_scope": "Full acquired compose-post.lua2532bytes; no service/submodule/image dependency download."
+  },
+  "native_setup": {
+    "initial_PATH": "lua/luajit absent",
+    "command": "nix shell nixpkgs#lua -c lua -v",
+    "observed": "Binary cache Lua5.5.1,327.0KiB download/1.5MiB unpacked; no compilation observed. Moving nixpkgs channel resolution not upstreamimmutablepin; exactstorepath/--version preserved.",
+    "elapsed_boundary": "Whole setup not precisely instrumented; no setup-speed claim. Three native subprocess elapsed values recorded in commands.json."
+  },
+  "source_vs_harness": {
+    "publisher": "Randomized payload creation and source request() actually executed in native Lua.",
+    "test_doubles": "socket.gettime fixed12345.678; wrk.format captures arguments and returns body without HTTP formatting or sending. os.getenv real override max_user_index8.",
+    "not_loaded": "LuaSocket implementation, wrk2, Thrift, database, backend, containers; substitute functions explicitly labelled, not fakeDeathStarBench."
+  },
+  "results": {
+    "status": "PASS_SCOPED_NATIVE_GENERATOR",
+    "requests_per_process": 20,
+    "same_clock_env_interpreter_reproducible": true,
+    "source_hash_unchanged": true,
+    "checks": [
+      {
+        "user_id": 7,
+        "mentions": 1,
+        "media": 2
+      },
+      {
+        "user_id": 5,
+        "mentions": 6,
+        "media": 1
+      },
+      {
+        "user_id": 1,
+        "mentions": 5,
+        "media": 2
+      },
+      {
+        "user_id": 5,
+        "mentions": 2,
+        "media": 3
+      },
+      {
+        "user_id": 4,
+        "mentions": 1,
+        "media": 4
+      },
+      {
+        "user_id": 4,
+        "mentions": 2,
+        "media": 4
+      },
+      {
+        "user_id": 1,
+        "mentions": 3,
+        "media": 3
+      },
+      {
+        "user_id": 6,
+        "mentions": 6,
+        "media": 5
+      },
+      {
+        "user_id": 1,
+        "mentions": 1,
+        "media": 4
+      },
+      {
+        "user_id": 1,
+        "mentions": 1,
+        "media": 2
+      },
+      {
+        "user_id": 5,
+        "mentions": 6,
+        "media": 3
+      },
+      {
+        "user_id": 4,
+        "mentions": 3,
+        "media": 2
+      },
+      {
+        "user_id": 7,
+        "mentions": 3,
+        "media": 1
+      },
+      {
+        "user_id": 1,
+        "mentions": 4,
+        "media": 5
+      },
+      {
+        "user_id": 6,
+        "mentions": 1,
+        "media": 5
+      },
+      {
+        "user_id": 0,
+        "mentions": 6,
+        "media": 2
+      },
+      {
+        "user_id": 5,
+        "mentions": 3,
+        "media": 4
+      },
+      {
+        "user_id": 4,
+        "mentions": 5,
+        "media": 3
+      },
+      {
+        "user_id": 1,
+        "mentions": 6,
+        "media": 2
+      },
+      {
+        "user_id": 0,
+        "mentions": 6,
+        "media": 3
+      }
+    ],
+    "boundaries": [
+      "No assertion different clock necessarily produces different outputs",
+      "No HTTP encoding/backend acceptance/response correctness, latency,SLO,release or fullDeathStarBench execution"
+    ]
+  },
+  "commands": [
+    {
+      "argv": [
+        "/nix/store/xmm4sdjr4w0l5nzyy9ph5avs9bk2g038-lua-5.5.1/bin/lua",
+        "-v"
+      ],
+      "env_override": {
+        "max_user_index": "8"
+      },
+      "exit": 0,
+      "elapsed_seconds": 0.0018059609574265778
+    },
+    {
+      "argv": [
+        "/nix/store/xmm4sdjr4w0l5nzyy9ph5avs9bk2g038-lua-5.5.1/bin/lua",
+        "harness.lua"
+      ],
+      "env_override": {
+        "max_user_index": "8"
+      },
+      "exit": 0,
+      "elapsed_seconds": 0.004748885985463858
+    },
+    {
+      "argv": [
+        "/nix/store/xmm4sdjr4w0l5nzyy9ph5avs9bk2g038-lua-5.5.1/bin/lua",
+        "harness.lua"
+      ],
+      "env_override": {
+        "max_user_index": "8"
+      },
+      "exit": 0,
+      "elapsed_seconds": 0.0046260590315796435
+    }
+  ],
+  "checker_warning": "Python invalid escape sequence SyntaxWarning retained in checker-warning.txt; no assertion failure, source change or oracle correction.",
+  "independent_expectations": "Contract fixed before outputs. Separate Python checker validates source-derived exactmethod/path/fields and bounds; cross-process byte equality checks fixed-clock/env reproducibility. It does not use expected service responses or infer source intended semantics beyond declared format properties.",
+  "limitations": [
+    "Determinism only sameLua/version/source/clock/env, not LuaJIT/wrk2 or real randomwallclock.",
+    "No validHTTP serialization/URLencoding acceptance check because wrk.format stub.",
+    "Source responseassertions missing remains; this is not functionalresponse, SLO, throughput or releasecheck.",
+    "20generatedrequests are one authored controlled component check, not20independent workloads/datasets."
+  ],
+  "material_manifest": "experiments/196/workload-generator/manifest.json",
+  "full_cost": "Includes source reading/contract/harness/checker work, isolated interpreter acquisition and actualnativecalls; no performance superiority/humanutility measured.",
+  "actual_read_urls": [
+    "https://raw.githubusercontent.com/delimitrou/DeathStarBench/master/socialNetwork/wrk2/scripts/social-network/compose-post.lua"
+  ],
+  "license_scope": "REUSE195rootREADME GPLv2statement; separateLICENSE and all dependencies not newlyread. No claim ofprivate data releaseauthority.",
+  "cleanup": "Native processes complete; no backgroundservice/ports/container; no local installcache produced; Nixstorecache remains. Only own evidence/experiment files retained.",
+  "execution": "Actual nativeLua source execution with documented doubles. No installprofile/provider/private/contact/main/shared writes."
+}

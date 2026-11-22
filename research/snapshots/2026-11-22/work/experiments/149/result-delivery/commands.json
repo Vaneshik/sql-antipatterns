@@ -1,0 +1,86 @@
+{
+  "scope": "Post-acquisition inspection and cleanup commands; exact pull commands/outcomes in pulls.json; source acquisition commands in acquisition.json. Driver commands were never executed.",
+  "commands": [
+    {
+      "argv": [
+        "docker",
+        "version",
+        "--format",
+        "{{.Client.Version}} / {{.Server.Version}}"
+      ],
+      "returncode": 0,
+      "stdout": "raw/docker-version.stdout",
+      "stderr": "raw/docker-version.stderr"
+    },
+    {
+      "argv": [
+        "python3",
+        "--version"
+      ],
+      "returncode": 0,
+      "stdout": "raw/python-version.stdout",
+      "stderr": "raw/python-version.stderr"
+    },
+    {
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "quay.io/debezium/example-postgres:3.6"
+      ],
+      "returncode": 0,
+      "stdout": "raw/image-source.stdout",
+      "stderr": "raw/image-source.stderr"
+    },
+    {
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "mysql:9.1"
+      ],
+      "returncode": 0,
+      "stdout": "raw/image-target.stdout",
+      "stderr": "raw/image-target.stderr"
+    },
+    {
+      "argv": [
+        "docker",
+        "image",
+        "inspect",
+        "quay.io/debezium/server:nightly"
+      ],
+      "returncode": 1,
+      "stdout": "raw/image-server.stdout",
+      "stderr": "raw/image-server.stderr"
+    },
+    {
+      "argv": [
+        "docker",
+        "ps",
+        "-a",
+        "--filter",
+        "label=vkr149delivery",
+        "--format",
+        "{{.Names}}"
+      ],
+      "returncode": 0,
+      "stdout": "raw/owned-containers-final.stdout",
+      "stderr": "raw/owned-containers-final.stderr"
+    },
+    {
+      "argv": [
+        "docker",
+        "network",
+        "ls",
+        "--filter",
+        "label=vkr149delivery",
+        "--format",
+        "{{.Name}}"
+      ],
+      "returncode": 0,
+      "stdout": "raw/owned-networks-final.stdout",
+      "stderr": "raw/owned-networks-final.stderr"
+    }
+  ]
+}

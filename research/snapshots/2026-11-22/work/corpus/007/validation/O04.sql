@@ -1,0 +1,11 @@
+BEGIN;
+SET LOCAL statement_timeout = '15s';
+CREATE SCHEMA vkr007_04;
+CREATE TABLE vkr007_04.left_input (id integer);
+CREATE TABLE vkr007_04.right_input (fk integer UNIQUE NOT NULL);
+INSERT INTO vkr007_04.left_input (id) VALUES (1),(1),(2),(NULL);
+INSERT INTO vkr007_04.right_input (fk) VALUES (1),(9);
+CREATE TEMP VIEW original_capture AS SELECT l.id AS left_id FROM vkr007_04.left_input l LEFT JOIN vkr007_04.right_input r ON l.id=r.fk;
+CREATE TEMP VIEW candidate_capture_0 AS SELECT l.id AS left_id FROM vkr007_04.left_input l;
+SELECT jsonb_build_object('case','O04','original',COALESCE((SELECT jsonb_agg(to_jsonb(z)) FROM (SELECT l.id AS left_id FROM vkr007_04.left_input l LEFT JOIN vkr007_04.right_input r ON l.id=r.fk) z), '[]'::jsonb),'originalMetadata',(SELECT jsonb_agg(jsonb_build_object('name',attname,'type',pg_catalog.format_type(atttypid,atttypmod),'notNull',attnotnull) ORDER BY attnum) FROM pg_catalog.pg_attribute WHERE attrelid='pg_temp.original_capture'::regclass AND attnum>0 AND NOT attisdropped),'candidate_0',jsonb_build_object('id','remove_join','rows',COALESCE((SELECT jsonb_agg(to_jsonb(z)) FROM (SELECT l.id AS left_id FROM vkr007_04.left_input l) z), '[]'::jsonb),'metadata',(SELECT jsonb_agg(jsonb_build_object('name',attname,'type',pg_catalog.format_type(atttypid,atttypmod),'notNull',attnotnull) ORDER BY attnum) FROM pg_catalog.pg_attribute WHERE attrelid='pg_temp.candidate_capture_0'::regclass AND attnum>0 AND NOT attisdropped),'bagDifference',(SELECT count(*) FROM (((SELECT l.id AS left_id FROM vkr007_04.left_input l LEFT JOIN vkr007_04.right_input r ON l.id=r.fk) EXCEPT ALL (SELECT l.id AS left_id FROM vkr007_04.left_input l)) UNION ALL ((SELECT l.id AS left_id FROM vkr007_04.left_input l) EXCEPT ALL (SELECT l.id AS left_id FROM vkr007_04.left_input l LEFT JOIN vkr007_04.right_input r ON l.id=r.fk))) diff)));
+ROLLBACK;

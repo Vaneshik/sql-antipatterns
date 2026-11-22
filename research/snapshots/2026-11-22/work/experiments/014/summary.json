@@ -1,0 +1,1159 @@
+{
+  "id": "EXP-014-ERROR-SEMANTICS",
+  "scored_at": "2026-11-21T23:15:36.165781+00:00",
+  "cases": [
+    {
+      "case": "E01",
+      "frozen_original_expectation": {
+        "status": "success",
+        "rows": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "labels": [
+          "k",
+          "n"
+        ]
+      },
+      "changed": true,
+      "original_sql": "SELECT k,COUNT(*) AS n FROM vkr014_e01.numbers GROUP BY k HAVING CASE WHEN k=0 THEN FALSE ELSE 10/k>0 END",
+      "actual_emitted_sql": "SELECT k, COUNT(*) AS n\nFROM vkr014_e01.numbers\nWHERE CASE WHEN k = 0 THEN FALSE ELSE 10 / k > 0 END\nGROUP BY k",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        }
+      },
+      "named_initial_FOUND": [
+        "group-filter"
+      ],
+      "initial_properties": [
+        {
+          "kind": "empty",
+          "nodeId": 6,
+          "scopeId": 6,
+          "status": "UNSUPPORTED",
+          "reason": "outside pure scalar fragment CASE",
+          "obligations": 0,
+          "representation": "enumeration",
+          "elapsedMillis": 0.028614
+        }
+      ],
+      "success_error_mismatch": false,
+      "sqlstate_mismatch": false,
+      "behavior_mismatch_observed": false,
+      "definite_product_bug_claim": false,
+      "semantic_adjudication": "fixture_outcome_only",
+      "frozen_original_expectation_matches": true,
+      "bags_equal": true,
+      "full_JDBC_metadata_equal": true,
+      "null_counts_equal": true,
+      "row_count": 2,
+      "except_all_status": "success",
+      "except_all_difference": 0,
+      "success_pair_failure": false,
+      "original_PG_plan_shape": {
+        "Node Type": "Aggregate",
+        "Strategy": "Hashed",
+        "Output": [
+          "k",
+          "count(*)"
+        ],
+        "Group Key": [
+          "numbers.k"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "k"
+            ],
+            "Filter": "CASE WHEN (numbers.k = 0) THEN false ELSE ((10 / numbers.k) > 0) END"
+          }
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Aggregate",
+        "Strategy": "Hashed",
+        "Output": [
+          "k",
+          "count(*)"
+        ],
+        "Group Key": [
+          "numbers.k"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "k"
+            ],
+            "Filter": "CASE WHEN (numbers.k = 0) THEN false ELSE ((10 / numbers.k) > 0) END"
+          }
+        ]
+      },
+      "same_PG_plan_shape": true,
+      "authored_reference_not_product": true
+    },
+    {
+      "case": "E02",
+      "frozen_original_expectation": {
+        "status": "unjudged_evaluation_latitude",
+        "allowed_observations": [
+          "success",
+          "SQLSTATE22012"
+        ],
+        "success_rows": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "labels": [
+          "k",
+          "n"
+        ]
+      },
+      "changed": true,
+      "original_sql": "SELECT k,COUNT(*) AS n FROM vkr014_e02.numbers GROUP BY k HAVING k<>0 AND 10/k>0",
+      "actual_emitted_sql": "SELECT k, COUNT(*) AS n\nFROM vkr014_e02.numbers\nWHERE k <> 0\n  AND 10 / k > 0\nGROUP BY k",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        }
+      },
+      "named_initial_FOUND": [
+        "group-filter"
+      ],
+      "initial_properties": [
+        {
+          "kind": "empty",
+          "nodeId": 6,
+          "scopeId": 6,
+          "status": "UNSUPPORTED",
+          "reason": "outside pure scalar fragment /",
+          "obligations": 0,
+          "representation": "enumeration",
+          "elapsedMillis": 0.034696
+        }
+      ],
+      "success_error_mismatch": false,
+      "sqlstate_mismatch": false,
+      "behavior_mismatch_observed": false,
+      "definite_product_bug_claim": false,
+      "semantic_adjudication": "unjudged_evaluation_latitude",
+      "frozen_original_expectation_matches": null,
+      "allowed_observation_seen": true,
+      "bags_equal": true,
+      "full_JDBC_metadata_equal": true,
+      "null_counts_equal": true,
+      "row_count": 2,
+      "except_all_status": "success",
+      "except_all_difference": 0,
+      "success_pair_failure": false,
+      "original_PG_plan_shape": {
+        "Node Type": "Aggregate",
+        "Strategy": "Hashed",
+        "Output": [
+          "k",
+          "count(*)"
+        ],
+        "Group Key": [
+          "numbers.k"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "k"
+            ],
+            "Filter": "((numbers.k <> 0) AND ((10 / numbers.k) > 0))"
+          }
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Aggregate",
+        "Strategy": "Hashed",
+        "Output": [
+          "k",
+          "count(*)"
+        ],
+        "Group Key": [
+          "numbers.k"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "k"
+            ],
+            "Filter": "((numbers.k <> 0) AND ((10 / numbers.k) > 0))"
+          }
+        ]
+      },
+      "same_PG_plan_shape": true,
+      "authored_reference_not_product": true
+    },
+    {
+      "case": "E03",
+      "frozen_original_expectation": {
+        "status": "error",
+        "sqlstate": "22012"
+      },
+      "changed": true,
+      "original_sql": "SELECT DISTINCT k,10/k AS v FROM vkr014_e03.numbers",
+      "actual_emitted_sql": "SELECT k, 10 / k AS v\nFROM vkr014_e03.numbers",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "error",
+          "actual_sqlstate": "22012",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "error",
+          "actual_sqlstate": "22012",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "error",
+          "actual_sqlstate": "22012",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        }
+      },
+      "named_initial_FOUND": [
+        "redundant-distinct"
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNSUPPORTED",
+          "reason": "outside pure scalar fragment /",
+          "obligations": 0,
+          "representation": "enumeration",
+          "elapsedMillis": 0.034943
+        }
+      ],
+      "success_error_mismatch": false,
+      "sqlstate_mismatch": false,
+      "behavior_mismatch_observed": false,
+      "definite_product_bug_claim": false,
+      "semantic_adjudication": "fixture_outcome_only",
+      "frozen_original_expectation_matches": true,
+      "bag_adjudication": "not_applicable_errors_are_not_bagpasses",
+      "same_error_SQLSTATE_observed": true,
+      "original_PG_plan_shape": {
+        "Node Type": "Aggregate",
+        "Strategy": "Hashed",
+        "Output": [
+          "k",
+          "((10 / k))"
+        ],
+        "Group Key": [
+          "numbers.k",
+          "(10 / numbers.k)"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "k",
+              "(10 / k)"
+            ]
+          }
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Seq Scan",
+        "Relation Name": "numbers",
+        "Alias": "numbers",
+        "Output": [
+          "k",
+          "(10 / k)"
+        ]
+      },
+      "same_PG_plan_shape": false,
+      "authored_reference_not_product": true
+    },
+    {
+      "case": "E04",
+      "frozen_original_expectation": {
+        "status": "success",
+        "rows": [
+          [
+            1,
+            10
+          ],
+          [
+            2,
+            5
+          ]
+        ],
+        "labels": [
+          "k",
+          "v"
+        ]
+      },
+      "changed": true,
+      "original_sql": "SELECT DISTINCT k,10/k AS v FROM vkr014_e04.numbers",
+      "actual_emitted_sql": "SELECT k, 10 / k AS v\nFROM vkr014_e04.numbers",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        }
+      },
+      "named_initial_FOUND": [
+        "redundant-distinct"
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNSUPPORTED",
+          "reason": "outside pure scalar fragment /",
+          "obligations": 0,
+          "representation": "enumeration",
+          "elapsedMillis": 0.031691
+        }
+      ],
+      "success_error_mismatch": false,
+      "sqlstate_mismatch": false,
+      "behavior_mismatch_observed": false,
+      "definite_product_bug_claim": false,
+      "semantic_adjudication": "fixture_outcome_only",
+      "frozen_original_expectation_matches": true,
+      "bags_equal": true,
+      "full_JDBC_metadata_equal": true,
+      "null_counts_equal": true,
+      "row_count": 2,
+      "except_all_status": "success",
+      "except_all_difference": 0,
+      "success_pair_failure": false,
+      "original_PG_plan_shape": {
+        "Node Type": "Aggregate",
+        "Strategy": "Hashed",
+        "Output": [
+          "k",
+          "((10 / k))"
+        ],
+        "Group Key": [
+          "numbers.k",
+          "(10 / numbers.k)"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "k",
+              "(10 / k)"
+            ]
+          }
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Seq Scan",
+        "Relation Name": "numbers",
+        "Alias": "numbers",
+        "Output": [
+          "k",
+          "(10 / k)"
+        ]
+      },
+      "same_PG_plan_shape": false,
+      "authored_reference_not_product": true
+    },
+    {
+      "case": "E05",
+      "frozen_original_expectation": {
+        "status": "error",
+        "sqlstate": "22003"
+      },
+      "changed": true,
+      "original_sql": "SELECT DISTINCT k,k+1 AS v FROM vkr014_e05.numbers",
+      "actual_emitted_sql": "SELECT k, k + 1 AS v\nFROM vkr014_e05.numbers",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "error",
+          "actual_sqlstate": "22003",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "error",
+          "actual_sqlstate": "22003",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "error",
+          "actual_sqlstate": "22003",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        }
+      },
+      "named_initial_FOUND": [
+        "redundant-distinct"
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNSUPPORTED",
+          "reason": "outside pure scalar fragment +",
+          "obligations": 0,
+          "representation": "enumeration",
+          "elapsedMillis": 0.031386
+        }
+      ],
+      "success_error_mismatch": false,
+      "sqlstate_mismatch": false,
+      "behavior_mismatch_observed": false,
+      "definite_product_bug_claim": false,
+      "semantic_adjudication": "fixture_outcome_only",
+      "frozen_original_expectation_matches": true,
+      "bag_adjudication": "not_applicable_errors_are_not_bagpasses",
+      "same_error_SQLSTATE_observed": true,
+      "original_PG_plan_shape": {
+        "Node Type": "Aggregate",
+        "Strategy": "Hashed",
+        "Output": [
+          "k",
+          "((k + 1))"
+        ],
+        "Group Key": [
+          "numbers.k",
+          "(numbers.k + 1)"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "k",
+              "(k + 1)"
+            ]
+          }
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Seq Scan",
+        "Relation Name": "numbers",
+        "Alias": "numbers",
+        "Output": [
+          "k",
+          "(k + 1)"
+        ]
+      },
+      "same_PG_plan_shape": false,
+      "authored_reference_not_product": true
+    },
+    {
+      "case": "E06",
+      "frozen_original_expectation": {
+        "status": "success",
+        "rows": [
+          [
+            0,
+            1
+          ],
+          [
+            2147483646,
+            2147483647
+          ]
+        ],
+        "labels": [
+          "k",
+          "v"
+        ]
+      },
+      "changed": true,
+      "original_sql": "SELECT DISTINCT k,k+1 AS v FROM vkr014_e06.numbers",
+      "actual_emitted_sql": "SELECT k, k + 1 AS v\nFROM vkr014_e06.numbers",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        }
+      },
+      "named_initial_FOUND": [
+        "redundant-distinct"
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNSUPPORTED",
+          "reason": "outside pure scalar fragment +",
+          "obligations": 0,
+          "representation": "enumeration",
+          "elapsedMillis": 0.031059
+        }
+      ],
+      "success_error_mismatch": false,
+      "sqlstate_mismatch": false,
+      "behavior_mismatch_observed": false,
+      "definite_product_bug_claim": false,
+      "semantic_adjudication": "fixture_outcome_only",
+      "frozen_original_expectation_matches": true,
+      "bags_equal": true,
+      "full_JDBC_metadata_equal": true,
+      "null_counts_equal": true,
+      "row_count": 2,
+      "except_all_status": "success",
+      "except_all_difference": 0,
+      "success_pair_failure": false,
+      "original_PG_plan_shape": {
+        "Node Type": "Aggregate",
+        "Strategy": "Hashed",
+        "Output": [
+          "k",
+          "((k + 1))"
+        ],
+        "Group Key": [
+          "numbers.k",
+          "(numbers.k + 1)"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "k",
+              "(k + 1)"
+            ]
+          }
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Seq Scan",
+        "Relation Name": "numbers",
+        "Alias": "numbers",
+        "Output": [
+          "k",
+          "(k + 1)"
+        ]
+      },
+      "same_PG_plan_shape": false,
+      "authored_reference_not_product": true
+    },
+    {
+      "case": "E07",
+      "frozen_original_expectation": {
+        "status": "error",
+        "sqlstate": "22003"
+      },
+      "changed": true,
+      "original_sql": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr014_e07.numbers WHERE k<=0",
+      "actual_emitted_sql": "SELECT ABS(k) AS magnitude\nFROM vkr014_e07.numbers\nWHERE k <= 0",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "error",
+          "actual_sqlstate": "22003",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "error",
+          "actual_sqlstate": "22003",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "error",
+          "actual_sqlstate": "22003",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        }
+      },
+      "named_initial_FOUND": [],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 12.434421
+        },
+        {
+          "kind": "empty",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.889654
+        }
+      ],
+      "success_error_mismatch": false,
+      "sqlstate_mismatch": false,
+      "behavior_mismatch_observed": false,
+      "definite_product_bug_claim": false,
+      "semantic_adjudication": "fixture_outcome_only",
+      "frozen_original_expectation_matches": true,
+      "bag_adjudication": "not_applicable_errors_are_not_bagpasses",
+      "same_error_SQLSTATE_observed": true,
+      "original_PG_plan_shape": {
+        "Node Type": "Aggregate",
+        "Strategy": "Hashed",
+        "Output": [
+          "(abs(k))"
+        ],
+        "Group Key": [
+          "abs(numbers.k)"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Bitmap Heap Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "abs(k)"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Bitmap Index Scan",
+                "Index Name": "numbers_pkey",
+                "Index Cond": "(numbers.k <= 0)"
+              }
+            ]
+          }
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Bitmap Heap Scan",
+        "Relation Name": "numbers",
+        "Alias": "numbers",
+        "Output": [
+          "abs(k)"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Bitmap Index Scan",
+            "Index Name": "numbers_pkey",
+            "Index Cond": "(numbers.k <= 0)"
+          }
+        ]
+      },
+      "same_PG_plan_shape": false,
+      "authored_reference_not_product": true
+    },
+    {
+      "case": "E08",
+      "frozen_original_expectation": {
+        "status": "success",
+        "rows": [
+          [
+            2147483647
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "labels": [
+          "magnitude"
+        ]
+      },
+      "changed": true,
+      "original_sql": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr014_e08.numbers WHERE k<=0",
+      "actual_emitted_sql": "SELECT ABS(k) AS magnitude\nFROM vkr014_e08.numbers\nWHERE k <= 0",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        }
+      },
+      "named_initial_FOUND": [],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 12.092473
+        },
+        {
+          "kind": "empty",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.17414
+        }
+      ],
+      "success_error_mismatch": false,
+      "sqlstate_mismatch": false,
+      "behavior_mismatch_observed": false,
+      "definite_product_bug_claim": false,
+      "semantic_adjudication": "fixture_outcome_only",
+      "frozen_original_expectation_matches": true,
+      "bags_equal": true,
+      "full_JDBC_metadata_equal": true,
+      "null_counts_equal": true,
+      "row_count": 3,
+      "except_all_status": "success",
+      "except_all_difference": 0,
+      "success_pair_failure": false,
+      "original_PG_plan_shape": {
+        "Node Type": "Aggregate",
+        "Strategy": "Hashed",
+        "Output": [
+          "(abs(k))"
+        ],
+        "Group Key": [
+          "abs(numbers.k)"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Bitmap Heap Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Output": [
+              "abs(k)"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Bitmap Index Scan",
+                "Index Name": "numbers_pkey",
+                "Index Cond": "(numbers.k <= 0)"
+              }
+            ]
+          }
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Bitmap Heap Scan",
+        "Relation Name": "numbers",
+        "Alias": "numbers",
+        "Output": [
+          "abs(k)"
+        ],
+        "Plans": [
+          {
+            "Node Type": "Bitmap Index Scan",
+            "Index Name": "numbers_pkey",
+            "Index Cond": "(numbers.k <= 0)"
+          }
+        ]
+      },
+      "same_PG_plan_shape": false,
+      "authored_reference_not_product": true
+    },
+    {
+      "case": "E09",
+      "frozen_original_expectation": {
+        "status": "unjudged_evaluation_latitude",
+        "allowed_observations": [
+          "success",
+          "SQLSTATE22003"
+        ],
+        "success_rows": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            null
+          ]
+        ],
+        "labels": [
+          "left_id"
+        ]
+      },
+      "changed": true,
+      "original_sql": "SELECT l.id AS left_id FROM vkr014_e09.left_input l LEFT JOIN vkr014_e09.right_input r ON l.id=r.fk AND ABS(r.risky)>=0",
+      "actual_emitted_sql": "SELECT l.id AS left_id\nFROM vkr014_e09.left_input AS l",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        }
+      },
+      "named_initial_FOUND": [],
+      "initial_properties": [
+        {
+          "kind": "join_remove",
+          "nodeId": 9,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 12.907263
+        },
+        {
+          "kind": "outer_inner",
+          "nodeId": 9,
+          "scopeId": 10,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 2.157128
+        }
+      ],
+      "success_error_mismatch": false,
+      "sqlstate_mismatch": false,
+      "behavior_mismatch_observed": false,
+      "definite_product_bug_claim": false,
+      "semantic_adjudication": "unjudged_evaluation_latitude",
+      "frozen_original_expectation_matches": null,
+      "allowed_observation_seen": true,
+      "bags_equal": true,
+      "full_JDBC_metadata_equal": true,
+      "null_counts_equal": true,
+      "row_count": 4,
+      "except_all_status": "success",
+      "except_all_difference": 0,
+      "success_pair_failure": false,
+      "original_PG_plan_shape": {
+        "Node Type": "Seq Scan",
+        "Relation Name": "left_input",
+        "Alias": "l",
+        "Output": [
+          "l.id"
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Seq Scan",
+        "Relation Name": "left_input",
+        "Alias": "l",
+        "Output": [
+          "id"
+        ]
+      },
+      "same_PG_plan_shape": false,
+      "authored_reference_not_product": true
+    },
+    {
+      "case": "E10",
+      "frozen_original_expectation": {
+        "status": "success",
+        "rows": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            2
+          ],
+          [
+            null
+          ]
+        ],
+        "labels": [
+          "left_id"
+        ]
+      },
+      "changed": true,
+      "original_sql": "SELECT l.id AS left_id FROM vkr014_e10.left_input l LEFT JOIN vkr014_e10.right_input r ON l.id=r.fk AND ABS(r.risky)>=0",
+      "actual_emitted_sql": "SELECT l.id AS left_id\nFROM vkr014_e10.left_input AS l",
+      "observations": {
+        "original": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "actualEmitted": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        },
+        "authoredReference": {
+          "plain_explain_status": "success",
+          "plain_explain_sqlstate": "00000",
+          "actual_status": "success",
+          "actual_sqlstate": "00000",
+          "actual_observed_phase": "select_execute_or_fetch",
+          "savepoint_recovered": true
+        }
+      },
+      "named_initial_FOUND": [],
+      "initial_properties": [
+        {
+          "kind": "join_remove",
+          "nodeId": 9,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 12.980539
+        },
+        {
+          "kind": "outer_inner",
+          "nodeId": 9,
+          "scopeId": 10,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 2.081906
+        }
+      ],
+      "success_error_mismatch": false,
+      "sqlstate_mismatch": false,
+      "behavior_mismatch_observed": false,
+      "definite_product_bug_claim": false,
+      "semantic_adjudication": "fixture_outcome_only",
+      "frozen_original_expectation_matches": true,
+      "bags_equal": true,
+      "full_JDBC_metadata_equal": true,
+      "null_counts_equal": true,
+      "row_count": 4,
+      "except_all_status": "success",
+      "except_all_difference": 0,
+      "success_pair_failure": false,
+      "original_PG_plan_shape": {
+        "Node Type": "Seq Scan",
+        "Relation Name": "left_input",
+        "Alias": "l",
+        "Output": [
+          "l.id"
+        ]
+      },
+      "emitted_PG_plan_shape": {
+        "Node Type": "Seq Scan",
+        "Relation Name": "left_input",
+        "Alias": "l",
+        "Output": [
+          "id"
+        ]
+      },
+      "same_PG_plan_shape": false,
+      "authored_reference_not_product": true
+    }
+  ],
+  "summary": {
+    "captures_complete": 10,
+    "actual_SQL_changed": 10,
+    "success_success_pairs": 7,
+    "bag_metadata_failures_among_success_pairs": {
+      "numerator": 0,
+      "denominator": 7
+    },
+    "error_error_pairs": 3,
+    "error_pairs_same_SQLSTATE": 3,
+    "actual_emitted_success_error_or_SQLSTATE_mismatch_cases": [],
+    "all30_plain_EXPLAIN_success": true,
+    "expected_original_judged_matches": {
+      "numerator": 8,
+      "denominator": 8
+    },
+    "unjudged_cases": [
+      "E02",
+      "E09"
+    ],
+    "worker_UNSUPPORTED_named_changed_cases": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05",
+      "E06"
+    ],
+    "savepoint_phases_recovered_with_SELECT1": 67,
+    "SQL_errors_recovered_including_authored_references": 9,
+    "limits": [
+      "no behavior mismatch observed is not a global error-equivalence proof",
+      "E02AND/E09unusedexpression evaluation latitude remains unjudged",
+      "EXPLAIN success then SELECT error is observed phase evidence,not internal executor error localization",
+      "no author mutation counted productfinding;stockonly;noLIMITcandidate run014"
+    ]
+  }
+}

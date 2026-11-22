@@ -1,0 +1,340 @@
+{
+  "cycle": 183,
+  "kind": "Six broad authored concepts with critique and revision",
+  "selected": false,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "C183-INCIDENT-REPAIR-WORKBENCH",
+      "source_card": {
+        "file": "evidence/183-systems-concepts-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "C183-INCIDENT-REPAIR-WORKBENCH"
+      },
+      "concept": {
+        "id": "C183-INCIDENT-REPAIR-WORKBENCH",
+        "original_space_id": "S107-INCIDENT-RELIABILITY",
+        "person_job": "Дежурный инженер восстанавливает полезную работу сервиса, координирует вмешательства и оставляет проверенное исправление с защитой от повторения. Это эксплуатационная работа под ограничениями, не составление объяснения по одному trace.",
+        "history": {
+          "draft": "Построить помощник, который из телеметрии находит вероятную причину, рекомендует исправление и формирует postmortem.",
+          "critique": "Полный native SRE-процесс уже соединяет triage, telemetry, hypotheses, controlled changes, проверку и исправление. Он умеет восстанавливать сервис до установления причины. Ранжировать причины и писать summary недостаточно; эксперт адаптивно меняет проверки и действия. Корреляция и успешный restart не устанавливают причину.",
+          "revision": "Сделать рабочую среду перехода от временного восстановления к проверенному исправлению: связывать выбранный инженером диагностический запрос с конкретным компонентом/версией, переносить минимально необходимую проверку в доступное тестовое окружение, готовить изменение и regression-проверку, затем отдельно проверять восстановление пользовательской работы и устранение дефекта. Это инженерный продукт и возможное исследование перехода между эксплуатацией и разработкой; автоматически переносить любой production-инцидент в тест не обещается."
+        },
+        "input_action_output": {
+          "input": "Service topology, версии и изменения, доступные logs/metrics/traces, ожидаемая пользовательская работа, допустимые временные меры, репозиторий и тестовое окружение.",
+          "changed_actions": "Инженер сначала выбирает восстановление по runbook, сохраняет существенные наблюдения, проверяет гипотезы разрешёнными средствами. Для подходящего дефекта переносит наблюдаемый failing request или условие в независимую regression-проверку, меняет код/config, проверяет исправление и отделяет его выпуск от временной меры. Автоматизируются поддержанные переходы между telemetry и test/code, а не принятие полномочий на вмешательство.",
+          "finished_artifact": "Восстановленный сервис в рамках явно заданной работы и проверенное изменение с воспроизводимой regression-проверкой либо обоснованная передача оставшейся проблемы владельцу; один postmortem не считается завершением ремонта."
+        },
+        "primary": {
+          "url": "https://sre.google/sre-book/effective-troubleshooting/",
+          "kind_date": "Chris Jones, глава12 Google SRE book, исторический2016 метод; текущая веб-редакция, не новый2026 эксперимент.",
+          "read_scope": "Theory62–84; Problem Report/Triage88–103; Examine106–117; авторский Shakespeare example118–143; Spanner example147–156; Test and Treat168–177.",
+          "facts": "Глава связывает телеметрию и знания системы с последовательной проверкой гипотез и контролируемыми изменениями. Сначала может требоваться смягчить ущерб, сохраняя свидетельства. Приведён пример поиска CPU-проблемы до regex и исправления; пример Shakespeare показывает переход от внешнего сбоя к backend-проверкам. Обсуждаются риски, confounding и изменение последующих наблюдений самим тестом. Это руководство и примеры, не сравнительная оценка предлагаемой среды."
+        },
+        "whole_ready_same_info_expert": "Полный on-call/SRE workflow с runbooks, observability stack, incident roles, IDE/debugger, тестовым runner, code review/deploy/rollback и адаптивным экспертом. Ему доступны те же код, телеметрия, требования, ограничения и право написать adapters/tests. Разрешено начать с простого native rollback или готовой regression-проверки; baseline не ограничивается дашбордом.",
+        "difficult_design_choice": "Что переносить из production в проверку и когда остановить диагностику ради восстановления. Тест должен сохранять требуемое failing behavior и существенное окружение, но не требовать весь production. Если такой перенос невозможен, нельзя подменять ремонт красивым объяснением или искусственным unit test.",
+        "conditional_hypothesis": "Поддержанный переход от реального наблюдения к независимо ожидаемому regression test и изменению уменьшает повторное расследование и ошибочные объявления исправления, не увеличивая вред во время восстановления, относительно полного native+expert процесса. Новизна комбинации не установлена; неизвестен выигрыш над хорошими существующими integrations.",
+        "borrowing": [
+          "thesis-spaces-108.json#cards[id=S107-INCIDENT-RELIABILITY]: исходная законченная эксплуатационная цель",
+          "evidence/074-operations-transfer-contract.json: отдельно правильность workload, repair causality и эффективность",
+          "evidence/075-portfolio-developer.json: stateful investigation, не обязательная редукция всех бизнес-свойств reproducer",
+          "Google SRE глава12: известные triage/test/treat/repro приёмы"
+        ],
+        "independent_outcome_and_materials": "Нужны сервисы/репозитории и независимо заданные сбои, требуемая пользовательская работа, разрешённые меры и ожидаемый эффект исправления. Авторские контролируемые задачи допустимы; проверять actual service behavior и regression failures/passes отдельно от гипотезы причины. Публичная глава даёт содержательные примеры, но её production traces, code и полный runnable incident package не получены. PCAP182 не материал whole incident и не доказательство этой гипотезы.",
+        "full_cost_negative_distance": "Считать instrumentation/storage, настройку topology/code mappings, тестовое окружение, triage, вред вмешательств, test extraction, patch/review/deployment, повторные сбои и сопровождение. Если native rollback+обычный debugger/test workflow уже завершает работу дешевле, дополнительный инструмент не нужен. Это существенный systems/devtools reframe, а не готовая функция SQL-анализатора."
+      },
+      "reader": {
+        "job": "Восстановление сервиса",
+        "idea": "Перенести существенное наблюдение production-инцидента в проверку, затем довести изменение до работающего сервиса.",
+        "choice": "Что переносится в тест без потери failing behavior; когда временное восстановление важнее дальнейшей диагностики.",
+        "ready": "Полный SRE/runbook/observability/debugger/test/review/deploy процесс и инженер.",
+        "delta": "Уточнение известного перехода telemetry→test→repair; автоматическая переносимость и выигрыш неизвестны.",
+        "scope": "Передача владельцу без восстановления не закрывает исходную цель. Восстановление и постоянное устранение дефекта — отдельные результаты."
+      }
+    },
+    {
+      "id": "C183-APPLICATION-GUARANTEE-RELEASE",
+      "source_card": {
+        "file": "evidence/183-systems-concepts-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "C183-APPLICATION-GUARANTEE-RELEASE"
+      },
+      "concept": {
+        "id": "C183-APPLICATION-GUARANTEE-RELEASE",
+        "original_space_id": "S107-DISTRIBUTED-CONSISTENCY-RECOVERY",
+        "person_job": "Владелец backend-приложения выбирает расположение и маршрутизацию операций между репликами, чтобы сохранить конкретные прикладные гарантии при отказах и восстановлении, не обещая лишнюю доступность.",
+        "history": {
+          "draft": "Из прикладных инвариантов сгенерировать Jepsen workload и выдать безопасную конфигурацию реплик после тестов.",
+          "critique": "Workloads/checkers и эксперт уже проверяют истории; конечный тест не доказывает безопасность. Один isolation label или recovered state недостаточны. Прочитанный RDS report вообще не вводил сбои/failover, поэтому не поддерживает recovery-обещание. Автоматическое получение invariants из бизнес-текста также не установлено.",
+          "revision": "Создать прикладной процесс проектирования и проверки альтернативных планов операций: разработчик явно задаёт инварианты и допустимые отказы, получает поддержанные варианты transaction boundaries/endpoint routing/retry semantics, реализуемые adapters и regression suite, сравнивает их по нарушениям и доступности и выпускает выбранную реализацию с ограниченным условиями обоснованием. Изменяется сама реализация доступа приложения, а не только checker или отчёт о кластере."
+        },
+        "input_action_output": {
+          "input": "Явные прикладные операции/инварианты, код клиента, endpoint topology, версии/config, правила acknowledgement/retry, разрешённые отказы и recovery, требуемая доступность.",
+          "changed_actions": "Человек или поддержанная генерация создаёт альтернативы маршрутизации/transaction structure, отображает операции в историю, выполняет native correctness tests и прикладные проверки, разбирает counterexamples и меняет код доступа. Выбор учитывает цену отказа части операций, а не только отсутствие найденного cycle. Конкретная автоматическая генерация adapters/вариантов пока гипотеза реализации.",
+          "finished_artifact": "Выбранная и реализованная политика прикладных операций плюс поддерживаемые fault/recovery regression tests и ограниченное проверенными условиями объяснение tradeoffs. Не сертификат всех возможных историй и не bare-metal восстановление машины."
+        },
+        "primary": {
+          "url": "https://jepsen.io/analyses/amazon-rds-for-postgresql-17.4",
+          "kind_date": "Kyle Kingsbury, первичный независимый экспериментальный report2025-04-29; update2025-05-03. Исторический version-specific результат.",
+          "read_scope": "Background13–17; Test Design18–22; Results23–32; Discussion33–39 и update10–12. Linked wrappers, data histories и AWS explanation не открывались.",
+          "facts": "Авторы адаптировали PostgreSQL Jepsen workload и Elle для writer/reader endpoints RDS; в исследовании не вводили faults и failovers. В здоровом кластере сообщили Long Fork и другие нарушения Snapshot Isolation. Обсуждают проверку прикладных инвариантов и возможное изменение маршрутизации, но не доказывают proposed mitigations или absence of bugs. Из этого нельзя вывести нынешний статус RDS либо надёжность при recovery."
+        },
+        "whole_ready_same_info_expert": "Полный Jepsen+Elle или подходящие native workloads/checkers, прикладные integration tests, client-code engineering и эксперт по распределённым транзакциям. У него те же invariants, alternatives, code/topology, faults, бюджет и право адаптировать workloads, routing и retries; корректный baseline может сразу выбрать writer-only или другую штатную стратегию, если она подходит требованиям.",
+        "difficult_design_choice": "Где сохранять требуемый consistency scope: в одной транзакции/endpoint или через прикладной протокол. Ограничение чтений ради safety может нарушить availability/latency job; retries при неопределённом результате не превращаются в exactly-once без дополнительных условий. Нельзя выдавать общее улучшение за исправление одного checker trace.",
+        "conditional_hypothesis": "Совместная разработка прикладной политики операций и соответствующих native проверок сокращает ошибочный выбор deployment/access strategy и полные усилия до пригодной реализации относительно равно информированного эксперта с полным процессом. Значимая проверка возможна на разных приложениях/операциях; новый алгоритм не обязателен, а готовые методы могут покрыть ядро целиком.",
+        "borrowing": [
+          "evidence/181-network-distributed-sol.json#S107-DISTRIBUTED-CONSISTENCY-RECOVERY: модель истории, faults и ограниченность конечных проверок",
+          "thesis-spaces-108.json#cards[id=S107-DISTRIBUTED-CONSISTENCY-RECOVERY]: исходный выбор гарантий и последствий восстановления",
+          "Jepsen RDS17.4 report: конкретная связь endpoint/transaction behavior и гарантий, не готовое решение faults/recovery"
+        ],
+        "independent_outcome_and_materials": "Прикладные invariants и допустимые histories задаются независимо до получения кандидатов. Проверять safety violations/false alarms, сохранность необходимых операций и availability отдельно; final state не заменяет историю. Report даёт реальные операции и explicit anomaly; linked code/history advertised, но здесь не получены/не запущены. Для полного job нужны отдельные fault/recovery материалы и независимые app expectations; controlled authored задачи валидны. PCAP182 не даёт ни реплик, ни oracle.",
+        "full_cost_negative_distance": "Считать спецификацию, внедрение вариантов клиентского кода, adapters/checkers, кластеры, fault/recovery setup, повторения, анализ и поддержку версий; включать потерю доступности и цену сериализации/маршрутизации. Если native strategy+эксперт уже даёт пригодное приложение дешевле, достаточно reuse. SQL UI может быть интерфейсным активом, но проект не моделирует весь distributed application job."
+      },
+      "reader": {
+        "job": "Прикладные гарантии реплик",
+        "idea": "Менять transaction boundaries, endpoint routing и retries приложения вместе с проверками требуемых гарантий.",
+        "choice": "Где обеспечить consistency scope, какую доступность/задержку допустимо потерять.",
+        "ready": "Jepsen/Elle, integration tests, инженер клиентского кода и эксперт.",
+        "delta": "От181выбора/checker к реализуемой политике операций; известные механизмы, условная инженерная интеграция.",
+        "scope": "Прочитанный report2025 не вводил faults/failovers; он не подтверждает proposed recovery-процесс или текущий статус RDS."
+      }
+    },
+    {
+      "id": "C183-LANGUAGE-EVOLUTION-RELEASE",
+      "source_card": {
+        "file": "evidence/183-developer-concepts-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "C183-LANGUAGE-EVOLUTION-RELEASE"
+      },
+      "concept": {
+        "id": "C183-LANGUAGE-EVOLUTION-RELEASE",
+        "history": {
+          "draft": "Создать предметный язык с редактором, диагностикой и генерацией кода, чтобы пользователи могли описывать работу без ручного программирования на языке общего назначения.",
+          "critique": "MPS/Xtext уже дают создание языка, редактор и диагностику; MPS также покрывает version tracking, migration scripts, проверки, automation и history. Равно осведомлённый эксперт может закончить весь процесс. Значит, исходный draft лишь повторяет готовый workbench, а полезность нового языка ещё не установлена.",
+          "revision": "Сделать единицей работы выпуск изменённого языка вместе с существующими программами, а не генерацию редактора. Автор выбирает migration или поддержку старых версий, доводит программы до независимо заданного поведения и выпускает поддерживаемую версию. Предметный продукт и сравнение цены этих стратегий могут быть вкладом; общий migration core полностью заимствуется."
+        },
+        "macro_id": "L108-COMPILERS-LANGUAGES-DSL",
+        "title": "Выпуск новой версии предметного языка вместе с обновлением пользовательских программ",
+        "original180_goal": "Создать пригодный язык и инструменты для написания, исполнения и сопровождения программ.",
+        "person_finished_job": "Автор языка меняет конструкции/семантику и выпускает пригодную новую версию, а существующие пользователи продолжают редактировать и исполнять свои программы с объявленным сохранением либо изменением поведения.",
+        "input_action_output": {
+          "input": "Определение языка и runtime, сохранённые пользовательские модели/программы, требуемое изменение и независимые требования к старому/новому поведению.",
+          "changed_actions": "Вместо создания ещё одного редактора автор проводит целый evolution release: меняет язык и инструменты, выбирает стратегию совместимости, создаёт/применяет миграции там, где они нужны, исправляет модели и доводит их до принятого поведения в новой версии.",
+          "finished_artifact": "Поддерживаемая версия языка с редактором/runtime, пригодными пользовательскими программами и проверками объявленного изменения. Не только grammar или список несовместимостей."
+        },
+        "hard_design_choice": "Мигрировать существующие программы в новую семантику или сохранить исполнение старых версий и временное сосуществование. Первый путь требует корректного преобразования, второй увеличивает стоимость поддержки; универсально правильного выбора нет. Structural validity после migration не заменяет смысловые требования.",
+        "primary_read": {
+          "url": "https://www.jetbrains.com/help/mps/migrations.html",
+          "kind": "Official substantive MPS workflow, live183; MPS2026.2 Help, дата06August2026.",
+          "scope": "2–44 задача/version tracking/assistant;50–105 scripts/checks/data/reference mapping;119–129 deprecation/project boundaries;155–190 automated migration testing/examples/history/revert. Linked samples/branching/source не читались.",
+          "known": "Native MPS уже отслеживает версии, запускает авторские migration scripts, проверяет применимость/остатки, переносит references через mappings/IDs, поддерживает automation и review/revert. Generic language→migration→test pipeline занят готовым решением.",
+          "boundary": "Это projectional/model-based workflow. Применимость к конкретному текстовому compiler и сохранение предметной семантики должны быть заданы отдельно; runnable install не проверен."
+        },
+        "attributed_borrowing": [
+          {
+            "ref": "evidence/174-dev-data-spaces-sol.json#SPACE174-LANGUAGE-MAINTENANCE",
+            "borrow": "Whole Xtext/языковые инструменты и компетентный автор уже baseline."
+          },
+          {
+            "ref": "evidence/139-languages-methods-sol.json#L139-DECLARATIVE-SPECIALIZING-INTERPRETER",
+            "borrow": "Truffle DSL/runtime generation — готовая альтернативная часть стека в поддержанном домене, не новый interpreter algorithm."
+          },
+          {
+            "ref": "evidence/170-user-assets-root.json",
+            "borrow": "Публичные VT-Labs compiler README/pyproject captured170 — возможный starting material. Документация не проверенная реализация, не MPS-модели и не обещание готовой migration базы."
+          }
+        ],
+        "whole_ready_expert": "Полный MPS с versioned migrations/checks/automation/history и адаптивный language expert; для текстового языка — подходящие Xtext/LLVM/Truffle/IDE и обычные AST migration/testing средства. Эксперт получает те же программы, требования и право выбрать обе стратегии совместимости; сравнение не с ручным редактированием без инструментов.",
+        "conditional_contribution": "Предметная реализация целого evolution release и/или эмпирическое сравнение стратегий совместимости. Конкретный вопрос: при каких изменениях языка миграция всех программ уменьшает суммарные ошибки/труд по сравнению с поддержкой старых версий, а когда добавляет риск? Это возможный полезный результат на известных whole methods, не claim нового migration механизма.",
+        "independent_outcome_materials": "Нужны достаточно разнообразные сохранённые программы, версии языка и независимо объявленные сохраняемые/новые результаты предметных задач. Допустимы заранее заданные авторские задачи; одного parser pass недостаточно. Прочитаны workflow и реальный пример conversion в docs, но sample project лишь advertised, не скачан. VT-Labs runtime/совместимость/корпус не проверены.",
+        "full_cost_native_enough_negative": "Учитывать изменение языка/runtime/editor, написание миграций, исправление программ, обучение пользователей и дальнейшую поддержку версий. Если native workbench+эксперт закрывает выпуск без дополнительной системы, достаточно reuse/предметной инженерии. Исследование может показать, что поддержка старой версии проще, чем migration-first.",
+        "lineage_and_distance": "Самостоятельная language-engineering тема или развитие личного compiler после проверки его исходников. Это refinement174maintenance, не новое пространство. Не T171product variants (конфигурации), не T171application portability и не C176consumer schema transition: здесь меняется сам язык и его программы. Это не весь macro toolchain."
+      },
+      "reader": {
+        "job": "Эволюция предметного языка",
+        "idea": "Согласованно менять язык, сохранённые программы и средства их сопровождения.",
+        "choice": "Как сохранять требуемое поведение старых программ при изменении языка и когда нужен ручной выбор.",
+        "ready": "Полный language workbench, штатные migrations/tests/review и эксперт.",
+        "delta": "Эволюция языка и программ отличается от вариативности конфигураций171; native migration core уже готов.",
+        "scope": "Миграция — часть широкой языковой работы; не объявляется созданным весь toolchain."
+      }
+    },
+    {
+      "id": "C183-APPLICATION-PERFORMANCE-REPAIR",
+      "source_card": {
+        "file": "evidence/183-developer-concepts-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "C183-APPLICATION-PERFORMANCE-REPAIR"
+      },
+      "concept": {
+        "id": "C183-APPLICATION-PERFORMANCE-REPAIR",
+        "history": {
+          "draft": "Сделать среду, которая собирает профили приложения, ранжирует дорогие места и предлагает оптимизации, помогая разработчику восстановить производительность после обновления.",
+          "critique": "Coz/native profilers и эксперт уже ранжируют optimization potential, выбирают progress points, предлагают изменения и проверяют реальный результат. Current Coz README даже содержит AI suggestions и diff/apply. Ещё одна панель повторяет known core; профиль плохой версии не доказывает причину regression и не сохраняет нужные функции.",
+          "revision": "Перейти от панели оптимизаций к завершению regression repair: сопоставить good/bad версии и условия, найти полезное реальное изменение, сохранить обязательные функции и закончить пригодным fix с проектным performance guard. Вклад может быть материалом и эмпирикой порядка действий isolation-first против полного адаптивного native процесса; нового profiler не требуется."
+        },
+        "macro_id": "S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+        "title": "От подтверждённой регрессии приложения до исправления и проектной проверки скорости/ресурсов",
+        "original180_goal": "Выполнить нагрузку при заданных SLO, стоимости и ограничениях ресурсов.",
+        "person_finished_job": "Разработчик получает новую версию, которая хуже завершает нужную нагрузку. Он должен вернуть допустимые задержки/расход ресурсов, сохранив требуемые функции, и передать сопровождаемое исправление, а не просто найти горячую функцию.",
+        "input_action_output": {
+          "input": "Известные good/bad revisions, требуемая нагрузка и её функциональные результаты, ограничения latency/throughput/resources и сведения об окружении. Регрессия сначала проверяется, а не предполагается по одному профилю.",
+          "changed_actions": "Вместо нового ranking dashboard разработчик сопоставляет версии/условия, проверяет кандидатов причины и реальные изменения кода/конфигурации, затем измеряет целую работу и сохраняет проектный regression guard. Профили/virtual speedups используются как готовые средства выбора действий.",
+          "finished_artifact": "Исправленное приложение/конфигурация с проектной проверкой и сравнимыми результатами полной нагрузки; возможный исследовательский продукт — материал законченных regression-repair задач и сравнение процессов."
+        },
+        "hard_design_choice": "Сначала изолировать вклад изменения версии/окружения либо сразу оптимизировать текущую версию по профилю. Дополнительная изоляция стоит времени, но может предотвратить исправление не той причины. Быстрый rollback допустим лишь если требования позволяют отказаться от нового поведения.",
+        "primary_read": {
+          "url": "https://github.com/plasma-umass/coz/blob/master/README.md",
+          "kind": "Author-associated Coz README через GitHub connector, live183. REVISIT causal profiling136/137; README — изменяемая default branch, не paper snapshot.",
+          "blob_sha": "544dd02b39bcce0a7adbace99d043633ee5716fd",
+          "scope": "Прочитан README: задачи/requirements, Using Coz/progress points throughput+latency, suggest-points, processing/sample applications/limitations; installation commands только прочитаны. Linked source/paper/providers не открывались.",
+          "known": "Coz уже связывает выбранную единицу работы с профилированием optimization potential; native README описывает AI suggestions и suggest-points с diff/apply. Нельзя объявлять их нашей новой операцией.",
+          "boundary": "Основной scope C/C++/Rust native code; wrappers лишь упомянуты. Virtual speedup/average-latency prediction не actual patch, не tail-SLO и не гарантия ресурсоэффективности всего distributed workflow. Установка/provider calls не проверены."
+        },
+        "attributed_borrowing": [
+          {
+            "ref": "evidence/137-intervention-nearest-sol.json#N137-COZ",
+            "borrow": "Готовая последовательность progress points→virtual experiment→реальный patch/measurement; уже известное ядро."
+          },
+          {
+            "ref": "evidence/174-systems-spaces-sol.json#SPACE174-WORKLOAD-EFFICIENCY",
+            "borrow": "USE/native profiler+эксперт и ориентация на результат всей работы."
+          },
+          {
+            "ref": "evidence/180-wide-portfolio-sol.json#S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+            "borrow": "Коррекция: profiler/tuner/pools/autoscalers/OS controls выбираются по задаче; ни один не весь resource management."
+          }
+        ],
+        "whole_ready_expert": "Полный native benchmark/regression процесс: Git/bisect, приложение и репрезентативная нагрузка, profiler/perf/Coz где применимы, OS/resource controls, functional tests, review и адаптивный эксперт. У него те же версии, environment facts, бюджеты и право менять код/конфигурацию и порядок экспериментов. Для JVM/распределённого приложения используются подходящие native средства, без обещания прямого Coz transfer.",
+        "conditional_contribution": "Инженерный процесс сопровождения приложения либо корпус и эмпирическое исследование законченных regression repairs. Проверяемая гипотеза: isolation-first снижает долю ложных «исправлений» и суммарный труд там, где меняются и код, и окружение; для стабильного окружения может проигрывать expert profiling-first. Общие bisection/profiling/measurement известны; новая научная ценность условна и может быть результатом сравнения, а не новым profiler.",
+        "independent_outcome_materials": "Нужны самостоятельные workload/SLO/resource и функциональные критерии, сравнимые версии/окружения и пригодные repair cases. Авторские контролируемые изменения с заранее заданным outcome допустимы. README рекламирует sample programs и внешние datasets, но они не скачаны и не являются готовым корпусом whole-application regression repairs. EFCore177 — reported context, не наш performance benchmark.",
+        "full_cost_native_enough_negative": "Считать настройку/инструментирование, воспроизведение нагрузки, проверки версии/окружения, compute, реальную правку, повторные измерения и поддержку guards. Если адаптивный native эксперт уже заканчивает работу не хуже, новой среды не нужно. Ускорение выбранной строки без улучшения приложения либо ценой неправильных результатов — отрицательный итог.",
+        "lineage_and_distance": "Refinement performance/recovery пространства, не новое macro. Отличается от C176-APPLICATION-DATA-PATH-VARIANTS: там проактивно строятся альтернативы доступа к данным; здесь восстанавливается требуемая работа после regression и исследуется путь до сопровождаемого fix. Возможен overlap со старым workload tooling; SQL не обязателен. Это частный job, не весь180SLO/cost/resources macro."
+      },
+      "reader": {
+        "job": "Регрессия ресурсов приложения",
+        "idea": "От известных good/bad revisions перейти к исправлению регрессии целой операции с проверкой результата и ресурсных требований.",
+        "choice": "Сначала изолировать изменение версии/окружения или сразу оптимизировать по профилю; как цена изоляции влияет на завершённое исправление.",
+        "ready": "Полный profiler/causal profiling/native optimization workflow и инженер.",
+        "delta": "Regression repair отличается от176proactive перестройки data-access; known profiling/AI integration не присваиваются.",
+        "scope": "Частный сценарий широкой цели SLO/cost/resources. Время локального участка не доказывает пригодность whole workload."
+      }
+    },
+    {
+      "id": "C183-SHARED-STRUCTURE-REVISION",
+      "source_card": {
+        "file": "evidence/183-human-data-concepts-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "C183-SHARED-STRUCTURE-REVISION"
+      },
+      "concept": {
+        "id": "C183-SHARED-STRUCTURE-REVISION",
+        "macro_id": "S107-COLLABORATION",
+        "title": "Команда совместно переустраивает структурный материал при изменении задачи",
+        "user_finished_job": "Несколько людей изменяют общую схему, исследовательскую карту или план: объединяют/разделяют части, меняют связи и согласуют последствия для своего совместного результата. Конец — пригодный общий артефакт с работающей новой структурой, не handoff документа или история сообщений.",
+        "history": [
+          {
+            "stage": "draft",
+            "text": "Сделать общий редактор структурных объектов, где CRDT синхронизирует изменения и комментарии сохраняются рядом с ними."
+          },
+          {
+            "stage": "whole_ready_self_critique",
+            "text": "Shared editors, CRDT, branches/merge и object comments уже известны. Automerge поддерживает offline updates, sync, concurrent merge и историю. Вся команда с Git/notebook/editor и фасилитатором способна сама пересмотреть структуру. Технически одинаковое состояние не доказывает, что люди согласны с новым смыслом; ещё один synced graph не содержательный вклад."
+          },
+          {
+            "stage": "revised_concept",
+            "text": "Организовать работу вокруг структурных перестроек общего материала: участник предлагает не разрозненные правки, а законченный вариант новой организации, другие продолжают его и проверяют, что он позволяет выполнить общую работу. Среда помогает сравнить альтернативные структуры и совместно перенести содержимое в выбранную; обсуждение заканчивается действующим артефактом, а не только решением approve."
+          }
+        ],
+        "input_actions_output": {
+          "input": "Общий структурный материал, задачи его потребителей, разрешённые изменения и явно известные зависимости. Назначение объекта не выводится только из его стабильного ID.",
+          "changed_actions": "Участники пробуют варианты разделения/объединения/переименования и связей, находят затронутые части и совместно дорабатывают выбранный вариант до пригодного результата. Native sync/history сохраняют технические изменения; люди самостоятельно проверяют смысл и последствия.",
+          "output": "Редактируемая общая новая структура с перенесённым содержимым, пригодная для продолжения работы командой. Не новый approval ledger или auto-summary."
+        },
+        "consequential_design_choice": "Основная единица взаимодействия — альтернативная законченная организация материала, а не очередь индивидуальных text edits. Это авторское проектное решение; изменение object identity/meaning требует человеческого участия. Альтернатива — обычный shared editor, branches и устное обсуждение.",
+        "attributed_borrowing": "evidence/180-reader-review-root.json#S107-COLLABORATION;164Peritext даёт известную сходимость rich-text changes;088shared-artifact evolution и165/166структурные изменения — известный overlap. Automerge live documentation — reused collaboration family, не новая наука.",
+        "primary_actual_scope": {
+          "url": "https://automerge.org/docs/hello/",
+          "scope": "58–72 official overview: local document copies/offline edit/sync/merge/history/network agnosticism. API implementations, conflict examples и artifact code не читались.",
+          "known_boundary": "Automerge — библиотека, не целый готовый editor/semantic consensus engine. Whole baseline включает приложение и людей; обещание merge из docs не расширяется на сохранение человеческого намерения."
+        },
+        "whole_ready_same_info_expert": "Полный collaborative editor с native versions/branches/review или Automerge-based приложение, команда и адаптивный эксперт/фасилитатор. У них те же задачи потребителей и структура, разрешено самим делать варианты и переносить content. Если это уже удобно, нужна reuse, а не новый бренд.",
+        "possible_contribution_question": "Инженерная среда для законченного класса совместных материалов; корпус реорганизаций; эмпирический результат о том, когда работа вариантами улучшает общий результат относительно полноценного native процесса. Авторская гипотеза: при изменении нескольких взаимозависимых частей сравнение целых организаций уменьшает потерю содержательных связей. Глобальная новизна и эффект не установлены.",
+        "independent_outcome_materials": "Нужны реальные или независимо авторски заданные совместные цели, допустимые варианты и задачи применения нового артефакта, не только captured CRDT state. Публичные docs доступны; suitable artifacts/participant outputs здесь не получены. Convergence test и согласие участников не independent oracle пригодности материала.",
+        "cost_native_enough_negative": "Считать подготовку структуры, настройку sync, совместное время, разбор вариантов и исправление зависимостей. Для независимых простых правок native editor достаточен. Если новые варианты затрудняют общую работу или native процесс достигает того же дешевле, гипотеза не поддержана.",
+        "lineage_delta": "Совместное переустройство общего материала отличается от181самостоятельного accessibleauthoring и172наблюдения индивидуального cowriting. Collaboration CRDT/history уже known; возможное уточнение процесса, не новое название доказанного метода."
+      },
+      "reader": {
+        "job": "Совместное переустройство материала",
+        "idea": "Работать с альтернативными целыми структурами, совместно переносить содержание и доводить выбранную до пригодности.",
+        "choice": "Вариант организации как единица работы; identity и meaning определяют люди.",
+        "ready": "Полный совместный редактор, versions/branches/review/CRDT, команда и фасилитатор.",
+        "delta": "Уточнение организации collaborative work; CRDT/history и structuring уже известны.",
+        "scope": "Convergence и согласие людей не устанавливают пригодность общего артефакта."
+      }
+    },
+    {
+      "id": "C183-ANALYSIS-READY-PREPARATION",
+      "source_card": {
+        "file": "evidence/183-human-data-concepts-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "C183-ANALYSIS-READY-PREPARATION"
+      },
+      "concept": {
+        "id": "C183-ANALYSIS-READY-PREPARATION",
+        "macro_id": "S107-DATA-2",
+        "title": "Подготовить из разнородных источников данные, пригодные для конкретного анализа",
+        "user_finished_job": "Аналитик получает несовместимые или загрязнённые таблицы, выясняет, что они измеряют, согласует преобразования и создаёт набор, на котором можно корректно ответить на заданный вопрос. Конец — пригодные данные и выполненный анализ, а не чистая schema или успешный export.",
+        "history": [
+          {
+            "stage": "draft",
+            "text": "Соединить OpenRefine cleaning, автоматические checks и SQL, чтобы получать чистые данные для отчёта."
+          },
+          {
+            "stage": "whole_ready_self_critique",
+            "text": "OpenRefine уже даёт facets/filtering, преобразования, history/undo и reuse операций; notebooks/ETL и эксперт способны довести подготовку до отчёта. Успешный replay recipe не доказывает смысловую пригодность. Generic pipeline интеграция без определённой работы пользователя повторяет известные data-quality продукты."
+          },
+          {
+            "stage": "revised_concept",
+            "text": "Строить подготовку как выбор между допустимыми интерпретациями исходных данных относительно конкретного аналитического вопроса. Аналитик сравнивает последствия преобразований для единиц наблюдения и ответа, выбирает обоснованный вариант и выпускает пригодный набор с воспроизводимой подготовкой. Не угадывать определения из имён столбцов."
+          }
+        ],
+        "input_actions_output": {
+          "input": "Источники, описание сущностей/событий и аналитический вопрос, допустимые потери/изменения и независимые требования к результату. Отсутствующие определения получают у источника либо сохраняют как ограничение, не подменяют schema hints.",
+          "changed_actions": "Аналитик исследует качество/покрытие, создаёт альтернативные цепочки нормализации и сопоставления, проверяет их последствия для требуемой единицы анализа и выполняет выбранную подготовку native средствами. Затем проверяет аналитический ответ, а не только типы и отсутствие пропусков.",
+          "output": "Подготовленный набор и воспроизводимая recipe, на которых завершён заданный анализ с явными ограничениями. Это не общее обещание business readiness всех будущих задач."
+        },
+        "consequential_design_choice": "Допустимость преобразования оценивается относительно цели анализа: например, слияние похожих имён может быть разрешено для сущностей, но нельзя потерять отдельные события. Альтернатива — фиксированный универсальный cleaning checklist. Это не новый entity-resolution алгоритм, а целостный task-conditioned процесс.",
+        "attributed_borrowing": "evidence/180-reader-review-root.json#S107-DATA-2:entity linkage прямой subset;metrics176/177 — соседнее semantic use.068OpenRefine replay и178entity/event distinction известны. Заимствуется full OpenRefine+SQL/ETL workflow, не только отдельная кнопка очистки.",
+        "primary_actual_scope": {
+          "url": "https://openrefine.org/docs/manual/running",
+          "scope": "358–401: grid/facets, history undo/redo, extract/apply operations JSON;440–444 selected multi-user/automation limits. Initial23–40 local server context. Это current docs reading, не установка.",
+          "known_boundary": "History хранится с проектом, операции могут переноситься; не все edits extractable. Docs предупреждает об отсутствии built-in multi-user security/version control. Это не доказательство смысла преобразований или качества нового набора."
+        },
+        "whole_ready_same_info_expert": "Полный DataScout+эксперт для поиска источников, затем OpenRefine/notebook/SQL/ETL для подготовки; Splink/reconciliation по identity задаче. Всем даны те же определения, вопросы и разрешения. Эксперт может адаптивно искать, выбирать и проверять альтернативы, не только default cleaning.",
+        "possible_contribution_question": "Рабочее место подготовки под определённый класс решений, corpus неоднозначных преобразований либо эмпирика полного труда и пригодности результата. Авторская гипотеза: сравнение последствий подготовки по вопросу обнаруживает вредные формально допустимые cleaning действия раньше. Native workflow может уже обеспечивать тот же результат.",
+        "independent_outcome_materials": "Нужны input tables и независимо определённые допустимые потери/соответствия/счётные результаты, допускающие несколько корректных recipes. Контролируемые авторские задачи валидны; public docs не готовый corpus таких требований. Согласованный label или LLM score не доказывает смысл; schema/freshness не coverage/representativeness. Нет нашего prepared dataset/runtime или participant outcome183.",
+        "cost_native_enough_negative": "Считать изучение источников, получение определений, ручную проверку, вычисления и поддержку recipe при новых данных. При однозначном формате и проверенной native recipe добавка лишняя. Если красивые quality metrics растут, а нужный ответ становится хуже или всё занимает больше труда, гипотеза опровергается.",
+        "lineage_delta": "Честное уточнение known DATA-2, не новая семья. H176-ANALYST-REUSABLE-ANALYSIS заканчивается сохраняемым расчётом;183 заканчивается подготовленным набором для данного анализа и проверяет потери при преобразовании источников. Пересечение велико; если native процесс176уже покрывает подготовку, отдельная концепция не нужна. DataScout172direct discovery known."
+      },
+      "reader": {
+        "job": "Подготовка данных для анализа",
+        "idea": "Сравнивать интерпретации и преобразования данных по их последствиям для единицы анализа и ответа.",
+        "choice": "Какие слияния/потери допустимы для сущностей, а какие уничтожают отдельные события.",
+        "ready": "DataScout для поиска, OpenRefine/notebook/SQL/ETL/Splink по задаче и эксперт.",
+        "delta": "Честное уточнение176: prepared dataset вместо reusable calculation; overlap велик, отдельный продукт может не понадобиться.",
+        "scope": "Заданные источники сужают задачу к подготовке. Для whole DATA-2 нужны поиск и выбор пригодных источников; чистая schema/replay не гарантируют ответ."
+      }
+    }
+  ],
+  "root_review": "evidence/183-review-root.json",
+  "full_retained_map": "thesis-landscape-180.json",
+  "actual_runs": "broad-native-feasibility-182.json",
+  "own_domain_runtime": false
+}

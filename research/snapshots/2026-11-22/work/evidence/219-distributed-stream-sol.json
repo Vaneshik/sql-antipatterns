@@ -1,0 +1,91 @@
+{
+  "cycle": 219,
+  "lane": "distributed-stream",
+  "cards": [
+    {
+      "id": "219-DISTRIBUTED-APPLICATION-RECOVERY",
+      "title": "Восстановление распределённого координатора вместе с прикладными клиентами",
+      "user_job": "Выбрать и проверить гарантии реплик при отказах и восстановлении: владелец сервиса должен вернуть работоспособную систему распределения работ после потери quorum, не допуская принятия устаревшим исполнителем новых изменений внешнего ресурса.",
+      "whole_result": {
+        "deliverable": "Работающий после восстановления сервис, выбранный протокол принятия записей внешним ресурсом, согласованный RPO/RTO, обновлённые клиентские caches и проверяемая история операций; при невозможности обеспечить контракт — явный отказ от опасного продолжения и обоснованный новый контракт.",
+        "independent_acceptance": "До разработки владелец задаёт: какой snapshot разрешён; какие подтверждённые операции должны сохраниться и какие попадают в допустимое окно потери; что означает новый recovery epoch; когда устаревшая запись должна отвергаться; конечный срок восстановления прогресса после заданного класса отказов. Проверка прикладных изменений на стороне внешнего ресурса, а не только наличия ключей или повторного проигрывания trace.",
+        "boundary": "Конечные испытания не доказывают отсутствие дефектов или consensus correctness. RPO snapshot не равен сохранению всех подтверждённых записей; fencing не даёт атомарности многошаговой операции."
+      },
+      "problem_source": {
+        "url": "https://jepsen.io/analyses/etcd-3.4.3",
+        "read_scope": "BODY §§2.1–2.5,3.2,4–4.2, строки26–103; не только abstract. Историческое первичное экспериментальное исследование: тесты внешнего ресурса показывают границу между lock API и прикладной безопасностью.",
+        "version": "etcd3.4.3; отчёт Kyle Kingsbury 2020-01-30. Результат этой версии не переносится на3.6; текущие defects не утверждаются."
+      },
+      "ready_workflow": {
+        "documented": "Официальная инструкция3.6: snapshot, status/integrity, восстановление общего snapshot в новые member directories с новым membership, запуск нового logical cluster. Для watch consumers предусмотрены bump revision и mark-compacted.",
+        "whole_adaptive_process": "Инженер дополняет native recovery согласованной моделью внешнего ресурса, транзакционными проверками/fencing, остановкой старых writers, сбросом/relist клиентов, Jepsen workload/checker и ручным review истории; меняет конфигурации и repair scripts по результатам. Документация recovery сама по себе не законченная прикладная верификация.",
+        "source_boundary": "Jepsen body поддерживает необходимость ресурсо-зависимой проверки; официальный recovery body поддерживает практический restore. Совместная готовая интеграция конкретного приложения не наблюдалась."
+      },
+      "ready_source": {
+        "url": "https://etcd.io/docs/v3.6/op-guide/recovery/",
+        "read_scope": "BODY Disaster recovery, Snapshotting, Status, Revision Difference, Restoring, Integrity, Revision bump, Updated membership, End-2-End Example, строки805–919.",
+        "version": "Документацияv3.6, last modified2026-04-03; не доказательство установленного окружения. Семантика3.4.3 и инструкции3.6 разведены."
+      },
+      "known_core": "Raft/native replication, snapshot/restore, fencing, resource-side transactional conditions, cache invalidation и Jepsen histories/checkers уже известны. Temporal/Argo остаются альтернативами отдельной durable orchestration работы; их успешный replay не подтверждает этот контракт.",
+      "authored_operation": "Предлагаемая предметная операция: связать восстановление кластера с переходом поколения владения внешним ресурсом. На входе утверждённый recovery epoch и snapshot boundary. Для каждого writer записывать acquire, отправку, принятие/отказ ресурса и crash/restart; проверять переходы до и после восстановления. Старый writer умышленно задерживает сообщение через границу восстановления. Новое поколение разрешать только после того, как ресурс умеет отвергать старое; при отсутствии такой функции выдавать конкретную невыполнимую предпосылку и вариант смены протокола. Отдельно проверять восстановление watchers и RPO reconciliation. Это проект операции, не готовая реализация и не изобретение fencing.",
+      "contribution_hypothesis": "Условная ВКР: предметная инженерия и эмпирическое исследование восстановления end-to-end координатора; возможно, явное сочетание recovery boundary и resource oracle уменьшает ошибки оператора и время до допустимого результата. Новизна механизма, human benefit и преимущество пока не установлены. Результат native-enough/reuse допустим.",
+      "strong_baseline": "Равно информированный distributed-systems эксперт получает те же требования, snapshots, журналы, source bodies и helper scripts; применяет native etcd recovery, Jepsen/Knossos, свои workloads/checkers, fencing/transactions внешнего ресурса, relist и любые исправления конфигурации/протокола. Может выбрать другой datastore или отказаться от невозможной гарантии. Сравнение не ограничено дефолтами или одной командой.",
+      "full_cost": "Полная цена для обеих сторон: получение требований и доступа, выбор и фиксация версий, setup, разработка независимого oracle и модели допустимых отказов, написание конфигураций/преобразований/repair scripts, неудачные попытки, compute/storage/network, ручная работа оператора и reviewer, обучение, проверка результатов, rollout/rollback и сопровождение следующих версий. Общие затраты не обнуляются; авторство helper учитывается даже при повторном использовании. Дополнительно: backup cadence и хранение, простой, recovery rehearsal, очистка старых участников и клиентов, согласование допустимой потери данных, доработка внешнего ресурса для эпох/fencing.",
+      "falsifier": "Если эксперт с теми же фактами и native workflow получает тот же independently accepted результат за не большую полную цену, преимущество предложения отсутствует. Любая принятая stale запись, потеря за пределами согласованного RPO, несогласованная клиентская cache после RTO либо бесконечная остановка при допустимом сценарии опровергает пригодность. Если ресурс не проверяет эпоху, наличие токена в trace не считается успехом.",
+      "prior_overlap": "Прямое развитие S107-DISTRIBUTED-CONSISTENCY-RECOVERY: сохранены whole job и Jepsen+expert. coverage211_217 была adjacent: saga и offline sync не решали исходную работу. Здесь возвращены внешняя наблюдаемая операция, recovery и приёмка; не утверждается новый whole runtime.",
+      "missing_evidence": [
+        "Нет выполненного запуска или принятого восстановления приложения.",
+        "Нет выбранного пользователем RPO/RTO, внешнего ресурса и independently authored oracle.",
+        "Jepsen3.4.3 не проверял рассматриваемый snapshot-recovery процесс; это предложенное расширение, а не результат статьи.",
+        "Не доказана достаточность fencing across restore; поколение должно проверяться самим ресурсом и переживать соответствующий failure domain.",
+        "Нет сравнительной стоимости или наблюдения ошибки/выигрыша оператора."
+      ]
+    },
+    {
+      "id": "219-STATEFUL-KEY-MIGRATION",
+      "title": "Повторное рассмотрение: завершить смену ключа stateful агрегата по заданному контракту",
+      "user_job": "Менять stateful обработку без нарушения независимо выбранного контракта: оператор обновляет потоковый агрегат с ключа (клиент,регион) на клиент, сохраняя согласованную интерпретацию накопленного состояния и последующих событий.",
+      "whole_result": {
+        "deliverable": "Развёрнутая новая обработка с преобразованным состоянием, проверенными выводами на границе переключения, допустимым временем недоступности и планом восстановления; либо проверяемое заключение, что существующего состояния недостаточно и необходим backfill/смена контракта.",
+        "independent_acceptance": "Предметный владелец заранее выбирает семантику: какие старые региональные состояния суммируются, как обрабатываются late events/дубликаты/удаления, что делать с timers/window boundaries и с уже опубликованными результатами. Для ограниченного агрегата сумма+счётчик — ожидаемый клиентский агрегат после merge равен объединению допустимых исходных событий, но не произвольному пересчёту из недостаточных summary. Отдельно задаются RTO, rollback boundary и правила sink commit.",
+        "boundary": "Загрузка savepoint или совпадение сериализованных ключей не доказывают правильности business transformation. Exactly-once engine state не автоматически exactly-once внешнего эффекта. Миграция размещения без смены функции не равна смене ключа/семантики."
+      },
+      "problem_source": {
+        "url": "https://www.vldb.org/pvldb/vol12/p1002-hoffmann.pdf",
+        "read_scope": "BODY §§1,2,3.1–3.4, PDF страницы1–4: мотивация, варианты migration, frontiers, correctness/migration/completion, configuration updates. Abstract не единственная опора; experimental sections не читались и собственных чисел не переносим.",
+        "version": "Megaphone, PVLDB12(9),1002–1015,2019, DOI10.14778/3329772.3329777. Источник о перераспределении state по workers; не источник готового semantic key merge."
+      },
+      "ready_workflow": {
+        "documented": "Flink описывает savepoint → изменение state types → restore с проверкой serializer compatibility и миграцией поддерживаемых схем. Для обхода ограничений указывает custom serializer или State Processor API. Смена schema ключа штатно не поддерживается: возможные collisions требуют осмысленного merge.",
+        "whole_adaptive_process": "Сильный native процесс: expert выбирает savepoint/stop-resume, реализует преобразование через State Processor API либо backfill, проверяет агрегаты и sink, развёртывает новую job, при необходимости исправляет mappings и rollback scripts. Falcon и Megaphone сохраняются как известные альтернативы reconfiguration, если отвечают выбранному engine/контракту; не заменяются учебным defaults-only baseline.",
+        "scope": "Официальный body даёт штатный update workflow и его границы. Готового универсального merge бизнес-состояния не обещает; всю предметную реализацию надо считать в стоимости обеих сторон."
+      },
+      "ready_source": {
+        "url": "https://github.com/apache/flink/blob/release-1.20/docs/content/docs/dev/datastream/fault-tolerance/serialization/schema_evolution.md",
+        "read_scope": "Полный BODY официальной документации через GitHub plugin, включая Evolving state schema, supported POJO/Avro и Schema Migration Limitations.",
+        "version": "release-1.20; blob SHA d5ea3c798ff094076f4b3adaf6ed12f9f920204c. URL nightlies alias не открылся web tool; первый GitHub путь без serialization дал404; корректный путь получен полностью. Не утверждается latest Flink."
+      },
+      "known_core": "Checkpoint/savepoint/stop-resume, native serializer migration, State Processor API, backfill, Falcon и Megaphone уже известны. Frontier coordination и batching — вклад авторов Megaphone. Сама операция группировки и merge ассоциативного агрегата не новая.",
+      "authored_operation": "Предлагаемая предметная операция — построить преобразование старых key partitions по явно выбранному новому key projection и алгебре состояния. До записи нового savepoint перечислить collision groups, отделить mergeable sum/count от состояний с потерянной информацией, сопоставить timers и sink commitments утверждённым правилам. Для каждой группы получить independently checkable reconciliation: исходные state entries → новый агрегат → остаточные/неразрешимые события. Невосстановимый distinct/median или неизвестный window mapping должен давать требование backfill, а не молчаливое значение. После cutover проверить границу на независимом event oracle. Это конкретная proposed операция, не реализованный compiler и не общий configguard. Целая успешная ветвь включает: согласовать source cutoff и правила late events; получить savepoint; выполнить group/merge с проверкой суммы и счётчика относительно независимого источника; записать новый savepoint штатным инструментом; запустить новую job с согласованных offsets; провести sink cutover и обработать накопившиеся события; принять output и RTO либо исполнить заранее определённый rollback/reconciliation. При недостаточности summary ветвь backfill восстанавливает нужный detail из доступного доверенного журнала и затем проходит те же приёмочные шаги. Guard невозможности сам по себе не целая работа. В этом цикле ни одна ветвь не выполнялась.",
+      "contribution_hypothesis": "Условная ВКР: инструмент предметного преобразования состояния и исследование, когда частично автоматизированный collision/merge analysis помогает завершить смену pipeline дешевле экспертного State Processor workflow. Возможный вклад — применимый migration recipe и эмпирическая граница достаточности состояния, а не новый consensus или универсальная семантическая гарантия. Относительно205 возможен только условный вклад в доведение успешной миграции до принятого deployed результата и оценку полной цены; новая карточка не должна считаться дополнительной независимой темой breadth.",
+      "strong_baseline": "Stream expert с теми же исходными schemas, savepoint, event sample, контрактом и ресурсами получает native tooling, State Processor API, собственные group/merge и repair scripts, replay/backfill, independent oracle, tuning и review. Может выбрать stop-resume, blue-green или отказ от преобразования; право адаптации одинаковое. Полная стоимость включает написание и проверку его recipes.",
+      "full_cost": "Полная цена для обеих сторон: получение требований и доступа, выбор и фиксация версий, setup, разработка независимого oracle и модели допустимых отказов, написание конфигураций/преобразований/repair scripts, неудачные попытки, compute/storage/network, ручная работа оператора и reviewer, обучение, проверка результатов, rollout/rollback и сопровождение следующих версий. Общие затраты не обнуляются; авторство helper учитывается даже при повторном использовании. Дополнительно: извлечение/чтение savepoint, compatibility между версиями/backend, state amplification и temporary storage, backfill source retention, duplicate sink capacity, runtime pause, ручное рассмотрение collision groups, повторное применение миграции при следующем изменении схемы.",
+      "falsifier": "Если native workflow с равно информированным экспертом достигает того же accepted cutover дешевле/быстрее при той же корректности, полезного преимущества нет. Контрпример: merge теряет необходимую информацию, timer срабатывает дважды/не срабатывает, late event попадает в неверное окно, sink публикует противоречивый результат или RTO нарушен. Успешный restore/replay и корректные key hashes не компенсируют эти нарушения.",
+      "prior_overlap": "Прямое возвращение L108-STREAM-INCREMENTAL whole job; coverage211_217 про readiness/captions/signal history было adjacent. Сохранены native checkpoint/savepoint/stop-resume/Falcon и эксперт. Megaphone — дополнительное известное ядро для другой формы reconfiguration, а не вытеснение прежних альтернатив и не доказательство semantic update. Существенное прямое пересечение с205-stream-state в wider-engineering-jobs-205.json и205-stream-build-sol.json: это revisit известной темы, не новая область. CE205-AGGREGATE-LOST-DIMENSION в205-static-boundaries-root.json уже показывает невозможность восстановить USD/EUR из sum10 без дополнительных данных. Наш пример обратного merge регионов не новое информационное открытие; этот старый counterexample сохраняется.",
+      "missing_evidence": [
+        "Нет real job, savepoint, независимого пользовательского контракта или выполненного cutover.",
+        "State Processor API упомянут официальным body как возможный обход; его отдельные API/ограничения здесь не изучались.",
+        "Megaphone study не доказывает безопасность изменения business logic или key merge; соответствующее применение предложено отдельно.",
+        "Нет proof/испытаний преобразований timers, sink commits и rollback; узкий sum/count пример лишь предварительная граница.",
+        "Нет оценённой полной стоимости и преимущества над expert scripts.",
+        "Из-за прямого пересечения205 новизна даже предметной операции не установлена; заявлять новый whole mechanism нельзя. Проверены точный static counterexample и parent-specified overlap; подробные205Flink recipes здесь не переоценивались."
+      ]
+    }
+  ],
+  "limits": {
+    "research_scope": "Ширина: две разные законченные работы, без ранжирования и без дальнейшего углубления. Четыре principal content units: Jepsen report, official etcd recovery, Megaphone paper, official Flink schema evolution body. Неудачный nightlies alias и неверный GitHub path — access attempts того же четвёртого content unit.",
+    "operations": "Только чтение источников и создание этого JSON; без runtime, installs, downloads, cluster, benchmark, model API, публикации или правки общих индексов.",
+    "evidence_boundary": "Успех чтения body не свидетельствует о работоспособности интеграции; источники разных версий разведены. Нет установленной новизны, correctness proof, собственных human outcomes или total-cost measurements.",
+    "prior_review": "Прочитаны только relevant finished_job, whole_alternative, coverage211_217 двух строк218-reader-review-root; прежние cores не удалены. По замечанию root также проверен CE205-AGGREGATE-LOST-DIMENSION в205-static-boundaries-root; карточка stream помечена revisit205, guard не засчитывается whole outcome."
+  }
+}

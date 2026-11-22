@@ -1,0 +1,51 @@
+{
+  "cycle": "053",
+  "purpose": "Four different problems for selection, not a winner or new framework. No experiments, implementation or deployment.",
+  "cards": [
+    {
+      "area": "Security / audit accountability",
+      "scenario": "DBA must answer which database objects a support session accessed, without treating every statement as an attack.",
+      "existing": "pgAudit session/object audit logging",
+      "primary": "https://github.com/pgaudit/pgaudit",
+      "verified": "Official README documents session classes, per-relation entries, optional statement/parameter logging and row counts.",
+      "possible_thesis_hypothesis": "A SQL-editor investigation view that groups related audit records and exposes missing statement/object linkage could reduce mistaken attribution compared with reading raw logs. This is an untested usability question, not attack detection.",
+      "simplest_check": "On an explicitly authored audit-log excerpt, compare attribution and unresolved cases with native grep/filter plus a manual session/statement-ID checklist. No live logging needed initially.",
+      "inputs_limit": "Actual audit configuration, identities/session linkage and event records required; SQL text alone cannot prove who executed it or that logs are complete.",
+      "distance": "Farther than single-query antipattern analysis: consumes execution records. Overlap036/038triage, but accountability action differs from query performance ranking."
+    },
+    {
+      "area": "Privacy / usable development data",
+      "scenario": "Developer needs a shareable bug-reproduction database without original personal values while preserving relationships needed to reproduce the problem.",
+      "existing": "PostgreSQL Anonymizer anonymous dumps",
+      "primary": "https://postgresql-anonymizer.readthedocs.io/en/stable/anonymous_dumps/",
+      "verified": "Official instructions export through a masked role and pg_dump; masking rules and role/read access must be configured. Documentation also offers backup-file masking.",
+      "possible_thesis_hypothesis": "For a declared SQL reproduction task, explain which masking choices destroy required key/value relationships so the developer can choose a useful sanitized fixture. No automatic anonymity guarantee.",
+      "simplest_check": "Use a small authored schema, explicit masking policy and independent reproduction assertion; compare against manual policy review and existing anonymizer output. No real data or deployment necessary to screen feasibility.",
+      "inputs_limit": "Explicit sensitive-field policy, allowed disclosure, relationship requirements and intended reproduction behavior. A masked dump is not proof against reidentification.",
+      "distance": "Adjacent SQL/schema reasoning, but new output is a privacy-conscious reproduction dataset, not a SQL rewrite. Overlap047sensitivecolumns; export/testing workflow differs."
+    },
+    {
+      "area": "Operations / waiting versus slow computation",
+      "scenario": "On-call developer sees a query running for minutes and must decide whether to inspect a lock/transaction owner, client wait or expensive SQL execution.",
+      "existing": "PostgreSQL18 pg_stat_activity wait events",
+      "primary": "https://www.postgresql.org/docs/18/monitoring-stats.html",
+      "verified": "Official documentation exposes wait_event_type/wait_event and provides activity queries; wait classes include locks and I/O.",
+      "possible_thesis_hypothesis": "Link an editor query to observed wait context and clearly state missing evidence, reducing inappropriate index/rewrite advice when the immediate issue is a wait.",
+      "simplest_check": "Compare action choices from a few independently authored activity snapshots against the same native activity table plus manual wait-event checklist. No invented timing benefit.",
+      "inputs_limit": "Session/time association and contemporaneous activity context required; one snapshot may miss the cause or temporal chain. No automatic session termination proposed.",
+      "distance": "Outside static RelNode inputs. Overlappriorworkloadtriage, but developer action is session/transaction investigation rather than plan optimization."
+    },
+    {
+      "area": "Costs / billed data scanned",
+      "scenario": "Analyst wants an exploratory cloud query to stay within a declared scan budget, rather than discovering charges after execution.",
+      "existing": "BigQuery dry run and maximum bytes billed",
+      "primary": "https://docs.cloud.google.com/bigquery/docs/best-practices-costs",
+      "verified": "Official docs estimate bytes before execution and enforce per-query maximum billed bytes for on-demand pricing. Clustered-table estimates can be upper bounds; LIMIT is not general scan-cost control.",
+      "possible_thesis_hypothesis": "Explain why a proposed SQL edit changes estimated scan volume versus merely returned rows, helping choose between useful exploration variants under a user budget.",
+      "simplest_check": "First compare the proposed explanation with native dry-run estimate/limit UI and a manual budget checklist using identical saved estimates; no paid query needed.",
+      "inputs_limit": "Engine/pricing mode, table partition/clustering metadata, query parameters and native estimate needed. Estimates are not PostgreSQLcost units or exact billing promises.",
+      "distance": "Newengineintegration farfromcurrentPostgreSQLAnalyzer; overlapgenericcostdiscussion, but actualactionisbudgetedcloudexecution."
+    }
+  ],
+  "boundaries": "One primary source per card, mechanism read without code/fixtures. Borrowing ready tools may be more useful than new research. Every thesis contribution is a falsifiable hypothesis; no novelty, advantage, privacy/security guarantee or runtime result claimed."
+}

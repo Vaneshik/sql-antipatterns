@@ -1,0 +1,72 @@
+{
+  "cycle": 187,
+  "raw_sha256": {
+    "evidence/187-storage-stream-tasks-sol.json": "cc769329143e834b892da757c00a9429ef60b052b7de66eb6626707628a6be3e",
+    "evidence/187-api-privacy-tasks-sol.json": "926e4a0551295852371ad09cedf7967317ec832eab7bb0a26412dc9155bc337e",
+    "evidence/187-testing-legacy-tasks-sol.json": "3a82369ea76075ba37a82b2050fe8dbc4db64ce0228cb7bd966354a49d690b31"
+  },
+  "cards_read": 6,
+  "source_types": "Six different public contexts, not six unsolicited user requests. Developer feature work and practitioner challenge work explicitly typed.",
+  "protocol": "evidence/187-root-protocol.json",
+  "independent_root_primary_check": "evidence/187-source-check-root.json",
+  "rows": [
+    {
+      "job": "Обслуживание индекса при нехватке места",
+      "source_kind": "Запрос пользователя ClickHouse,2026",
+      "source_url": "https://github.com/ClickHouse/ClickHouse/issues/112106",
+      "possibility": "Проверять применимость и полный результат обслуживания при реальных ограничениях ёмкости и прав.",
+      "ready": "Native storage/system tables, ALTER, поддержанная процедура/версия и DBA с теми же ресурсами.",
+      "boundary": "Автор отвергает второй диск и дополнительные grants. MOVE/DETACH не универсальный ответ; возможна неприменимость без native исправления. Shape-dependent reservation fix уже предложен другим участником, его не присваиваем."
+    },
+    {
+      "job": "Изменение stateful streaming-приложения",
+      "source_kind": "Задача разработчика Flink,2018;Closed/Fixed",
+      "source_url": "https://issues.apache.org/jira/browse/FLINK-9376",
+      "possibility": "Доводить поддержанный переход состояния до проверенного продолжения обработки и downstream effects.",
+      "ready": "Flink savepoints/UID/serializer compatibility, migration code, replay/tests и stream expert.",
+      "boundary": "Исторический ticket уже реализован и ограничен serializer evolution. Произвольная смена типа/смысла состояния не следует из него; успешный restore не проверяет результат приложения."
+    },
+    {
+      "job": "Переход API-потребителей на новую платформу",
+      "source_kind": "Исторический пользовательский issue и отчёт участника",
+      "source_url": "https://github.com/springfox/springfox/issues/3462",
+      "possibility": "Предметная миграция нескольких сервисов либо исследование сохранения API/docs поведения сверх массовых замен.",
+      "ready": "Springdoc migration recipes, совместимая версия, IDE/codemods, consumer tests и эксперт.",
+      "boundary": "Переход20+сервисов сообщён участником, исходники и результаты не проверены. Текущая moving guide не является матрицей совместимости для Boot2.4 из2020."
+    },
+    {
+      "job": "Полезный выпуск защищённых данных",
+      "source_kind": "Выполненная challenge work команды DESTATIS,2022",
+      "source_url": "https://github.com/SteffenMoritz/Synthetic_Data_Challenge",
+      "possibility": "Сравнить выбор release candidates по общим метрикам и по пригодности для разных конечных аналитических задач.",
+      "ready": "Полный generator/anonymizer/ARX с native utility/risk analysis и privacy/domain expert.",
+      "boundary": "Это first-person challenge account, не доказанный разрешённый production release. Данные/отчёты лишь описаны и не получены; privacy proof, threat model и наша польза не установлены."
+    },
+    {
+      "job": "Исправление регрессии библиотеки",
+      "source_kind": "Баг-репорт pytest с примером и версиями,2026",
+      "source_url": "https://github.com/pytest-dev/pytest/issues/15412",
+      "possibility": "Корпус или инженерный процесс завершённого regression repair от расхождения версий до сопровождаемого исправления.",
+      "ready": "Project tests/tox/uv, debugger/bisect, независимые требования и maintainer review.",
+      "boundary": "В источнике есть expected result и обещание regression test, но не получен принятый fix. Finding, proposed patch и исчезнувший exception не завершённый repair; собственного запуска нет."
+    },
+    {
+      "job": "Использование старых SQL-отчётов",
+      "source_kind": "Повторное чтение пользовательского запроса Metabase",
+      "source_url": "https://github.com/metabase/metabase/issues/72507",
+      "possibility": "Связывать наблюдаемое использование с проверяемым контекстом изменения, отдельно выясняя назначение и ответственность.",
+      "ready": "Usage analytics подходящей edition, lineage/search/history/docs и уточнение у владельца.",
+      "boundary": "Источник подтверждает потребность знать observed consumers/activity, только часть BREADTH-LEGACY. Он не устанавливает историческое назначение SQL или accountable owner. Creator/viewer/last editor и ответственный различны."
+    }
+  ],
+  "important_boundaries": [
+    "ClickHouse source user rejects extra disk/grants; documented MOVE/DETACH does not solve constraints automatically. A commenter already proposes operation/shape-aware reservation changes; not our new algorithm or verified accepted fix.",
+    "Historical Closed/Fixed Flink task is implemented prior art. Serializer evolution is not arbitrary state type/meaning migration. LangGraph185does not prove Flink sink behavior.",
+    "Springfox2020task and later reported20+service migration are not our reproduction or current compatibility recommendation. Moving Springdoc guide is not a version matrix for Boot2.4.",
+    "DESTATIS2022challenge account is performed practitioner work, not a deployed authorized protected release. Reported metric disagreement is not our rerun/privacy proof."
+  ],
+  "fair_cost": "Same facts and adaptation rights for full native+expert; setup/adapter/review/maintenance effort counted. Engineering/corpus/empirical value remains conditional.",
+  "own_domain_runtime": false,
+  "novelty_or_benefit_established": false,
+  "selected": false
+}

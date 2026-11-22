@@ -1,0 +1,324 @@
+{
+  "same_basename": {
+    "request": {
+      "sql": "SELECT DISTINCT l.id FROM a.t l LEFT JOIN b.t r ON l.id=r.id",
+      "analysis": {
+        "root": 5,
+        "nodes": {
+          "1": {
+            "id": 1,
+            "kind": "LogicalTableScan",
+            "inputs": [],
+            "fields": [
+              {
+                "name": "id",
+                "nullable": false,
+                "type": "INTEGER"
+              }
+            ],
+            "table": [
+              "a",
+              "t"
+            ]
+          },
+          "2": {
+            "id": 2,
+            "kind": "LogicalTableScan",
+            "inputs": [],
+            "fields": [
+              {
+                "name": "id",
+                "nullable": false,
+                "type": "INTEGER"
+              }
+            ],
+            "table": [
+              "b",
+              "t"
+            ]
+          },
+          "3": {
+            "id": 3,
+            "kind": "LogicalJoin",
+            "inputs": [
+              1,
+              2
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "nullable": false,
+                "type": "INTEGER"
+              },
+              {
+                "name": "id",
+                "nullable": true,
+                "type": "INTEGER"
+              }
+            ],
+            "join_type": "LEFT",
+            "condition": {
+              "op": "EQUALS",
+              "name": "=",
+              "args": [
+                {
+                  "ref": 0,
+                  "type": "INTEGER"
+                },
+                {
+                  "ref": 1,
+                  "type": "INTEGER"
+                }
+              ],
+              "type": "BOOLEAN"
+            }
+          },
+          "4": {
+            "id": 4,
+            "kind": "LogicalProject",
+            "inputs": [
+              3
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "nullable": false,
+                "type": "INTEGER"
+              }
+            ],
+            "projects": [
+              {
+                "ref": 0,
+                "type": "INTEGER"
+              }
+            ]
+          },
+          "5": {
+            "id": 5,
+            "kind": "LogicalAggregate",
+            "inputs": [
+              4
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "nullable": false,
+                "type": "INTEGER"
+              }
+            ],
+            "group": [
+              0
+            ],
+            "aggs": [],
+            "simple": true
+          }
+        }
+      },
+      "schema": {
+        "t": {
+          "strict": [
+            [
+              0
+            ]
+          ],
+          "nullable_unique": []
+        }
+      }
+    },
+    "results": [
+      {
+        "kind": "distinct",
+        "nodeId": 5,
+        "scopeId": 5,
+        "status": "PROVED",
+        "reason": "",
+        "obligations": 4,
+        "representation": "enumeration",
+        "elapsedMillis": 20.538963
+      },
+      {
+        "kind": "join_remove",
+        "nodeId": 3,
+        "scopeId": 5,
+        "status": "PROVED",
+        "reason": "",
+        "obligations": 0,
+        "representation": "enumeration",
+        "elapsedMillis": 0.656026
+      },
+      {
+        "kind": "outer_inner",
+        "nodeId": 3,
+        "scopeId": 5,
+        "status": "UNKNOWN",
+        "reason": "Collision not excluded by the model",
+        "obligations": 1,
+        "representation": "enumeration",
+        "elapsedMillis": 1.023585
+      }
+    ]
+  },
+  "different_basename_control": {
+    "request": {
+      "sql": "SELECT DISTINCT l.id FROM a.t l LEFT JOIN b.u r ON l.id=r.id",
+      "analysis": {
+        "root": 5,
+        "nodes": {
+          "1": {
+            "id": 1,
+            "kind": "LogicalTableScan",
+            "inputs": [],
+            "fields": [
+              {
+                "name": "id",
+                "nullable": false,
+                "type": "INTEGER"
+              }
+            ],
+            "table": [
+              "a",
+              "t"
+            ]
+          },
+          "2": {
+            "id": 2,
+            "kind": "LogicalTableScan",
+            "inputs": [],
+            "fields": [
+              {
+                "name": "id",
+                "nullable": false,
+                "type": "INTEGER"
+              }
+            ],
+            "table": [
+              "b",
+              "u"
+            ]
+          },
+          "3": {
+            "id": 3,
+            "kind": "LogicalJoin",
+            "inputs": [
+              1,
+              2
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "nullable": false,
+                "type": "INTEGER"
+              },
+              {
+                "name": "id",
+                "nullable": true,
+                "type": "INTEGER"
+              }
+            ],
+            "join_type": "LEFT",
+            "condition": {
+              "op": "EQUALS",
+              "name": "=",
+              "args": [
+                {
+                  "ref": 0,
+                  "type": "INTEGER"
+                },
+                {
+                  "ref": 1,
+                  "type": "INTEGER"
+                }
+              ],
+              "type": "BOOLEAN"
+            }
+          },
+          "4": {
+            "id": 4,
+            "kind": "LogicalProject",
+            "inputs": [
+              3
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "nullable": false,
+                "type": "INTEGER"
+              }
+            ],
+            "projects": [
+              {
+                "ref": 0,
+                "type": "INTEGER"
+              }
+            ]
+          },
+          "5": {
+            "id": 5,
+            "kind": "LogicalAggregate",
+            "inputs": [
+              4
+            ],
+            "fields": [
+              {
+                "name": "id",
+                "nullable": false,
+                "type": "INTEGER"
+              }
+            ],
+            "group": [
+              0
+            ],
+            "aggs": [],
+            "simple": true
+          }
+        }
+      },
+      "schema": {
+        "t": {
+          "strict": [],
+          "nullable_unique": []
+        },
+        "u": {
+          "strict": [
+            [
+              0
+            ]
+          ],
+          "nullable_unique": []
+        }
+      }
+    },
+    "results": [
+      {
+        "kind": "distinct",
+        "nodeId": 5,
+        "scopeId": 5,
+        "status": "UNKNOWN",
+        "reason": "Collision not excluded by the model",
+        "obligations": 4,
+        "representation": "enumeration",
+        "elapsedMillis": 5.019759
+      },
+      {
+        "kind": "join_remove",
+        "nodeId": 3,
+        "scopeId": 5,
+        "status": "PROVED",
+        "reason": "",
+        "obligations": 0,
+        "representation": "enumeration",
+        "elapsedMillis": 0.783731
+      },
+      {
+        "kind": "outer_inner",
+        "nodeId": 3,
+        "scopeId": 5,
+        "status": "UNKNOWN",
+        "reason": "Collision not excluded by the model",
+        "obligations": 1,
+        "representation": "enumeration",
+        "elapsedMillis": 1.212307
+      }
+    ]
+  }
+}

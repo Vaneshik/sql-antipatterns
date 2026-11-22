@@ -1,0 +1,70 @@
+{
+  "id": "187-TESTING-LEGACY-TASKS-SOL",
+  "title": "Два публичных контекста: исправление регрессии и выяснение потребителей старых отчётов",
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "CTX187-FIND-AND-REPAIR",
+      "macro_id": "S107-TESTING-FUZZING",
+      "title": "Вернуть ожидаемое поведение библиотеки после регрессии",
+      "person_finished_job": "Разработчик библиотеки должен воспроизвести обнаруженное расхождение, определить допустимое поведение, изменить реализацию и закрепить исправление проверками. Само обнаружение failure или предложенный patch не завершает find+repair.",
+      "firsthand": {
+        "url": "https://github.com/pytest-dev/pytest/issues/15412",
+        "title": "pytest.approx() no longer handles None values correctly in9.2.0",
+        "speaker": "evansd, собственный minimal example и version comparison",
+        "created": "2026-11-17T13:30:31Z",
+        "updated": "2026-11-18T04:25:51Z",
+        "status_at_read": "open,1comment",
+        "scope": "Полное body с примером/trace и единственный comment6969023421. Linked source lines не открывались.",
+        "facts": "Автор сообщает: сравнение списка с числом и None при явном rel возвращало True в9.1.1, но9.2.0 даётTypeError; без явного rel результат другой. Предлагает условную validation только для numeric values и готов сделать PR. Комментатор обещает проверить и добавить regression test; это намерение, не реализованный/accepted fix.",
+        "limits": "Это внешний ожидаемый результат конкретной задачи, не наше выполнение. Современный open status не proof незакрытого runtime bug; причина и правильность предложенного fix не аудированы."
+      },
+      "full_ready_reference": {
+        "url": "https://docs.pytest.org/en/stable/contributing.html",
+        "scope": "86–104 report/fix;213–230 и265–305 selected local tests/edit workflow. AI-policy193–212 попала в returned context; публикаций/PR мы не делаем.",
+        "known": "Готовый процесс: versioned reproduction, regression test, локальное окружение/tox или uv, изменение и повторные tests, changelog/review. Это не новая testing method."
+      },
+      "whole_same_info_expert": "Полный native project test/debugger workflow, maintainer, backward-compatibility требования и те же versions/repro/trace. Эксперт может bisect, менять implementation и тестировать связанные случаи. Его setup/debug/review время учитывается, не считается бесплатным.",
+      "authored_idea": "Рабочее место завершённого regression repair: связать independently заданное расхождение версий с выбранным исправлением и достаточной проектной проверкой, сохраняя различие reproduction и приемлемого поведения. Это known процесс; потенциальный вклад — инженерная интеграция или corpus/эмпирика полной работы, а не ещё defect finder.",
+      "independent_outcome_material": "В issue есть literal code, версии и внешнее ожидаемоеTrue. Нет полученного project revision/test suite/patch или нашего запуска; runnable closure не установлен. Успех требует independently проверенного expected behavior и отсутствия неприемлемых регрессий, не просто зелёного нового теста. Авторские controlled repair tasks допустимы.",
+      "cost_negative_native_enough": "Считать воспроизведение, setup, diagnosis, repair, suite и maintainer review. Если native pytest/tox+эксперт уже быстро закрывает работу, добавка лишняя. Непроверенный patch или исчезнувший exception при неверном сравнении — отрицательный исход."
+    },
+    {
+      "id": "CTX187-LEGACY-OBSERVED-CONSUMERS",
+      "original_goal_id": "BREADTH-LEGACY",
+      "title": "Выяснить использование существующих SQL-отчётов перед изменением",
+      "original_goal": "Сохранён: зачем SQL существует, кто потребитель и accountable owner.",
+      "original_baseline": "Native lineage/search/history/docs+owner clarification; QueryVis/concern notes только при имеющихся evidence.",
+      "person_finished_job": "Владелец аналитической системы выясняет, какие отчёты/вопросы реально используют и с кем согласовать изменение. Полная retained legacy задача дополнительно требует выяснить назначение и ответственное лицо; usage records не дают этого автоматически.",
+      "firsthand": {
+        "url": "https://github.com/metabase/metabase/issues/72507",
+        "title": "Clarifications regarding Usage Analytics for OSS version",
+        "speaker": "shivprime94 от своей self-hosted OSS организации; REUSE062, не новый найденный спрос",
+        "created": "2026-04-14T05:31:51Z",
+        "updated": "2026-04-16T16:27:13Z",
+        "status_at_read": "open,1comment",
+        "scope": "Полное body/metadata и solecomment4261689438; linkedissues/license sources не открывались.",
+        "facts": "Организация хочет view/query/audit logs для понимания dashboard usage,performance иuser activity и спрашивает о собственной реализации записи событий. Комментарий обсуждает лицензирование, не подтверждает выполненный usage/legacy workflow. Юридические утверждения участников здесь не проверены и не используются как legal advice.",
+        "fit": "Прямой firsthand контекст observed consumers/activity. Только PARTIAL fit полного BREADTH-LEGACY: нет заявления о неизвестном историческом назначении конкретного SQL или accountable owner. Эти части остаются unanswered, не выдумываются из запроса."
+      },
+      "full_ready_reference": {
+        "url": "https://www.metabase.com/docs/latest/usage-and-performance-tools/usage-analytics",
+        "scope": "v65marker4;162–176 current ready-made dashboards/models/activity; прежний062scope о retention сохраняется как историческое чтение, здесь повторно не проверялся.",
+        "known": "Native Pro/Enterprise usage collection показывает observed activity и позволяет custom reports. Это готовый компонент выявления потребителей, но не purpose/ownership oracle и не бесплатнаяOSSвозможность."
+      },
+      "whole_same_info_expert": "Полный native usage/lineage/search/history/docs и уточнение у владельца, опытный администратор/аналитик с теми же logs/permissions/coverage и контекстом. Каталог/Backstage полезен для объявленного owner, но не заменяет проверку исторического purpose. Эксперт может адаптивно исследовать данные и обращаться к ответственному в рамках будущей задачи.",
+      "authored_idea": "Инструмент или corpus законченных legacy-change задач: от наблюдаемого использования и доступных записей перейти к проверенному контексту изменения — потребителям, назначению и ответственному. Гипотеза: явное разделение observed use и declared/confirmed purpose снижает ошибочные решения о ненужности/безопасности изменения. Источник не просит именно этот продукт; native investigation может покрывать всё.",
+      "independent_outcome_material": "Actual issue/docs, но нет конкретного oldSQL,usage dataset или независимо известного purpose/owner. Для whole проверки нужны dated requirements и независимые свидетельства назначения/ответственности/потребителей. Авторские задачи с заранее заданной историей допустимы. Creator,last editor,частый viewer и accountable owner различны; отсутствие logs не отсутствие использования.",
+      "cost_negative_native_enough": "Считать доступ/стоимость edition,подготовку/изучение logs,поиск docs,работу людей и актуализацию записей. Если native Insights+документация+owner answer дают нужный результат, отдельная система не нужна. Ошибочно назначенный owner по lastviewer или summary без источника — отрицательный исход."
+    }
+  ],
+  "actual_read_urls": [
+    "https://github.com/pytest-dev/pytest/issues/15412",
+    "https://docs.pytest.org/en/stable/contributing.html",
+    "https://github.com/metabase/metabase/issues/72507",
+    "https://www.metabase.com/docs/latest/usage-and-performance-tools/usage-analytics"
+  ],
+  "local_grounding": "186retained testing macro и173-original-goals BREADTH-LEGACY/062context перечитаны. Новая testing история и честный legacy revisit не новые families; выбор не ranking.",
+  "discovery_only_failed_routes": "Searchhits pytest13986,Metabase57718/66891/69395 иRedash2149 не выбраны/не развивались. Последний оказался installationmisfit. Новых failing HTTProutes не было; linkedfix/source/license chains не читались.",
+  "execution": "Только публичное чтение и этот JSON; no runtime/install/prototype/contact/private/shared/main edits. Finding/обещанныйrepair не whole completed repair, docs capture не execution. После finalrawзаморожен."
+}

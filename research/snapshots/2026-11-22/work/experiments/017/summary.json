@@ -1,0 +1,1012 @@
+{
+  "experiment": "EXP-017-RESOLVED-RELATION-IDENTITY",
+  "at": "2026-11-21T23:55:11.889838+00:00",
+  "actualAnalyzerLifecycle": {
+    "case_processes": 12,
+    "cases": 6,
+    "all_completed": true,
+    "all_changed": true,
+    "stock_capture_only": true,
+    "stock_wrong_bag": 1,
+    "patched_wrong_bag": 0,
+    "patched_bag_and_fullmetadata_equal": 6,
+    "initial_plan_and_fields_keys_parity": 6,
+    "all_SQLSTATE_success": "00000",
+    "variant_phase_savepoint_recoveries": 72,
+    "bag_savepoint_recoveries": 12,
+    "transactions_rolled_back": 12,
+    "actual_auto_representations": [
+      "enumeration"
+    ],
+    "unchanged_actual_requests": 25
+  },
+  "actualResults": [
+    {
+      "case": "R15",
+      "arm": "stock",
+      "raw": "experiments/017/raw/stock/R15.json",
+      "changed": true,
+      "emittedSQL": "SELECT l.id AS item_id\nFROM vkr007_15a.items AS l",
+      "bag_difference": 1,
+      "full_JDBCmetadata_equal": true,
+      "original_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 13,
+          "scopeId": 13,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 4,
+          "representation": "enumeration",
+          "elapsedMillis": 20.175724
+        },
+        {
+          "kind": "join_remove",
+          "nodeId": 11,
+          "scopeId": 13,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 0,
+          "representation": "enumeration",
+          "elapsedMillis": 0.628259
+        },
+        {
+          "kind": "outer_inner",
+          "nodeId": 11,
+          "scopeId": 13,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 0.962909
+        }
+      ],
+      "final_properties": [],
+      "initial_rules": [
+        {
+          "ruleId": "distinct-join",
+          "title": "DISTINCT \u043f\u043e\u0441\u043b\u0435 JOIN",
+          "pattern": "Aggregate \u2192 Project \u2192 [Filter] \u2192 Join",
+          "status": "UNSUPPORTED",
+          "explanation": "\u041d\u0443\u0436\u0435\u043d \u043e\u0434\u0438\u043d INNER JOIN \u0434\u0432\u0443\u0445 \u0440\u0430\u0437\u043d\u044b\u0445 \u0431\u0430\u0437\u043e\u0432\u044b\u0445 \u0442\u0430\u0431\u043b\u0438\u0446.",
+          "recommendation": "",
+          "matchedNodeIds": []
+        }
+      ],
+      "request_count": 3
+    },
+    {
+      "case": "R15",
+      "arm": "patched",
+      "raw": "experiments/017/raw/patched/R15.json",
+      "changed": true,
+      "emittedSQL": "SELECT DISTINCT l.id AS item_id\nFROM vkr007_15a.items AS l",
+      "bag_difference": 0,
+      "full_JDBCmetadata_equal": true,
+      "original_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 13,
+          "scopeId": 13,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 4,
+          "representation": "enumeration",
+          "elapsedMillis": 14.681523
+        },
+        {
+          "kind": "join_remove",
+          "nodeId": 11,
+          "scopeId": 13,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 0,
+          "representation": "enumeration",
+          "elapsedMillis": 0.644653
+        },
+        {
+          "kind": "outer_inner",
+          "nodeId": 11,
+          "scopeId": 13,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.013354
+        }
+      ],
+      "final_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 22,
+          "scopeId": 22,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 11.058844
+        }
+      ],
+      "initial_rules": [
+        {
+          "ruleId": "distinct-join",
+          "title": "DISTINCT \u043f\u043e\u0441\u043b\u0435 JOIN",
+          "pattern": "Aggregate \u2192 Project \u2192 [Filter] \u2192 Join",
+          "status": "UNSUPPORTED",
+          "explanation": "\u041d\u0443\u0436\u0435\u043d \u043e\u0434\u0438\u043d INNER JOIN \u0434\u0432\u0443\u0445 \u0440\u0430\u0437\u043d\u044b\u0445 \u0431\u0430\u0437\u043e\u0432\u044b\u0445 \u0442\u0430\u0431\u043b\u0438\u0446.",
+          "recommendation": "",
+          "matchedNodeIds": []
+        }
+      ],
+      "request_count": 2
+    },
+    {
+      "case": "C02",
+      "arm": "stock",
+      "raw": "experiments/017/raw/stock/C02.json",
+      "changed": true,
+      "emittedSQL": "SELECT DISTINCT l.id AS item_id\nFROM vkr017_c02a.items AS l",
+      "bag_difference": 0,
+      "full_JDBCmetadata_equal": true,
+      "original_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 13,
+          "scopeId": 13,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 4,
+          "representation": "enumeration",
+          "elapsedMillis": 16.074094
+        },
+        {
+          "kind": "join_remove",
+          "nodeId": 11,
+          "scopeId": 13,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 0,
+          "representation": "enumeration",
+          "elapsedMillis": 0.814537
+        },
+        {
+          "kind": "outer_inner",
+          "nodeId": 11,
+          "scopeId": 13,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.390537
+        }
+      ],
+      "final_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 22,
+          "scopeId": 22,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 10.996706
+        }
+      ],
+      "initial_rules": [
+        {
+          "ruleId": "distinct-join",
+          "title": "DISTINCT \u043f\u043e\u0441\u043b\u0435 JOIN",
+          "pattern": "Aggregate \u2192 Project \u2192 [Filter] \u2192 Join",
+          "status": "UNSUPPORTED",
+          "explanation": "\u041d\u0443\u0436\u0435\u043d \u043e\u0434\u0438\u043d INNER JOIN \u0434\u0432\u0443\u0445 \u0440\u0430\u0437\u043d\u044b\u0445 \u0431\u0430\u0437\u043e\u0432\u044b\u0445 \u0442\u0430\u0431\u043b\u0438\u0446.",
+          "recommendation": "",
+          "matchedNodeIds": []
+        }
+      ],
+      "request_count": 2
+    },
+    {
+      "case": "C02",
+      "arm": "patched",
+      "raw": "experiments/017/raw/patched/C02.json",
+      "changed": true,
+      "emittedSQL": "SELECT DISTINCT l.id AS item_id\nFROM vkr017_c02a.items AS l",
+      "bag_difference": 0,
+      "full_JDBCmetadata_equal": true,
+      "original_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 13,
+          "scopeId": 13,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 4,
+          "representation": "enumeration",
+          "elapsedMillis": 14.595236
+        },
+        {
+          "kind": "join_remove",
+          "nodeId": 11,
+          "scopeId": 13,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 0,
+          "representation": "enumeration",
+          "elapsedMillis": 0.619851
+        },
+        {
+          "kind": "outer_inner",
+          "nodeId": 11,
+          "scopeId": 13,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.014034
+        }
+      ],
+      "final_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 22,
+          "scopeId": 22,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 10.806485
+        }
+      ],
+      "initial_rules": [
+        {
+          "ruleId": "distinct-join",
+          "title": "DISTINCT \u043f\u043e\u0441\u043b\u0435 JOIN",
+          "pattern": "Aggregate \u2192 Project \u2192 [Filter] \u2192 Join",
+          "status": "UNSUPPORTED",
+          "explanation": "\u041d\u0443\u0436\u0435\u043d \u043e\u0434\u0438\u043d INNER JOIN \u0434\u0432\u0443\u0445 \u0440\u0430\u0437\u043d\u044b\u0445 \u0431\u0430\u0437\u043e\u0432\u044b\u0445 \u0442\u0430\u0431\u043b\u0438\u0446.",
+          "recommendation": "",
+          "matchedNodeIds": []
+        }
+      ],
+      "request_count": 2
+    },
+    {
+      "case": "S03",
+      "arm": "stock",
+      "raw": "experiments/017/raw/stock/S03.json",
+      "changed": true,
+      "emittedSQL": "SELECT l.id AS left_id, r.id AS right_id\nFROM vkr017_s03.nodes AS l\n  INNER JOIN vkr017_s03.nodes AS r ON l.parent_id = r.id",
+      "bag_difference": 0,
+      "full_JDBCmetadata_equal": true,
+      "original_rows": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 13,
+          "scopeId": 13,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 15.043718
+        }
+      ],
+      "final_properties": [],
+      "initial_rules": [
+        {
+          "ruleId": "distinct-join",
+          "title": "DISTINCT \u043f\u043e\u0441\u043b\u0435 JOIN",
+          "pattern": "Aggregate \u2192 Project \u2192 [Filter] \u2192 Join",
+          "status": "UNSUPPORTED",
+          "explanation": "\u041d\u0443\u0436\u0435\u043d \u043e\u0434\u0438\u043d INNER JOIN \u0434\u0432\u0443\u0445 \u0440\u0430\u0437\u043d\u044b\u0445 \u0431\u0430\u0437\u043e\u0432\u044b\u0445 \u0442\u0430\u0431\u043b\u0438\u0446.",
+          "recommendation": "",
+          "matchedNodeIds": []
+        },
+        {
+          "ruleId": "redundant-distinct",
+          "title": "\u0418\u0437\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0439 DISTINCT / GROUP BY",
+          "pattern": "Aggregate \u2192 \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u0432\u0445\u043e\u0434",
+          "status": "FOUND",
+          "explanation": "\u0412\u0445\u043e\u0434 \u0443\u0436\u0435 \u0443\u043d\u0438\u043a\u0430\u043b\u0435\u043d \u043f\u043e \u0432\u044b\u0432\u043e\u0434\u0438\u043c\u044b\u043c \u043a\u043e\u043b\u043e\u043d\u043a\u0430\u043c. \u041f\u043e\u0432\u0442\u043e\u0440\u043d\u043e\u0435 \u0443\u0441\u0442\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0434\u0443\u0431\u043b\u0438\u043a\u0430\u0442\u043e\u0432 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043c\u0435\u043d\u044f\u0435\u0442.",
+          "recommendation": "\u0423\u0434\u0430\u043b\u0438\u0442\u0435 \u0438\u0437\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0439 DISTINCT \u0438\u043b\u0438 GROUP BY \u0431\u0435\u0437 \u0430\u0433\u0440\u0435\u0433\u0430\u0442\u043d\u044b\u0445 \u0444\u0443\u043d\u043a\u0446\u0438\u0439.",
+          "matchedNodeIds": [
+            13,
+            12
+          ]
+        }
+      ],
+      "request_count": 2
+    },
+    {
+      "case": "S03",
+      "arm": "patched",
+      "raw": "experiments/017/raw/patched/S03.json",
+      "changed": true,
+      "emittedSQL": "SELECT l.id AS left_id, r.id AS right_id\nFROM vkr017_s03.nodes AS l\n  INNER JOIN vkr017_s03.nodes AS r ON l.parent_id = r.id",
+      "bag_difference": 0,
+      "full_JDBCmetadata_equal": true,
+      "original_rows": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 13,
+          "scopeId": 13,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 14.251031
+        }
+      ],
+      "final_properties": [],
+      "initial_rules": [
+        {
+          "ruleId": "distinct-join",
+          "title": "DISTINCT \u043f\u043e\u0441\u043b\u0435 JOIN",
+          "pattern": "Aggregate \u2192 Project \u2192 [Filter] \u2192 Join",
+          "status": "UNSUPPORTED",
+          "explanation": "\u041d\u0443\u0436\u0435\u043d \u043e\u0434\u0438\u043d INNER JOIN \u0434\u0432\u0443\u0445 \u0440\u0430\u0437\u043d\u044b\u0445 \u0431\u0430\u0437\u043e\u0432\u044b\u0445 \u0442\u0430\u0431\u043b\u0438\u0446.",
+          "recommendation": "",
+          "matchedNodeIds": []
+        },
+        {
+          "ruleId": "redundant-distinct",
+          "title": "\u0418\u0437\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0439 DISTINCT / GROUP BY",
+          "pattern": "Aggregate \u2192 \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u0432\u0445\u043e\u0434",
+          "status": "FOUND",
+          "explanation": "\u0412\u0445\u043e\u0434 \u0443\u0436\u0435 \u0443\u043d\u0438\u043a\u0430\u043b\u0435\u043d \u043f\u043e \u0432\u044b\u0432\u043e\u0434\u0438\u043c\u044b\u043c \u043a\u043e\u043b\u043e\u043d\u043a\u0430\u043c. \u041f\u043e\u0432\u0442\u043e\u0440\u043d\u043e\u0435 \u0443\u0441\u0442\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0434\u0443\u0431\u043b\u0438\u043a\u0430\u0442\u043e\u0432 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043c\u0435\u043d\u044f\u0435\u0442.",
+          "recommendation": "\u0423\u0434\u0430\u043b\u0438\u0442\u0435 \u0438\u0437\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0439 DISTINCT \u0438\u043b\u0438 GROUP BY \u0431\u0435\u0437 \u0430\u0433\u0440\u0435\u0433\u0430\u0442\u043d\u044b\u0445 \u0444\u0443\u043d\u043a\u0446\u0438\u0439.",
+          "matchedNodeIds": [
+            13,
+            12
+          ]
+        }
+      ],
+      "request_count": 2
+    },
+    {
+      "case": "U04",
+      "arm": "stock",
+      "raw": "experiments/017/raw/stock/U04.json",
+      "changed": true,
+      "emittedSQL": "SELECT l.id AS left_id, r.id AS right_id\nFROM vkr017_u04.nodes AS l\n  INNER JOIN nodes AS r ON l.parent_id = r.id",
+      "bag_difference": 0,
+      "full_JDBCmetadata_equal": true,
+      "original_rows": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 13,
+          "scopeId": 13,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 14.593402
+        }
+      ],
+      "final_properties": [],
+      "initial_rules": [
+        {
+          "ruleId": "distinct-join",
+          "title": "DISTINCT \u043f\u043e\u0441\u043b\u0435 JOIN",
+          "pattern": "Aggregate \u2192 Project \u2192 [Filter] \u2192 Join",
+          "status": "UNSUPPORTED",
+          "explanation": "\u0412 SELECT \u0434\u043e\u043f\u0443\u0441\u043a\u0430\u044e\u0442\u0441\u044f \u0434\u0435\u0442\u0435\u0440\u043c\u0438\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u0432\u044b\u0440\u0430\u0436\u0435\u043d\u0438\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u043e\u0442 \u043b\u0435\u0432\u043e\u0439 \u0442\u0430\u0431\u043b\u0438\u0446\u044b.",
+          "recommendation": "",
+          "matchedNodeIds": []
+        },
+        {
+          "ruleId": "redundant-distinct",
+          "title": "\u0418\u0437\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0439 DISTINCT / GROUP BY",
+          "pattern": "Aggregate \u2192 \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u0432\u0445\u043e\u0434",
+          "status": "FOUND",
+          "explanation": "\u0412\u0445\u043e\u0434 \u0443\u0436\u0435 \u0443\u043d\u0438\u043a\u0430\u043b\u0435\u043d \u043f\u043e \u0432\u044b\u0432\u043e\u0434\u0438\u043c\u044b\u043c \u043a\u043e\u043b\u043e\u043d\u043a\u0430\u043c. \u041f\u043e\u0432\u0442\u043e\u0440\u043d\u043e\u0435 \u0443\u0441\u0442\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0434\u0443\u0431\u043b\u0438\u043a\u0430\u0442\u043e\u0432 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043c\u0435\u043d\u044f\u0435\u0442.",
+          "recommendation": "\u0423\u0434\u0430\u043b\u0438\u0442\u0435 \u0438\u0437\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0439 DISTINCT \u0438\u043b\u0438 GROUP BY \u0431\u0435\u0437 \u0430\u0433\u0440\u0435\u0433\u0430\u0442\u043d\u044b\u0445 \u0444\u0443\u043d\u043a\u0446\u0438\u0439.",
+          "matchedNodeIds": [
+            13,
+            12
+          ]
+        }
+      ],
+      "request_count": 2
+    },
+    {
+      "case": "U04",
+      "arm": "patched",
+      "raw": "experiments/017/raw/patched/U04.json",
+      "changed": true,
+      "emittedSQL": "SELECT l.id AS left_id, r.id AS right_id\nFROM vkr017_u04.nodes AS l\n  INNER JOIN nodes AS r ON l.parent_id = r.id",
+      "bag_difference": 0,
+      "full_JDBCmetadata_equal": true,
+      "original_rows": [
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 13,
+          "scopeId": 13,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 14.315692
+        }
+      ],
+      "final_properties": [],
+      "initial_rules": [
+        {
+          "ruleId": "distinct-join",
+          "title": "DISTINCT \u043f\u043e\u0441\u043b\u0435 JOIN",
+          "pattern": "Aggregate \u2192 Project \u2192 [Filter] \u2192 Join",
+          "status": "UNSUPPORTED",
+          "explanation": "\u0412 SELECT \u0434\u043e\u043f\u0443\u0441\u043a\u0430\u044e\u0442\u0441\u044f \u0434\u0435\u0442\u0435\u0440\u043c\u0438\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u0432\u044b\u0440\u0430\u0436\u0435\u043d\u0438\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u043e\u0442 \u043b\u0435\u0432\u043e\u0439 \u0442\u0430\u0431\u043b\u0438\u0446\u044b.",
+          "recommendation": "",
+          "matchedNodeIds": []
+        },
+        {
+          "ruleId": "redundant-distinct",
+          "title": "\u0418\u0437\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0439 DISTINCT / GROUP BY",
+          "pattern": "Aggregate \u2192 \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u0432\u0445\u043e\u0434",
+          "status": "FOUND",
+          "explanation": "\u0412\u0445\u043e\u0434 \u0443\u0436\u0435 \u0443\u043d\u0438\u043a\u0430\u043b\u0435\u043d \u043f\u043e \u0432\u044b\u0432\u043e\u0434\u0438\u043c\u044b\u043c \u043a\u043e\u043b\u043e\u043d\u043a\u0430\u043c. \u041f\u043e\u0432\u0442\u043e\u0440\u043d\u043e\u0435 \u0443\u0441\u0442\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0434\u0443\u0431\u043b\u0438\u043a\u0430\u0442\u043e\u0432 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043c\u0435\u043d\u044f\u0435\u0442.",
+          "recommendation": "\u0423\u0434\u0430\u043b\u0438\u0442\u0435 \u0438\u0437\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0439 DISTINCT \u0438\u043b\u0438 GROUP BY \u0431\u0435\u0437 \u0430\u0433\u0440\u0435\u0433\u0430\u0442\u043d\u044b\u0445 \u0444\u0443\u043d\u043a\u0446\u0438\u0439.",
+          "matchedNodeIds": [
+            13,
+            12
+          ]
+        }
+      ],
+      "request_count": 2
+    },
+    {
+      "case": "D05",
+      "arm": "stock",
+      "raw": "experiments/017/raw/stock/D05.json",
+      "changed": true,
+      "emittedSQL": "SELECT DISTINCT l.id AS item_id\nFROM \"vkr017.q\".t AS l",
+      "bag_difference": 0,
+      "full_JDBCmetadata_equal": true,
+      "original_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 13,
+          "scopeId": 13,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 4,
+          "representation": "enumeration",
+          "elapsedMillis": 14.692562
+        },
+        {
+          "kind": "join_remove",
+          "nodeId": 11,
+          "scopeId": 13,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 0,
+          "representation": "enumeration",
+          "elapsedMillis": 0.655273
+        },
+        {
+          "kind": "outer_inner",
+          "nodeId": 11,
+          "scopeId": 13,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.094645
+        }
+      ],
+      "final_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 22,
+          "scopeId": 22,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 12.201667
+        }
+      ],
+      "initial_rules": [
+        {
+          "ruleId": "distinct-join",
+          "title": "DISTINCT \u043f\u043e\u0441\u043b\u0435 JOIN",
+          "pattern": "Aggregate \u2192 Project \u2192 [Filter] \u2192 Join",
+          "status": "UNSUPPORTED",
+          "explanation": "\u041d\u0443\u0436\u0435\u043d \u043e\u0434\u0438\u043d INNER JOIN \u0434\u0432\u0443\u0445 \u0440\u0430\u0437\u043d\u044b\u0445 \u0431\u0430\u0437\u043e\u0432\u044b\u0445 \u0442\u0430\u0431\u043b\u0438\u0446.",
+          "recommendation": "",
+          "matchedNodeIds": []
+        }
+      ],
+      "request_count": 2
+    },
+    {
+      "case": "D05",
+      "arm": "patched",
+      "raw": "experiments/017/raw/patched/D05.json",
+      "changed": true,
+      "emittedSQL": "SELECT DISTINCT l.id AS item_id\nFROM \"vkr017.q\".t AS l",
+      "bag_difference": 0,
+      "full_JDBCmetadata_equal": true,
+      "original_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 13,
+          "scopeId": 13,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 4,
+          "representation": "enumeration",
+          "elapsedMillis": 14.759985
+        },
+        {
+          "kind": "join_remove",
+          "nodeId": 11,
+          "scopeId": 13,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 0,
+          "representation": "enumeration",
+          "elapsedMillis": 0.68202
+        },
+        {
+          "kind": "outer_inner",
+          "nodeId": 11,
+          "scopeId": 13,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.027534
+        }
+      ],
+      "final_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 22,
+          "scopeId": 22,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 10.738407
+        }
+      ],
+      "initial_rules": [
+        {
+          "ruleId": "distinct-join",
+          "title": "DISTINCT \u043f\u043e\u0441\u043b\u0435 JOIN",
+          "pattern": "Aggregate \u2192 Project \u2192 [Filter] \u2192 Join",
+          "status": "UNSUPPORTED",
+          "explanation": "\u041d\u0443\u0436\u0435\u043d \u043e\u0434\u0438\u043d INNER JOIN \u0434\u0432\u0443\u0445 \u0440\u0430\u0437\u043d\u044b\u0445 \u0431\u0430\u0437\u043e\u0432\u044b\u0445 \u0442\u0430\u0431\u043b\u0438\u0446.",
+          "recommendation": "",
+          "matchedNodeIds": []
+        }
+      ],
+      "request_count": 2
+    },
+    {
+      "case": "P06",
+      "arm": "stock",
+      "raw": "experiments/017/raw/stock/P06.json",
+      "changed": true,
+      "emittedSQL": "SELECT n.id AS item_id\nFROM vkr017_p06.records AS n\nWHERE n.id >= 1",
+      "bag_difference": 0,
+      "full_JDBCmetadata_equal": true,
+      "original_rows": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 12.362333
+        },
+        {
+          "kind": "empty",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.316834
+        }
+      ],
+      "final_properties": [
+        {
+          "kind": "empty",
+          "nodeId": 17,
+          "scopeId": 17,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 11.03662
+        }
+      ],
+      "initial_rules": [
+        {
+          "ruleId": "distinct-join",
+          "title": "DISTINCT \u043f\u043e\u0441\u043b\u0435 JOIN",
+          "pattern": "Aggregate \u2192 Project \u2192 [Filter] \u2192 Join",
+          "status": "UNSUPPORTED",
+          "explanation": "\u0414\u043b\u044f \u044d\u0442\u043e\u0433\u043e \u043f\u0440\u0430\u0432\u0438\u043b\u0430 \u043d\u0443\u0436\u0435\u043d \u043e\u0434\u0438\u043d INNER JOIN \u0431\u0430\u0437\u043e\u0432\u044b\u0445 \u0442\u0430\u0431\u043b\u0438\u0446 \u0441 \u0443\u0441\u043b\u043e\u0432\u0438\u0435\u043c ON.",
+          "recommendation": "",
+          "matchedNodeIds": []
+        },
+        {
+          "ruleId": "redundant-distinct",
+          "title": "\u0418\u0437\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0439 DISTINCT / GROUP BY",
+          "pattern": "Aggregate \u2192 \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u0432\u0445\u043e\u0434",
+          "status": "FOUND",
+          "explanation": "\u0412\u0445\u043e\u0434 \u0443\u0436\u0435 \u0443\u043d\u0438\u043a\u0430\u043b\u0435\u043d \u043f\u043e \u0432\u044b\u0432\u043e\u0434\u0438\u043c\u044b\u043c \u043a\u043e\u043b\u043e\u043d\u043a\u0430\u043c. \u041f\u043e\u0432\u0442\u043e\u0440\u043d\u043e\u0435 \u0443\u0441\u0442\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0434\u0443\u0431\u043b\u0438\u043a\u0430\u0442\u043e\u0432 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043c\u0435\u043d\u044f\u0435\u0442.",
+          "recommendation": "\u0423\u0434\u0430\u043b\u0438\u0442\u0435 \u0438\u0437\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0439 DISTINCT \u0438\u043b\u0438 GROUP BY \u0431\u0435\u0437 \u0430\u0433\u0440\u0435\u0433\u0430\u0442\u043d\u044b\u0445 \u0444\u0443\u043d\u043a\u0446\u0438\u0439.",
+          "matchedNodeIds": [
+            10,
+            9
+          ]
+        }
+      ],
+      "request_count": 2
+    },
+    {
+      "case": "P06",
+      "arm": "patched",
+      "raw": "experiments/017/raw/patched/P06.json",
+      "changed": true,
+      "emittedSQL": "SELECT n.id AS item_id\nFROM vkr017_p06.records AS n\nWHERE n.id >= 1",
+      "bag_difference": 0,
+      "full_JDBCmetadata_equal": true,
+      "original_rows": [
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 11.087116
+        },
+        {
+          "kind": "empty",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.19576
+        }
+      ],
+      "final_properties": [
+        {
+          "kind": "empty",
+          "nodeId": 17,
+          "scopeId": 17,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 10.443718
+        }
+      ],
+      "initial_rules": [
+        {
+          "ruleId": "distinct-join",
+          "title": "DISTINCT \u043f\u043e\u0441\u043b\u0435 JOIN",
+          "pattern": "Aggregate \u2192 Project \u2192 [Filter] \u2192 Join",
+          "status": "UNSUPPORTED",
+          "explanation": "\u0414\u043b\u044f \u044d\u0442\u043e\u0433\u043e \u043f\u0440\u0430\u0432\u0438\u043b\u0430 \u043d\u0443\u0436\u0435\u043d \u043e\u0434\u0438\u043d INNER JOIN \u0431\u0430\u0437\u043e\u0432\u044b\u0445 \u0442\u0430\u0431\u043b\u0438\u0446 \u0441 \u0443\u0441\u043b\u043e\u0432\u0438\u0435\u043c ON.",
+          "recommendation": "",
+          "matchedNodeIds": []
+        },
+        {
+          "ruleId": "redundant-distinct",
+          "title": "\u0418\u0437\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0439 DISTINCT / GROUP BY",
+          "pattern": "Aggregate \u2192 \u0443\u043d\u0438\u043a\u0430\u043b\u044c\u043d\u044b\u0439 \u0432\u0445\u043e\u0434",
+          "status": "FOUND",
+          "explanation": "\u0412\u0445\u043e\u0434 \u0443\u0436\u0435 \u0443\u043d\u0438\u043a\u0430\u043b\u0435\u043d \u043f\u043e \u0432\u044b\u0432\u043e\u0434\u0438\u043c\u044b\u043c \u043a\u043e\u043b\u043e\u043d\u043a\u0430\u043c. \u041f\u043e\u0432\u0442\u043e\u0440\u043d\u043e\u0435 \u0443\u0441\u0442\u0440\u0430\u043d\u0435\u043d\u0438\u0435 \u0434\u0443\u0431\u043b\u0438\u043a\u0430\u0442\u043e\u0432 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0435 \u043c\u0435\u043d\u044f\u0435\u0442.",
+          "recommendation": "\u0423\u0434\u0430\u043b\u0438\u0442\u0435 \u0438\u0437\u0431\u044b\u0442\u043e\u0447\u043d\u044b\u0439 DISTINCT \u0438\u043b\u0438 GROUP BY \u0431\u0435\u0437 \u0430\u0433\u0440\u0435\u0433\u0430\u0442\u043d\u044b\u0445 \u0444\u0443\u043d\u043a\u0446\u0438\u0439.",
+          "matchedNodeIds": [
+            10,
+            9
+          ]
+        }
+      ],
+      "request_count": 2
+    }
+  ],
+  "separateDirectEvidence": {
+    "forced_worker_replays": 24,
+    "selfjoin_invariant_records": 8,
+    "SAT_UNSAT_checks": 16,
+    "fault_control_replays": 6,
+    "fault_target_UNSUPPORTED_count": 18
+  },
+  "integrity": {
+    "corpus_frozen_hash_ok": true,
+    "exact008R15_dictionary_unchanged": true,
+    "source_and_harness_freeze_ok": true,
+    "original_git_clean": true
+  },
+  "cleanup": {
+    "scratch_dir": "/tmp/vkr017-pg.FUybVT",
+    "scratch_exists": false,
+    "listen_address": "127.0.0.1",
+    "port": 55573,
+    "task_exit_code": 0,
+    "pg_ctl_after_stop_exit": 3,
+    "expected_stopped_exit": 3,
+    "port_connect_ex": 111,
+    "container_inspect_exit": 1,
+    "container_absent": true,
+    "direct_container_inspect_exit": 1,
+    "direct_container_absent": true
+  },
+  "limitations": [
+    "directed knownregression+controls not independent benchmark",
+    "stock instrumentation dumps actualrequests only",
+    "workerJSON validator scoped to producer outputs and frozen faultforms;not complete arbitraryJSON validation",
+    "singleconnection loader binding not catalogsnapshot coherence or later execution lifetime",
+    "base-present selfjoin constraints,not all guardedDAG presence combinations",
+    "006/012/016fixes not combined;not productrelease;UI untested"
+  ]
+}

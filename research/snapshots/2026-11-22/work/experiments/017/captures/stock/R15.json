@@ -1,0 +1,404 @@
+{
+  "experiment" : "EXP-017-RESOLVED-RELATION-IDENTITY",
+  "case" : "R15",
+  "arm" : "stock",
+  "query" : "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l LEFT JOIN vkr007_15b.items r ON l.id=r.id",
+  "server" : [ {
+    "data_directory" : "/tmp/vkr017-pg.FUybVT/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "55573",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+  } ],
+  "jdbcDriverVersion" : "42.7.8",
+  "setupStatus" : "success",
+  "original" : {
+    "plainExplain" : {
+      "sql" : "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l LEFT JOIN vkr007_15b.items r ON l.id=r.id",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Aggregate",
+          "Strategy" : "Hashed",
+          "Partial Mode" : "Simple",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Startup Cost" : 41.88,
+          "Total Cost" : 43.88,
+          "Plan Rows" : 200,
+          "Plan Width" : 4,
+          "Disabled" : false,
+          "Output" : [ "l.id" ],
+          "Group Key" : [ "l.id" ],
+          "Planned Partitions" : 0,
+          "Plans" : [ {
+            "Node Type" : "Seq Scan",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Relation Name" : "items",
+            "Schema" : "vkr007_15a",
+            "Alias" : "l",
+            "Startup Cost" : 0.0,
+            "Total Cost" : 35.5,
+            "Plan Rows" : 2550,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "l.id" ]
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l LEFT JOIN vkr007_15b.items r ON l.id=r.id",
+      "observedPhase" : "select_execute_or_fetch",
+      "result" : {
+        "metadata" : [ {
+          "label" : "item_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        } ],
+        "nullCountsByColumn" : [ 0 ],
+        "rows" : [ [ 2 ], [ 1 ] ],
+        "rowCount" : 2
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "loadedMetadata" : [ {
+    "schema" : "vkr007_15a",
+    "table" : "items",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "id",
+      "attnotnull" : true
+    } ],
+    "constraints" : [ {
+      "oid" : 16389,
+      "conname" : "items_id_not_null",
+      "contype" : "n",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false
+    } ],
+    "loaded" : true,
+    "fields" : [ {
+      "nullable" : false,
+      "type" : "INTEGER NOT NULL",
+      "name" : "id"
+    } ],
+    "keys" : [ ],
+    "binding" : {
+      "status" : "stock_no_binding_extension"
+    }
+  }, {
+    "schema" : "vkr007_15b",
+    "table" : "items",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "id",
+      "attnotnull" : true
+    } ],
+    "constraints" : [ {
+      "oid" : 16393,
+      "conname" : "items_id_not_null",
+      "contype" : "n",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false
+    }, {
+      "oid" : 16395,
+      "conname" : "items_pkey",
+      "contype" : "p",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false
+    } ],
+    "loaded" : true,
+    "fields" : [ {
+      "nullable" : false,
+      "type" : "INTEGER NOT NULL",
+      "name" : "id"
+    } ],
+    "keys" : [ [ 0 ] ],
+    "binding" : {
+      "status" : "stock_no_binding_extension"
+    }
+  } ],
+  "loaderStatus" : "success",
+  "initialRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Нужен один INNER JOIN двух разных базовых таблиц.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "initialProperties" : [ {
+    "kind" : "distinct",
+    "nodeId" : 13,
+    "scopeId" : 13,
+    "status" : "PROVED",
+    "reason" : "",
+    "obligations" : 4,
+    "representation" : "enumeration",
+    "elapsedMillis" : 20.175724
+  }, {
+    "kind" : "join_remove",
+    "nodeId" : 11,
+    "scopeId" : 13,
+    "status" : "PROVED",
+    "reason" : "",
+    "obligations" : 0,
+    "representation" : "enumeration",
+    "elapsedMillis" : 0.628259
+  }, {
+    "kind" : "outer_inner",
+    "nodeId" : 11,
+    "scopeId" : 13,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 0.962909
+  } ],
+  "initialPlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(item_id=[$0])\n    LogicalJoin(condition=[=($0, $1)], joinType=[left])\n      LogicalTableScan(table=[[vkr007_15a, items]])\n      LogicalTableScan(table=[[vkr007_15b, items]])\n",
+  "initialTree" : {
+    "id" : 13,
+    "type" : "LogicalAggregate",
+    "attributes" : {
+      "group" : "{0}"
+    },
+    "fields" : [ "item_id: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 12,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "item_id" : "$0"
+      },
+      "fields" : [ "item_id: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 11,
+        "type" : "LogicalJoin",
+        "attributes" : {
+          "condition" : "=($0, $1)",
+          "joinType" : "left"
+        },
+        "fields" : [ "id: INTEGER NOT NULL", "id0: INTEGER" ],
+        "inputs" : [ {
+          "id" : 9,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr007_15a, items]"
+          },
+          "fields" : [ "id: INTEGER NOT NULL" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        }, {
+          "id" : 10,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr007_15b, items]"
+          },
+          "fields" : [ "id: INTEGER NOT NULL" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "finalRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "NOT_FOUND",
+    "explanation" : "",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "finalProperties" : [ ],
+  "finalPlan" : "LogicalProject(item_id=[$0])\n  LogicalTableScan(table=[[vkr007_15a, items]])\n",
+  "finalTree" : {
+    "id" : 30,
+    "type" : "LogicalProject",
+    "attributes" : {
+      "item_id" : "$0"
+    },
+    "fields" : [ "item_id: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 29,
+      "type" : "LogicalTableScan",
+      "attributes" : {
+        "table" : "[vkr007_15a, items]"
+      },
+      "fields" : [ "id: INTEGER NOT NULL" ],
+      "inputs" : [ ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "changed" : true,
+  "emittedSql" : "SELECT l.id AS item_id\nFROM vkr007_15a.items AS l",
+  "analyzerStatus" : "success",
+  "actualEmitted" : {
+    "plainExplain" : {
+      "sql" : "SELECT l.id AS item_id\nFROM vkr007_15a.items AS l",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Seq Scan",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Relation Name" : "items",
+          "Schema" : "vkr007_15a",
+          "Alias" : "l",
+          "Startup Cost" : 0.0,
+          "Total Cost" : 35.5,
+          "Plan Rows" : 2550,
+          "Plan Width" : 4,
+          "Disabled" : false,
+          "Output" : [ "id" ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT l.id AS item_id\nFROM vkr007_15a.items AS l",
+      "observedPhase" : "select_execute_or_fetch",
+      "result" : {
+        "metadata" : [ {
+          "label" : "item_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        } ],
+        "nullCountsByColumn" : [ 0 ],
+        "rows" : [ [ 1 ], [ 1 ], [ 2 ] ],
+        "rowCount" : 3
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "authoredReferenceSql" : "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l",
+  "authoredReference" : {
+    "plainExplain" : {
+      "sql" : "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Aggregate",
+          "Strategy" : "Hashed",
+          "Partial Mode" : "Simple",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Startup Cost" : 41.88,
+          "Total Cost" : 43.88,
+          "Plan Rows" : 200,
+          "Plan Width" : 4,
+          "Disabled" : false,
+          "Output" : [ "id" ],
+          "Group Key" : [ "l.id" ],
+          "Planned Partitions" : 0,
+          "Plans" : [ {
+            "Node Type" : "Seq Scan",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Relation Name" : "items",
+            "Schema" : "vkr007_15a",
+            "Alias" : "l",
+            "Startup Cost" : 0.0,
+            "Total Cost" : 35.5,
+            "Plan Rows" : 2550,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "id" ]
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l",
+      "observedPhase" : "select_execute_or_fetch",
+      "result" : {
+        "metadata" : [ {
+          "label" : "item_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        } ],
+        "nullCountsByColumn" : [ 0 ],
+        "rows" : [ [ 2 ], [ 1 ] ],
+        "rowCount" : 2
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "bagOracle" : {
+    "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l LEFT JOIN vkr007_15b.items r ON l.id=r.id) EXCEPT ALL (SELECT l.id AS item_id\nFROM vkr007_15a.items AS l)) UNION ALL ((SELECT l.id AS item_id\nFROM vkr007_15a.items AS l) EXCEPT ALL (SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l LEFT JOIN vkr007_15b.items r ON l.id=r.id))) difference",
+    "observedPhase" : "select_execute_or_fetch",
+    "result" : {
+      "metadata" : [ {
+        "label" : "differences",
+        "jdbcType" : -5,
+        "typeName" : "int8",
+        "precision" : 19,
+        "scale" : 0,
+        "nullable" : 2
+      } ],
+      "nullCountsByColumn" : [ 0 ],
+      "rows" : [ [ 1 ] ],
+      "rowCount" : 1
+    },
+    "status" : "success",
+    "sqlstate" : "00000",
+    "savepointRestored" : true,
+    "connectionAliveAfterRestore" : [ {
+      "alive" : 1
+    } ]
+  },
+  "captureStatus" : "completed",
+  "transactionRolledBack" : true
+}

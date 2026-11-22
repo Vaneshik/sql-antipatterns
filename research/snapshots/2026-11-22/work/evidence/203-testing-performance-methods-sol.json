@@ -1,0 +1,79 @@
+{
+  "id": "203-TESTING-PERFORMANCE-METHODS-SOL",
+  "status": "final/frozen",
+  "title": "Два разных метода: находить ошибки в stateful протоколах и распределять ресурсы приложения",
+  "dedup": {
+    "scope": "rg по evidence/*.json: точные названия, ChatAFL, Ursa и canonical URL; попаданий до записи не найдено. Это не полный аудит всей библиографии или доказательство первого локального упоминания.",
+    "freshness": "Обе работы2024, даты подтверждены в самих PDF. Свежесть относительно карточки не равна научной новизне."
+  },
+  "cards": [
+    {
+      "id": "M203-CHATAFL-STATEFUL-BUG-DISCOVERY",
+      "job": "Разработчик сетевого сервера хочет получить воспроизводимые ошибки, до которых обычные мутации не доходят из-за структуры и порядка сообщений.",
+      "possible_artifact": "Законченная кампания stateful fuzzing: seed corpus, работающий harness/reset, воспроизводимые сообщения сбоя и разобранные причины. Это поиск ошибок, не очередность review или тестов.",
+      "primary": {
+        "title": "Large Language Model guided Protocol Fuzzing",
+        "venue_year": "NDSS2024, 26 February–1 March2024",
+        "url": "https://mboehme.github.io/paper/NDSS24-chatafl.pdf",
+        "read_scope": "PDF p0 metadata; §IV выбранные body556–681,766–825,850–951; §V962–1019; §VI selected1025–1055,1091–1111 и1153–1203. Не full paper/appendix/artifact audit."
+      },
+      "method_and_evidence": "ChatAFL расширяет AFLNet: извлекает грамматики через few-shot prompting и согласование ответов, структурно мутирует сообщения, дополняет seeds и спрашивает следующие сообщения при coverage plateau. Grammatical keywords отделены от изменяемых значений. Авторы изучили шесть text-protocol implementations, десять24h повторов; сравнили AFLNet/NSFuzz-v, coverage и ASAN crash replay. В выбранном ablation показан различный вклад компонентов; богатые seeds уменьшают пользу дополнения. Response-code states не являются полным истинным автоматом. Это авторские результаты, не наши gains.",
+      "whole_ready_same_info": "Полный ChatAFL либо AFLNet/NSFuzz с качественными seeds, ручной грамматикой, reset/replay и security-testing экспертом. Эксперт имеет те же спецификации, бюджет и среды, может менять grammar и seeds адаптивно; не сравнивать с намеренно плохими случайными байтами.",
+      "own_conditional_operation": {
+        "donors": [
+          "ChatAFL structure/state exploration",
+          "evidence/084-incremental-dependency-method.json: явное разделение стабильной структуры и изменяемых частей вычисления, только концептуальный перенос"
+        ],
+        "input": "Несколько версий реализации одного протокола, существующий corpus, явные допустимые compatibility differences и воспроизводимые crash oracles.",
+        "changed_action": "Не просто дополнять corpus: превращать успешные достигшие глубокого состояния последовательности в параметризованные сценарии обновления сервера, повторно связывая session-dependent значения в каждой версии; искать расхождения и failures после version transition.",
+        "output": "Пригодный regression corpus для обновления stateful сервера, с воспроизводимым переходом и конкретным наблюдаемым дефектом.",
+        "delta_status": "Это авторская условная смена job с exploration одной версии на сопровождение версий. Параметризованный protocol testing/differential fuzzing уже известны; данная связка не заявлена новым методом. Заимствование incremental representation не означает готовую безопасную переиспользуемость session state.",
+        "falsifier": "Если готовый экспертный differential/protocol harness строит тот же устойчивый corpus с меньшей полной ценой либо адаптация дает только законные version differences, самостоятельная польза отсутствует."
+      },
+      "outcome_material_feasibility": "Независимый oracle: reproducible crash/sanitizer defect или заранее заданное запрещенное различие, не LLM мнение и не coverage сама по себе. Paper указывает ProfuzzBench и версии subjects; artifact route advertised, здесь не проверялся. Одному человеку реалистичен ограниченный набор локальных серверов и версий, но сборка/reset/triage, модельные вызовы, nondeterminism и replay могут доминировать. Безопасные изолированные будущие испытания отдельно; сейчас ничего не запускалось.",
+      "overlap": "Старые structured-input fuzzing157/158 и network breadth154: REVISIT problem family, новый прочитанный конкретный donor. Не SQL/replica/layout follow-up."
+    },
+    {
+      "id": "M203-URSA-MICROSERVICE-RESOURCE-ALLOCATION",
+      "job": "Backend/platform инженер должен выделять replicas разным сервисам так, чтобы целое приложение обслуживало разные классы запросов в заданные сроки при меньших ресурсах.",
+      "possible_artifact": "Работающая конфигурация ресурсного управления и воспроизводимое сравнение нескольких приложений/смесей запросов с полными затратами, а не один быстрый endpoint.",
+      "primary": {
+        "title": "Ursa: Lightweight Resource Management for Cloud-Native Microservices",
+        "venue_year": "IEEE HPCA2024, подтверждено первой страницей",
+        "url": "https://people.csail.mit.edu/delimitrou/papers/2024.hpca.ursa.pdf",
+        "read_scope": "PDF p0 metadata/introduction; §IV selected341–348; limitations681–690; profiling/design691–792; evaluation941–1050,1059–1119,1166–1170. Не весь model derivation/results и не artifact audit."
+      },
+      "method_and_evidence": "Ursa профилирует сервисы по отдельности до backpressure/SLA границы, затем MIP связывает end-to-end требования с per-service thresholds; Kubernetes меняет replicas. Требуются topology, request paths и latency targets. Reprofile обновленных сервисов уже предусмотрен. Авторы исследуют три Dapr приложения с RPC/MQ, классы/приоритеты, Poisson load на восьми машинах; сравнивают Sinan/Firm и autoscaling, включая ручную настройку. Выбранный evaluation сравнивает exploration и model accuracy. Dynamic paths/failure constraints в прочитанном месте обозначены future work. Независимость сервисов условна, не универсальна; авторский результат не наш выигрыш.",
+      "whole_ready_same_info": "Полный Ursa либо хорошо настроенные native Kubernetes/autoscaling средства и adaptive performance эксперт; также paper Sinan/Firm whole approaches с равными workload/topology/SLA фактами. Нельзя объявить baseline только default CPU threshold или не учитывать предварительное профилирование.",
+      "own_conditional_operation": {
+        "donors": [
+          "Ursa class/priority resource representation и ограниченное profiling",
+          "evidence/175-workload-scenarios-sol.json: whole workload outcome вместо локального ускорения"
+        ],
+        "input": "Потоки разных классов запросов, допустимые способы разнесения worker pools и independently supplied latency/completion requirements.",
+        "changed_action": "Сравнивать не только число replicas в существующей topology, но и допустимое разнесение конфликтующих классов по отдельным worker pools, затем выбирать целую deployment configuration с учетом duplication/queue overhead.",
+        "output": "Применимая схема исполнения приложения: какие классы разделены, где общие workers, какие replica thresholds используются, и измеренный компромисс всего workload.",
+        "delta_status": "Условная операция меняет структуру исполнения, а не только thresholds. Workload isolation и совместное placement/allocation уже известны; отсутствие такой операции в выбранных разделах Ursa не доказывает gap. Возможен инженерный/эмпирический вклад без нового scheduler.",
+        "falsifier": "Если native pools+эксперт с теми же требованиями выбирают тот же результат дешевле либо isolation overhead съедает выгоду без нарушения требований, добавочный механизм не нужен."
+      },
+      "outcome_material_feasibility": "Раздельно проверять правильность и completion прикладных операций, latency distributions каждого класса, ресурсы и полную стоимость profiling/reconfiguration. Paper дает конкретные приложения/setup, доступность runnable artifact здесь не проверена. Одному человеку реалистичен ограниченный application stack и несколько существенно разных mixes; воспроизведение масштаба авторов не обещается. Инструментирование, solver, tracing, warmup и ошибки profiling входят в цену; ранняя остановка exploration не означает отсутствие SLA violations.",
+      "overlap": "Autothrottle161 и whole-resource119/120/194 уже известны; это другой прочитанный analytical-model donor, не новая задача resource management. Не объявлять selective reprofile нашей идеей."
+    }
+  ],
+  "actual_read_urls": [
+    "https://mboehme.github.io/paper/NDSS24-chatafl.pdf",
+    "https://people.csail.mit.edu/delimitrou/papers/2024.hpca.ursa.pdf"
+  ],
+  "discovery_only": [
+    "USENIX2024 technical-session search results",
+    "OSDI2024 Kumar resource-allocation paper search result",
+    "Autothrottle search result: known donor, не открыт в этом цикле"
+  ],
+  "execution": {
+    "runtime": false,
+    "install": false,
+    "provider_calls": false,
+    "shared_edits": false
+  },
+  "boundaries": "Две авторские возможности — непроверенные hypotheses. Новизна, human benefit и собственные performance/security gains не установлены. Текущий SQL plugin не становится protocol fuzzer или resource controller от наличия этих карточек."
+}

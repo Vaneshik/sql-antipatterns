@@ -1,0 +1,61 @@
+{
+  "id": "079-RESEARCH-WORK-BREADTH",
+  "date_utc": "2026-11-22T05:30:45.098483+00:00",
+  "scope": "Три разные задачи исследовательской работы. Без реализации, запуска, новых корпусов и выбора победителя.",
+  "dedup": "Прочитаны078 и старая карта. Поиск ASReview/scite/ResearchRabbit в evidence/reports не дал прежних подробных карточек; это не доказательство новизны. LLooM078 создаёт категории, здесь критерии отбора уже заданы. Claim ledger и широкий поиск методов — явные пересечения.",
+  "cards": [
+    {
+      "id": "SCREEN",
+      "title": "Отбор публикаций для обновляемого обзора",
+      "job": "Применить заранее заданные inclusion/exclusion criteria к очереди названий и аннотаций и сохранить причины решений.",
+      "source": {
+        "url": "https://asreview.readthedocs.io/en/stable/lab/about.html",
+        "status": "Текущая официальная документация ASReview LAB; заголовок3.0.8, banner ещё2.0. Установленная версия не проверена.",
+        "read_scope": "Строки41–89,114–149: active learning, workflow, labels/prior knowledge, project export.",
+        "mechanism": "Модель ранжирует вероятно релевантные записи, человек задаёт метки; цикл обучения повторяется. Project сохраняет dataset/model/labels, предусмотрены validation reviews и simulation на размеченных данных.",
+        "limit": "Ранжирование и выбранный stopping criterion не доказывают полноту обзора. Living-review обновление не проверено как отдельная функция."
+      },
+      "ready_baseline": "ASReview с теми же критериями и метками, export проекта и ручной checklist. Active learning уже готов, новый алгоритм не предлагается.",
+      "transfer": "Для research assistant — отдельная очередь решений о включении источника. Возможная адаптация: при изменении scope показать решения, требующие пересмотра, сохранив старые причины.",
+      "authored_rq": "Снижает ли явный пересмотр решений после изменения критериев число scope-inconsistent inclusions по сравнению с native ASReview и той же ручной историей критериев? Это гипотеза, не подтверждённый спрос.",
+      "distinct_output_overlap": "Результат — включённый набор и причины исключений, а не summary или новая codebook LLooM. Пересечение с active review budgeting известно.",
+      "falsifier_gaps": "Если export и ручная история дают те же решения с теми же усилиями, достаточно reuse. Нужны реальные изменения scope и независимые inclusion decisions; здесь их нет."
+    },
+    {
+      "id": "CITATION",
+      "title": "Проверка контекста ссылки перед утверждением",
+      "job": "Решить, относится ли цитируемая поддержка или критика к конкретному утверждению собственного текста, и при необходимости сузить или удалить его.",
+      "source": {
+        "url": "https://scite.ai/blog/citation-surfing-scite-mcp",
+        "status": "Официальное объявление функции от2026-09-09; коммерческий продукт, не независимый аудит.",
+        "read_scope": "Строки48–129: citation_graph, backward/forward traversal, Smart Citations.",
+        "mechanism": "Граф позволяет переходить к references и citing papers; edges могут содержать supporting/contrasting/mentioning classification, section и доступный citation text.",
+        "limit": "Классификация цитирования не равна entailment конкретного draft claim, качеству репликации или истинности. Сам инструмент не вызывался."
+      },
+      "ready_baseline": "Native Scite context/graph плюс чтение полного текста и ручная claim-source worksheet с тем же доступом.",
+      "transfer": "Для research assistant — карточка exact draft claim и исходных passages, после которой исследователь сохраняет, сужает или снимает утверждение. Не выдавать paper-level support за поддержку всего собственного предложения.",
+      "authored_rq": "Уменьшает ли явное сопоставление claim/passages неправильное использование ссылок против native Scite и той же ручной worksheet? Oracle — независимая оценка scope, не метка Scite.",
+      "distinct_output_overlap": "Результат — исправленное утверждение и его ограничения. Не очередь публикаций и не SQL review. Сильное пересечение с уже используемым claim ledger; новая задача не объявляется лишь из-за нового бренда.",
+      "falsifier_gaps": "Если обычная worksheet уже ловит те же ошибки, остаётся reuse. Нужны реальные draft claims, passages и независимые judgments; никаких оценок пользы здесь нет."
+    },
+    {
+      "id": "DISCOVERY",
+      "title": "Поиск соседней литературы вне собственного словаря",
+      "job": "От небольшой коллекции известных работ перейти к другим методам, авторам и направлениям, которые не находятся привычными ключевыми словами.",
+      "source": {
+        "url": "https://learn.researchrabbit.ai/en/articles/18440884-how-to-start-a-search-from-a-collection",
+        "status": "Текущий официальный guide, показывает Updated this week при чтении2026-11-22; абсолютная дата не дана.",
+        "read_scope": "Строки13–56: collection seeds,20similar papers, expansion, refs/cites, history и alerts.",
+        "mechanism": "Коллекция служит seed для20 похожих работ; пользователь расширяет seeds и открывает Similar/Refs/Cites. Search history сохраняется. Project Alerts — ResearchRabbit+, на free plan есть ручное обновление поиска.",
+        "limit": "Прочитан workflow, а не recommendation algorithm или гарантия покрытия/научного пробела. Пользовательские коллекции не открывались."
+      },
+      "ready_baseline": "ResearchRabbit seed search плюс ручной citation chaining и keyword search с теми же seeds и бюджетом чтения.",
+      "transfer": "Самостоятельная IR/HCI постановка: навигация по переносимым механизмам между областями. Для нашего ресерча — фиксировать, какую действующую идею принёс кандидат, а не просто число новых ссылок. SQL-проект не обязателен как граница.",
+      "authored_rq": "Находит ли task/mechanism-oriented navigation больше независимо оценённых полезных переносов при равном reading budget, чем native similarity и citation walk? Не предполагается новый recommender или novelty oracle.",
+      "distinct_output_overlap": "Результат — новая обоснованная ветка чтения, а не inclusion decision или verdict о поддержке claim. Пересечение с information foraging и нашим breadth scout прямое.",
+      "falsifier_gaps": "Если native search/chaining даёт те же полезные кандидаты, достаточно reuse. Нужны реальные discovery tasks, seeds и независимые оценки применимости; полнота всей литературы не обещается."
+    }
+  ],
+  "synthesis": "Три разных действия: принять работу в обзор; исправить область утверждения; найти новую ветку чтения. По одному реально прочитанному первичному официальному источнику на направление. Готовые инструменты — сильные опоры, возможные вклады workflow/empirical, а не новая универсальная платформа.",
+  "boundary": "Никаких runtime, model calls, кодирования, пользовательского исследования, corpus download, контактов, shared maps/state/report edits, глобальной новизны или автоматического углубления."
+}

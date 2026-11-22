@@ -1,0 +1,110 @@
+{
+  "id": "B181-SECURITY-SUPPLY",
+  "title": "Два целых результата: исправление уязвимости и доверенный выпуск/приём артефакта",
+  "cycle": 181,
+  "date": "2026-11-22",
+  "basis": "Сверены corrected180 portfolio и прежние108/118 anchors. Две сохранённые макроцели, не новые семьи и не выбор темы. Все21 пространства и19 исходных целей остаются вне этой локальной ротации.",
+  "cards": [
+    {
+      "id": "P181-APPLICATION-VULNERABILITY-REPAIR",
+      "macro_id": "S108-APPLICATION-SECURITY",
+      "title": "Исправить уязвимость приложения, сохранив нужное поведение",
+      "exact180_finished_job": "Исправить приложение при заданной модели угроз.",
+      "person_finished_job": "Разработчик и security reviewer должны изменить приложение так, чтобы оговорённая атака/нежелательный доступ перестали нарушать требование, а разрешённые операции продолжали работать. Завершение — пригодное исправление с проверками и выпуском, а не исчезновение предупреждения.",
+      "full_ready_same_info_process": "Полный CodeQL/custom models/tests, обычные application/security regression tests, ручная работа или доступный native Autofix, VCS/CI/review и адаптивный эксперт. Эксперт получает ту же модель угроз, требования, код, finding/path, контекст окружения и тестовые материалы и может менять модели/тесты/patch. Не сравниваем новый инструмент с одним scanner output.",
+      "primary": {
+        "url": "https://docs.github.com/en/code-security/how-tos/manage-security-alerts/manage-code-scanning-alerts/resolve-alerts",
+        "requested_url": "https://docs.github.com/en/code-security/code-scanning/managing-code-scanning-alerts/resolving-code-scanning-alerts",
+        "kind": "Official moving GitHub docs, live181; известная семья CodeQL/remediation, не новый метод.",
+        "actual_read_scope": "21–27 purpose/access;47–103 agentic/one-step Autofix workflow/prerequisites/limits;104–142 manual fix, PR analysis, branch/configuration scope и dismissal. Linked APIs/source/billing/limitations pages не открывались.",
+        "known": "Native agentic процесс исследует код, строит/проверяет fix и создаёт PR; проверка best-effort. Есть ручной fix с PR analysis. One-step suggestion также допускает последующее тестирование/редактирование. Agentic режим требует включения и расходует credits/Actions; локальная доступность не проверена.",
+        "important_limit": "Alert может быть dismissed или исправлен только в отдельной branch/configuration. Эти статусы не являются доказательством исполнения требуемой security property или сохранения всех функций."
+      },
+      "attributed_borrowing": [
+        {
+          "ref": "evidence/118-security-methods-sol.json#S118-SPEC-TO-SECURITY-PATH",
+          "borrow": "IRIS/CodeQL — кандидаты source/sink/path и triage. Inferred taint specification и patched-location proxy не независимая модель угроз и не доказательство exploit."
+        },
+        {
+          "ref": "evidence/118-security-methods-sol.json#S118-LOG-TO-CANDIDATE-PATCH",
+          "borrow": "SAN2PATCH — кандидат patch из sanitizer/source и validation с build/replay/tests. Это known repair pipeline для своего класса случаев, не универсальный backend security workflow."
+        },
+        {
+          "ref": "evidence/180-wide-portfolio-sol.json#S108-APPLICATION-SECURITY",
+          "borrow": "Whole CodeQL models/tests+эксперт, ожидаемые flows и ограничения; taint finding не universal safety."
+        }
+      ],
+      "conditional_thesis_operation": {
+        "input": "Описанная угроза и допустимые действия атакующего, обязательные разрешённые сценарии, код/окружение и кандидаты дефектов; требования не выводятся из finder output.",
+        "changed_actions": "Разработчик доводит объявленные security obligations до редактируемых проектных проверок, создаёт/меняет patch готовыми средствами, проверяет запрещённые и разрешённые сценарии, разбирает остаточные находки и выпускает изменение через обычный review/CI. Интеграция помогает сохранять связь требования, patch и применимых проверок во время этого действия, а не добавляет один список предупреждений.",
+        "finished_artifact": "Поддерживаемый application patch с security/regression checks и пригодный выпуск в заявленной области.",
+        "contribution": "Инженерный продукт для выбранного backend-стека или корпус/эмпирическое исследование законченных remediation-задач. Проверяемая гипотеза: связка явных требований с whole repair процессом снижает неполные исправления или полный труд против native+эксперта при тех же входах. Автоматическое исправление и связь с тестами уже известны; новизна не установлена."
+      },
+      "consequential_design_choice": "Успех определяется независимо заданным свойством и разрешённым поведением. Suppression, accepted PR и исчезновение CodeQL finding не подменяют критерий. Допустимы разные корректные patches; менять модель угроз ради прохождения проверки нельзя.",
+      "public_materials_and_independent_outcome": "Публично прочитаны docs whole workflow и ранее method/eval sections118; repositories/datasets там лишь advertised, полный repair bundle здесь не получен. Для оценки нужны код с разрешённым использованием, среда, независимые security/functional expectations и критерии выпуска. Заранее фиксированные авторские задачи валидны; натуральный exploit не обязательный вход. Ни source participants, ни source validation не наши результаты.",
+      "full_cost_native_enough_negative": "Считать формулировку угрозы, моделирование, настройку/сборку, validation, правки, review, compute/provider costs и сопровождение. Native Autofix/manual expert с теми же checks может полностью закрыть работу. Если дополнительная связка не улучшает независимую корректность/полные затраты или лишь скрывает незакрытые условия, достаточно reuse. Passing finite tests не universal security proof.",
+      "distance_overlap": "Самостоятельный либо смежный developer-security проект; текущий SQL-анализатор не даёт threat model, application flows или repair environment. Сохраняет старую цель108/118–120;176 review/testing смежны,178 sanitization — другая работа."
+    },
+    {
+      "id": "P181-ARTIFACT-RELEASE-ACCEPTANCE",
+      "macro_id": "S108-SUPPLY-CHAIN",
+      "title": "Выпустить и принять артефакт по требованиям к происхождению и компонентам",
+      "exact180_finished_job": "Выпустить набор и принять полученный artifact.",
+      "person_finished_job": "Release engineer готовит пригодный выпуск, а потребитель проверяет, что принимает именно нужный artifact от допустимого процесса и с нужным составом. Результат — выпущенный/принятый набор по заявленной политике; совпадение hash или распаковка недостаточны.",
+      "full_ready_same_info_process": "Готовый build/release workflow, gh attestation/SLSA, SBOM generation/inspection, native policy checks, Release Please/Changesets где применимы, и равно осведомлённый адаптивный эксперт. Ему даны те же artifact bytes, ожидаемые repo/builder/source, компонентные требования, trust roots и право реализовать policy в CI. Не baseline из одного checksum.",
+      "primary": {
+        "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations",
+        "kind": "Current official docs, live181 REVISIT108. Не immutable artifact pin и не новый provenance method.",
+        "actual_read_scope": "24–26 access;44–144 binary/container provenance и SBOM steps;154–217 CLI verification и verified predicate inspection. Linked actions/CLI/manual/SBOM generator/offline pages не открывались.",
+        "known": "Приведены workflow permissions и actions/attest@v4 inputs для binary/image, отдельная SBOM attestation и gh verification по repository/predicate. SBOM требуется создать отдельно. Команды предполагают online; private/internal availability зависит от плана.",
+        "important_limit": "Attestation связывает утверждение с subject и identity; она сама не доказывает полный/правильный inventory, безопасное поведение приложения или выполнение произвольной политики потребителя. Actions tag в docs не проверенная локальная установка."
+      },
+      "attributed_borrowing": [
+        {
+          "ref": "evidence/108-network-security-sol.json#S108-SUPPLY-CHAIN",
+          "borrow": "Whole build/SBOM/verification уже известен; generation SBOM отдельно от подписи."
+        },
+        {
+          "ref": "evidence/180-wide-portfolio-sol.json#S108-SUPPLY-CHAIN",
+          "borrow": "Release engineering и consumer trust; provenance authenticity отделена от correctness и178research packaging."
+        },
+        {
+          "ref": "evidence/113-security-release-tasks-sol.json#N113-RELEASE-VERIFICATION-WORKFLOW",
+          "borrow": "Ранее публичный CLI verification request — task anchor, не доказательство accepted fix или отсутствия полного процесса. В181 заново не читался."
+        }
+      ],
+      "conditional_thesis_operation": {
+        "input": "Версия/артефакты выпуска, доверенные identities/process и явные требования к обязательным/недопустимым компонентам; происхождение и состав имеют разные критерии.",
+        "changed_actions": "Publisher собирает release готовыми средствами и публикует связанные provenance/SBOM. Consumer проверяет subject/ожидаемое происхождение и отдельно применяет компонентную политику к доступным сведениям, затем принимает пакет либо запрашивает недостающий материал/отклоняет по объявленному правилу. Предметная интеграция доводит этот путь до пригодного результата потребителя, используя native verification.",
+        "finished_artifact": "Согласованный release package и воспроизводимая операция его проверки/приёма по конкретной политике, а не ещё один ledger или зелёный hash badge.",
+        "contribution": "Release-tool integration или эмпирические материалы сравнения законченного publisher/consumer пути. Гипотеза: explicit проверка разных требований к origin и component set уменьшает ошибочный приём/отказ и полную стоимость относительно whole native процесса. Эти проверки известны; новая полезность требует оценки, а новый алгоритм не обязателен."
+      },
+      "consequential_design_choice": "Доверенные identities и ожидаемый состав задаёт потребитель независимо от предложенного artifact. Любая валидная подпись не равна нужному происхождению, а подпись SBOM не делает его полным. Если данных для обязательной проверки нет, действие определяется явно заданной политикой, без молчаливого acceptance.",
+      "public_materials_and_independent_outcome": "Прочитаны конкретные workflow/CLI examples, не приобретены релизы, SBOM или runnable verification environment. Нужны independently fixed origin/component criteria и отдельно проверяемый состав для задач, а также разрешённые artifacts/trust material. Controlled author releases допустимы; подписанное producer assertion не независимая истина о составе. Build/runtime и correctness приложения оцениваются отдельно.",
+      "full_cost_native_enough_negative": "Учитывать build, SBOM generation/quality, signing/trust setup, publication, verification, review исключений, plan/provider/network costs и поддержку policies. Если native release/gh/SBOM tools и эксперт уже получают тот же результат проще, достаточно reuse. Подписывать недостоверный SBOM быстрее — не улучшение; отсутствие уязвимостей/полная software trust этим workflow не обещаются.",
+      "distance_overlap": "Самостоятельный supply-chain/release engineering проект. Текущий DBeaver/SQL-код может быть одним выпускаемым продуктом, но принудительная SQL-привязка не нужна. Сохраняется цель108/160/170; packaging/replay178 не заменяет origin/component acceptance."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://docs.github.com/en/code-security/how-tos/manage-security-alerts/manage-code-scanning-alerts/resolve-alerts",
+      "scope": "Canonical redirect, selected21–142 с перечисленными разделами; live181."
+    },
+    {
+      "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations",
+      "scope": "Selected24–26,44–144,154–217; live181 REVISIT108."
+    }
+  ],
+  "actual_local_scope": "180-wide-portfolio-sol: обе exact rows и important_ready_corrections;108/118 relevant anchor descriptions;113 IDs и прежняя атрибуция только как REUSE. Нет нового source/artifact audit или доказательства product gap.",
+  "execution": {
+    "own_domain_run": false,
+    "prototype_install_or_tests": false,
+    "private_data_or_contact": false,
+    "shared_main_edit": false,
+    "own_benefit_claim": false,
+    "changed_files": [
+      "evidence/181-security-supply-sol.json"
+    ],
+    "freeze": "Финальный JSON; после выдачи не переписывать."
+  }
+}

@@ -1,0 +1,1 @@
+select * from json_array_elements('[1,true, [2,false]]')

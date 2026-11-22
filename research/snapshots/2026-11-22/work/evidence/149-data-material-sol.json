@@ -1,0 +1,120 @@
+{
+  "id": "A149-NATIVE-DATASET-CONSUMER",
+  "title": "Фактически выполненная подготовка snapshot и проверка операций потребителя",
+  "cycle": 149,
+  "status": "EXECUTED final all checks pass; disclosed oracle corrections retained",
+  "experiment_path": "experiments/149/data-preparation/",
+  "executed": "Immutable authored snapshot→PyArrow partitioned Zstd Parquet dataset→Arrow exact schema/bag restoration→DuckDB filter, region/day aggregates, join, null and duplicate checks. Eight rows, six typed columns, four files, two regions; no codec microbenchmark.",
+  "versions": {
+    "python": "3.13.15",
+    "duckdb": "1.5.2",
+    "pyarrow": "23.0.0"
+  },
+  "native_environment": {
+    "initial": "Python/Nix/Docker CLI present; duckdb/pyarrow imports absent. Docker not used.",
+    "successful_expr": "nix shell --impure --expr let pkgs=import <nixpkgs> {}; in pkgs.python3.withPackages (ps: [ps.duckdb ps.pyarrow]) --command python run.py",
+    "nixpkgs_source": "/nix/store/zbmb7gkhb0qzl2hckz8bqf4nf3kh682d-nixos-26.05.10718.5e2305d577ca/nixos",
+    "isolation": "Ephemeral Nix shell, no profile/system config edits; downloads remain in store/cache, no globalGC. No container/database server."
+  },
+  "oracle_boundaries": [
+    "contract-v0 authored before output; Ncount2→3 manually corrected before results, recorded.",
+    "Attempt1 reached Arrow success then failed DuckDB CREATE VIEW prepared parameter. Native relation API replacement fixed implementation; expected output unchanged.",
+    "Attempt2 six of seven named expected checks passed plus Arrow bag/schema. Region aggregate failed because supplied Svalues2.5,4,-0.5,3 have count4, expected3.",
+    "Final v2 corrects that arithmetic after observing output. This field is not a blind pre-output oracle. Failed outputs and original contracts retained, parent notified. Final all checks pass is a corrected consistency/feasibility result, not independent human-benefit study."
+  ],
+  "outcomes": {
+    "all_final_checks_passed": true,
+    "arrow_schema_bag": true,
+    "file_count": 4,
+    "consumer_answers": {
+      "region_aggregate": [
+        [
+          "N",
+          4,
+          50,
+          3
+        ],
+        [
+          "S",
+          4,
+          30,
+          4
+        ]
+      ],
+      "day_aggregate": [
+        [
+          "2026-01-01",
+          3,
+          40
+        ],
+        [
+          "2026-01-02",
+          3,
+          30
+        ],
+        [
+          "2026-01-03",
+          2,
+          10
+        ]
+      ],
+      "filtered": [
+        [
+          3,
+          "N",
+          30
+        ],
+        [
+          7,
+          "S",
+          15
+        ]
+      ],
+      "joined": [
+        [
+          "N",
+          100
+        ],
+        [
+          "S",
+          120
+        ]
+      ],
+      "null_counts": [
+        [
+          2,
+          1,
+          1
+        ]
+      ],
+      "row_count": 8,
+      "duplicate_id1_count": 2
+    }
+  },
+  "material_refs": [
+    "experiments/149/data-preparation/contract-v0.json",
+    "experiments/149/data-preparation/contract-v1.json",
+    "experiments/149/data-preparation/contract.json",
+    "experiments/149/data-preparation/run.py",
+    "experiments/149/data-preparation/results.json",
+    "experiments/149/data-preparation/attempt1/run.stderr",
+    "experiments/149/data-preparation/attempt2/results.json",
+    "experiments/149/data-preparation/hashes.json",
+    "experiments/149/data-preparation/README.md"
+  ],
+  "limitations": "Контролируемый законченный native task показывает доступность пути и correctness для заданных обычных значений. Нет сравнения настройки вариантов, performance superiority, user benefit, масштабирования, current feature-gap, защиты private data или атомарного publish/live ingest. Порядок query outputs задан ORDER BY, physical file order не required. Full bags сохраняют duplicate, а не только aggregates.",
+  "new_primary_urls": [],
+  "cleanup": "In-memory DuckDB connection closed by script; no background server/container/persistentDB. Generated outputs and failed attempts retained as research evidence; shared Nix store/cache intentionally untouched.",
+  "execution": {
+    "runtime": true,
+    "private_data": false,
+    "publication": false,
+    "main_project_changes": false,
+    "human_study": false,
+    "performance_comparison": false
+  },
+  "independent_root_review": {
+    "ref": "evidence/149-data-oracle-review-root.json",
+    "scope": "Parent independently recomputed all expected query outputs using stdlib from preserved contract-v1 rows/dimension, without results.json; confirmed Ncount3/Scount4 and other expected fields. This does not erase disclosed post-output local correction or create blind heldout claim."
+  }
+}

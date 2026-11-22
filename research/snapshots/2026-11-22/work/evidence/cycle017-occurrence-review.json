@@ -1,0 +1,15 @@
+{
+  "status": "static review; dynamic checks pending",
+  "source_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "observations": [
+    "Symbolic.build constructs rid from prefix, node_id and path; table identity is separate from row occurrence.",
+    "Enumeration consistency deduplicates bases by syntactic Z3 rid equality before applying same-table constraints.",
+    "Mux consistency performs the same rid deduplication and merges present predicates; constraints are guarded by presence."
+  ],
+  "proposed_invariants": [
+    "Same resolved relation with separate self-join occurrences permits different rid values for distinct keys.",
+    "For same relation and equal nonnull strict-key values, consistency implies equal rid when both occurrences are present.",
+    "Distinct resolved relations must not inherit cross-relation key or same-rid value constraints."
+  ],
+  "scope": "These solver checks complement actual SQL bags; distinct symbol names alone do not establish independent occurrence semantics."
+}

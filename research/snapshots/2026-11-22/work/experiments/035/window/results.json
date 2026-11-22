@@ -1,0 +1,521 @@
+[ {
+  "input" : {
+    "id" : "WP31-01",
+    "kind" : "EXACT_EXTERNAL_SOURCE",
+    "sql" : "WITH t(id, k) AS (\n  VALUES\n    (1, 1),\n    (2, 1)\n)\nSELECT\n  id,\n  SUM(1) OVER (\n    ORDER BY k\n    RANGE BETWEEN CURRENT ROW AND CURRENT ROW\n  ) AS current_row_frame,\n  SUM(1) OVER (\n    ORDER BY k\n    RANGE BETWEEN 0 PRECEDING AND 0 PRECEDING\n  ) AS zero_preceding_frame,\n  SUM(1) OVER (\n    ORDER BY k\n    RANGE BETWEEN 0 FOLLOWING AND 0 FOLLOWING\n  ) AS zero_following_frame\nFROM t\nORDER BY id;",
+    "source" : {
+      "capture_name" : "duckdb-test_boundary_expr.test",
+      "path" : "test/sql/window/test_boundary_expr.test",
+      "repo" : "duckdb/duckdb",
+      "commit" : "87d96b7773a10356b11cc15c352125acdc58a9ce",
+      "blob_sha1" : "ab37a6fb955b6d3cd6e9b498f1fcbc7752061117",
+      "full_file_sha256" : "c31d2e9fe1ba1aed935eb7a9c705d0020fe54cb75d7af0de0f31971946f8161d",
+      "bytes_fetched" : 6305,
+      "url" : "https://github.com/duckdb/duckdb/blob/87d96b7773a10356b11cc15c352125acdc58a9ce/test/sql/window/test_boundary_expr.test",
+      "retention" : "Only exact selected excerpts retained; full file removed after bounded reading."
+    },
+    "manual_checklist_oracle" : {
+      "current_row_frame" : "PEER_GROUP",
+      "zero_preceding_frame" : "PEER_GROUP",
+      "zero_following_frame" : "PEER_GROUP"
+    },
+    "intent" : "UNKNOWN"
+  },
+  "plain_ast_frame_checklist" : [ {
+    "output_name" : "current_row_frame",
+    "function" : "sum",
+    "partition" : "",
+    "order" : "`k`",
+    "isRows" : false,
+    "lower" : "CURRENT ROW",
+    "upper" : "CURRENT ROW",
+    "frame_class" : "PEER_GROUP"
+  }, {
+    "output_name" : "zero_preceding_frame",
+    "function" : "sum",
+    "partition" : "",
+    "order" : "`k`",
+    "isRows" : false,
+    "lower" : "0 PRECEDING",
+    "upper" : "0 PRECEDING",
+    "frame_class" : "PEER_GROUP"
+  }, {
+    "output_name" : "zero_following_frame",
+    "function" : "sum",
+    "partition" : "",
+    "order" : "`k`",
+    "isRows" : false,
+    "lower" : "0 FOLLOWING",
+    "upper" : "0 FOLLOWING",
+    "frame_class" : "PEER_GROUP"
+  } ],
+  "typed_output_mapping" : [ {
+    "rel_path" : "root/input0",
+    "rel_type" : "LogicalProject",
+    "output_ordinal" : 1,
+    "output_name" : "current_row_frame",
+    "full_output_type" : "INTEGER NOT NULL",
+    "root_expression_class" : "RexOver",
+    "root_operator" : "SUM",
+    "input_fields" : [ {
+      "name" : "EXPR$0",
+      "index" : 0,
+      "type" : "INTEGER NOT NULL"
+    }, {
+      "name" : "EXPR$1",
+      "index" : 1,
+      "type" : "INTEGER NOT NULL"
+    } ],
+    "unique_typed_overs" : [ {
+      "function" : "SUM",
+      "args" : [ {
+        "java_class" : "RexLiteral",
+        "kind" : "LITERAL",
+        "type" : "INTEGER NOT NULL",
+        "value" : "1"
+      } ],
+      "type" : "INTEGER NOT NULL",
+      "distinct" : false,
+      "ignore_nulls" : false,
+      "partition" : [ ],
+      "order" : [ {
+        "null_direction" : "LAST",
+        "expression" : {
+          "java_class" : "RexInputRef",
+          "kind" : "INPUT_REF",
+          "type" : "INTEGER NOT NULL",
+          "input_index" : 1
+        },
+        "direction" : "ASCENDING"
+      } ],
+      "isRows" : false,
+      "lower" : {
+        "current_row" : true,
+        "unbounded" : false,
+        "preceding" : false,
+        "following" : false,
+        "offset" : null
+      },
+      "upper" : {
+        "current_row" : true,
+        "unbounded" : false,
+        "preceding" : false,
+        "following" : false,
+        "offset" : null
+      },
+      "exclusion" : "EXCLUDE_NO_OTHER",
+      "frame_class" : "PEER_GROUP",
+      "explanation" : "RANGE frame covers rows equal under the window ordering; it is not necessarily one physical row. Intent UNKNOWN; no replacement proposed.",
+      "occurrence_paths" : [ "projectExpression" ]
+    } ]
+  }, {
+    "rel_path" : "root/input0",
+    "rel_type" : "LogicalProject",
+    "output_ordinal" : 2,
+    "output_name" : "zero_preceding_frame",
+    "full_output_type" : "INTEGER",
+    "root_expression_class" : "RexCall",
+    "root_operator" : "CASE",
+    "input_fields" : [ {
+      "name" : "EXPR$0",
+      "index" : 0,
+      "type" : "INTEGER NOT NULL"
+    }, {
+      "name" : "EXPR$1",
+      "index" : 1,
+      "type" : "INTEGER NOT NULL"
+    } ],
+    "unique_typed_overs" : [ {
+      "function" : "COUNT",
+      "args" : [ {
+        "java_class" : "RexLiteral",
+        "kind" : "LITERAL",
+        "type" : "INTEGER NOT NULL",
+        "value" : "1"
+      } ],
+      "type" : "BIGINT NOT NULL",
+      "distinct" : false,
+      "ignore_nulls" : false,
+      "partition" : [ ],
+      "order" : [ {
+        "null_direction" : "LAST",
+        "expression" : {
+          "java_class" : "RexInputRef",
+          "kind" : "INPUT_REF",
+          "type" : "INTEGER NOT NULL",
+          "input_index" : 1
+        },
+        "direction" : "ASCENDING"
+      } ],
+      "isRows" : false,
+      "lower" : {
+        "current_row" : false,
+        "unbounded" : false,
+        "preceding" : true,
+        "following" : false,
+        "offset" : {
+          "java_class" : "RexLiteral",
+          "kind" : "LITERAL",
+          "type" : "INTEGER NOT NULL",
+          "value" : "0"
+        }
+      },
+      "upper" : {
+        "current_row" : false,
+        "unbounded" : false,
+        "preceding" : true,
+        "following" : false,
+        "offset" : {
+          "java_class" : "RexLiteral",
+          "kind" : "LITERAL",
+          "type" : "INTEGER NOT NULL",
+          "value" : "0"
+        }
+      },
+      "exclusion" : "EXCLUDE_NO_OTHER",
+      "frame_class" : "PEER_GROUP",
+      "explanation" : "RANGE frame covers rows equal under the window ordering; it is not necessarily one physical row. Intent UNKNOWN; no replacement proposed.",
+      "occurrence_paths" : [ "projectExpression/operand0/operand0" ]
+    }, {
+      "function" : "SUM",
+      "args" : [ {
+        "java_class" : "RexLiteral",
+        "kind" : "LITERAL",
+        "type" : "INTEGER NOT NULL",
+        "value" : "1"
+      } ],
+      "type" : "INTEGER NOT NULL",
+      "distinct" : false,
+      "ignore_nulls" : false,
+      "partition" : [ ],
+      "order" : [ {
+        "null_direction" : "LAST",
+        "expression" : {
+          "java_class" : "RexInputRef",
+          "kind" : "INPUT_REF",
+          "type" : "INTEGER NOT NULL",
+          "input_index" : 1
+        },
+        "direction" : "ASCENDING"
+      } ],
+      "isRows" : false,
+      "lower" : {
+        "current_row" : false,
+        "unbounded" : false,
+        "preceding" : true,
+        "following" : false,
+        "offset" : {
+          "java_class" : "RexLiteral",
+          "kind" : "LITERAL",
+          "type" : "INTEGER NOT NULL",
+          "value" : "0"
+        }
+      },
+      "upper" : {
+        "current_row" : false,
+        "unbounded" : false,
+        "preceding" : true,
+        "following" : false,
+        "offset" : {
+          "java_class" : "RexLiteral",
+          "kind" : "LITERAL",
+          "type" : "INTEGER NOT NULL",
+          "value" : "0"
+        }
+      },
+      "exclusion" : "EXCLUDE_NO_OTHER",
+      "frame_class" : "PEER_GROUP",
+      "explanation" : "RANGE frame covers rows equal under the window ordering; it is not necessarily one physical row. Intent UNKNOWN; no replacement proposed.",
+      "occurrence_paths" : [ "projectExpression/operand1/operand0" ]
+    } ]
+  }, {
+    "rel_path" : "root/input0",
+    "rel_type" : "LogicalProject",
+    "output_ordinal" : 3,
+    "output_name" : "zero_following_frame",
+    "full_output_type" : "INTEGER",
+    "root_expression_class" : "RexCall",
+    "root_operator" : "CASE",
+    "input_fields" : [ {
+      "name" : "EXPR$0",
+      "index" : 0,
+      "type" : "INTEGER NOT NULL"
+    }, {
+      "name" : "EXPR$1",
+      "index" : 1,
+      "type" : "INTEGER NOT NULL"
+    } ],
+    "unique_typed_overs" : [ {
+      "function" : "COUNT",
+      "args" : [ {
+        "java_class" : "RexLiteral",
+        "kind" : "LITERAL",
+        "type" : "INTEGER NOT NULL",
+        "value" : "1"
+      } ],
+      "type" : "BIGINT NOT NULL",
+      "distinct" : false,
+      "ignore_nulls" : false,
+      "partition" : [ ],
+      "order" : [ {
+        "null_direction" : "LAST",
+        "expression" : {
+          "java_class" : "RexInputRef",
+          "kind" : "INPUT_REF",
+          "type" : "INTEGER NOT NULL",
+          "input_index" : 1
+        },
+        "direction" : "ASCENDING"
+      } ],
+      "isRows" : false,
+      "lower" : {
+        "current_row" : false,
+        "unbounded" : false,
+        "preceding" : false,
+        "following" : true,
+        "offset" : {
+          "java_class" : "RexLiteral",
+          "kind" : "LITERAL",
+          "type" : "INTEGER NOT NULL",
+          "value" : "0"
+        }
+      },
+      "upper" : {
+        "current_row" : false,
+        "unbounded" : false,
+        "preceding" : false,
+        "following" : true,
+        "offset" : {
+          "java_class" : "RexLiteral",
+          "kind" : "LITERAL",
+          "type" : "INTEGER NOT NULL",
+          "value" : "0"
+        }
+      },
+      "exclusion" : "EXCLUDE_NO_OTHER",
+      "frame_class" : "PEER_GROUP",
+      "explanation" : "RANGE frame covers rows equal under the window ordering; it is not necessarily one physical row. Intent UNKNOWN; no replacement proposed.",
+      "occurrence_paths" : [ "projectExpression/operand0/operand0" ]
+    }, {
+      "function" : "SUM",
+      "args" : [ {
+        "java_class" : "RexLiteral",
+        "kind" : "LITERAL",
+        "type" : "INTEGER NOT NULL",
+        "value" : "1"
+      } ],
+      "type" : "INTEGER NOT NULL",
+      "distinct" : false,
+      "ignore_nulls" : false,
+      "partition" : [ ],
+      "order" : [ {
+        "null_direction" : "LAST",
+        "expression" : {
+          "java_class" : "RexInputRef",
+          "kind" : "INPUT_REF",
+          "type" : "INTEGER NOT NULL",
+          "input_index" : 1
+        },
+        "direction" : "ASCENDING"
+      } ],
+      "isRows" : false,
+      "lower" : {
+        "current_row" : false,
+        "unbounded" : false,
+        "preceding" : false,
+        "following" : true,
+        "offset" : {
+          "java_class" : "RexLiteral",
+          "kind" : "LITERAL",
+          "type" : "INTEGER NOT NULL",
+          "value" : "0"
+        }
+      },
+      "upper" : {
+        "current_row" : false,
+        "unbounded" : false,
+        "preceding" : false,
+        "following" : true,
+        "offset" : {
+          "java_class" : "RexLiteral",
+          "kind" : "LITERAL",
+          "type" : "INTEGER NOT NULL",
+          "value" : "0"
+        }
+      },
+      "exclusion" : "EXCLUDE_NO_OTHER",
+      "frame_class" : "PEER_GROUP",
+      "explanation" : "RANGE frame covers rows equal under the window ordering; it is not necessarily one physical row. Intent UNKNOWN; no replacement proposed.",
+      "occurrence_paths" : [ "projectExpression/operand1/operand0" ]
+    } ]
+  } ],
+  "plan_for_human_context_only" : "LogicalSort(sort0=[$0], dir0=[ASC])\n  LogicalProject(id=[$0], current_row_frame=[SUM(1) OVER (ORDER BY $1 RANGE CURRENT ROW)], zero_preceding_frame=[CASE(>(COUNT(1) OVER (ORDER BY $1 RANGE BETWEEN 0 PRECEDING AND 0 PRECEDING), 0), CAST(SUM(1) OVER (ORDER BY $1 RANGE BETWEEN 0 PRECEDING AND 0 PRECEDING)):INTEGER, null:INTEGER)], zero_following_frame=[CASE(>(COUNT(1) OVER (ORDER BY $1 RANGE BETWEEN 0 FOLLOWING AND 0 FOLLOWING), 0), CAST(SUM(1) OVER (ORDER BY $1 RANGE BETWEEN 0 FOLLOWING AND 0 FOLLOWING)):INTEGER, null:INTEGER)])\n    LogicalValues(tuples=[[{ 1, 1 }, { 2, 1 }]])\n",
+  "status" : "COMPLETE",
+  "intent" : "UNKNOWN",
+  "autorepair" : false,
+  "scope" : "Actual frontend Java objects; no Analyzer worker, SQL execution, manual IR, or plan-string regex extraction."
+}, {
+  "input" : {
+    "id" : "W35-AUTHORED-LEGAL-CONTROL",
+    "kind" : "CLEARLY_AUTHORED_LEGAL_CONTROL",
+    "sql" : "WITH t(id,k) AS (VALUES (1,1),(2,1),(3,2))\nSELECT id,\n SUM(1) OVER (ORDER BY k,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_rows,\n SUM(1) OVER (ORDER BY k RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS whole_partition\nFROM t ORDER BY id;",
+    "manual_checklist_oracle" : {
+      "running_rows" : "RUNNING_ROWS",
+      "whole_partition" : "WHOLE_PARTITION"
+    },
+    "intent" : "UNKNOWN",
+    "boundary" : "Not external evidence or known bug; one optional legal control to exercise distinct frame categories. No SQL execution."
+  },
+  "plain_ast_frame_checklist" : [ {
+    "output_name" : "running_rows",
+    "function" : "sum",
+    "partition" : "",
+    "order" : "`k`, `id`",
+    "isRows" : true,
+    "lower" : "UNBOUNDED PRECEDING",
+    "upper" : "CURRENT ROW",
+    "frame_class" : "RUNNING_ROWS"
+  }, {
+    "output_name" : "whole_partition",
+    "function" : "sum",
+    "partition" : "",
+    "order" : "`k`",
+    "isRows" : false,
+    "lower" : "UNBOUNDED PRECEDING",
+    "upper" : "UNBOUNDED FOLLOWING",
+    "frame_class" : "WHOLE_PARTITION"
+  } ],
+  "typed_output_mapping" : [ {
+    "rel_path" : "root/input0",
+    "rel_type" : "LogicalProject",
+    "output_ordinal" : 1,
+    "output_name" : "running_rows",
+    "full_output_type" : "INTEGER NOT NULL",
+    "root_expression_class" : "RexOver",
+    "root_operator" : "SUM",
+    "input_fields" : [ {
+      "name" : "EXPR$0",
+      "index" : 0,
+      "type" : "INTEGER NOT NULL"
+    }, {
+      "name" : "EXPR$1",
+      "index" : 1,
+      "type" : "INTEGER NOT NULL"
+    } ],
+    "unique_typed_overs" : [ {
+      "function" : "SUM",
+      "args" : [ {
+        "java_class" : "RexLiteral",
+        "kind" : "LITERAL",
+        "type" : "INTEGER NOT NULL",
+        "value" : "1"
+      } ],
+      "type" : "INTEGER NOT NULL",
+      "distinct" : false,
+      "ignore_nulls" : false,
+      "partition" : [ ],
+      "order" : [ {
+        "null_direction" : "LAST",
+        "expression" : {
+          "java_class" : "RexInputRef",
+          "kind" : "INPUT_REF",
+          "type" : "INTEGER NOT NULL",
+          "input_index" : 1
+        },
+        "direction" : "ASCENDING"
+      }, {
+        "null_direction" : "LAST",
+        "expression" : {
+          "java_class" : "RexInputRef",
+          "kind" : "INPUT_REF",
+          "type" : "INTEGER NOT NULL",
+          "input_index" : 0
+        },
+        "direction" : "ASCENDING"
+      } ],
+      "isRows" : true,
+      "lower" : {
+        "current_row" : false,
+        "unbounded" : true,
+        "preceding" : true,
+        "following" : false,
+        "offset" : null
+      },
+      "upper" : {
+        "current_row" : true,
+        "unbounded" : false,
+        "preceding" : false,
+        "following" : false,
+        "offset" : null
+      },
+      "exclusion" : "EXCLUDE_NO_OTHER",
+      "frame_class" : "RUNNING_ROWS",
+      "explanation" : "ROWS prefix through current physical row under window order. Intent UNKNOWN; no replacement proposed.",
+      "occurrence_paths" : [ "projectExpression" ]
+    } ]
+  }, {
+    "rel_path" : "root/input0",
+    "rel_type" : "LogicalProject",
+    "output_ordinal" : 2,
+    "output_name" : "whole_partition",
+    "full_output_type" : "INTEGER NOT NULL",
+    "root_expression_class" : "RexOver",
+    "root_operator" : "SUM",
+    "input_fields" : [ {
+      "name" : "EXPR$0",
+      "index" : 0,
+      "type" : "INTEGER NOT NULL"
+    }, {
+      "name" : "EXPR$1",
+      "index" : 1,
+      "type" : "INTEGER NOT NULL"
+    } ],
+    "unique_typed_overs" : [ {
+      "function" : "SUM",
+      "args" : [ {
+        "java_class" : "RexLiteral",
+        "kind" : "LITERAL",
+        "type" : "INTEGER NOT NULL",
+        "value" : "1"
+      } ],
+      "type" : "INTEGER NOT NULL",
+      "distinct" : false,
+      "ignore_nulls" : false,
+      "partition" : [ ],
+      "order" : [ {
+        "null_direction" : "LAST",
+        "expression" : {
+          "java_class" : "RexInputRef",
+          "kind" : "INPUT_REF",
+          "type" : "INTEGER NOT NULL",
+          "input_index" : 1
+        },
+        "direction" : "ASCENDING"
+      } ],
+      "isRows" : false,
+      "lower" : {
+        "current_row" : false,
+        "unbounded" : true,
+        "preceding" : true,
+        "following" : false,
+        "offset" : null
+      },
+      "upper" : {
+        "current_row" : false,
+        "unbounded" : true,
+        "preceding" : false,
+        "following" : true,
+        "offset" : null
+      },
+      "exclusion" : "EXCLUDE_NO_OTHER",
+      "frame_class" : "WHOLE_PARTITION",
+      "explanation" : "Unbounded frame spans the whole partition. Intent UNKNOWN; no replacement proposed.",
+      "occurrence_paths" : [ "projectExpression" ]
+    } ]
+  } ],
+  "plan_for_human_context_only" : "LogicalSort(sort0=[$0], dir0=[ASC])\n  LogicalProject(id=[$0], running_rows=[SUM(1) OVER (ORDER BY $1, $0 ROWS UNBOUNDED PRECEDING)], whole_partition=[SUM(1) OVER (ORDER BY $1 RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)])\n    LogicalValues(tuples=[[{ 1, 1 }, { 2, 1 }, { 3, 2 }]])\n",
+  "status" : "COMPLETE",
+  "intent" : "UNKNOWN",
+  "autorepair" : false,
+  "scope" : "Actual frontend Java objects; no Analyzer worker, SQL execution, manual IR, or plan-string regex extraction."
+} ]

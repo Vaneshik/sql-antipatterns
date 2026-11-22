@@ -1,0 +1,100 @@
+{
+  "id": "BQ103-REPORT-READINESS",
+  "created_at": "2026-11-22T07:34:08.756660+00:00",
+  "status": "LOCAL_AUTHORED_CONSTRUCTIVE_SYNTHESIS_NO_EXECUTION",
+  "origin_ids": [
+    "REPORT-INPUT-READINESS",
+    "READINESS",
+    "PARTIAL-RESULT-SUFFICIENCY"
+  ],
+  "local_read_scope": [
+    "current-question-queue.json (basis102 and BQ103)",
+    "thesis-landscape-097.json readiness row and retained origin IDs",
+    "evidence/071-report-readiness-mechanism.json full",
+    "investigative-methods-094.md full",
+    "evidence/094-diagnosis-method-breadth.json full",
+    "evidence/086-synthesis-ready-comparison.json full",
+    "evidence/102-resource-planning-sol.json full"
+  ],
+  "job": "Подготовить конкретный допустимый вариант отчёта к сроку либо конкретное действие ожидания, сохранив заданный смысл периода и полноты; не просто выставить ready.",
+  "grounding": "071 основан на реальном запросе ожидания T−1 обработки из059; выбор публикационного варианта и пример ниже — наши authored transfers, не наблюдённый запрос на такой интерфейс.",
+  "borrowed_methods": [
+    {
+      "local": "071 / 061",
+      "primary_urls": [
+        "https://dagster.io/docs/api/dagster/asset-checks",
+        "https://airflow.apache.org/docs/apache-airflow-providers-standard/stable/_api/airflow/providers/standard/sensors/external_task/index.html"
+      ],
+      "read_scope": "Reused prior061 scopes: Dagster48–123/216–295; Airflow17–88. No new fetch/version/runtime assertion.",
+      "reuse": "Native partition/check/run evidence and explicit logical-date binding; native state semantics retained."
+    },
+    {
+      "local": "086",
+      "primary_url": "https://www.cs.utexas.edu/~isil/pldi17-morpheus.pdf",
+      "read_scope": "Prior actual §5 Algorithm1, §6 Algorithm2/Table1, §7, §9 as recorded086.",
+      "reuse": "Typed components with conservative compositional specifications reject incompatible candidate recipes before concrete checking. This is already constrained synthesis, not our new algorithm."
+    },
+    {
+      "local": "094 diagnosis",
+      "primary_url": "https://web-ainf.aau.at/pub/jannach/files/Conference_VLHCC_2017.pdf",
+      "read_scope": "Prior two-page2017 tool paper II–V; no full query-optimality algorithm read.",
+      "transfer_boundary": "Partial-test/next-observation idea can identify an unresolved coverage observation to request. It cannot manufacture coverage or prove the missing partition complete; fault-diagnosis engine is not directly a readiness planner."
+    },
+    {
+      "local": "102 resource",
+      "primary_url": "https://microsoft.github.io/FLAML/docs/Use-Cases/Task-Oriented-AutoML/",
+      "read_scope": "Reused102 guide scopes process/per-model budget390–431 and budget guidance834–856.",
+      "transfer_boundary": "Separate whole-task completion from search budget; no AutoML allocation transplanted or hard deadline guarantee inferred."
+    }
+  ],
+  "operation": {
+    "input": [
+      "Owner-defined report population/metric/period and timezone; explicit permitted whole-period alternatives or partial-report policies, including required disclosure and forbidden comparisons",
+      "Source-to-partition bindings and dated native freshness/coverage/check/run observations, their validity and permissions",
+      "Finite supplied recipe operators: bind exact source partitions, restrict to policy-permitted common completed period, attach required qualification, wait for named marker; operator preconditions/effects and trusted binding semantics",
+      "Publication deadline and measured or declared duration estimates for remaining preparation/review; unknown estimates remain unknown"
+    ],
+    "transform": [
+      "Construct finite candidate report recipes from supplied permitted alternatives, not arbitrary semantic rewrites. Recipe tracks actual population/time scope and required observations.",
+      "Compose operator preconditions: reject recipes that omit mandatory partitions, silently change requested scope, lack permission, or claim completed coverage without matching evidence. Missing evidence yields unresolved prerequisite, not satisfaction.",
+      "For surviving recipes emit exact source-partition bindings, actual period/population, required caption and next action. If no recipe can meet policy now, emit wait-for-specific-marker/inspect-failed-job action; never silently publish.",
+      "Treat deadline feasibility separately: estimated finish is a conditional estimate, not a hard guarantee. Owner selects among permitted recipes; no automatic build/overwrite/publication."
+    ],
+    "output": "A concrete report-preparation recipe: selected source-partition bindings + actual scope + mandatory caption/comparison restrictions + unresolved prerequisites + native links + suggested next action. If no permitted recipe exists, a blocked preparation request naming what observation/action is needed. Design artifact only, no generated/executed SQL here."
+  },
+  "authored_unexecuted_example": {
+    "facts": "Report requested for2026-11-21 UTC across regions A and B. A has matching completed marker; B has fresh rows but no completed marker. Both regions are complete for2026-11-20. Analyst is permitted to read both. Deadline12:00; current11:40. No actual native records or timing measurement.",
+    "policy": "Owner permits a full-population prior completed day with exact-date caption; forbids dropping B or labeling20November as21November. Deadline does not relax completeness.",
+    "constructed_output": {
+      "action": "Prepare explicitly dated20November report using A/2026-11-20 and B/2026-11-20; retain21November wait option linked to B coverage marker. Owner chooses; no publication performed.",
+      "caption": "Данные за20ноября;21ноября ещё не подтверждено завершение загрузки региона B.",
+      "rejected_recipe": "A/21November only: changes mandatory population; fresh B rows do not establish completion."
+    },
+    "native_fully_sufficient_contrast": "If a native partitioned report job already has this previous-completed-day policy, source bindings and caption template, native Dagster/Airflow plus its ordinary report script already produces the recipe/action. Extra synthesis adds no necessary operation.",
+    "policy_contrast": "With exact21November-only requirement, the same facts permit waiting/inspection, not a20November fallback. With no independently justified sampling design, A-only cannot be called representative."
+  },
+  "promises_separated": {
+    "completeness": "Relative to supplied required partitions and authoritative completion evidence, not merely latest timestamp or successful job.",
+    "representativeness": "A completed subset is not automatically representative; requires separate sampling/cohort assumptions and target population. No confidence interval inferred.",
+    "deadline": "Estimated remaining duration cannot guarantee completion; missing/late coverage may make deadline infeasible.",
+    "permission": "Execution/read authorization is separate; accessible data are not necessarily policy-suitable, and suitability grants no permission.",
+    "partial_result": "Fetched prefix/progress percentage/visual stability are neither source completeness nor statistical accuracy."
+  },
+  "meaningful_delta_vs071": "071 offers a policy-permitted period selection manifest. Proposed step compiles that choice into a concrete constrained report-preparation recipe with source bindings and mandatory scope/disclosure effects. This is a limited operation change, not a new readiness flag. If existing report templates already implement it, delta is merely adapter engineering; no distinct synthesis method established.",
+  "strong_same_information_whole_baseline": "Configured native Dagster partition checks/Airflow date-mapped sensors, existing report templates/scripts and an expert choosing the same permitted periods/qualifications. Supply identical policies, bindings, source evidence, permissions, estimates and deadline; allow manual construction of exactly the same recipe and native wait links. Also allow existing constrained synthesis over the same finite grammar/specs. No weak comparison only to green/red status.",
+  "evaluation": {
+    "independent_oracle": "Owner fixes required population/period, permitted alternatives, caption obligations and accepted actions before outputs; separate source fixtures establish matching raw observations. Constructed tasks are legitimate independent specifications if fixed before methods. Actual user benefit remains unmeasured.",
+    "primary": "Correct usable report recipe/action under policy; separately count silent scope substitution, false completion/representativeness claims and unauthorized actions.",
+    "full_costs": [
+      "Policy elicitation and operator/spec validation",
+      "Source-partition mapping and permissions",
+      "Evidence acquisition/refresh and waiting",
+      "Recipe construction/search/review",
+      "Report preparation, captioning, publication handoff and maintenance; record whole-task elapsed time separately from computational cost"
+    ],
+    "falsifier": "Same-information native workflow constructs equally correct recipes with equal/lower total effort, or binding/specification cost exceeds saved preparation effort. Then ready reuse is sufficient; no narrower rescue feature or algorithmic novelty claim.",
+    "missing": "No actual report incident, publication policy, pipeline records, validated recipe operators, runtime timing or measured benefit acquired. Compilation cannot acquire missing coverage facts."
+  },
+  "distance": "Adjacent/standalone report-preparation tooling. Existing selected-SQL/JDBC-schema/plan UI may anchor source references, but owner policy, partitions, orchestration observations, permissions and recipe semantics are extra inputs. Not evidence of global module absence.",
+  "limits": "No new sources, source execution, SQL/parser/solver/job/API runtime, installation, private data, implementation, shared map/state/report edits or winner. Global novelty unestablished; useful engineering/empirical reuse remains possible."
+}

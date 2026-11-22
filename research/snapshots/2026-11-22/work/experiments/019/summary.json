@@ -1,0 +1,262 @@
+{
+  "experiment": "EXP-019-FINAL-CHECK-EXECUTION-BOUNDARY",
+  "at": "2026-11-22T00:10:12.224849+00:00",
+  "actualCases": 3,
+  "actualConnections": 6,
+  "singleFreshPGLifecycle": true,
+  "bagDifferences": [
+    1,
+    0,
+    0
+  ],
+  "variantAndBagSavepointRecoveries": 15,
+  "phaseGuardChecks": 20,
+  "otherDistinctGuardChecks": 6,
+  "repeatedCertificateSerializationNotExtraChecks": true,
+  "recordedJDBCmetadataEqual": 3,
+  "oracleTransactionsRolledBack": 3,
+  "fixtureCleanupCommitted": 3,
+  "actualBTimeoutSQLSTATE": "55P03",
+  "prefrozenPostreleaseRetryCommits": 1,
+  "implemented": "narrow original/candidate AST+catalog eligibility and in-process context/lock monitoring",
+  "certificate": "descriptive evidence record,not portableAPI",
+  "cases": [
+    {
+      "case": "G01",
+      "gateStatus": "ADMIT",
+      "gateChecks": {
+        "originalNarrowQualifiedDistinct": true,
+        "version18": true,
+        "actualTupleMatches": true,
+        "ordinaryPermanentNoInheritanceNoRLS": true,
+        "oneBuiltinInt4IdNotnull": true,
+        "validatedEnforcedLocalNotnull": true,
+        "PK_present": true,
+        "PK_validatedEnforcedImmediateLocal": true,
+        "PK_indexEligible": true
+      },
+      "gateReasons": [],
+      "guardEnforced": false,
+      "certificateKind": "descriptive_record_not_portable_API",
+      "candidateDisposition": "DISTINCT_REMOVAL_ADMITTED",
+      "actualStoredSQL": "SELECT id AS item_id\nFROM \"vkr019_g01\".\"items\";",
+      "actualOriginalRows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "actualCandidateRows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "bagDifference": 1,
+      "recordedJDBCmetadataEqual": true,
+      "firstMutation": {
+        "status": "committed",
+        "sqlstate": "00000"
+      },
+      "postreleaseRetry": {
+        "status": "not_requested"
+      },
+      "phaseGuardChecks": 0,
+      "otherDistinctGuardChecks": 0,
+      "observedVirtualTransaction": [],
+      "guardLocations": [],
+      "targetLocksAfterOuterRollback": [],
+      "raw": "experiments/019/raw/G01.json"
+    },
+    {
+      "case": "G02",
+      "gateStatus": "ADMIT",
+      "gateChecks": {
+        "originalNarrowQualifiedDistinct": true,
+        "version18": true,
+        "actualTupleMatches": true,
+        "ordinaryPermanentNoInheritanceNoRLS": true,
+        "oneBuiltinInt4IdNotnull": true,
+        "validatedEnforcedLocalNotnull": true,
+        "PK_present": true,
+        "PK_validatedEnforcedImmediateLocal": true,
+        "PK_indexEligible": true,
+        "guardedTransactionContext": true
+      },
+      "gateReasons": [],
+      "guardEnforced": true,
+      "certificateKind": "descriptive_record_not_portable_API",
+      "candidateDisposition": "DISTINCT_REMOVAL_ADMITTED",
+      "actualStoredSQL": "SELECT id AS item_id\nFROM \"vkr019_g02\".\"items\";",
+      "actualOriginalRows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "actualCandidateRows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "bagDifference": 0,
+      "recordedJDBCmetadataEqual": true,
+      "firstMutation": {
+        "status": "error_rolled_back",
+        "sqlstate": "55P03",
+        "error": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: canceling statement due to lock timeout",
+          "sqlState": "55P03",
+          "stack": [
+            "org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2736)",
+            "org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2421)",
+            "org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:372)",
+            "org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:525)",
+            "org.postgresql.jdbc.PgStatement.execute(PgStatement.java:435)",
+            "org.postgresql.jdbc.PgStatement.executeWithFlags(PgStatement.java:357)",
+            "org.postgresql.jdbc.PgStatement.executeCachedSql(PgStatement.java:342)",
+            "org.postgresql.jdbc.PgStatement.executeWithFlags(PgStatement.java:318)",
+            "org.postgresql.jdbc.PgStatement.execute(PgStatement.java:313)",
+            "GuardProbe.statements(GuardProbe.java:58)"
+          ]
+        }
+      },
+      "postreleaseRetry": {
+        "status": "committed",
+        "sqlstate": "00000"
+      },
+      "phaseGuardChecks": 10,
+      "otherDistinctGuardChecks": 3,
+      "observedVirtualTransaction": [
+        "3/10"
+      ],
+      "guardLocations": [
+        "originalCurrentState.plainExplain.guardBefore",
+        "originalCurrentState.plainExplain.guardAfterRollback",
+        "originalCurrentState.actualExecution.guardBefore",
+        "originalCurrentState.actualExecution.guardAfterRollback",
+        "actualCandidateCurrentState.plainExplain.guardBefore",
+        "actualCandidateCurrentState.plainExplain.guardAfterRollback",
+        "actualCandidateCurrentState.actualExecution.guardBefore",
+        "actualCandidateCurrentState.actualExecution.guardAfterRollback",
+        "bagOracle.guardBefore",
+        "bagOracle.guardAfterRollback",
+        "guardAcquisition",
+        "eligibility.guard",
+        "beforeOuterRollback"
+      ],
+      "targetLocksAfterOuterRollback": [],
+      "raw": "experiments/019/raw/G02.json"
+    },
+    {
+      "case": "G03",
+      "gateStatus": "REJECT_REWRITE",
+      "gateChecks": {
+        "originalNarrowQualifiedDistinct": true,
+        "version18": true,
+        "actualTupleMatches": true,
+        "ordinaryPermanentNoInheritanceNoRLS": true,
+        "oneBuiltinInt4IdNotnull": true,
+        "validatedEnforcedLocalNotnull": true,
+        "PK_present": false,
+        "PK_validatedEnforcedImmediateLocal": false,
+        "PK_indexEligible": false,
+        "guardedTransactionContext": true
+      },
+      "gateReasons": [
+        "PK_present",
+        "PK_validatedEnforcedImmediateLocal",
+        "PK_indexEligible"
+      ],
+      "guardEnforced": true,
+      "certificateKind": "descriptive_record_not_portable_API",
+      "candidateDisposition": "IDENTITY_SQL_ALLOWED",
+      "actualStoredSQL": "SELECT DISTINCT id AS item_id FROM \"vkr019_g03\".\"items\"",
+      "actualOriginalRows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "actualCandidateRows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "bagDifference": 0,
+      "recordedJDBCmetadataEqual": true,
+      "firstMutation": {
+        "status": "committed",
+        "sqlstate": "00000"
+      },
+      "postreleaseRetry": {
+        "status": "not_requested"
+      },
+      "phaseGuardChecks": 10,
+      "otherDistinctGuardChecks": 3,
+      "observedVirtualTransaction": [
+        "5/10"
+      ],
+      "guardLocations": [
+        "originalCurrentState.plainExplain.guardBefore",
+        "originalCurrentState.plainExplain.guardAfterRollback",
+        "originalCurrentState.actualExecution.guardBefore",
+        "originalCurrentState.actualExecution.guardAfterRollback",
+        "actualCandidateCurrentState.plainExplain.guardBefore",
+        "actualCandidateCurrentState.plainExplain.guardAfterRollback",
+        "actualCandidateCurrentState.actualExecution.guardBefore",
+        "actualCandidateCurrentState.actualExecution.guardAfterRollback",
+        "bagOracle.guardBefore",
+        "bagOracle.guardAfterRollback",
+        "guardAcquisition",
+        "eligibility.guard",
+        "beforeOuterRollback"
+      ],
+      "targetLocksAfterOuterRollback": [],
+      "raw": "experiments/019/raw/G03.json"
+    }
+  ],
+  "cleanup": {
+    "scratch_dir": "/tmp/vkr019-pg.dzgdGE",
+    "scratch_exists": false,
+    "listen_address": "127.0.0.1",
+    "port": 58951,
+    "task_exit_code": 0,
+    "pg_ctl_after_stop_exit": 3,
+    "expected_stopped_exit": 3,
+    "port_connect_ex": 111,
+    "container_inspect_exit": 1,
+    "container_absent": true
+  },
+  "integrity": {
+    "executionSourceHarnessCorpusHashesMatch": true,
+    "stockAllSrcMainExactPinned": true,
+    "originalGitClean": true
+  },
+  "limits": [
+    "three directed schedules and one DROP PK DDL family,not allmetadata orDDLprotection",
+    "G03exercisesmissingPKreject;other implemented rejectbranchesnot runtimevalidated",
+    "requireGuard records but doesnotcompare transactiongeneration;finite harness controls outer boundaries",
+    "virtualtransaction same observedpercase,not persistentglobalidentifier or reusable API guarantee",
+    "no DBeaver/UI/executionpolicyintegration",
+    "initial Pythonprepare syntaxdraft preserved,not semantic/runtimefailure"
+  ]
+}

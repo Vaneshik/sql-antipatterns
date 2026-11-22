@@ -1,0 +1,98 @@
+{
+  "id": "A133-TORXAKIS-PINNED-SOURCE-AND-QUEUE-MODEL",
+  "title": "TorXakis: доступные исходники, требования сборки и фактический пример модели",
+  "cycle": 133,
+  "date": "2026-11-22",
+  "status": "Исходники и один небольшой model/config прочитаны; сборка, solver compatibility и выполнение не проверены",
+  "route_and_revision": {
+    "author_association": "Paper132 прямо ссылается на TorXakis/TorXakis и папку examps. Это author-associated route, а не поиск одноимённого стороннего проекта.",
+    "repository": "https://github.com/TorXakis/TorXakis",
+    "branch_at_fetch": "develop",
+    "commit": "fe920cd46300369060e0b05b1071977290ae3e90",
+    "commit_url": "https://github.com/TorXakis/TorXakis/commit/fe920cd46300369060e0b05b1071977290ae3e90",
+    "commit_author_and_committer_date": "2025-06-20T07:57:53Z",
+    "commit_subject": "Updates Haskell LTS version to 18.28 (#977)",
+    "tree_sha": "7a2ff7447f14f455fe7d271fe733c48d0513020d",
+    "pin_boundary": "Это develop HEAD, разрешённый при чтении2026-11-22. Он не является установленным pin эксперимента2019 и не объявляется release tag. Subject LTS18.28 не является проверкой toolchain.",
+    "metadata_scope": "Connector fetch_commit разрешил ref; прочитаны sha, subject и created_at. Public GitHub commit API независимо предоставил author/committer dates и tree sha. Возвращённые автоматически diff/files не анализировались."
+  },
+  "substantive_files": [
+    {
+      "path": "README.md",
+      "url": "https://github.com/TorXakis/TorXakis/blob/fe920cd46300369060e0b05b1071977290ae3e90/README.md",
+      "git_blob_sha": "eee47d8c76922a94ff0aa8720d227515b9eec406",
+      "read_scope": "Полные221 строки connector content. Установочные команды прочитаны как документация, не исполнялись. Badge destinations, releases, wiki и связанные build docs не открывались.",
+      "documented_prerequisites": [
+        "Haskell и Stack; README указывает Stack1.6.1 или выше.",
+        "SMT solver на PATH: приведены CVC4/Z3; требуются SMT-LIB2.5, algebraic data types и strings.",
+        "На Linux указан libgmp-dev; javac требуется для development acceptance tests."
+      ],
+      "documented_workflow": "README описывает installation packages и build/install через Stack, отдельный Unix config stack_linux.yaml; unit/integration tests и benchmarks являются документированными командами. Их успешность здесь не проверялась.",
+      "historical_and_current_limits": "Пример deb использует0.6.0, перечисленные проверенные Ubuntu —16.04/17.10/18.04. В тексте встречаются stack_linux.yaml и stack-linux.yaml: имена конфигураций не сверялись с их содержимым. Текущие OS/GHC/solver версии и package links не проверены. Эти старые инструкции не равны современной совместимости."
+    },
+    {
+      "path": "examps/Queue/Queue.txs",
+      "url": "https://github.com/TorXakis/TorXakis/blob/fe920cd46300369060e0b05b1071977290ae3e90/examps/Queue/Queue.txs",
+      "git_blob_sha": "ce15de7dba8bdebd3a3148d2e37f41144e8d7d73",
+      "bytes_from_tree_metadata": 3818,
+      "read_scope": "Полные140 строки, не только имя файла. IntList/add и overflow; QueueOp; queue/Lossy; MODELDEF Queue/Lossy; CNECTDEF Sut/Sim и codec expressions. Никаких изменений файла.",
+      "input_and_state": "QueueOp содержит Enq(Int), Deq и Error. Модель начинается с пустого IntList. queue задаёт переходы и состояние буфера; lossyQueue дополнительно содержит внутреннюю альтернативу сохранения/потери добавления.",
+      "output_contract_as_written": "Ветвь Deq для непустого буфера выдаёт голову и переходит к хвосту; при пустом буфере возвращается в пустое состояние без Out. Это вывод из прочитанных определений, не наблюдение запуска. Error присутствует в типе, но отдельной ветви обработки в прочитанном queue нет.",
+      "important_literal_guard": {
+        "coordinates": "overflow строки26–28; enqueue guards строки45 и112; initial Nil строки73 и133",
+        "facts": "overflow фактически возвращает True; проверка диапазона оставлена комментарием. Оба enqueue guards требуют отрицания overflow. Следовательно, по прямому раскрытию guard добавление отключено для всех значений в этом pinned файле.",
+        "interpretation_boundary": "Нельзя выдавать этот пример за уже проверенный нормальный FIFO workload или обещать тест последовательности enqueue/dequeue без рассмотрения literal guard. Причина/намерение такого значения и история изменения не исследовались. Это не утверждение о дефекте TorXakis engine; файл не исправлялся и не заменялся более удобным примером."
+      },
+      "transport_config": "Sut использует CLIENTSOCK localhost:7890; In кодируется toString, Out декодируется fromString. Sim содержит обратную SERVERSOCK привязку. Это конкретные socket bindings, не WebSocket client и не готовый adapter к Bruno/API131.",
+      "expected_artifact_vs_actual": "Доступен исходный model/config, выражающий реакции в состоянии. Отдельный сохранённый trace или ожидаемый verdict для этого pinned примера не читался. Runtime результат, compile success, запускаемый SUT и полноценная reset procedure не установлены. QueueServer.java виден только в tree metadata, его код не читался."
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://github.com/TorXakis/TorXakis/blob/fe920cd46300369060e0b05b1071977290ae3e90/LICENSE",
+      "git_blob_sha": "ec5521d678273c2faca333fcb1ac72acf508d4ff",
+      "read_scope": "Полные30 строк, не только README badge.",
+      "observed_license": "BSD3-Clause: допускается source/binary redistribution с указанными условиями notices/disclaimer, ограничением endorsement и отсутствием warranties. Это прочитанная root license; лицензии внешних dependencies отдельно не проверялись."
+    }
+  ],
+  "material_readiness": {
+    "available": "Авторский репозиторий, exact commit/blob pins, build prerequisites в README и фактический model/config с состоянием, codecs и sockets доступны для чтения. Это больше, чем один paper или directory listing.",
+    "not_yet_established": [
+      "Работающая установка на текущем host, совместимость Stack/GHC/SMT и выполнение acceptance tests.",
+      "Внешний нормативный контракт прикладного API131 и проверенный перевод требований в модель.",
+      "WebSocket framing/auth/correlation adapter, controlled SUT/reset и independently expected complete-session outcomes.",
+      "Рабочая FIFO test closure выбранного примера при текущем guard, либо независимый regression trace/verdict."
+    ],
+    "whole_same_info_baseline": "Эксперт с полным native TorXakis model/adapter/test workflow, теми же требованиями и временем подготовки. Такой baseline вправе проверить/исправить свою модель по независимой спецификации. Наш screen не выполнял исправлений. Готовый процесс может полностью покрывать задачу; новая среда не становится вкладом из одного неудобного примера.",
+    "evaluation_boundary": "Прочитанная внешняя спецификация или авторский model contract могут быть независимым ожидаемым результатом, но их следует явно фиксировать и проверять соответствие цели. Нельзя получить прикладной oracle только из фактических ответов SUT. Unspecified inputs не являются автоматически forbidden; quiescence/timeout не задают сами business deadline; finite PASS не доказывает отсутствие ошибок.",
+    "costs_for_future_completion": "Build/solver setup, анализ и проверка модели, adapter, test-state reset, нормализация асинхронных наблюдений, generation/run time и дальнейшее сопровождение входят в полную стоимость. Здесь оценка затрат и польза не измерялись.",
+    "classification": "Source-available, bounded example actually read; execution readiness UNKNOWN. Возможный reuse/engineering/empirical результат остаётся открытым. Ни installation success, ни научная новизна, ни пользовательская польза не заявлены."
+  },
+  "actual_substantive_read_urls": [
+    "https://github.com/TorXakis/TorXakis/blob/develop/README.md",
+    "https://github.com/TorXakis/TorXakis/blob/fe920cd46300369060e0b05b1071977290ae3e90/README.md",
+    "https://github.com/TorXakis/TorXakis/blob/fe920cd46300369060e0b05b1071977290ae3e90/examps/Queue/Queue.txs",
+    "https://github.com/TorXakis/TorXakis/blob/fe920cd46300369060e0b05b1071977290ae3e90/LICENSE"
+  ],
+  "metadata_routes": [
+    {
+      "url": "https://github.com/TorXakis/TorXakis/commit/fe920cd46300369060e0b05b1071977290ae3e90",
+      "scope": "Connector commit metadata, не patch review"
+    },
+    {
+      "url": "https://api.github.com/repos/TorXakis/TorXakis/commits/fe920cd46300369060e0b05b1071977290ae3e90",
+      "scope": "HTTP metadata fallback: dates, sha, tree sha, subject"
+    },
+    {
+      "url": "https://api.github.com/repos/TorXakis/TorXakis/git/trees/fe920cd46300369060e0b05b1071977290ae3e90?recursive=1",
+      "scope": "Metadata inventory:921 entries, truncated false; selected examps paths/sizes/blob IDs. Прочитано содержание только одного Queue.txs, а не всех перечисленных примеров."
+    }
+  ],
+  "failures_and_discovery_only": [
+    "Connector search_branches первоначально отклонил repository_full_name: требуются owner/repo_name; исправленный вызов вернул develop. Это schema error вызова, не проблема репозитория.",
+    "Connector fetch_commit первоначально отклонил неправильные имена аргументов; исправленные repo_full_name/commit_sha сработали.",
+    "https://github.com/TorXakis/TorXakis/blob/develop/examps/README.md: connector404 для guessed path, не отсутствие examples.",
+    "https://github.com/TorXakis/TorXakis/tree/develop/examps: web restricted/fetch failure; metadata inventory получен через public API fallback.",
+    "examps/Dropbox/dropbox-ceciis19.txs и QueueServer.java присутствуют в tree metadata, но содержание не открывалось. Paper2019 runtime pin не восстановлен."
+  ],
+  "stop": "Один pinned репозиторий: root README, один actual model/config и реально прочитанная root license. Никаких installs, solver/build checks, codebase audit, запуска SUT, network traffic, private data или shared-map edits. Текущий read-only этап не является постоянным запретом на будущую изолированную проверку."
+}

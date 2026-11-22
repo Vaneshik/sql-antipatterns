@@ -1,0 +1,31 @@
+{
+  "cycle": "059",
+  "task": "Firsthand demand grounding of report-input readiness; one case, two sources, no runtime",
+  "dedup": "rg 1igo0bz/12719/zamewl in existing evidence JSON returned no matches before reading the selected discussion. Overlap058 freshness framing remains explicit.",
+  "access": "GitHub connector search returned422 repository/search access error; public web fallback used. Search leads were not treated as read case evidence.",
+  "case": {
+    "url": "https://www.reddit.com/r/dataengineering/comments/1igo0bz/dbt_problems/",
+    "title": "DBT problems",
+    "kind": "Firsthand public discussion, self-reported enterprise pipeline migration; not independently verified production evidence",
+    "read_scope": "Body lines21–24; bounded relevant reply chains47–83 and176–190; no linked blogs or unrelated comments inspected for claims",
+    "actual_need": "Author previously used Airflow checker tasks to wait for fully available source data, including Fivetran and Kafka inputs, before processing T-1. They ask how to retain that check in dbt and whether failed freshness checks can retry before a model runs.",
+    "author_followup": "After an orchestration discussion, the author agrees dbt-core with Airflow would likely address their concerns. Another reply proposes an explicit custom completeness test as the first orchestration step. These are community suggestions, not a tested accepted implementation.",
+    "status": "Page displayed archived; no exact date inferred from relative age.",
+    "not_shown": "No report, SQL, source schema, lateness bound, completeness predicate, batch marker, or implemented resolution. Direct report-publication demand is NOT established; this is upstream processing-readiness demand."
+  },
+  "native_mechanism": {
+    "url": "https://docs.getdbt.com/reference/resource-configs/freshness",
+    "read_scope": "Current documentation sections Configuration, Source freshness and loaded_at_query example, lines100–224; v2 versus v1.10 qualifiers retained",
+    "facts": "dbt v2 freshness checks configured sources/models; legacy source freshness remains supported. Thresholds compare age of most recent data. loaded_at_query is available from v1.10 as an alternative to loaded_at_field. Its documented example applies a daily row-count condition before choosing a recent batch timestamp. This demonstrates configurable policy, not automatic discovery of completeness.",
+    "coverage": "Native custom freshness logic already permits organization-supplied criteria; the reading does not establish retry orchestration or a general T-1 completeness guarantee."
+  },
+  "distinction": "Fresh timestamp does not prove all T-1 events arrived. A row-count condition only proves its declared condition; delayed/missing events and differing source cutoffs require explicit semantics.",
+  "baseline": "Keep the existing orchestrator checker/custom dbt test and explicit completion criteria, expose its status alongside native freshness results. Compare with the same-information manual run/check-status view, not timestamps alone.",
+  "residual_hypothesis": "Potential presentation task: distinguish recent data, completed period and unknown completeness before a user starts a dependent analysis. Native reuse may suffice; no unmet general readiness mechanism is established by this case.",
+  "same_information_check": {
+    "inputs": "Identical target period/timezone, freshness outputs, source-to-analysis mapping, checker definitions/results and lateness/completion policy for both interfaces.",
+    "observable": "Whether users correctly select proceed/wait/unknown against a separately declared operational policy; count setup and absent-policy cases.",
+    "falsifier": "Existing status view plus checklist makes the same decisions, or source policy cannot establish completeness. No automatic report-ready verdict when necessary evidence is absent."
+  },
+  "scope": "Outside single-query logical Analyzer. No code, fixtures, DB/application runtime, private data or external messages; no winner or novelty claim."
+}

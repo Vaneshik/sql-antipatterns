@@ -1,0 +1,78 @@
+{
+  "id": "032-TEMPORAL-DEVELOPER-FIX",
+  "status": "PRIMARY_TICKET_AND_COMMIT_DIFF_INSPECTED_NO_RUNTIME",
+  "selection": {
+    "searches": [
+      {
+        "tool": "GitHub issue search",
+        "repository": "sqlalchemy/sqlalchemy",
+        "query": "\"DST\" \"date\" bug",
+        "limit": 3,
+        "outcome": "One returned unrelated datetime operator feature request #2701; excluded."
+      },
+      {
+        "tool": "GitHub commit search",
+        "repository": "django/django",
+        "query": "timezone __date",
+        "limit": 3,
+        "outcome": "Three hits: admin display alignment excluded; date input handling not followed; Trunc timezone fix inspected. Relevance search, not representative sampling."
+      }
+    ],
+    "selected_cases": 1
+  },
+  "case": {
+    "issue": "https://code.djangoproject.com/ticket/31640",
+    "issue_read_scope": "Description lines45-74; accepted explanation84-86; reporter confirmation155-157; fixed commit link191-198.",
+    "fix_url": "https://github.com/django/django/commit/ee005328c8eec5c013c6bf9d6fbb2ae9d540df14",
+    "fix_commit": "ee005328c8eec5c013c6bf9d6fbb2ae9d540df14",
+    "fix_date": "2020-10-14T18:06:26Z",
+    "layer": "ORM SQL generation defect, reported from application usage; NOT demonstrated manually authored SQL antipattern.",
+    "reported_operation": "TruncDay on created_at with DateField output and explicit Kyiv timezone.",
+    "observed_in_ticket": "Generated DATE_TRUNC omitted requested AT TIME ZONE conversion.",
+    "intended_behavior": "Apply requested timezone to datetime input before truncation even when output is date or time.",
+    "evidence_status": "Primary issue accepted/fixed with reporter confirmation; actual code diff and added regression assertions read. No original app fixture, runtime reproduction or current-version defect claimed.",
+    "core_change": "Determine timezone eligibility from lhs DateTimeField rather than output DateTimeField; pass tzname through date/time trunc backends; reject tzinfo for non-datetime inputs.",
+    "postgres_change": "Convert field to requested timezone before DATE_TRUNC for date/time output paths.",
+    "test_contract": "Added datetime-to-date/time cases compute expected Python timezone conversion before truncation, use Australia/Melbourne, cover multiple truncation units; invalid date/time input tzinfo raises ValueError.",
+    "closure_missing": [
+      "Complete original application model/data/settings absent from issue.",
+      "Actual before/after generated SQL with bound values not captured locally.",
+      "Added tests depend on Django test model, helper, datetime fixtures and backend matrix not collected as runnable closure."
+    ],
+    "borrowed_idea": "Classify diagnostics by the context they require: timezone-sensitive expressions need typed input and declared timezone intent; a valid emitted SQL fragment alone cannot reveal that an ORM option was dropped.",
+    "possible_research_question": "Can source-to-SQL intent assertions detect lost query options across multiple semantic families, beyond checking syntactic compilability? Adjacent ORM scope, not a required expansion of DBeaver thesis.",
+    "strong_baseline": "Native ORM regression tests and explicit expected compiled SQL/type assertions. Source-to-SQL contract testing is established; global novelty UNKNOWN.",
+    "countercontrol": "DATE_TRUNC without an explicit conversion can be intentional with a matching session timezone; omission alone is not a labeled defect.",
+    "consequence_for_breadth": "Temporal family now has a historical developer-fixed defect with test evidence in addition to legal DST controls. It remains an ORM bug example rather than a ready antipattern-positive SQL benchmark."
+  },
+  "patch_read_scope": [
+    "django/db/backends/base/operations.py",
+    "django/db/backends/mysql/operations.py",
+    "django/db/backends/oracle/operations.py",
+    "django/db/backends/postgresql/operations.py",
+    "django/db/backends/sqlite3/base.py",
+    "django/db/backends/sqlite3/operations.py",
+    "django/db/models/functions/datetime.py",
+    "docs/releases/3.2.txt",
+    "tests/db_functions/datetime/test_extract_trunc.py"
+  ],
+  "retained_relevant_patches": [
+    {
+      "path": "django/db/backends/postgresql/operations.py",
+      "patch": "@@ -38,7 +38,8 @@ def date_extract_sql(self, lookup_type, field_name):\n         else:\n             return \"EXTRACT('%s' FROM %s)\" % (lookup_type, field_name)\n \n-    def date_trunc_sql(self, lookup_type, field_name):\n+    def date_trunc_sql(self, lookup_type, field_name, tzname=None):\n+        field_name = self._convert_field_to_tz(field_name, tzname)\n         # https://www.postgresql.org/docs/current/functions-datetime.html#FUNCTIONS-DATETIME-TRUNC\n         return \"DATE_TRUNC('%s', %s)\" % (lookup_type, field_name)\n \n@@ -50,7 +51,7 @@ def _prepare_tzname_delta(self, tzname):\n         return tzname\n \n     def _convert_field_to_tz(self, field_name, tzname):\n-        if settings.USE_TZ:\n+        if tzname and settings.USE_TZ:\n             field_name = \"%s AT TIME ZONE '%s'\" % (field_name, self._prepare_tzname_delta(tzname))\n         return field_name\n \n@@ -71,7 +72,8 @@ def datetime_trunc_sql(self, lookup_type, field_name, tzname):\n         # https://www.postgresql.org/docs/current/functions-datetime.html#FUNCTIONS-DATETIME-TRUNC\n         return \"DATE_TRUNC('%s', %s)\" % (lookup_type, field_name)\n \n-    def time_trunc_sql(self, lookup_type, field_name):\n+    def time_trunc_sql(self, lookup_type, field_name, tzname=None):\n+        field_name = self._convert_field_to_tz(field_name, tzname)\n         return \"DATE_TRUNC('%s', %s)::time\" % (lookup_type, field_name)\n \n     def deferrable_sql(self):"
+    },
+    {
+      "path": "django/db/models/functions/datetime.py",
+      "patch": "@@ -193,13 +193,17 @@ def __init__(self, expression, output_field=None, tzinfo=None, is_dst=None, **ex\n \n     def as_sql(self, compiler, connection):\n         inner_sql, inner_params = compiler.compile(self.lhs)\n-        if isinstance(self.output_field, DateTimeField):\n+        tzname = None\n+        if isinstance(self.lhs.output_field, DateTimeField):\n             tzname = self.get_tzname()\n+        elif self.tzinfo is not None:\n+            raise ValueError('tzinfo can only be used with DateTimeField.')\n+        if isinstance(self.output_field, DateTimeField):\n             sql = connection.ops.datetime_trunc_sql(self.kind, inner_sql, tzname)\n         elif isinstance(self.output_field, DateField):\n-            sql = connection.ops.date_trunc_sql(self.kind, inner_sql)\n+            sql = connection.ops.date_trunc_sql(self.kind, inner_sql, tzname)\n         elif isinstance(self.output_field, TimeField):\n-            sql = connection.ops.time_trunc_sql(self.kind, inner_sql)\n+            sql = connection.ops.time_trunc_sql(self.kind, inner_sql, tzname)\n         else:\n             raise ValueError('Trunc only valid on DateField, TimeField, or DateTimeField.')\n         return sql, inner_params"
+    },
+    {
+      "path": "tests/db_functions/datetime/test_extract_trunc.py",
+      "patch": "@@ -672,6 +672,18 @@ def test_time_kind(kind):\n                 lambda m: (m.start_datetime, m.truncated)\n             )\n \n+        def test_datetime_to_time_kind(kind):\n+            self.assertQuerysetEqual(\n+                DTModel.objects.annotate(\n+                    truncated=Trunc('start_datetime', kind, output_field=TimeField()),\n+                ).order_by('start_datetime'),\n+                [\n+                    (start_datetime, truncate_to(start_datetime.time(), kind)),\n+                    (end_datetime, truncate_to(end_datetime.time(), kind)),\n+                ],\n+                lambda m: (m.start_datetime, m.truncated),\n+            )\n+\n         test_date_kind('year')\n         test_date_kind('quarter')\n         test_date_kind('month')\n@@ -688,6 +700,9 @@ def test_time_kind(kind):\n         test_datetime_kind('hour')\n         test_datetime_kind('minute')\n         test_datetime_kind('second')\n+        test_datetime_to_time_kind('hour')\n+        test_datetime_to_time_kind('minute')\n+        test_datetime_to_time_kind('second')\n \n         qs = DTModel.objects.filter(start_datetime__date=Trunc('start_datetime', 'day', output_field=DateField()))\n         self.assertEqual(qs.count(), 2)\n@@ -1205,6 +1220,60 @@ def test_datetime_kind(kind):\n                 lambda m: (m.start_datetime, m.truncated)\n             )\n \n+        def test_datetime_to_date_kind(kind):\n+            self.assertQuerysetEqual(\n+                DTModel.objects.annotate(\n+                    truncated=Trunc(\n+                        'start_datetime',\n+                        kind,\n+                        output_field=DateField(),\n+                        tzinfo=melb,\n+                    ),\n+                ).order_by('start_datetime'),\n+                [\n+                    (\n+                        start_datetime,\n+                        truncate_to(start_datetime.astimezone(melb).date(), kind),\n+                    ),\n+                    (\n+                        end_datetime,\n+                        truncate_to(end_datetime.astimezone(melb).date(), kind),\n+                    ),\n+                ],\n+                lambda m: (m.start_datetime, m.truncated),\n+            )\n+\n+        def test_datetime_to_time_kind(kind):\n+            self.assertQuerysetEqual(\n+                DTModel.objects.annotate(\n+                    truncated=Trunc(\n+                        'start_datetime',\n+                        kind,\n+                        output_field=TimeField(),\n+                        tzinfo=melb,\n+                    )\n+                ).order_by('start_datetime'),\n+                [\n+                    (\n+                        start_datetime,\n+                        truncate_to(start_datetime.astimezone(melb).time(), kind),\n+                    ),\n+                    (\n+                        end_datetime,\n+                        truncate_to(end_datetime.astimezone(melb).time(), kind),\n+                    ),\n+                ],\n+                lambda m: (m.start_datetime, m.truncated),\n+            )\n+\n+        test_datetime_to_date_kind('year')\n+        test_datetime_to_date_kind('quarter')\n+        test_datetime_to_date_kind('month')\n+        test_datetime_to_date_kind('week')\n+        test_datetime_to_date_kind('day')\n+        test_datetime_to_time_kind('hour')\n+        test_datetime_to_time_kind('minute')\n+        test_datetime_to_time_kind('second')\n         test_datetime_kind('year')\n         test_datetime_kind('quarter')\n         test_datetime_kind('month')\n@@ -1216,3 +1285,15 @@ def test_datetime_kind(kind):\n \n         qs = DTModel.objects.filter(start_datetime__date=Trunc('start_datetime', 'day', output_field=DateField()))\n         self.assertEqual(qs.count(), 2)\n+\n+    def test_trunc_invalid_field_with_timezone(self):\n+        melb = pytz.timezone('Australia/Melbourne')\n+        msg = 'tzinfo can only be used with DateTimeField.'\n+        with self.assertRaisesMessage(ValueError, msg):\n+            DTModel.objects.annotate(\n+                day_melb=Trunc('start_date', 'day', tzinfo=melb),\n+            ).get()\n+        with self.assertRaisesMessage(ValueError, msg):\n+            DTModel.objects.annotate(\n+                hour_melb=Trunc('start_time', 'hour', tzinfo=melb),\n+            ).get()"
+    }
+  ],
+  "boundaries": [
+    "Static source/ticket review only; no ORM, SQL, parser, analyzer, database or tests executed.",
+    "No source-project modification, publication or copying third-party code into production.",
+    "Do not count regression assertion combinations as independent bugs."
+  ]
+}

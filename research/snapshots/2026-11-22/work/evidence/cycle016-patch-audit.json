@@ -1,0 +1,25 @@
+{
+  "kind": "pre-runtime static review",
+  "patches": {
+    "A.patch": "de71a5d0d15127bcdb4e57d32f05420c67377e36f8c2ae6e69a0aea87998a103",
+    "B.patch": "fadec72fee3c28804a02656023014f8220ae602b2b8c5877a59914a69300924a"
+  },
+  "observations": [
+    "Gate added only after matching named redundant-distinct Aggregate and before removal.",
+    "Pagination detected in SqlOrderBy, SqlSelect and leading Project/Sort chain.",
+    "A refuses paginated candidates; B requires both AST checks, one scan and recursive typed Rel expression checks.",
+    "AST alias and sort wrappers handled structurally; no lexical LIMIT or JOIN checks.",
+    "B checks project/filter expressions, sort fields/counts, row types and aggregate shape; rejects unknown Rel nodes.",
+    "Original AST rejects functions, arithmetic, casts and decimal literals even when converted Rel could simplify them.",
+    "No-pagination returns allow, leaving baseline behavior intentionally unchanged."
+  ],
+  "limits": [
+    "No dynamic result or compilation evidence from static review.",
+    "Eligibility is conditional on existing uniqueness metadata and primitive operator assumptions.",
+    "This gate does not apply to other rewrite routes or claim global error preservation."
+  ],
+  "pending": [
+    "Expected positive cases actually admitted after Calcite validation",
+    "Frozen runtime premise parity, gate traces, SQLSTATE and output sequence oracles"
+  ]
+}

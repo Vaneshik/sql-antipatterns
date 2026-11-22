@@ -1,0 +1,78 @@
+{
+  "cycle": 204,
+  "phase": "literaturepath",
+  "brief_id": "B204-RELEASE",
+  "freepath_seen": false,
+  "actual_read_urls": [
+    "https://slsa.dev/spec/v1.2/verifying-artifacts",
+    "https://docs.sigstore.dev/policy-controller/overview/"
+  ],
+  "source_reviews": [
+    {
+      "source": "https://slsa.dev/spec/v1.2/verifying-artifacts",
+      "type": "official specification",
+      "version_date": "SLSA v1.2 Approved; read 2026-11-22; publication date not established",
+      "readscope": "Selected method body: How to verify, steps 1–3, Forming Expectations, architecture introduction; lines 54–147. Not whole specification or tool implementation.",
+      "sourceclaims": [
+        "Verification binds artifact digest, signature and configured builder trust, then compares source/build expectations.",
+        "Recursive dependency verification is optional; page explicitly notes incomplete resolvedDependencies and practical need for trimming or exceptions.",
+        "Consumer and registry verification are distinct placements; expectations require their own trust arrangement."
+      ],
+      "does_not_establish": "No complete inventory detection for transformed embedded code, compatibility guarantee, or release repair algorithm."
+    },
+    {
+      "source": "https://docs.sigstore.dev/policy-controller/overview/",
+      "type": "official ready-tool documentation",
+      "version_date": "Live unversioned documentation read 2026-11-22; mentions bundle support since policy-controller v0.13.0 and Cosign v2.4.0; exact current release not verified",
+      "readscope": "Admission controller and admission semantics lines 322–354; attestation CUE/Rego examples and CIP-level policy lines 612–803; warning mode lines 918–937. No installation or execution.",
+      "sourceclaims": [
+        "Controller validates signatures and attestations and applies CUE/Rego policies; matching policies combine with AND and authorities within each with OR.",
+        "Attestation policy can constrain predicate contents; warning mode allows noncompliance through.",
+        "Image configuration can enter policy evaluation when explicitly fetched."
+      ],
+      "does_not_establish": "No application behavior test or automatic composition-preserving release construction."
+    }
+  ],
+  "proposals": [
+    {
+      "id": "B204-LSOL-1",
+      "title": "Сборщик разрешённого варианта релиза с проверкой потребительского контракта",
+      "mechanism": "Для небольшого Maven-сервиса перечислить допустимые действия: обновить зависимость, сменить профиль сборки, отключить необязательную функцию. Поиск перебирает ограниченные комбинации, пересобирает shaded JAR и контейнер, проверяет независимо заданную политику состава и происхождения, затем запускает контрактные HTTP-сценарии. Неизвестное происхождение сохраняется как unknown; разрешение зависит от явного правила, а не имени библиотеки. Учёт shaded-компонентов опирается на контролируемый журнал преобразований сборки с digest входов и выходов, дополненный проверкой содержимого.",
+      "inputs": "Исходники, закреплённые зависимости, исходный релиз, допустимые преобразования, подписанные attestations, отдельный policy-файл и обязательные потребительские сценарии.",
+      "usable_output": "Пересобранный разрешённый digest, готовый deployment-манифест, результаты сценариев и объяснение выбранных замен; при отсутствии решения — конкретные конфликтующие ограничения.",
+      "strong_ready_baseline": "Тот же перебор вариантов плюс готовый Sigstore/CUE gate и одинаковые контрактные тесты, без собственного планировщика; дополнительно исходный релиз с обычным отказом gate.",
+      "source_already_covers": "Проверку provenance и программируемый admission предоставляет готовое ядро; это не авторский вклад.",
+      "conditional_delta": "Авторская гипотеза: поиск с объяснениями уменьшает число сборок и ручных правок до пригодного разрешённого релиза относительно полного перебора.",
+      "falsifier": "Не меньше сборок/ручных действий, пропуск запрещённого embedded-компонента либо прохождение gate при сломанном обязательном сценарии опровергают практическую пользу.",
+      "data_and_one_person_feasibility": "Один Java-проект, 3–5 разрешённых переключений, 20–40 контролируемых обновлений, включая transitive и relocated классы; эталон состава задаётся вручную до запуска.",
+      "limits": "Только заданное пространство действий; журнал не доказывает честность скомпрометированного builder; тесты ограничивают, но не доказывают корректность.",
+      "source_urls": [
+        "https://slsa.dev/spec/v1.2/verifying-artifacts",
+        "https://docs.sigstore.dev/policy-controller/overview/"
+      ]
+    },
+    {
+      "id": "B204-LSOL-2",
+      "title": "Потребительский маршрутизатор обновления с проверенным сохранением рабочего релиза",
+      "mechanism": "На стороне потребителя хранить последний разрешённый digest и его функциональные пробы. Новое обновление проходит проверку доказательств всего заявленного состава, затем изолированную установку, миграцию копии данных и проверку потребительских операций. Переключение выполняется только после обоих успехов; иначе система реально обслуживает запросы прежним релизом. Если прежний digest тоже запрещён новой политикой, запускается заранее проверенный ограниченный профиль либо выдаётся явная невозможность безопасного продолжения. Это конечный автомат поставки, а не поиск изменений исходников.",
+      "inputs": "Два готовых релиза, разрешённые профили, снимок тестовых данных, независимая политика, доверенные ключи и mapping digest→состав→доказательства; имена компонентов не считаются доказательствами.",
+      "usable_output": "Установленный разрешённый релиз с успешными чтением/записью и экспортом данных, либо работающий разрешённый fallback; машинный протокол причины и выбранного маршрута.",
+      "strong_ready_baseline": "Sigstore policy-controller с теми же CUE-проверками плюс обычный canary/rollback и одинаковые smoke-тесты. Сравнение включает смену политики после установки и несовместимую миграцию.",
+      "source_already_covers": "Проверка у потребителя, ограничения attestations и admission уже доступны. Предложение их использует без заявления новизны.",
+      "conditional_delta": "Авторская гипотеза: связывание разрешённости, версии схемы данных и доступного пути отката сокращает время до работающего разрешённого состояния против обычного rollback.",
+      "falsifier": "Откат теряет подтверждённую запись, удерживает запрещённый digest, сообщает успех при неработающем API либо не улучшает восстановление на заранее заданных сбоях.",
+      "data_and_one_person_feasibility": "Один небольшой HTTP-сервис с SQLite, две схемы и 25–40 воспроизводимых сценариев: неизвестный vendored-фрагмент, неверная provenance, допустимое обновление, частичная миграция, отзыв разрешения. Один человек реализует контроллер и стенд без промышленного кластера.",
+      "limits": "Нужны проверяемые снимки и явно заданные правила допустимости; неизвестный полный состав не превращается в trusted. Доступность не гарантирована, если разрешённого варианта нет.",
+      "source_urls": [
+        "https://slsa.dev/spec/v1.2/verifying-artifacts",
+        "https://docs.sigstore.dev/policy-controller/overview/"
+      ]
+    }
+  ],
+  "limitations": [
+    "Предложения — authoredhypothesis, не результаты экспериментов и не доказательство оригинальности.",
+    "Ни один domain runtime не запускался; инструменты не устанавливались.",
+    "Читались только указанные веб-источники; локальные исследовательские материалы, профиль и память не читались.",
+    "Разделение пакетов не означает научную независимость; полнота литературы не заявляется."
+  ]
+}

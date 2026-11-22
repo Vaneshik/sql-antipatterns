@@ -1,0 +1,233 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "pull_request": {
+      "url": "https://github.com/pytest-dev/pytest/pull/14018",
+      "number": 14018,
+      "state": "closed",
+      "merged": true,
+      "mergeable": false,
+      "draft": false,
+      "body": "closes #13634\r\n\r\n### Summary\r\nThis PR fixes an issue where attempting to disable a `conftest.py` file using the `-p no:` option resulted in an internal assertion failure.\r\n\r\n`conftest.py` files are not plugins and cannot be enabled or disabled using `-p`, but pytest previously accepted such arguments and crashed later during plugin loading with:\r\n```\r\nAssertionError: ... This is not supposed to happen.\r\n```\r\n\r\nPytest now rejects attempts to block a conftest early during argument processing and raises a clear `UsageError` explaining that conftest files cannot be disabled via `-p`.\r\n\r\n\r\n### What’s Changed\r\n\r\n- Added explicit detection for `-p no:<name>` where `<name>` refers to a conftest file (e.g.  conftest.py, or a path to a conftest).\r\n\r\n- Introduced an early `UsageError` with an actionable message.\r\n\r\n- Updated config test\r\n\r\n\r\n<!--\r\nThanks for submitting a PR, your contribution is really appreciated!\r\n\r\nHere is a quick checklist that should be present in PRs.\r\n\r\n- [ ] Include documentation when adding new features.\r\n- [ ] Include new tests or update existing tests when applicable.\r\n- [X] Allow maintainers to push and squash when merging my commits. Please uncheck this if you prefer to squash the commits yourself.\r\n\r\nIf this change fixes an issue, please:\r\n\r\n- [ ] Add text like ``closes #XYZW`` to the PR description and/or commits (where ``XYZW`` is the issue number). See the [github docs](https://help.github.com/en/github/managing-your-work-on-github/linking-a-pull-request-to-an-issue#linking-a-pull-request-to-an-issue-using-a-keyword) for more information.\r\n\r\nUnless your change is trivial or a small documentation fix (e.g., a typo or reword of a small section) please:\r\n\r\n- [ ] Create a new changelog file in the `changelog` folder, with a name like `<ISSUE NUMBER>.<TYPE>.rst`. See [changelog/README.rst](https://github.com/pytest-dev/pytest/blob/main/changelog/README.rst) for details.\r\n\r\n  Write sentences in the **past or present tense**, examples:\r\n\r\n  * *Improved verbose diff output with sequences.*\r\n  * *Terminal summary statistics now use multiple colors.*\r\n\r\n  Also make sure to end the sentence with a `.`.\r\n\r\n- [ ] Add yourself to `AUTHORS` in alphabetical order.\r\n-->\r\n",
+      "title": "Catch conftest blocking",
+      "base": "main",
+      "base_sha": "8f5b07d87bf803622bb96227ed939f3c95f8809b",
+      "head": "fix-blocked-conftest",
+      "head_sha": "ef8e215b33a790db8c4a75ff71606b7e3393a24c",
+      "head_repo_id": 1106181649,
+      "head_repo_full_name": "Bubble-Interface/pytest",
+      "merge_commit_sha": "004a96740fb990c7d6dc39bd305b08852635ec5d",
+      "user": {
+        "login": "Bubble-Interface",
+        "name": "Bubble-Interface",
+        "email": null,
+        "avatar_url": "https://avatars.githubusercontent.com/u/23104968?v=4",
+        "id": 23104968
+      },
+      "requested_reviewers": null,
+      "requested_team_reviewers": null,
+      "diff": "@@ -312,6 +312,7 @@ Michael Goerz\n Michael Krebs\n Michael Seifert\n Michael Vogt\n+Michael Reznik\n Michal Wajszczuk\n Michał Górny\n Michał Zięba\n@@ -0,0 +1,5 @@\n+Blocking a ``conftest.py`` file using the ``-p no:`` option is now explicitly disallowed.\n+\n+Previously this resulted in an internal assertion failure during plugin loading.\n+\n+Pytest now raises a clear ``UsageError`` explaining that conftest files are not plugins and cannot be disabled via ``-p``.\n@@ -816,6 +816,12 @@ def consider_pluginarg(self, arg: str) -> None:\n             if name in essential_plugins:\n                 raise UsageError(f\"plugin {name} cannot be disabled\")\n \n+            if name.endswith(\"conftest.py\"):\n+                raise UsageError(\n+                    f\"Blocking conftest files using -p is not supported: -p no:{name}\\n\"\n+                    \"conftest.py files are not plugins and cannot be disabled via -p.\\n\"\n+                )\n+\n             # PR #4304: remove stepwise if cacheprovider is blocked.\n             if name == \"cacheprovider\":\n                 self.set_blocked(\"stepwise\")\n@@ -2475,6 +2475,10 @@ def test_config_does_not_load_blocked_plugin_from_args(pytester: Pytester) -> No\n     result.stderr.fnmatch_lines([\"*: error: unrecognized arguments: -s\"])\n     assert result.ret == ExitCode.USAGE_ERROR\n \n+    result = pytester.runpytest(str(p), \"-p no:/path/to/conftest.py\", \"-s\")\n+    result.stderr.fnmatch_lines([\"ERROR:*Blocking conftest files*\"])\n+    assert result.ret == ExitCode.USAGE_ERROR\n+\n \n def test_invocation_args(pytester: Pytester) -> None:\n     \"\"\"Ensure that Config.invocation_* arguments are correctly defined\"\"\"",
+      "comments": [
+        {
+          "url": "https://github.com/pytest-dev/pytest/pull/14018#issuecomment-3612454213",
+          "body": "@RonnyPfannschmidt could you please check if that what you had in mind for the issue?",
+          "user": {
+            "login": "Bubble-Interface",
+            "name": "Bubble-Interface",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/23104968?v=4",
+            "id": 23104968
+          },
+          "id": 3612454213,
+          "pull_request_review_id": null,
+          "in_reply_to_id": null,
+          "created_at": "2025-12-04T14:11:24Z",
+          "updated_at": "2025-12-04T14:11:24Z",
+          "review": null,
+          "side": null,
+          "line": null,
+          "start_line": null,
+          "path": null,
+          "body_html": "<p dir=\"auto\"><a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/RonnyPfannschmidt/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/RonnyPfannschmidt\">@RonnyPfannschmidt</a> could you please check if that what you had in mind for the issue?</p>"
+        },
+        {
+          "url": "https://github.com/pytest-dev/pytest/pull/14018#pullrequestreview-3543154710",
+          "body": "",
+          "user": {
+            "login": "RonnyPfannschmidt",
+            "name": "RonnyPfannschmidt",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/156838?u=c7aeaf30b4891926832ada3110f6132e46d158f6&v=4",
+            "id": 156838
+          },
+          "id": 3543154710,
+          "pull_request_review_id": null,
+          "in_reply_to_id": null,
+          "created_at": "2025-12-05T05:24:05Z",
+          "updated_at": null,
+          "review": "APPROVED",
+          "side": null,
+          "line": null,
+          "start_line": null,
+          "path": null,
+          "body_html": ""
+        },
+        {
+          "url": "https://github.com/pytest-dev/pytest/pull/14018#pullrequestreview-3615641321",
+          "body": "Thanks!",
+          "user": {
+            "login": "nicoddemus",
+            "name": "nicoddemus",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/u/1085180?u=4ef2b0129739680f61116f13871438f70f787bc8&v=4",
+            "id": 1085180
+          },
+          "id": 3615641321,
+          "pull_request_review_id": null,
+          "in_reply_to_id": null,
+          "created_at": "2025-12-29T11:14:31Z",
+          "updated_at": null,
+          "review": "APPROVED",
+          "side": null,
+          "line": null,
+          "start_line": null,
+          "path": null,
+          "body_html": "<p dir=\"auto\">Thanks!</p>"
+        },
+        {
+          "url": "https://github.com/pytest-dev/pytest/pull/14018#issuecomment-3696234000",
+          "body": "\n### Backport to 9.0.x: 💚 backport PR created\n\n✅ Backport PR branch: `patchback/backports/9.0.x/004a96740fb990c7d6dc39bd305b08852635ec5d/pr-14018`\n\nBackported as https://github.com/pytest-dev/pytest/pull/14074\n\n\n\n<sub><sup>\n--\n🤖 @patchback\nI'm built with [octomachinery](https://octomachinery.dev) and\nmy source is open — https://github.com/sanitizers/patchback-github-app.\n</sup></sub>\n\n",
+          "user": {
+            "login": "patchback[bot]",
+            "name": "patchback[bot]",
+            "email": null,
+            "avatar_url": "https://avatars.githubusercontent.com/in/21488?v=4",
+            "id": 45432694
+          },
+          "id": 3696234000,
+          "pull_request_review_id": null,
+          "in_reply_to_id": null,
+          "created_at": "2025-12-29T11:16:20Z",
+          "updated_at": "2025-12-29T11:16:29Z",
+          "review": null,
+          "side": null,
+          "line": null,
+          "start_line": null,
+          "path": null,
+          "body_html": "<h3 dir=\"auto\">Backport to 9.0.x: 💚 backport PR created</h3>\n<p dir=\"auto\">✅ Backport PR branch: <code class=\"notranslate\">patchback/backports/9.0.x/004a96740fb990c7d6dc39bd305b08852635ec5d/pr-14018</code></p>\n<p dir=\"auto\">Backported as <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"3767143677\" data-permission-text=\"Title is private\" data-url=\"https://github.com/pytest-dev/pytest/issues/14074\" data-hovercard-type=\"pull_request\" data-hovercard-url=\"/pytest-dev/pytest/pull/14074/hovercard\" href=\"https://github.com/pytest-dev/pytest/pull/14074\">#14074</a></p>\n<h2 dir=\"auto\"><sub><sup></sup></sub></h2>\n<p dir=\"auto\">🤖 @patchback<br>\nI'm built with <a href=\"https://octomachinery.dev\" rel=\"nofollow\">octomachinery</a> and<br>\nmy source is open — <a href=\"https://github.com/sanitizers/patchback-github-app\">https://github.com/sanitizers/patchback-github-app</a>.<br>\n</p>"
+        }
+      ],
+      "created_at": "2025-11-30T18:37:00Z",
+      "updated_at": "2025-12-29T11:16:29Z",
+      "closed_at": "2025-12-29T11:16:10Z",
+      "merged_at": "2025-12-29T11:16:10Z",
+      "commits": 2,
+      "changed_files": 4,
+      "additions": 16,
+      "deletions": 0,
+      "display_url": "https://github.com/pytest-dev/pytest/pull/14018",
+      "display_title": "Catch conftest blocking"
+    },
+    "url": "https://github.com/pytest-dev/pytest/pull/14018",
+    "title": "Catch conftest blocking",
+    "diff": "@@ -312,6 +312,7 @@ Michael Goerz\n Michael Krebs\n Michael Seifert\n Michael Vogt\n+Michael Reznik\n Michal Wajszczuk\n Michał Górny\n Michał Zięba\n@@ -0,0 +1,5 @@\n+Blocking a ``conftest.py`` file using the ``-p no:`` option is now explicitly disallowed.\n+\n+Previously this resulted in an internal assertion failure during plugin loading.\n+\n+Pytest now raises a clear ``UsageError`` explaining that conftest files are not plugins and cannot be disabled via ``-p``.\n@@ -816,6 +816,12 @@ def consider_pluginarg(self, arg: str) -> None:\n             if name in essential_plugins:\n                 raise UsageError(f\"plugin {name} cannot be disabled\")\n \n+            if name.endswith(\"conftest.py\"):\n+                raise UsageError(\n+                    f\"Blocking conftest files using -p is not supported: -p no:{name}\\n\"\n+                    \"conftest.py files are not plugins and cannot be disabled via -p.\\n\"\n+                )\n+\n             # PR #4304: remove stepwise if cacheprovider is blocked.\n             if name == \"cacheprovider\":\n                 self.set_blocked(\"stepwise\")\n@@ -2475,6 +2475,10 @@ def test_config_does_not_load_blocked_plugin_from_args(pytester: Pytester) -> No\n     result.stderr.fnmatch_lines([\"*: error: unrecognized arguments: -s\"])\n     assert result.ret == ExitCode.USAGE_ERROR\n \n+    result = pytester.runpytest(str(p), \"-p no:/path/to/conftest.py\", \"-s\")\n+    result.stderr.fnmatch_lines([\"ERROR:*Blocking conftest files*\"])\n+    assert result.ret == ExitCode.USAGE_ERROR\n+\n \n def test_invocation_args(pytester: Pytester) -> None:\n     \"\"\"Ensure that Config.invocation_* arguments are correctly defined\"\"\"",
+    "comments": [
+      {
+        "url": "https://github.com/pytest-dev/pytest/pull/14018#issuecomment-3612454213",
+        "body": "@RonnyPfannschmidt could you please check if that what you had in mind for the issue?",
+        "user": {
+          "login": "Bubble-Interface",
+          "name": "Bubble-Interface",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/23104968?v=4",
+          "id": 23104968
+        },
+        "id": 3612454213,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2025-12-04T14:11:24Z",
+        "updated_at": "2025-12-04T14:11:24Z",
+        "review": null,
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null,
+        "body_html": "<p dir=\"auto\"><a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/RonnyPfannschmidt/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/RonnyPfannschmidt\">@RonnyPfannschmidt</a> could you please check if that what you had in mind for the issue?</p>"
+      },
+      {
+        "url": "https://github.com/pytest-dev/pytest/pull/14018#pullrequestreview-3543154710",
+        "body": "",
+        "user": {
+          "login": "RonnyPfannschmidt",
+          "name": "RonnyPfannschmidt",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/156838?u=c7aeaf30b4891926832ada3110f6132e46d158f6&v=4",
+          "id": 156838
+        },
+        "id": 3543154710,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2025-12-05T05:24:05Z",
+        "updated_at": null,
+        "review": "APPROVED",
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null,
+        "body_html": ""
+      },
+      {
+        "url": "https://github.com/pytest-dev/pytest/pull/14018#pullrequestreview-3615641321",
+        "body": "Thanks!",
+        "user": {
+          "login": "nicoddemus",
+          "name": "nicoddemus",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/u/1085180?u=4ef2b0129739680f61116f13871438f70f787bc8&v=4",
+          "id": 1085180
+        },
+        "id": 3615641321,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2025-12-29T11:14:31Z",
+        "updated_at": null,
+        "review": "APPROVED",
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null,
+        "body_html": "<p dir=\"auto\">Thanks!</p>"
+      },
+      {
+        "url": "https://github.com/pytest-dev/pytest/pull/14018#issuecomment-3696234000",
+        "body": "\n### Backport to 9.0.x: 💚 backport PR created\n\n✅ Backport PR branch: `patchback/backports/9.0.x/004a96740fb990c7d6dc39bd305b08852635ec5d/pr-14018`\n\nBackported as https://github.com/pytest-dev/pytest/pull/14074\n\n\n\n<sub><sup>\n--\n🤖 @patchback\nI'm built with [octomachinery](https://octomachinery.dev) and\nmy source is open — https://github.com/sanitizers/patchback-github-app.\n</sup></sub>\n\n",
+        "user": {
+          "login": "patchback[bot]",
+          "name": "patchback[bot]",
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/21488?v=4",
+          "id": 45432694
+        },
+        "id": 3696234000,
+        "pull_request_review_id": null,
+        "in_reply_to_id": null,
+        "created_at": "2025-12-29T11:16:20Z",
+        "updated_at": "2025-12-29T11:16:29Z",
+        "review": null,
+        "side": null,
+        "line": null,
+        "start_line": null,
+        "path": null,
+        "body_html": "<h3 dir=\"auto\">Backport to 9.0.x: 💚 backport PR created</h3>\n<p dir=\"auto\">✅ Backport PR branch: <code class=\"notranslate\">patchback/backports/9.0.x/004a96740fb990c7d6dc39bd305b08852635ec5d/pr-14018</code></p>\n<p dir=\"auto\">Backported as <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"3767143677\" data-permission-text=\"Title is private\" data-url=\"https://github.com/pytest-dev/pytest/issues/14074\" data-hovercard-type=\"pull_request\" data-hovercard-url=\"/pytest-dev/pytest/pull/14074/hovercard\" href=\"https://github.com/pytest-dev/pytest/pull/14074\">#14074</a></p>\n<h2 dir=\"auto\"><sub><sup></sup></sub></h2>\n<p dir=\"auto\">🤖 @patchback<br>\nI'm built with <a href=\"https://octomachinery.dev\" rel=\"nofollow\">octomachinery</a> and<br>\nmy source is open — <a href=\"https://github.com/sanitizers/patchback-github-app\">https://github.com/sanitizers/patchback-github-app</a>.<br>\n</p>"
+      }
+    ],
+    "display_url": "https://github.com/pytest-dev/pytest/pull/14018",
+    "display_title": "Catch conftest blocking"
+  },
+  "isError": false
+}

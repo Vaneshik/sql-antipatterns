@@ -1,0 +1,101 @@
+{
+  "id": "192-REVIEW-ACCESSIBLE-AUTHORING-CONCEPTS-SOL",
+  "title": "Два разных результата: обоснованное SQL review и самостоятельное изменение структуры",
+  "date": "2026-11-22",
+  "status": "FINAL_FROZEN",
+  "cards": [
+    {
+      "id": "C192-REVIEW-REVISION-BY-DISAGREEMENT",
+      "canonical_goal_id": "THESIS-REVIEW-DECISION-ORDER",
+      "original_goal": "Сохранён: обоснованность immediate SQL review, включая порядок advice.",
+      "full_ready_baseline": "Полный advice+diff/explanation/checklist и эксперт; известные human-first treatments, одинаковые сведения.",
+      "title": "Review, в котором проверяется причина изменения решения",
+      "person_finished_job": "Разработчик должен принять пригодное решение о выбранном SQL: оставить, изменить или отложить до получения конкретного факта. Не просто согласиться с сообщением анализатора и не исправить любое отмеченное место.",
+      "borrowed_primary": {
+        "url": "https://kgajos.seas.harvard.edu/papers/bucinca21trust.pdf",
+        "title": "To Trust or to Think: Cognitive Forcing Functions Can Reduce Overreliance on AI in AI-assisted Decision-making",
+        "publication": "CSCW2021, DOI10.1145/3449287; исторический donor, не свежий SQL experiment.",
+        "actual_read_scope": "Header/abstract0–27, selected introduction84–102; §3.2 conditions276–309; task269–274, scoring context330–342, participant exclusions369–373.",
+        "mechanism": "Update требует первоначального решения до показа AI suggestion, затем допускает пересмотр; on-demand открывает recommendation по запросу.",
+        "source_evidence_limits": "Авторский эксперимент199 участников с simulated AI в задаче выбора замены ингредиента; источники сообщают trade-off снижения overreliance и предпочтений. Это не SQL reviewers, не наша оценка и не обещание улучшить все решения. Все условия не были независимо воспроизведены нами."
+      },
+      "authored_operation": {
+        "input": "Выбранный SQL, schema/catalog facts, требование задачи, доступные advice/diff/explanation и evidence с явно указанной областью. Если requirement отсутствует, это отдельная неизвестная, не повод угадать intent.",
+        "action": "Человек сначала предлагает минимальное review-решение и указывает, какой факт мог бы его изменить. После раскрытия полного native advice система сопоставляет расхождение с конкретным основанием: нарушенный контракт, неприменимое предположение либо недостающее требование. Человек выбирает проверку основания и формирует окончательный review; искусственная задержка не нужна.",
+        "output": "Пригодный review: применённое/отклонённое изменение либо конкретно запрошенный факт, с основанием, достаточным следующему разработчику. Запись первого ответа — средство операции, не самостоятельный ledger-продукт.",
+        "meaningful_design_choice": "Порядок строится вокруг потенциально меняющего решение основания, а не confidence/rule severity. Полный совет остаётся доступен; initial judgement можно пропустить при рутинной проверке, но это влияет на интерпретацию сравнения.",
+        "precise_delta": "Заимствуем initial judgement→update целиком. Авторская гипотеза — перевод несовпадения решения и advice в выбор конкретного основания для проверки; это conditional interaction/engineering design, не новый cognitive forcing метод."
+      },
+      "authored_unexecuted_contrast": {
+        "possible_value": "SQL считает число заказов, advice предлагает убрать DISTINCT как дорогой. Разработчик первоначально оставляет запрос, потому что task contract требует уникальные заказы, и выбирает проверку multiplicity после JOIN. Итог может быть отказом от советуемого rewrite, а не автоматической оптимизацией. Это мысленный пример, не найденный внешний bug или доказанный query outcome.",
+        "counterexample": "Если требование неизвестно, первичный ответ и спор с советом не устанавливают нужную метрику. Нужно уточнение owner requirement. Если rule с независимо проверенной precondition однозначен и опытный reviewer уже всё проверил, extra initial judgement только добавляет труд."
+      },
+      "strong_whole_comparator": "Полный native SQL review с теми же SQL/schema/task/evidence: advice, diff, explanation, checklist и равно информированный адаптивный эксперт, который вправе сначала сформировать своё решение, проверить JOIN multiplicity, запросить requirement и использовать существующий human-first treatment. Baseline не ограничен мгновенным нажатием Apply. Если он выполняет ту же операцию, исследовать инженерную реализацию/затраты или reuse, а не объявлять метод новым.",
+      "independent_outcome": "Заранее независимо фиксированные допустимые review-решения и их необходимые условия, включая корректный defer при нехватке facts; проверка сохранения требуемого результата отдельно от согласия с советом. Изменение ответа, число открытых объяснений, уверенность и acceptance rate — proxies, не correctness. Learning transfer здесь не заявлен.",
+      "material_readiness": "Есть прочитанный donor и текущий SQL/plan/advice актив проекта. В этом цикле не получены независимые review tasks/labels и decision traces; прежние authored controlled SQL cases допустимы при отдельном контракте, но их наличие не human-benefit evidence. Нет user trial/runtime.",
+      "contribution_cost_negative": "Возможны интерфейс/интеграция полного review и эмпирическое сравнение order treatments на одинаковых фактах. Считать подготовку requirements/evidence, первоначальное решение, проверки, исправление и сопровождение rule bindings. Гипотеза опровергается отсутствием улучшения правильных конечных решений при большей общей цене либо native expert workflow уже достаточен.",
+      "overlap": [
+        "evidence/191-original-review-root.json#THESIS-REVIEW-DECISION-ORDER",
+        "Известные human-first treatments уже включены в exact baseline; не новая семья.",
+        "evidence/189-learning-handoff-sol.json: индивидуальный ответ известен, но здесь immediate review, не обучение новому SQL."
+      ],
+      "project_distance": "Прямое направление DBeaver/sql-antipatterns; нужны task requirements и валидные review outcomes сверх имеющихся plans/advice."
+    },
+    {
+      "id": "C192-RELATIONAL-STRUCTURE-AUTHORING",
+      "canonical_macro_id": "S107-DATA-4",
+      "title": "Создание и перестройка диаграммы через отношения, а не только координаты",
+      "person_finished_job": "Незрячий автор создаёт и изменяет структурный материал — например схему процесса с объектами, направленными связями и группами — и сохраняет редактируемый artifact, пригодный для следующего использования. Это не только preview/чтение диаграммы.",
+      "borrowed_primary": {
+        "url": "https://zhuohaozhang.com/assets/pdf/a11yboard-assets.pdf",
+        "title": "Developing and Deploying a Real-World Solution for Accessible Slide Reading and Authoring for Blind Users",
+        "publication": "ASSETS2023, DOI10.1145/3597638.3608418; REUSE142/181, не новая macrofamily.",
+        "actual_read_scope": "Live selected §3.4 lines419–496: generative unary/binary two-phase commands и keyboard search; §5 lines644–653 field deployment setup. Исторические дополнительные study details только по evidence/142-accessible-authoring-method-sol.json.",
+        "mechanism": "A11yBoard создаёт объекты и изменяет их через двухфазный выбор объекта и назначения; поддерживает alignment и connection, сохраняя native Slides artifact.",
+        "source_evidence_limits": "Два blind participants в field deployments с обучением и самостоятельной работой несколько дней. Это source authoring case studies, не наш trial. Известные ошибки arrowheads/layout не позволяют обещать безошибочный artifact; Arboretum8preview-only не authoring evidence."
+      },
+      "authored_operation": {
+        "input": "Native editable diagram, выбранные автором объекты и самостоятельно заданные отношения: membership, directed connection, relative ordering. Intent не извлекается из geometry или LLM label как ground truth.",
+        "action": "Автор выбирает структурное отношение и область правки, затем выполняет операцию над связанной группой: вставить этап между выбранными узлами, перенести подграф в группу, заменить объект с сохранением выбранных внешних связей. Перед commit можно исследовать, какие объекты/связи изменятся; затем автор применяет и независимо проверяет результат.",
+        "output": "Сохранённая редактируемая структура с нужными объектами и направленными связями, согласованным доступным описанием и возможностью продолжить native editing. Не отдельное аудиорезюме или screenshot.",
+        "meaningful_design_choice": "Структурная операция изменяет явно выбранное отношение и связанные элементы, вместо серии локальных coordinate edits. Сохранение внешних связей — явный выбор автора; неверное отношение нельзя автоматически закреплять как инвариант.",
+        "precise_delta": "A11yBoard two-phase exploration/commit и native create/connect — готовое ядро. Авторское расширение — relation-scoped compound edits с известной областью изменения, пригодные целой задаче перестройки. Новизна такого editing не установлена; baseline вправе иметь group/layout/graph operations."
+      },
+      "authored_unexecuted_contrast": {
+        "possible_value": "В схеме приём→проверка→выпуск автор вставляет согласование после проверки и отдельно сохраняет ветвь отказа. Операция показывает изменяемые направленные связи и оставляет внешнюю ветвь; итог — изменённая native диаграмма. Это authored scenario, не source user request и не выполненная AT-проверка.",
+        "counterexample": "При творческом свободном размещении объектов отношения ещё не выбраны; compound edit навязывает структуру и может мешать. При одной стрелке обычное native/A11yBoard connect уже полностью достаточно. Shared stable IDs или consistency не доказывают правильный смысл связи."
+      },
+      "strong_whole_comparator": "Whole A11yBoard+native Slides editing и experienced blind author/равно информированный адаптивный эксперт; Umwelt для поддержанного программируемого artifact, native templates/groups/layout/graph editor там, где подходят. Обоим доступны одинаковые intended objects/relations, обучение, материалы и разрешённая помощь; эксперт может создать native macro/скрипт и его стоимость учитывается. Не сравнивать с reader-only screen reader или визуальным prompt.",
+      "independent_outcome": "Сначала независимо фиксируются требуемые объекты, directed relations, разрешённая layout свобода и последующая задача; затем проверяется сохранённый editable artifact и возможность следующего изменения. Graph validity/command success не самостоятельность или удобство; эти outcomes требуют реальных людей и учёта помощи.",
+      "material_readiness": "Прочитан source метод; A11yBoard/Umwelt whole core известны. Наличие опубликованной системы не значит, что app/backend/Google API/устройства и AT combination здесь установлены и совместимы. Controlled author-fixed structural tasks допустимы; пользователей, standalone material package и текущую совместимость в192 не получили.",
+      "contribution_cost_negative": "Возможен инженерный structural editor/adapter или сравнительный corpus+эмпирика законченного authoring. Считать устройства, настройку, обучение, создание, обнаружение и исправление ошибок, помощь и дальнейшее редактирование. Если native groups/layout/commands с равными сведениями создают корректную структуру дешевле либо compound edits увеличивают ошибочные связи, достаточно reuse/nontransfer.",
+      "overlap": [
+        "evidence/181-accessibility-onboarding-sol.json: accessible authoring whole goal.",
+        "evidence/165-human-knowledge-hypothesis-sol.json и166Diffscriber: relation/explanation/collaboration близки, но здесь собственное compound structural editing, не anchored remarks.",
+        "evidence/142-accessible-authoring-method-sol.json: two-phase editing уже готовое."
+      ],
+      "project_distance": "Самостоятельная или дальняя ВКР; SQL/RelNode дерево может быть примером структуры, но не навязывается как продуктовая граница. Нужны native editing model, AT-compatible interaction и independent authoring tasks."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://kgajos.seas.harvard.edu/papers/bucinca21trust.pdf",
+      "scope": "Primary author PDF, selected conditions/task/limits as above; metadata search pages не отдельное substantive чтение."
+    },
+    {
+      "url": "https://zhuohaozhang.com/assets/pdf/a11yboard-assets.pdf",
+      "scope": "Primary author PDF live REUSE, selected generative commands and field setup as above."
+    }
+  ],
+  "discovery_only": [
+    "Search code-review cognitive bias/ordering не дал выбранного SQL-specific method; отсутствие результата не gap.",
+    "A11yBoard search metadata/project listings не самостоятельная study evidence."
+  ],
+  "execution": {
+    "new_domain_runtime": 0,
+    "participants": 0,
+    "performed": "Local retained evidence reading, live selected primary PDF reading, new JSON only.",
+    "not_established": "Полезность для наших пользователей, learning gain, AT compatibility, novelty и source feature absence не утверждаются."
+  },
+  "selection": false
+}

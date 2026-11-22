@@ -1,0 +1,142 @@
+{
+  "id": "029-EVIDENCE-INPUT-PREFLIGHT",
+  "at": "2026-11-22T01:44:50.437458+00:00",
+  "status": "CONCRETE_INPUT_INVENTORY_ONLY_NO_EXTRACTOR_IMPLEMENTATION",
+  "read_checkpoint": [
+    "reports/028.md",
+    "evidence/028-portfolio-results.json"
+  ],
+  "purpose": "Identifyexistingmachine-readableobservationinputstoplainfixedtablewithoutmanualworldlabels. Twoexactartifactsselected; no needtomanufactureathirdactualstatsdataset.",
+  "inputs": [
+    {
+      "id": "P29-PG-PLAN-CATALOG",
+      "artifact": {
+        "path": "experiments/013/raw/join_10000.json",
+        "bytes": 391210,
+        "sha256": "e75abb0902e116fd110620370a705b4be1de60755804d31f76688405fba22652"
+      },
+      "origin": "Actual013JDBCcapturefromfixedPG18.6scratch, preservedrawfile. Notmanual028contextlabels.",
+      "field_to_fact": [
+        {
+          "field": "$.query",
+          "actual_shape": "SELECTleftidFROMqualifiedleft_inputLEFTJOINqualifiedright_input...",
+          "automatic_fact": "OriginalSQLtextavailable. SQLASTfeaturebaselinecouldparseLEFTJOINandleftprojection; notuse $.family/$case labels."
+        },
+        {
+          "field": "$.emittedSql",
+          "automatic_fact": "ActualAnalyzeremittedcandidateSQLtext, storedseparately; cancomparestructuraleditafterparsing, notinfercorrectnessfromstringalone."
+        },
+        {
+          "field": "$.timings[4].stage,variant,explain[0].Plan; $.timings[5].stage,variant,explain[0].Plan",
+          "actual_values": "measured/original/SeqScan:left_input; measured/emitted/SeqScan:left_input",
+          "automatic_fact": "Findrecordsbystage/variant ratherthanhardcodedindex. RecursivelywalkPlan/Plans; countjoinnodesandrelations. Bothselectedplanshavenojoinnodeandonlyleft_inputscan. Useeveryrelevantrecordandrecordanydivergence; do notcherrypickpair."
+        },
+        {
+          "field": "$.originalExplain; $.emittedExplain",
+          "actual_values": [
+            "Seq Scan on left_input l"
+          ],
+          "automatic_fact": "SupplementaryplaintextEXPLAINmatch; structuredJSONPlanispreferredforfeatureextraction."
+        },
+        {
+          "field": "$.loadedMetadata[1].schema,table,fields,keys,attributes,constraints,indexes",
+          "actual_values": "right_input fkINTEGERNOTNULL, keys[[0]], actualattribute/constraint/indexflags",
+          "automatic_fact": "Matchrelationbyschema/tablevaluesnotarrayposition. Canextractobserveduniquekeypositionsandvalidated/immediatecatalogflags; nofreshcatalogvalidityorcompleteoperatorclassscopeinferred."
+        },
+        {
+          "field": "$.bagDifference[0].differences; $.original.metadata; $.emitted.metadata; $.oracleStatus",
+          "actual_values": "0; recordedJDBCcolumnmetadata; oracleStatussuccess",
+          "automatic_fact": "Boundedexecutedbag/metadataobservationsavailable; notuniversalproofornewruntime."
+        },
+        {
+          "field": "$.server[0].version; $.settings; $.transactionRolledBack",
+          "automatic_fact": "Exactrecordedengine/settingsandcapturecleanupcontext; currentliveenvironmentnotassumed."
+        }
+      ],
+      "fields_not_to_treat_as_evidence": [
+        "$.family",
+        "$.case",
+        "$.correctnessGatePassedwithoutitsrawsupport",
+        "$.authoredDedupRemovedSqlasamachine-discoveredrewrite"
+      ],
+      "plain_feature_baseline": "JSONtreewalkPlan/Plans plusSQLASTLEFTJOIN/usedcolumns,relationmappingandexplicitcatalogflagreads. NoSMT/JVMneededforfutureread-onlyextractor; noimplementationnow.",
+      "supported_table_action": "Atthiscapturedphysicalplan,noexecutorLEFTJOINworkremains: suppressaperformance-removalclaim. Semantic/readabilityadmissionstaysseparate.",
+      "unknown": [
+        "Current/newqueryplan/context",
+        "Clientendtoendlatency/analysiscost",
+        "Workloadfrequency/businessreadabilityintent",
+        "Fullgeneralmetadataeligibilityorconcurrentlifetime",
+        "Crossenginegeneralization"
+      ]
+    },
+    {
+      "id": "P29-ORM-COMPILER-SOURCE",
+      "artifact": {
+        "path": "evidence/breadth-screen-sources026/sqlalchemy_eager.json",
+        "bytes": 3941,
+        "sha256": "311b86ccf0aa7a997a102ea8394acaf54f13e4b36c6f1be1ab3494aa6b937226"
+      },
+      "origin": "ConnectorJSONcontaining100-linecapturedPythonexcerpt(original170-270); sourceassertions, notexecutiontrace.",
+      "field_to_fact": [
+        {
+          "field": "$.structuredContent.content",
+          "actual_values": "UTF8Pythontext3390characters/100lines",
+          "automatic_fact": "Sourceavailableastext. FutureplainPythonASTfeaturebaselinecanfindassert_compilecallee/SQLliteral/ORMselectoptions inexcerpt, withpartial-fileparsefallbackexplicit."
+        },
+        {
+          "field": "$.structuredContent.content excerptlines18-47",
+          "actual_values": "test_column_property_adaptation; A/B/XdeclarativePK/FK; assert_compile select(X).options(joinedload(X.b)); expectedLEFT OUTERJOINliteral",
+          "automatic_fact": "CompiledSQLcontractandloaderintent/sourceentitymappingavailable. LiteralexpectedSQLcanbeobtainedbyASTconstantconcatenation; noORMexecutionneeded. Needpreservespan/sourceoffsetprovenance."
+        },
+        {
+          "field": "$.structuredContent.content excerptlines49-84",
+          "actual_values": "test_no_render_in_subquery; assert_compilederivedsubqueryandtop-leveljoinedloaderSQL",
+          "automatic_fact": "TwoexplicitcompilationcontextswithdifferentexpectedSQL. Do nottreatthemastwoequivalentfullapplicationoperations."
+        },
+        {
+          "field": "$.structuredContent.content excerptline16",
+          "actual_values": "assert_sql_count(testing.db,go,1)",
+          "automatic_fact": "Asourceassertionexists,butgo/fixturespartlyoutsideexcerpt; cannotassociateafulloperation/querysequenceorclaimobservedcountfromthislinealone."
+        },
+        {
+          "field": "$.structuredContent.encoding,sha,display_url",
+          "actual_values": "utf-8; b2162344add97df505a2a06609e4de7f499cf3eb; officialSQLAlchemyURL",
+          "automatic_fact": "ReportedfullfileGitblobidentity/URL; localJSONhashpinsexactwrapper/excerpt. sha isNOTlocalexcerptSHAorrepocommitpin."
+        }
+      ],
+      "fields_not_to_treat_as_evidence": [
+        "Sourcecomment asactualruntimeoutcome",
+        "testmethodnameasexpectedworldlabel",
+        "assert_compileasevidenceexecutedSQLorperformance",
+        "reportedGitblobSHAascompletedependencyclosure"
+      ],
+      "plain_feature_baseline": "ExtractliteralexpectedSQL,ORMjoinedload/options,declaredPK/FK,andtestcontext fromsourceAST wherecomplete. Exactexcerptstartswithindentedpartialfunctiontail; cannotblindlyast.parsewholeexcerpt. Isolatecompletefunction/classblocksorsafelyrefuse; noPythonexecution/eval/import.",
+      "supported_table_action": "Recognizegeneratedloader/compilercontext androuteadvisorytosourceowner; noautomaticjoin-removalornewloaderchoicewithoutfullcontract. FullSQLobservableequivalencealreadyprotectsdeterministicconsumer.",
+      "unknown": [
+        "ActualcompiledSQLruntimeconfirmation/plans/timing",
+        "Users/Addressesfixtureclosure",
+        "Requestboundary/temporalevents/parameterkeyflow",
+        "SourceeditownershipAPIandactualapplicationintent",
+        "Currentprojectmisleadingautofixdemonstration"
+      ]
+    }
+  ],
+  "negative_input_inventory": {
+    "PG18_stats": "Noactualpg_stat_statementsexportfileidentifiedin026/028. evidence/breadth-screen-workload-inputs-001.json is a manuallyauthoredcapabilitycardlinkedtoofficialdocs, notanexport. Itmaydefineunsupported-inputschemacontractbutmustnotbecountedasanobservedproductionrecord.",
+    "automatic_allowed_if_export_later_supplied": "Onlydeclaredviewcolumns/aggregateexposure couldbeextracted; missingrequest/sequence/paramskeyflowremainsUNKNOWN. NoN+1worldlabelmayberecoveredfrommanualcard.",
+    "no_additional_fetch": "NoPGdocs/newsource/datasetretrievedinthispreflight."
+  },
+  "minimal_future_protocol_feasibility": [
+    "Hashchecktwoinputfilesandallowlistfieldpaths; do notusemanualfamily/contextlabelsasfeatures.",
+    "ForPGcapturederiveactualnode/relations/catalogflags; retainallplanvariantsandreportdisagreementratherthanselectingconvenientrecord.",
+    "Forcompilerexcerptderiveonlysource/literalSQL/loaderfeatures; ifpartialsyntaxpreventsparse, returnUNKNOWNratherthanexecutePythonorassumefullfile.",
+    "FeedplainfixedtablewithprovenanceandexplicitUNKNOWN; compareagainstsimpleAST/JSONfeaturebaseline, notmanual028worldlabeloracle.",
+    "Reportextractablefeaturesandunsupportedinputsseparatelyfromactionagreement; noaccuracy/benefitclaimfromoneactualPGfixtureandonesourceexcerpt."
+  ],
+  "preflight_result": "PGphysicalplanintegrationhasconcretemachinefields; ORMsourceintegrationhasparseablecompletesectionsbutpartialexcerptclosuregap. Actualworkloadstatsinputabsent. A smallplainextractorprotocolisreviewable, notimplementedorselectedhere.",
+  "boundaries": [
+    "NoDB/JVM/SQL/Analyzer/solver/runtime/newbenchmark/sourcefetch.",
+    "Onlyevidence/029-evidence-input-preflight.jsoncreated; main/state/source/report/corpusuntouched.",
+    "NoABSdeepening,newframeworkorhistoricalreconstruction."
+  ]
+}

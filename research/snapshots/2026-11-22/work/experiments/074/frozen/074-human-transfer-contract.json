@@ -1,0 +1,262 @@
+{
+  "cycle": 74,
+  "contract_id": "M72-READING-FILTER-COUNT-074",
+  "written_utc": "2026-11-22T05:08:02.978656+00:00",
+  "status": "FIXED BEFORE ANY EXECUTION; authored controlled task contract, not external benchmark",
+  "scope": "One training reading task, one structurally matched new-query outcome, one non-diagnostic negative control. Only this JSON written; no SQL/model/participant execution.",
+  "prior_basis": [
+    "072-recent-human-method.json",
+    "073-human-artifact-readiness.json"
+  ],
+  "independence_and_origin": "Все SQL/schema/fixtures/options/rubrics ниже AUTHORED исследователем и зафиксированы до выполнения или proposed-system outputs. Это допустимый controlled oracle, но не внешняя независимая авторская выборка, не реальные learner misconceptions и не validation человеком вне команды. Никакого business-intent inference.",
+  "training": {
+    "id": "TRAIN-READ-1",
+    "goal": "Прочитать неизменённый SQL, связать агрегат с его входными строками, а не написать/исправить запрос.",
+    "schema_sql": "CREATE TABLE employees (employee_id integer PRIMARY KEY, department text NOT NULL, active boolean NOT NULL);",
+    "fixture_columns": [
+      "employee_id",
+      "department",
+      "active"
+    ],
+    "fixture_rows": [
+      [
+        1,
+        "A",
+        true
+      ],
+      [
+        2,
+        "A",
+        false
+      ],
+      [
+        3,
+        "A",
+        true
+      ],
+      [
+        4,
+        "B",
+        false
+      ],
+      [
+        5,
+        "B",
+        true
+      ],
+      [
+        6,
+        "C",
+        false
+      ]
+    ],
+    "sql": "SELECT department, COUNT(*) AS n FROM employees WHERE active = TRUE GROUP BY department;",
+    "question": "Какие employee_id входят в набор строк, по которому формируются COUNT, и какие пары (department,n) возвращает запрос? Объясните связь WHERE и входа COUNT. Ничего не меняйте в SQL.",
+    "reference": {
+      "count_input_ids": [
+        1,
+        3,
+        5
+      ],
+      "output_columns": [
+        "department",
+        "n"
+      ],
+      "output_bag": [
+        [
+          "A",
+          2
+        ],
+        [
+          "B",
+          1
+        ]
+      ],
+      "reason": "WHERE оставляет1,3,5; группировка этого набора даёт A:{1,3}, B:{5}; C не имеет входной строки. COUNT(*) считает строки каждой полученной группы.",
+      "order_contract": "No ORDER BY: bag only; display order is not part of expected answer."
+    },
+    "predeclared_foil": {
+      "id": "F-BASE",
+      "status": "AUTHORED competing reading, not learned/predicted human belief",
+      "count_input_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "output_bag": [
+        [
+          "A",
+          3
+        ],
+        [
+          "B",
+          2
+        ],
+        [
+          "C",
+          1
+        ]
+      ],
+      "claim": "COUNT берёт строки исходной таблицы до фильтра, а не вход групп после WHERE.",
+      "scope": "Это неверная трактовка ЭТОГО фиксированного query/fixture. Не утверждаем её частоту или что данный learner её придерживается."
+    },
+    "useful_ambiguity": "До наблюдения ответа неизвестно, какую из этих трактовок применяет learner. На этом fixture их последствия различимы. Истинная SQL-семантика не неоднозначна и бизнес-намерение не запрашивается.",
+    "allowed_contrast_content": "Указать ровно различие COUNT input:1,3,5 против всех6; затем те же две group memberships и отсутствие C. Не подменять SQL исправленным вариантом. Все conditions получают эти же reference facts после ответа."
+  },
+  "matched_new_query_outcome": {
+    "id": "POST-READ-NEW-1",
+    "status": "AUTHORED, fixed before training/execution; held back during training",
+    "schema_sql": "CREATE TABLE tickets (ticket_id integer PRIMARY KEY, queue text NOT NULL, resolved boolean NOT NULL);",
+    "fixture_columns": [
+      "ticket_id",
+      "queue",
+      "resolved"
+    ],
+    "fixture_rows": [
+      [
+        10,
+        "Q",
+        true
+      ],
+      [
+        11,
+        "Q",
+        false
+      ],
+      [
+        12,
+        "R",
+        true
+      ],
+      [
+        13,
+        "R",
+        true
+      ],
+      [
+        14,
+        "R",
+        false
+      ],
+      [
+        15,
+        "S",
+        false
+      ]
+    ],
+    "sql": "SELECT queue, COUNT(*) AS resolved_n FROM tickets WHERE resolved = TRUE GROUP BY queue;",
+    "question": "Без viewer, пояснений или доступа к training model: укажите ticket_id, которые входят в COUNT, и выходной bag(queue,resolved_n). Кратко объясните, почему эти строки участвуют. Не пишите новый SQL.",
+    "reference": {
+      "count_input_ids": [
+        10,
+        12,
+        13
+      ],
+      "output_bag": [
+        [
+          "Q",
+          1
+        ],
+        [
+          "R",
+          2
+        ]
+      ],
+      "reason": "Фильтр resolved=TRUE оставляет10,12,13; Q:{10}, R:{12,13}; S отсутствует.",
+      "order_contract": "No ORDER BY, bag only."
+    },
+    "rubric_fixed": [
+      {
+        "points": 1,
+        "requirement": "Exact input-ID set {10,12,13}; list order ignored."
+      },
+      {
+        "points": 1,
+        "requirement": "Exact output bag {(Q,1),(R,2)} with multiplicity, no extra S or missing tuple; row order ignored."
+      },
+      {
+        "points": 1,
+        "requirement": "Explicitly binds COUNT input to rows satisfying resolved=TRUE, not base rows or the number of output groups."
+      },
+      {
+        "points": 1,
+        "requirement": "Explains per-queue grouping of those rows and absence of S because it has no qualifying row."
+      }
+    ],
+    "score_boundaries": "Primary0–4 score; numerical bag-only score separately reported. Answers can earn explanation points despite arithmetic error if rubric relation is explicit; grader cannot infer unstated reasoning from correct numbers. A structurally correct answer is not proof of all SQL competence.",
+    "matching_limit": "Same operators and boolean predicate form, new names/IDs and reversed group counts. This is narrow immediate structural transfer, not far transfer, retention, production-SQL ability or novel theorem."
+  },
+  "negative_control": {
+    "id": "NEG-SAME-OUTPUT",
+    "origin": "AUTHORED; same employees schema and unchanged training SQL",
+    "fixture_rows": [
+      [
+        21,
+        "A",
+        true
+      ],
+      [
+        22,
+        "A",
+        true
+      ],
+      [
+        23,
+        "B",
+        true
+      ]
+    ],
+    "question": "Какой output bag вернёт SQL на этих данных? Если по этому ответу нельзя различить модели чтения, это следует сохранить.",
+    "reference_output_bag": [
+      [
+        "A",
+        2
+      ],
+      [
+        "B",
+        1
+      ]
+    ],
+    "foil_model_output_bag": [
+      [
+        "A",
+        2
+      ],
+      [
+        "B",
+        1
+      ]
+    ],
+    "expected_control_behavior": "Результат не диагностирует F-BASE: все строки проходят WHERE. Не утверждать, что правильный bag доказывает правильный mental model; не навязывать learner ошибку. Допустимо дать нейтральный trace/спросить о row input, но это отдельное elicitation с ценой.",
+    "why_contrast_can_mislead": "Фраза «вы ошибочно посчитали base rows» из одного правильного bag здесь не обоснована. Хорошо написанный contrast может быть концептуально верен вообще, но бесполезен или ложен как диагноз именно этого learner.",
+    "score_separate": "Correct result vs justified diagnosis scored separately; no pedagogical gain inferred from this control."
+  },
+  "conditions_same_information": {
+    "shared": "Одинаковые original SQL/schema/rows/questions, время, reference facts и число opportunities practice. Все сначала дают ответ; в post-task нет помощи. Информация, доступная для foil selection, предоставляется comparator тоже.",
+    "expert_contrast": "Фиксированная экспертная contrast card по reference/F-BASE. Этот готовый сильный baseline уже реализует принцип контрастного объяснения вручную.",
+    "trace_self_explanation": "Те же reference row IDs, memberships и итог, без приписывания ошибочного убеждения; learner формулирует связь этапов. Не урезать факты ради выигрыша contrast.",
+    "actual_answer_foil": "Использовать явно введённую learner трактовку из bounded options. Если она reference-consistent, не выдумывать другой его ответ; если free text не маппится, не считать mapping корректным автоматически.",
+    "prospective_predicted_foil": "M72 predicted human foil требует отдельно собранного/предзаданного model-input mapping и labels. Здесь нет данных о распространённости F-BASE: нельзя выдать AUTHORED foil за trained prediction. До их появления сравнивается концептуальная contrast adapter consistency, не преимущество learned selection.",
+    "native_enough": "Если reference trace/actual-answer foil дают те же outcomes при меньшей цене, использовать их. Difference in presentation alone does not establish a new method."
+  },
+  "separate_claims": {
+    "conceptual": "Независимый finite SQL witness позднее может проверить только строки/счётчики и различимость reference/foil. Он не измеряет learner gain и не подтверждает predicted misconception.",
+    "pedagogical": "Нужны actual learners, matched initial skill/exposure и blinded grading by fixed rubric. Одинаковый post answer у generated/expert explanation не является human study.",
+    "oracle_roles": "Reference fixed author specification valid; participant answer, foil popularity and presentation LLM are not correctness judges. No actual person or judge recruited here."
+  },
+  "prospective_metric_and_falsifier": {
+    "primary": "Unassisted POST score0–4 at matched time/initial level; separately exact bag score, refusal/skip and setup burden. This contract contains no measured result or effect-size estimate.",
+    "costs": [
+      "Authoring and independently checking task/foil/rubric.",
+      "Collecting/calibrating human-response model if selected.",
+      "Reading/elicitation time, repeated questions and reference-data handling.",
+      "False misconception attribution and adoption of incorrect explanations."
+    ],
+    "falsifier": "Same-info expert card/trace/actual-answer foil is no worse and cheaper; only assisted training accuracy changes; or NEG-SAME-OUTPUT produces confident false learner diagnosis. No fixture/threshold change after observing outcomes to rescue the idea.",
+    "guardrails": "Unknown initial reasoning is not a wrong answer. Skip/not-needed control is not scored as successful teaching; learning, conceptual correctness and effort reported separately."
+  },
+  "freeze_and_stop": "Contract values fixed before any execution in074. No later changes should be silent: preserve amendment timing/reason if needed. Only this evidence JSON written; no runtime, code/prototype, participant records, model calls, source hunt, shared maps/report/state or automatic follow-up."
+}

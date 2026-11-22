@@ -1,0 +1,29 @@
+{
+  "status": "BOUNDED_PRIMARY_PAPER_READING_AND_OWN_TRANSFER_HYPOTHESES",
+  "date": "2026-11-22",
+  "sources": [
+    {
+      "name": "I-Rex: An Interactive Debugger for SQL",
+      "version": "arXiv:2607.16452v1",
+      "url": "https://arxiv.org/html/2607.16452v1",
+      "read_scope": "Sections2 example;3.2 context navigation;3.3 limitations;4.1.2 bounded page-fetch optimization. Not full implementation/evaluation audit.",
+      "observed_mechanism": "Logical debugging contexts expose intermediate tuples; context navigation and selective page fetching avoid reproducing a physical plan. The paper explicitly excludes WINDOW, LATERAL and recursive WITH; nondeterministic functions are limited.",
+      "own_transfer_hypothesis": "Use a detected diagnostic to choose one relevant intermediate-stage probe, rather than implement a complete debugger. Compare diagnosis steps and data inspected against manual intermediate CTE queries or ordinary I-Rex navigation.",
+      "needed_inputs": "Actual data snapshot, source-block mapping, stable row identities and supported query fragment; current printed Rel tree alone is insufficient.",
+      "boundary": "Existing debugging mechanism, not our novelty. No debugger or query was executed. Paper HTML contains conference-template placeholders; identify this source by arXiv version, not placeholder DOI/year."
+    },
+    {
+      "name": "MIRA: Evidence-Verified Repair Memory for Text-to-SQL Correction",
+      "version": "arXiv:2608.06950v1",
+      "url": "https://arxiv.org/html/2608.06950v1",
+      "read_scope": "Sections3.2.2–3.3.3 repair units, activation and local adaptation; ablation description inspected, numbers not reused as project evidence.",
+      "observed_mechanism": "Dependent changes form repair units. Retrieved units activate only when task requirements and current violation evidence agree; one bounded database probe may supply a missing fact. Similarity and observed data cannot supply intent.",
+      "own_transfer_hypothesis": "Retrieve counterexamples and refusal conditions alongside diagnostic suggestions; activate advice only after local applicability checks. Compare false warnings and retained useful advice with fixed rules plus the same schema and probe budget.",
+      "needed_inputs": "Historical corrections, task requirements and current context. Database-scoped memory does not establish cross-dialect applicability.",
+      "boundary": "Text-to-SQL correction differs from hand-written SQL diagnostics. Execution-reference validation is not universal equivalence proof. Code/data availability and formal verification were not established; no model/API/runtime used."
+    }
+  ],
+  "joint_observation": "Intermediate-data debugging and evidence-conditioned reuse offer different transfer options. Global novelty, incremental value and implementation feasibility remain unverified. They are alternatives, not a mandatory combined platform.",
+  "source_attribution": "Mechanisms paraphrased briefly; own adaptations explicitly labeled. No full paper text or user/project data sent to external services.",
+  "runtime": "None; source review only."
+}

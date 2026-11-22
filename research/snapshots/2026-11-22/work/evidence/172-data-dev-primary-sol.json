@@ -1,0 +1,75 @@
+{
+  "id": "B172-DATA-DEVELOPER-PRIMARY",
+  "title": "Две работы2025: отладка сложного inference и поиск пригодных данных",
+  "cycle": 172,
+  "read_at": "2026-11-22",
+  "dedup_and_breadth": "Прочитаны шесть заголовков broad-thesis-concepts-171.json. Эти jobs не совпадают с семейством выпусков, миграцией приложения, восстановимым окружением, permission-aware search, литературным поворотом или обучением. Exact titles/Argus/DataScout не найдены rg в sources.json и evidence; это локальная сверка, не доказательство новизны. Старые debugging/discovery направления остаются известными.",
+  "cards": [
+    {
+      "id": "M172-ARGUS-TRAIT-DEBUGGING",
+      "title": "Найти источник сложной ошибки типов и исправить использование библиотеки",
+      "primary": {
+        "title": "An Interactive Debugger for Rust Trait Errors",
+        "authors": "Gavin Gray, Will Crichton, Shriram Krishnamurthi",
+        "url": "https://cs.brown.edu/people/sk/Publications/Papers/Published/gck-int-debug-rust-trait-errors/paper.pdf",
+        "publication": "PACMPL9, PLDI, Article199, June2025; DOI10.1145/3729302. Дата проверена в заголовке опубликованного PDF, не по поисковому crawl.",
+        "read_scope": "Опубликованный PDF: metadata; §3.1–3.2; §3.3 opening/Fig10; §5.1 methodology/results; §5.3; selected §5.2. Не полный аудит."
+      },
+      "human_finished_job": "Разработчик использует библиотеку с type-level API и хочет получить исправленную работающую интеграцию, а не непонятное сообщение о failed trait bound.",
+      "source_method": {
+        "input": "Неудавшийся Rust trait inference и дерево обязательств компилятора.",
+        "action": "Bottom-up/top-down раскрытие обязательств, контекстные определения и полные типы; inertia ранжирует failing predicates.",
+        "output": "Исследуемая IDE-диагностика; разработчик исправляет код и перепроверяет. Намерение приложения не выводится."
+      },
+      "actual_author_evidence": "В основном within-subject study25 Rust-разработчиков, по4задачи из7 авторских задач с реальными/синтетическими библиотеками, лимит10минут. Авторы сообщают84% против38% локализаций, медианы3:03 против9:58. Результат fixing слабее; это участники авторов, не наши.",
+      "evidence_limits": "Задачи основаны на внешних проблемах, но отобраны/сконструированы авторами; generalization на obscure errors ограничена. Локализация не равна сохранению поведения большого приложения. Изученные результаты не доказывают пользу любого нового debugger.",
+      "borrow_whole": "Готовый Argus с compiler/IDE/docs, редактированием и проверками; ядро не переизобретаем.",
+      "whole_ready_alternative": "Сам Argus + опытный разработчик + обычные compiler/IDE/library docs и проверки приложения; разрешить все те же ресурсы. Дополнительный инструмент может оказаться излишним. Current installability/совместимость с сегодняшним rustc не проверялись.",
+      "authored_thesis_possibility": {
+        "type": "Эмпирическая ВКР о диагностике при интеграции сложных API; инженерный адаптер допустим при необходимости.",
+        "changed_work": "Перенести единицу результата с одиночной ошибки на завершённое изменение приложения, где исправление одного ограничения может проявить другое. Сравнивать полный процесс с интерактивным inference и столь же информированный native/expert workflow.",
+        "hypothesis": "Интерактивная диагностика полезнее на задачах с незнакомыми цепочками библиотечных ограничений, но её цена может перевесить выигрыш на простых или знакомых API. Это проверяемое условие, не новый алгоритм.",
+        "independent_utility": "Завершённая требуемая интеграция по независимо заданному поведению, ошибки неверного исправления и полное время, включая setup, обучение инструменту и чтение документации.",
+        "negative": "Если знакомство с API/native diagnostics объясняет тот же результат, либо улучшена только локализация без завершения работы, заявленная дополнительная польза не подтверждена."
+      },
+      "overlap_distance": "Возврат168 testing/debugging/language tooling; смежность старым proof-search/EXQUISITE166 и139 языковым инструментам. Это не обучение171 и не новая семья потому, что найдено имя Argus. Возможна самостоятельная devtools ВКР; SQL не требуется.",
+      "materials_boundary": "Artifact/dependencies не открывались; локальный runner не проверен."
+    },
+    {
+      "id": "M172-DATASCOUT-DISCOVERY",
+      "title": "Найти наборы данных, с которыми можно выполнить задуманную аналитическую работу",
+      "primary": {
+        "title": "Rethinking Dataset Discovery with DataScout",
+        "authors": "Rachel Lin, Bhavya Chopra, Wenjing Lin, Shreya Shankar, Madelon Hulsebos, Aditya G. Parameswaran",
+        "url": "https://ir.cwi.nl/pub/36204/36204.pdf",
+        "publication": "UIST2025, опубликовано28.09.2025; DOI10.1145/3746059.3747727. Дата27.01.2026 на обложке относится к PDF download header, не публикации.",
+        "read_scope": "Опубликованный PDF: metadata; architecture172–178; §5.2–5.3/Fig4; §6/Table3; §7 opening/Table4 и963–990; §8.1–8.3. Не все appendix/related work."
+      },
+      "human_finished_job": "Аналитик ищет пригодные исходные данные для своей задачи; результат — осмысленно выбранные наборы, после чего ещё требуется реальная подготовка/анализ.",
+      "source_method": {
+        "input": "Текст задачи и индекс коллекции с метаданными/атрибутами.",
+        "action": "Гипотетические схемы для ранжирования; переформулировки из результатов, фильтры атрибутов/гранулярности и relevance indicators.",
+        "output": "Управляемые результаты выбора данных; offline indexing и online LLM assistance."
+      },
+      "actual_author_evidence": "Within-subject study12 экспертов со своей задачей: Kaggle, semantic baseline, DataScout;4участника также были в formative study. Индекс6500 популярных Kaggle datasets дополнен300 task-specific. Успех — promising initial inspection, фиксированного правильного target нет; downstream analysis не измерялся.",
+      "evidence_limits": "Заявлено10/12 перспективных выборов против7/12 и6/12; это не recall или downstream-пригодность. Коллекция/baselines ограничивают переносимость. LLM-интерпретация не проверенный факт.",
+      "borrow_whole": "Полный итеративный DataScout с inspection и экспертной проверкой; semantic search не наш метод.",
+      "whole_ready_alternative": "Полный DataScout + аналитик с теми же наборами/метаданными и обычной подготовкой SQL/KNIME/notebook; также native catalog/search + эксперт может полностью решить задачу. Нельзя сравнивать с ослабленной одной строкой keyword search, если требуется whole job.",
+      "authored_thesis_possibility": {
+        "type": "Система перехода от обнаруженных наборов к выполнимому аналитическому входу либо эмпирическая ВКР об этом переходе.",
+        "changed_work": "После выбора наборов аналитик строит реальную подготовку для своего вопроса; найденная несовместимость состава/гранулярности возвращает поиск к другим источникам. Итог — используемый набор и редактируемая подготовка, а не shortlist или объяснение релевантности.",
+        "hypothesis": "Обратная связь от реальной подготовки уменьшит число привлекательных, но непригодных выборов при сложном сочетании источников; на простой задаче она только увеличит затраты. Соединение discovery/wrangling известно; научная новизна не установлена.",
+        "independent_utility": "Завершение независимо заданной аналитической работы и правильность подготовленных данных; учитывать поиск, inspection, доступ, подготовку, ошибки и стоимость моделей. Авторские контролируемые задачи допустимы.",
+        "negative": "Если полный native DataScout/catalog + эксперт/wrangling с теми же фактами даёт тот же результат дешевле, достаточно reuse. Высокая удовлетворённость поиском сама по себе гипотезу не подтверждает."
+      },
+      "overlap_distance": "Возврат data discovery094Thetis/095field selection и168data/exploration; смежность старым integration/PBE, не новое поле. Отличается от permission-aware search171 и перестроения search index170: здесь выбирают данные для потребителя. Прямой перенос в SQL-проект не предполагается.",
+      "materials_boundary": "Artifact/provider setup не читались; локальная установка/API-доступ неизвестны."
+    }
+  ],
+  "actual_read_urls": [
+    "https://cs.brown.edu/people/sk/Publications/Papers/Published/gck-int-debug-rust-trait-errors/paper.pdf",
+    "https://ir.cwi.nl/pub/36204/36204.pdf"
+  ],
+  "discovery_only": "Conference listings, author pages, arXiv/search hits и другие кандидаты использованы для выбора. Они не подменяют фактически прочитанные метод/evaluation двух PDF; supplementary repositories не открывались.",
+  "execution": "Только живой первичный поиск, bounded чтение PDF и локальная сверка. Никаких installs, artifact/source audit, runtime, фикстур, протокола или собственного исследования участников. Возможности ВКР authored; source benefit не равен нашему эффекту. После final файл не меняется."
+}

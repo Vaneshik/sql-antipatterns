@@ -1,0 +1,302 @@
+{
+  "cycle": 201,
+  "kind": "Six revisited distinct wholejobs with readycores and conditionaloperations",
+  "cards": [
+    {
+      "id": "C201-REMOTE-WORK-CONTINUATION",
+      "area": "Ожидание и отмена удалённой работы",
+      "ready_core": "Native async query ID/status/reconnect, driver cancellation и DBA process",
+      "conditional_operation": "Восстановить наблюдение исходной работы до решения о повторе/получении результата/отмене.",
+      "root_boundary": "Cancel request не доказывает stop; неизвестный commit не разрешает безопасный retry.",
+      "source_card": {
+        "file": "evidence/201-wait-repro-breadth-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "C201-REMOTE-WORK-CONTINUATION"
+      },
+      "opportunity": {
+        "id": "C201-REMOTE-WORK-CONTINUATION",
+        "original": {
+          "id": "BREADTH-WAIT",
+          "original_goal": "Сохранён: DB query wait и выбор operational действия.",
+          "full_ready_baseline": "Native Lock Manager/DB diagnostics+DBA runbook с теми же сессиями/сигналами."
+        },
+        "title": "Закончить нужную удаленную работу, выбрав ждать, отсоединиться или отменить",
+        "whole_problem": "Инженер запустил дорогое чтение либо изменение данных. Интерфейс долго ждет или потерял связь; нужно получить требуемый результат или безопасно отказаться, не повторив уже выполненное изменение и не потеряв нужную работу. Это исходная DB wait задача, расширенная учетом жизненного цикла, а не задача уменьшения latency.",
+        "source_facts": "PostgreSQL libpq различает отправку cancel и ее эффект: завершение/ошибку команды надо наблюдать отдельно. Snowflake документирует async submit, сохранение query ID, продолжение при предусмотренном отключении и получение результата другой связью. Поведение зависит от session settings и способа закрытия; отмена по ID тоже native. Это готовые процессы, не доказательство универсального JDBC detach.",
+        "ready_whole_equal_expert": "Native driver/session management, query IDs/status/results, DB lock/session diagnostics, явное завершение транзакции и адаптивный DBA runbook. Равно информированный эксперт знает необходимые результаты, допустимые эффекты, timeout/session настройки и права; может отделить долгую работу в отдельную поддержанную сессию и восстановить результат без нового инструмента.",
+        "conditional_changed_operation": {
+          "input": "Задание пользователя: сохранить результат или прекратить работу; connection/session/query identity, известный режим транзакции и разрешенные действия.",
+          "action": "Заимствовать durable-workflow идею reconciliation, но применять только поддержанные драйвером операции: после разрыва сначала восстановить наблюдение исходной работы, затем разрешать повтор/получение результата/отмену по реально установленному исходу. При неопределенном commit не выдавать автоматический retry за безопасное продолжение.",
+          "output": "Возобновленная исходная работа с полученным результатом либо подтвержденный допустимый отказ; если исход неустановим — передача конкретного неразрешенного случая оператору. Не просто новая кнопка cancel.",
+          "meaningful_question": "Сокращает ли поддержанный recovery path потери результата и ошибочные повторы относительно полного native+expert процесса, учитывая цену настройки? Это инженерная и эмпирическая гипотеза; ядро уже известно."
+        },
+        "overlap": [
+          "evidence/179-wait-budget-sol.json",
+          "evidence/189-wait-budget-sol.json",
+          "evidence/184-systems-transfers-sol.json",
+          "evidence/197-systems-breadth-sol.json"
+        ],
+        "independent_outcome": "Заранее заданные допустимые финальные DB состояния и нужный результат; отдельно фактический remote outcome, число повторных эффектов и завершение работы человеком. Cancel requested не считается remote stopped; потеря соединения не устанавливает rollback/commit.",
+        "materials_feasibility_cost": "Есть публичные driver examples и спецификации. Нет whole пользовательского корпуса с независимо известными исходами и правами. Контролируемые authored задачи допустимы. Одному разработчику реалистична одна явно ограниченная DB/driver связка; все JDBC/облака нереалистичны. Учитывать управление сессиями, хранение идентификаторов, polling, удержание ресурсов, recovery и ручное разрешение неоднозначности.",
+        "negative": "Если native async client уже полностью сохраняет работу и эксперт столь же надежно разрешает случаи, остается reuse/оценка удобства. Нельзя обещать recoverability неподдерживаемой операции или exactly-once внешнего эффекта.",
+        "sources": [
+          {
+            "url": "https://www.postgresql.org/docs/current/libpq-cancel.html",
+            "scope": "Свежий current redirect на PostgreSQL19; §32.7.1 строки24–57, blocking/nonblocking cancel. Версия18 автоматически не предполагается.",
+            "kind": "official API documentation; REUSE known cancellation boundary"
+          },
+          {
+            "url": "https://docs.snowflake.com/en/developer-guide/python-connector/python-connector-example",
+            "scope": "Свежие разделы async305–338, results437–448, timeout510–528, reconnect565–607. Остальная длинная страница не аудирована.",
+            "kind": "official concrete connector workflow"
+          }
+        ]
+      }
+    },
+    {
+      "id": "C201-POLICY-AND-FAILURE-REPRO",
+      "area": "Защищённый воспроизводитель",
+      "ready_core": "rr, masking/generation, минимизация и recipient replay",
+      "conditional_operation": "Искать материал, одновременно разрешённый disclosure policy и сохраняющий нужный сбой у получателя.",
+      "root_boundary": "Готовые компоненты не дают joint guarantee; точный trace может содержать секреты, synthetic substitute может потерять симптом.",
+      "source_card": {
+        "file": "evidence/201-wait-repro-breadth-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "C201-POLICY-AND-FAILURE-REPRO"
+      },
+      "opportunity": {
+        "id": "C201-POLICY-AND-FAILURE-REPRO",
+        "original": [
+          {
+            "id": "SANITIZED-REPRO",
+            "original_goal": "Сохранён: приватный материал заменить пригодным recipient repro.",
+            "full_ready_baseline": "Полный consistent masking/generation+client replay+независимые privacy/symptom/recipient checks;103joint recipe."
+          },
+          {
+            "id": "BREADTH-SANITIZE",
+            "original_goal": "Сохранён: данные для приватного воспроизведения.",
+            "full_ready_baseline": "Native masking/generator+reset/replay и независимые contracts; ordinary public fixture где достаточно."
+          }
+        ],
+        "title": "Передать получателю разрешенный материал, на котором действительно виден нужный сбой",
+        "whole_problem": "Разработчик не может отправить исходную базу или execution trace наружу, а получателю нужен работоспособный отчет для следующего диагностического шага. Одновременно заданы правила раскрытия и наблюдаемый сбой; ни одно не выводится из другого.",
+        "source_facts": "rr дает запись и повтор одной Linux execution с отладчиком, включая переносимые traces; точное воспроизведение хранит также данные исполнения и само не является очисткой. PostgreSQL Anonymizer предоставляет declarative masking и варианты экспорта/замены; quickstart содержит конкретный setup и masked SELECT. Это два доступных компонента, а не готовая гарантия их совместимости.",
+        "ready_whole_equal_expert": "Полная native preparation: выбрать разрешенный public substitute либо согласованную маскировку/генерацию, минимизировать материал, собрать окружение/reset/client replay, отдельно проверить disclosure и симптом, передать bundle и проверить пригодность получателю. Равно информированный эксперт имеет те же требования, failure predicate и инструменты, может отказаться от выдачи trace и подготовить synthetic reproducer. rr/SQLreduce/Anonymizer не следует искусственно ограничивать одной командой.",
+        "conditional_changed_operation": {
+          "input": "Явно supplied release policy для всех выходных файлов и metadata, шаги/среда сбоя, независимо заданный recipient-visible failure и требуемый следующий диагностический шаг.",
+          "action": "Заимствовать counterexample-guided candidate refinement: при разрушении симптома менять способ замены только в разрешенном пространстве, а при конфликте требований переключаться с точного trace на новый synthetic setup/replay либо возвращать infeasible. Не редактировать произвольно rr trace, считая replay сохраненным.",
+          "output": "Пакет разрешенных inputs/setup/replay, на котором получатель наблюдает оговоренный сбой и может выполнить следующий шаг; либо обоснованно неподготовленный пакет с конфликтующими требованиями. Это изменение подготовки материала, не privacy summary.",
+          "meaningful_question": "Помогает ли совместный поиск разрешенной замены и воспроизводителя завершить передачу чаще/дешевле, чем эксперт с теми же native средствами? Совместная recipe уже присутствовала в103/190; здесь честный REVISIT/engineering или empirical вариант, не новая теория."
+        },
+        "overlap": [
+          "evidence/190-repro-partial-materials-sol.json#M190-SYMPTOM-PRESERVING-REPRO",
+          "evidence/069-sql-reducer-baseline.json",
+          "evidence/075-portfolio-developer.json",
+          "evidence/198-systems-paper-ideas-sol.json"
+        ],
+        "independent_outcome": "Disclosure policy задается до подготовки; recipient failure и диагностическое продолжение проверяются отдельно от успешного запуска. Приватность не выводится из повторяемости; сохранение SQL результата не обязательно сохраняет баг. PrivSyn198 не обещает точный trace или редкий сбой.",
+        "materials_feasibility_cost": "Публичные documentation inputs и rr пример доступны для компонентов; нет публичного joint private-like policy/failure/recipient пакета. Независимо authored задачи легитимны, но не доказательство спроса/пользы. Одному человеку реалистичен ограниченный класс приложений и явных правил раскрытия, не универсальная гарантия отсутствия утечек. Считать настройку, запись, преобразования, неудачные кандидаты, ручную проверку, размер и recipient setup.",
+        "negative": "Готовая публичная fixture может полностью решить задачу. Если disclosure запрещает сам причинный признак и разрешенной замены нет, completion обещать нельзя. Если ручная native recipe столь же эффективна, итог — reuse или эмпирическая характеристика границ.",
+        "sources": [
+          {
+            "url": "https://rr-project.org/",
+            "scope": "Свежий body32–101: record/replay, данные replay и reverse debugging example;132–133 мотивация. Не читались build/license/portable trace companion и не проверена текущая установка.",
+            "kind": "official concrete debugging walkthrough; REUSE known rr"
+          },
+          {
+            "url": "https://postgresql-anonymizer.readthedocs.io/en/stable/",
+            "scope": "Свежий stable body7–22 и quickstart28–89; testimonials не использованы как evidence. Moving version, лицензия не читалась.",
+            "kind": "official masking setup example; REUSE190"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B201-UNAIDED-NEW-SQL-READING",
+      "area": "Самостоятельное чтение нового SQL",
+      "ready_core": "Обучение с преподавателем и готовая генерация вопросов",
+      "conditional_operation": "Сравнивать объяснения через проверенные контрасты, затем проверять новый SQL без помощи.",
+      "root_boundary": "Качество вопросов и перенос умения — отдельные условия; есть статическая несогласованность в source example.",
+      "source_card": {
+        "file": "evidence/201-learning-purpose-breadth-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "B201-UNAIDED-NEW-SQL-READING"
+      },
+      "opportunity": {
+        "id": "B201-UNAIDED-NEW-SQL-READING",
+        "original_goal_id": "BREADTH-LEARNING",
+        "original_goal": "Сохранён: самостоятельно читать SQL после помощи.",
+        "full_ready_baseline": "Полный PRIMM/PythonTutor/Parsons/PeerInstruction+преподаватель с теми же SQL, временем и feedback.",
+        "whole_problem": "Человек после обучения и отключения подсказок должен прочитать НОВЫЙ SQL, объяснить его результат и существенные ограничения. Правильно написать знакомый запрос или выбрать подсказанный вариант недостаточно.",
+        "primary": {
+          "url": "https://strathprints.strath.ac.uk/96238/1/Goodfellow-etal-2026-AI-Assisted-Generation-of-SQL-Comprehension-Questions.pdf",
+          "title": "AI-Assisted Generation of SQL Comprehension Questions",
+          "authors": "Martin Goodfellow, Alasdair Lambert, Andrew Fagan, Robbie Booth",
+          "date_status": "DataEd2026/CEUR4192, paper states published9Apr2026; contemporary tool demonstration, не randomized learning study.",
+          "actual_read_scope": "Header0–58; Approach105–173 с literal system/input parameters, CodeRunner/manualflag и3tasks; selected GroupBy discussion355–370; conclusion371–387.",
+          "mechanism_and_known_capability": "AutoMCQ получает SQL, schema, task text и topics, создаёт MCQ через GPT-4omini API; CodeRunner интегрирует formative assessment. Есть flag для неправильных вопросов и lecturer check.",
+          "evaluation_limit": "Иллюстративные SQL examples, авторы прямо оставляют educational effectiveness/quality evaluation будущей работой. Их conclusions не доказательство NEWSQL unaided transfer.",
+          "license": "Paper header CC-BY4.0 прочитан; artifact/dependencies terms не проверены."
+        },
+        "whole_ready_workflow": "Полный tutor/курс: независимо подготовленные query-reading задания, SQL IDE/исполнение и преподаватель; AutoMCQ+CodeRunner может покрыть генерацию и formative feedback. Равно информированный адаптивный преподаватель имеет те же schema/tasks/ответы и вправе выбирать примеры, проверять вопросы, снимать помощь и давать новый SQL. Не сравнение только с genericquiz или неработающим tutor.",
+        "conditional_changed_operation": {
+          "input": "Независимо заданный новый query-reading task и схема; отдельные learner explanations до и после помощи, без использования LLM answer как эталона.",
+          "action": "Заимствовать генерацию concept-specific вопросов, но единицей переноса сделать различение двух семантических объяснений на новом запросе: ученик сначала объясняет без подсказок, затем получает независимо проверенный контрастный пример, а в дальнейшем читает другой SQL без генератора и feedback.",
+          "output": "Самостоятельное объяснение нового запроса и корректное решение о его результате/границах; generated MCQ — промежуточный материал, не итог ВКР.",
+          "hypothesis": "Концептуально связанные, но структурно отличающиеся запросы могут лучше выявлять и исправлять устойчивую ошибочную модель, чем повторные вопросы к своему submission. Это авторская комбинация известных teaching/contrast mechanisms, не утверждённая новая методика."
+        },
+        "closest_overlap": "176learner reconstruction,189peer instruction и199discriminating repo understanding известны. Здесь точный outcome — чтение/объяснение нового SQL, а не синтез запроса, новая repo patch или немедленный MCQscore. Paper уже генерирует personalizedquestions; это ядро целиком reuse.",
+        "meaningful_outcome_and_data": "Нужны independently authored SQL/schema/data, допустимые объяснения и heldout по task exposure новые запросы, заранее определённые semantic contrasts. Paper содержит concrete task/schema/examples и advertisedGitHubcode, но code не читался/не получен. Независимо подготовленный controlled corpus валиден. Отдельно правильность explanation/result prediction, последующий перенос, полный труд ученика/преподавателя; generated answer или execution одного sample не oracle общего объяснения.",
+        "one_person_feasibility": "Посилен корпус и проверенная интеграция с готовым assessment stack для ограниченного курса либо эмпирическое сравнение. Текущий Codex позволяет подготовку материалов, но не автоматически APIbackend; native инструменты могут работать безAI. Learning benefit требует людей и учёта прежних знаний, не симуляции учеников.",
+        "negative_native_enough_cost": "Если обычный преподаватель с теми же контрастами достигает того же transfer дешевле, reuse достаточно. Учитывать ручную проверку questions, схемы/данных, время обучения, генерации и feedback; flawed distractors могут закреплять misconception. Source sourceclaims о качестве не наша польза.",
+        "distance": "Близко кSQL/RelNode объяснениям проекта, но learning material/assessment и independent unaidedoutcome — дополнительные inputs.",
+        "source_semantic_caveat": {
+          "provenance": "Дополнительное независимое статическое чтение root: Table4Q3(c) и365–368, без native replay.",
+          "source_claim": "Paper discussion говорит об исключении NULL-city rows для SELECT city,COUNT(city) FROM store GROUP BY city.",
+          "logical_boundary": "Без WHERE/HAVING группа NULL-city сохраняется с count(city)=0; отсутствие countednonnull values не удаление group. Source claim не исправлялся молча и не принимается как independentoracle.",
+          "implication": "Требуется проверка generated questions/answers; paper375–385 уже обсуждает reliability иvalidation/filtering. Это не новый пробел из отсутствия readyfeature, не наша новая fixture/bugexecution."
+        }
+      }
+    },
+    {
+      "id": "B201-HISTORICAL-PURPOSE-RECOVERY",
+      "area": "Историческое назначение анализа",
+      "ready_core": "History/issues/ADR/lineage, RecovAr rationale recovery",
+      "conditional_operation": "Проследить цепочку rationale/consequence и отдельно подтвердить нынешнее требование и ответственный контакт.",
+      "root_boundary": "Исторический автор не автоматически текущий owner; недокументированный смысл не восстанавливается из графа.",
+      "source_card": {
+        "file": "evidence/201-learning-purpose-breadth-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "B201-HISTORICAL-PURPOSE-RECOVERY"
+      },
+      "opportunity": {
+        "id": "B201-HISTORICAL-PURPOSE-RECOVERY",
+        "original_goal_id": "BREADTH-LEGACY",
+        "original_goal": "Сохранён: зачем SQL существует, кто потребитель и accountable owner.",
+        "full_ready_baseline": "Native lineage/search/history/docs+owner clarification; QueryVis/concern notes только при имеющихся evidence.",
+        "whole_problem": "Перед изменением старого анализа человек восстанавливает, зачем он существует, какие ограничения важно сохранить, кто использует результат и к кому сейчас обращаться за ответственным решением. Наличие viewer/creator или знание SQLоператоров не закрывают эту работу.",
+        "primary": {
+          "url": "https://people.cs.umass.edu/~brun/pubs/pubs/Shahbazian18icsa.pdf",
+          "title": "Recovering Architectural Design Decisions",
+          "authors": "Arman Shahbazian, Youn Kyu Lee, Duc Le, Yuriy Brun, Nenad Medvidovic",
+          "date_status": "ICSA2018, DOI10.1109/ICSA.2018.00019; исторический research method.",
+          "actual_read_scope": "Header/introduction0–94; overview219–242; mapping379–438 и extraction480–520; evaluation526–570; source Hadoop example684–707; threats907–912.",
+          "mechanism_and_known_capability": "RecovAr сопоставляет recovered architecture versions, связывает merged/resolved issues с затронутыми code entities и извлекает decision graph rationales/consequences. Пример HADOOP489 связывает TaskLog с разделением user/system logs.",
+          "evaluation_limit": "ДваApacheпроекта и ручная оценка recovered decisions; issues иногда требуют чтения сверх summary. Это не SQLpurpose corpus и не currentaccountableowner inference.",
+          "availability_limit": "Paper доступен, current installability/codeartifact и все sourceissue histories не проверялись."
+        },
+        "whole_ready_workflow": "Git history/blame/log, issue/PR/docs/ADR search, native lineage/catalog/usage как отдельные evidence, затем уточнение у подтверждённого владельца/команды; RecovAr-like navigation может помогать найти историю. Эксперт получает те же repository/history/contacts, вправе группировать commits, читать обсуждения и адаптировать search. Backstage/каталог хранит объявленного owner, но не превращает historicalauthor в актуальную ответственность.",
+        "conditional_changed_operation": {
+          "input": "Старый SQL/analysis artifact и его версии, dated task/issue/PRrecords, известные consumers и явно объявленные актуальные ownership сведения.",
+          "action": "Применить принцип rationale↔consequence graph к семейству связанных изменений анализа; при запросе на правку найти не только последний commit, а цепочку, где появилось сохраняемое условие. Разделить historical rationale, нынешнее требование и authority contact, затем составить конкретный вопрос нужной команде и получить основание для изменения/сохранения.",
+          "output": "Пригодное основание для следующего maintenance действия: подтверждённое назначение/ограничения, фактический consumer и verified responsiblecontact либо явно оставшаяся неизвестная. Это не autogeneratedsummary или автоматически назначенный owner.",
+          "hypothesis": "Поиск по цепочке связанных rationale/consequence может уменьшить опасные удаления исторических ограничений относительно обычного historysearch на тех же данных. Требование/контакт не выводятся из одного графа; owner clarification остаётся частью целой работы."
+        },
+        "closest_overlap": "062/187Metabaseusage и188legacycasebook — partialconsumer evidence;092programcomprehension и197MADR — known historical/rationale relatives. RecovAr уже непосредственно решает recoveringwhy на уровне architectural decisions. SQLadaptation может быть инженерной; отсутствие SQLслова вpaper не noveltygap.",
+        "meaningful_outcome_and_data": "Публичные repositories+issues/PRs/ADR дают доступные исторические candidates. Для evaluation нужны independently dated reasons/constraints/consumers и отдельно ответственность на заданную дату; author identity не owneroracle. Можно создать авторский controlled history с несколькими правдоподобными объяснениями, сохранив независимый task contract. Не считать acceptedpatch или согласие человека автоматически исторической истиной.",
+        "one_person_feasibility": "Посилен scoped historynavigator/корпус исторических вопросов либо эмпирика полного процесса восстановления; не универсальная система чтения намерений. Цена — добыча/разметка истории, adapters, проверка связей, чтение discussion и поддержание contact evidence. Большой architecture extractor не обязательно реализовывать заново.",
+        "negative_native_enough_cost": "При хорошем ADR/README+актуальном owner nativeworkflow полностью достаточен. Если reasons никогда не записаны, граф не создаёт их; при смене команды historicalcontact не currentauthority. Более длинный narrative с неверной уверенностью хуже честной неизвестности. Проверять правильность maintenanceрешения/сохраняемых ограничений и полную цену, не число найденных links.",
+        "distance": "Смежное SQLmaintenance или самостоятельное softwarehistory направление. Текущий parser/schema/plan не содержит historicalpurpose или полномочий контактов."
+      }
+    },
+    {
+      "id": "B201-ANALYST-REQUIREMENT-SUFFICIENCY",
+      "area": "Достаточность приближённого ответа",
+      "ready_core": "VerdictDB/HAC/BlinkDB, numeric targets и exact fallback",
+      "conditional_operation": "Выбрать нужное уточнение расчёта по явной задаче аналитика, сохранив численный контракт отдельно.",
+      "root_boundary": "Accuracy target и exact fallback уже готовы; per-cell intervals не автоматическая совместная гарантия решения.",
+      "source_card": {
+        "file": "evidence/201-approximation-fieldhistory-breadth-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "B201-ANALYST-REQUIREMENT-SUFFICIENCY"
+      },
+      "opportunity": {
+        "id": "B201-ANALYST-REQUIREMENT-SUFFICIENCY",
+        "canonical_goal_id": "PARTIAL-RESULT-SUFFICIENCY",
+        "original_goal": "Сохранён: требование аналитика сопоставить контракту аппроксимации.",
+        "full_ready_baseline": "OnlineAggregation/HAC/BlinkDB с targets/fallback и тем же checklist; native progressive steering отдельно.",
+        "title": "Получить достаточно точный ответ для отдельно заданной аналитической задачи",
+        "whole_job": "Аналитик должен завершить определённый расчёт/выбор при ограниченных ресурсах: не просто увидеть estimate и error, а обоснованно решить, достаточно ли ответа, требуется ли ещё вычисление или точный результат. Требование к смыслу, единицам и допустимому риску задано независимо.",
+        "primary": {
+          "title": "VerdictDB: Universalizing Approximate Query Processing",
+          "url": "https://arxiv.org/pdf/1804.00770v6",
+          "date_status": "SIGMOD2018; прочитанныйv6 — extended technical report, не current product release.",
+          "actual_body_scope": "§2.1–2.4 architecture/query scope/workflow/HAC;§5.2 actual nested-query rewriting;§6opening/setup и selected error-estimation evaluation. Proof/implementation не audited.",
+          "known_operation": "Driver middleware готовит samples и переписывает SQL; возвращает approximate answer/error estimates. Есть I/O budget, optional accuracy target и exact base-table rerun при нарушении target. Неподдержанные запросы передаются исходному engine.",
+          "source_evidence": "Авторские experiments на SQL engines проверяют speed/error estimation, не правильность человеческого решения. Встречаются query restrictions и statistical assumptions; старые engine versions не сегодняшняя совместимость.",
+          "availability": "Paper открыт; current runner/license/dependencies/installability не проверены. Историческое system coverage известно независимо от нынешнего lifecycle."
+        },
+        "conditional_changed_operation": {
+          "donors": [
+            "evidence/070-entity-review-mechanism.json: decision stability over admitted alternatives — known principle, не новый robust solver.",
+            "broad-generative-concepts-192.json#H192-LINK-DECISION-SENSITIVITY: совместные matching scenarios и decision outcomes; statistical independence/loss assumptions не переносятся автоматически."
+          ],
+          "input": "Точный смысл query/популяции и snapshot, явно заданный analyst requirement/decision function, готовый AQP contract с применимыми bounds и допустимый exact route.",
+          "action": "Вывести, какие компоненты ответа действительно нужны для указанной задачи. При допустимом uncertainty contract определить, меняется ли требуемый вывод внутри него; если меняется, сформировать дополнительный native exact/более точный расчёт для недостающей части либо выполнить полный exact fallback. Численный target и задача аналитика сохраняются раздельно.",
+          "artifact": "Пригодный итоговый анализ и конкретная программа расчёта, где приближённые части действительно допустимы, а неопределяющие решение части уточнены. Это авторская unexecuted возможность, не обещание нового AQP engine.",
+          "hard_choice": "Требуется численная точность каждой ячейки либо только корректность отдельно заданного выбора? Второе не разрешает игнорировать выданный numeric requirement. Если groupwise intervals не дают нужной joint/adaptive guarantee, нельзя объявлять весь выбор95%надёжным; допустим exact fallback."
+        },
+        "full_native_equal_expert": "Полный VerdictDB/HAC/BlinkDB/online aggregation процесс с samples, targets/fallback и equally informed adaptive analyst; он может выбирать precision, exact subset/full query и писать те же helpers. Watermarks/progress/progressive steering — другая информация. Наша операция может целиком оказаться известной requirement-to-query integration, а не отсутствующей функцией.",
+        "hypothesis_and_overlap": "Условная engineering/empirical гипотеза: явное различение numerical target и finished analyst job меняет выбор расчёта и экономит полный труд без нарушения требований. Ближайшие179HAC/BlinkDB и190Theta уже сохранены; general stability/sensitivity принцип070/192 известен. Не заявляется новый алгоритм или новый класс по названию VerdictDB.",
+        "independent_outcome_materials": "Нужны отдельно заданные analyst task/acceptance, reproducible snapshots и independently computed exact answers. Paper queries/dataset routes не acquired whole analyst task package. Проверять fulfillment численного контракта, правильность конечного вывода и стоимость раздельно; авторские controlled whole tasks допустимы. Error estimate/coverage одной ячейки не semantic oracle.",
+        "feasibility_cost_negative": "Одному человеку посилен adapter/empirical study на одном поддержанном engine и разных законченных расчётах, без собственного статистического estimator и без отдельного model API. Считать sample preparation/storage, clarification, query execution/fallback, exact oracle, review и maintenance. Если full native analyst уже принимает те же решения дешевле, reuse достаточен. Exact database answer не устраняет неверную популяцию/смысл.",
+        "distance": "Near/adjacent SQL-client thesis возможна; задача шире warning/preview и не новая anti-pattern rule."
+      }
+    },
+    {
+      "id": "B201-VERSIONED-FIELD-CONTINUATION",
+      "area": "История полей",
+      "ready_core": "Iceberg field/schema IDs, retained metadata и versioned readers",
+      "conditional_operation": "Разрешить старую ссылку в её версии и создать допустимый consumer query/view для нужного продолжения.",
+      "root_boundary": "Структурная identity уже native; бизнес-смысл и split/merge требуют внешнего правила, истёкшая история может быть недоступна.",
+      "source_card": {
+        "file": "evidence/201-approximation-fieldhistory-breadth-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "B201-VERSIONED-FIELD-CONTINUATION"
+      },
+      "opportunity": {
+        "id": "B201-VERSIONED-FIELD-CONTINUATION",
+        "canonical_goal_id": "BREADTH-FIELD-IDENTITY",
+        "original_goal": "Сохранён: история соответствия полей через изменения.",
+        "full_ready_baseline": "Native serialization/history+владелец с явным old→new mapping.",
+        "title": "Проследить поле через версии и продолжить работу с правильным историческим соответствием",
+        "whole_job": "Data engineer или maintainer должен определить судьбу старой ссылки после rename/drop/readd/nested evolution и получить пригодный запрос/view/consumer change для нужной версии. История одного поля во времени не заменяется одновременным matching двух sources.",
+        "primary": {
+          "title": "Apache Iceberg Table Specification — Schema Evolution / Table Metadata",
+          "url": "https://iceberg.apache.org/spec/",
+          "date_status": "Living spec, просмотр2026-11-22. Навигация показывает1.12.0; выбранная таблица разделяет format versions. Это не проверенная installed version/implementation support.",
+          "actual_body_scope": "2010–2053: schema IDs/evolution/field-ID projection;2888–2918: metadata commit, schemas/current schema, last-column-id, snapshot/metadata logs. Остальная огромная спецификация не заявляется прочитанной.",
+          "known_operation": "Rename сохраняет field ID; add выдаёт новый ID. Projection использует IDs. Schema evolution создаёт новую schema ID; metadata хранит schemas/current-schema-id. Предыдущие metadata links дают историю, но retention может удалять старые записи.",
+          "source_boundary": "Физическая identity/version resolution уже native. Спецификация не задаёт true business meaning, историческую owner motivation или mapping между разными tables/пересозданиями. Field ID не автоматический semantic oracle.",
+          "availability": "Public spec прочитан; metadata/data/versioned task bundle не acquired, engine/license/retention deployment не проверены. Наличие format rule не runtime test."
+        },
+        "conditional_changed_operation": {
+          "donors": [
+            "evidence/193-language-performance-ready-sol.json#READY193-DSL-WORKBENCH: version-indexed linking/symbol resolution и генерация actual consumer artifact.",
+            "evidence/189-entity-fieldhistory-sol.json#X189-TEMPORAL-FIELD-BINDING: история ссылки в нужной версии, с внешним meaning mapping."
+          ],
+          "input": "Old consumer query/reference и нужная schema/table version, доступная непрерывная metadata history, current schema, independently declared correspondence/meaning changes и требования конечной работы.",
+          "action": "Разрешить старую ссылку сначала в её версии и field ID, затем пройти реально сохранённые schema versions, различая rename, delete и новое поле с прежним именем. Из declared допустимых соответствий создать реальное обновление query/view или version-bound reader; при split/meaning change требуется новое правило владельца, а не ближайшее имя.",
+          "artifact": "Пригодный consumer artifact и проверяемая история его привязок через нужный диапазон версий. Если история оборвана или смысла недостаточно, неполное соответствие не выдаётся за finished migration.",
+          "hard_choice": "Сохранить физическое продолжение старого поля или перейти к новому бизнес-определению? Даже при стабильном ID это разные задачи. Метаданные не выбирают их за человека."
+        },
+        "full_native_equal_expert": "Full Iceberg schema evolution/history/reader plus version-controlled consumer definitions и equally informed owner/data expert; native serialization/history baseline сохранён. Эксперт имеет те же IDs, все retained metadata, mappings и права писать versioned views/helpers. Для declared rename этот процесс уже может полностью завершить работу; новый history framework не требуется.",
+        "hypothesis_and_overlap": "Условная интеграция compiler-style versioned linking с native table history может уменьшить неверный rebinding старых references и полный труд сопровождения. Ближайший189Datomic вариант уже ставил temporal binding; Iceberg даёт другой конкретный ready mechanism, не новую generic идею.104Metabase serialization и185category merge остаются соседними, не доказательством full field history.",
+        "independent_outcome_materials": "Нужен настоящий сохранённый version chain с independently declared old→new correspondences и правильными outputs исторических/текущих consumer jobs. Spec даёт формат/правила, не такой benchmark. Author-fixed changes допустимы, но смысл должен быть задан отдельно до outputs. Проверять не только schema-valid query, а верное продолжение требуемой работы.",
+        "feasibility_cost_negative": "Один автор может ограничить таблицы одним форматом и поддержанными changes, используя готовый reader. Считать acquisition/retention, interpretation, owner mapping, query authoring, execution/review и maintenance. При expired metadata полный путь может быть невосстановим; архивирование — отдельное условие, не существующее доказательство. Если native reader+expert уже надёжен/дешевле, результат reuse. Никакого вероятностного вывода semantics из названия.",
+        "distance": "SQL/DBeaver client integration возможна, но это отдельная data evolution работа, не cross-source closest-name matching."
+      }
+    }
+  ],
+  "selected": false,
+  "ranked": false,
+  "runtime": false,
+  "root_review": "evidence/201-review-root.json",
+  "full_retained_map": "thesis-landscape-200.json"
+}

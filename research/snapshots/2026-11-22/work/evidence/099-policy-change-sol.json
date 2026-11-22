@@ -1,0 +1,72 @@
+{
+  "cycle": 99,
+  "date": "2026-11-22",
+  "status": "completed_bounded_primary_workflow_scout",
+  "question_id": "BQ99-POLICY-CHANGE",
+  "retained_origin": "SEC79-POLICY-CHANGE",
+  "title": "Проверить требуемые разрешения и запреты до изменения политики",
+  "local_basis": [
+    "state.json:status/next_action",
+    "current-question-queue.json:BQ99-POLICY-CHANGE",
+    "evidence/097-original-options-reconciliation.json",
+    "evidence/097-broader-work-reconciliation.json",
+    "evidence/079-security-breadth.json"
+  ],
+  "dedup": {
+    "known": "079 уже прочитал IAM Access Analyzer custom checks/CheckNoNewAccess. Не объявляем policy comparison новым task или новым алгоритмом.",
+    "check": "rg Cedar Analysis / cedar-policy/cedar-spec / cedar-analysis / Introducing Cedar Analysis по sources.json, evidence и reports до чтения не дал substantive hits.",
+    "selection": "Один основной метод Cedar Analysis; непосредственно связанный public repository просмотрен лишь на уровне страницы/README для availability boundary."
+  },
+  "primary": {
+    "title": "Introducing Cedar Analysis: Open Source Tools for Verifying Authorization Policies",
+    "authors": "Spencer Erickson; Liana Hadarean",
+    "url": "https://aws.amazon.com/blogs/opensource/introducing-cedar-analysis-open-source-tools-for-verifying-authorization-policies/",
+    "date_status": "Официальный release walkthrough AWS Open Source Blog, 16 июня 2025. Это описание метода/CLI от разработчиков, не peer-reviewed evaluation.",
+    "fetched_on": "2026-11-22",
+    "exact_read_scope": "Основной текст web lines212–377: compiler/CLI distinction, SMT/Lean description, relation categories, single-set checks, literal photo-app before/after/refinement and reported CLI tables. Не читались формальные proofs, алгоритм кодирования или benchmark suite.",
+    "source_facts": {
+      "mechanism": "Cedar Symbolic Compiler переводит политики в формулы; CLI использует их для сравнения наборов с учётом schema. Вывод различает Equivalent, More Permissive, Less Permissive и Incomparable по principal/action/resource signatures. Описаны также ineffective/conflicting-policy checks.",
+      "whole_workflow_example": "В photo-app примере исходная политика разрешает владельцам доступ и доступ к публичным изображениям. После разбиения отдельный forbid приватных файлов блокирует также владельцев: compare сообщает Less Permissive для view/comment. Разработчик заменяет forbid условием unless в public-image permit; повторный compare сообщает Equivalent.",
+      "guarantee_claim_and_evaluation": "Разработчики заявляют correctness proofs символического перевода в Lean. Здесь показан author walkthrough, не независимый аудит proof и не измерение человеческой эффективности. CLI назван reference implementation для exploration/proof-of-concept; публикация не даёт нам границ каждого поддержанного языкового случая."
+    },
+    "quantifier_boundary": "Речь о запросах в семантике и поддержанном символическом представлении Cedar при переданном schema. Не о произвольной системе authentication/DB grants/RLS, полноте реальных entity data, правильной точке enforcement, бизнес-намерении или всех deployed policies. Solver timeout/unsupported outcomes не превращаются в proof.",
+    "source_example_provenance": "Пример и CLI output опубликованы авторами; мы их не запускали. Это не независимо воспроизведённый production incident.",
+    "counterexample_boundary": "В walkthrough смысловой контрпример — владелец собственной private Photo: исходная policy разрешает view/comment, refactored forbid запрещает. Опубликованный вывод CLI здесь — relation table; автоматический вывод полного concrete PARC/entity witness в прочитанном фрагменте не установлен. Не выдавать объяснение авторов за извлечённый нами model/counterexample."
+  },
+  "current_artifact_visibility": {
+    "url": "https://github.com/cedar-policy/cedar-spec",
+    "read_scope": "Текущая public main landing/README web lines177–223 и275–277: видимы cedar-lean-cli/cedar-lean/DRT и Apache2.0. Только visibility, не source audit; branch не immutable pin.",
+    "known": "Официальный repo доступен, содержит advertised implementation components. Релиз2025 и live main2026 различаются; совместимость command из walkthrough с текущим checkout не проверена.",
+    "unknown": "CLI текущей версии, dependency closure, точные analyzable restrictions и runtime behavior не установлены.",
+    "read_failures": [
+      "Непосредственная ссылка https://www.cedarpolicy.com/blog/whats-analyzable дала redirect/access error; один canonical retry https://cedarpolicy.com/blog/whats-analyzable также недоступен web tool.",
+      "Прямой cedar-lean-cli folder link из repo page дал restricted URL fetch failure."
+    ],
+    "stop_boundary": "Ошибки fetch — граница данного чтения, не отсутствие docs/feature и не повод для новой цепочки обходов. Root отдельно проверяет policy-validation docs; они не заявлены нашим чтением."
+  },
+  "job_and_ready_reuse": {
+    "user_job": "До применения новой policy убедиться, что нужные действия сохранились/появились, а запрещённые не стали разрешёнными. При preservation-refactor можно сравнить старый и новый наборы; при intentional delta нужен независимо заявленный контракт.",
+    "ready_native_workflow": "Old/new Cedar policies + соответствующий schema → native compare → разбор action-signature relation → изменение текста policy → повторный compare. Этот полный цикл уже описан и даёт полезное действие, не только предупреждение.",
+    "limits_of_intent": "Equivalent сохраняет решения старой модели, но не делает старую политику правильной. More Permissive не равняется ошибке, Less Permissive не равняется улучшению безопасности: нужное Allow тоже можно потерять. Schema validation и expected authorization behavior — разные обязательства.",
+    "ready_baseline": "Native Cedar Analysis comparison/diagnostics плюс штатный authorizer/test runner и эксперт, получающие те же policies/schema/entities/context, ожидаемые Allow/Deny, допустимые изменения и бюджет. В IAM-domain — известный079 Access Analyzer, а не новый Cedar-adapter по умолчанию."
+  },
+  "one_authored_extension": {
+    "status": "Конкретная инженерная/эмпирическая гипотеза; новый policy-analysis algorithm не установлен.",
+    "operation": "Из явно заданного change task строить исполняемый regression pack для требуемых Allow/Deny одновременно с native old/new comparison; после редактирования обновляется проверяемый набор запросов, а не запись согласия.",
+    "input": "Два policy набора; schema; разрешённые representative entities и context; независимо объявленные must-allow/must-deny scenarios и намеренное изменение. Система не выводит намерение из policy diff.",
+    "steps": [
+      "Сопоставить declared scenarios с конкретными principal/action/resource/context и сохранить отдельно expectation и её источник.",
+      "Сформировать runnable requests/assertions для имеющегося authorizer; сохранить old/new policy/schema версии и compare command.",
+      "Выполненный в будущем pack должен отдельно показывать нарушение конкретной expectation и native semantic relation. Конечные примеры не заменяют quantified symbolic check.",
+      "Если сценарий нельзя корректно выразить или binding не задан, запросить недостающее условие; не угадывать права по похожему имени."
+    ],
+    "output_artifact": "Версионированный исполняемый authorization regression pack + native comparison invocation, без автоматического применения policy и без generic approval ledger.",
+    "authored_contrast_unexecuted": "Preservation-only refactor в полном поддержанном фрагменте: native Equivalent и экспертная проверка scope уже достаточны, новый pack может быть лишним. Намеренное добавление comment для коллег при сохранении deny на чужие private photos: неэквивалентность ожидается, поэтому separately fixed Allow/Deny requirements нужны для проверки изменения. Это иллюстрации, не внешние кейсы.",
+    "strong_same_information_comparator": "Эксперт использует те же Cedar compare/authorizer и обычные native test fixtures, получает все те же scenarios, schema, entities, policy versions и может написать те же assertions. Не сравнивать с текстовым diff без checks.",
+    "independent_evaluation_goal": "Controlled author tasks с заранее заданными authorization requirements и допустимыми изменениями валидны. Считать пропущенные unintended allows, потерянные intended allows, false alarms и полное время specification/binding/подготовки/разбора. User preference отдельно от correctness.",
+    "negative_outcome": "Если native compare + существующие tests и same-info эксперт уже покрывают весь change task с теми же ошибками/затратами, рекомендовать ready reuse. Если компиляция scenarios лишь переносит ручную работу в другой формат или усиливает ложную уверенность, не нужен новый слой.",
+    "missing_information_not_rejection": "Для будущей оценки нужны независимые task specs, declared entities/context и корректное enforcement связывание. Их отсутствие сейчас ограничивает readiness, а не опровергает идею; natural cases отдельно проверяли бы перенос."
+  },
+  "scope_and_overlap": "Substantial security-tooling reframe. SQL adjacency возможна для приложений, где действия затрагивают SQL-backed resources, но Cedar не PostgreSQL GRANT/RLS semantics. Нынешний RelNode/plugin не содержит policy language, субъектов, context и enforcement bindings. Общие old/new representations могут переиспользоваться; это не direct новое SQL rule.",
+  "stop": "Ничего не устанавливалось/исполнялось. Нет private policies, outreach, исходников/fixtures audit, shared-state/map/report/product edits или выбранного победителя. Недоступность ссылки не породила narrower rescue claim."
+}

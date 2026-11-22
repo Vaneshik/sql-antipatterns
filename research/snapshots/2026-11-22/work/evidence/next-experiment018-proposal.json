@@ -1,0 +1,39 @@
+{
+  "id": "EXP-018-METADATA-EVIDENCE-LIFETIME-PROPOSAL",
+  "status": "proposal_only_not_executed",
+  "question_id": "RQ-007",
+  "question": "Can a stored DISTINCT-removal recommendation outlive the validated key or actual name binding on which it relied?",
+  "scope": "fresh isolated PG18.6,actual stock JDBC loader/Analyzer,single table raw int4 key;no012/016/017patch combination;two JDBC sessions A/B;no UI or automatic product fix",
+  "premises": "Identity correctness during one analysis does not establish metadata or session lifetime. PG18 Read Committed permits different committed states across successive SELECTs; unqualified name resolution follows search_path. No lifetime counterexample has been executed in017.",
+  "freeze_before_runtime": [
+    "exact SQL/setup/data/timeline and expected possibilities,stock source hash",
+    "connection autocommit/isolation/search_path,statement+lock timeouts,query parameters",
+    "catalog identity/constraint/column snapshots at each boundary and actual emitted SQL",
+    "avoid pre-querying target table in a transaction that would accidentally hold AccessShare across intended DDL;record actual blocking rather than forcing schedule"
+  ],
+  "proposed_cases": [
+    {
+      "id": "T01",
+      "intent": "stable lifetime control",
+      "timeline": ["A autocommit:load+analyze SELECT DISTINCT id FROM qualified_t with validated PRIMARY KEY", "B no mutation", "A execute original and stored actual emitted SQL with current catalog capture"],
+      "expected": "candidate removes DISTINCT;success bag/fullmetadata equality"
+    },
+    {
+      "id": "T02",
+      "intent": "constraint premise changes after analysis",
+      "timeline": ["A autocommit:load+analyze same qualified_t and store actual output without editing", "B transaction:drop primary-key constraint,insert duplicate id,commit;capture SQLSTATE/lock outcome", "A record same relation OID and changed key catalog;execute original/stored emitted SQL independently", "A fresh load+analysis as a separate revalidation observation"],
+      "prediction_not_observation": "if B commits and stored SQL lacks DISTINCT, original distinct bag should differ from stale candidate;fresh analysis should be recorded without assuming its output",
+      "falsifier_or_setup_limit": "unexpected lock/DDL refusal,unchanged candidate,or equal actual bags must be preserved,not relabelled as lifetime counterexample"
+    },
+    {
+      "id": "T03",
+      "intent": "session binding changes independently of key DDL",
+      "timeline": ["B prepares two schemas with same unqualified table name:one primary-key relation,one duplicate-bearing unkeyed relation", "A explicit search_path to keyed schema:load+analyze unqualified SELECT DISTINCT id FROM t", "A change only search_path to duplicate-bearing schema;record actual to_regclass before/after", "A execute original/stored actual emitted SQL then fresh load+analysis"],
+      "prediction_not_observation": "tests context reuse rather than relation OID uniqueness;binding change is explicitly part of caller timeline"
+    }
+  ],
+  "oracles": ["per-variant savepoints SELECT outcomes+SQLSTATE,bag EXCEPT ALL,full JDBCmetadata,plainEXPLAIN", "timestamped two-session event order,catalog OID/constraint flags/search_path/isolation at boundaries", "setup errors and lock timeouts separate from semantic mismatches"],
+  "limits": ["not evidence that current UI automatically reuses stale SQL", "no claim repeatable read solves all catalog/session/locking or later execution concerns", "no product remediation or lock policy without explicit follow-up", "no new runtime in017"],
+  "sources": ["https://www.postgresql.org/docs/18/transaction-iso.html#XACT-READ-COMMITTED", "https://www.postgresql.org/docs/18/ddl-schemas.html#DDL-SCHEMAS-PATH", "https://www.postgresql.org/docs/18/datatype-oid.html"],
+  "prior_note": "evidence/metadata-lifetime-followup.json"
+}

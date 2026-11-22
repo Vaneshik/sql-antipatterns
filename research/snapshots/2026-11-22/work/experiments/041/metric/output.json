@@ -1,0 +1,90 @@
+[
+  {
+    "id": "NO_BOUNDARY",
+    "sql": "SELECT SUM(a.balance_value) AS metric FROM demo.accounts AS a",
+    "sqlglot": "28.9.0",
+    "business_intent": "UNKNOWN",
+    "key_facts_imported": [],
+    "actual_ast_features": {
+      "root_class": "Select",
+      "table": "demo.accounts",
+      "sum_count": 1,
+      "group_present": false,
+      "join_count": 0,
+      "where_present": false
+    },
+    "disposition": "DECLARED_CONTRACT_CONFLICT_IN_SUPPORTED_FRAME",
+    "declared_contract_used": {
+      "origin": "EXPLICIT_MANUAL_JSON_PROJECTION_OF_EXTERNAL_DECLARATION_NOT_NATIVE_METRICFLOW_PARSER",
+      "measure": "total_account_balance_first_day_of_month",
+      "aggregation": "sum",
+      "expression": "account_balance",
+      "non_additive_dimension": "ds_month",
+      "window_choice": "min",
+      "window_groupings": []
+    },
+    "catalog_binding_origin": "AUTHORED_NO_LIVE_CATALOG",
+    "not_a_proof": "Static recognized-pattern result only; not numeric/empty/NULL/nativeplanner/crossfilter semantic validation."
+  },
+  {
+    "id": "EXPLICIT_MIN_BOUNDARY",
+    "sql": "SELECT SUM(a.balance_value) AS metric FROM demo.accounts AS a WHERE a.month_start = (SELECT MIN(b.month_start) FROM demo.accounts AS b)",
+    "sqlglot": "28.9.0",
+    "business_intent": "UNKNOWN",
+    "key_facts_imported": [],
+    "actual_ast_features": {
+      "root_class": "Select",
+      "table": "demo.accounts",
+      "sum_count": 1,
+      "group_present": false,
+      "join_count": 0,
+      "where_present": true
+    },
+    "disposition": "MATCHES_SUPPORTED_BOUNDARY_PATTERN",
+    "declared_contract_used": {
+      "origin": "EXPLICIT_MANUAL_JSON_PROJECTION_OF_EXTERNAL_DECLARATION_NOT_NATIVE_METRICFLOW_PARSER",
+      "measure": "total_account_balance_first_day_of_month",
+      "aggregation": "sum",
+      "expression": "account_balance",
+      "non_additive_dimension": "ds_month",
+      "window_choice": "min",
+      "window_groupings": []
+    },
+    "catalog_binding_origin": "AUTHORED_NO_LIVE_CATALOG",
+    "not_a_proof": "Static recognized-pattern result only; not numeric/empty/NULL/nativeplanner/crossfilter semantic validation."
+  },
+  {
+    "id": "UNBOUND",
+    "sql": "SELECT SUM(a.balance_value) AS metric FROM demo.accounts AS a",
+    "sqlglot": "28.9.0",
+    "business_intent": "UNKNOWN",
+    "key_facts_imported": [],
+    "actual_ast_features": {
+      "root_class": "Select",
+      "table": "demo.accounts",
+      "sum_count": 1,
+      "group_present": false,
+      "join_count": 0,
+      "where_present": false
+    },
+    "disposition": "UNKNOWN_UNBOUND",
+    "not_a_proof": "Static recognized-pattern result only; not numeric/empty/NULL/nativeplanner/crossfilter semantic validation."
+  },
+  {
+    "id": "AUTHORED_WINDOW_UNKNOWN",
+    "sql": "SELECT SUM(a.balance_value) OVER () AS metric FROM demo.accounts AS a",
+    "sqlglot": "28.9.0",
+    "business_intent": "UNKNOWN",
+    "key_facts_imported": [],
+    "actual_ast_features": {
+      "root_class": "Select",
+      "table": "demo.accounts",
+      "sum_count": 1,
+      "group_present": false,
+      "join_count": 0,
+      "where_present": false
+    },
+    "disposition": "UNKNOWN_OUTSIDE_NARROW_FRAME",
+    "not_a_proof": "Static recognized-pattern result only; not numeric/empty/NULL/nativeplanner/crossfilter semantic validation."
+  }
+]

@@ -1,0 +1,111 @@
+{
+  "cycle": 203,
+  "id": "M203-SUPPLY-COMPILER-BREADTH",
+  "title": "Два исследовательских механизма: состав релиза и синтез компиляторных оптимизаций",
+  "mode": "Две разные работы, без обязательного объединения; первичные методы и выбранные разделы оценки, без исполнения.",
+  "dedup": {
+    "scope": "Exact title/DOI/Minotaur scan по локальным JSON и source registry; совпадений выбранных названий не найдено. Сверены выбранные macro goals и whole baselines из 200. Это локальная сверка, не доказательство научной новизны.",
+    "known_families": "SBOM/gh attest/SLSA/Dependency-Track и compiler synthesis/LLVM/Alive2 уже известны. Новые прочитанные работы не считаются новыми большими семействами."
+  },
+  "cards": [
+    {
+      "id": "M203-SOURCE-TO-COMPONENT-INVENTORY",
+      "title": "Получить объяснимый состав компонентов конкретного программного релиза",
+      "macro": "S108-SUPPLY-CHAIN — direct subset, не весь release acceptance",
+      "whole_job_and_artifact": "Сопровождающий продукт готовит пригодный для передачи потребителю SBOM: какие внешние компоненты принадлежат выбранной сборке, откуда взяты их координаты и какие сведения ещё не подтверждены. Итог — machine-readable inventory, связанный с исходниками, зависимостями и конкретным artifact. Подпись издателя и отсутствие уязвимостей — отдельные утверждения.",
+      "paper": {
+        "title": "SBOM generation based on code-level external component trees",
+        "authors": "Xianglong Kong, Hangyi Zhuo, Xinyuan Miao, Wei Huang, Jiayu Du",
+        "venue_date": "Scientific Reports 15, 45277; опубликовано 24 ноября 2025. DOI 10.1038/s41598-025-29762-0.",
+        "url": "https://www.nature.com/articles/s41598-025-29762-0"
+      },
+      "actual_mechanism": "Вход — source и dependency metadata. AST imports проходят фильтры native/project/unused; добавляются выбранные config/reflection cases. Иерархическое дерево имён с частотами сжимается в representative components, координаты дополняются из repository; доступные transitive sources разбираются рекурсивно. Выход — SBOM. Это анализ состава, не криптографический proof происхождения.",
+      "source_evidence_and_limits": "30 проектов: 26 Java, 2 Scala, 2 Python. Benchmark: consensus outputs и ручная проверка расхождений; авторы прямо допускают общую ошибку consensus. Publishing metadata исключены из оценки. Static usage не dynamic reachability; custom configs и environment-only dependencies ограничивают полноту. Сравнивались default configurations; сообщённые precision/recall не переносятся на наш продукт.",
+      "complete_ready_alternative": "Полный native package-manager/build inventory + подходящие CycloneDX/cdxgen/Microsoft SBOM tools, анализ доставленных файлов, release provenance verification и review владельца. Равно информированный adaptive expert получает source, configs, package contents, build scope, mappings и budget; может объединять результаты и разбирать расхождения. Native tools не ограничиваются default settings из paper.",
+      "conditional_operation": {
+        "attributed_donors": "ECT-фильтрация и tree abstraction — эта работа. Сохранение нескольких допустимых identity correspondences и проверка решения на них — retained 070 entity-review; owner mappings не выводятся из совпадения имени.",
+        "input": "Выбранный release artifact/build scope, source-level usage witnesses, package metadata и явные ownership facts; нет предположения, что namespace однозначно равен package/version.",
+        "changed_action_output": "Вместо немедленного слияния всех одинаковых namespace prefixes формировать provenance-preserving component map: удерживать исходные usage witnesses и допустимые package owners до разрешения конфликтов. Из разрешённого map собирать реальный release SBOM с точными component identities; unresolved membership остаётся явно unresolved. Это операция построения inventory, не новая подпись или рекомендация удалить library.",
+        "exact_delta_question": "Уменьшает ли witness-preserving mapping ошибки component/version attribution при shading, vendoring и split packages по сравнению с полным настроенным native процессом? ECT уже строит SBOM, а entity resolution уже известен; такая интеграция и её полезность условны. Отсутствие обсуждения этих случаев в статье не доказывает отсутствие готового решения.",
+        "consequential_choice": "Абстрагировать имя ради читаемости только после разрешения ownership либо раньше. Слишком раннее сжатие может стереть различие, слишком позднее — повысить стоимость review."
+      },
+      "independent_outcome_material_feasibility": "Авторы дают online benchmark/tool routes; здесь они не открывались и не приобретались, install/license readiness UNKNOWN. Нужны независимо известные package-content/build facts и выбранный release scope, а не consensus scanner как единственный oracle. Проверять правильные identities/versions и полноту по заявленному scope, отдельно issuer/subject acceptance. Один человек может исследовать ограниченный ecosystem subset и сделать adapter; получение ground truth — часть труда, а не основание отвергнуть тему.",
+      "full_cost_native_enough_falsifier": "Учитывать получение source/transitive packages, parsing, build facts, ручное сопоставление, review и сопровождение. Если native package/build inventory уже однозначно связывает доставленные компоненты и expert не ошибается дешевле, достаточно reuse. Если map теряет реальные компоненты или review дороже без выигрыша, гипотеза полезности не подтверждена.",
+      "nearest_retained_and_distance": "181/182 supply acceptance и 187/188 protected-release/API темы не закрывают component inventory. 182 verification проверял origin criterion конкретного release, не completeness SBOM. 070 identity механика — заимствованный generic core. Для DBeaver возможно только как отдельная tooling/release тема; SQL rewrites не дают provenance автоматически.",
+      "contribution_status": "Условная инженерная/эмпирическая работа; известный SBOM core, не новый proof происхождения и не заявка на новый алгоритм."
+    },
+    {
+      "id": "M203-SIMD-OPTIMIZATION-DISCOVERY",
+      "title": "Найти и перенести полезные оптимизации в компилятор и готовую программу",
+      "macro": "L108-COMPILERS-LANGUAGES-DSL — direct compiler subset, не создание всего языка",
+      "whole_job_and_artifact": "Разработчик компилятора улучшает генерацию кода для вычислительных приложений. Результат — пригодная реализация compiler optimization или специализированный executable, сохраняющий объявленную семантику и полезный на целевых машинах; не только более короткое IR.",
+      "paper": {
+        "title": "Minotaur: A SIMD-Oriented Synthesizing Superoptimizer",
+        "authors": "Zhengyang Liu, Stefan Mada, John Regehr",
+        "publication": "PACM Programming Languages 8, OOPSLA2, article326, октябрь2024; DOI10.1145/3689766.",
+        "read_version": "arXiv:2306.00229v3, 2 сентября2024; v1 31 мая2023. Случайно открытый v2(12 июля2023) прочитан как historical background, его integer-only scope и числа не смешаны с v3.",
+        "url": "https://arxiv.org/html/2306.00229v3"
+      },
+      "actual_mechanism": "Из LLVM function извлекаются loop-free cuts по data/control/memory dependencies; неизвестное становится free input. Синтез перечисляет concrete instructions с symbolic constants. Alive2 проверяет refinement/подбирает constants; LLVM-MCA выбирает более дешёвый вариант. Rewrite применяется и кешируется; есть native offline cache-infer. Это готовый search-and-transform механизм.",
+      "source_evidence_and_limits": "v3: depth experiment на 2386 C functions; в основном evaluation B=4. Авторы проверяли приложения и SPEC, сохраняют caveat bugs in semantics/extraction/checker/solver. Рассмотрены LLVM18 и две x86 машины. Loop-free refinement не независимая спецификация приложения; uOps estimate не end-to-end speed guarantee. Новые ISA и runtime compatibility здесь не проверялись.",
+      "complete_ready_alternative": "Полный LLVM optimization pipeline/PGO, Minotaur online или offline, Alive2, LLVM-MCA, профиль приложения, реальные benchmarks и adaptive compiler expert. Эксперт имеет те же hardware targets, objective, source/IR и время synthesis/measurement; может вручную выбирать cuts, проводить multiversioning/autotuning и внедрять найденные правила upstream. Не сравнивать только с одним -O3 без этих возможностей.",
+      "conditional_operation": {
+        "attributed_donors": "Cut extraction, partially symbolic synthesis, checked rewrites и offline cache — Minotaur. Различение deployable product configurations и их допустимых комбинаций — retained FeatureIDE/171; это известное whole core, не наша новая вариативность.",
+        "input": "Семейство computational programs/DSL-generated kernels, объявленные допустимые CPU/ISA targets и build variants, общий compile budget и independently stated deployment objective.",
+        "changed_action_output": "Строить семейство реально компилируемых вариантов: извлечённые cuts сохраняются с target applicability, synthesis ищет допустимые rewrites для разных targets, а native multiversioning/dispatch собирает доставляемую программу для заданного набора машин. Выбор версий производится по общему deployment objective и затратам, а не по единственному локальному uOps минимуму. Результат — вариант compiler recipe и executable family, не список быстрых snippets.",
+        "exact_delta_question": "Когда межмашинные различия достаточно велики, приносит ли семейный выбор проверенных rewrites больше пользы на целом workload, чем одинаковый бюджет независимой Minotaur/autotuning работы по target? Это условная инженерная/эмпирическая постановка; Minotaur cache/offline и native compiler multiversioning уже покрывают большую часть операции. Нельзя считать её новым методом только из-за нового objective.",
+        "consequential_choice": "Один переносимый бинарник, несколько target binaries или runtime dispatch. Дополнительные версии расходуют compile time, размер и проверку; допустимые target predicates должны быть независимы от измеренного speedup."
+      },
+      "independent_outcome_material_feasibility": "Статья называет FlexC, GMP, libYUV, SPEC и ссылки на инструменты; репозитории/лицензии/доступ к SPEC в этом цикле не проверены. Для one-person ВКР можно ограничиться открытыми приложениями и доступными targets; второй CPU или воспроизводимые measurement resources нужны явно. Refinement — oracle compiler semantics в поддержанной модели, application outputs/workload objective задаются отдельно. Проверяется полученная программа и whole-workload эффект, а не число найденных rewrites.",
+      "full_cost_native_enough_falsifier": "Считать cold/warm synthesis, cache population, compilation, code size, dispatch overhead, measurement и сопровождение instruction semantics. Если native Minotaur+PGO/multiversioning+эксперт с теми же facts уже получают тот же результат дешевле, reuse sufficient. Если локально дешёвые rewrites не дают whole-workload выигрыша либо версии слишком дороги, дополнительная family optimization не оправдана.",
+      "nearest_retained_and_distance": "LLVM/MLIR, Rosette/egg, Synantic и FeatureIDE уже retained. Это не 202 API consumer transition и не ещё один test-selector. 183 performance repair и 176 application data-path variants — смежные цели; здесь artifact — compiler/ISA-specific code-generation family. Для текущего Java/Calcite/DBeaver проекта перенос ограничен: LLVM semantics не SQL equivalence. Скорее самостоятельная compiler тема.",
+      "contribution_status": "Известная superoptimization основа; условный инженерный/эмпирический вклад. Новизна и полезность семейной постановки не установлены."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://www.nature.com/articles/s41598-025-29762-0",
+      "scope": "Full article body selected: publication header; motivating Checkstyle/Async-http-client examples; Approach filters/ECT/trimming/tool lines106–189; Experiment subjects/oracle/steps/results and threats lines190–300. No repository/artifact audit. Cookie-query redirected body was readable; later canonical request failed500, same readable body recovered via existing redirected route."
+    },
+    {
+      "url": "https://arxiv.org/html/2306.00229v3",
+      "scope": "2024 primary body: intro/example; §2 cut problem/correctness/extraction; §3 selected semantics/validation; §4 synthesis Algorithm4/cost/cache/integration; §5.1–5.4 selected correctness/depth/ablation/setup lines513–550. Not every benchmark table or related-work paragraph read."
+    },
+    {
+      "url": "https://arxiv.org/abs/2306.00229",
+      "scope": "Metadata/history only: v1/v2/v3 dates, v3 to-appear OOPSLA2024. Not additional method evidence."
+    },
+    {
+      "url": "https://arxiv.org/html/2306.00229v2",
+      "scope": "Historical 2023 body initially opened: selected §2–3 method background. Replaced by explicit v3 for card conclusions; no mixed metrics."
+    }
+  ],
+  "failed_routes": [
+    {
+      "url": "https://users.cs.utah.edu/~regehr/minotaur-oopsla24.pdf",
+      "observation": "Web open TimeoutError; search-extracted title/reference says OOPSLA2 Oct2024 DOI3689766. Actual final-method evidence taken from dated arXivv3 body, not claim full PDF read."
+    }
+  ],
+  "discovery_only_considered": [
+    {
+      "area": "supply",
+      "url": "https://www.sciencedirect.com/science/article/pii/S2405959526001086",
+      "title": "Attestation-based verification of SBOM integrity via consumer-side reproducibility",
+      "status": "Search only; not selected/read."
+    },
+    {
+      "area": "supply",
+      "url": "https://escholarship.org/uc/item/8606f22r",
+      "title": "On the Correctness of Metadata-Based SBOM Generation: A Differential Analysis Approach",
+      "status": "Search only; not selected/read."
+    }
+  ],
+  "execution": {
+    "domain_runs": false,
+    "install": false,
+    "provider_calls": false,
+    "artifact_downloads": false,
+    "human_study": false,
+    "own_result": "Реально выполнены чтение источников и авторская генерация двух условных возможностей. Проверены JSON и два ID; это не evaluation методов или доказательство пользы. Только новый evidence JSON, prior/shared/main не изменены."
+  }
+}

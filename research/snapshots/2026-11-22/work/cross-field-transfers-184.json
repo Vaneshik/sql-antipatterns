@@ -1,0 +1,332 @@
+{
+  "cycle": 184,
+  "kind": "Six conditional cross-field mechanism mappings",
+  "cards": [
+    {
+      "id": "T184-ANALYTIC-RESULT-REBUILD",
+      "source_card": {
+        "file": "evidence/184-systems-transfers-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "T184-ANALYTIC-RESULT-REBUILD"
+      },
+      "transfer": {
+        "id": "T184-ANALYTIC-RESULT-REBUILD",
+        "title": "Собрать заново нужную часть аналитического результата после изменения",
+        "donor": {
+          "mechanism": "Shake: действия объявляют зависимости через need; compiler-produced dependency lists связывают фактически использованные headers с output; список файлов тоже может определять состав результата. Изменение generator source может запускать генератор, а writeFileChanged не распространяет неизменившийся output дальше.",
+          "assumptions": "Нужны правильно объявленные входы/генераторы, наблюдаемые изменения и корректные действия. Неучтённые remote state, время, random seed, настройки или ручной смысл не становятся зависимостями автоматически.",
+          "primary_url": "https://shakebuild.com/manual",
+          "actual_read_scope": "Официальный moving manual: initial example4–35, rules80–94, dependencies111–125, compiler dependency extraction177–192, выбранные замечания generator changes328–329. Версия библиотеки не закреплена; historical build method, не новый алгоритм184."
+        },
+        "recipient_job": "Аналитик меняет источник, определение группы или метод расчёта и должен получить заново пригодный пакет таблиц, рисунков и выводов, сохранив явно заданные требования, а не просто повторить одну SQL-команду.",
+        "mapping": {
+          "build_target": "Потребляемый аналитический пакет: таблица/figure/проверка и связанный документ.",
+          "source_and_generator": "Версионированные inputs, SQL/notebook/code, параметры, определения групп и явно supplied требования к выходу.",
+          "discovered_dependencies": "Выполненный шаг сообщает, какие inputs и промежуточные результаты реально прочитаны; metadata adapters должны делать это явно.",
+          "rebuild_action": "Перестроить нужные вычисления и повторно открыть только затронутые независимые проверки/редакторские действия. Автоматическое признание текста верным не следует из успешной сборки."
+        },
+        "changed_action_output": "Вместо ручного поиска устаревших результатов аналитик выбирает конечный пакет. Система выполняет dependency-aware пересчёт, запускает связанные проверки и выдаёт обновлённые артефакты с конкретными незавершёнными редакторскими задачами. Текстовый вывод о смысле меняется только автором либо поддержанной преобразующей операцией; новая версия не публикуется молча.",
+        "authored_worked_example": "UNEXECUTED: аналитик выпускает сравнение квартальных групп: подготовленная таблица → показатели → два рисунка → документ. Он меняет правило включения возвратов. Если показатели обоих рисунков зависят от этой группы, пересчитываются они и проверки denominators; неизменная справочная figure не пересчитывается. Если прежний вывод документа ссылался на изменённое сравнение, автор получает задачу проверить именно этот вывод. Соответствие вычислений и утверждений supplied явно; из сходства текста его не выводят.",
+        "failure_case": "Источник изменился вне snapshot/version или SQL читает current time без объявленной зависимости: прежняя сборка ошибочно выглядит пригодной. Другой случай — бизнес-определение стало неправильным при неизменных bytes: incremental engine этого не обнаруживает. Тогда нужен полный пересчёт/уточнение требований, а не обещание смысловой актуальности.",
+        "strongest_whole_comparator": "Готовый Shake/Snakemake/dbt/notebook pipeline плюс документ, native tests и равно информированный эксперт с теми же mappings, версиями, правом написать helpers и адаптивно проверить текст. Baseline вправе уже связать все вычислительные шаги и supplied assertions; сравнение не с ручным запуском всего с нуля.",
+        "authored_delta_and_overlap": "Заимствуется целиком dependency/rebuild core. Гипотеза переноса — единица завершения не executable, а потребляемый аналитический пакет с вычислительными и явно связанными редакторскими шагами. Это соседство с084/085 computation documents,157 correct incremental build и прежними analytic continuation; не новая dependency theory и не новый cache. Возможен инженерный/эмпирический результат, готовый workflow может покрывать core целиком.",
+        "independent_outcome_materialscale": "До применения задаются версии inputs, требуемые выходы и связи утверждений/проверок. Сверять итог с независимым полным пересчётом по тем же требованиям, а качество выводов — с независимо установленной задачей. Полный пересчёт тоже может содержать semantic bug. Нужны несколько пакетов с разными ветвлениями/изменениями; manual — не готовый такой corpus. Авторские controlled packages допустимы.",
+        "full_cost_negative": "Считать описание зависимостей/claims, instrumentation, storage, recompute, review, исправление пропусков и сопровождение. Если готовый pipeline+эксперт уже даёт тот же правильный пакет дешевле, достаточно reuse. Неизменный output не является универсальным доказательством ненужности смысловой проверки.",
+        "local_refs": [
+          "evidence/157-developer-methods-sol.json#D157-CORRECT-INCREMENTAL-BUILD",
+          "evidence/084-incremental-dependency-method.json",
+          "evidence/085-computation-document-hypothesis.json"
+        ]
+      },
+      "reader": {
+        "from": "Инкрементальные build systems",
+        "to": "Обновление потребляемого аналитического пакета",
+        "operation": "Перестроить вычисления и открыть явно связанные редакторские проверки при изменении входов.",
+        "condition": "Все существенные зависимости и связи утверждений заданы; смысловая проверка завершается отдельно.",
+        "failure": "Изменился смысл бизнес-определения при тех же bytes или не объявлен внешний источник.",
+        "evidence_class": "Концептуальный перенос с авторским невыполненным примером; incremental core известен."
+      }
+    },
+    {
+      "id": "T184-AGENT-WORKFLOW-FAULT-HISTORY",
+      "source_card": {
+        "file": "evidence/184-systems-transfers-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "T184-AGENT-WORKFLOW-FAULT-HISTORY"
+      },
+      "transfer": {
+        "id": "T184-AGENT-WORKFLOW-FAULT-HISTORY",
+        "title": "Проверить восстановление многошагового агентного процесса без потери или дублирования обязательной работы",
+        "donor": {
+          "mechanism": "REUSE Jepsen: генерируемые конкурентные операции, сбои и запись invocation/outcome history с проверкой относительно заранее заданной модели. Переносится организация проверки внешне наблюдаемого процесса, а не конкретный database consistency checker.",
+          "assumptions": "Нужны явные операции/наблюдаемые outcomes и независимая модель допустимых эффектов; timeout может оставлять outcome неопределённым. Модель доставки не определяет истинность сгенерированного текста.",
+          "prior_read_scope": "evidence/181-network-distributed-sol.json: Jepsen analyses Techniques49–54, генерируемые истории и недоказуемость отсутствия ошибок. Новый Jepsen URL184 не открывался."
+        },
+        "recipient_job": "Разработчик исследовательского агента должен выпускать workflow, который после crash, tool timeout или повторного запуска продолжает допустимую работу и выдаёт полный пригодный пакет, не повторяя недопустимые внешние эффекты.",
+        "mapping": {
+          "client_operation": "Логический шаг исследования с task ID: получить источник, вычислить таблицу, подготовить артефакт или запросить разрешённый внешний эффект.",
+          "fault": "Процесс умер между effect и checkpoint; ответ tool потерян; повторно доставлена команда.",
+          "history": "Начало попытки, durable step state, observed tool result и независимо наблюдаемый внешний эффект; не только разговор LLM.",
+          "checker": "Прикладная модель допустимых зависимостей/эффектов, отличающая retry attempt от новой логической задачи. Содержательную корректность исследования проверяют отдельно."
+        },
+        "changed_action_output": "Разработчик задаёт модель шагов и разрешённых повторов, запускает тесты отказов на готовом durable runtime, проверяет фактические effects и историю, меняет границы checkpoint/idempotency или recovery-handling. Итог — проверенная в заданных условиях реализация восстановления и regression suite, не только dashboard ошибок.",
+        "primary_ready_challenge": {
+          "requested_url": "https://docs.langchain.com/oss/python/langgraph/durable-execution",
+          "resolved_url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+          "actual_read_scope": "Официальная текущая страница Persistence77–113: thread checkpointer vs cross-thread store и compile example;123–141: in-memory restart loss, persistent alternatives, growth и subgraph namespaces. Linked fault-tolerance/checkpointer guides не открывались.",
+          "facts": "LangGraph документирует сохранение thread state через checkpointers и отдельное application data через stores. InMemorySaver не переживает restart; рекомендуются persistent backends. Уже есть готовое ядро продолжения процесса, поэтому его нельзя переобъявить вкладом. Из этой страницы не следует atomicity внешнего effect с checkpoint или exactly-once delivery.",
+          "availability": "Прочитаны docs/example, не установлен пакет, persistent backend или runnable fault suite."
+        },
+        "authored_worked_example": "UNEXECUTED: workflow собирает три разрешённых источника, считает таблицу и создаёт один versioned report artifact. Процесс падает после создания artifact, но до сохранения step completion. Проверка видит две попытки одного task ID; допустимость одного или нескольких versioned objects задана владельцем задачи заранее. Если повторная запись запрещена, реализация должна сверить effect по поддержанному ключу или остановиться для reconciliation; одна durable chat history проблему не решает. Истинность отчёта оценивается независимой задачей, не delivery checker.",
+        "failure_case": "Внешний tool не поддерживает reconciliation/idempotency и не даёт узнать effect после timeout: checker не вправе объявить exactly-once или автоматически повторить опасное действие. Если LLM успешно и однократно записал ложный вывод, fault-history модель может пройти, но исследовательская работа остаётся неправильной.",
+        "strongest_whole_comparator": "Полный LangGraph с persistent backend и поддержанными native recovery/tests, либо durable workflow runtime; эксперт с той же моделью операций, tools и fault budget пишет обычные integration/fault tests, задаёт idempotency/reconciliation и анализирует эффекты. Разрешены адаптивные сценарии, instrumentation и изменения кода. Не сравнивать с агентом без persistence или с InMemorySaver как production baseline.",
+        "authored_delta_and_overlap": "Гипотеза: проверка истории на уровне логических исследовательских задач и реальных effects обнаруживает нарушения восстановления, скрытые за успешным финальным ответом, с приемлемыми полными затратами. Это обычные fault-testing идеи, перенесённые на агентный workflow; global novelty не установлена. Overlap107 autonomous agents,072–074 diagnosis,181 distributed histories. LLM смысл, корректность источников и исследовательская цель — отдельные обязательства, не привилегия механизма. Root prior overlap: H162-ISOLATED-JOB-SERVICE уже соединяет durable execution и isolation (Argo+gVisor); H162-INVESTIGATION-TO-EXECUTABLE-STUDY и140 INVESTIGATION-PLAN-OPERATION уже рассматривают целый агентный research process. Здесь узко отличается объект проверки: logical effect/retry history относительно supplied модели, не изобретение durable workflow или полной агентной среды.",
+        "independent_outcome_materialscale": "Независимо задаются операции, allowed repeats, зависимости, разрешённые effects и условия восстановления до outputs. Нужны публичные или авторские многошаговые workflows с наблюдаемыми tool effects, а также независимые требования к содержанию; несколько разных failure boundaries. Прочитанные docs не дают готового corpus или oracle. Метрики: нарушения модели, ложные алармы, завершённые допустимые задачи; отдельно содержательная точность.",
+        "full_cost_negative": "Считать persistence/setup, моделирование эффектов, tool adapters, faults/replays, storage, triage, repair и смысловую проверку, включая стоимость model calls при будущей оценке. Если native runtime+обычные integration tests+эксперт уже ловят те же ошибки дешевле, достаточно reuse. Без наблюдаемости эффекта перенос частично неприменим.",
+        "local_refs": [
+          "evidence/181-network-distributed-sol.json#S107-DISTRIBUTED-CONSISTENCY-RECOVERY",
+          "evidence/074-operations-transfer-contract.json",
+          "evidence/183-systems-concepts-sol.json#C183-APPLICATION-GUARANTEE-RELEASE"
+        ]
+      },
+      "reader": {
+        "from": "Fault injection и проверка историй",
+        "to": "Восстановление многошагового исследовательского агента",
+        "operation": "Проверять логические task IDs, попытки, checkpoints и внешние эффекты по модели допустимых повторов.",
+        "condition": "Наблюдаемы эффекты и outcomes; правила повторения определены независимо.",
+        "failure": "После timeout невозможно узнать, произошёл ли внешний effect; однократно записанный ложный вывод проходит delivery-check.",
+        "evidence_class": "Концептуальный перенос; готовая persistence и обычные fault tests остаются полным конкурентом."
+      }
+    },
+    {
+      "id": "X184-RESEARCH-ARTIFACT-EVOLUTION",
+      "source_card": {
+        "file": "evidence/184-developer-transfers-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "X184-RESEARCH-ARTIFACT-EVOLUTION"
+      },
+      "transfer": {
+        "id": "X184-RESEARCH-ARTIFACT-EVOLUTION",
+        "title": "Перенести machinery миграций языка на обновление разметки и связанных расчётов",
+        "recipient_whole_job": "Команда меняет исследовательский codebook и должна получить пригодную новую версию размеченного набора и анализа, сохранив исходные наблюдения и воспроизводимость старого результата. Работа заканчивается новым используемым набором/расчётом, а не schema-valid JSON или diff названий.",
+        "donor_mechanism_assumptions": "MPS183: versioned migrations, explicit old→new node/reference mapping, ordering producers/consumers, check остаточных узлов, review/revert. Механизм работает с объявленными преобразованиями и версиями. Он не выводит смысл категории из stable ID, не создаёт недостающие наблюдения и не доказывает научную сопоставимость.",
+        "element_mapping": [
+          {
+            "donor": "Версия языка и сохранённые программы",
+            "recipient": "Версия codebook/instructions и annotations вместе с зависящими analysis artifacts; это не создание нового языка."
+          },
+          {
+            "donor": "Concept/node/reference и явный migration mapping",
+            "recipient": "Category IDs, annotation answers и ссылки на категории в analysis recipe; mapping задаётся автором исследования."
+          },
+          {
+            "donor": "Migration ordering и checks",
+            "recipient": "Преобразовать копию данных/config, затем связанные расчёты; проверить scope, единицу наблюдения и намеренно сохранённые результаты."
+          },
+          {
+            "donor": "Старый проект и review/revert",
+            "recipient": "Исходные ответы/инструкции остаются доступны; новый производный набор не стирает историю и не притворяется первичной разметкой."
+          }
+        ],
+        "changed_action_and_artifact": "Вместо правки interface и ручного догоняющего переименования колонок исследователь применяет явно заданное согласованное изменение к новой версии workspace: codebook, transformed annotation copy, analysis recipe и результаты. Если информации для переноса нет, формируется конкретная работа повторной разметки; старый label не переименовывается молча. Артефакт — пригодная новая research workspace/dataset version с исполняемыми преобразованиями.",
+        "ready_whole_same_info_expert": "Полный Label Studio/аналог с версиями проектов, экспортами, пользовательскими scripts/SQL и analysis notebooks/Git, плюс равно осведомлённый адаптивный исследователь. Он получает те же mappings, исходные ответы, инструкции и независимые требования; может выполнять все преобразования и проверки. Не baseline из одного UI без scripts.",
+        "primary_recipient_revisit": {
+          "url": "https://labelstud.io/guide/manage_data",
+          "kind": "Live184 official unversioned docs; REVISIT091, не user study.",
+          "actual_read_scope": "166–222: task rows/import-export, filters/tabs/order, edition restrictions и guidance перед изменением labeling interface. Linked API/export schemas не открывались.",
+          "known": "Native средства уже управляют задачами/экспортом/подмножествами. Page советует удалить существующие annotations перед изменением labeling interface/type; это не основание объявить отсутствие любых versioned external workflows.",
+          "boundary": "Exact export/history/migration semantics и совместимость схем этим чтением не установлены; no feature-absence claim."
+        },
+        "worked_authored_scenario": {
+          "status": "AUTHORED, не наблюдение и не выполненный тест.",
+          "situation": "В исследовании инцидентов две старые категории решено объединить в явно определённую общую. Авторы задают meaning объединения и сохраняют ту же единицу наблюдения.",
+          "action_result": "Создать новую проектную версию, вывести новые labels по объявленному mapping, обновить references в анализе и пересчитать нужные результаты; оригинальные per-rater ответы остаются отдельными. Получен новый аналитический материал, а не только renamed category ID.",
+          "counterexample": "Старую широкую категорию хотят разделить на network/storage причины, но исходная разметка их не различает. Stable IDs и структурная migration не дают требуемых фактов; нужны независимые дополнительные наблюдения/повторная разметка. Автоматический split был бы ложным переносом."
+        },
+        "conditional_contribution": "Предметная интеграция согласованного изменения нескольких research artifacts или эмпирическая ВКР. Гипотеза: явное исполнение зависимого преобразования уменьшает случаи смешения старой/новой семантики и полный труд против native проекта+эксперта. Сам механизм миграций и scripts известен; преимущество и новизна не установлены.",
+        "independent_outcome_material_scale": "Нужны связанные версии codebook, raw annotations, analysis scripts и независимо объявленные meanings/mappings/expected analyses. Валидны авторские controlled tasks; простой rename не представляет всю работу. В наличии прочитанные docs/examples, а не приобретённый whole research bundle или результаты команды. Проверяются пригодность нового анализа, сохранность исходного материала и недопустимые смысловые подстановки, а не только типы/ссылки.",
+        "cost_and_negative": "Считать согласование понятий, разбор старых артефактов, mapping, преобразование, релабелинг, вычисления, review и сопровождение. При простом допустимом mapping native export+script может полностью хватать. Если затраты не ниже/ошибок не меньше либо значение требует новых фактов, transfer не даёт преимущества и не должен превращаться в automatic meaning inference.",
+        "lineage_refs": [
+          "evidence/183-developer-concepts-sol.json#C183-LANGUAGE-EVOLUTION-RELEASE",
+          "evidence/091-analytics-ready-workflows.json#A90-ANNOTATION-COLLECTION",
+          "evidence/100-learning-data-contributions-sol.json",
+          "evidence/102-meaning-evolution-sol.json"
+        ],
+        "distinction": "183 менял язык и пользовательские программы; здесь язык платформы не меняется, эволюционируют материалы/определения исследования. Это смежное продолжение annotation/meaning-evolution пространства, не новая глобальная family.",
+        "lineage_reference_note": "A90-ANNOTATION-COLLECTION — origin_id карточки091.cards[1], не поле id."
+      },
+      "reader": {
+        "from": "Миграции версий языка/моделей",
+        "to": "Эволюция codebook, разметки и аналитических артефактов",
+        "operation": "Выпустить согласованную новую версию исследовательского набора с преобразованием структур и пересмотром затронутой разметки.",
+        "condition": "Соответствия и сохраняемое/изменяемое значение задаёт владелец исследования.",
+        "failure": "Старая категория делится на две, а исходных сведений недостаточно для новой разметки.",
+        "evidence_class": "Концептуальный перенос; структурная корректность не устанавливает semantic preservation."
+      }
+    },
+    {
+      "id": "X184-BUDGETED-DISCRIMINATING-ACTION",
+      "source_card": {
+        "file": "evidence/184-developer-transfers-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "X184-BUDGETED-DISCRIMINATING-ACTION"
+      },
+      "transfer": {
+        "id": "X184-BUDGETED-DISCRIMINATING-ACTION",
+        "title": "Перенести measured intervention на выбор следующей полезной проверки под бюджетом",
+        "recipient_whole_job": "Исследователь или разработчик должен закончить ограниченное сравнение подходов: получить наблюдение, которое действительно различает заявленные объяснения/варианты, и сделать обоснованный вывод. Выбор очередного действия нужен ради завершённой проверки, не ради числа запусков или очередного рейтинга идей.",
+        "donor_mechanism_assumptions": "Coz183/137: заранее определить progress point, контролируемо вмешаться и измерить эффект в поддерживаемом приложении. Переносится дисциплина измеряемого действия, а не буквальное замедление других потоков. Virtual speedup не обещает effect произвольного будущего действия; историческая корреляция времени и успеха не причинная истина.",
+        "element_mapping": [
+          {
+            "donor": "Progress point целой работы",
+            "recipient": "Независимо определённый результат проверки: пригодное наблюдение/различение, а не завершение любого запуска."
+          },
+          {
+            "donor": "Локальная perturbation и сравнение",
+            "recipient": "Допустимая ablation/контролируемая смена условия или новый сбор данных, сохраняющие объявленный вопрос и measurement semantics."
+          },
+          {
+            "donor": "Измеренный effect optimization experiment",
+            "recipient": "Наблюдаемое изменение результата проверки и actual cost; predicted utility/cost остаются отдельными моделями."
+          },
+          {
+            "donor": "Выбор кода для реальной оптимизации",
+            "recipient": "Выбор следующей реальной проверки готовым selector/экспертом с обновлением по полученным наблюдениям; без вывода из профиля «научно правильного» действия."
+          }
+        ],
+        "changed_action_and_artifact": "Человек задаёт competing explanations, допустимые interventions, outcome и ресурсы. Система готовит исполняемые варианты проверки из разрешённых действий; ready selector/эксперт выбирает следующий, результат измеряется и используется для продолжения или остановки. Конечный артефакт — выполненное различающее сравнение с данными и воспроизводимыми вариантами, а не только список рекомендаций. В184 описан design, исполнения нет.",
+        "ready_whole_same_info_expert": "Полный AutoRA или Ax/BoTorch с domain runner, notebooks/controlled experiment design и адаптивным экспертом; при causal задаче — подходящий дизайн/DoWhy checks. Все получают те же hypotheses, actions, наблюдения, objective, feasibility и бюджет. Эксперт может выбрать иной порядок и построить те же ablations. Готовый active/cost-aware selection core не наш.",
+        "primary_selector_revisit": {
+          "url": "https://botorch.org/docs/tutorials/cost_aware_bayesian_optimization",
+          "kind": "Live184 official tutorial v0.18.1; REVISIT078, не новая empirical study.",
+          "actual_read_scope": "49–59 cost/objective assumption и EIpu;102–147 positive/log-cost GP и synthetic example;175–190 actual acquisition implementation. Linked paper/runner/installation не открывались.",
+          "known": "Готовое EI/cost^alpha использует модель objective и стоимости; tutorial не предполагает заранее известной cost-performance связи. Синтетический пример не доказывает исследовательскую utility.",
+          "boundary": "Разнородные действия не автоматически представимы одной функцией objective. Information gain, качество вывода и hard budget guarantee не следуют из EIpu; cost prediction не фактическая стоимость. Смена исследовательской цели/критерия доказательности между действиями не является ещё одной точкой той же objective function; нужен явный пересмотр постановки."
+        },
+        "worked_authored_scenario": {
+          "status": "AUTHORED, unexecuted.",
+          "situation": "Команда сравнивает два matching-подхода. Неясно, объясняется ли различие алгоритмом или preprocessing; бюджет ограничивает новые размеченные данные и дорогие прогоны.",
+          "action_result": "Объявить допустимое выключение preprocessing при неизменной целевой задаче и отдельную внешнюю validation sample. Выбрать следующую проверку по заданной способности различать эти объяснения и полной цене; получить actual contrast перед дальнейшими затратами. Это не универсально лучший порядок.",
+          "counterexample": "Отключение preprocessing меняет определение наблюдаемых объектов/единицу оценки, либо наблюдения адаптивно отбираются до желаемого вывода. Тогда contrast не изолирует механизм; throughput/дешёвый run не научный прогресс. Нужен другой дизайн, а не уверенный causal score."
+        },
+        "conditional_contribution": "Domain runner/authoring integration или эмпирическое сравнение целых action-selection workflows. Гипотеза: подготовка валидных interventions вместе с progress/outcome definition полезнее ranking по прошлой активности именно когда смешиваются mechanism и preprocessing effects. Это должно сравниваться с полным native+expert, который уже умеет такой дизайн; reusable cores могут полностью покрыть задачу.",
+        "independent_outcome_material_scale": "Нужны несколько содержательно разных research/developer jobs, допустимые interventions, независимые quality/validity критерии, реальные costs и готовые среды. Предопределённые авторские задачи валидны; нельзя подменить материал одной timing-функцией. Сейчас прочитаны donor/selector workflows, но whole task bundle/utility measurements не приобретены. Валидность причинного/сравнительного вывода и экономия бюджета оцениваются отдельно.",
+        "cost_and_negative": "Считать формулировку вопроса, дизайн/обоснование intervention, подготовку runner/data/labels, обучение surrogate, actual execution, внешнюю проверку и сопровождение. На простом сравнении native notebook+эксперт полностью достаточен. Если одинаково информированный adaptive baseline получает не худший вывод дешевле либо objective не отражает пригодность, перенос — reuse/nontransfer, не новый алгоритм.",
+        "lineage_refs": [
+          "evidence/183-developer-concepts-sol.json#C183-APPLICATION-PERFORMANCE-REPAIR",
+          "evidence/137-intervention-nearest-sol.json#N137-COZ",
+          "evidence/088-scientific-choice-breadth.json#SCI88-NEXT-EXPERIMENT",
+          "evidence/078-cross-domain-breadth.json#EXPERIMENT-DESIGN"
+        ],
+        "distinction": "Не profiling для ускорения приложения183 и не social allocation129. Это старое широкое experiment/action-choice пространство с новым авторским условием переноса; не утверждение открытия active learning или причинного доказательства."
+      },
+      "reader": {
+        "from": "Интервенции и выбор эксперимента с учётом стоимости",
+        "to": "Следующее различающее исследовательское действие",
+        "operation": "Выбрать и выполнить доступный эксперимент, различающий гипотезы, отдельно учитывая его цену и наблюдаемый результат.",
+        "condition": "Заданы цель, допустимые действия и интерпретация результата; модель полезности проверяема.",
+        "failure": "Меняется исследовательская цель или прогноз полезности принимается за фактический причинный эффект.",
+        "evidence_class": "Концептуальный перенос; causal profiling и cost-aware experiment design уже известны."
+      }
+    },
+    {
+      "id": "T184-COUNTEREXAMPLE-TEAM-STRUCTURE",
+      "source_card": {
+        "file": "evidence/184-human-data-transfers-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "T184-COUNTEREXAMPLE-TEAM-STRUCTURE"
+      },
+      "transfer": {
+        "id": "T184-COUNTEREXAMPLE-TEAM-STRUCTURE",
+        "title": "Команда вырабатывает пригодную структуру работы через конкретные случаи, которые она пока не обслуживает",
+        "donor": {
+          "title": "Combinatorial Sketching for Finite Programs",
+          "url": "https://people.csail.mit.edu/asolar/papers/Solar-LezamaTBSS06.pdf",
+          "date": "ASPLOS2006,21–25October; исторический фундамент, не свежая семья.",
+          "read_scope": "Header0–48,§5.4 lines881–904 и Figure4; finite-program boundary72–76.",
+          "mechanism": "Есть sketch с holes и отдельная спецификация. Synthesizer строит candidate на накопленных inputs; verifier ищет input, где candidate расходится со specification; этот counterexample добавляется, поиск повторяется. Termination/проверка относятся к формальной конечной модели и заданной specification.",
+          "assumptions": "Нужны фиксированная semantics/domain и независимый target; корректность относительно specification не доказывает правильность требований команды."
+        },
+        "recipient_whole_job": "Команда совместно создаёт и меняет классификацию/структуру общего материала так, чтобы с ней можно было реально выполнять распределение и поиск работ. Итог — действующий общий материал и применимое правило его использования, не одинаковые JSON states или протокол согласия.",
+        "elements_mapping": {
+          "sketch": "Обсуждаемый вариант структуры и правила обработки элементов.",
+          "input_example": "Конкретная работа/документ с условиями использования.",
+          "formal_verifier": "Только заданные исполнимые ограничения, если они есть; в остальном люди предъявляют различающий случай. Это не полноценный SKETCH verifier.",
+          "specification": "Независимые task requirements и отдельно изменяемые людьми нормативные предпочтения.",
+          "refinement": "Команда меняет структуру/правило, переносит накопленные материалы и проверяет реальные действия на cases."
+        },
+        "changed_actions_output": "Вместо обсуждения только названий категорий команда сравнивает варианты на случаях, где они приводят к разным назначениям/поиску/потере связей. Уточняет, какие требования сохраняет или меняет, перестраивает общий artifact и использует его для выполнения работы. Итог — пригодная обновлённая структура, а не журнал counterexamples.",
+        "worked_scenario_authored_unexecuted": "Команда раскладывает материалы по одному ответственному сервису. Материал о совместном изменении двух сервисов теряется для части участников. Если независимо требуется доступность обоим при единственном источнике текста, случай опровергает пригодность текущего способа раскладки для этого требования. Команда может выбрать shared section+links или многомерную классификацию. Один случай не предписывает единственно правильную структуру, и люди вправе пересмотреть само требование.",
+        "negative_transfer": "Если интересы конфликтуют, solver не решает, чьи цели важнее. Если реальные случаи открыты/неполны, отсутствие counterexample не guarantee. Формальная проверка может закрепить неверно выбранную норму; большинство голосов не превращает её в truth.",
+        "whole_same_info_competitor": "Native shared editor/branches/versions, известная example mapping/KAOS/контрактная проверка и адаптивный фасилитатор с теми же cases и требованиями. При формализации разрешён обычный synthesizer/model checker. Они могут сами искать различающие случаи и перестраивать artifact.",
+        "known_overlap_and_delta": "Honest refinement, не новая семья: H165-RELATION-FOCUSED-CONTRACT-AUTHORING уже counterexample+independent requirements;165collaborative explanation и129policy revision также known. Предполагаемый перенос здесь — использовать случай для совместного изменения самой организации материала и её использования, а не только проверить готовый contract. Глобальная отличимость не установлена.",
+        "contribution_outcome_material": "Возможны инженерный shared-authoring процесс, корпус командных изменений или эмпирика законченной работы. Independently fixed cases/допустимые outcomes и задачи использования обновлённой структуры нужны отдельно от людского согласия. Авторские controlled tasks валидны; здесь лишь мысленный сценарий, нет participant artifacts или готового корпуса.",
+        "full_cost_native_enough": "Считать формализацию, подбор случаев, совместное время, миграцию материалов и проверку использования. При простой заранее согласованной taxonomy native editor+facilitator достаточен. Если процесс лишь увеличивает обсуждение без лучшего исполнения работы, useful transfer не подтверждён."
+      },
+      "reader": {
+        "from": "Counterexample-guided synthesis",
+        "to": "Совместный пересмотр структуры и правил команды",
+        "operation": "Находить случаи, где варианты дают разные результаты работы; менять общую структуру и переносить материалы.",
+        "condition": "Формальные требования отделены от обсуждаемых нормативных предпочтений.",
+        "failure": "Конфликт интересов требует человеческого решения; отсутствие найденного случая не доказывает пригодность.",
+        "evidence_class": "Аналогия цикла уточнения, не перенос полного формального verifier или его гарантий."
+      }
+    },
+    {
+      "id": "T184-RELEVANCE-TO-CHECKED-PROJECT-TASK",
+      "source_card": {
+        "file": "evidence/184-human-data-transfers-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "T184-RELEVANCE-TO-CHECKED-PROJECT-TASK"
+      },
+      "transfer": {
+        "id": "T184-RELEVANCE-TO-CHECKED-PROJECT-TASK",
+        "title": "Через релевантностную обратную связь находить рабочий путь к первой проверенной задаче в проекте",
+        "donor": {
+          "title": "AIDE: An Automated Sample-based Approach for Interactive Data Exploration",
+          "url": "https://arxiv.org/html/1510.08897",
+          "date": "arXiv1510.08897v1,29October2015; REUSE106.",
+          "read_scope": "§II-A/B97–114 feedback/model/query;selectedV-G333–339 evaluation caveat.",
+          "mechanism": "Человек размечает показанные records по relevance; model направляет выбор следующей партии и может стать extraction query. Требуются заданные attributes/доступ к records и содержательные labels; feedback может меняться.",
+          "evaluation_boundary": "Семь SQL-experienced студентов вручную искали AuctionMark deals. Их конечные queries использованы для simulated AIDE labels; время AIDE оценено по review rates. Это не live onboarding trial или доказательство learning benefit."
+        },
+        "recipient_whole_job": "Новый разработчик должен понять ровно нужную часть чужого проекта, выполнить независимо заданное изменение и проверить его в проектном контексте. Результат — пригодное изменение с проверкой, не рекомендованные файлы и не запущенный контейнер.",
+        "elements_mapping": {
+          "record": "Фрагмент docs,code path,test или существующий пример, доступный для анализа.",
+          "relevance": "Помогает ли материал конкретному следующему действию; отдельно «не понимаю/не хватает фактов», не принудительный binary label.",
+          "next_sample": "Выбор следующей информации, меняющей рабочую гипотезу о точке изменения/проверке.",
+          "extraction_query": "Рабочий набор материалов и маршрут действий; не автоматически правильный patch.",
+          "independent_target": "Task specification и проектная проверка поведения, не learned relevance score."
+        },
+        "changed_actions_output": "Разработчик делает первую попытку: формулирует предполагаемую точку изменения и способ проверки. Среда по явному feedback выбирает следующий различающий материал; человек обновляет маршрут, меняет код и выполняет доступные project checks. Система не заканчивает работу на retrieval: она отделяет найденное от ещё не проверенного task result. В184 этот процесс только предложен.",
+        "worked_scenario_authored_unexecuted": "Первое изменение должно добавить допустимый формат входа в существующий importer. Поиск выдаёт helper и entry point; новичок отмечает helper как понятный, но не знает, где формируется пользовательская ошибка. Следующая информация — actual caller и integration test, а не ещё похожий helper. Он меняет нужный путь и проверяет accepted/rejected inputs по независимой задаче. Сценарий не выполнен и не основан на реальном182repo.",
+        "negative_transfer": "Новичок может отвергнуть незнакомый, но необходимый файл; модель усилит ошибку и скроет важный caller. Source dependencies не обязаны иметь range-like признаки AIDE. Поэтому перенос не означает запуск того же decision-tree algorithm на embeddings и не позволяет считать label правильностью.",
+        "whole_same_info_competitor": "Полный DevContainers+IDE navigation/search/debugger, docs/tests и адаптивный mentor с теми же task/data. Также native code search/agent получает feedback и может выбирать следующий материал. Ему разрешены caller tracing, проверка гипотез и независимые tests, а не только keyword ranking.",
+        "known_overlap_and_delta": "SEED93-DEVELOPMENT-ROUTE уже checkout→task acceptance;181task-centered onboarding known. Honest refinement — feedback влияет на выбор различающего материала между конкретными действиями, а не только готовит initial route. Generic active retrieval уже известен; отдельная algorithm novelty не установлена.182Exercism lower-scope pass не evidence whole onboarding или обучения.",
+        "contribution_outcome_material": "Возможны engineering workbench, корпус onboarding tasks с несколькими рабочими путями или эмпирическое сравнение информационных стратегий по конечному изменению. Нужны pinned projects/tasks, independent behavior expectations и реальные learner actions. Авторские задачи допустимы; relevance labels не oracle task correctness, успешные tests не proof learner transfer.",
+        "full_cost_native_enough": "Считать setup, индексирование, feedback и поиск, правки, проверки и помощь наставника. Если IDE+clear docs+mentor быстро дают проверенную работу, adaptive sampling лишний. Больше «релевантных» просмотренных файлов без правильного изменения — отрицательный результат."
+      },
+      "reader": {
+        "from": "Relevance feedback и active learning",
+        "to": "Путь к первому проверенному изменению чужого проекта",
+        "operation": "По feedback выбирать следующий различающий caller/test/document и доводить работу до изменения с project checks.",
+        "condition": "Неизвестное отделено от нерелевантного; критерий task correctness независим от labels.",
+        "failure": "Новичок отвергает непонятный необходимый файл; sampling закрепляет ошибку.",
+        "evidence_class": "Перенос организации выбора информации, не установленная применимость того же AIDE алгоритма или польза для обучения."
+      }
+    }
+  ],
+  "selected": false,
+  "ranked": false,
+  "root_review": "evidence/184-review-root.json",
+  "full_retained_map": "thesis-landscape-180.json",
+  "prior_concepts": "broad-contribution-design-183.json",
+  "own_domain_runtime": false,
+  "worked_examples": "Authored and unexecuted; not independent validation."
+}

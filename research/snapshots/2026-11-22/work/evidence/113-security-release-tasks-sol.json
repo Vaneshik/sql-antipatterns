@@ -1,0 +1,58 @@
+{
+  "cycle": "113",
+  "scope": "Два публичных primary issue через GitHub connector,2026-11-22. Тела и ограниченные короткие discussion chains; linked patch/code/docs/screenshots/assets не открывались. Никаких атак, сканов, скачивания артефактов или runtime.",
+  "dedup": "Exact rg обоих URL по всему vkr-research/work JSON/Markdown перед фиксацией карточек: совпадений не найдено. Это локальная проверка повторов, не новизна.",
+  "cards": [
+    {
+      "id": "N113-APPSEC-ALERT-VALIDATION",
+      "macro": "S108-APPLICATION-SECURITY",
+      "url": "https://github.com/zaproxy/zaproxy/issues/8379",
+      "title": "False Positive - Path Traversal",
+      "source_kind": "Первичный bug report пользователя и ответы участников проекта; не наш подтверждённый security finding.",
+      "dates_status": {
+        "created": "2024-03-04T09:49:54Z",
+        "updated": "2024-11-28T23:47:47Z",
+        "state_at_fetch": "open",
+        "historical_boundary": "Старое открытое issue не устанавливает сегодняшнее поведение продукта или отсутствие исправления."
+      },
+      "read_scope": "Полное короткое тело и оба comments1976194784,2417777367. Screenshot/session file/source-code link не читались. API comment timestamps null; даты комментариев не приписаны.",
+      "actor_request_action": "njmulsqb сообщает о path-traversal alert на запрос к login form: подсвечен большой JavaScript-фрагмент ответа, видимое evidence — etc. Пользователь считает это false positive и предлагает сохранённую сессию для диагностики.",
+      "wanted_artifact": "Обоснованное подтверждение либо отклонение предупреждения и понятные доказательства, при необходимости исправление правила сканера. Это не подтверждённая уязвимость приложения и не просьба об autorepair.",
+      "bounded_discussion": "psiinon соглашается, что такой response следует избегать. kingthorin уточняет: правило требует пять patterns, хотя показывается одно evidence; предлагает больше информации и исключение js/css. Это объяснение/предложение, не прочитанный accepted patch и не воспроизведение.",
+      "known_whole_workflow": {
+        "local_ref": "108-network-security-sol.json#S108-APPLICATION-SECURITY",
+        "description": "Полный ZAP+специалист: inspect requests/responses и настройку контекста/аутентификации, ручная валидация alert, только при подтверждении нужное исправление и повторная проверка. Готовый процесс может полностью решить эту задачу.",
+        "limit": "108GettingStarted описывает процесс, не проверяет этот rule/version и не доказывает наличие/отсутствие текущего решения."
+      },
+      "broad_thesis_implication": "Постановку security ВКР можно уточнить как помощь разработчику отличать сигнал сканера от подтверждённого дефекта и готовить пригодное воспроизведение. Это авторский перенос; один случай не доказывает полезность нового интерфейса или распространённость.",
+      "partial_fit_overlap": "DIRECT alert-validation task, PARTIAL security-repair outcome. Пересечение109review noise, но исходный материал — HTTP/session/evidence, не PR.113невыдаёт app-layer code fix за запрос пользователя.",
+      "data_gaps": "Исходный session/response и expected benign behavior не inspected; true/false positive независимо UNKNOWN. Нельзя выводить безопасность endpoint из reported FP."
+    },
+    {
+      "id": "N113-RELEASE-VERIFICATION-WORKFLOW",
+      "macro": "S108-SUPPLY-CHAIN",
+      "url": "https://github.com/cli/cli/issues/12462",
+      "title": "Support SHA hash input for gh attestation verify and gh attestation download command",
+      "source_kind": "Первичный feature request и конкретный рассказ сопровождающего aqua о своём CI workflow; ответы проекта.",
+      "dates_status": {
+        "created": "2026-01-11T00:34:06Z",
+        "updated": "2026-03-03T03:49:09Z",
+        "state_at_fetch": "open; labels include blocked/enhancement/stale",
+        "historical_boundary": "Body пример gh2.83.2. Open status не означает нынешнее отсутствие capability; proposed before/after не принятый релиз."
+      },
+      "read_scope": "Полное тело; API вернул7comments. Для выводов прочитаны3801723654,3802020998,3803588191; остальные4 — backlog/link/update/mention. PR12463, slsa-verifier876, aqua docs и binaries не открывались. Comment timestamps API null.",
+      "actor_request_action": "suzuki-shunsuke, сопровождающий aqua, хочет принять digest вместо обязательного файла: проверить provenance при добавлении/обновлении, записать checksum в lockfile и затем проверять скачанные файлы по нему. Называет ограничения CI/сети и стоимость повторной проверки.",
+      "wanted_artifact": "Пригодный к работе процесс установки/приёмки release: ожидаемый digest с проверенным происхождением и связь с фактически используемым файлом, а не просто зелёный статус подписи. Последняя формулировка — наш синтез обсуждения.",
+      "bounded_discussion": "bdehamer сообщает, что raw-digest feature пока не продвигают из-за риска проверить один digest, а использовать другой файл. kommendorkapten уточняет: Sigstore bundle содержит inclusion proof, онлайн-Rekor не нужен; в обычном gh-flow остаются TUF и GitHub API. Предлагает рассмотреть подпись lockfile. Это позиции участников, не наш эксперимент/проверка сети или принятое решение о реализации.",
+      "known_whole_workflow": {
+        "local_ref": "108-network-security-sol.json#S108-SUPPLY-CHAIN",
+        "description": "Готовые GitHub attestations+gh проверка реального файла, ожидаемый repo/workflow и экспертная настройка; lockfile workflow aqua заявлен пользователем, самостоятельно не аудирован. Native offline bundle/cosign варианты упомянуты обсуждением, их полная пригодность не проверена.",
+        "limit": "108документация не доказывает поддержку raw-digest/конкретного restricted CI. Подлинность происхождения не качество/безопасность кода; checksum без доверенного происхождения/привязки не даёт заявленной полной проверки."
+      },
+      "broad_thesis_implication": "Широкая supply-chain постановка: завершить установку проверенного артефакта при разных условиях доступа, сохраняя связь между проверкой и используемым файлом. Авторская инженерная/эмпирическая гипотеза; ready tools могут покрывать всё, новый verifier не заявлен.",
+      "partial_fit_overlap": "DIRECT release-consumption verification need; не supply-chain attack report и не просьба сканировать зависимости на уязвимости. Overlap108attestations/079Cosign и operational adoption; не очередная metadata-proof lifetime тема.",
+      "data_gaps": "Нет inspected CI config/lockfile provenance, реальных отказов/таймингов и независимой проверки предложенного after output. Rekor claims конфликтуют с ответом: нельзя писать установленную техническую rootcause."
+    }
+  ],
+  "interpretation": "Две разные работы: валидировать app-security предупреждение и организовать доверенную приёмку release. Слова пользователя, ответы проекта, авторская постановка и неизвестные результаты разделены; prevalence/current gap/fix/autorepair не выводятся."
+}

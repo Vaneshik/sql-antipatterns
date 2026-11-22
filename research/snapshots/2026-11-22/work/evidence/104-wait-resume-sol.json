@@ -1,0 +1,62 @@
+{
+  "cycle": 104,
+  "date": "2026-11-22",
+  "status": "completed_bounded_task_plus_native_workflow",
+  "question_id": "BQ104-WAIT-RESUME",
+  "retained_origins": [
+    "BREADTH-WAIT",
+    "OP83-HUMAN-EXTERNAL-WAIT"
+  ],
+  "origin_boundary": "BREADTH-WAIT первоначально DB-wait investigation; human/external task — отдельный сохранённый context, не новый lock-manager механизм. Canonical family не переименована и новый count не создан.",
+  "local_basis": [
+    "state.json:next_action",
+    "current-question-queue.json:BQ104-WAIT-RESUME",
+    "evidence/097-original-options-reconciliation.json",
+    "evidence/083-human-wait-opportunity.json",
+    "evidence/082-human-ai-needs.json"
+  ],
+  "dedup_and_budget": "Два bounded GitHub searches (Prefect pause/input/resume и n8n wait/approval/resume), затем выбран один issue. Exact URL/title37692 и native doc slug проверены rg в sources.json/evidence/reports до fetch — substantive hits не найдены. Остальные search snippets не превращены в кейсы; PR/code/dependencies не следовали. LangGraph interrupt082/083 уже ready и не объявляется новым.",
+  "task_anchor": {
+    "url": "https://github.com/n8n-io/n8n/issues/37692",
+    "title": "Slack HITL gate 404 with Capture Responder",
+    "provenance": "Firsthand reporter OnfrICiA описывает собственную интеграцию n8n cloud/Slack; это утверждение пользователя, не наш runtime или независимо подтверждённая причина.",
+    "created_at": "2026-09-03T03:22:45Z",
+    "updated_at": "2026-09-09T03:44:48Z",
+    "state_at_fetch": "open, fetched2026-11-22",
+    "reported_environment": "n8n2.38.2 cloud; report связывает начало проблемы с upgrade2September2026. Не установлен current installed/latest статус.",
+    "read_scope": "GitHub connector: полное тело issue и3комментария, возвращённые comments endpoint:5519847993,5537770450,5537944092. Issue metadata сообщает4comments; discrepancy сохраняется, чтение всех4 не заявлено. Связанные37586/37819 и private Linear ticket не открывались.",
+    "actual_demand": "После Approve/Decline в Slack продолжить выбранную tool operation либо отменить её; показать outcome и responding account в том же сообщении. Waiting status сам по себе не результат.",
+    "reported_observation": "Автор сообщает, что карточка появляется, но click даёт404, tool не запускается и waiting сохраняется. Сообщает прежний успешный output и workaround с выключенным Capture Responder, теряющий часть feedback/attribution. Причину/применимость workaround мы не проверяли.",
+    "response_status": "Bot зарегистрировал internal ticket. Участник сообщил о планируемом исправлении, затем о PR37819/regression coverage. Наличие предложения/PR и open state не устанавливают accepted fix, deployed behavior или current feature gap.",
+    "crucial_completed_action_limit": "Literal demo называется Create record, но его body только возвращает строку created плюс input. Это демонстрация продолжения tool call, а не доказательство persistent record creation, transaction commit или end-to-end бизнес-результата. Реальный desired business action и её postcondition в источнике не закрыты."
+  },
+  "native_method": {
+    "title": "Human-in-the-loop for tools — n8n official docs",
+    "requested_url": "https://docs.n8n.io/advanced-ai/human-in-the-loop-tools/",
+    "resolved_url": "https://docs.n8n.io/build/integrate-ai/ai-examples/human-in-the-loop-for-tools.md",
+    "date_version": "Live unversioned official docs fetched2026-11-22; не подтверждённо тот же release, что reporter2.38.2. Exact publication/revision date не указан.",
+    "read_scope": "Полная105-line page: semantics7–29; setup31–44; tool-name/parameters59–77; rejection handling78–94. Other channel pages/code/recipes не следовали.",
+    "documented_whole_workflow": "Agent предлагает tool с параметрами → native review step отправляет запрос выбранному каналу → человек approve/deny → approved tool исполняется с AI-specified input либо отменяется и agent получает отказ. Human review добавляется на tool connector; конкретные tool name/parameters доступны в message expression. Инструкции agent должны описывать обработку отказа.",
+    "ready_reuse": "Native n8n review/gated-tool workflow уже выполняет основную операцию. Для другого durable execution substrate известный LangGraph также ready; новую pause/resume/token platform создавать не обосновано.",
+    "availability_and_evaluation": "Документированная feature/setup доступны для чтения. Установка, Slack credentials, реальные workflow runs, current UI/edition/bug-fix status и usability/effectiveness не проверены; это не экспериментальная оценка."
+  },
+  "four_distinct_obligations": {
+    "process_resume": "После ответа scheduler/workflow действительно продолжил ожидаемый execution. Это только control-flow факт.",
+    "useful_work": "Выполнен именно intended tool с нужными параметрами и корректным outcome. Demo return-string покрывает более узкую проверку, чем запись/отправка/изменение внешнего объекта.",
+    "context_freshness": "Применимость старого action к текущему объекту/данным требует application-specific policy и наблюдений. Issue37692 этого не демонстрирует; наличие wait само не доказывает stale state.",
+    "commitment_and_authority": "Received approval/account metadata не гарантируют authorized approver, неизменный approved payload, внешнее подтверждение commit или exactly-once side effect. Эти свойства не выводятся из open issue, docs или подписи кнопки."
+  },
+  "authored_operation_if_useful": {
+    "assessment": "Механический delta сверх готового workflow не установлен. Default recommendation — native reuse; ниже conditional integration test/adapter, не новая система ожидания.",
+    "input": "Native tool proposal/input и ответ; independently declared action applicability/freshness condition; разрешённый tool с наблюдаемой postcondition; cancellation/error requirements. Ни цель, ни validity не угадываются по тексту approval.",
+    "action": "После native resume выполнить предусмотренную приложением проверку допустимости action и сам tool, затем проверить фактическую declared postcondition и вернуть пользователю конкретный результат либо ошибку. Это обычная композиция готовых workflow tasks, не авторский concurrency/commit protocol.",
+    "output": "Завершённая разрешённая operation с проверенным task-specific outcome либо явно отменённая/неуспешная operation. Не очередная запись approval и не обещание atomicity.",
+    "authored_contrast_unexecuted": "Стабильная операция над неизменяемым draft и обычный approved tool: native workflow полностью достаточен. Если во время ожидания изменился объект, а владелец заранее требует действовать только по определённой версии, приложение может проверить эту версию и отменить/переформировать task. Это авторская ситуация, не source37692observed condition и не новая metadata-lifetime ветка.",
+    "native_fully_sufficient": "Native n8n human review + реальный tool и обычные validation/postcondition tasks уже выражают весь требуемый process. Expert с теми же conditions может настроить их. Тогда reuse/integration-only; не спасать гипотезу узким channel/node regression.",
+    "strongest_same_information_comparator": "Правильно настроенный полный native gated-tool workflow либо готовый durable workflow, получающий тот же proposal/payload, response, application policy, observations и postcondition; эксперт вправе добавить те же checks/branches. Не baseline blocked polling tool, broken historic release или status-only экран.",
+    "independent_evaluation": "Controlled task spec может заранее определить permitted approved actions, real external-object outcome, reject/error behavior и freshness policy. Измерять корректное завершение/отмену, wrong/duplicate effects и total effort; process-resume success отдельно. Учитывать setup, response routing, human work, validation, tool execution и проверку результата. Никаких таких исполнений здесь нет.",
+    "negative": "Native process с тем же контрактом достигает того же completed outcome не дороже; дополнительный adapter лишь повторяет branches или задерживает полезную работу. Missing current data — readiness limit, не доказательство ни gap, ни бессмысленности задачи."
+  },
+  "project_distance": "Существенный workflow/agent-integration reframe. Existing SQL selected-source/diff/Undo не создают durable work, application permissions или effect verification; SQL может быть лишь одним tool. Никакой обязательный approval flow пользователю текущего проекта не добавляется.",
+  "stop": "Один public case + одна official method page; без source/patch/dependency audit, runtime/install/Slack messages/privateconfig/outreach/shared-state/map/report/product edits, winner или автоматического продолжения глубины."
+}

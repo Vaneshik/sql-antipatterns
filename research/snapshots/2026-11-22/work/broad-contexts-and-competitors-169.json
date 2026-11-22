@@ -1,0 +1,410 @@
+{
+  "cycle": 169,
+  "kind": "Distinct task contexts and competing whole approaches after breadth correction",
+  "selected": false,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "T169-RESTORE-USABLE-SYSTEM",
+      "title": "Восстановить пригодную систему, а не только дерево файлов",
+      "finished_job": "Администратор хочет после потери диска вернуть систему с нужной структурой Btrfs, чтобы она загружалась и сохраняла свойства subvolumes.",
+      "episode": {
+        "url": "https://github.com/restic/restic/issues/3560",
+        "actor": "kakra",
+        "created": "2021-10-29T10:45:15Z",
+        "updated": "2024-07-07T08:52:12Z",
+        "status_at_fetch": "open, comments=0",
+        "scope": "Полное тело и metadata через GitHub connector; комментариев нет. Linked tools/code не читались.",
+        "directly_supported": "Автор перехода Borg→Restic сообщает потерю Btrfs subvolume structure при file restore. Хранит отдельные списки/атрибуты и вручную готовит subvolumes; хочет вернуть bootable окружение.",
+        "not_supported": "Мы не проверяли boot failure или нынешнюю поддержку Restic/Borg. Исторические замечания о compression не текущие факты; open не доказательство отсутствия решения."
+      },
+      "competing_approaches": [
+        {
+          "approach": "Файловый backup + явная подготовка целевой системы",
+          "whole_flow": "Restic/Borg + topology/attributes → вручную создать subvolumes → восстановить файлы → проверить загрузку/службы.",
+          "sufficiency": "Это текущий авторский workaround; может быть достаточен. Полнота его инструкции не проверена. Не называть это ещё одной новой backup engine."
+        },
+        {
+          "approach": "Filesystem-native перенос состояния",
+          "whole_flow": "Btrfs snapshots → full/incremental send/receive → эксперт готовит mounts/boot и независимую копию.",
+          "sufficiency": "Документировано восстановление эквивалентного subvolume, не bootable машины. UUID/inode могут отличаться; не универсальная замена file backup."
+        }
+      ],
+      "possible_thesis_routes": [
+        "Разработать recovery workflow: из требований системы и копий вернуть пригодное окружение и службы с готовыми backup средствами.",
+        "Сравнить file-oriented и filesystem-native восстановление разных систем по результату, труду и переносимости, не только скорости."
+      ],
+      "relation_to168": "outside17",
+      "source_card": {
+        "file": "evidence/169-systems-contexts-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "T169-RESTORE-USABLE-SYSTEM"
+      },
+      "next_broad_question": "Как меняется выбор целого способа backup/recovery между переносимостью файлов, точностью окружения и трудом возвращения служб?"
+    },
+    {
+      "id": "T169-AUTHORIZED-SEARCH",
+      "title": "Давать пользователю полный поиск только по разрешённым объектам",
+      "finished_job": "Backend-команда многоарендного портала хочет пригодный поиск по разным типам сущностей с учётом вычисляемых прав.",
+      "episode": {
+        "url": "https://github.com/openfga/openfga/issues/3076",
+        "actor": "sammachauer88",
+        "created": "2026-04-20T09:58:20Z",
+        "updated": "2026-04-20T09:58:20Z",
+        "status_at_fetch": "open, comments=0",
+        "scope": "Полное тело и metadata через connector; комментариев нет. Linked2059 не читался.",
+        "directly_supported": "Автор портала описывает Search engine, resource/row permissions, 100–200 типов и параллельных ListObjects,5minTTL. Просит multi-type/list-all или иной способ. Текущие timings reported; будущие50–200ms лишь ожидание.",
+        "not_supported": "Предлагаемый single call не доказанно уменьшает вычисления; масштаб и текущий server API нами не проверены. Нельзя приписывать порталу утечку или считать TTL достаточной гарантией актуальности."
+      },
+      "competing_approaches": [
+        {
+          "approach": "Сначала поиск, затем Batch Check",
+          "whole_flow": "Search/filter/sort → Batch Check → разрешённые результаты с обработкой страниц.",
+          "sufficiency": "Official native option; при небольшом числе candidates может полностью хватить. Наивное удаление запрещённых из одной страницы не гарантирует полную итоговую выдачу."
+        },
+        {
+          "approach": "Сначала права, затем поиск",
+          "whole_flow": "ListObjects → полный набор разрешённых IDs → search/filter/sort.",
+          "sufficiency": "Документированный готовый путь; подходит при ограниченной cardinality. Частичный ID-list нельзя считать полной отсортированной выдачей."
+        },
+        {
+          "approach": "Локальный authorization index плюс окончательная проверка",
+          "whole_flow": "Changes+модель → локальный индекс → пересечение → окончательная проверка перед ответом.",
+          "sufficiency": "Native documented architecture; существенные расходы поддержания и актуальности. Не копия raw tuples вместо computed relations."
+        }
+      ],
+      "possible_thesis_routes": [
+        "Разработать законченную интеграцию поиска и прав разных object types с пригодной выдачей и объявленными правилами обновления доступа.",
+        "Сравнить архитектуры authorized search по полноте выдачи, задержкам и поддержке при разной структуре прав; не новый endpoint ради одного call."
+      ],
+      "relation_to168": "outside17",
+      "source_card": {
+        "file": "evidence/169-systems-contexts-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "T169-AUTHORIZED-SEARCH"
+      },
+      "next_broad_question": "Когда выгоднее переносить права к поиску, а когда поисковые candidates к проверке прав, если важна законченная пользовательская выдача?"
+    },
+    {
+      "id": "T169-GRADUAL-TOOL-ADOPTION",
+      "title": "Внедрить проверки в большой репозиторий без остановки разработки",
+      "finished_job": "Инженер инструментов хочет постепенно улучшать legacy Protobuf в monorepo, одновременно не допуская новых нарушений.",
+      "episode": {
+        "url": "https://github.com/bufbuild/buf/issues/63",
+        "actor": "Monnoroch",
+        "created": "2020-05-21T23:52:36Z",
+        "updated": "2020-05-31T15:30:49Z",
+        "status_at_fetch": "closed/completed2020-05-31,26comments",
+        "scope": "Body/metadata и первые5полных comments:632404693/632406822/632407831/632409007/632410163. Следующий частичный и остальные не использованы.",
+        "directly_supported": "Автор внедряет Buf в monorepo: хочет local ignores старых нарушений, сообщает цену большого YAML/merge/rebuild. Ограничен protoc-plugin. Maintainer предлагает generated central config, возражая против ослабления контроля.",
+        "not_supported": "Ни опасения о CI времени, ни встречный maintainer timing нами не проверены. Closed/completed не конкретное доказательство финального исправления; это историческая потребность, не нынешний gap."
+      },
+      "competing_approaches": [
+        {
+          "approach": "Централизованный baseline исключений и постепенное ужесточение",
+          "whole_flow": "Native linter/config/CI → baseline старого долга → запрет новых нарушений → исправление и сокращение исключений.",
+          "sufficiency": "Maintainer предложил native generated config для такого rollout. Точная современная команда и совместимость с build setup автора не проверены."
+        },
+        {
+          "approach": "Локальные исключения и распределённое устранение долга",
+          "whole_flow": "Linter+local ignores, ownership/review/CI → команды устраняют свои нарушения без общего файла.",
+          "sufficiency": "Конкурирующий подход. Buf overview ссылается на comment ignores, guide не открыт; controls неизвестны. Нужны правила против подавления новых ошибок."
+        }
+      ],
+      "possible_thesis_routes": [
+        "Разработать законченный CI/build rollout проверок с поэтапным исправлением долга native средствами.",
+        "Сравнить central/local rollout по новым нарушениям, исправленному долгу и полному труду команд при независимо заданных правилах."
+      ],
+      "relation_to168": "SPACE168-17",
+      "source_card": {
+        "file": "evidence/169-systems-contexts-sol.json",
+        "field": "cards",
+        "position": 2,
+        "id": "T169-GRADUAL-TOOL-ADOPTION"
+      },
+      "next_broad_question": "Как способы распределения ответственности за исключения влияют на фактическое внедрение инструмента и сохранение его пользы?"
+    },
+    {
+      "id": "C169-DATA-LIFECYCLE",
+      "title": "Удалять ненужную историю данных, сохраняя рабочую таблицу",
+      "finished_job": "Инженер удаляет ненужную историю и освобождает место, сохраняя читаемую актуальную таблицу и разрешённые возможности возврата.",
+      "episode": {
+        "url": "https://github.com/apache/iceberg/issues/10560",
+        "author": "ZMarouani",
+        "created": "2024-06-24T19:34:07Z",
+        "updated": "2025-01-12T00:16:52Z",
+        "state": "closed / not_planned",
+        "read_scope": "Полное body; comments2200500450,2564564998,2585490615. Даты комментариев connector не вернул.",
+        "observed_report": "По рассказу автора, S3 TTL удалил старые metadata/Avro-файлы Athena/Glue Iceberg, после чего таблица перестала читаться. VACUUM/REFRESH не помогли. Он сообщает повторение на второй таблице; мы не воспроизводили.",
+        "requested": "Вернуть таблицу в работу. TTL был связан с требованием удаления данных; точная политика не дана.",
+        "limits": "Прямой производственный рассказ, но не запрос на наш retention-планировщик. Автоматическое stale-закрытие, исправление не установлено; правовую достаточность не оцениваем."
+      },
+      "competing_approaches": [
+        {
+          "name": "Athena VACUUM + оператор",
+          "whole_job": "Согласовать сохраняемую историю, выполнить табличную очистку, проверить нужные чтения. Конкурирующий управляемый путь без отдельного Spark-контура.",
+          "known_unknown": "VACUUM реально пробовал автор; текущий полный AWS workflow не проверен. Не обещаем вернуть уже утраченные файлы."
+        },
+        {
+          "name": "Iceberg Java/Spark maintenance + оператор",
+          "whole_job": "Expiration снимков, настройки metadata cleanup и отдельная очистка orphan files; прочитана страница latest1.12.0.",
+          "known_unknown": "Готовое обслуживание сохраняет используемые снимками файлы. Документ предупреждает об опасности короткого orphan-retention при записи; это не проверенный ремонт эпизода."
+        }
+      ],
+      "possible_thesis_routes": [
+        "Инженерная: доведение заданной политики хранения до согласованного обслуживания нескольких таблиц/движков, с сохранением нужных потребительских операций. Native средства выполняют очистку.",
+        "Эмпирическая: сравнить полные стратегии очистки по освобождённому месту, сохранённым возможностям и затратам сопровождения; новый алгоритм не обязателен."
+      ],
+      "relation_to168": "outside17",
+      "source_card": {
+        "file": "evidence/169-data-contexts-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "C169-DATA-LIFECYCLE"
+      },
+      "next_broad_question": "Как команды согласуют срок хранения, стоимость, активных читателей и возврат — что в этой работе остаётся ручным?"
+    },
+    {
+      "id": "C169-PRODUCT-VARIANTS",
+      "title": "Сопровождать несколько допустимых вариантов программного продукта",
+      "finished_job": "Сопровождающий выбирает альтернативную комплектацию и получает согласованные собираемые варианты продукта.",
+      "episode": {
+        "url": "https://github.com/microsoft/vcpkg/issues/48470",
+        "author": "aboelens",
+        "created": "2025-11-25T13:13:46Z",
+        "updated": "2026-06-09T02:19:26Z",
+        "state": "closed / not_planned",
+        "read_scope": "Полное body; comments3578081652 и4531032006. Ссылку на PR22216 не открывали.",
+        "observed_report": "Автор просит взаимоисключающие alternatives, чтобы не создавать отдельные overlay ports; ссылается на запрет выражать альтернативы через features.",
+        "limits": "Запрос о конфигурации пакета, не описанный промышленный product line. Содержание linked PR и реализация не проверены; stale-закрытие не доказывает исправление."
+      },
+      "competing_approaches": [
+        {
+          "name": "vcpkg overlay ports + сборка/CI + эксперт",
+          "whole_job": "Описать альтернативные рецепты, выбрать их при сборке и сопровождать готовые пакеты.",
+          "known_unknown": "Сам автор называет overlay существующим обходом; полная текущая семантика независимо не проверена."
+        },
+        {
+          "name": "Conan2 profiles/options + CMake + VirtualRunEnv",
+          "whole_job": "Выбор конфигураций приложения/зависимостей → установка пакетов → toolchain/presets → сборка и запуск с shared libraries.",
+          "known_unknown": "Tutorial2.34.0 показывает Debug/Release и static/shared. Любые ограничения продукта и автоматический перенос vcpkg-рецепта этим не доказаны."
+        }
+      ],
+      "possible_thesis_routes": [
+        "Инструментальная: из явно поддерживаемого семейства вариантов получать сопровождаемые сборки и поставки; ценность должна выходить за переключение одного флага.",
+        "Эмпирическая: сравнить представления вариантов по несогласованным выпускам и стоимости изменения семейства. Альтернативы — полные процессы vcpkg/Conan с экспертом."
+      ],
+      "relation_to168": "outside17",
+      "source_card": {
+        "file": "evidence/169-data-contexts-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "C169-PRODUCT-VARIANTS"
+      },
+      "next_broad_question": "Какая работа возникает при изменении всего семейства конфигураций, а какую уже закрывают package managers и CI?"
+    },
+    {
+      "id": "C169-DEPENDENCY-MIGRATION",
+      "title": "Согласованно обновить взаимозависимые библиотеки приложения",
+      "finished_job": "Сопровождающий обновляет PyNest вместе с Pydantic/FastAPI/Beanie, сохраняя нужное поведение. Пользователь хочет использовать библиотеку с Pydantic2.",
+      "episode": {
+        "url": "https://github.com/PythonNest/PyNest/issues/30",
+        "author": "ItayTheDar",
+        "created": "2023-12-25T08:49:25Z",
+        "updated": "2024-12-20T09:02:54Z",
+        "state": "closed / completed",
+        "read_scope": "Полное body и все6 comments1873762184,1888968093,2282861733,2288029606,2556496501,2556565993.",
+        "observed_report": "Body задаёт совместное обновление трёх библиотек и проверку регрессий. Участник опасается несовместимости; geovalexis пишет, что отсутствие v2 мешает пользоваться библиотекой. Автор в конце сообщает о поддержке v2.",
+        "limits": "Историческая миграция заявлена завершённой; код/результат не проверены. Ожидаемое ускорение не является нашим измерением."
+      },
+      "competing_approaches": [
+        {
+          "name": "bump-pydantic + экспертная доработка + CI",
+          "whole_job": "Автоматически изменить обычные модели, доработать нестандартный код и проверить приложение тестами.",
+          "known_unknown": "Официальный готовый путь для Pydantic-части, не миграция всего набора библиотек."
+        },
+        {
+          "name": "Пошаговая совместимая миграция + эксперт/CI",
+          "whole_job": "На промежуточной связке использовать pydantic.v1, переносить группы моделей и завершить переход.",
+          "known_unknown": "Страница ограничивает смешанный режим FastAPI0.119.0–0.127.x; с0.128.0 он удалён, Python3.14+ ограничивает v1. Исторический мост, не текущая универсальная рекомендация."
+        }
+      ],
+      "possible_thesis_routes": [
+        "Инженерная: сопровождать согласованную миграцию приложения через несколько библиотек, соединяя native codemods с проверкой требуемой работы приложения.",
+        "Эмпирическая: сравнить одномоментный и пошаговый переходы по завершению, регрессиям и полным затратам. Самостоятельный результат допустим без нового инструмента."
+      ],
+      "relation_to168": "SPACE168-04",
+      "source_card": {
+        "file": "evidence/169-data-contexts-sol.json",
+        "field": "cards",
+        "position": 2,
+        "id": "C169-DEPENDENCY-MIGRATION"
+      },
+      "next_broad_question": "Когда основной труд — переписать API, а когда согласовать несколько библиотек и сохранить нужную работу приложения?"
+    },
+    {
+      "id": "C169-REDEFINE-SERVICE-CHANGE",
+      "title": "Пересмотреть, какую проблему решать перед крупным изменением живого сервиса",
+      "finished_job": "Команда сервиса получает актуальную постановку, приоритеты и следующий шаг исследования вместо реализации устаревшего замысла.",
+      "episode": {
+        "url": "https://mojdigital.blog.gov.uk/2026/03/18/what-we-learned-from-revisiting-a-live-service/",
+        "date_kind": "18March2026, EmmaNicol/AmyLaurence first-personpractitioner retrospective.",
+        "scope": "Сейчас перечитаны14–19иcontext;fullsubstantive14–55 ранее147. Это reuse с новым boundedrefresh, не новый эпизод.",
+        "supports": "Перед majorreform команда не стала считать старое знание текущим и сочетала историю с freshresearch/rediscovery. Practitioner описывает выработанные направления, не causaltrial и не завершённуюреформу.",
+        "limits": "Rawresearch/independenttasklabels отсутствуют. Source не просит LLM/новуюплатформу; historicalaccount неcurrentunmetgap."
+      },
+      "competing_approaches": [
+        {
+          "name": "Полная multidisciplinary GOV.UK discovery→alpha команда",
+          "url": "https://www.gov.uk/service-manual/agile-delivery/how-the-discovery-phase-works",
+          "scope": "Currentrefresh72–80; ранее147/148full72–175. Users/context/constraints/options/alpha-or-stop ужеwholecore.",
+          "coverage": "Может полностью закончить постановку без нового инструмента."
+        },
+        {
+          "name": "Goal/obstacle KAOS с domainexperts и обычным userresearch",
+          "local_ref": "evidence/146-requirements-methods-sol.json /R146-GOAL-OBSTACLE-REVISION",
+          "coverage": "Позволяет менять goals/responsibilities на основе suppliedfacts; не заменяет freshobservations. Не проводится новыйformalmethodaudit."
+        }
+      ],
+      "possible_thesis_routes": [
+        "Эмпирическая ВКР о переработке постановки живого продукта: какой полный процесс даёт пригодное задание следующей фазе и какой ценой.",
+        "Инженерный/методический исследовательский комплект для rediscovery в выбранном домене; без обязательногоAI и новогоrequirementsalgorithm."
+      ],
+      "relation_to168": "outside17",
+      "source_card": {
+        "file": "evidence/169-human-contexts-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "C169-REDEFINE-SERVICE-CHANGE"
+      },
+      "next_broad_question": "Когда сначала нужны новые наблюдения, а когда достаточно переработать ужеизвестные цели и ограничения?"
+    },
+    {
+      "id": "C169-NONVISUAL-PRESENTATION-AGENCY",
+      "title": "Участвовать в визуальном дизайне собственной презентации после правок соавтора",
+      "finished_job": "Невизуальный автор понимает изменение подачи своего содержания и даёт содержательную обратную связь, чтобы закончить собственную презентацию.",
+      "episode": {
+        "url": "https://www.yihaopeng.tw/pdf/UIST22_Diffscriber.pdf",
+        "date_kind": "UIST2022,29Oct–2Nov;primaryauthoredfield/formativestudy и prototypeevaluation.",
+        "scope": "Сейчасheader/intro; ранее166extension прочитаныformativecontext251–279 и userstudy966–1152.",
+        "supports": "9BVIpresenters вformativework обычно передавали текст sightedcollaborators и имели ограниченную возможность reviewvisualchanges. Prototypecomparison6participants проверялreview/feedback, не весь следующийcycleauthoring.",
+        "limits": "Это primaryobservedactivity, не spontaneousissue. Studyexercise не массовыйспрос; количествоfeedback не qualityфинальногоартефакта."
+      },
+      "competing_approaches": [
+        {
+          "name": "Полный Diffscriber+GoogleSlides+опытныйmixedabilitycollaborator",
+          "coverage": "Разбор изменений, hierarchy и связь с редактируемымиэлементами уже непосредственноwholeknowncore; currentinstallationunknown."
+        },
+        {
+          "name": "NativeGoogleSlides с screenreader/keyboard и квалифицированным соавтором",
+          "url": "https://support.google.com/docs/answer/1634140?hl=en",
+          "scope": "Live18–59:edit/navigation/addorganizeslides; fullerreading142known.",
+          "coverage": "Готовый authoringпроцесс; точнуюсравнимость со всемиchangeawarenessфункциямиdocs не доказывают. A11yBoardknown дополнительныйauthoringcomparator, не новаяpaperздесь."
+        }
+      ],
+      "possible_thesis_routes": [
+        "StandaloneHCI/эмпирика самостоятельного участия автора в законченной подготовке презентации, включая помощь и последующие изменения.",
+        "Инженерная доступная рабочаясреда или корпус authoringtasks с knownmethods; не genericstableID/ещёcommentledger."
+      ],
+      "relation_to168": "outside17",
+      "source_card": {
+        "file": "evidence/169-human-contexts-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "C169-NONVISUAL-PRESENTATION-AGENCY"
+      },
+      "next_broad_question": "Какие формы совместной работы позволяют автору самому определять подачу, а не только потреблять доступное описание?"
+    },
+    {
+      "id": "C169-MENTOR-VERIFY-FEEDBACK",
+      "title": "Наставник проверяет предлагаемый совет в контексте задачи ученика",
+      "finished_job": "Наставник способен сам выполнить/изменить упражнение и дать проверенный объяснимый feedback, а ученик сохраняет свой learningpath.",
+      "episode": {
+        "url": "https://github.com/exercism/exercism/issues/5888",
+        "date_kind": "joshgoebel self-describedmentor;created14Sep2021,updated/closedcompleted19Nov2025;сейчасmetadata/bodyrefetched.",
+        "scope": "Сейчасfullbody/metadata;все16commentsпрочитаны163,непереполучались. Ключевые919275798/919527034/919753336/922086383.",
+        "supports": "Автору мешал предполагаемыйlackofexerciseaccess; другойmentor описал ценуlocalrepos. Самавтор нашёлoverview/practicemode и сообщилрешение исходнойпроблемы. Дискуссия различает learner/mentorcontexts.",
+        "limits": "Это историческийresolvedforreportercontext, неcurrentgap/patchaudit. Учебныйэффектнаучениканеизмерен; source не требует новогоAI-tutor."
+      },
+      "competing_approaches": [
+        {
+          "name": "ПолныйnativeExercismweb/CLI+опытныйmentor",
+          "url": "https://exercism.org/docs/mentoring",
+          "scope": "Liveguidehub50–57;read163guide58–77. Этоnavigationнеfullsubguideaudit.",
+          "coverage": "Overview/practicemode ужедавалоreportednativecompletion; готовыеfeedbackguides доступны."
+        },
+        {
+          "name": "Trackrepository+обычнаяlocaltestenvironment и mentorreview",
+          "coverage": "Участникипрямообсуждаютreadyfallback; функциональнополный но reportedsetupcost выше. Не объявлятьневозможным, не требоватьновойплатформы."
+        }
+      ],
+      "possible_thesis_routes": [
+        "Эмпирика mentorworkflows: цена получения контекста, проверка советов и способность ученика продолжить самостоятельно.",
+        "Учебно-инженерный комплект/корпус для передачи воспроизводимой задачи наставнику; AIнеобязателен."
+      ],
+      "relation_to168": "SPACE168-14",
+      "source_card": {
+        "file": "evidence/169-human-contexts-sol.json",
+        "field": "cards",
+        "position": 2,
+        "id": "C169-MENTOR-VERIFY-FEEDBACK"
+      },
+      "next_broad_question": "Какая информация нужна наставнику для качественного совета и как предоставить её, не лишая ученика самостоятельной работы?"
+    }
+  ],
+  "counts": {
+    "contexts": 9,
+    "outside168_rows": 6,
+    "inside168_rows": 3,
+    "contribution_routes": 18,
+    "claimed_new_methods": 0
+  },
+  "root_review": [
+    "9 контекстов:7 GitHub issues,1 practitioner case study и1 наблюдаемая деятельность из первичной HCI-работы. Это разные виды основания, не9 одинаковых запросов пользователей.",
+    "6 задач отсутствуют как самостоятельные строки обзора168; многие уже встречались в полной карте. Это расширение текущего сравнения, не6 новых научных семейств.",
+    "Все3 human-контекста и PyNest — явные возвраты к ранее известным эпизодам. Refresh scopes отделены от более полного исторического чтения; PyNest/Exercism имеют сообщения о достаточном native решении.",
+    "Официальные страницы подтверждают определённые готовые способы работы. Не все альтернативы одинаково проверены: некоторые основаны на описанном участником обходе или ранее прочитанном источнике.",
+    "Исторический дефект/запрос, open/closed status и предложение автора не доказывают текущую незакрытую функцию, массовый спрос или новизну. Работоспособность решений здесь не воспроизводилась.",
+    "Для авторских предложений сохраняются разработка, метод, корпус и эмпирическое исследование. Эти варианты не стали доказанными преимуществами или выбранной темой.",
+    "Root независимо прочитал2полных issue bodies(restic/OpenFGA),3первичных авторских отчёта и FastAPI migration253–311; raw3Sol прочитаны целиком в финальных версиях. Не заявляется полное независимое чтение всех обсуждений/статей."
+  ],
+  "empirical_source_supplement": [
+    {
+      "id": "R169-ANALYZER-USE",
+      "url": "https://abseil.io/resources/swe-book/html/ch20.html",
+      "kind": "primary practitioner chapter, historical2020",
+      "actual_scope": "lines5–58 and71–77: usability, new/changed-code focus, developer action/feedback, integration",
+      "supports": "Tool adoption is a whole workflow with actionable results and feedback. Technically correct warnings can fail to lead to useful action.",
+      "limits": "One organization/historical account; neither controlled proof for our analyzer nor evidence of a missing feature.",
+      "changes168": "Directly relevant anchor for developer-tool adoption; Flash Organizations remains adjacent coordination donor."
+    },
+    {
+      "id": "R169-AI-WORK-2025",
+      "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/",
+      "kind": "primary study-author account, July10 2025",
+      "actual_scope": "lines25–78,130–170,185–193",
+      "supports": "Real task-level randomized study in experienced contributors’ familiar repositories; perceived productivity and observed task time differed.",
+      "limits": "Specific early2025 tools/task population, not current-model verdict. Paper/appendices/data not audited or acquired.",
+      "changes168": "Direct AI-assisted work empirical anchor, replacing reliance on adjacentMADR for this question."
+    },
+    {
+      "id": "R169-AI-WORK-2026-REVISION",
+      "url": "https://metr.org/blog/2026-02-24-uplift-update/",
+      "kind": "primary author followup, February24 2026",
+      "actual_scope": "lines25–64,70–87",
+      "supports": "Authors report recruitment/task selection and concurrent-agent time measurement problems; later estimate judged unreliable for current productivity. Multiple evaluation approaches are considered.",
+      "limits": "Neither reliable general speedup estimate nor an independent replication. Later featured survey is discovery-only and not read. Dataset links only advertised, not downloaded.",
+      "changes168": "Empirical thesis may investigate which work outcomes/costs an instrument captures; do not turn this into another automatic metric/protocol project."
+    }
+  ],
+  "previous_overview": "breadth-directions-168.json",
+  "full_retained_landscape": "thesis-landscape-164.json",
+  "next_action": "Дальше расширять разные задачи и конкурентные экосистемы, особенно слабо представленные в168 networks/resources/storage/supply-chain, и сопоставлять альтернативные виды ВКР. Не выбирать автоматически последнюю гипотезу для nearest-paper/deep-fixture цикла.",
+  "execution": {
+    "own_runtime": false,
+    "human_study": false,
+    "main_project_changes": false
+  }
+}

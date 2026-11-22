@@ -1,0 +1,10 @@
+SELECT json_build_object('case','C1-column-subscript','value',j['key']) FROM (VALUES ('{"key": 1}'::jsonb)) AS t(j);
+SELECT json_build_object('case','C2-function-no-subscript','value',jsonb_build_object('key', 1));
+SELECT json_build_object('case','C4-current-user-value','value',CURRENT_USER::text);
+SELECT json_build_object('case','C4-quoted-text','value',quote_ident(CURRENT_USER)::text);
+SELECT json_build_object('case','C4-value-changed','value',CURRENT_USER::text <> quote_ident(CURRENT_USER)::text);
+BEGIN;
+CREATE ROLE vkr043lower;
+SET LOCAL ROLE vkr043lower;
+SELECT json_build_object('case','C5-lowercase-lookup-agrees','value',CURRENT_USER::regrole::oid = quote_ident(CURRENT_USER)::regrole::oid);
+ROLLBACK;

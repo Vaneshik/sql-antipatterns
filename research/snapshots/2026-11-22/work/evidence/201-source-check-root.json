@@ -1,0 +1,35 @@
+{
+  "cycle": 201,
+  "recorded_at": "2026-11-22T17:02:54.724071+00:00",
+  "primary_reads": [
+    {
+      "url": "https://strathprints.strath.ac.uk/96238/1/Goodfellow-etal-2026-AI-Assisted-Generation-of-SQL-Comprehension-Questions.pdf",
+      "scope": "Header/publication and method105–188, selectedTable4Q3(c)312–320, explanation365–368, conclusion371–389.",
+      "assessment": "AutoMCQ/CodeRunner generates formative questions; authors already discuss validation/filtering and future educational evaluation. No measured newSQLunaidedtransfer established by this demonstration."
+    }
+  ],
+  "static_source_counterexample": {
+    "id": "CE201-COUNT-NULL-GROUP",
+    "source_scope": "Table4Q3(c) and explanatory365–368",
+    "source_sql": "SELECT city, COUNT(city) FROM store GROUP BY city;",
+    "source_claim_paraphrase": "Entries whose city is NULL are excluded from results.",
+    "authored_reasoning_input": {
+      "store": [
+        {
+          "city": null
+        }
+      ]
+    },
+    "deduced_result_bag": [
+      [
+        null,
+        0
+      ]
+    ],
+    "reasoning": "GROUPBY creates the NULL-key group. COUNT(city) counts non-NULLcity values within it, yielding0. With noWHERE/HAVING the group is not removed. Excluding a value from COUNT is not excluding a group from the result.",
+    "status": "Static logical counterexample, not executed SQL or learner trial. Source wording retained, no silent repair.",
+    "scope_boundary": "A specific generated answer/explanation inconsistency, not a claim all questions or entire method invalid. Validation already futurework, not our newlydiscoveredemptygap."
+  },
+  "domain_runtime": false,
+  "no_fixture_or_install": true
+}

@@ -1,0 +1,100 @@
+{
+  "id": "170-RELEASE-TRUST-SOL",
+  "title": "Две задачи выпуска и потребления программных артефактов",
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "T170-COHERENT-MULTIPACKAGE-RELEASE",
+      "title": "Выпустить согласованный набор взаимозависимых компонентов",
+      "actor_result": "Сопровождающий monorepo должен получить версии, changelogs и ссылки зависимых компонентов, пригодные для совместного выпуска. Результат — согласованный release PR и опубликованный набор, а не просто увеличение одной версии.",
+      "firsthand": {
+        "url": "https://github.com/googleapis/release-please/issues/2064",
+        "speaker": "mvaalexp, собственный monorepo из десяти Helm charts",
+        "created": "2023-09-07T21:57:20Z",
+        "updated": "2023-09-11T19:41:03Z",
+        "status_at_read": "open; type: question",
+        "read_scope": "Полное тело с конфигурацией и ошибками; оба комментария 1714211105 и 1714473127.",
+        "establishes": "Автор просит обновлять зависимые charts и корневой README. chingor13 предлагает путь от корня и объясняет workspace plugins. Автор подтверждает, что абсолютный путь исправил основную проблему, и отдельно интересуется Helm plugin. Это реальный законченный частичный ответ, а не доказанный незакрытый дефект сегодня.",
+        "limits": "Не читались исходники charts, последующая история plugins и связанные feature requests. Текущее отсутствие поддержки Helm не установлено."
+      },
+      "whole_ready_alternatives": [
+        {
+          "name": "Release Please manifest + поддерживаемый workspace plugin + CI публикации и release engineer",
+          "coverage": "В прочитанном документе monorepo plugins обрабатывают связи между пакетами; node/cargo/maven и linked versions имеют собственные правила. CI пример дополняет release PR публикацией.",
+          "fit_limit": "Helm не считать автоматически поддержанным существующим Node plugin. Конкретный path workaround подтверждён автором; весь Helm release не воспроизводился."
+        },
+        {
+          "name": "Changesets + публикационный CI + review владельцев пакетов",
+          "coverage": "Официальный README описывает путь от декларации изменений до обновления зависимых пакетов, changelogs и publishing. Это полный конкурентный подход для подходящей экосистемы.",
+          "fit_limit": "main явно является development v3; v2 вынесен в maintenance/v2. README не подтверждает готовый Helm adapter, совместимость charts и build readiness не проверялись."
+        }
+      ],
+      "borrow": "Заимствовать граф зависимостей выпуска, явную декларацию изменений и коллективное согласование release PR; не изобретать dependency propagation заново.",
+      "thesis_options": [
+        "Инженерная ВКР: согласование выпуска неоднородного набора компонентов с использованием готового release engine. Вклад — поддерживаемая интеграция и обработка реального полного процесса, если необходимые форматы действительно не покрывает выбранный native workflow.",
+        "Эмпирическая ВКР: сравнить полные стратегии связанных и независимых версий на задачах выпуска; результатом могут быть материалы и измерение затрат/ошибок, без нового алгоритма."
+      ],
+      "utility_check": "С теми же объявлениями изменений и графом эксперт формирует полный выпуск native средствами. Независимо заданные допустимые версии и ссылки проверяют согласованность; учитывать review, ручные исправления, CI и сопровождение интеграции. Если native процесс не хуже по ошибкам и полной стоимости, новая интеграция не нужна.",
+      "known_assumed_overlap": "Известны dependency-aware release engines; задача смежна старым API evolution/migration и team lifecycle, но отличается завершением согласованного выпуска. В 168/169 это не основная цель. Новый эпизод не означает новую семью или глобальную новизну."
+    },
+    {
+      "id": "T170-ACCEPT-DISTRIBUTED-BINARY",
+      "title": "Получить бинарник и решить, допустимо ли его использовать по правилам происхождения",
+      "actor_result": "Потребитель release получает конкретный файл и проверяет его привязку к ожидаемому производителю, исходникам и процессу сборки. Результат — обоснованное принятие либо отказ по заранее заданным требованиям; не обещание отсутствия уязвимостей.",
+      "firsthand": {
+        "url": "https://github.com/cli/cli/issues/14789",
+        "speaker": "mrecachinas, автор предложения и заявленного extension",
+        "created": "2026-10-22T15:16:46Z",
+        "updated": "2026-11-02T17:10:13Z",
+        "status_at_read": "open; enhancement",
+        "read_scope": "Полное тело и оба комментария: 6344389939 — автоматически сгенерированный triage; 6583345283 — bot response о backlog без обязательства реализации.",
+        "establishes": "Автор считает отдельные проверки перед запуском бинарника неудобными и предлагает встроить проверку immutability/provenance в скачивание. Его пример команды — желаемый интерфейс, не наш успешный запуск. Тезис о том, что большинство пропускает проверку, остаётся мнением автора.",
+        "limits": "Заявленные extension и draft PR не читались и не считаются готовыми или принятыми. Bot triage не независимый экспертный security review; статус open не доказывает текущую невозможность всей задачи."
+      },
+      "whole_ready_alternatives": [
+        {
+          "name": "GitHub CLI: скачать артефакт, gh attestation verify и дополнительные правила потребителя",
+          "coverage": "Прочитанная текущая инструкция принимает файл или OCI artifact и требует ожидаемый owner/repo; описывает signer identity, bundles и JSON для policy enforcement. Полный экспертный workflow может уже выполнить требуемую проверку несколькими командами.",
+          "fit_limit": "Документ не превращает provenance в свидетельство правильности программы. Требования к release immutability отдельно задаются потребителем; их автоматическую проверку одной командой здесь не подтверждали."
+        },
+        {
+          "name": "SLSA verifier/Sigstore workflow + независимо заданные ожидания потребителя",
+          "coverage": "Ранее прочитанный SLSA v1.2 verification workflow связывает digest, доверенного builder и ожидаемые source/parameters; эксперт может сформировать последовательность получения и проверки.",
+          "fit_limit": "Это известная альтернатива из 160, не новый офлайн Cosign эпизод 163. Интеграция конкретного выпуска и соответствие организации доверенным identities требуют собственных данных и настройки."
+        }
+      ],
+      "borrow": "Использовать существующую криптографическую проверку и заданные потребителем ожидания. Разделить provenance, неизменяемость release и решение о применимости программы.",
+      "thesis_options": [
+        "Инженерная ВКР: воспроизводимый процесс получения и допуска сторонних инструментов для команды на базе native verification; полезность должна быть в завершённой операции и снижении ошибок, а не в новом названии wrapper.",
+        "Эмпирическая ВКР: изучить, как разработчики задают и соблюдают требования доверия при выборе релизов, и сравнить полный CLI workflow с интегрированным процессом на одинаковой информации. Нового verifier не требуется."
+      ],
+      "utility_check": "Независимо фиксировать ожидаемые identities и требования к получению файла; оценивать правильность решений, пропущенные проверки и полную стоимость подготовки/работы/сопровождения. Если экспертный native процесс уже столь же удобен и корректен, допустим вывод ready reuse. Никаких выводов о реальной безопасности из одной успешной подписи.",
+      "known_assumed_overlap": "SLSA/Cosign и artifact trust уже известны 099/160/163; новым является прочитанный запрос об операции download-to-use, а не новая криптография. Это вне основных целей 168/169, но не вне всей старой карты."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://github.com/googleapis/release-please/issues/2064",
+      "scope": "GitHub connector: body/metadata + все 2 comments"
+    },
+    {
+      "url": "https://github.com/cli/cli/issues/14789",
+      "scope": "GitHub connector: body/metadata + все 2 comments"
+    },
+    {
+      "url": "https://github.com/googleapis/release-please/blob/main/docs/manifest-releaser.md",
+      "scope": "Selected web passages 510–611: publishing example, plugin interface and workspace/linked-version processing; не полный аудит документа"
+    },
+    {
+      "url": "https://github.com/changesets/changesets/blob/main/README.md",
+      "scope": "README 168–179; raw alias https://raw.githubusercontent.com/changesets/changesets/main/README.md прочитан полностью 0–26, это один документ"
+    },
+    {
+      "url": "https://cli.github.com/manual/gh_attestation_verify",
+      "scope": "Selected current manual 562–625: identity, artifact loading and additional policy; не все flags и не runtime"
+    }
+  ],
+  "prior_material": "evidence/160-networks-supplychain-sol.json и 160-breadth-and-transfer-review-root.json: известный SLSA workflow; evidence/163-systems-demand-sol.json: не повторять offline Cosign как новый эпизод. Поиск точных двух selected issue URLs по evidence не нашёл прежних записей; это только локальная проверка повторов.",
+  "discovery_only": "Search hits release-please 1581/2167 и cli 13928/9507 не развивались. Ссылки из тел issues на extension/PR и другие документы не читались. Чтение main/current docs не является immutable pin или проверкой установленной версии.",
+  "execution": "Только публичное чтение и запись этого JSON. Нет installs, release actions, verification runtime, запуска чужого кода, shared/main/state edits или доказательства собственной пользы. После final этот raw не переписывается."
+}

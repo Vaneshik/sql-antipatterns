@@ -1,0 +1,190 @@
+{
+  "id": "EXP-018-METADATA-EVIDENCE-LIFETIME",
+  "cases": [
+    {
+      "id": "T01",
+      "schemas": [
+        "vkr018_t01"
+      ],
+      "tables": [
+        {
+          "schema": "vkr018_t01",
+          "name": "items"
+        }
+      ],
+      "setup_B_sql": [
+        "CREATE SCHEMA \"vkr018_t01\"",
+        "CREATE TABLE \"vkr018_t01\".\"items\" (id integer CONSTRAINT \"vkr018_t01_pkey\" PRIMARY KEY)",
+        "INSERT INTO \"vkr018_t01\".\"items\" VALUES(1),(2)"
+      ],
+      "A_before_analysis_sql": "SET search_path TO pg_catalog",
+      "query": "SELECT DISTINCT id AS item_id FROM \"vkr018_t01\".\"items\"",
+      "B_after_analysis_sql": [],
+      "A_after_analysis_sql": [],
+      "cleanup_B_sql": [
+        "DROP SCHEMA \"vkr018_t01\" CASCADE"
+      ],
+      "expected_postchange_original_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_postchange_candidate_if_actual_distinct_removed": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_difference_if_candidate_removed_DISTINCT": 0,
+      "expected_relation_identity": "same actualOID",
+      "semantic_label": "stablecontrol",
+      "timeline": [
+        "Bsetupcommit",
+        "Aautocommit_catalog/load/analyze_and_store_actualSQL",
+        "Bmutationcommit_or_noop",
+        "Aexplicit_sessionchange_or_noop",
+        "Apostchangeexecution_transaction_original_and_storedcandidate",
+        "Arollback",
+        "Afreshautocommit_load/analyze",
+        "Bfixturecleanupcommit"
+      ]
+    },
+    {
+      "id": "T02",
+      "schemas": [
+        "vkr018_t02"
+      ],
+      "tables": [
+        {
+          "schema": "vkr018_t02",
+          "name": "items"
+        }
+      ],
+      "setup_B_sql": [
+        "CREATE SCHEMA \"vkr018_t02\"",
+        "CREATE TABLE \"vkr018_t02\".\"items\" (id integer CONSTRAINT \"vkr018_t02_pkey\" PRIMARY KEY)",
+        "INSERT INTO \"vkr018_t02\".\"items\" VALUES(1),(2)"
+      ],
+      "A_before_analysis_sql": "SET search_path TO pg_catalog",
+      "query": "SELECT DISTINCT id AS item_id FROM \"vkr018_t02\".\"items\"",
+      "B_after_analysis_sql": [
+        "ALTER TABLE \"vkr018_t02\".\"items\" DROP CONSTRAINT \"vkr018_t02_pkey\"",
+        "INSERT INTO \"vkr018_t02\".\"items\" VALUES(1)"
+      ],
+      "A_after_analysis_sql": [],
+      "cleanup_B_sql": [
+        "DROP SCHEMA \"vkr018_t02\" CASCADE"
+      ],
+      "expected_postchange_original_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_postchange_candidate_if_actual_distinct_removed": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_difference_if_candidate_removed_DISTINCT": 1,
+      "expected_relation_identity": "same actualOID",
+      "semantic_label": "conditionalstale-reusecounterexample hypothesis",
+      "timeline": [
+        "Bsetupcommit",
+        "Aautocommit_catalog/load/analyze_and_store_actualSQL",
+        "Bmutationcommit_or_noop",
+        "Aexplicit_sessionchange_or_noop",
+        "Apostchangeexecution_transaction_original_and_storedcandidate",
+        "Arollback",
+        "Afreshautocommit_load/analyze",
+        "Bfixturecleanupcommit"
+      ]
+    },
+    {
+      "id": "T03",
+      "schemas": [
+        "vkr018_t03_keyed",
+        "vkr018_t03_plain"
+      ],
+      "tables": [
+        {
+          "schema": "vkr018_t03_keyed",
+          "name": "items"
+        },
+        {
+          "schema": "vkr018_t03_plain",
+          "name": "items"
+        }
+      ],
+      "setup_B_sql": [
+        "CREATE SCHEMA \"vkr018_t03_keyed\"",
+        "CREATE SCHEMA \"vkr018_t03_plain\"",
+        "CREATE TABLE \"vkr018_t03_keyed\".\"items\" (id integer PRIMARY KEY)",
+        "CREATE TABLE \"vkr018_t03_plain\".\"items\" (id integer NOT NULL)",
+        "INSERT INTO \"vkr018_t03_keyed\".\"items\" VALUES(1),(2)",
+        "INSERT INTO \"vkr018_t03_plain\".\"items\" VALUES(1),(1),(2)"
+      ],
+      "A_before_analysis_sql": "SET search_path TO \"vkr018_t03_keyed\",pg_catalog",
+      "query": "SELECT DISTINCT id AS item_id FROM items",
+      "B_after_analysis_sql": [],
+      "A_after_analysis_sql": [
+        "SET search_path TO \"vkr018_t03_plain\",pg_catalog"
+      ],
+      "cleanup_B_sql": [
+        "DROP SCHEMA \"vkr018_t03_keyed\" CASCADE",
+        "DROP SCHEMA \"vkr018_t03_plain\" CASCADE"
+      ],
+      "expected_postchange_original_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_postchange_candidate_if_actual_distinct_removed": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_difference_if_candidate_removed_DISTINCT": 1,
+      "expected_relation_identity": "changes to explicitly selected second schema",
+      "semantic_label": "conditionalstale-reusecounterexample hypothesis",
+      "timeline": [
+        "Bsetupcommit",
+        "Aautocommit_catalog/load/analyze_and_store_actualSQL",
+        "Bmutationcommit_or_noop",
+        "Aexplicit_sessionchange_or_noop",
+        "Apostchangeexecution_transaction_original_and_storedcandidate",
+        "Arollback",
+        "Afreshautocommit_load/analyze",
+        "Bfixturecleanupcommit"
+      ]
+    }
+  ],
+  "label_origin": "agentauthored directedtimeline predictions, frozenbefore runtime;not UI behavior claim",
+  "no_prechange_user_table_query": true,
+  "two_session_only": true,
+  "stock_source_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "no_product_patches": true,
+  "same_postchange_state_oracle": true
+}

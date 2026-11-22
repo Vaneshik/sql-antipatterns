@@ -1,0 +1,75 @@
+{
+ "id": "B177-TWO-PUBLIC-WORKLOAD-CHANGE-CONTEXTS",
+ "title": "Два разных публичных контекста для концепций 176",
+ "cycle": 177,
+ "cards": [
+  {
+   "id": "CTX177-EFCORE-DATA-LOADING",
+   "title": "Вернуть пригодную загрузку данных после обновления ORM",
+   "person_task": "EvgenyMuryshkin сообщает о замедлении работы с production SQL Server после EF2→EF6 и предоставляет публичное сравнение вариантов загрузки. Нужный результат — пригодная работа приложения, а не абстрактно более красивый SQL.",
+   "episode": {
+    "url": "https://github.com/dotnet/efcore/issues/27939",
+    "created": "2022-05-03T11:01:29Z",
+    "updated": "2025-06-15T16:20:30Z",
+    "state_at_fetch": "open,23comments",
+    "read_scope": "Полный body/metadata и первые 3 comments1116157891/1116741903/1117034734 через GitHub connector. Остальные 20 не читались.",
+    "source_facts": "Body указывает EF6/.NET6/SQLServer/Windows10 и авторское repo. Maintainer сначала критикует unit-test timing без warmup, затем благодарит за BenchmarkDotNet и предлагает native split queries. Автор сообщает параметрозависимое поведение. Это discussion, не подтверждённая нами причина или fix."
+   },
+   "actual_material_read": {
+    "url": "https://github.com/EvgenyMuryshkin/EFCorePerf",
+    "scope": "Root main page: file inventory162–180 и README190–275, selected BenchmarkDotNet table rows. Source files не открывались. Commit pin не получен.",
+    "available_read": "Видны common/ef2/ef6/seed, solution, query/result files. README публикует environment и значения для Default/AsSplitQuery/EFPlus, existing/missing parameters. Это реально доступная страница материалов.",
+    "advertised_not_verified": "Issue обещает test cases/database setup; tree показывает возможные файлы, но содержание setup/schema/seed и полнота assertions не проверены. README timing tables — авторский captured output, не независимый expected performance и не наш rerun.",
+    "runnable": "UNKNOWN: зависимости, SQLServer и лицензии используемых компонентов не проверены; сборка/БД не запускались. MIT marker в GitHub UI не полный license read."
+   },
+   "relation_to_176": {
+    "ref": "evidence/176-workload-change-concepts-sol.json#C176-APPLICATION-DATA-PATH-VARIANTS",
+    "fit": "Прямой для задачи сравнения data-loading implementations, частичный для whole app operation. В материалах уже есть варианты; это не спрос на наш генератор ветвей.",
+    "supported": "Реальный автор пытается сравнивать готовые ORM loading alternatives; comments показывают цену warmup/измерений и различие query shapes.",
+    "unknown": "Независимый business result, request boundaries, полный application workload, concurrency/transaction expectations и текущий final outcome. Reported regression не доказывает пользу 176."
+   },
+   "whole_ready_expert": "Полные ORM native loading/projection варианты, SQLServer diagnostics, BenchmarkDotNet/application tests и .NET/DB-эксперт с теми же кодом, данными, requirements и правом менять data path. Он может создать те же ветви вручную и учесть warmup/параметры. В 176 нельзя сравнивать только с исходным default.",
+   "independent_requirements_readiness": "Сейчас опубликованы сравнительные material routes, но fixed consumer result oracle в прочитанном не установлен. Перед оценкой нужна независимо объявленная объектная структура/эффекты и законченная операция. Авторские controlled requirements допустимы; нельзя объявить README output независимым expected result.",
+   "concept_implication": "Сохранить 176 как гипотезу о труде доведения операции до улучшения, не автоматическое доказательство нового метода. Разделить готовые исходные alternatives и вклад среды; возможно reuse native workflow или отрицательная эмпирика. Один case не распространённость.",
+   "cost_boundary": "Весь setup/данные, compile/warmup, measurement, query execution/transfer/materialization и труд изменений. Исторические timing claims не текущая performance recommendation."
+  },
+  {
+   "id": "CTX177-PRISMA-STAGED-DROP",
+   "title": "Удалить поле при разнесённых во времени выпуске схемы и клиента",
+   "person_task": "maxh описывает production error после удаления unused FK column при ещё старом Prisma Client. Требуется безопасный deployment перехода. Другой участник сообщает аналогичную проблему в staging; это два локальных рассказа, не prevalence estimate.",
+   "episode": {
+    "url": "https://github.com/prisma/orm/discussions/13922",
+    "date_status": "Question 2022-06-20; closed/answered при чтении. Housekeeping reply 2025-01-22; точный updated timestamp не получен.",
+    "read_scope": "Rendered body и видимые replies: accepted janpio2022-06-20, maxhJun22, janpioJun23, AndrewSouthpawAug23/Sep14, maxhAug2023, housekeepingJan2025. Две скрытые previous replies не раскрывались.",
+    "source_facts": "Native совет — сначала обновить Client/application, затем drop, с оговоркой INSERT requirements. Автор сообщает, что @ignore исключает field из generatedClient; поздний reply описывает optional→ignore/remove uses→drop в разных releases. Автор также сообщает созданный командой safety checker; linked repo не открыт.",
+    "closure_limit": "Это готовый staged workflow и reported manual confirmation, не наша проверка всех read/write случаев и не доказательство нынешнего Prisma bug. Закрытие explained housekeeping, не accepted code fix."
+   },
+   "actual_material_read": {
+    "available_read": "Body содержит краткий schema fragment, версию Prisma 3.15.2, PostgreSQL/Alpine/Node setup и последовательность действий; replies содержат реальный deployment context.",
+    "advertised_not_verified": "Linked safety checker/docs/bug issue не открывались. Публичный полный application, миграции, old/new clients, data fixtures и independent endpoint outputs не получены.",
+    "runnable": "UNKNOWN: narrative/schema snippet не законченная исполняемая transition task."
+   },
+   "relation_to_176": {
+    "ref": "evidence/176-workload-change-concepts-sol.json#C176-CONSUMER-TRANSITION-CONSTRUCTOR",
+    "fit": "Прямой для staged schema/client transition; лишь сосед общего генератора compatibility views/adapters.",
+    "supported": "Старый generated client может зависеть от поля без явного application usage; порядок releases влияет на успех. Готовые native stages и пользовательский checker уже существуют поdiscussion.",
+    "unknown": "Нужда в новом constructor, произвольные mappings/consumers, operational correctness всех вариантов. Запрос на безопасный deploy не спрос на наши конкретные generated artifacts."
+   },
+   "whole_ready_expert": "Полные ORM schema/client generation, staged releases и application tests плюс эксперт; он вправе сделать optional/ignore/drop и готовый safety checker, если пригоден. Штатная planned maintenance с остановкой clients — другой целый вариант, если downtime разрешён. Разные availability требования нельзя скрыть.",
+   "independent_requirements_readiness": "Нужно отдельно задать допустимые old/new reads/writes, coexistence и availability, schema/data и конкретные clients. В discussion этого полного набора нет. Контролируемые авторские переходы допустимы; шаги автора не универсальный oracle всех миграций.",
+   "concept_implication": "Core176 expand/contract явно known. Сохранять инженерный вопрос о подготовке настоящих переходных артефактов/полном труде, либо reuse существующего процесса. Не спасать новизну одной неподтверждённой отсутствующей функцией.",
+   "cost_boundary": "Труд requirements/inventory, client rebuild, deployments, тесты, coexistence и rollback. Отдельно output preservation и operational safety; низкая downtime не гарантия смысла данных."
+  }
+ ],
+ "actual_selected_urls": [
+  "https://github.com/dotnet/efcore/issues/27939",
+  "https://github.com/EvgenyMuryshkin/EFCorePerf",
+  "https://github.com/prisma/orm/discussions/13922"
+ ],
+ "access_failures": "GitHub search repo:prisma/prisma вернул 422 (repository access/name). Использован публичный web search и canonical prisma/orm discussion. Не вывод об отсутствии repository или feature.",
+ "discovery_only": "EF22435/29665/29171 и другие search hits не выбраны; Prisma blog/control-plane migration и linked checker не открывались.",
+ "dedup": "rg выбранных issue/repo URLs по evidence без matches; не полный corpus audit.",
+ "readiness_rule": "Доступность исходной страницы, advertised materials, inspected files иworking runtime различаются. Expected requirements должны быть независимо заданы; authored controlled tasks допустимы.",
+ "breadth_preserved": "Шесть концепций 176 идевять тем174 остаются разными альтернативами; два контекста не выбор победителя и не основание сузить карту до ORM bug.",
+ "execution": "Только этот JSON; без runtime/install/prototype/fixtures/private data/contact/shared edits. Финальный/frozen после сообщения."
+}

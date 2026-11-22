@@ -1,0 +1,54 @@
+{
+  "input" : {
+    "id" : "WP31-03",
+    "kind" : "EXACT_SOURCE_EXAMPLE",
+    "source033" : "experiments/033/sql/WP31-03.sql",
+    "sql" : "SELECT\n  (SELECT n\n     FROM (VALUES (1)) AS x,\n          (SELECT n FROM generate_series(1,10) AS n\n             ORDER BY n LIMIT 1 OFFSET s-1) AS y) AS z\n  FROM generate_series(1,10) AS s;",
+    "source" : {
+      "capture_name" : "postgres-limit.sql",
+      "path" : "src/test/regress/sql/limit.sql",
+      "repo" : "postgres/postgres",
+      "commit" : "724edf9bde9d356724ad384a2e196edc3c9f80f7",
+      "blob_sha1" : "603910fe6d11c10350a0f6e148a1f50b52504268",
+      "full_file_sha256" : "c025bb8b7eb9c2806c0cad66b0511d3bbf3791b4a3c0cae85c36d2f69ce40e51",
+      "bytes_fetched" : 6241,
+      "url" : "https://github.com/postgres/postgres/blob/724edf9bde9d356724ad384a2e196edc3c9f80f7/src/test/regress/sql/limit.sql",
+      "retention" : "Only exact selected excerpts retained; full file removed after bounded reading."
+    }
+  },
+  "java" : "21.0.12.1",
+  "calcite" : "1.42.0",
+  "PATH" : "/opt/java/openjdk/bin",
+  "parser_config" : {
+    "quotedCasing" : "UNCHANGED",
+    "unquotedCasing" : "TO_LOWER",
+    "caseSensitive" : true,
+    "quoting" : "DOUBLE_QUOTE"
+  },
+  "schema" : "stock DemoSchema.create(); no functions or tables added",
+  "worker_policy" : "No solver: JVM PATH restricted to JDK, python3 unavailable. Real stock Analyzer may fail at ProcessBuilder; no stub/modified worker.",
+  "instrumented_frontend_status" : "FAILED",
+  "instrumented_failure_stage" : "parse",
+  "instrumented_failure" : {
+    "class" : "org.apache.calcite.sql.parser.SqlParseException",
+    "message" : "Encountered \"s\" at line 5, column 40.\nWas expecting one of:\n    \"DECIMAL\" ...\n    <UNSIGNED_INTEGER_LITERAL> ...\n    <APPROX_NUMERIC_LITERAL> ...\n    <DECIMAL_NUMERIC_LITERAL> ...\n    \"?\" ...\n    ",
+    "stack" : [ "org.apache.calcite.sql.parser.impl.SqlParserImpl.convertException(SqlParserImpl.java:432)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.normalizeException(SqlParserImpl.java:178)", "org.apache.calcite.sql.parser.SqlParser.handleException(SqlParser.java:159)", "org.apache.calcite.sql.parser.SqlParser.parseQuery(SqlParser.java:174)", "io.github.vaneshik.sqlantipatterns.AdmissionProbe.main(AdmissionProbe.java:38)" ],
+    "cause" : {
+      "class" : "org.apache.calcite.sql.parser.impl.ParseException",
+      "message" : "Encountered \"s\" at line 5, column 40.\nWas expecting one of:\n    \"DECIMAL\" ...\n    <UNSIGNED_INTEGER_LITERAL> ...\n    <APPROX_NUMERIC_LITERAL> ...\n    <DECIMAL_NUMERIC_LITERAL> ...\n    \"?\" ...\n    ",
+      "stack" : [ "org.apache.calcite.sql.parser.impl.SqlParserImpl.generateParseException(SqlParserImpl.java:34153)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.jj_consume_token(SqlParserImpl.java:33964)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.UnsignedNumericLiteralOrParam(SqlParserImpl.java:11267)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.OffsetClause(SqlParserImpl.java:704)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.OrderByLimitOpt(SqlParserImpl.java:636)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.ExprOrJoinOrOrderedQuery(SqlParserImpl.java:522)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.ParenthesizedExpression(SqlParserImpl.java:858)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.TableRef3(SqlParserImpl.java:5547)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.TableRef1(SqlParserImpl.java:5476)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.JoinOrCommaTable(SqlParserImpl.java:5317)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.FromClause(SqlParserImpl.java:5305)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.SqlSelect(SqlParserImpl.java:2223)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.LeafQuery(SqlParserImpl.java:821)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.LeafQueryOrExpr(SqlParserImpl.java:9834)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.QueryOrExpr(SqlParserImpl.java:9660)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.OrderedQueryOrExpr(SqlParserImpl.java:603)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.ParenthesizedQueryOrCommaList(SqlParserImpl.java:906)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.Expression3(SqlParserImpl.java:10762)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.AddExpression2b(SqlParserImpl.java:10336)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.Expression2(SqlParserImpl.java:10379)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.Expression(SqlParserImpl.java:9862)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.SelectExpression(SqlParserImpl.java:5168)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.AddSelectItem(SqlParserImpl.java:4430)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.SqlSelect(SqlParserImpl.java:2205)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.LeafQuery(SqlParserImpl.java:821)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.LeafQueryOrExpr(SqlParserImpl.java:9834)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.QueryOrExpr(SqlParserImpl.java:9660)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.OrderedQueryOrExpr(SqlParserImpl.java:603)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.SqlStmt(SqlParserImpl.java:1224)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.SqlStmtEof(SqlParserImpl.java:1265)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.parseSqlStmtEof(SqlParserImpl.java:226)", "org.apache.calcite.sql.parser.SqlParser.parseQuery(SqlParser.java:172)", "io.github.vaneshik.sqlantipatterns.AdmissionProbe.main(AdmissionProbe.java:38)" ]
+    }
+  },
+  "actual_analyzer_status" : "FAILED",
+  "actual_analyzer_failure" : {
+    "class" : "org.apache.calcite.sql.parser.SqlParseException",
+    "message" : "Encountered \"s\" at line 5, column 40.\nWas expecting one of:\n    \"DECIMAL\" ...\n    <UNSIGNED_INTEGER_LITERAL> ...\n    <APPROX_NUMERIC_LITERAL> ...\n    <DECIMAL_NUMERIC_LITERAL> ...\n    \"?\" ...\n    ",
+    "stack" : [ "org.apache.calcite.sql.parser.impl.SqlParserImpl.convertException(SqlParserImpl.java:432)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.normalizeException(SqlParserImpl.java:178)", "org.apache.calcite.sql.parser.SqlParser.handleException(SqlParser.java:159)", "org.apache.calcite.sql.parser.SqlParser.parseQuery(SqlParser.java:174)", "io.github.vaneshik.sqlantipatterns.Analyzer.analyze(Analyzer.java:75)", "io.github.vaneshik.sqlantipatterns.Analyzer.analyze(Analyzer.java:61)", "io.github.vaneshik.sqlantipatterns.AdmissionProbe.main(AdmissionProbe.java:50)" ],
+    "cause" : {
+      "class" : "org.apache.calcite.sql.parser.impl.ParseException",
+      "message" : "Encountered \"s\" at line 5, column 40.\nWas expecting one of:\n    \"DECIMAL\" ...\n    <UNSIGNED_INTEGER_LITERAL> ...\n    <APPROX_NUMERIC_LITERAL> ...\n    <DECIMAL_NUMERIC_LITERAL> ...\n    \"?\" ...\n    ",
+      "stack" : [ "org.apache.calcite.sql.parser.impl.SqlParserImpl.generateParseException(SqlParserImpl.java:34153)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.jj_consume_token(SqlParserImpl.java:33964)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.UnsignedNumericLiteralOrParam(SqlParserImpl.java:11267)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.OffsetClause(SqlParserImpl.java:704)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.OrderByLimitOpt(SqlParserImpl.java:636)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.ExprOrJoinOrOrderedQuery(SqlParserImpl.java:522)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.ParenthesizedExpression(SqlParserImpl.java:858)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.TableRef3(SqlParserImpl.java:5547)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.TableRef1(SqlParserImpl.java:5476)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.JoinOrCommaTable(SqlParserImpl.java:5317)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.FromClause(SqlParserImpl.java:5305)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.SqlSelect(SqlParserImpl.java:2223)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.LeafQuery(SqlParserImpl.java:821)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.LeafQueryOrExpr(SqlParserImpl.java:9834)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.QueryOrExpr(SqlParserImpl.java:9660)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.OrderedQueryOrExpr(SqlParserImpl.java:603)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.ParenthesizedQueryOrCommaList(SqlParserImpl.java:906)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.Expression3(SqlParserImpl.java:10762)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.AddExpression2b(SqlParserImpl.java:10336)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.Expression2(SqlParserImpl.java:10379)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.Expression(SqlParserImpl.java:9862)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.SelectExpression(SqlParserImpl.java:5168)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.AddSelectItem(SqlParserImpl.java:4430)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.SqlSelect(SqlParserImpl.java:2205)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.LeafQuery(SqlParserImpl.java:821)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.LeafQueryOrExpr(SqlParserImpl.java:9834)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.QueryOrExpr(SqlParserImpl.java:9660)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.OrderedQueryOrExpr(SqlParserImpl.java:603)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.SqlStmt(SqlParserImpl.java:1224)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.SqlStmtEof(SqlParserImpl.java:1265)", "org.apache.calcite.sql.parser.impl.SqlParserImpl.parseSqlStmtEof(SqlParserImpl.java:226)", "org.apache.calcite.sql.parser.SqlParser.parseQuery(SqlParser.java:172)", "io.github.vaneshik.sqlantipatterns.Analyzer.analyze(Analyzer.java:75)", "io.github.vaneshik.sqlantipatterns.Analyzer.analyze(Analyzer.java:61)", "io.github.vaneshik.sqlantipatterns.AdmissionProbe.main(AdmissionProbe.java:50)" ]
+    }
+  },
+  "actual_analyzer_stage_attribution" : "Inspect stock stack; independent frontend stage is evidence, no per-step instrumentation added to Analyzer."
+}

@@ -1,0 +1,86 @@
+{
+  "id": "EXP-010-CALCITE142-SELECTED-PROGRAMS",
+  "status": "specified_not_run_in009",
+  "objective": "Measure actual plan effects and produced-rule events for a declared Calcite1.42.0 baseline; not all Calcite and not PostgreSQL equivalence",
+  "version": "1.42.0",
+  "official_source_commit": "c01f6b5519d4a906cf41bbe7843f5929662cf5fd",
+  "corpus": "corpus/007/corpus.json",
+  "corpus_sha256": "9cf718e56c1d7ce5c5539d90e5c7b189bb7ee15cc68a047aa4453ec518815f19",
+  "cases": [
+    "O01",
+    "O03",
+    "O13",
+    "O14"
+  ],
+  "case_roles": {
+    "O01": "metadata-positive control for AggregateRemove",
+    "O03": "conditional ABS injectivity question",
+    "O13": "same-source disjoint UNION, check alternative collapse path",
+    "O14": "NULL-duplicate negative control; dedup must not simply disappear"
+  },
+  "metadata_input": "Reconstruct exact base row types/nullability and Statistic keys from saved008 loadedMetadata for selected cases; no new DB and no extra CHECK/range/injectivity oracle supplied. Verify field/key parity before planner run. This is an intentional Calcite-only schema model, not a new JDBC measurement.",
+  "conversion": "Copy pinned Analyzer parser/validator/sqlToRel settings, including aggregateUnique=true,simplify=false; create fresh plan per program/case; do not call Analyzer/worker/SqlRewrite.",
+  "programs": [
+    {
+      "id": "P0-conversion-only",
+      "rules": [],
+      "purpose": "capture conversion effects without explicit optimization program"
+    },
+    {
+      "id": "P1-aggregate-removal",
+      "ordered_rules": [
+        "AGGREGATE_REMOVE",
+        "PROJECT_MERGE",
+        "PROJECT_REMOVE"
+      ],
+      "purpose": "direct metadata-based removal baseline"
+    },
+    {
+      "id": "P2-source-derived-preparation",
+      "ordered_rules": [
+        "PROJECT_FILTER_TRANSPOSE",
+        "PROJECT_MERGE",
+        "PROJECT_REMOVE",
+        "FILTER_MERGE",
+        "PROJECT_REDUCE_EXPRESSIONS",
+        "FILTER_REDUCE_EXPRESSIONS",
+        "UNION_FILTER_TO_FILTER",
+        "AGGREGATE_REMOVE",
+        "PROJECT_MERGE",
+        "PROJECT_REMOVE"
+      ],
+      "purpose": "bounded stock scalar preparation and official same-source UNION strategy; not exhaustive rule search"
+    }
+  ],
+  "planner_controls": {
+    "planner": "HepPlanner",
+    "match_order": "BOTTOM_UP",
+    "match_limit": 1000,
+    "per_case_program_timeout_seconds": 45,
+    "rule_instances": "Unmodified CoreRules instances; record stock rule RelBuilder factories/default config as distinct from conversion config",
+    "builder_caveat": "Stock RelBuilder defaults may elide distinct during rule production (aggregateUnique=false). Record resulting plan and generating rule; absence of separate AGGREGATE_REMOVE event does not mean no aggregate elision."
+  },
+  "capture": [
+    "exact Maven binary SHA256 and source provenance",
+    "schema/metadata parity and parser/converter/builder configs",
+    "root plan before and after each declared program",
+    "RelOptListener ruleAttempted separately from ruleProductionSucceeded(after) with rule ID and produced plan; produced alternative does not imply chosen final root",
+    "pre/post metadata areColumnsUnique and getUniqueKeys at relevant inputs; retain null vs false",
+    "dedup/Union/Filter/ABS structure and row-type/field-name changes",
+    "timeouts/errors without converting them to capability absence"
+  ],
+  "interpretation": [
+    "If O01 does not simplify, inspect metadata/config/setup before interpreting gap.",
+    "If O03 simplifies under a declared program, inspect actual mechanism and revise any conditional-ABS exclusivity hypothesis. If it remains, conclude only this program did not discharge it.",
+    "If O13 collapses to one filtered scan without redundant dedup, that covers this semantic opportunity even without textual UNION ALL.",
+    "If O14 loses every effective dedup boundary, inspect as negative-control failure, not added coverage.",
+    "No PostgreSQL runtime equivalence, performance claim, broad novelty count or all-Calcite impossibility follows from this comparison.",
+    "Keep O09/O10 candidate chains unknown for this minimal experiment; do not broaden010 to an exhaustive search."
+  ],
+  "constraints": [
+    "work-only experimental artifacts",
+    "no original source/product edits",
+    "no PG/service/UI access needed",
+    "no execution in009"
+  ]
+}

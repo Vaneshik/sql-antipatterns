@@ -1,0 +1,199 @@
+{
+  "cycle": 161,
+  "cards": [
+    {
+      "id": "M161-BILEVEL-RESOURCE-CONTROL",
+      "title": "Autothrottle: связать общий latency SLO с локальным распределением CPU",
+      "primary": "https://www.usenix.org/system/files/nsdi24-wang-zibo.pdf",
+      "date": "NSDI2024,16–18April2024; venue verified по титулу, не ASPLOS.",
+      "scope": "Method254–321 и339–348, contextualbandit452–508; evaluation596–611 и table1353–1354. Не полныйcode/artifactaudit.",
+      "mechanism": "Tower учится выбирать CPU throttle targets по application feedback; локальные Captain controllers меняют quota по usage/throttling и могут откатывать неудачный scale-down. Разделены медленная общая цель и быстрый локальный control.",
+      "actual_evidence": "Авторы проверяют три microservice applications с workload traces; таблица поясняет scalingRPS до насыщения кластера. Abstract сообщает CPU savings. Это эксперимент авторов, не данные нашего сервиса, hard SLO guarantee или доказательство лучшего costfunction.",
+      "limits": "CPU throttle proxy зависит от workload/runtime; partialobservability и смена requestmix важны. Learnedchoice не гарантирует сохранение всех пользовательских функций.",
+      "authored_opportunity": {
+        "id": "H161-SERVICE-RESOURCE-ENGINEERING",
+        "big_job": "160resource management: получить работающий backend с приемлемым SLO и затратами.",
+        "changed_action_output": "Вместо отдельной настройки CPU thresholds команда использует готовый двухуровневый controller и доводит его до собственного service deployment с наблюдаемой полной стоимостью. Итог — пригодная эксплуатационная конфигурация и эмпирический результат, не новое имя контроллера.",
+        "whole_comparator": "Полный Autothrottle, правильно настроенные nativeautoscaling/resourcepolicies и Karpenter160 плюс эксперт с одинаковыми нагрузками, SLO и доступными knobs. Nodecapacity и CPUquota — разные уровни; их совместное применение уже может покрываться готовой системой.",
+        "contribution": "Инженерная интеграция либо эмпирика переноса между workload classes; новое двухуровневое управление не заявлено.",
+        "usefulness": "Независимо заданное service behavior/SLO, полная стоимость настройки/изучения/эксплуатации и нарушения цели. Если native эксперт даёт то же проще, reuse. Не переносить paper savings."
+      },
+      "source_card_file": "evidence/161-systems-methods-sol.json",
+      "record_role": "primary_method"
+    },
+    {
+      "id": "M161-COUNTERFACTUAL-PERFORMANCE-DIAGNOSIS",
+      "title": "Sage: проверять предполагаемые причины деградации через модель альтернативного состояния",
+      "primary": "https://people.csail.mit.edu/delimitrou/papers/2021.asplos.sage.pdf",
+      "date": "ASPLOS2021,19–23April2021; DOI10.1145/3445814.3446700. Историческая работа.",
+      "scope": "Counterfactualmethod748–770; monitoring924–953; reportederrorboundaries1323–1338; limitation1743–1747.",
+      "mechanism": "RPC topology и telemetry входят в causalBayesian/generative model. Модель вычисляет, восстановился бы QoS при другом состоянии service/resource; actuator меняет ресурсы. Это модельные counterfactuals, а не независимое фактическое вмешательство на каждый прогноз.",
+      "actual_evidence": "Авторы сравнивают diagnosis на synthetic и end-to-end applications с внесёнными performance faults. Codebug считается найденным при указании service, не строки кода. Concurrent independent causes ухудшают detection; возможны spuriouscorrelations. Не наши diagnosisaccuracy или общая гарантия causalidentification.",
+      "limits": "Нужны пригодные tracing/history и модельные предпосылки; невиданная похожая ситуация ограничивает diagnosis. Численная модель не oracle intendedbehavior и не замена проверке действия.",
+      "authored_opportunity": {
+        "id": "H161-INCIDENT-INVESTIGATION-ENGINEERING",
+        "big_job": "159incidentwork: довести расследование деградации до обоснованного восстановления.",
+        "changed_action_output": "Команда строит competingservice/resource explanations по полному nativeпроцессу, использует model-based counterfactuals для выбора разрешённого следующего действия и затем проверяет реальное восстановление. Итог — завершённое operationalдействие и independentlychecked service outcome, не ещё summary.",
+        "whole_comparator": "Полный Sage+tracing/actuator и адаптивный SRErunbook/Grafana159 с одинаковыми telemetry, topology, permissions и interventionbudget. Нельзя сравнить модель с одной корреляционной панелью и запретить эксперту менять ресурсы.",
+        "contribution": "Инженерное внедрение либо эмпирика того, когда модель помогает и когда вводит в заблуждение. Само counterfactual-guided recovery уже donorcore; дополнительный механизм не установлен.",
+        "usefulness": "Независимо заданные причины/разрешённые действия в контролируемых задачах, фактический service outcome и полные tracing/training/inference/intervention/triagecosts. Ошибочный resourceaction или преимущество nativeexpert опровергает пользу. Это другая цель, чем непрерывная минимизацияCPU."
+      },
+      "source_card_file": "evidence/161-systems-methods-sol.json",
+      "record_role": "primary_method"
+    },
+    {
+      "id": "M161-INTERPRETER-TO-SEMANTICS",
+      "primary": "Synthesizing Formal Semantics from Executable Interpreters, OOPSLA2 2024, DOI 10.1145/3689724; прочитана arXiv v1 от 26.08.2024.",
+      "job": "Автор языка подключает verification/synthesis, имея interpreter без формальной семантики. Это авторская постановка, не наша пользовательская выборка.",
+      "method": "Грамматика и интерпретатор → поочерёдный синтез правил CHC для продукций. CEGIS передаёт небольшие задачи выражений SyGuS; несогласованные примеры уточняют кандидата. Выход — формальная семантика в формате SemGuS.",
+      "evidence": "§6: 15 языков с вручную подготовленными Scala-interpreters; §6.2: полная семантика 12/15, лимит 2 часа, семь seeds. Это benchmark авторов, не удобство разработки.",
+      "limits": "Verify приближён fuzzing; нужен доступ к подпрограммам любого nonterminal. Ограничения solver исключают некоторые типы/диапазоны. Совпадение с interpreter не доказывает правильность требований.",
+      "authored_opportunity": {
+        "job_origin": "B160-LANGUAGE-TOOLCHAIN: сопровождение инструментария предметного языка.",
+        "changed_action_output": "Изменение interpreter и грамматики → редактируемые формальные правила и подключённые проверки/синтез вместо параллельного ручного изменения семантики. Инженерный workflow/эмпирический вопрос, не новый CEGIS.",
+        "whole_comparator": "Полные Synantic + SemGuS + эксперт, либо ручная формализация с теми же interpreter, требованиями, тестами и вычислительным бюджетом.",
+        "utility_falsifier": "Меньше ли полная стоимость правильного изменения инструмента? Нужны независимые требования сверх interpreter. Считать адаптацию, oracle, solver и review; native достаточность или тиражирование ошибок дают reuse/отрицательный вывод.",
+        "boundary": "Самостоятельная ВКР. MLIR-verifier не доказывает семантику; уже сопровождаемые формальные правила могут сделать добавку ненужной."
+      },
+      "source_card_file": "evidence/161-program-data-methods-sol.json",
+      "record_role": "primary_method"
+    },
+    {
+      "id": "M161-EXAMPLE-TO-DATA-PROGRAM",
+      "primary": "AutoPandas: Neural-Backed Generators for Program Synthesis, OOPSLA 2019, article 168, DOI 10.1145/3360594. Историческая работа.",
+      "job": "Разработчик знает желаемое преобразование таблицы, но не умеет выразить его через большой API pandas. Постановка авторов; benchmarks взяты из StackOverflow.",
+      "method": "Входная и желаемая таблицы → экспертный генератор ограничивает допустимые вызовы и аргументы; обученные Select/Subset/Sequence ранжируют варианты; исполнение проверяет совпадение → программа pandas. Это направленный поиск, не вывод намерения из текста.",
+      "evidence": "§4.3: 26 StackOverflow-задач, 20 минут, решено 17 против 14; baseline получает те же последовательности функций. Поддержаны 119 операций; обучение и человеческие затраты не входят в эти числа.",
+      "limits": "Равенство на примере не гарантирует обобщение. API-ограничения пишет эксперт; глубина и пространство поиска ограничивают результат. Состояние современного pandas и готовность artifact здесь не проверялись.",
+      "authored_opportunity": {
+        "job_origin": "B159-DATA-QUALITY-AGREEMENT: подготовить согласованные данные для дальнейшей работы.",
+        "changed_action_output": "Примеры преобразования и требования к идентичности/единице наблюдения → поиск редактируемого pipeline → программа подготовки и данные, проверенные на новых входах. Это известная PBE-линия, не новая общая идея.",
+        "whole_comparator": "Полные AutoPandas/PBE либо pandas/OpenRefine/ETL + эксперт с теми же примерами, данными, требованиями и проверками; Morpheus/Foofah/Sickle не исключены.",
+        "utility_falsifier": "Меньше ли полная стоимость правильных новых таблиц? Независимо заданные преобразования и новые входы; считать примеры, обучение, поиск, исправления и сопровождение. Краткий native pipeline или дорогие примеры дают reuse.",
+        "boundary": "Data authoring, не автоматическое согласование смысла. Overlap 084/094/100/114; один пример не гарантирует качество."
+      },
+      "source_card_file": "evidence/161-program-data-methods-sol.json",
+      "record_role": "primary_method"
+    },
+    {
+      "id": "M161-WAIT-LEARNING",
+      "title": "Использовать подходящие паузы для практики, не разрушая основную работу",
+      "primary": {
+        "url": "https://people.csail.mit.edu/ccai/publications/Cai_WaitSuite.pdf",
+        "title": "WaitSuite: Productive Use of Diverse Waiting Moments",
+        "date": "TOCHI24(1),Article7,March2017;DOI10.1145/3044534.",
+        "read_scope": "Header/introduction0–75; WifiLearner549–559; fieldparticipants919–932; Wifiresults1056–1078.",
+        "method": "Приложения обнаруживают разные виды ожидания и предлагают добровольное короткое vocabulary exercise в текущем интерфейсе. Например, Wi-Fi connection state вызывает prompt рядом с icon; игнорирование не блокирует работу. Механизм зависит от длительности паузы, цены доступа и competing demands.",
+        "evidence": "Двухнедельное fieldstudy25universitystudents/staff; выбранные Wifiрезультаты показывают17.5%engagement и доступ к упражнению7.3s противwait6.8s. Это конкретный отрицательный boundary, не универсальный learninggain. Другие feasibility/learningsections полностью не прочитаны."
+      },
+      "recipient_job": "A159-PERSONAL-ENGINEERING-LEARNING: специалист хочет сохранять практику при плотном рабочем дне и затем самостоятельно решить новую задачу.",
+      "authored_transfer": "Предлагать заранее подготовленную короткую практику только в подходящие необязательные паузы инженерной работы, затем возвращать к основной задаче; законченный результат ВКР может быть эмпирическим исследованием условий совместимости, а не новый tutor.",
+      "whole_same_info": "Полный native wait-learning механизм с подходящими exercises плюс Anki/Exercism, обычное планирование и эксперт/наставник. Одинаковые материалы и время; comparator может выбирать вообще не занимать паузу.",
+      "native_enough_nontransfer": "Vocabulary retrieval не engineeringtransfer; build/networkwait не свободное внимание. Если пауза нужна для планирования либо доступ дороже самой паузы, предложение вредно. Обычная отдельная практика может быть полностью достаточна.",
+      "utility_full_cost": "Проверять независимую новую инженерную задачу и восстановление основной деятельности, отдельно retention/engagement. Считать создание exercises, switching/resumption, interruptions и missedwork; completionmicrotask не сама польза.",
+      "overlap_materials": "Known111learning/153schedule/159learning и ожидание083/103, но здесь добровольный secondarytask, не durableagentwait.",
+      "source_card_file": "evidence/161-human-methods-sol.json",
+      "record_role": "primary_method"
+    },
+    {
+      "id": "M161-RECONFIGURABLE-EXPERT-ORGANIZATION",
+      "title": "Довести открытый проект до результата, перестраивая разделение труда",
+      "primary": {
+        "url": "https://hci.stanford.edu/publications/2017/flashorgs/flash-orgs-chi-2017.pdf",
+        "title": "Flash Organizations: Crowdsourcing Complex Work By Structuring Crowds As Organizations",
+        "date": "CHI2017,6–11May2017;DOI10.1145/3025453.3025811.",
+        "read_scope": "Intro81–94; reconfiguration349–363; deployment411–453; example596–609; limitation745–746.",
+        "method": "Foundry задаёт роли/иерархии независимо от конкретных людей, нанимает экспертов и позволяет участникам branch организационный план, предложить изменение задач/ролей и merge после обсуждения. Меняется организация выполнения, а не только порядок фиксированных microtasks.",
+        "evidence": "Три внешних лидера в deployment pursuing product/software/gamegoals; интервью47participants и neutralreviewers объявлены. Enterprisecase менял stack, нанимал expertise и затем сокращал deliverable из-за budget/schedule. Это feasibilityfielddeployment, не доказательство превосходства над полноценной обычной командой."
+      },
+      "recipient_job": "A159-ARCHITECTURAL-DECISIONS: команда должна не только выбрать архитектурную альтернативу, но получить работающую проверку/реализацию выбранного направления с нужной экспертизой.",
+      "authored_transfer": "Вместе с пересмотром архитектурной альтернативы менять состав исследования и deliverable: выделить нужную проверку, назначить/привлечь эксперта, перераспределить работу и завершить проверяемый проект. Это возможная эмпирика/интеграция координации, а не новый ADR или autoarchitect.",
+      "whole_same_info": "Полный Foundry/известный role-basedprocess с проектным руководителем и полноценная команда с issueboard, коммуникацией, staffing и ADR/MADR. Все получают одинаковые факты/бюджет/право менять scope; не сравнение со статичным списоком задач.",
+      "native_enough_nontransfer": "Опытный руководитель с обычными инструментами может полностью выполнить job. Crowdroles не автоматически соответствуют доверенной организации, долгосрочному ownership или агентам; merge плана не техническая correctness и не согласие всех людей.",
+      "utility_full_cost": "Независимо заданные требования к deliverable и экспертная проверка готовой реализации; отдельно coordination/friction. Считать hiring, onboarding, management, rework, сокращение scope и весь труд.",
+      "overlap_materials": "Known155collaboration/113lifecycle/159architecture и collective127/129; отличие — adaptive divisionoflabor до законченного проекта, не approvalledger.",
+      "source_card_file": "evidence/161-human-methods-sol.json",
+      "record_role": "primary_method"
+    }
+  ],
+  "authored_possibilities": [
+    {
+      "id": "H161-SERVICE-RESOURCE-ENGINEERING",
+      "big_job": "160resource management: получить работающий backend с приемлемым SLO и затратами.",
+      "changed_action_output": "Вместо отдельной настройки CPU thresholds команда использует готовый двухуровневый controller и доводит его до собственного service deployment с наблюдаемой полной стоимостью. Итог — пригодная эксплуатационная конфигурация и эмпирический результат, не новое имя контроллера.",
+      "whole_comparator": "Полный Autothrottle, правильно настроенные nativeautoscaling/resourcepolicies и Karpenter160 плюс эксперт с одинаковыми нагрузками, SLO и доступными knobs. Nodecapacity и CPUquota — разные уровни; их совместное применение уже может покрываться готовой системой.",
+      "contribution": "Инженерная интеграция либо эмпирика переноса между workload classes; новое двухуровневое управление не заявлено.",
+      "usefulness": "Независимо заданное service behavior/SLO, полная стоимость настройки/изучения/эксплуатации и нарушения цели. Если native эксперт даёт то же проще, reuse. Не переносить paper savings.",
+      "method_id": "M161-BILEVEL-RESOURCE-CONTROL",
+      "source_card_file": "evidence/161-systems-methods-sol.json",
+      "record_role": "authored_possibility"
+    },
+    {
+      "id": "H161-INCIDENT-INVESTIGATION-ENGINEERING",
+      "big_job": "159incidentwork: довести расследование деградации до обоснованного восстановления.",
+      "changed_action_output": "Команда строит competingservice/resource explanations по полному nativeпроцессу, использует model-based counterfactuals для выбора разрешённого следующего действия и затем проверяет реальное восстановление. Итог — завершённое operationalдействие и independentlychecked service outcome, не ещё summary.",
+      "whole_comparator": "Полный Sage+tracing/actuator и адаптивный SRErunbook/Grafana159 с одинаковыми telemetry, topology, permissions и interventionbudget. Нельзя сравнить модель с одной корреляционной панелью и запретить эксперту менять ресурсы.",
+      "contribution": "Инженерное внедрение либо эмпирика того, когда модель помогает и когда вводит в заблуждение. Само counterfactual-guided recovery уже donorcore; дополнительный механизм не установлен.",
+      "usefulness": "Независимо заданные причины/разрешённые действия в контролируемых задачах, фактический service outcome и полные tracing/training/inference/intervention/triagecosts. Ошибочный resourceaction или преимущество nativeexpert опровергает пользу. Это другая цель, чем непрерывная минимизацияCPU.",
+      "method_id": "M161-COUNTERFACTUAL-PERFORMANCE-DIAGNOSIS",
+      "source_card_file": "evidence/161-systems-methods-sol.json",
+      "record_role": "authored_possibility"
+    },
+    {
+      "job_origin": "B160-LANGUAGE-TOOLCHAIN: сопровождение инструментария предметного языка.",
+      "changed_action_output": "Изменение interpreter и грамматики → редактируемые формальные правила и подключённые проверки/синтез вместо параллельного ручного изменения семантики. Инженерный workflow/эмпирический вопрос, не новый CEGIS.",
+      "whole_comparator": "Полные Synantic + SemGuS + эксперт, либо ручная формализация с теми же interpreter, требованиями, тестами и вычислительным бюджетом.",
+      "utility_falsifier": "Меньше ли полная стоимость правильного изменения инструмента? Нужны независимые требования сверх interpreter. Считать адаптацию, oracle, solver и review; native достаточность или тиражирование ошибок дают reuse/отрицательный вывод.",
+      "boundary": "Самостоятельная ВКР. MLIR-verifier не доказывает семантику; уже сопровождаемые формальные правила могут сделать добавку ненужной.",
+      "id": "H161-LANGUAGE-MAINTENANCE",
+      "method_id": "M161-INTERPRETER-TO-SEMANTICS",
+      "source_card_file": "evidence/161-program-data-methods-sol.json",
+      "record_role": "authored_possibility"
+    },
+    {
+      "job_origin": "B159-DATA-QUALITY-AGREEMENT: подготовить согласованные данные для дальнейшей работы.",
+      "changed_action_output": "Примеры преобразования и требования к идентичности/единице наблюдения → поиск редактируемого pipeline → программа подготовки и данные, проверенные на новых входах. Это известная PBE-линия, не новая общая идея.",
+      "whole_comparator": "Полные AutoPandas/PBE либо pandas/OpenRefine/ETL + эксперт с теми же примерами, данными, требованиями и проверками; Morpheus/Foofah/Sickle не исключены.",
+      "utility_falsifier": "Меньше ли полная стоимость правильных новых таблиц? Независимо заданные преобразования и новые входы; считать примеры, обучение, поиск, исправления и сопровождение. Краткий native pipeline или дорогие примеры дают reuse.",
+      "boundary": "Data authoring, не автоматическое согласование смысла. Overlap 084/094/100/114; один пример не гарантирует качество.",
+      "id": "H161-DATA-PREPARATION",
+      "method_id": "M161-EXAMPLE-TO-DATA-PROGRAM",
+      "source_card_file": "evidence/161-program-data-methods-sol.json",
+      "record_role": "authored_possibility"
+    },
+    {
+      "id": "H161-WAIT-ENGINEERING-PRACTICE",
+      "method_id": "M161-WAIT-LEARNING",
+      "source_card_file": "evidence/161-human-methods-sol.json",
+      "record_role": "authored_possibility",
+      "recipient_job": "A159-PERSONAL-ENGINEERING-LEARNING: специалист хочет сохранять практику при плотном рабочем дне и затем самостоятельно решить новую задачу.",
+      "authored_transfer": "Предлагать заранее подготовленную короткую практику только в подходящие необязательные паузы инженерной работы, затем возвращать к основной задаче; законченный результат ВКР может быть эмпирическим исследованием условий совместимости, а не новый tutor.",
+      "whole_same_info": "Полный native wait-learning механизм с подходящими exercises плюс Anki/Exercism, обычное планирование и эксперт/наставник. Одинаковые материалы и время; comparator может выбирать вообще не занимать паузу.",
+      "native_enough_nontransfer": "Vocabulary retrieval не engineeringtransfer; build/networkwait не свободное внимание. Если пауза нужна для планирования либо доступ дороже самой паузы, предложение вредно. Обычная отдельная практика может быть полностью достаточна.",
+      "utility_full_cost": "Проверять независимую новую инженерную задачу и восстановление основной деятельности, отдельно retention/engagement. Считать создание exercises, switching/resumption, interruptions и missedwork; completionmicrotask не сама польза.",
+      "overlap_materials": "Known111learning/153schedule/159learning и ожидание083/103, но здесь добровольный secondarytask, не durableagentwait."
+    },
+    {
+      "id": "H161-ADAPTIVE-ARCHITECTURE-TEAM",
+      "method_id": "M161-RECONFIGURABLE-EXPERT-ORGANIZATION",
+      "source_card_file": "evidence/161-human-methods-sol.json",
+      "record_role": "authored_possibility",
+      "recipient_job": "A159-ARCHITECTURAL-DECISIONS: команда должна не только выбрать архитектурную альтернативу, но получить работающую проверку/реализацию выбранного направления с нужной экспертизой.",
+      "authored_transfer": "Вместе с пересмотром архитектурной альтернативы менять состав исследования и deliverable: выделить нужную проверку, назначить/привлечь эксперта, перераспределить работу и завершить проверяемый проект. Это возможная эмпирика/интеграция координации, а не новый ADR или autoarchitect.",
+      "whole_same_info": "Полный Foundry/известный role-basedprocess с проектным руководителем и полноценная команда с issueboard, коммуникацией, staffing и ADR/MADR. Все получают одинаковые факты/бюджет/право менять scope; не сравнение со статичным списоком задач.",
+      "native_enough_nontransfer": "Опытный руководитель с обычными инструментами может полностью выполнить job. Crowdroles не автоматически соответствуют доверенной организации, долгосрочному ownership или агентам; merge плана не техническая correctness и не согласие всех людей.",
+      "utility_full_cost": "Независимо заданные требования к deliverable и экспертная проверка готовой реализации; отдельно coordination/friction. Считать hiring, onboarding, management, rework, сокращение scope и весь труд.",
+      "overlap_materials": "Known155collaboration/113lifecycle/159architecture и collective127/129; отличие — adaptive divisionoflabor до законченного проекта, не approvalledger."
+    }
+  ],
+  "root_review": "evidence/161-method-review-root.json",
+  "full_map": "thesis-landscape-155.json",
+  "broad_views": [
+    "breadth-landscape-159.json",
+    "breadth-and-transfers-160.json"
+  ],
+  "count_boundary": "6authorframedapplications of6methods; not6globallynewideas,6newfamilies or6executedstudies. Differentlargejob outcomes retained.",
+  "selected": false,
+  "ranked": false,
+  "own_runtime": false
+}

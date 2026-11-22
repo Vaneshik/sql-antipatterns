@@ -1,0 +1,64 @@
+{
+  "id": "S131-CUSTOM-DATA-COMPACTION",
+  "title": "Обновлять физические файлы таблицы без повторного включения старых данных",
+  "cycle": 131,
+  "read_on": "2026-11-22",
+  "dedup": {
+    "checked": "sources.json, thesis-landscape-130.json и130-original-reconciliation-sol.json: storage/compaction keywords; exact issue URL затем rg по локальным JSON/MD, совпадений нет.",
+    "lineage": "Файловая compaction Delta-таблицы и фиксация замены файлов, а не Rechunker chunk layout, SIEVE cache eviction, PageFlex paging или RESULTDB extraction. Общая область physical data preparation уже известна; не новая область по названию."
+  },
+  "firsthand_task": {
+    "url": "https://github.com/delta-io/delta-rs/issues/4480",
+    "title": "[Feature]: Support committing AddAction and RemoveAction together in Python",
+    "reporter": "lukoou3",
+    "created_at": "2026-05-25T09:54:56Z",
+    "updated_at": "2026-09-16T10:26:32Z",
+    "closed_at": "2026-09-16T10:26:32Z",
+    "state_at_fetch": "closed; state_reason completed",
+    "actual_read_scope": "Полное тело issue через GitHub connector; единственный возвращённый комментарий4831344173, текст take, без технического подтверждения. Linked PR/code/patch не читались.",
+    "actor_action_output": "Автор строит Python-сервис загрузки CSV-логов в Delta. Сам пишет Parquet и регистрирует новые файлы; для собственного compaction/rewrite хочет в одной транзакции добавить новые и исключить заменённые файлы. Нужен пригодный обновлённый dataset, не просто ещё один набор файлов.",
+    "reported_problem": "По описанию автора доступный тогда Python entrypoint принимает AddAction. При простом добавлении compacted файлов старые остаются активны, поэтому читатель получил бы дубликаты. Это объяснение запроса, не наш воспроизведённый дефект.",
+    "reported_alternative": "Автор прямо признаёт встроенный compact пригодным для обычного объединения; его запрос относится к собственному rewrite pipeline. Ручную запись transaction log считает небезопасным обходом обработки транзакций.",
+    "closure_limit": "Закрытие completed и назначение исполнителя не устанавливают текущую API-сигнатуру, принятую правку или проверенную доступность решения. Одно issue не распространённость и не текущий unmet gap."
+  },
+  "ready_workflow": {
+    "url": "https://delta-io.github.io/delta-rs/1.6.4/usage/optimize/small-file-compaction-with-optimize/",
+    "version_scope": "Версионированные официальные docs1.6.4; commit не устанавливался.",
+    "actual_read_scope": "Строки112–119,120–139,209–225,268–351,354–390,424–511,512–568. Python пример/метрики и жизненный цикл файлов; Rust не отдельный API-аудит.",
+    "input_action_output": "Частые append создают мелкие Parquet-файлы. Открыть DeltaTable, выполнить optimize.compact; при необходимости выбрать partition_filters. Документация показывает100 файлов→5 и затем21→1 для одной partition; это авторский пример, не наше измерение. Старые файлы исключаются логически; физическая очистка отдельна и учитывает retention.",
+    "material": "На странице есть генератор учебных наблюдений, append, метрики и transaction-log excerpt. Ссылка на notebook видна, notebook не открыт.",
+    "native_coverage": "Полный готовый путь обычной compaction уже есть. Произвольный пользовательский rewrite/его Python transaction API из этих docs не установлен.",
+    "retention_boundary": "Документация предупреждает против учебного отключения retention в production; такие команды не исполнялись. Физическая очистка может затронуть возможность чтения старых версий."
+  },
+  "possible_thesis_not_source_request": {
+    "job": "Инженерная или эмпирическая работа о сопровождении file-based ingestion: получить физически удобный dataset, не изменив заданное логическое содержание.",
+    "concrete_operation": "Для ограниченного ingestion pipeline различать обычную compaction и действительно нужный custom rewrite, выбирать готовый путь и проверять обновлённый dataset обычным reader. Если custom rewrite нужен, сначала установить поддерживаемую транзакционную операцию; не предлагать обход log.",
+    "own_delta_status": "Нового алгоритма нет. При обычной compaction готовый workflow полностью достаточен. Возможный вклад — интеграция полного процесса или исследование его стоимости/ошибок; независимое основание для нового интерфейса пока отсутствует."
+  },
+  "strong_same_info_native_expert": "Полный delta-rs compact и эксперт с теми же файлами, partition scheme, ingestion/update правилами и reader workload; доступны штатные API и проверка данных. Для custom rewrite comparator получает тот же код и может применить актуальный поддерживаемый transactional writer. Нельзя сравнивать со слепым append новых файлов или запрещать native compaction.",
+  "independent_outcome": "Заранее независимо зафиксировать исходные записи и допустимый rewrite: после compaction тот же bag записей в reader, без потерь/добавленных дубликатов; для custom преобразования отдельно задать ожидаемое изменение. Проверять активный snapshot и не путать его с физическим удалением. Скорость/экономия требуют отдельных измерений на нескольких independently fixed workloads, здесь не измерялись.",
+  "full_costs": "Чтение и запись данных, временные и сохраняемые старые файлы, storage requests, compute/memory, transaction conflicts/retries, координация ingestion/readers, подготовка проверок, эксплуатация/retention, поддержка custom code. Меньше активных файлов не автоматически меньше совокупная стоимость.",
+  "falsifier_native_enough": "Если native compact/готовый writer завершает весь job правильно с теми же фактами дешевле новой интеграции, результат reuse-only. Если улучшение числа файлов сопровождается изменением bag, неудобством reader или неокупаемой записью, полезность не подтверждена.",
+  "project_distance": "Смежная data-engineering ВКР, заметно шире single-query DBeaver analyzer. Нужны работа с файлами/table transactions и reader; текущий Analyzer.Result не таблицы данных. Не требовать новой теории хранения.",
+  "actually_opened_new_urls": [
+    {
+      "url": "https://github.com/delta-io/delta-rs/issues/4480",
+      "scope": "Body + metadata + единственный комментарий через connector."
+    },
+    {
+      "url": "https://delta-io.github.io/delta-rs/1.6.4/usage/optimize/small-file-compaction-with-optimize/",
+      "scope": "Указанные участки официального примера."
+    }
+  ],
+  "failed_open": [
+    {
+      "url": "https://delta-io.github.io/delta-rs/usage/optimize/small-file-compaction-with-optimize/",
+      "result": "404; заменён версионированным URL."
+    }
+  ],
+  "discovery_only": [
+    "GitHub search repo:delta-io/delta-rs is:issue small files optimize вернул4480,4512,4724; тела4512/4724 видны в поиске, дальнейшее чтение/комментарии не использовались как основной case.",
+    "Web search small-file compaction: остальные найденные страницы/API/блоги не открывались и не считаются подтверждением."
+  ],
+  "execution": "Ничего не установлено и не исполнено; не выполнялись storage/API-записи. Только этот JSON."
+}

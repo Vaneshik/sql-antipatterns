@@ -1,0 +1,45 @@
+{
+  "id": "075-PORTFOLIO-ANALYST",
+  "date_utc": "2026-11-22T05:12:56.825383+00:00",
+  "scope": "Синтез существующих056–074; только чтение локальных артефактов. Новых источников, исполнения, выбора победителя и изменений общей карты нет.",
+  "cards": [
+    {
+      "id": "P-POPULATION",
+      "title": "Выбор основания сравнения аналитических данных под вопрос пользователя",
+      "user_outcome": "Аналитик получает и выбирает явно названное сравнение: изменение всей фактической популяции либо изменение в заданной сопоставимой когорте/окне. Исходный RAW и альтернативный COMPARABLE сохраняются отдельно.",
+      "demand_provenance": "063: https://github.com/evidentlyai/evidently/issues/171 — пользователь считал одинаковый исходный dataset достаточным основанием отсутствия drift; принял объяснение сезонного subset/window. Это прямой спрос на интерпретацию основания сравнения, но не запрос/валидация предложенной interaction и не доказанная ошибка SQL.",
+      "concrete_mechanism": "Явный вопрос+две выборки+cohort/window rules→сохранить RAW, создать отдельную пару extraction recipes для выбранной сопоставимой области или оставить фактическую популяцию→native diff/profile и выбранная подписанная recipe. Не выбирать смысл вопроса и не нормализовать когорту молча.",
+      "ready_baseline": "064/070Datafold paired queries/filters/mappings/time inputs и native saved comparisons; Evidently distributions+separate missingness; обычный SQL/GROUP BY и ручной cohort/window/timezone checklist. Все получают одинаковые snapshots, вопрос и определения.",
+      "contribution_classification": {
+        "method": "Новый статистический или причинный метод не установлен; comparison inputs уже готовы.",
+        "engineering": "Interaction сохраняет две recipes и делает выбор области явным. Это локальная адаптация, пока не показано преимущество над native workflow.",
+        "empirical": "Возможный самостоятельный результат — выяснить, когда явный выбор области предотвращает неверную интерпретацию и когда автоматическое выравнивание удаляет интересующее изменение. Нужны реальные задачи, а не ещё один toy count."
+      },
+      "actual_local_execution": "070cohort-witness-result.json: выполнена конечная авторская арифметика. Established20/100 в обоих периодах, новый location80/100: RAWdelta3/10, common-locationdelta0. Подтверждены два разных descriptive task contracts; интерфейс/автовыбор/seasonal adjustment не реализованы, пользовательская польза не измерена.",
+      "current_project_reuse_distance": "Root static scope: AnalyzeHandler26–62,Analyzer42–118,AnalysisView141–156/230–265/309–321 supplies selectedSQL+JDBCschema,original/optimizedplan/tree/rules/properties,beforeafterDiffNode and apply/Undo. Это конкретные reusable pieces; paired snapshots, explicit question/cohort policy и extraction actions — дополнительные необходимые входы, не доказанное глобальное отсутствие модулей. Дистанция средняя–большая, аналитический workflow, не новое antipattern rule.",
+      "minimum_valid_evaluation": "Единица — независимо сформулированный вопрос с допустимой областью, разрешёнными исключениями и paired data. Один и тот же набор фактов для native+manual и новой interaction. Главный исход — правильная выбранная recipe/популяция; отдельно время/усилия, abstention и факт успешного выполнения. Oracle задаётся вопросом владельца задачи, не drift-флагом.",
+      "falsifier_and_gaps": "Если native saved comparison+checklist даёт те же choices столь же удобно, отдельный метод не нужен. Нет независимых реальных пар вопросов/выборок, готовых критериев acceptance, разрешённого доступа и доказательства слабости baseline. RAW/COMPARABLE не устанавливают причину или intervention effect.",
+      "reject_reason": "Исходная трудность может полностью решаться корректной постановкой вопроса и существующими фильтрами; ещё одна панель не оправдывает ВКР."
+    },
+    {
+      "id": "P-DOWNSTREAM-QUALITY",
+      "title": "Проверка качества цепочки «документы → записи → аналитический агрегат»",
+      "user_outcome": "Автор аналитики выбирает вариант обработки по выполнению полного требования к записям и итоговому агрегату, не принимая поддержку отдельных строк или совпавший count за правильность всей таблицы.",
+      "demand_provenance": "072MOAR описывает реальные задачи авторских пользователей, но public workloads — похожие substitutes; это method-paper grounding, не наш прямой firsthand request на SQL-consumer interaction.073учебная extraction configuration — документационный пример, не reported application bug.074полностью авторский neutral registration contract.",
+      "concrete_mechanism": "Явные record identity/status labels+downstream requirement+фиксированные варианты pipeline→оценить конечные identity set, неподдержанные assertions, пропуски/дубликаты и агрегат, отдельно от proxy/cost→выбор допустимого результата с сохранением source evidence. Никакого inferred intent или автоматической замены SQL.",
+      "ready_baseline": "MOAR уже оценивает whole pipelines и предлагает empirical cost/quality alternatives. Для малого набора сильнее дешёвая fixed complete-pipeline enumeration плюс тот же независимый evaluator/manual inspection. Одинаковые labels, документы, варианты, модели и budget; нельзя лишать baseline разметки.",
+      "contribution_classification": {
+        "method": "Whole-pipeline evaluation/search уже donor capability; новый optimizer, evaluator или гарантия не представлены.",
+        "engineering": "Привязать проверку identity/status и выбранного downstream aggregate к source records. Простые set/count checks уже доступны.",
+        "empirical": "Возможный вклад — на независимых задачах установить, какие extraction-quality proxies меняют выбор корректного аналитического pipeline, и сравнить конечную task evaluation с этими proxies. Сам факт несовпадения proxy и задачи давно не новый алгоритм."
+      },
+      "actual_local_execution": "074data-result.json: standardlib checker на3авторских документах/4фиксированных candidate outputs. AиC имеют proxy3 против2у корректногоB, но ошибочный aggregate; Dимеет count2, но неверный identityset. Все frozen expectations совпали. Это конечная арифметика, не MOAR evaluator/model/pipeline execution, не реальный bug/search gain/utility.",
+      "artifact_readiness": "073repo pinned63c49b96…: tutorial config/evaluator/MITsoftware действительно прочитаны; tutorial substringcount не независимые labels. Root073Drive inventory видит6pipelineYAML metadata и папкиdata/searchlogs, содержимое не прочитано. Поэтому ранний web failure не означает отсутствия public artifacts; task/data/oracle closure и external data terms ещё не закрыты.",
+      "current_project_reuse_distance": "Root static scope confirms selectedSQL/JDBCschema,original/optimizedplan tree/rules/properties,beforeafterDiffNode,apply/Undo reusable editor actions. Document records,identity/status labels,downstream acceptance и actual pipeline outputs — дополнительные необходимые входы. Дистанция большая: upstream data-production quality. Full module absence/support audit не заявлен.",
+      "minimum_valid_evaluation": "Единица — public/разрешённая document-to-table задача с source-authored независимыми labels, identity semantics и downstream acceptance. Фиксировать до outputs; отделять optimization sample от held-out. Главный исход — выбранный pipeline выполняет full task, а не лишь count; отдельно стоимость и coverage. Comparator — native MOAR либо fixed enumeration с теми же facts/budget.",
+      "falsifier_and_gaps": "Если одинаково информированный native evaluator/manual setcheck уже выбирает правильный вариант без дополнительных усилий, остаётся reuse. Нет независимо размеченных downstream tasks, реальных candidate outputs/costs и доказанной слабости baseline; toy contracts их не заменяют.",
+      "reject_reason": "Тема может превратиться в пересказ MOAR или тривиальную проверку set/count; для самостоятельного эмпирического вклада пока нет независимых материалов."
+    }
+  ],
+  "portfolio_boundary": "Разные конечные действия: выбрать отвечающую вопросу популяцию сравнения; выбрать корректную цепочку получения аналитических записей. Это не две версии drift/readiness. Глобальная новизна UNKNOWN; ни одна карточка не объявлена готовой темой или победителем."
+}

@@ -1,0 +1,84 @@
+{
+  "id": "BREADTH-MECHANISM-TRANSFER-036",
+  "at": "2026-11-22T02:19:57.558647+00:00",
+  "inputs": [
+    "evidence/036-query-change-transfer.json",
+    "evidence/036-test-generation-transfer.json",
+    "evidence/036-workload-transfer.json",
+    "evidence/036-debugging-memory-transfer-root.json"
+  ],
+  "grouping": "Overlapping packets/cards and fold/stage variants grouped; five questions, not eight independent wins or mandatory features.",
+  "portfolio": [
+    {
+      "id": "P36-REVIEW",
+      "question": "Как проверять изменение запроса с учётом намерения автора, а не требовать EQ для любой правки?",
+      "own_adaptation": "До/после SQL + объявленное intended change → separate preserved/delta expectations and optional plan-risk evidence → сохранить regression packet или запросить недостающий контекст. SQLMesh change/test и QPR/Workbooks risk cards объединены как один review workflow, не независимые выигрыши.",
+      "source_inputs": [
+        "evidence/036-query-change-transfer.json",
+        "evidence/036-workload-transfer.json"
+      ],
+      "baseline": "Обычный semantic AST diff + intent-aware unit tests + plan diff/parameter table на тех же inputs.",
+      "smallest_observable": "Непреднамеренное изменение найдено без ошибочного объявления intended change багом; полнота fixture/context и лишние проверки отдельно.",
+      "data": "Public SQLMesh SQL/YAML доступен; независимые query-change/intent labels и matched PG plan regressions отсутствуют.",
+      "MVP_fit": "Before/after SQL близок к текущему workflow; произвольные edits, savedfixtures, purpose/parameter context и consumer DAG не реализованы.",
+      "status": "PROVISIONAL_NO_WINNER_NO_RUNTIME"
+    },
+    {
+      "id": "P36-TEST",
+      "question": "Как выбирать небольшое множество тестов, проверяющее разные границы diagnostic, а не повторяющее syntax shape?",
+      "own_adaptation": "Заимствовать semantic/composite coverage SemConT для target recognition, known/unknown prerequisites и observable output/refusal interactions; тесты отбирать по добавленной проверяемой границе.",
+      "source_inputs": [
+        "evidence/036-test-generation-transfer.json"
+      ],
+      "baseline": "Ручная pairwise matrix + branch/AST coverage при равном mutation/test budget.",
+      "smallest_observable": "Новая fault/false-warning boundary при том же бюджете; не просто больше собственных coverage tags.",
+      "data": "Локальные mixed source/admission cases есть; независимый fault set и ожидаемые diagnostic contracts ещё нужны.",
+      "MVP_fit": "Качество самого detector/test suite, без расширения UI/DB scope.",
+      "status": "PROVISIONAL_NO_WINNER_NO_RUNTIME"
+    },
+    {
+      "id": "P36-DEBUG",
+      "question": "Как локализовать неожиданное поведение одним релевантным промежуточным наблюдением?",
+      "own_adaptation": "Diagnostic выбирает stage/auxiliary expression query с сохранением исходного join/scope context; explanation подкрепляется local observed example, а не полным новым debugger. CODD fold и I-Rex stage navigation сведены как варианты одного troubleshooting действия.",
+      "source_inputs": [
+        "evidence/036-test-generation-transfer.json",
+        "evidence/036-debugging-memory-transfer-root.json"
+      ],
+      "baseline": "Ручной intermediate CTE/subexpression query + generic reduction/failing predicate или обычная I-Rex navigation с тем же snapshot/input budget.",
+      "smallest_observable": "Меньше просмотренных stages/data при правильной localization; если oracle/scope eligibility неизвестна, не утверждать equality.",
+      "data": "Некоторые literal fixtures есть; source-block mapping, stable snapshot/identities и actual query-specific probes отсутствуют.",
+      "MVP_fit": "Explain/debugging рядом с DBeaver; нужны данные и source-scope mapping сверх printed Rel tree.",
+      "status": "PROVISIONAL_NO_WINNER_NO_RUNTIME"
+    },
+    {
+      "id": "P36-WORKLOAD",
+      "question": "Как сократить review повторяющихся предупреждений, не потеряв варианты с другим полезным действием?",
+      "own_adaptation": "Показывать representatives с явным variation coverage по rule/schema/types/parameters/plan context; UNKNOWN context не скрывать как одинаковую семью. Wred — источник идеи стоимости reduction, не semantic certificate.",
+      "source_inputs": [
+        "evidence/036-workload-transfer.json"
+      ],
+      "baseline": "Normalized fingerprint/ruleID dedup + обычная известная stratification на тех же параметрах/типах.",
+      "smallest_observable": "Все known action-distinct variants сохранены при меньшем числе review items; items/calls не выдаются за latency/effort.",
+      "data": "Направленные corpus fixtures есть, permissioned sampled workload/частоты/action labels/review cost отсутствуют.",
+      "MVP_fit": "Workload-level scope expansion, не single-query optimization MVP.",
+      "status": "PROVISIONAL_NO_WINNER_NO_RUNTIME"
+    },
+    {
+      "id": "P36-MEMORY",
+      "question": "Как повторно использовать старое исправление без переноса его в неподходящий контекст?",
+      "own_adaptation": "Хранить не только positive fix, но counterexample/refusal condition; activate advice only with task requirement and current applicability evidence. При сходстве без контекста показывать candidate/UNKNOWN, не autorewrite.",
+      "source_inputs": [
+        "evidence/036-debugging-memory-transfer-root.json"
+      ],
+      "baseline": "Fixed rules + retrieval ordinary examples/refusal checklist с тем же schema/probe/retrieval budget.",
+      "smallest_observable": "Меньше false warnings при сохранении полезных advice на held-out contexts; similarity alone не считается truth/intent.",
+      "data": "Сохранённые developer fixes/refusals есть, но не representative repair-memory evaluation; нужны requirements/context labels.",
+      "MVP_fit": "Новая advisory discovery/reuse ветка; memory/LLM/API не требуются для первого небольшого offline сравнения, но не реализованы.",
+      "status": "PROVISIONAL_NO_WINNER_NO_RUNTIME"
+    }
+  ],
+  "scope": "Primary mechanism reading and own adaptations only; no code/runtime/new protocol/benchmarks or main source edits.",
+  "source_vs_hypothesis": "Primary facts remain in read-scope-tagged source artifacts; portfolio entries are own provisional hypotheses.",
+  "novelty": "Global novelty/utility UNKNOWN. Known components are explicit baselines; no automatic rejection of useful project integration and no novelty score.",
+  "next_action": "Compare two or more substantively different directions by data availability/actionability and strongest simple baselines before any deeper implementation; do not default back to035/ABS/NULL."
+}

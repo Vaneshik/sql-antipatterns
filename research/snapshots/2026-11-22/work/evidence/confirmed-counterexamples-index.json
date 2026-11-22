@@ -1,0 +1,109 @@
+{
+  "source_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "scope": "Confirmed actual-JDBC counterexamples through015 and verified isolated mitigation observations through017; not exhaustive; no production fixes.",
+  "findings": [
+    {
+      "id": "R15",
+      "title": "Same basename mixes relation key assumptions",
+      "violated_observation": "row_bag",
+      "evidence": "experiments/008/raw/R15.json",
+      "reports": [
+        "reports/001.md",
+        "reports/003.md",
+        "reports/008.md"
+      ],
+      "query": "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l LEFT JOIN vkr007_15b.items r ON l.id=r.id",
+      "actual_emitted_sql": "SELECT l.id AS item_id\nFROM vkr007_15a.items AS l",
+      "original_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "emitted_rows": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "bag_difference": [
+        {
+          "differences": 1
+        }
+      ],
+      "mitigation_status": "EXP017 paired loader/exporter/worker identity repair verified on six directed actual-JDBC cases: R15 retains DISTINCT while removing JOIN, bag difference0; all six patched outputs preserve bags/full metadata. Both forced worker representations agree; occurrence invariants separately checked. No production installation, concurrent-DDL or global identity guarantee.",
+      "mitigation_evidence": [
+        "evidence/cycle017-R15-runtime-audit.json",
+        "evidence/cycle017-jdbc-runtime-audit.json",
+        "evidence/cycle017-direct-runtime-audit.json",
+        "experiments/017/patch-freeze.json",
+        "corpus/017/corpus.json"
+      ]
+    },
+    {
+      "id": "R16",
+      "title": "Unvalidated NOT NULL treated as trusted nullability",
+      "violated_observation": "row_bag",
+      "evidence": "experiments/008/raw/R16.json",
+      "reports": [
+        "reports/005.md",
+        "reports/006.md",
+        "reports/008.md"
+      ],
+      "query": "SELECT DISTINCT k AS key_value FROM vkr007_16.items",
+      "actual_emitted_sql": "SELECT k AS key_value\nFROM vkr007_16.items",
+      "original_rows": [
+        [
+          null
+        ]
+      ],
+      "emitted_rows": [
+        [
+          null
+        ],
+        [
+          null
+        ]
+      ],
+      "bag_difference": [
+        {
+          "differences": 1
+        }
+      ],
+      "mitigation_status": "006 dual metadata gate preserved results in bounded isolated ablation; not installed."
+    },
+    {
+      "id": "L01",
+      "title": "Removing DISTINCT with total key order and LIMIT changes overflow into success",
+      "violated_observation": "error_inclusive_execution_outcome",
+      "evidence": "experiments/015/captures/L01.json",
+      "reports": [
+        "reports/015.md"
+      ],
+      "query": "SELECT DISTINCT id,ABS(k) AS magnitude FROM vkr015_l01.numbers ORDER BY id LIMIT 1",
+      "actual_emitted_sql": "SELECT id, ABS(k) AS magnitude\nFROM vkr015_l01.numbers\nORDER BY id\nLIMIT 1",
+      "original_sqlstate": "22003",
+      "emitted_rows": [
+        [
+          1,
+          1
+        ]
+      ],
+      "boundary": "Does not disprove relational equivalence restricted to inputs where projection expressions are defined.",
+      "mitigation_status": "EXP016 isolated stock/A/B comparison completed: both guards preserve original22003 on L01/L03; B retains two simple pagination rewrites N05/N06 while A blocks them. No product change or global error-preservation proof.",
+      "mitigation_evidence": [
+        "evidence/cycle016-runtime-audit.json",
+        "experiments/016/A.patch",
+        "experiments/016/B.patch",
+        "corpus/016/corpus.json"
+      ]
+    }
+  ]
+}

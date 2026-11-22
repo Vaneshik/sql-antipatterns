@@ -1,0 +1,236 @@
+{
+  "cycle": 159,
+  "kind": "Broad comparative refresh, not noveltylist or ranking",
+  "cards": [
+    {
+      "id": "SYS159-DISTRIBUTED-WORK",
+      "title": "Надёжная длительная работа между сервисами",
+      "central_problem": "Backend-команда должна довести заказ, обработку файла или onboarding до результата несмотря на перезапуски и недоступность компонентов.",
+      "primary": "https://docs.temporal.io/workflows",
+      "read_scope": "Официальный обзор, строки75–114: definition/execution, resilience, commands/events/history. Moving docs просмотрены22November2026; глубинные guarantees/SDK/versioning guides не читались.",
+      "ready_system": "Temporal: код workflow, исполнение и event history позволяют восстановить состояние оркестрации.",
+      "already_solved": "Durable orchestration/replay готовы. Exactly-once внешних эффектов этим чтением не гарантируется.",
+      "possible_thesis": "Инженерная система законченного бизнес-процесса на готовом durable runtime либо эмпирическая оценка сложности сопровождения таких процессов по сравнению с обычными очередями/worker-реализацией.",
+      "whole_baseline": "Полный Temporal+опытный разработчик с теми же требованиями, системами и возможностью изменить приложение",
+      "utility_question": "Процесс достигает заданного бизнес-результата при допустимых сбоях, а стоимость разработки и поддержки приемлема? Сравнивать полный процесс, не число retry.",
+      "distinction_overlap": "S107-DISTRIBUTED-CONSISTENCY-RECOVERY уже в карте. Итог — выполненная распределённая работа, а не расследование сбоя.",
+      "source_card_file": "evidence/159-systems-landscape-sol.json",
+      "record_role": "refreshed_broad_direction"
+    },
+    {
+      "id": "SYS159-INCIDENT-WORK",
+      "title": "От наблюдаемого сбоя к скоординированному восстановлению сервиса",
+      "central_problem": "Команда должна понять влияние сбоя, привлечь нужных людей, проверить объяснения и восстановить полезную работу сервиса. Дашборд сам по себе эту работу не заканчивает.",
+      "primary": "https://grafana.com/docs/grafana-cloud/observe-and-act/respond-to-incidents/manage-incidents/collaborate/",
+      "read_scope": "Официальные docs, reviewed4March2026; substantive34–55: участников уведомляют через paging, видны response statuses, задачи/status updates связаны с incident. Navigation и linked guides не аудитированы.",
+      "ready_system": "Grafana IRM вместе с observability stack; родственные готовые incident workflows уже известны по075/143.",
+      "already_solved": "Paging, участники, статусы и задачи готовы. Новый журнал не новизна; автоматический root cause не проверен.",
+      "possible_thesis": "Эмпирическая работа о завершении расследования командой либо инженерная интеграция наблюдений и разрешённых operational действий для конкретного класса сервисов.",
+      "whole_baseline": "Полный Grafana IRM/telemetry плюс адаптивный runbook и одинаково информированная команда",
+      "utility_question": "Удаётся ли правильно определить scope и завершить нужное восстановление с меньшими суммарными усилиями и ошибками? Корреляция сигналов не независимый диагноз; настройка telemetry и труд команды учитываются.",
+      "distinction_overlap": "REVISIT S107-INCIDENT-RELIABILITY. Итог — восстановленный сервис и обоснованное действие, не durable execution.",
+      "source_card_file": "evidence/159-systems-landscape-sol.json",
+      "record_role": "refreshed_broad_direction"
+    },
+    {
+      "id": "SYS159-ISOLATED-APPLICATION",
+      "title": "Запуск приложений с ограниченным воздействием на хост",
+      "central_problem": "Платформенный инженер хочет запускать чужой или менее доверенный код, сохраняя нужную функциональность и ограничивая последствия компрометации.",
+      "primary": "https://gvisor.dev/docs/",
+      "read_scope": "Официальный overview83–120: application kernel, OCI/runsc, Docker/Kubernetes integration, отличие от filters/VM и compatibility/syscall costs. Moving docs, build не проверен.",
+      "ready_system": "gVisor/runsc; полноценные VM и native isolation policies остаются подходящими альтернативами.",
+      "already_solved": "Application kernel и sandbox integration готовы; это не автоматическое исправление кода.",
+      "possible_thesis": "Инженерная платформа изолированного выполнения определённого класса backend jobs либо эмпирическое сравнение пригодности полных sandbox/VM вариантов по функциональности, затратам и явно заданной модели угроз.",
+      "whole_baseline": "Полный gVisor или VM/native policy с экспертом, одинаковыми workload/rights/threat assumptions и правом настраивать среду.",
+      "utility_question": "Работают ли необходимые операции и соблюдаются ли объявленные ограничения при приемлемой полной стоимости? Отсутствие известного escape не доказательство абсолютной безопасности; совместимость и syscall overhead имеют цену.",
+      "distinction_overlap": "S108-APPLICATION-SECURITY/140 уже известны. Итог — пригодное изолированное выполнение, не authenticity сборки.",
+      "source_card_file": "evidence/159-systems-landscape-sol.json",
+      "record_role": "refreshed_broad_direction"
+    },
+    {
+      "id": "SYS159-LEGACY-MODERNIZATION",
+      "title": "Перевести действующее приложение на новую технологическую основу",
+      "central_problem": "Разработчики должны изменить старое приложение и его deployment, сохранив нужные пользователям функции. Одного списка устаревших API недостаточно.",
+      "primary": "https://konveyor.io/",
+      "read_scope": "Официальная project overview2–29: Hub inventory/planning, Kantra multilingual static analysis/Kubernetes assets, AI component. Linked posts/recipes/code не читались; footer2025 не publication date всего содержания.",
+      "ready_system": "Konveyor Hub/Kantra; известные OpenRewrite и полный экспертный migration workflow остаются сильными альтернативами.",
+      "already_solved": "Inventory/analysis/planning/transformation tooling готовы. AI не обязателен и не делает ядро новым.",
+      "possible_thesis": "Законченная инженерная миграция выбранного класса приложений или независимая эмпирика стоимости и ошибок полных modernization workflows. Результат — пригодное изменённое приложение, а не ещё набор подсказок.",
+      "whole_baseline": "Полный Konveyor/OpenRewrite+эксперт с одинаковыми source, требованиями и тестами",
+      "utility_question": "Сохранены ли независимо заданные пользовательские функции и завершён ли переход с учётом анализа, изменений, проверок и эксплуатации? Build/test pass отдельно от business intent.",
+      "distinction_overlap": "REVISIT D108-INFRA-2/135. Миграция не отвечает на original LEGACY «зачем старый код и кто владелец».",
+      "source_card_file": "evidence/159-systems-landscape-sol.json",
+      "record_role": "refreshed_broad_direction"
+    },
+    {
+      "id": "A159-RESEARCH-AGENTS",
+      "title": "Исследовательские агенты и создание проверяемых направлений работы",
+      "problem": "Исследователь должен из быстро растущей литературы и данных получить содержательные альтернативы и выбрать, что действительно исследовать, а не только накопить summaries.",
+      "sources": [
+        {
+          "url": "https://research.google/blog/accelerating-scientific-breakthroughs-with-an-ai-co-scientist/",
+          "scope": "100–138:19Feb2025, goal→specializedagents→hypotheses/proposals; feedback/search, tournament/Elo caveat. Официальный researchoverview, не полный повторный paper audit."
+        }
+      ],
+      "known": "AIco-scientist уже генерирует, критикует, ранжирует и развивает гипотезы под цель с feedback человека. Elo — autoevaluation, не independenttruth. Sourceclaims о novel hypotheses не наша доказанная новизна.",
+      "possible_contribution": "ВКР как инженерная адаптация либо эмпирика полного исследовательского цикла: связать несколько альтернатив с доступными данными/выполнимыми проверками и довести выбранную идею до проверяемого результата. Не новый multiagent framework по умолчанию.",
+      "benefit_check": "Полный native researchagent+предметный эксперт и обычный literature/experimentworkflow получают одинаковый вопрос/материалы/бюджет. Проверять полезность и исполнимость направлений, затем независимые результаты; число идей и оценки агента не польза.",
+      "overlap_distance": "Known079/140/152researchideation, G13/G12.",
+      "native_enough": "Готовая система и эксперт могут полностью дать нужный план; reuse/эмпирический отрицательный результат допустимы.",
+      "source_card_file": "evidence/159-ai-landscape-sol.json",
+      "record_role": "refreshed_broad_direction"
+    },
+    {
+      "id": "A159-PERSONAL-ENGINEERING-LEARNING",
+      "title": "Персональное инженерное обучение до самостоятельной работы",
+      "problem": "Программист умеет повторять учебные решения, но должен самостоятельно решать новые инженерные задачи и понимать свои пробелы.",
+      "sources": [
+        {
+          "url": "https://exercism.org/",
+          "scope": "41–71,109–147:practice, inbrowsereditor, automatedanalysis, humanmentoring. Currentofficialoverview, не efficacytrial."
+        }
+      ],
+      "known": "Exercism уже сочетает упражнения, автоматический анализ и человеческое наставничество; существует полноценная альтернатива AI-onlytutor. Marketingeffectiveness не independentlearningevidence.",
+      "possible_contribution": "Эмпирическая ВКР о переносе из практики в самостоятельный минипроект либо корпус/инженерный комплект переходных задач. Персонализация может выбирать следующую практику по ошибкам, но необязательна и не является сама по себе новым методом.",
+      "benefit_check": "Сравнить полные Exercism+ментор/обычную практику при одинаковых времени и доступе к помощи по самостоятельной новой задаче и delayedunderstanding.",
+      "overlap_distance": "KnownG01/109/111/135learning,153schedule.",
+      "native_enough": "Если готовая практика+mentor даёт перенос, новый tutor не нужен.",
+      "source_card_file": "evidence/159-ai-landscape-sol.json",
+      "record_role": "refreshed_broad_direction"
+    },
+    {
+      "id": "A159-ARCHITECTURAL-DECISIONS",
+      "title": "Поддержка архитектурного выбора и последующей проверки последствий",
+      "problem": "Команда выбирает архитектуру под противоречащие требования и должна сохранить причины/ограничения, а затем понять, соответствует ли реализация решению.",
+      "sources": [
+        {
+          "url": "https://adr.github.io/",
+          "scope": "13–20:decision/rationale/tradeoffs и knowledge management."
+        },
+        {
+          "url": "https://adr.github.io/madr/",
+          "scope": "32–35,67–93,145–195:example,options/drivers/consequences/confirmation; release4.0.0dated17Sep2024, currentdevelopmenttemplate отличается."
+        }
+      ],
+      "known": "ADR/MADR уже фиксируют problem/options/outcome/consequences и предусматривают confirmation, включая review/tests. Простая карточка выбора и проверка implementation не новая идея.",
+      "possible_contribution": "Инженерная среда или эмпирическое исследование полного выбора: от альтернатив и измеримых требований через малые архитектурные пробы до решения/изменения системы. Собственный вклад может быть corpus/comparison затрат, не алгоритм или ещё ledger.",
+      "benefit_check": "Полный ADR/MADR+архитектор, обычные prototypes/tests и те же facts/options. Независимые требования и дальнейшая taskimplementation позволяют проверить решение/стоимость; consensus и заполненный ADR не qualityoracle.",
+      "overlap_distance": "KnownG16requirements/146KAOS/148crossservice и100policy; здесь completedoutput — обоснованное designchoice с проверкой последствий. StandaloneSEилирядомспроектом.",
+      "native_enough": "Для обычного решения ADR+эксперт+проверка полностью достаточно.",
+      "source_card_file": "evidence/159-ai-landscape-sol.json",
+      "record_role": "refreshed_broad_direction"
+    },
+    {
+      "id": "A159-PERSONAL-INFORMATION-FLOW",
+      "title": "Управление личным потоком информации до полезного чтения и применения",
+      "problem": "Человек получает articles/PDF/newsletters и сохраняет больше, чем успевает прочесть; нужен управляемый выбор внимания и возможность использовать прочитанное позже. Это авторская широкая постановка, не firsthandcomplaint.",
+      "sources": [
+        {
+          "url": "https://docs.readwise.io/reader/docs/faqs",
+          "scope": "43–59:crossplatformreader и sync highlights to notes."
+        }
+      ],
+      "known": "Reader объединяет чтение/организацию и перенос highlights в заметки. Наличие sync не означает понимания, полезного выбора или сохранения всего контекста.",
+      "possible_contribution": "StandaloneHCI/эмпирика рабочего дня чтения: сочетать личные цели с явным откладыванием/отказом и последующим использованием выбранного материала. Артефактом может быть исследование стратегий/корпус задач, а не новый рекомендатель или AI-summary.",
+      "benefit_check": "Полный native Reader+поиск/заметки/обычные привычки при одинаковом потоке и времени. Проверять выполненную содержательную задачу позже и затраты переключения/организации; число сохранённых/highlights не польза.",
+      "overlap_distance": "Known152notes/discovery,067resumption,G09/G04. Отличие — управление текущим вниманием, не новый researchagent/обучение/архитектурный выбор. Далеко отSQL.",
+      "native_enough": "Reader/обычныйRSS+заметки может полностью решать job.",
+      "source_card_file": "evidence/159-ai-landscape-sol.json",
+      "record_role": "refreshed_broad_direction"
+    },
+    {
+      "id": "B159-DATA-QUALITY-AGREEMENT",
+      "title": "Качество и согласование данных",
+      "big_problem": "Команда должна получить пригодные для совместного использования данные из неоднородных источников: согласовать единицы, значения, ключи и допустимые ошибки, затем поддерживать эти условия при обновлениях.",
+      "whole_ready": "Known155 OpenRefine/ETL/dbt+эксперт согласуют данные; GXCore уже даёт sources/batches→Expectations/Suites→Validation/Checkpoint→Actions/DataDocs. Это проверка заданных условий, не автоматическое согласование business meaning.",
+      "potential_thesis_and_use": "Инженерный продукт согласования datasets, поддерживаемые контракты или эмпирика полного труда команды. Польза — пригодные входы анализа и раннее обнаружение нарушений, не ещё одно правило NULL.",
+      "independent_check": "Независимые требования: корректность согласованного dataset/обновлений, ошибки потребителя и полные затраты specification/mapping/validation/review. Comparator — полный native+эксперт с теми же правилами; native достаточен → reuse.",
+      "difference_limits": "Итог — согласованный dataset, не фигура/test report. Passing suite не истинность; identity/events/units требуют сведений. Known155quality/entity/drift, не новая familyGX.",
+      "source_ids": [
+        "S159-1"
+      ],
+      "source_card_file": "evidence/159-data-tools-landscape-sol.json",
+      "record_role": "refreshed_broad_direction"
+    },
+    {
+      "id": "B159-INTERACTIVE-DATA-EXPLORATION",
+      "title": "Интерактивное исследование данных",
+      "big_problem": "Аналитик должен найти содержательное различие, подмножество или следующий вопрос в данных и получить проверяемый анализ, не застревая между кодом, таблицей и графиками.",
+      "whole_ready": "PyGWalker: dataframe/table→notebook UI с filters/facets/сравнениями→saved spec/export Python. Полный notebook/BI/native SQL+эксперт уже решает значительную часть exploration.",
+      "potential_thesis_and_use": "Интерактивный инструмент либо эмпирика завершённого exploration. Польза — обоснованный следующий анализ и воспроизводимый результат; новый chart generator не обязателен.",
+      "independent_check": "Независимые аналитические вопросы/ожидаемые различия: корректные выводы, время, подготовка и проверка против полного same-info native процесса. Красота и число действий не outcome.",
+      "difference_limits": "Итог — исследованный результат, не гарантия качества или SQLlearning. Readme не доказывает correctness выводов/установку. Known155exploration и 158figureauthoring — разный job.",
+      "source_ids": [
+        "S159-2"
+      ],
+      "source_card_file": "evidence/159-data-tools-landscape-sol.json",
+      "record_role": "refreshed_broad_direction"
+    },
+    {
+      "id": "B159-PROGRAM-TESTING-DEBUGGING",
+      "title": "Тестирование и отладка программ",
+      "big_problem": "Разработчик должен обнаружить нарушение нужного поведения, получить пригодный failure и довести изменение до проверенного результата, включая сложные входы и состояние программы.",
+      "whole_ready": "Hypothesis: strategies/given, dependent inputs, filter/assume→pytest/unittest→failing example. Known155/157JQF/Zest и rr+debugger дополняют полный expert workflow; обнаружение и локализация различаются.",
+      "potential_thesis_and_use": "Тестовая система для класса программ, defect/regression materials или эмпирика workflows. Польза — обнаруженные и исправленные нарушения, не coverage ради coverage.",
+      "independent_check": "Независимые свойства: пригодный failure и исправление. Считать generators/oracles, instrumentation, compute, triage и maintenance. Native+эксперт получает те же inputs/reset/specs/budget.",
+      "difference_limits": "Failure не rootcause/уязвимость; неверный assume скрывает bugs, finitepass не proof. Broadtesting нельзя свести к microtest. Known157/155testing, не новая family.",
+      "source_ids": [
+        "S159-3"
+      ],
+      "source_card_file": "evidence/159-data-tools-landscape-sol.json",
+      "record_role": "refreshed_broad_direction"
+    },
+    {
+      "id": "B159-COMPUTATIONAL-WORK-PORTABILITY",
+      "title": "Воспроизводимость и переносимость вычислительной работы",
+      "big_problem": "Коллега должен открыть, выполнить и продолжить вычисление на другой машине или после перерыва: нужны код, данные, окружение и достаточная инструкция, а не один успешно собранный image.",
+      "whole_ready": "Binder-ready content+environment config→BinderHub build→shared interactive link. Пример notebook+environment.yml+README. Полный Binder/repo2docker+project setup/check и эксперт — сильная готовая альтернатива.",
+      "potential_thesis_and_use": "Переносимый computational package либо эмпирика recipient completion. Польза — другой человек выполняет вычисление и заданное изменение. Новый container runner не нужен.",
+      "independent_check": "Независимое вычисление и действие получателя: output и completion против полного same-info native setup+эксперт. Считать data/dependencies, build, storage, retries, документацию.",
+      "difference_limits": "Publicmybinder требует публичный repo без sensitivecredentials. Открытая среда не научная валидность/долговечность; quotas/build не проверены. Known155ReproZip/MARTE/Quarto/handoff, без CDC.",
+      "source_ids": [
+        "S159-4"
+      ],
+      "source_card_file": "evidence/159-data-tools-landscape-sol.json",
+      "record_role": "refreshed_broad_direction"
+    }
+  ],
+  "retained_full_map": "thesis-landscape-155.json",
+  "retained_recent_maps": [
+    "broad-ideas-156.json",
+    "methods-and-artifact-157.json",
+    "contexts-and-ideation-158.json"
+  ],
+  "root_review": "evidence/159-breadth-review-root.json",
+  "not_exhaustive": true,
+  "next_macrospaces": [
+    {
+      "id": "S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+      "reason": "Not a dedicated refreshed159card; originalfull155row retained."
+    },
+    {
+      "id": "L108-STORAGE-INDEX-LAYOUT",
+      "reason": "Not a dedicated refreshed159card; originalfull155row retained."
+    },
+    {
+      "id": "L108-COMPILERS-LANGUAGES-DSL",
+      "reason": "Not a dedicated refreshed159card; originalfull155row retained."
+    },
+    {
+      "id": "L108-STREAM-INCREMENTAL",
+      "reason": "Not a dedicated refreshed159card; originalfull155row retained."
+    },
+    {
+      "id": "S108-NETWORK",
+      "reason": "Not a dedicated refreshed159card; originalfull155row retained."
+    },
+    {
+      "id": "S108-SUPPLY-CHAIN",
+      "reason": "Not a dedicated refreshed159card; originalfull155row retained."
+    }
+  ],
+  "selected": false,
+  "ranked": false,
+  "own_runtime": false,
+  "own_human_benefit": false
+}

@@ -1,0 +1,95 @@
+{
+  "id": "032-JSON-CTE-FIXES",
+  "at": "2026-11-22T01:56:00.715813+00:00",
+  "status": "TWO_EXTERNAL_REPORTED_FIX_CASES_SOURCE_REVIEW_ONLY",
+  "search_bounds": {
+    "maximum_cases": 2,
+    "targeted_web_queries": 3,
+    "query_topics": [
+      "DuckDBjson_eachwrongfixed",
+      "SQLAlchemyJSONBsubscriptupgrade",
+      "DjangoJSONFieldregression"
+    ],
+    "selection": "TwoJSON-relatedcaseswithactualfailurebodyandlinkedimplementation/testdiff, noresamplingintomorecases. CTE/arraycase notaddedmerelytomeetbreadth; noJOIN/ABSguardcases.",
+    "connector": "PreferredGitHubpluginfetch/searchattemptsfailedargumentschema; directofficialGitHubpages/rawpatchfallbackused. APIissuefetchworkedforSQLAlchemythenGitHubAPIratelimited; noalternateproxyused.",
+    "inspected": "SQLAlchemy12778body/activity+actualfixpatch; DuckDB23148bodyand23206PRbody+fullsmallpatch. Searchresultmetadataalonewasnotcountedasevidence."
+  },
+  "cases": [
+    {
+      "id": "FIX32-SQLALCHEMY-JSONB-FUNCTION-SUBSCRIPT",
+      "classification": "ActualreportedORMPostgreSQLcompilerregression causingoperationalSQLsyntaxfailure; NOTapplicationSQLantipatternorlogicalperformancefix.",
+      "sources": {
+        "issue": "https://github.com/sqlalchemy/sqlalchemy/issues/12778",
+        "linked_discussion": "https://github.com/sqlalchemy/sqlalchemy/discussions/12777",
+        "fix_commit": "d37d56c1ad04a8fb99ff8ed70973197907abf631",
+        "fix_url": "https://github.com/sqlalchemy/sqlalchemy/commit/d37d56c1ad04a8fb99ff8ed70973197907abf631",
+        "inspected_patch": {
+          "url": "https://github.com/sqlalchemy/sqlalchemy/commit/d37d56c1ad04a8fb99ff8ed70973197907abf631.patch",
+          "bytes": 4621,
+          "sha256": "74410498396eb40ccb70d73acdb2d8e47659fd9d716e7fb8655d033a5027ba4d",
+          "read": "Fullsmallpatchread; implementationandtesthunksinspected; fullpatchnotcopiedintoevidence."
+        },
+        "read_scope": "IssuebodyliteralPGtranscriptsandHelloJSONBmodel/compilerreproducer; activityfixlinks; functions.pyself_groupandpostgresqltest_compiler.pynewtesthunks."
+      },
+      "reported_failure": "Upgrade2.0.41→2.0.42changedJSONBfunctionsubscriptingrendering; unparenthesizedfunctioncallfollowedby[]producedPostgreSQLsyntaxerror at bracket. ReportcontainsliteralJSONarrayinputandtwoexpectedvalues.",
+      "intended_shape": "ExpandtwoJSONobjectsandextracttheirkeyvalues; successreturnsJSONvalue1/value2, notanaggregation/multiplicitychange.",
+      "minimal_reported_expression": "jsonb_array_elements(...)[key] versus (jsonb_array_elements(...))[key]; ellipses here indicate shape, notexecutableSQL.",
+      "actual_fix": "FunctionElement.self_group acceptsgetitemandjson_getitem_op; thefunctionexpressionisgroupedbeforePostgreSQLJSONBsubscriptcompilation. Thisiscompilerprecedence/groupingrepair, notmanualrewriteofusersquery.",
+      "linked_test": "test/dialect/postgresql/test_compiler.py::test_jsonb_functions_use_parentheses_with_subscripting addscompileassertionsforfunctionandnestedfunction/JSONBcolumnarguments. FixturesincludeatablewithIntegerid/JSONBx. Testexpectsparenthesizedfunctionresultbeforebrackets.",
+      "evidence_level": "AuthorreportedPGfailure/output andmaintainerfix/testdiffread; no localcompilationorPGexecution. Issueclosedascompletedinfix; later2026groupingchangesexist, sohistoricalfixdoesnotproveallcurrentformscovered.",
+      "closure_gaps": [
+        "Compilerfixtureisavailablebutnotexecuted; exactreportPGserverversionnotestablishedbeyondPG14+newsyntaxcontext.",
+        "Literalservertranscriptneedsnotabledataset; ORMversion/dialectsetupmustbepinnedforanyfuturecompilationcheck.",
+        "Noindependentfullapplicationtrace/performanceoutcome."
+      ],
+      "practical_diagnostic_idea": "Detectversion-specificgeneratedSQLsyntaxcompatibility andpointtoupstreamcompilerupgrade/workaround ratherthansuggestasqlantipatternfix. Reusecanonicalcompiletestsascompatibilityevidence; no noveltyclaim.",
+      "strong_baseline": "NativeSQLAlchemycompilerregressiontests andPGparsererror; astaticpatternwarningaloneadds little unlessitidentifyversion/sourceactionbeforefailure."
+    },
+    {
+      "id": "FIX32-DUCKDB-JSON-PATH-ROUNDTRIP",
+      "classification": "Actualreported/reproducedDBMSJSONfunctionwrong-outputbug; NOTapplicationmisuse. JSONpathconstructionfailedforobjectkeycontainingdot.",
+      "sources": {
+        "issue": "https://github.com/duckdb/duckdb/issues/23148",
+        "pull_request": "https://github.com/duckdb/duckdb/pull/23206",
+        "fix_commit": "5087a00386e36cfbe6abf9f19df00e5383f847c9",
+        "fix_url": "https://github.com/duckdb/duckdb/commit/5087a00386e36cfbe6abf9f19df00e5383f847c9",
+        "inspected_patch": {
+          "url": "https://github.com/duckdb/duckdb/pull/23206.patch",
+          "bytes": 6899,
+          "sha256": "68101b7f7ddb3af2cfafd1e9f30431eccb0cb69a70b2bbc5f202fb3877c10c10",
+          "read": "Fullsmallpatchread; implementationandtesthunksinspected; fullpatchnotcopiedintoevidence."
+        },
+        "read_scope": "IssueWhatHappens/reproducer/expected-vsactualtable, reproducedlabel/closedPRlink; PRdescription; AddRow/AddRecursionNodechanges andnew107linetestfile."
+      },
+      "reported_failure": "ForJSONobjectwithliteralkeya.b, json_each/json_tree fullkeywas$.a.b; feedingitbacktojson_extractreturnedSQLNULLinsteadof1. Directquotedpathfound1. Reportversiond7b51fb; LinuxCLIcontext.",
+      "intended_shape": "EachgeneratedfullkeyshouldidentifythesameoriginalJSONvalue, includingnestedobject/arraypositions; thisispathroundtripcontract.",
+      "small_literal_test": "SELECT json_extract('{\"a.b\": 1}', fullkey) FROM json_each('{\"a.b\": 1}')",
+      "external_expected_result": 1,
+      "actual_fix": "Addsoneobject-keypathbuilderthatquotes/escapesspecialkeys; usesitforfullkeyandrecursionprefix. Newtestscoverdots,spaces,quotes,backslashes,nestingandpatharguments.",
+      "linked_test": "test/sql/json/table/json_table_in_out_fullkey_quoting.test; firstsimplecaseandroundtripassertionshavefullyliteralJSONinputs/expectedoutputs. Testsalsorecordpreexistingunsupportedemptyquotedkey/literalwildcardroundtriplimits ratherthanclaimallpathsfixed.",
+      "evidence_level": "Issuebodywrongoutput+maintainerreproducedlabel+mergedPRwithactualimplementationandSQLLogicTestdiff. Externalreport/testexpectation, notlocallyverifiedbehavior.",
+      "closure_gaps": [
+        "Self-containedliteraltestclosureavailable(requirejsonextension), butold/newengineswerenotbuilt/executed.",
+        "Noapplicationquery/intentdataset; thisisanenginebugreproducer.",
+        "PRteststhemselvesexcludesomepathcases; donotgeneralizeroundtripguaranteetounsupportedkeys."
+      ],
+      "practical_diagnostic_idea": "Useversion-sensitiveJSONpathroundtripchecks/reproducerlinks forsupportdiagnosis, orvalidateproducer→consumerAPIcompatibility inrobustnesstests. Do notrewriteauserliteralkeyasnestedpath.",
+      "strong_baseline": "Upstreamfix/regressiontestandnativeJSONpathparser. GenericSQLrewriterwouldmisclassifyenginebugifittreatsNULLoutputasuserantipattern."
+    }
+  ],
+  "portfolio_result": {
+    "cases": 2,
+    "actual_reported_wrong_output_cases": 1,
+    "actual_reported_operational_failure_cases": 1,
+    "application_SQL_misuse_cases": 0,
+    "compiler_regression_cases": 1,
+    "DBMS_bug_cases": 1,
+    "local_runtime_runs": 0,
+    "limits": "Twoexternallylabeledfaults improveconcretebreadthbeyondlegaldocumentationexamples,butnotestimatebugprevalenceorproveprojectneedsnewrules."
+  },
+  "boundaries": [
+    "NoSQL/parser/ORM/Analyzer/solver/runtime/protocol/benchmark.",
+    "NoJOIN/ABSguardcaseornewbefore-afterequivalenceinvented.",
+    "Onlyevidence/032-json-cte-fixes.jsoncreated; main/state/source/reportuntouched."
+  ]
+}

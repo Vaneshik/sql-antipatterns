@@ -1,0 +1,72 @@
+{
+  "id": "B151-REPLAY-AND-RACE-INSTRUMENTATION",
+  "title": "Две работы с многопоточным runtime: исследовать записанное исполнение и сделать поиск гонок практически выполнимым",
+  "cycle": 151,
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "R151-REVERSE-EXECUTION-INVESTIGATION",
+      "title": "Вернуться к событиям, которые привели к наблюдённому сбою",
+      "actor_job": "Разработчик runtime/backend захватывает трудновоспроизводимое исполнение и локализует происхождение неверного состояния. Законченный результат — replayable trace и проверенный разбор конкретного сбоя; запись сама по себе не установление причины и не repair.",
+      "input_action_output": "Поддержанное приложение, сценарий и recording environment → rr записывает nondeterminism, разработчик повторяет исполнение и исследует его назад с debugger/watchpoints → воспроизводимое наблюдённое исполнение и локализованные события/изменения состояния. Не систематический перебор всех schedules.",
+      "primary": {
+        "url": "https://arxiv.org/html/1705.05937v1",
+        "title": "Engineering Record And Replay For Deployability: Extended Technical Report",
+        "date": "Май2017, version1 extended technical report; не новая публикация2026.",
+        "read_scope": "Design2.1/2.2 lines118–122; Results4.1–4.2 lines285–303; system-call interception retrospective281–283.",
+        "method_evaluation": "Граница записи user/kernel, syscall inputs и asynchronous timing; один исполняющийся thread устраняет parallel data races как nondeterminism, сохраняя некоторые interleaving bugs. Weak-memory bugs не наблюдаются этим способом. Оценка включает cp/make/JS/Firefox/Samba; workloads подогнаны под RAM и примерно30seconds, старая Skylake/Fedora platform. Значительный parallel make overhead виден в таблице; low overhead не универсальный вывод."
+      },
+      "whole_ready": {
+        "url": "https://github.com/rr-debugger/rr",
+        "read_scope": "README description210–211 и ссылки на technicaloverview/install; linked guides не открывались.",
+        "coverage": "Готовое recording/replay process/thread trees и reverse execution через gdb/watchpoints. Текущая complete setup matrix этим коротким README не проверена.",
+        "same_info_expert": "Полный rr+gdb и опытный разработчик с теми же исходниками/symbols/inputs и наблюдённым failure; обычные logs/tests и возможность повторно записывать. Не сравнение с forward-only printf как единственной альтернативой."
+      },
+      "possible_thesis": "Инженерный workflow захвата и разборов собственных backend test failures либо эмпирическое исследование пригодности record/replay для разных runtime jobs. Borrow — менять направление исследования уже захваченного исполнения. Простое добавление истории или reverse buttons уже готовое; отдельная методическая новизна не установлена.",
+      "independent_outcome": "Независимо задать failure symptom и проверяемое происхождение состояния в controlled tasks; отдельно оценивать trace replayability, локализацию и корректность последующего изменения. Знание автора planted bug не передавать только одному условию. Replay согласуется с recording, но не доказывает intended behavior.",
+      "cost_falsifier": "Считать hardware/kernel compatibility, recording overhead и влияние serial scheduling, storage/sensitive trace review, symbols, повторные captures и труд расследования. Если native эксперт уже завершает job дешевле/так же, reuse достаточно. Если recording устраняет нужный symptom либо workload требует неподдержанного weak-memory behavior, nontransfer.",
+      "limits_overlap": "Соседство старых repro/investigation075–077 явно; не новая family по rr brand. Отличие от RETRO — не удаление плохой истории и selective repair; от Coyote — не schedule exploration. SQL не обязателен, самостоятельная systems/debugging тема. Working build/license/currentplatform audit отсутствуют."
+    },
+    {
+      "id": "R151-SELECTIVE-RACE-INSTRUMENTATION",
+      "title": "Проверить многопоточную программу на гонки при меньшей стоимости инструментирования",
+      "actor_job": "Инженер compiler/testing хочет запускать динамическую проверку гонок на существенных приложениях, сохраняя оговорённую способность детектора и пригодные reports. Результат — инструментированная сборка и результаты проверки, а не просто меньший binary или отсутствие warnings.",
+      "input_action_output": "Программа/LLVM representation, известная synchronization semantics и TSan pipeline → статические analyses убирают доказанно ненужные либо избыточные access checks → проверяемая сборка с меньшей runtime instrumentation. Обнаруженные reports затем разбирает разработчик; автоматически безопасный repair не обещается.",
+      "primary": {
+        "url": "https://arxiv.org/html/2512.05555v1",
+        "title": "Compiling Away the Overhead of Race Detection",
+        "date": "arXiv2512.05555v1,05December2025; в прочитанномscope publicationvenue не установлен.",
+        "read_scope": "Metadata50; §4.1 lines322–330; post-dominance conditions551–581; §7.1 lines601–604; evaluation683–708.",
+        "method_evaluation": "Single-threaded context исключает доступы до создания threads; дальнейшие passes используют ownership/escape и constrained redundancy reasoning. Post-dominance elimination требует конкретной общей location, ограничений на synchronization/calls/loops. Benchmarks включают Memcached/Redis/FFmpeg/MySQL/SQLite/Chromium. Dynamic profiling counts дляChromium не собраны из-за watchdog/timeouts; AllOpt не всегда улучшает отдельный pass. Это source performance, не наша экономия; формальные предпосылки не blanket guarantee произвольного compiler pipeline."
+      },
+      "whole_ready": {
+        "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+        "read_scope": "Official movingdocs supportedplatforms162–179, tiny-race usage180–197; ignorelist265–267 и limitations276–293.",
+        "coverage": "Готовый compile/link с fsanitize=thread, debug symbols и race reports. Неинструментированные modules/ignorelist могут ухудшать detection и stacks; runtime не предназначен для productionsecurity. Документированы memory/link/platform ограничения.",
+        "same_info_expert": "Полный stockTSan, подходящие supported runtime options и compiler flags, повторные тесты и эксперт с теми же кодом/workload/known race oracle. Дополнительно полный авторский optimized pipeline если доступен; не искусственное отключение всей проверки как baseline. Native ready detector уже решает основную задачу."
+      },
+      "possible_thesis": "Инженерная интеграция и эмпирическое исследование того, какие проверки реально становятся выполнимы при оптимизированной instrumentation, включая полноту/детальность reports и full build cost. Core analyses уже даны paper; алгоритм повторно не объявлять своим. Без author artifact availability нельзя обещать готовый drop-in compiler.",
+      "independent_outcome": "Независимо заданные known race sites и race-free controls при явно заданной memory/synchronization модели; одинаковые workloads/inputs для full и optimized detector. Отдельно наличие race detection и точность локализации: сохранение хотя бы одной гонки не обязательно сохранение всех source locations. Отсутствие предупреждений на конечных запусках не race freedom.",
+      "cost_falsifier": "Compile/analysis time и RAM, instrumentation/runtime overhead, tested schedule coverage, report triage, dependencies и поддержка toolchain. Если снижение checks не улучшает полный job либо теряет independently expected report capability, гипотеза пользы не подтверждается. Native stockTSan может быть полностью достаточен для небольшого сервиса.",
+      "limits_overlap": "Это instrumentation selection, не очередной fuzzer/scheduler, не automatic repair и не recovery/Coz. Соседство program analysis115/116 признаётся. Значительная compiler/testing reframe от текущего single-query SQL Analyzer; transfer SQLproof lifetime не заявлен. Artifact/build availability в данномцикле не аудитировались."
+    }
+  ],
+  "actual_read_urls": [
+    "https://arxiv.org/html/1705.05937v1",
+    "https://github.com/rr-debugger/rr",
+    "https://arxiv.org/html/2512.05555v1",
+    "https://clang.llvm.org/docs/ThreadSanitizer.html"
+  ],
+  "discovery_only": [
+    "Историческая ThreadSanitizer2009 публикация/Googlepdf и rr2016paper найдены поиском, не использованы как дополнительные substantive readings."
+  ],
+  "dedup": "150current original-goals карта и knownCoyote/fuzzing/RETRO/recovery/Coz boundaries сохранены. Exact-name URL/title rg по local evidence не дал совпадений; отсутствие полного global audit явно. Новое имя не основание новизны.",
+  "execution": {
+    "runtime": false,
+    "installation": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "own_performance_measured": false,
+    "new_algorithm_claim": false
+  }
+}

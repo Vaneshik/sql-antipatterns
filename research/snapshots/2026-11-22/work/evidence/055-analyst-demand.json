@@ -1,0 +1,58 @@
+{
+  "id": "055-ANALYST-DEMAND",
+  "date_utc": "2026-11-22T03:50:28.058516+00:00",
+  "scope": "Exactly two distinct analytical task requests; bodies and bounded comments only, one official mechanism/card; no commits/patches/fixtures followed.",
+  "prior_url_check": "rg exact Metabase35551 and Superset37667 URLs in evidence/reports before opening: no hits. No global uniqueness inference.",
+  "cards": [
+    {
+      "task_output": "A period-comparison metric with explicit reference period",
+      "firsthand": {
+        "url": "https://github.com/metabase/metabase/issues/35551",
+        "title": "Support arbitrary date comparison",
+        "read_scope": "Entire issue body with acceptance criteria; live API comments0, no linkedPR opened",
+        "request_type": "First-party product feature request/specification; not an independently sampled end-user interview or a reproduced bug.",
+        "actual_complaint": "Historical trend charts could compare only adjacent periods; requester asks for an arbitrary period offset and distinction from previous available value for irregular series.",
+        "status": "Live API closed/completed2023-12-22; issue milestone0.49. Status alone not runtime proof.",
+        "no_added_interpretation": "Does not report data corruption, identify incorrect business intent or request causal anomaly attribution."
+      },
+      "existing_mechanism": {
+        "url": "https://www.metabase.com/docs/latest/questions/visualizations/trend",
+        "version_scope": "Docs pagev65",
+        "read_scope": "Trend145–164",
+        "verified": "Time-grouped scalar with comparison to previous period/value, custom target or another aggregate column; supports multiple comparisons.",
+        "limit": "Current docs excerpt does not explicitly enumerate arbitrary X-period offsets; do not infer full implementation parity from closed issue."
+      },
+      "own_interpretation": "Reference-period identity is part of what makes an analytical comparison understandable; SQL validity alone cannot choose it.",
+      "baseline": "Use native Trend comparison options or explicitly compute desired comparison values in SQL, naming the compared period.",
+      "remaining": "Reuse first. Optional editor explanation could expose exact reference period/cohort beside a selected calculation, but no present unmet tool gap demonstrated.",
+      "missing": "Actual affected query/time series and independent intended comparison; no runtime utility evidence.",
+      "overlap": "028/041metric intent and053population change context overlap; this is explicit temporal comparison output, not a new generic contract compiler."
+    },
+    {
+      "task_output": "Navigation to a detailed dashboard carrying the current selection",
+      "firsthand": {
+        "url": "https://github.com/apache/superset/discussions/37667",
+        "title": "Drill to Dashboard Feature",
+        "read_scope": "Entire short body122–126; visible0comments",
+        "request_type": "User-authored Ideas discussion,2026-02-04",
+        "actual_complaint": "Users must recreate filters across dashboards; selecting Italy on a map should open another dashboard scoped to Italy.",
+        "status": "Public Ideas discussion with no replies visible at live read. No accepted patch or present-day absence audit.",
+        "no_added_interpretation": "This is navigation/context-transfer demand, not wrong SQL result or detector failure."
+      },
+      "existing_mechanism": {
+        "url": "https://raw.githubusercontent.com/apache/superset/master/docs/docs/using-superset/exploring-data.mdx",
+        "version_scope": "Moving master documentation, not installed/released version; content changed between tool captures so section anchors preferred over stable line claims.",
+        "read_scope": "Categorical time-series axes; Semantic-view dashboard cross-filtering; Downloading Drill to Detail/Drill By Results",
+        "verified": "Native drills expose underlying rows; cross-filter actions preserve selected category/column context for supported charts.",
+        "limit": "These within-dashboard/drill mechanisms do not by themselves verify the requested navigation to another dashboard. No exhaustive link/navigation feature audit."
+      },
+      "own_interpretation": "A portable context handoff must identify source/target fields and show rejected or unavailable mappings, rather than copy a displayed label blindly.",
+      "baseline": "Existing native drill/cross-filter controls plus manually applying the target dashboard filters; configured navigation links where supported must be checked before proposing code.",
+      "remaining": "Hypothesis: previewing the transferred context and unmapped filters could reduce silent context loss. Unproven; no new navigation algorithm claimed.",
+      "missing": "Two actual dashboards, authoritative dimension mapping, permissions and current feature configuration; no evaluation packet.",
+      "overlap": "045context/history and054result exploration overlap at HCI level; this is context-preserving navigation, not MMR sampling or Shapley attribution."
+    }
+  ],
+  "comparison": "Different outputs: a comparison value/reference label versus an interaction that carries selection to another view. Requests establish concrete demand, not population frequency or proof that a new DBeaver feature is needed.",
+  "novelty": "UNKNOWN; native reuse/manual baselines strong. No implementation/experiments/selection of winner."
+}

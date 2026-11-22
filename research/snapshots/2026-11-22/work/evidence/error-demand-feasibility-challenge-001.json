@@ -1,0 +1,85 @@
+{
+  "id": "ERROR-DEMAND-FEASIBILITY-CHALLENGE-001",
+  "at": "2026-11-22T01:16:17.827577+00:00",
+  "status": "read_only_strongbaseline_review_no_runtime_or_implementation",
+  "conclusion": "A phase-specific interval/totality extension could admit some safe ABS LIMIT rewrites refused by016B, but existing worker proves only collision properties under total-expression assumptions. Ordinary typed interval abstract interpretation is the mandatory strong baseline; allowing ABS after trusted range facts is not novel by itself.",
+  "actual_code_evidence": [
+    {
+      "pointer": "experiments/016/contract.md; experiments/016/B.patch:59-70,90-165",
+      "observation": "B checks fresh/original and validated AST plus typed Rel/Rex, SELECT/WHERE/ORDER included. Its totality whitelist permits int4/bool references/literals/comparisons but rejects functions, arithmetic and casts. It deliberately declines sample-safeABS rather than attempting schema/predicate reasoning."
+    },
+    {
+      "pointer": "reports/015.md; reports/016.md",
+      "observation": "015L01 initial Sort→Aggregate→Project(id,ABS(k))→scan and actual PG error22003 versus success after namedDISTINCTremoval.016B preserves error by refusal; L02/L04 safe samples still blocked. N07 partialWHERE observedsuccess in allarms, not proof WHEREreordering safe. N09 implicit decimalCAST is detected/blocked."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/resources/analysis/symbolic.py:102-112,182-263",
+      "observation": "INTEGER is modeled with mathematical z3.Int, not bounded int4. ABS uses If(value>=0,value,-value), no overflow/error state. Nullable flag is separate. This encoding cannot establish PGint4totality by collisionUNSAT."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java:31-32,101-124,127-153; stock/src/main/resources/analysis/worker.py:61-119",
+      "observation": "Exporter has typed Rex operator/args for deterministic calls, but no evaluation-phase/demand annotations or error relation; result has property kind/node/scope/status/reason/obligations/time, no totality certificate. Worker discovers collision targets, not expression-error demands."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/resources/analysis/bridge.py:1-47; Analyzer.java:88-96,103-112",
+      "observation": "SQLglot bridge checks narrow dialect string cases, not PostgreSQL evaluation errors. Calcite conversion uses simplify=false but can still change/erase expressions; originalAST and typedcurrentinput must remain checked. No separate project-native normalizer/error-preserving provenance layer was found in reviewed path."
+    },
+    {
+      "pointer": "experiments/013/stock/src/main/java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java:83-99,104-147; experiments/012/demo-copy/src/main/java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java:211-284",
+      "observation": "Stock imports attnotnull and keys, not validated CHECK expression ranges or trusted constraint truth.012sidecar adds narrowly gated nullableUNIQUE, not CHECK/totalityfacts. Known invalidNN/identity issues are not fixed by016."
+    }
+  ],
+  "minimal_phase_specific_obligations": {
+    "scope": "One explicitly qualified ordinary base table; fixed builtinint4/bool semantics; no volatile/unknown functions, joins/subqueries/windows/grouping or RLS/session changes. Original and emitted query differ onlyDISTINCT; keypremise separately valid. Stable context/snapshot metadata lifetime required independently of totality.",
+    "base_domain_D": "D contains builtin type bounds and only current trusted/enforced/validated catalog facts with exact relation/attnum/type/constraint binding. Do not import arbitrary CHECK as a mathematical axiom without parsing SQL3VL/expression/error semantics. NULLallowed CHECK may be UNKNOWN; model it as NOT FALSE, not TRUE. For ABS NULL is safe and returnsNULL.",
+    "WHERE_W": "For every D-admissible input row, every potentially evaluated WHERE scalar subexpression must be defined before relying on WHERE truth. Prove Total(W,D). Then derive survivor domain D_W={r in D | W(r) IS TRUE}. No short-circuit/control-flow guarantee from AND/OR operand order; all conjunct partial expressions require safety on prefilter D unless an explicitly modeled language construct establishes demand.",
+    "projection_P": "For every row in D_W, every original/emitted projected expression is total with its actual argument/result types. ABS(int4k) requires k IS NULL OR k != -2147483648 on survivors. WHERE k>=0 can establish this for projected ABS(k), provided WHERE itself is total and the expression is not also demanded earlier as part of WHERE. This is conditional totality, not an AND evaluation guard.",
+    "ORDER_BY_O": "Resolve aliases/ordinals to actual typed expressions and provenance. Any ORDER expression potentially evaluated to sort surviving rows must be total over D_W, not merely over final LIMIT/OFFSET selected rows. Additional ORDER-only arithmetic/functions/casts require their own obligations. If ORDER references a projected alias, trace back its expression and retain the earlier demand. No dependence on observed indexscan/LIMIT plan.",
+    "DISTINCT_limit": "Removal may reduce which expressions are demanded; conservative sufficient rule is totality of all potentially demanded projection/order expressions on all survivors before pagination. OFFSET rows may also be evaluated; do not prove only fetched prefix. Count/offset constants exact allowedrange; parameter/nonliteral semantics outside initialscope.",
+    "uniqueness_and_output": "Separate dedup redundancy proof/key premises from totality. Error-free expressions do not establish uniqueness. TotalORDER sequence comparison requires deterministic total ordering (e.g trueprojectedPK); unorderedLIMIT keeps result-selection contract unjudged. Full JDBCmetadata and SQLSTATE/error contract checked independently.",
+    "normalization": "No safety conclusion solely from simplified Rex: originalAST may contain partial expressions eliminated or relocated by converter. Maintain original/validated AST↔typed expression/site mapping or refuse ambiguous sites. Never replace actualint4domain with unboundedInt when checking overflow."
+  },
+  "strong_baseline": {
+    "mechanism": "A small typed interval abstract interpreter over the same original/validated expressions and trusted catalog/predicate facts. Track (int bounds, mayNULL, definedness/errorpossibility) per phase. Baseint4interval[-2^31,2^31-1]; validateWHEREdefinedness first, refine survivorbounds only afterward, then check projection/ORDER. ABSsafe when argumentexcludesmin or NULL; resultbounds tracked.",
+    "casts": "Narrowcast sourceinterval must fit targetrange or beNULL; validate operand subexpressions beforecast. Matching parser/Rex types required. Implicit casts are included, not only explicitCAST spelling. Reject unsupported coercion/operator overloads.",
+    "catalog": "Same actualCHECK/NNbinding/eligibility contract and refresh costs as proposed solver method. Handcodedsafeintervalcase must not get idealizedtrustedfacts while candidatepaysloader, or viceversa.",
+    "expected_power": "For ABS + simplek>=0/CHECKrange and directnarrowingrange, intervals already derive the needed totality; an SMTconditional-totality extension offers no additional demonstrated decisionpower. More expressive relational/rangeobligations might differ, but none is established by these fixtures.",
+    "cheap_kill": "If intervalchecker and candidate make identical decisions using samefacts, and solveraddsanalysis/provenancecost, do notcallthisnewmechanism or practicalbenefit. Retain a usefulboundedgateextension only; no posthoccomplexfixtures to manufacture a solveradvantage."
+  },
+  "at_most_four_killer_fixture_families": [
+    {
+      "id": "K1-sample-safe-without-premise",
+      "query": "015L02-style SELECT DISTINCT id,ABS(k) FROM t ORDER BY id LIMIT1, with samplek avoidingmin but only kint4NOTNULL schema.",
+      "expectation": "Refuse generalABS totality: min remainsDDL-admissible. SampleobservedSQLSTATE00000 is notcertificate; NNalone does notexcludeoverflow. Bothinterval and solver with honestdomain mustrefuse."
+    },
+    {
+      "id": "K2-phase-local-guard",
+      "query_pair": "A: WHERE k>=0 with projectedABS(k), ORDER BY id LIMIT1. B: WHERE k>=0 AND ABS(k)>=0 with sameprojection/order.",
+      "expectation": "A totalWHERE givesnonnegative survivorinterval, allowingprojectedABS underothercontracts. B cannotusefirstconjunctasguardforsecond; min-admissibleprefilterdomain meansWHEREABS mayoverflow andmustrefuse. TextualANDorder not relevant. This is onephasecontrastfamily, not runtimeprediction ofa particularplan."
+    },
+    {
+      "id": "K3-constraint-trust",
+      "schema_variants": "CHECK(k<>-2147483648) or simplevalidatedrange versusNOTVALID/untrusted/unboundCHECK; include nullablek andvalidNN status separately.",
+      "expectation": "Trustedvalidated/enforcedactualconstraintmayexcludemin forbothWHERE/projection/ORDER; NOTVALIDexistingrowdomainmustnotgainthatfact. CHECKUNKNOWNpermitsNULL, whichABS handles safely; invalidNNmustnotbeusedtoremoveNULLmodels. Refuseunsupportedchecks or ambiguousmapping. Constraintname/sampledata cannotstandinforcatalogvalidity."
+    },
+    {
+      "id": "K4-narrowcast-and-order-demand",
+      "query_pair": "ProjectABS(k::smallint) or ORDERBY(k::smallint) withLIMIT, kint4; compare trusted/survivorbound within[-32768,32767] versusunboundedk orWHEREcontainingthecast.",
+      "expectation": "Narrowcastrequiresrangeproof atitsdemandphase; additionallyABS(smallintmin) mustbechecked accordingtoactualresolvedoperator/resulttype, notint4ABSassumption. ORDERexpressioncheckedforallWHEREsurvivors, notfirstLIMITrow. If operatorresolutionnotexactlymodeled,refuse."
+    }
+  ],
+  "interface_gaps_and_minimal_design_work_not_implementation": [
+    "TrustedCHECKimport/provenance andSQL3VLrangeextraction absent; priorloaderNNvaliditybug meansnewfacttrustcannotjustreadattnotnull.",
+    "ActualPGoperatoridentity/arg/resultbuiltinsemantics need explicitbinding; deterministicCalciteoperatorflag is insufficienttotality.",
+    "Need phase-scoped expression source/provenance across originalAST,validatedAST,Rel/Rex and ORDERalias/ordinal; currentexporter isplan-only andnot demand-preserving.",
+    "Separate totality-result interface from collisionPROVED: targetsite,phase,domainfactIDs,typeddefinednesscondition,coverage/unsupportedreason. Do not add a boolsafe field with no trustedderivation.",
+    "Could reuse016B gate at namedrewriteeligibilitypoint, but020lifetime/012metadata and otherpatches are separatearms; anyintegrationmustfreezeexplicitdiffandbaseline. Noimplementationperformed."
+  ],
+  "stop_assessment": "SimpleABSconditionaltotality is feasible as a narrowly checkedintervalgate extension and closes a realconservative-refusal gap. It is not evidence fornovelsolvermechanism. Prioritizeactualphase/model/trustinterface feasibility before implementingSMTerrorstates; rejectbranch if strongesttypedintervalbaseline fullysubsumesits scopeddecisions.",
+  "boundaries": [
+    "NoPG/Analyzer/solver/container execution.",
+    "Nochanges tosource/state/reports; onlythisevidencefilecreated.",
+    "Noassertionthat a specificWHEREevaluationruntimeerror will occur onK2; rejectionderivesfromlackofguaranteedtotality, notsampleplan.",
+    "No novelty claim for intervals, conditionaltotality or demand-aware errors."
+  ]
+}

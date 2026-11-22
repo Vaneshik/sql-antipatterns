@@ -1,0 +1,67 @@
+{
+  "id": "065-SUBSTITUTION-MATERIALS",
+  "date_utc": "2026-11-22T04:30:13.690881+00:00",
+  "task": "Material readiness for reproducing an application/database-facing failure after replacing unavailable sensitive data; not generic privacy utility.",
+  "search_scope": "Read064artifact. One bounded web call with2queries; selected firsthand Observable forum result and its directly linked issue/reporter repo. No further corpus search. GitHub connector used for issue/comments/files; public REST used only for tree/commit metadata because no read-tree connector discovered. No private data or masking/runtime execution.",
+  "firsthand_chain": {
+    "forum": "https://talk.observablehq.com/t/duckdb-is-not-returning-rows-for-parquet-files/9426",
+    "read_scope": "Forum text posts1–16, especially13–15 (web lines159–200); embedded third-party issue previews not followed. Images/video not independently inspected.",
+    "observed_need": "Reporter massyn initially could not reproduce a Parquet-loading failure using a separate file and could not share the sensitive original. Later published a test using public weather.parquet and reported the same visible failure.",
+    "reported_action_and_oracle": "Chrome/Windows: visit first page then page2/back; table becomes No results although rows should appear. Firefox/other format are reported workarounds. These are reporter observations, not local reproduction or causal proof.",
+    "substitution_kind": "Public example dataset substitution; no evidence of masking or synthetic derivation from the original. No original-to-substitute mapping or private original contents available."
+  },
+  "linked_issue": {
+    "url": "https://github.com/observablehq/framework/issues/1470",
+    "read_scope": "Full body and all15comments; initial returned envelope truncated, then re-fetched body-only comment projection to inspect complete text.",
+    "status": "Closed not_planned2024-06-18; updated2024-09-29. Fetched2026-11-22.",
+    "actual_content": "Initial reporter supplied literal dashboard queries and described dummy data reproducing the failure, but did not attach that file. Comment2174720653 gives public weather.parquet plus select-all LIMIT1→LIMIT2/edit/reload sequence. Comment2204208346 links massyn’s test repo and reports disk-cache-dependent failure. Maintainer2174759470 could not reproduce; no accepted fix read.",
+    "limits": "Two reporters describe similar symptoms; this does not independently establish identical root cause or equivalence of private and substitute reproductions. Browser/platform state matters beyond rows/schema."
+  },
+  "actual_material_inspection": {
+    "repository": "https://github.com/massyn/observablehq-test",
+    "commit": "e3e16c881998b055db3aa46f606f056458fd1715",
+    "commit_date": "2024-07-02T07:49:45Z",
+    "tree": "2c324331fb8e19b6ceb0565082625cf1f672fe6c",
+    "inventory": "Recursive tree response nontruncated; README landing read. Initial trees/main response top sha is resolved commit, not actual tree ID; actual tree ID from commit metadata recorded above.",
+    "files": [
+      {
+        "path": "src/index.md",
+        "blob": "8dbe6d00d1906561856df9c9add0bb3b7d1ca30c",
+        "url": "https://github.com/massyn/observablehq-test/blob/e3e16c881998b055db3aa46f606f056458fd1715/src/index.md",
+        "read_scope": "Complete text,456bytes according to tree",
+        "literal_sql": "select * from weather",
+        "setup": "Frontmatter binds weather to data/weather.parquet; expectation full file displayed; navigate page2 and back."
+      },
+      {
+        "path": "src/page2.md",
+        "blob": "519d9b48030fe20b589096c6d5e3610e769c0e4c",
+        "url": "https://github.com/massyn/observablehq-test/blob/e3e16c881998b055db3aa46f606f056458fd1715/src/page2.md",
+        "read_scope": "Complete text,347bytes according to tree",
+        "literal_sql": "select * from weather",
+        "oracle": "Source explicitly expects a table of items and identifies No results as failure."
+      },
+      {
+        "path": "package.json",
+        "blob": "ac11dba14e23b2e58c895f6e2b4196ac2cc7280b",
+        "read_scope": "Complete text,411bytes according to tree",
+        "content": "Observable Framework dependency ^1.9.0; node>=18; dev uses observable preview."
+      },
+      {
+        "path": "src/data/weather.parquet",
+        "blob": "a3996ace36a79e87ca4ab268ede25bc439395b6f",
+        "bytes": 165072,
+        "read_scope": "Inventory metadata only; binary NOT downloaded/parsed. No row/schema contents claimed."
+      }
+    ],
+    "other_limits": "package-lock exists but not inspected; exact resolved dependency versions unknown. No LICENSE in inspected complete tree; redistribution permission not inferred from public accessibility. No project installed or deployed site executed."
+  },
+  "readiness": {
+    "classification": "PARTIAL_BUT_CONCRETE_REPORTER_SUBSTITUTION_REPRO",
+    "ready": "Literal SQL, application pages, public substitute file inventory and reporter-defined failure action/expected nonempty display are available. More concrete than064volume-only task.",
+    "not_ready": "No independently verified execution of public failure, automated regression oracle or pinned browser environment/accepted fix. Original paired dataset and original/substitute equivalence are unavailable, but are required only for the stronger original-behavior-preservation claim, not for preserving this public repro task. Does not test general anonymization.",
+    "independent_oracle_status": "External task specification PRESENT: reporter/source-authored nonempty/full-table expectation is independent of our proposed method and valid for the public repro task. Independent runtime verification and original/substitute equivalence are NOT established. Public-repro preservation need not require disclosure of private original data. Maintainer nonreproduction retained.",
+    "strongest_baseline": "Developer-owned public sample/seed replacement plus a browser regression asserting visible nonempty rows across the identical navigation/cache sequence, with same version/platform information. Native SQL engine tests alone miss the client action sequence. No superiority over this ordinary baseline established.",
+    "research_limit": "At most motivates recording a reproduction’s application action/environment along with data requirements. No new sanitizer, privacy proof, query rewrite, equivalence guarantee or global novelty claim."
+  },
+  "root_review": "Public repro maintenance and original-to-substitute behavioral equivalence are different claims. Source expectations can define a valid regression oracle without an independently reproduced run; authored does not by itself mean invalid."
+}

@@ -1,0 +1,96 @@
+{
+  "cycle": "038",
+  "scope": "Primary-source feasibility and product transfer; no workload collection, benchmark, SQL, server configuration or runtime executed. Not a ranking of tools.",
+  "developer_problem": "A normalized SQL fingerprint can conceal parameter-dependent selectivity. Before rewriting the query, a developer needs to decide which observed parameter case to investigate and whether the evidence supports investigating access paths/statistics rather than changing SQL.",
+  "sources": [
+    {
+      "id": "P1",
+      "url": "https://powa.readthedocs.io/en/stable/components/stats_extensions/pg_qualstats.html",
+      "version_scope": "Page identifies PoWA 4.0.0; this is the inspected documented mechanism, not a verified latest-release API.",
+      "read_scope": "Introduction, Where is it used in powa-web, Configuration (lines 7–20 and 55–69 in fetched page).",
+      "implemented_documented_mechanism": [
+        "Collects statistics for WHERE and JOIN predicates; describes investigating value-dependent returned-row skew and columns used together.",
+        "PoWA query page exposes quals, plans and index suggestions, linking to a per-qual page.",
+        "With track_constants enabled, distinct predicate constants occupy separate entries; disabling it merges values and loses their frequency detail. Sampling and bounded entries constrain coverage."
+      ],
+      "transfer_boundary": "Predicate statistics are already an existing feature; not a new algorithm or evidence of a causal performance improvement."
+    },
+    {
+      "id": "P2",
+      "url": "https://www.postgresql.org/docs/18/auto-explain.html",
+      "version_scope": "Explicit PostgreSQL 18 documentation URL.",
+      "read_scope": "F.3 introduction and configuration: log_min_duration, log_parameter_max_length, log_analyze, log_timing, log_settings, log_format, log_nested_statements, sample_rate.",
+      "implemented_documented_mechanism": [
+        "Captures execution plans for statements selected by duration threshold and session sampling; JSON output is available.",
+        "Parameter values can be full, disabled or truncated. Nested statements are excluded by default.",
+        "Actual rows require log_analyze. Per-node timing can impose overhead on statements even when their plans are not ultimately logged; disabling timing trades detail for lower overhead."
+      ],
+      "transfer_boundary": "A logged slow execution is an observation, not representative coverage of all parameter cases or an application request trace. No logging was enabled here."
+    },
+    {
+      "id": "P3",
+      "url": "https://www.pgmustard.com/docs/explain/rows-removed-by-filter",
+      "version_scope": "Page last checked November 2025 against PostgreSQL 18.",
+      "read_scope": "Rows Removed by Filter definition, recommendation and required parameters.",
+      "implemented_documented_mechanism": [
+        "Explains that removed rows are rounded per-loop averages.",
+        "Suggests investigating a more selective index when a large proportion of rows are discarded; ANALYZE data is required."
+      ],
+      "transfer_boundary": "This read establishes a documented interpretation, not the internal implementation of a proprietary recommendation engine. High discarded rows do not establish that an index change is beneficial."
+    }
+  ],
+  "one_transfer": {
+    "name": "Parameter-case investigation in the editor",
+    "product_feature": "For a selected query fingerprint, let the developer open two actually observed parameter cases with their corresponding plans and predicate evidence. Show case-specific filter and row-estimate observations; link to the original query and relevant filter expression. The actionable result is which case to reproduce and which access-path/statistics hypothesis to inspect before deciding to edit SQL.",
+    "concrete_actions": [
+      "Open an observed selective case and an observed broad case, retaining their parameter provenance rather than substituting invented values.",
+      "Inspect the filter at its actual plan node and compare estimated versus actual rows; investigate an index or statistics only as a hypothesis.",
+      "If parameter-to-plan association or values are missing, request an appropriate existing capture or leave parameter sensitivity unresolved; do not emit a blanket rewrite recommendation."
+    ],
+    "different_from_prior036": "Not a query-time ranking, representative-warning queue, plan-regression detector or Wred/QPR transfer. This changes the concrete reproduction input and the subsequent developer action for one normalized query.",
+    "possible_thesis_question": "With the same available captures and a fixed investigation budget, does parameter-case presentation help developers choose a reproducible case and avoid an unjustified blanket SQL/index recommendation compared with existing predicate dashboards plus a manual plan checklist?",
+    "novelty": "UNKNOWN. Parameter-sensitive diagnosis and predicate-value statistics already exist; editor integration alone is a product feature, not a research contribution."
+  },
+  "strongest_cheap_baseline": {
+    "baseline": "PoWA per-qual/value statistics and query plans, plus the pgMustard/native EXPLAIN field interpretation and an ordinary manual side-by-side plan checklist using exactly the same records.",
+    "fairness": [
+      "Give both conditions identical query text, values, plans, catalog context and capture coverage.",
+      "An aggregate-only fingerprint ranking is a weaker supplementary baseline, not the primary comparator.",
+      "Count manual selection and opening of cases as baseline work; do not claim a speedup from hiding equivalent functionality or supplying extra data only to the proposed UI."
+    ]
+  },
+  "data_contract": {
+    "available_today": "Documentation demonstrates obtainable mechanisms. Existing local plan captures are controlled prior experiment data, not a real parameter-sensitive workload, not PoWA exports and not independent developer-action labels.",
+    "needed": [
+      "A consented existing capture/export containing query identity, typed parameter values or explicit redaction/truncation status, and reliable execution-to-plan association.",
+      "For each observed case: actual/estimated rows and loops at relevant nodes, filter expressions, execution context and time window.",
+      "Schema, indexes, statistics freshness and planning settings sufficient to interpret differences; generic/custom plan status if the claim concerns that distinction.",
+      "Independent task outcomes: reproducible problematic case and developer investigation/action rationale, assessed separately from the UI-generated explanation."
+    ],
+    "unknowns_not_inferable": [
+      "Request boundary and ORM intent are not established by predicate counts or slow-plan logs.",
+      "A rare or fast parameter case may be missing due to duration threshold, sampling, entry limits or disabled constants.",
+      "Different plans may reflect context changes rather than parameter causality.",
+      "Redacted/truncated constants cannot be treated as exact representative parameter values."
+    ]
+  },
+  "evaluation_and_falsification": {
+    "cheapest_next_step": "Inspect one already available, authorized export with at least two associated parameter cases; first check data closure before designing a user task or running any benchmark. No such export was acquired in this cycle.",
+    "observables": [
+      "Can the selected case be reproduced from its recorded inputs?",
+      "Does the developer choose a justified next investigation (or correctly defer) rather than a blanket rewrite?",
+      "Review effort and erroneous-action rate against the same-input manual baseline, with capture limitations visible."
+    ],
+    "branch_killers": [
+      "The same-input PoWA/manual workflow selects the same cases and actions with no meaningful reduction in review effort or mistakes.",
+      "Available captures cannot associate values with plans, or capture bias prevents the claimed coverage.",
+      "Apparent improvement disappears when both conditions receive identical evidence and native dashboard functionality."
+    ],
+    "not_measured": [
+      "No latency, recommendation accuracy, workload coverage, causal benefit, user-study result or index improvement is claimed.",
+      "No sum of inclusive plan-node times; rounded per-loop removed-row values must not be interpreted as exact totals."
+    ]
+  },
+  "bounded_search": "Three targeted searches, then three primary documentation pages inspected. No QPR/Wred/pganalyze036 reuse, no new dataset, no runtime, no further market survey.",
+  "conclusion": "A concrete developer action is feasible as a product transfer: choose the actual parameter case to reproduce before proposing SQL or physical-design changes. Its utility and research distinction remain unestablished against the strong existing predicate-dashboard/manual-plan baseline."
+}

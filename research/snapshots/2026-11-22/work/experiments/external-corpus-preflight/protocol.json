@@ -1,0 +1,34 @@
+{
+  "id": "EXTERNAL-C1-MANIFEST-ONLY-001",
+  "at": "2026-11-22T00:51:09.709524+00:00",
+  "status": "Frozen before deterministic manifest generation; no Analysis/parse/execution",
+  "seed": "vkr-external-C1-app-split-001-2026-11-22",
+  "source_repo": "WeTune/WeTune-code",
+  "source_sha": "f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4",
+  "source_file": "wtune_data/issues/issues",
+  "exposure_policy": {
+    "exclude_case_ids": [
+      "3"
+    ],
+    "exclude_apps": [
+      "discourse",
+      "gitlab"
+    ],
+    "reason": "Conservative whole-app quarantine: Discourse case3 SQL inspected in scout and Discourse LIMIT example read in Logos; GitLab running examples read in WeTune paper. Excluding whole apps also quarantines unrecognized same-app paper examples. No claims other app cases have never appeared in literature."
+  },
+  "split": "Rank eligible app IDs by SHA256(seed + newline + app), then lexical app ID. First app development; next two heldout. Others reserve. Do not change split for schema feasibility or analysis success.",
+  "selection": "Eligible metadata rows only:6columns, unique app/id, parseable GitHub commit URL, both declared raw schema variants exist in pinned tree. Do not inspect SQL syntax/features or Analysis outputs. Rank cases within heldout by SHA256(seed + newline + app + newline + commitURL + newline + caseID). Round-robin selected heldout apps in split order until cap12 or exhausted; select development rows separately under same totalcap12 after heldout.",
+  "cap": 12,
+  "hashing": "Hash beforeSQL and afterSQL exact UTF8 TSV field bytes without parsing; commit grouping from exact URL. commit-template grouping is conservatively app+commit, since AST/template parsing forbidden at this stage. All rows within sameapp+commit assigned same split. Exactpairhash collisions inherit most restrictive/quarantined split.",
+  "schema_policy": "Declare both base/opt files and existence from pinned official tree; do not choose variant from name. Ambiguity remains unresolved. No schema reconstruction or heldout SQL parsing.",
+  "labels": "No semantic-equivalence or anti-pattern label asserted; only author-provided before/after provenance. Category not needed in inventory. No independent human labeling.",
+  "license_policy": "Top-level WeTune Apache2 pinned; upstream app-query/schema rights unresolved until originalcommit/licenseaudit. Do not blanket-relicense embedded artifacts.",
+  "future_inclusion_criteria": [
+    "SELECT/read-only supported fragment established by future frozen preflight, not now",
+    "Exact referenced schema/constraint closure and selected variant justified independently of Analyzer",
+    "Any dialect/type/constraint adaptation separately audited; failures stay denominator",
+    "No success-based resampling or cross-app/template duplicate leakage",
+    "Authored addedindexes and generateddata kept separate from natural externalopportunityclaims"
+  ],
+  "stop": "Only metadata manifest. No SQL/solver/containers/runtime. Main023 unaffected."
+}

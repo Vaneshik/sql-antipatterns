@@ -1,0 +1,101 @@
+{
+  "id": "B154-SIX-NETWORK-JOBS",
+  "title": "Шесть разных задач сетевой работы — от адресного плана до внешней доступности",
+  "cycle": 154,
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "N154-ADDRESS-PLAN",
+      "title": "Подготовить адресный план для нескольких изолированных сетей",
+      "problem_actor": "Сетевой инженер распределяет адреса, подсети и VRF и должен передать согласованный план, пригодный для настройки оборудования.",
+      "ready_whole": "NetBox IPAM",
+      "url": "https://netboxlabs.com/docs/netbox/features/ipam/",
+      "actual_read_scope": "Officialoverview47–83: aggregates/prefixes/ranges/addresses, hierarchy/utilization и VRF.",
+      "known_operation_limits": "Готовая иерархия и раздельные overlapping namespaces. Это sourceoftruth, не доказательство фактической конфигурации устройств.",
+      "authored_thesis_hypothesis": "ВКР-инструмент подготовки адресного плана и доведения его до используемой конфигурации с заданными role/VRF constraints; engineeringintegration или эмпирика fulltask.",
+      "same_info_baseline_usefulness_check": "Полный NetBox+сетевой эксперт с теми же topology/requirements и configtools. Проверять independently заданное размещение/допустимые overlaps и успешное применение, не только красивую inventory. Если nativeworkflow достаточно, reuse.",
+      "overlap": "Соседство141DNS/networkconfiguration; иной artifactaddressplan. IPAM hierarchy не новая algorithm, динамическая discoveredtruth не assumed."
+    },
+    {
+      "id": "N154-HTTPS-SERVICE",
+      "title": "Выпустить доступный клиентам HTTPS-сервис с обновлением сертификатов",
+      "problem_actor": "Backend/operationsинженеру нужен работающий endpoint с правильным именем и trust, который продолжит работать после certificate renewal.",
+      "ready_whole": "Caddy Automatic HTTPS",
+      "url": "https://caddyserver.com/docs/automatic-https",
+      "actual_read_scope": "Overview72–97 и activation/effects100–126.",
+      "known_operation_limits": "Готовы publicACMEcertificates/renewal и redirects; localCA требует доверия клиентов. DNS/ports/config/persistentwritablestorage — явные предпосылки.",
+      "authored_thesis_hypothesis": "Инженерная ВКР полного deploymentworkflow собственного backend либо эмпирика ошибок подготовки имени/trust/storage и восстановления. Не новыйcertmanager и не обнаружение securitygap из недостаткаdocs.",
+      "same_info_baseline_usefulness_check": "Полный Caddy+эксперт с теми же domain/clienttrust/network/storage facts. Проверять доступ нужных клиентов, имя/trust и continuity при renewal; учитывать setup/ownership/maintenance. Nativeautoconfig может полностью решать задачу.",
+      "overlap": "Adjacent152desktoprelease/135supplychain, но serviceavailability/TLS не artifactsigning и не безопасность приложения. Публичныйdeployment не выполнялся."
+    },
+    {
+      "id": "N154-REMOTE-SUBNET-ACCESS",
+      "title": "Дать нужным людям доступ к устройствам без установки клиента на каждое",
+      "problem_actor": "Администратор соединяет удалённую команду с существующей подсетью и должен получить разрешённые связи, сохранив запреты.",
+      "ready_whole": "Tailscale subnet routers",
+      "url": "https://tailscale.com/docs/features/subnet-routers",
+      "actual_read_scope": "Configure416–428; advertise446–454; approve455–464; accessrules465–473.",
+      "known_operation_limits": "Готовы gateway/forwarding, advertisement, routeapproval и accesspolicy. Routeinjection и authorization явно разные механизмы.",
+      "authored_thesis_hypothesis": "ВКР-инструмент доведения supplied connectivitymatrix до работающего подключения с проверкой разрешённых и запрещённых путей; инженерная интеграция/эмпирика, не новыйVPN.",
+      "same_info_baseline_usefulness_check": "Полный Tailscale+администратор с теми же endpoints/topology/policy и доступом к проверкам. Проверять нужные связи и запреты, стоимостьsetup/support; успешныйping не доказательство всего accesspolicy. Если nativeadminworkflow достаточно — reuse.",
+      "overlap": "Adjacent079network/reliability и142consistentupdates, но задача подключить существующих потребителей. ACL не humanidentityforensics, никаких реальных сетевыхизменений."
+    },
+    {
+      "id": "N154-HTTP-CONSUMER-REPLAY",
+      "title": "Продолжить разработку клиента при недоступном внешнем сервисе",
+      "problem_actor": "Разработчик хочет воспроизводить нужный HTTPобмен локально и проверять изменение клиента без постоянной зависимости от upstream.",
+      "ready_whole": "mitmproxy replay",
+      "url": "https://docs.mitmproxy.org/stable/overview/features/",
+      "actual_read_scope": "Clientreplay38–41, serverreplay195–202, antcache16–18.",
+      "known_operation_limits": "Готовы replayrequests и replayresponses с configurablematching/refresh. Clientreplay сериализует запросы, serverreplay использует heuristics и обновляет timeheaders; это не полная копия concurrency/состояния сервиса.",
+      "authored_thesis_hypothesis": "Инженерный набор самостоятельных clientdevelopment scenarios с suppliedbehaviors и явно допустимой степенью replay, либо эмпирика пригодности готовыхreplaytools. Не просто ещёHTTPsummary.",
+      "same_info_baseline_usefulness_check": "Полный mitmproxy+эксперт/обычные mocks с теми же flows/expectedclienttasks. Проверять independently заданное поведение клиента и границы состояния/concurrency; учитывать capture/redaction/setup/maintenance. Native replay часто достаточно.",
+      "overlap": "ЯвныйREVISITrepro068–077/151, но конечная работа — продолжить клиентскую разработку. Отдельнаяnewfamily не заявлена; credentials/privateflows не собирались."
+    },
+    {
+      "id": "N154-NETWORK-DESIGN-TESTBED",
+      "title": "Проверить проект сети до покупки или изменения оборудования",
+      "problem_actor": "Инженер/исследователь строит topology и controller/routing behavior, получает исполняемый проект и результаты функциональных проверок до физического внедрения.",
+      "ready_whole": "Mininet",
+      "url": "https://mininet.org/overview/",
+      "actual_read_scope": "Overview0–20: virtualhosts/switches/controllers/links, APIs, namespaces и repeatabletests.",
+      "known_operation_limits": "Готовый laptoptestbed запускает реальный Linuxnetworkstack/appcode. Sharedkernel/hostresources ограничивают перенос performance и hardwarefaithfulness.",
+      "authored_thesis_hypothesis": "Самостоятельная systemsВКР: законченная среда создания и проверки определённого класса сетевых сервисов или эмпирика переносимости результатов эмуляции. Новыйnetworkemulator не нужен.",
+      "same_info_baseline_usefulness_check": "Полный Mininet+эксперт с теми же topology, goals и controllercode. Независимые reachability/isolation/pathrequirements и completedconfig; performancevalidity отдельно. Если готовыйPython/CLI уже выполняетjob — reuse.",
+      "overlap": "Adjacent131–134protocoltesting/142networkupdates. Здесь whole networkdesign/testbed, не одинpackettransition. Источникoverview, не нашаvalidationstudy."
+    },
+    {
+      "id": "N154-EXTERNAL-REACHABILITY",
+      "title": "Определить, откуда сервис действительно доступен",
+      "problem_actor": "Сетевой оператор сравнивает достижимость/DNS/path с разных сетей и получает scopedрезультаты, пригодные для следующего operationalрешения.",
+      "ready_whole": "RIPE Atlas",
+      "url": "https://atlas.ripe.net/docs/getting-started/user-defined-measurements/",
+      "actual_read_scope": "Probes425–432; selection579–612; schedule624–635; results665–677.",
+      "known_operation_limits": "Готовы выбор probes поASN/geography/IDs, oneoff/periodicmeasurements и результаты ping/traceroute/DNS. Probecoverage и timestamp ограничивают вывод; отсутствиеresponse не установленная rootcause.",
+      "authored_thesis_hypothesis": "Инженерная подготовка законченного externalmeasurementjob или эмпирическая работа о том, какие наборы точек различают реальные operatorquestions. Не новыйdistributedmonitor и не activelearningnoveltyclaim.",
+      "same_info_baseline_usefulness_check": "Полный Atlas+сетевой эксперт с теми же targetpermission, budget и доступными probes/results. Проверять независимо заданные scopedquestions, ошибкиобобщения и стоимостьmeasurements/interpretation. Native выборprobes+таблица может быть полностью достаточен.",
+      "overlap": "Adjacent038/064observability иmeasurement089, но внешнийlocation-dependent результат. Ничего не измерялось/не создавалось; docsнеfirsthandincident."
+    }
+  ],
+  "actual_read_urls": [
+    "https://netboxlabs.com/docs/netbox/features/ipam/",
+    "https://caddyserver.com/docs/automatic-https",
+    "https://tailscale.com/docs/features/subnet-routers",
+    "https://docs.mitmproxy.org/stable/overview/features/",
+    "https://mininet.org/overview/",
+    "https://atlas.ripe.net/docs/getting-started/user-defined-measurements/"
+  ],
+  "source_kind": "Шесть официальных документированных workflows/overview, просмотрены22November2026. Это practitioner/author-framed задачи, не шесть firsthandrequests, не comparativeevaluation. Version/pinнеустановлены; currentworkingbuilds не проверены.",
+  "discovery_only": [],
+  "dedup_scope": "BoundedexactnamesearchNetBox/Caddy/Tailscale/mitmproxy/Mininet/RIPEAtlas по thesis-landscape-150 не далсовпадений; selected150map/153boundaries учтены. Это не completeabsenceaudit; прежниеnetwork/repro/observabilitylineages сохранены.",
+  "contribution_policy": "Готовое полное решение может полностью покрывать job. ВариантыВКР инженерные/эмпирические/reuse, комбинации лишь гипотезы. Ни winner, ни шесть новых научныхсемейств не объявляются. Считать fullsetup/operation/maintenancecost, не только скорость узкойоперации.",
+  "execution": {
+    "runtime": false,
+    "installation": false,
+    "network_measurements": false,
+    "traffic_generation": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "own_benefit_measured": false
+  }
+}

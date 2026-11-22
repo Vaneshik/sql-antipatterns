@@ -1,0 +1,114 @@
+{
+  "id": "APP044-DISCOURSE-CHAT-CURSOR-ORDER",
+  "recorded_utc": "2026-11-22T02:59:38.582938+00:00",
+  "status": "SOURCE_GROUNDED_APPLICATION_SQL_FRAGMENT_FIX; standalone fixture closure UNKNOWN",
+  "selection": {
+    "bounded_searches": [
+      "3 initial web queries: Discourse DISTINCT pagination, raw SQL pagination duplicates, Mastodon SQL pagination fixes",
+      "GitHub issue searches, max5 results each: Discourse merged pagination order; Discourse merged search duplicate SQL; Zulip merged search pagination sql"
+    ],
+    "materially_inspected_candidates": [
+      {
+        "url": "https://github.com/discourse/discourse/pull/45528",
+        "disposition": "Excluded: frontend loader/live-message cursor state, no SQL patch needed for that issue."
+      },
+      {
+        "url": "https://github.com/discourse/discourse/pull/44035",
+        "disposition": "Selected: handwritten SQL predicate and ORDER BY contract changed in application query method, with explicit regression assertions."
+      }
+    ],
+    "not_exhaustive": true
+  },
+  "reported_problem": {
+    "url": "https://meta.discourse.org/t/388770",
+    "read_via": "https://meta.discourse.org/t/388770.json",
+    "scope": "Topic title and first three returned posts; body read, not images",
+    "summary": "Users report chat messages/replies appearing before older messages for all viewers; device-clock skew is suspected. Maintainer acknowledges possible flaw and investigation. Original report does not itself isolate SQL."
+  },
+  "accepted_fix": {
+    "url": "https://github.com/discourse/discourse/pull/44035",
+    "title": "FIX: Order chat messages by server time",
+    "merged_at": "2026-10-13T07:38:30Z",
+    "merge_commit_sha": "15a3ce4ae5f918c7728293837b8fd5a45debdef2",
+    "parent_sha": "bafedc84101903d7652baab92b98e71211f92f99",
+    "head_sha": "28e499800d53b43baea81a05dd7f5817af61a5b6",
+    "body_scope": "Entire short PR body; query and query-spec patches inspected. Other patch files enumerated, not full audit.",
+    "author_resolution": "Server timestamp replaces client clock; existing skewed timestamps require pagination using the same (created_at,id) ordering as display. This is a multi-layer application fix, not solely an SQL edit."
+  },
+  "sql_contract": {
+    "human_written": true,
+    "layer": "Application Chat::MessagesQuery; ActiveRecord surrounds explicitly handwritten SQL predicate/order strings. Not an ORM compiler fix.",
+    "literal_scope": "Actual SQL fragments, not a complete external SELECT statement. Ruby chooses direction/operator and binds target id; no generated SQL is invented.",
+    "before_predicate": "chat_messages.id #{condition} ?",
+    "after_predicate": "(chat_messages.created_at, chat_messages.id) #{condition}\n(SELECT created_at, id FROM chat_messages WHERE id = :target_message_id)",
+    "unchanged_paginated_order": "chat_messages.created_at #{order}, chat_messages.id #{order}",
+    "bindings": "condition is < or >, or <=/>= when include_target_message_id; order ASC for future, DESC otherwise. target_message_id converted to integer and bound.",
+    "other_sql_fix": "Around-target predicates changed from timestamp alone to (timestamp,id) tuples and gained id ordering, covering equal-time rows.",
+    "intended_result": "Follow the chronological total order with id tie-break, even when id insertion order differs from stored timestamps; include requested equal-time neighboring rows."
+  },
+  "sources": [
+    {
+      "url": "https://github.com/discourse/discourse/blob/15a3ce4ae5f918c7728293837b8fd5a45debdef2/plugins/chat/app/queries/chat/messages_query.rb",
+      "path": "plugins/chat/app/queries/chat/messages_query.rb",
+      "sha256_full_read_file": "6b7b9e999ba022f0c8365ad4f4cf5ae4ed2fa105634ef8a55b2c3efc9fcdae72",
+      "excerpt": "query.rb.excerpt",
+      "read_scope": [
+        [
+          182,
+          203
+        ]
+      ],
+      "full_file_available_remotely": true
+    },
+    {
+      "url": "https://github.com/discourse/discourse/blob/15a3ce4ae5f918c7728293837b8fd5a45debdef2/plugins/chat/spec/queries/chat/messages_query_spec.rb",
+      "path": "plugins/chat/spec/queries/chat/messages_query_spec.rb",
+      "sha256_full_read_file": "c2f32f247a7243898c42076e0d5b64a9603cf971717a159ad82039fd9dda3bc1",
+      "excerpt": "spec.rb.excerpt",
+      "read_scope": [
+        [
+          82,
+          101
+        ]
+      ],
+      "full_file_available_remotely": true
+    }
+  ],
+  "regression_evidence": {
+    "scope": "Pinned messages_query_spec.rb lines28–42 setup read, lines82–101 added tests retained as excerpt",
+    "setup": "Fabricated channel/current user and messages at two days ago, six hours ago, and now. target is message_2.",
+    "assertions": [
+      {
+        "case": "new message with same timestamp as target",
+        "expected": "future_messages = [same_time_message,message_3]",
+        "covers": "around-target equal timestamp tie"
+      },
+      {
+        "case": "inserted after target but dated one day ago; past direction",
+        "expected": "messages = [message_1,backdated_message]",
+        "covers": "id-only predicate would exclude chronologically earlier newer-id row"
+      },
+      {
+        "case": "message_1 timestamp moved to one hour ago; future direction",
+        "expected": "messages = [message_1,message_3]",
+        "covers": "id-only predicate would exclude chronologically later older-id row"
+      }
+    ],
+    "execution": "Not run locally; source assertions and merged status only, no CI pass claim."
+  },
+  "availability": {
+    "literal_sql": "YES exact changed fragments; complete generated SELECT UNKNOWN/not captured",
+    "fixture": "RSpec setup available, but relies on application Fabricators, guardian, channel scopes, schema/migrations and service runtime. Not a standalone literal DDL+INSERT fixture in this record.",
+    "schema": "Full pinned application tree available upstream; relevant migration and transitive fabricator closure not inspected. Do not infer NOT NULL/PK declarations from field names.",
+    "production_data_required": "No production data appears necessary for source tests, but dependency closure not established locally.",
+    "license": "Discourse repository licence not inspected in this pass; no code copied into product. Small attributed excerpts retained for research evidence."
+  },
+  "borrowable_idea": {
+    "status": "AUTHORED adaptation, novelty UNKNOWN",
+    "mechanism": "Pagination review compares explicit cursor tuple and ORDER BY tuple, then asks which ordering the application intends. This donor demonstrates mismatched tuple columns and tie handling, rather than merely adding a generic deterministic-sort warning.",
+    "strongest_baseline": "Manual same-input checklist: cursor key sequence/direction equals ORDER BY, unique tie-break available, and timestamp versus insertion-order intent explicit.",
+    "limits": "A structural mismatch is a review signal, not proof of a bug: other predicates/invariants can justify it. Source accepted fix labels this donor only, not arbitrary matching SQL. Snapshot/concurrency correctness is outside these tests."
+  },
+  "local_groundtruth": "NONE: positive application-fix provenance is not local reproduced ground truth; no authored SQL presented as external.",
+  "performed": "Read-only network/source inspection and artifact writing; no SQL/parser/solver/product runtime."
+}

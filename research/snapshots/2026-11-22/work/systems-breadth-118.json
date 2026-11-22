@@ -1,0 +1,166 @@
+{
+  "cycle": 118,
+  "kind": "primary_method_breadth_overlay",
+  "selected": false,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "OS118-PAGEFLEX",
+      "title": "PageFlex: Flexible and Efficient User-space Delegation of Linux Paging Policies with eBPF",
+      "date_status": "USENIX ATC2025,July7–9,Boston,pp291–306; опубликованная работа, не2026preprint.",
+      "primary_url": "https://www.usenix.org/system/files/atc25-yelam.pdf",
+      "metadata_url": "https://www.usenix.org/conference/atc25/presentation/yelam",
+      "actual_read_scope": "Paperfrontmatter/intro;§3.1–3.2 PDFpp5–7(lines385–520),Table2PDFp10 иselectedHyperbolic/LeapexamplePDFp12(lines1005–1036). Остальнойалгоритм/полнаяevaluationнепрочитаны.",
+      "actual_task_and_method": "Платформенная задача — вытеснять холодные данные в дешёвую память без чрезмерного ущерба приложению. PageFlex оставляет core fault/reclaim в kernel, eBPFобрабатываетpagingevents, userspaceagentуправляетполитикой. Это изменённый runtimeмеханизм, не UIсовет.",
+      "input_action_output": {
+        "input": "Opt-in applicationmemory, pageevents/state, выбраннаяполитикаreclaim/prefetch и цели offload.",
+        "action": "Подключитьобработчикисобытий, собратьнужноесостояниеиприменятьрешенияpagein/out; возможнаспециализацияпорегионам/фазам.",
+        "output": "Фактическоеизменениеразмещения/подкачкистраницприработеприложения, а не меньшийbinary илиновыйSQL."
+      },
+      "source_example_eval_boundary": "АвторыпереносятHyperbolic/Leapполитики; Table2перечисляетRedis/Memcached иKVtraces, втомчислеproprietaryDB. Selectedresults сравниваютrefault/memoryoffload. Не собственныйэксперимент и не общийSLOгарант.",
+      "whole_ready_alternative": "ОбычныйLinuxpaging/готовыеtieringpolicies сэкспертнойнастройкой; PageFlexсэкспертом, темижеприложениями, memorytiers,целями иполнойстоимостьюhooks/scanning/agent. Нельзя сравнивать лишь с плохимфиксированнымлимитом.",
+      "possible_transfer_authored": "StandaloneOS/runtimeВКР: подобрать/сравнитьполитикуpagingпоразнымфазамнагрузки наготовомframework. Возможныйвклад — инженернаяреализацияполитикиилиэмпирика, не новаяидеяeBPFdelegation.",
+      "authored_example_unexecuted": "Приложение чередует большуюоднократнуюобработкуиинтерактивныйдоступкнебольшомучислуобъектов; проверитьполезностьразныхполитикпофазам. Этаиллюстрациянеизpaper.",
+      "native_enough_limits": "Еслистандартныйpagingвыполняетцель, новыйagentлишний. Нужны kernelintegration/privileges икорректнаямодельфаз; нетподтвержденияприменимостиктекущемуNixOS/плагину. Refault≠businesslatency. SQLнеобязателен;108storagephysicalcopy—другаяоперация.",
+      "evidence": "evidence/118-os-runtime-sol.json"
+    },
+    {
+      "id": "OS118-AFAAS",
+      "title": "Fork in the Road: Reflections and Optimizations for Cold Start Latency in Production Serverless Systems",
+      "date_status": "OSDI2025,July7–9,Boston; опубликованнаяработа.",
+      "primary_url": "https://www.usenix.org/system/files/osdi25-chai-xiaohu.pdf",
+      "actual_read_scope": "Frontmatter/intro;§2selectedworkflow/gapsPDFpp4–5;§4.1–4.2openingPDFpp8–9(lines665–710),hierarchicalseedinsight658–664;§6.1methodologyopeningPDFp10(lines841–866). Полнаяsecurityanalysis/eval/prototypeнеаудированы.",
+      "actual_task_and_method": "AntGroupавторыисследуютproductioncoldstarts. AFaaSсокращаетruntimecontrolpath, используетfork/CoWиерархиюподготовленныхseeds иpoolingресурсов. Ихоперация — создать/активироватьновыйsandboxдлявызова, а неpagepolicyсуществующегопроцесса.",
+      "input_action_output": {
+        "input": "Функциясruntime/инициализацией, seeds, request иподдержанныйserverlesshost.",
+        "action": "Подготовитьобщие/runtime/usercodeseeds, fork/activateэкземпляр, использоватьподготовленныересурсыдляобработкивызова.",
+        "output": "Новыйисполняющийsandboxиответфункциисинойстоимостьюстарта; не универсальнаясохранённаясессияилиавторскоедоказательствоизоляции."
+      },
+      "source_example_eval_boundary": "§6.1описываетx86-64Xeon24cores/512GB/Linux5.10,wrkendtoendconcurrency иCatalyzer-basedbaselines. Productionaccount — сообщениеавторов, не нашдоступкплатформе; здесьнетпереносацитируемыхускорений.",
+      "whole_ready_alternative": "ПолныйnativeFaaS/Catalyzer-stylefork/snapshot/prewarmworkflowсэкспертом и темижекодом,нагрузкой,изоляцией/ресурсами. Учитыватьseedcreation,память,инициализацию,очередиивесьrequestpath,неодинforkmicrobenchmark.",
+      "possible_transfer_authored": "Standalonecloud/runtimeВКР: подготовкаограниченногопулаисполняемыхсреддлякороткихвычислений иэмпирическоеизучениевсегопутиобработки. Borrowedмеханизмможетполностьюпокрыватьзадачу; новыйforkнепредлагается.",
+      "authored_example_unexecuted": "Многоредковызываемыхобработчиковиспользуютобщиетяжёлыебиблиотеки; сравнитьreadyseed/poolworkflowсобычнымwarm/coldпроцессомприburst. Этонашаиллюстрация,неотдельныйsourcecase.",
+      "native_enough_limits": "Пристабильномwarmпулеразницыможетнебыть, seedsтратятресурсы; нельзянаследоватьsecurity/CoWcorrectnessкпроизвольнымвнешнимэффектам/соединениям. ИзменённаяruntimeinterfaceнеуниверсальныйOCIplugin. СущественныйreframeотSQL;115CutToolудаляетфункции, AFaaSменяетсозданиеэкземпляра.",
+      "evidence": "evidence/118-os-runtime-sol.json"
+    },
+    {
+      "id": "N118-VELO",
+      "title": "Проверить худшие нагрузки сети при изменении маршрутов и отказах",
+      "primary": {
+        "paper_title": "Verifying maximum link loads in a changing world",
+        "system": "Velo",
+        "paper_url": "https://www.usenix.org/system/files/nsdi25-schneider.pdf",
+        "publisher_url": "https://www.usenix.org/conference/nsdi25/presentation/schneider",
+        "publication": "Published NSDI2025, April28–30; pp.1269–1287. Year/date verified on proceedings cover/publisher.",
+        "source_kind": "Первичная research paper; operational task сформулирована авторами, не новый firsthand issue.",
+        "actual_read_scope": "Cover/reference; §2.1 pp.3–4; §4.1opening/strict-isotone intuition and exception-path example pp.5–6; §6opening pp.7–8/Fig.5. Не полный proof/algorithm/evaluation audit."
+      },
+      "source_operation": {
+        "input": "Топология/router configurations, BGP routes, traffic matrix, допустимые route changes и failures.",
+        "action": "Представить изменения через egress routers, сократить множество проверяемых routing states; для допустимых сценариев определить максимальную load каждого link. Прикладной example показывает, зачем учитывать изменения routes, а не только failures.",
+        "output": "Per-link worst-case loads и вызывающие их scenarios в заданной модели.",
+        "evaluation_scope": "Авторский prototype: scalability/accuracy, сравнение с QARC при неизменных external routes. Это bounded model evaluation, не наши измерения.",
+        "conditions_limits": "Traffic/route/failure model задаётся оператором. Strict-isotone shortcut не универсален: exception paths требуют дополнительных states. Traffic approximation/модель ограничивают interpretation; доказательства не проверялись нами."
+      },
+      "operational_job": "Оператор проверяет, не создадут ли разрешённые сбои и изменения внешних маршрутов опасную нагрузку, перед изменением конфигурации или управленческим решением.",
+      "complete_native_or_expert_workflow": "Полный Velo/modeling workflow+специалист: собрать/проверить configs/routes/traffic, задать сценарии, получить bounds/witnesses, сопоставить допустимым loads и проверить решение в рамках той же модели. Текущая сборка/доступность deployment не проверялись.",
+      "strong_same_info_baseline": "Готовый Velo и эксперт получают ту же модель/ограничения и данные. Для ограниченного случая допустим exact enumeration/simulation; QARC — comparator только там, где поддерживает ту же задачу. Нельзя дать baseline только link failures, а новому решению ещё route changes.",
+      "possible_transfer_authored": "Standalone network-infrastructure ВКР: из нескольких явно заданных вариантов topology/routing получить проверенные модели риск/нагрузка и применимый вариант конфигурации. Можно сделать инженерную интеграцию или эмпирическое сравнение решений; новый verifier/трафик-прогноз не заявлен.",
+      "authored_thought_example_unexecuted": "Провайдер сравнивает два варианта egress preference для критичного направления. Один выглядит хорошим на текущем traffic snapshot, но выбранные route-change/failure scenarios повышают link load. Проверка касается объявленной модели, не вероятности реального будущего.",
+      "native_fully_sufficient_or_negative": "Полный Velo+штатные средства оператора уже позволяют подготовить и проверить решение. Тогда reuse достаточно. Per-link maxima могут соответствовать разным сценариям; не объявлять их одной одновременно достижимой картиной или причиной наблюдаемого инцидента.",
+      "independent_check_boundary": "Независимо задать модель/цель; на конечных контролируемых сетях сравнить с exact reference, а практическую пользу/затраты решения оценивать отдельно. Paper benchmark speedup не обещает ускорение operator task.",
+      "difference_overlap_distance": "Отличается от113posthoc flow analysis и108Wireshark: анализ допустимых будущих состояний, а не выбранного capture.107reliability/resources пересекаются по outcome;115SIEVE/AnyBlox — другие операции. Существенная самостоятельная systems ВКР; SQL не требуется.",
+      "availability": "Прочитаны paper/publisher только. Код, configs, artifact, installability и лицензия software не инспектировались.",
+      "evidence": "evidence/118-network-infra-sol.json"
+    },
+    {
+      "id": "N118-QUICKSAND",
+      "title": "Использовать свободные CPU и память на разных машинах",
+      "primary": {
+        "paper_title": "Quicksand: Harnessing Stranded Datacenter Resources with Granular Computing",
+        "paper_url": "https://www.usenix.org/system/files/nsdi25-ruan.pdf",
+        "publisher_url": "https://www.usenix.org/conference/nsdi25/presentation/ruan",
+        "publication": "Published NSDI2025, April28–30; pp.147–165. Year/date verified on proceedings cover/publisher.",
+        "source_kind": "Первичная research paper с runtime prototype и авторскими applications; не опрос пользователей/подтверждение demand for our tool.",
+        "actual_read_scope": "Cover/introduction; §4.1/Fig.3 pp.4–5; ML application §6 pp.7–8; §7opening/setup p.9; §8.1 p.13. Не полный runtime/code/evaluation audit."
+      },
+      "source_operation": {
+        "input": "Приложение через sharded structures/batch/services и меняющаяся доступность ресурсов.",
+        "action": "Разделить compute и memory на resource proclets; runtime дробит/объединяет/перемещает их. В ML example preprocessing читает sharded vector, пишет queue и масштабируется по потреблению следующей стадии.",
+        "output": "Исполняемое распределённое приложение с независимо размещаемыми частями ресурсов.",
+        "evaluation_scope": "Авторские4applications,8machines/100GbE. ML training consumption simulated: GPU на testbed нет. Не наша deployment/performance проверка.",
+        "conditions_limits": "Нужен перенос на abstractions/runtime; network locality costs существенны. §8.1 предупреждает о low-latency/HPC/hardware-specific и monolithic applications. Произвольное legacy-приложение не становится подходящим автоматически."
+      },
+      "operational_job": "Разработчик/оператор хочет задействовать CPU на одних машинах и память на других, когда совместное размещение приложения оставляет ресурсы простаивать.",
+      "complete_native_or_expert_workflow": "Полный Quicksand application port+runtime, sharding/policies, сетевое окружение и проверки результата. Сравнивать не с голым scheduler: обычный приложение-aware partitioning и соответствующие native frameworks тоже получают экспертную настройку.",
+      "strong_same_info_baseline": "Готовый Quicksand+эксперт с тем же приложением, resource availability, данными, сетью и полным budget. Для иного стека — подходящий granular/disaggregated runtime и качественный port, не заведомо монолитная плохо настроенная программа.",
+      "possible_transfer_authored": "Standalone distributed-runtime ВКР: перенести выбранный класс pipeline/service на раздельно размещаемые state/compute units и исследовать, когда цена port/network/migration окупается. Это конкретное изменение исполнения, не VPA-policy wrapper; core method уже готов.",
+      "authored_thought_example_unexecuted": "В кластере остаются memory-rich машины и CPU-rich машины. Pipeline сохраняет данные в одних units, обработку выполняет в других; сопоставляет корректность и полные затраты с обычным размещением. Без предположения о выигрыше на нашей сети.",
+      "native_fully_sufficient_or_negative": "Готовые abstractions Quicksand покрывают приложение — reuse. Если данные и compute выгодно локальны, network overhead/port слишком дорог либо нужна специфическая аппаратная возможность, перенос может не дать пользы или не подходить.",
+      "independent_check_boundary": "Независимо фиксировать корректный результат и требования приложения, затем измерять end-to-end performance, ресурсы, transfer/migration и полный труд port. Utilization сама по себе не пользовательский успех; simulated GPU consumer не доказательство полного GPU-training gain.",
+      "difference_overlap_distance": "107resource management/110controller — широкий overlap, но здесь меняется программная декомпозиция и размещение state/compute, не только budgets/requests.108streaming может быть приложением, не автоматическая guarantee. Не Rechunker physicalcopy, SIEVE eviction или SQL rule; существенная standalone systems тема.",
+      "availability": "Прочитаны paper/publisher только. Repo, dependencies, hardware installability, software license и runnable artifact не инспектировались.",
+      "evidence": "evidence/118-network-infra-sol.json"
+    },
+    {
+      "id": "S118-SPEC-TO-SECURITY-PATH",
+      "title": "Дополнить модель анализа приложения и получить проверяемые кандидаты проблемных путей",
+      "primary": {
+        "url": "https://proceedings.iclr.cc/paper_files/paper/2025/file/582d4e27fa24168f3af1f4582655034b-Paper-Conference.pdf",
+        "title": "IRIS: LLM-Assisted Static Analysis for Detecting Security Vulnerabilities",
+        "authors": "ZiyangLi,SaikatDutta,MayurNaik",
+        "publication": "PublisherPDFheader:publishedconferencepaperICLR2025; not2026.",
+        "actual_read_scope": "Header/Fig1;§3.1–3.4 lines321–499;§3.5opening501–503;§4curation/Fig5 and§5.1/Table1selected644–695. Appendixfindsnippets not fullappendixaudit.",
+        "source_facts": "IRIS extracts external API/internal parameter candidates, uses LLMs to infer source/sink specifications, runs CodeQL taint analysis and contextually triages paths. Specification inference here does not infer sanitizers. Figure1 illustrates a request-to-resource path. Evaluation:120Java vulnerabilities, fourCWEclasses;GPT-4 detects55 versus CodeQL27. Table1AvgFDR84.82% versus90.03% uses a coarse patched-location proxy; unknown true findings can count false. Smaller models do not uniformly improve FDR. No same-information expert-custom-specification comparison is established.",
+        "availability": "Paper advertises publiccode/dataset; repository/license/setup not inspected here. API/model/build readiness unknown under currentCodex-only constraint."
+      },
+      "input_action_output": {
+        "input": "Разрешённый Javaрепозиторий, конкретный класс уязвимостей, извлечённые programfacts/APIcontext и исходные taintspecs.",
+        "action": "Создать дополнительные явные model/specificationcandidates, использовать готовый interproceduralanalysis для поиска путей и затем разобрать context.",
+        "output": "Candidatepaths с explanations для дальнейшей проверки; не исправленное приложение и не доказанный exploit."
+      },
+      "source_vs_authored_example": "Request→resourcepath — sourcefigureillustration, не наш observedincident. AUTHOREDtransfer: authorcontrolledframeworkadapter помогает специалисту создать/review taintmodels для API, затем запускается обычный SASTworkflow; ничего не создано/неисполнено.",
+      "whole_ready_expert_baseline": "CodeQL/подходящийSAST+экспертные customsource/sink/sanitizerspecs+тот же repo/API/docs/context+обычныйtriage и независимые проверки. SourcebuiltinCodeQL comparison слабее этого same-info wholeworkflow; самpaper не закрывает его.",
+      "assumptions_limits": "Taintroleproposal не авторитетное определение inputtrust; staticpath не feasibility/exploit/productionexposure. Unreadmanualsamplepotentialattacks не подтверждённые exploits. Ошибочно отфильтрованныйpath может скрыть проблему. Modelcapability/coverage влияют; нельзя обещать securityguarantee.",
+      "possible_thesis_transfer": "ВКР об авторстве/проверке спецификаций для developeranalysis либо эмпирике augmentationwholeworkflow: специалист получает редактируемую модель, а не только ответLLM. Engineering/reusehypothesis, не новый taintalgorithm.",
+      "native_fully_sufficient": "Поддерживаемый framework/API уже имеет точные native/models и подходящие queries; экспертный SASTworkflow даёт те же кандидаты безLLM.",
+      "distance_fit": "Standaloneapplicationsecurity/devtool; currentSQLplugin optionalreferenceUI, не входнойsecuritymodel.112toolmaintenance/108migration соседствуют; SQLintent/privacy/authorization не сводятся кtaint.",
+      "evidence": "evidence/118-security-methods-sol.json"
+    },
+    {
+      "id": "S118-LOG-TO-CANDIDATE-PATCH",
+      "title": "От наблюдаемого сбоя к проверяемому исправлению",
+      "primary": {
+        "url": "https://www.usenix.org/system/files/usenixsecurity25-kim-youngjoon.pdf",
+        "title": "Logs In, Patches Out: Automated Vulnerability Repair via Tree-of-Thought LLM Analysis",
+        "authors": "YoungjoonKim,SungukShin,HyoungshickKim,JiwonYoon",
+        "publication": "Officialproceedingsfrontmatter:34thUSENIXSecurity,13–15August2025.",
+        "actual_read_scope": "Header;Figure6/§3.1 lines317–371;§3.4selected566–628;§4setup/validation629–673;§4.4/Table4 997–1034. No fullprompt/treealgorithm/artifactaudit.",
+        "source_facts": "SAN2PATCH generates candidates from sanitizer logs/source through comprehension, localization, strategy and patch stages, with AST/function context retrieval. End-to-end validation additionally requires PoC input, build/execution instructions and functionality tests. Evaluation uses39reproducible VulnLoc cases after four exclusions, plus27SAN2VULN cases. Validation builds, replays originalPoC and uses available project tests;Table4separates vulnerability-test passing candidates from manually validated final successes. Figure5illustrates a libxml2boundscheck patch.",
+        "availability": "ImplementedPython/modelAPIpipeline reported; currentartifact/license/providercompatibility/installability not inspected. No localpatch/build/testorPoCexecution."
+      },
+      "input_action_output": {
+        "input": "Разрешённый failingprogram/source, sanitizercontext и отдельно предоставленные validationmaterials/expectedbehavior.",
+        "action": "Построить несколько кандидатных изменений с контекстом, затем применить обычный build/repro/regressionvalidation и отказаться от непрошедших.",
+        "output": "Candidatepatch с конкретными testresults/ограничениями; не универсально доказанное исправление."
+      },
+      "source_vs_authored_example": "Libxml2boundscheck — paperworkedexample, не нашаавторскаяправка. AUTHOREDtransfer: repairassistant собирает контекст диагностического сообщения и выпускает reviewablepatch с независимыми regressionchecks; сам известный repairworkflow может полностью покрыть задачу.",
+      "whole_ready_expert_baseline": "Специалист/готовыйAPR с теми же source/logs/PoC/build/tests/domainknowledge и правом на multiplecandidates; полноценные debugger/sanitizer/review/regressiontools. Учитывать получение logs/fixtures/tests, environment, candidate/reviewcost, а не только prompttime.",
+      "assumptions_limits": "Фраза logs/sourceonly относится к generation, не wholepipeline. Crashdisappearance не functionalitypreservation/securityproof; availabletests неполны, developerpatchagreement не единственная correctness. Sourceinferenceofintent не ownercontract. Никакой проверки реальных систем/атак не производилось.",
+      "possible_thesis_transfer": "Engineering/empiricalВКР о complete repairpackages и качестве независимо проверенных изменений, либо corpusзадач при заданном поведении. Не переименовывать treeprompting или testfeedback в новое изобретение.",
+      "native_fully_sufficient": "Небольшой понятный сбой с готовым testcase/regressions исправляется обычным expertworkflow быстрее; новый orchestrator не нужен.",
+      "distance_fit": "Standaloneprogramrepair/security; SQLanalyzer может дать sourceanchors/diff какasset, но sanitizer/sourcebuild/ownerbehaviorcontracts дополнительные.112finiteSQLне securitypatchbenchmark;110testauthoring overlap отдельно.",
+      "evidence": "evidence/118-security-methods-sol.json"
+    }
+  ],
+  "full_landscape": "thesis-landscape-112.json",
+  "prior_transfer_overlay": "material-transfers-116.json",
+  "root_evidence": [
+    "evidence/118-breadth-review-root.json",
+    "evidence/118-iris-evaluation-root.json",
+    "evidence/118-codeql-native-baseline-root.json"
+  ],
+  "source_evaluation_not_own_execution": true,
+  "new_runtime": false,
+  "novelty_or_user_benefit_established": false
+}

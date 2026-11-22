@@ -1,0 +1,119 @@
+{
+  "id": "080-BROADER-THESIS-FRAMINGS",
+  "date_utc": "2026-11-22T05:33:54.119346+00:00",
+  "scope": "Три текущие альтернативные постановки вне SQL-плагина плюс один явно исторический appendix READINESS; не выбор замены проекта. Только синтез уже прочитанного, без нового чтения первоисточников/runtime.",
+  "read_basis": [
+    "078-human-ai-breadth.json",
+    "079-research-work-breadth.json",
+    "071-report-readiness-mechanism.json",
+    "069-analytical-replay-baseline.json",
+    "078-cross-domain-breadth.json",
+    "079-reliability-breadth.json"
+  ],
+  "cards": [
+    {
+      "id": "AUTOMATION",
+      "title": "От демонстрации рутины к проверяемой параметризованной процедуре",
+      "angle": "HCI / end-user programming",
+      "job_and_artifact": "Пользователь показывает повторяющуюся browser/data-work процедуру; получает редактируемую спецификацию шагов, входных параметров и мест обязательного подтверждения. Выход — исполнимая в будущем процедура, а не объяснение старого действия.",
+      "components": [
+        {
+          "source": "https://jiawen-lee.github.io/JiawenLi/assets/files/VLHCC_2025_paper_156.pdf",
+          "reused_scope": "078: AgentPbD §III, §IV; действия+DOM → дерево JSON, редактирование инструментов/промптов/связей. Execution и user study в future work; не готовый replay engine."
+        },
+        {
+          "source": "https://www.vistrails.org/usersguide/v2.1/html/version_tree.html",
+          "reused_scope": "069: сохранённые версии, дочерняя ветка, структурный diff. Историческая документация2.1.5; современная установка не проверена."
+        }
+      ],
+      "changed_operation_hypothesis": "Вместо одного показа → слепого replay пользователь явно назначает, что переносится на новый вход, и проверяет это на контрастном примере до разрешения исполнения. Спецификация содержит отдельные параметры и подтверждаемые действия; не просто две панели. Это собственный дизайн, не установленный пробел AgentPbD/RPA.",
+      "ready_baseline": "Обычная параметризованная macro/RPA или вручную созданный visual workflow с теми же демонстрациями, примерами и временем настройки; AgentPbD — донор генерации спецификации, не baseline доказанного исполнения.",
+      "rq_contribution": "Уменьшает ли explicit parameter/confirmation authoring ошибки переноса процедуры на новый вход против того же macro-workflow? Возможен interaction design + эмпирический вклад; новый алгоритм induction не предложен.",
+      "evaluation_and_negative": "Единица — реальная повторяющаяся задача и заранее заданный новый вход/допустимые действия. Основной исход — выполненная корректная процедура с учётом настройки; вредные действия отдельно. Если macro даёт ту же переносимость дешевле, остаётся engineering reuse. Пока нет таких задач, execution oracle или результатов.",
+      "overlap": "068/069 уже покрывают replay известного workflow; отличие — формирование обобщаемой процедуры из демонстрации. PbD и подтверждения сами по себе не новы.",
+      "distance_assets": "Большая дистанция: самостоятельная automation/HCI система; SQL/JDBC/планы не центральны. Из текущего проекта переносимы лишь editor/action UX и подход apply/Undo, не универсальный rollback внешних действий.",
+      "portfolio_status": "current_candidate"
+    },
+    {
+      "id": "DELEGATION",
+      "title": "Выбор границы делегирования AI для потока однотипных задач",
+      "angle": "Human–AI decision/work allocation",
+      "job_and_artifact": "До пакетной обработки пользователь выбирает, какие нейтральные categorization/formatting cases отдавать AI, а какие делать самому. Новый артефакт — явная политика распределения и две очереди, а не review уже полученных ошибок.",
+      "components": [
+        {
+          "source": "https://minl22.github.io/papers/2025/uncertainty_td_haicdm.pdf",
+          "reused_scope": "078: FAccT2025, DOI10.1145/3715275.3732155; §3.2: пороги uncertainty, held-out accuracy/coverage, примеры, подтверждение распределения. Исходный clinical research domain не переносит calibration в новую задачу."
+        }
+      ],
+      "changed_operation_hypothesis": "Дать пользователю менять правило делегирования через конкретные пограничные примеры и сразу видеть, какие случаи переходят между очередями. Это управление разделением труда до работы. Донор уже даёт threshold exploration; возможная вариация взаимодействия требует сравнения, не объявляется новым defer method.",
+      "ready_baseline": "Та же held-out таблица/кривая error–coverage, те же примеры и ручной выбор порога; native исследовательский интерфейс донора там, где доступен. Никакого преимущественного доступа к labels.",
+      "rq_contribution": "Помогает ли редактирование границы через примеры выбирать политику, соответствующую явно заданной цене ошибок/человеческому бюджету, лучше same-info curve/table? Вклад потенциально HCI/эмпирический, не новая calibration.",
+      "evaluation_and_negative": "Единица — распределение нейтрального task batch при заранее заданных целях и независимых labels. Исход — соответствие выбранной политики целям на независимом наборе; setup cost отдельно. Если простая кривая столь же полезна, новая interaction не нужна. Нет реального потока, независимых labels и валидного shift design; safe automation не обещается.",
+      "overlap": "058–061 accuracy contracts и078 delegation прямые предшественники; это не early stop SQL и не новый uncertainty estimator. От AUTOMATION отличается выходом: распределение работы, а не процедура.",
+      "distance_assets": "Большая: standalone human–AI tool/study; текущий SQL-плагин необязателен. UI объяснений может пригодиться, но RelNode и JDBC не дают labels/error costs.",
+      "portfolio_status": "current_candidate"
+    },
+    {
+      "id": "HISTORY-CONTRACT",
+      "portfolio_status": "current_candidate",
+      "title": "От пользовательского сценария к допустимым историям распределённого приложения",
+      "angle": "Systems / finite relational modelling / configuration design",
+      "job_and_artifact": "Разработчик до реализации выбирает, какие последовательности наблюдаемых чтений и записей допустимы для взаимодействия пользователя. Артефакт — явный interaction contract, модель допустимых/запрещённых историй и условный набор session/read/write-concern configurations; не матрица рекомендаций без сценария.",
+      "components": [
+        {
+          "source": "https://alloytools.org/tutorials/online/maintext-FS-1.html",
+          "reused_scope": "078-cross-domain-breadth: facts и assert/check, finite scope, примеры63–64,106–124. Alloy ищет экземпляры/контрпримеры в заданной области; непустота facts и граница scope обязательны. Исторический tutorial, не новая версия."
+        },
+        {
+          "source": "https://www.mongodb.com/docs/manual/core/causal-consistency-read-write-concerns/",
+          "reused_scope": "079-reliability-breadth: official guarantee matrix и partition example12–42. Sessions+read/write concerns дают разные read-own-writes, monotonic reads/writes, writes-follow-reads guarantees; majority/majority при указанных условиях покрывает четыре. Не blanket linearizability."
+        }
+      ],
+      "changed_operation_hypothesis": "Пользователь задаёт наблюдаемый сценарий и явно помечает недопустимое продолжение. Система переводит только явно поддержанный словарь событий/отношений в ограничения, показывает непустой допустимый пример и ограниченный контрпример более слабой конфигурации. Пользователь меняет именно контракт или выбирает конфигурацию и сохраняет witness вместе с допущениями. Модель инфраструктурных гарантий должна быть предоставлена и проверена отдельно; автоматически извлечённой из документации она не считается.",
+      "authored_contrast": "AUTHORED: после сохранения профиля тот же пользователь открывает следующую страницу и требует видеть новое значение — read-own-writes обязателен. Для анонимного публичного счётчика владелец явно допускает устаревшее чтение: требование другое. Это спецификации, не реальные инциденты; первый сценарий не требует автоматически linearizability, второй не разрешает произвольную потерю записи.",
+      "ready_baseline": "Native MongoDB sessions/concern matrix + экспертный checklist и вручную построенные истории; для формальной части обычный Alloy с тем же предоставленным модельным словарём и теми же допущениями. Одинаковая информация и одинаковый scope.",
+      "rq_contribution": "Позволяет ли scenario-to-history authoring с явно подтверждаемыми запрещёнными наблюдениями выбирать конфигурацию, соответствующую контракту, точнее или с меньшим трудом, чем native matrix/checklist и ручная Alloy-модель? Возможен DSL/translation artifact плюс HCI/эмпирическая оценка; не новый consistency algorithm или model checker.",
+      "evaluation_and_negative": "Единица — сценарий с независимо установленными разрешёнными историями и инфраструктурными допущениями. Проверять отдельно точность перевода контракта, корректность ограниченной модели и выбор конфигурации; finite check не доказывает production guarantee. Если ручная матрица уже даёт те же решения либо авторинг модели сложнее прямого Alloy, остаётся reuse-only. Нужны независимые task contracts, валидированные модели гарантий и эксперты; их отсутствие сейчас не отменяет конструктивную гипотезу.",
+      "overlap": "Прямой синтез078 MODEL-EXPLORATION +079 CONSISTENCY-CONTRACT, а не вновь найденный механизм. Старые SQL equivalence guards касались одного выражения/запроса; здесь объект — многозапросная наблюдаемая история и проектирование взаимодействия. Это не revival071 readiness.",
+      "distance_assets": "Большая: самостоятельный systems/formal tool. Можно перенести дерево объяснений/свойств текущего проекта; выбранный SQL и JDBC schema недостаточны для истории, session semantics и пользовательских требований. Не требуется интеграция в DBeaver."
+    },
+    {
+      "id": "READINESS",
+      "title": "Проверяемый выбор допустимого периода данных для отчёта",
+      "angle": "Systems / declarative policy checking",
+      "job_and_artifact": "Аналитик должен выбрать период входов или отложить отчёт по явной политике. Выход — manifest выбранных partitions с обязательствами и временем доказательств либо конкретное блокирующее действие; не новый orchestrator.",
+      "components": [
+        {
+          "source": "https://airflow.apache.org/docs/apache-airflow-providers-standard/stable/_api/airflow/providers/standard/sensors/external_task/index.html",
+          "reused_scope": "071/061: provider1.21.0, logical date/state mapping; native wait/fail/skip dependencies."
+        },
+        {
+          "source": "https://dagster.io/docs/api/dagster/asset-checks",
+          "reused_scope": "071/061: API1.13.31, partition/check metadata and execution gates; отсутствие результата не считать автоматически fail-closed."
+        }
+      ],
+      "changed_operation_hypothesis": "Из явного набора разрешённых периодов и требований построить отдельные obligations freshness/coverage/tests/job state, связать только scope-valid evidence и вывести допустимые действия. Сохранить raw native states и происхождение решения. Формальный угол — спецификация и проверка соответствия policy, включая отсутствие молчаливой подмены T−1 на T−2; не SMT ради SMT.",
+      "ready_baseline": "Настроенные native Dagster checks/Airflow sensors плюс owner-approved checklist и ручной выбор периода. Те же policies, записи, даты, альтернативы и links; считать стоимость конфигурации. Готовые средства уже могут реализовать эти проверки.",
+      "rq_contribution": "Может ли компактная декларативная policy-to-manifest процедура давать проверяемый выбор периода при неоднородных native states с меньшим числом неверных допусков/подмен, чем same-info native configuration+checklist? Возможен ограниченный systems artifact и эмпирическая оценка. Новый алгоритм/новая логика не установлены.",
+      "evaluation_and_negative": "Единица — независимо заданная политика и реальные/явно authored partition-state scenarios; policy conformance и человеческая польза разные исходы. Исход: правильное действие/период, false acceptance отдельно. Если native workflow уже столь же точен и удобен, reuse only. Нужны owner policies, реальные records и независимые решения.071 authored contrasts не являются user evidence.",
+      "overlap": "Прямое продолжение071 readiness, не новая семья по названию. Demand059 касается ожидания перед T−1 processing; публикация отчёта и альтернативные периоды — authored перенос. От двух HCI-карточек отличается системным policy artifact.",
+      "distance_assets": "Большая: нужны orchestration records и business policy вне selected-SQL/JDBC. Можно переиспользовать представление свойств/объяснений; утверждать отсутствие иных модулей проекта без аудита нельзя.",
+      "portfolio_status": "revived_history_appendix_not_third_new_candidate"
+    }
+  ],
+  "research_tools_as_process_reuse": [
+    {
+      "tool": "ASReview",
+      "use": "Ранжирование очереди title/abstract с человеческими inclusion labels и export. Полезно для процесса обзора; бренд не создаёт новую тему и stopping criterion не гарантирует recall."
+    },
+    {
+      "tool": "Scite",
+      "use": "Переход к citation contexts при проверке точного claim. Supporting/contrasting label не является entailment или truth oracle; наш claim ledger уже пересекается."
+    },
+    {
+      "tool": "ResearchRabbit",
+      "use": "Seed collection → similarity/refs/cites и история поиска для новых веток чтения. Полезно для breadth workflow; не гарантия novelty/coverage и не самостоятельный вклад ВКР."
+    }
+  ],
+  "limits": "Три текущих результата: переносимая процедура; политика распределения труда; interaction-history contract и выбор конфигурации. READINESS сохранён четвёртой карточкой как revived history, не новая третья тема. Все изменённые операции — authored гипотезы, не установленная новизна/польза. Новых первоисточников, кода, моделей, runtime или shared edits нет."
+}

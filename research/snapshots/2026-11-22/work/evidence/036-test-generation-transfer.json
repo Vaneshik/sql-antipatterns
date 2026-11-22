@@ -1,0 +1,70 @@
+{
+  "id": "036-TEST-GENERATION-TRANSFER",
+  "date": "2026-11-22",
+  "status": "Boundedprimary-methodreading+twoowntransferhypotheses; no execution",
+  "search_budget": "Three targetedsearchqueries total in onewebcall (SemConT,CODDTest,QueryHouse); materiallyinspected2papers and1officialrepositorylanding. QueryHouse searchlead not pursued. No broadnewreview.",
+  "sources": [
+    {
+      "id": "S36-CODD",
+      "title": "Constant Optimization Driven Database System Testing",
+      "year": 2025,
+      "primary_url": "https://arxiv.org/html/2501.11252v1",
+      "doi": "https://doi.org/10.1145/3709674",
+      "read_scope": "Sections3/3.1/3.2/3.3, Algorithm1/Figure1/Listing4; web lines265-337 and377-378; abstract for artifact scope. No full experimental replication or reduction algorithm read.",
+      "mechanism": "Generate an expression and a containing query; evaluate expression with an auxiliary query in a fixed database state; substitute value or a CASE mapping keyed by referenced outer columns; compare original and folded query. Dependent expression auxiliary query must preserve relevant JOIN context, except when expression itself is the JOIN predicate.",
+      "concrete_example": "Listing4 t0 has0, t1 has1, LEFT equality join makes rightcolumnNULL; folding t1.c0 IS NULL must observe the null-extended joined row, not the standalone righttable. This is a context-preservation test, not just literal substitution.",
+      "available_input": "Paper supplies smallDDL/data examples and points to SQLancer implementation; publisher source-artifact link https://github.com/sqlancer/sqlancer. CurrentSQLancer pin already known a513c87781ed879e5aae6bc78f8b6c6056bd7a99; specificCODDcode not audited here.",
+      "available_evaluation": "Author reports fiveDBMS study and bug/oracle comparisons; source cases can seed future development tests, not an independent projectbenchmark. No artifact/data downloaded or run.",
+      "coverage_and_reduction": "Oracle extends expression/subquery contexts beyond simpleWHERE. No reduction strategy established in inspected sections; do not attribute one.",
+      "transfer_limit": "Snapshot-local metamorphic equality is not a permanent rewrite guarantee. Volatility, changingstate, errors, and type/coercion eligibility must be handled; no blanketpropagationadmission."
+    },
+    {
+      "id": "S36-SEMCONT",
+      "title": "Semantic Conformance Testing of Relational DBMS",
+      "year": 2024,
+      "primary_url": "https://www.vldb.org/pvldb/vol18/p850-liu.pdf",
+      "doi": "https://doi.org/10.14778/3712221.3712247",
+      "repo_url": "https://github.com/DBMSTesting/sql-prolog-implement",
+      "read_scope": "§4.1-4.3 pp5-7, Algorithm2/Table2; web lines540-711. §3 implementationAlgorithm1 context read. Repository landing listing only; nocodeaudit.",
+      "mechanism": "ExecutableSQLsemantics inProlog serves as reference. Querypool mutation retains candidates increasing keyword, semanticrule, or compositerule coverage; Table2 changes keywords/operators, parameters/types and subqueries. Parser+reference/type checks discard invalidmutations. Result comparison preserves bagmultiplicity by removing matched pairs.",
+      "concrete_example": "Algorithm2 takes seed, mutates until coverage increases, adds to pool, then executes. A keywordfeature can already be covered while a different inputrule or combination remains uncovered. Logging associates inconsistencies with semanticrule explanations.",
+      "available_input": "Officialrepositoryreachable and lists src/test/sqlancer/duckdb; no README-based executable closure established. PaperTable2 supplies mutation examples; exact code/data revision, fixture closure and licensefiles need separateinspection before reuse.",
+      "available_evaluation": "Paper declares source/data artifacts and DBMSconformance study; repositoryMIT is landing-page metadata only. No reproduced results claimed.",
+      "coverage_and_reduction": "Concrete selection criterion and mutationclasses are specified. No reducer claim; floatingpoint comparator normalization in§4.3 is an authorchoice unsuitable as an automatic exactPGoracle.",
+      "transfer_limit": "A referenceinterpreter is another implementation and not infallible. An introductory example claiming PostgreSQL string||NULL yields nonNULL conflicts with usual nativeoperator expectation; not reused as groundtruth and would need exactoverload/versionverification. Transfercoverageidea without importing unverifiedexamples or universalSQLsemantics."
+    }
+  ],
+  "own_combinations": [
+    {
+      "id": "T36-OBLIGATION-COVERAGE",
+      "developer_pain": "Many tests repeat an easy syntax shape while leaving diagnostic eligibility/error/unknown boundaries untested.",
+      "input": "Existingdiagnostic implementation and a frozen developmentseedset with exactschema, plus externallydefined semanticbehaviors for supportedfeatures.",
+      "representation_and_selection": "For each rule define observable obligation categories rather than successlabels: targetrecognized, prerequisiteknown/unknown, sourcelegalcountercase, outputbag/order/error/typecontract. Tag tests by which category interactions they exercise; retain a mutation only if it adds an uncovered interaction. Unsupported or parsefail is a recorded outcome, not replaced by a moreconvenient seed.",
+      "borrowed": "SemConT semanticrule/compositecoverage pool selection; existingfixedchecklist remains seed/baseline.",
+      "new_to_project_combination": "Use advisoryeligibility and refusalboundaries as mutationcoverage targets, and save resulting minimal diagnosticregressionpack. This aims at detecting overbroadwarnings and silentinputloss, not proving schemaassumptions.",
+      "concrete_current_candidate": "035array: equal-lengthcontrol, unequal literal length, UNKNOWNlength/shape are distinct extraction/decision obligations; window default/explicitframe and legalpeercontrol form anotherfamily. This is a proposal, not authorization for aNULLgrid or more035tests.",
+      "strongest_cheap_baseline": "Hand-designed pairwise matrix + normal branchcoverage and ASTfeaturecoverage with identicalmutationbudget. Coverage-guided selection and setcover/pairwisetesting are established; no noveltyclaim for those algorithms.",
+      "difference_to_fixed_checklist": "The rule-specific output/refusalpath drives selection when the same inputfeature checklist is already satisfied; gains must be measured on behavior changes/falsewarnings, not merely numberoftags.",
+      "data_ready": "Existing031sourceSQL/033outcomes/034admission/035visitor artifacts provide development seeds. Unknowncases need separatelyfrozenauthoredinputs and expectedcontracts; no independentevaluationdataset yet.",
+      "falsifiable_outcome": "At equaltestbudget, no misseddiagnosticfault or unjustifiedwarning is exposed beyond optimizedhandpairwise/checklist, or all additionalcoverage is just renamedASTfeatures. Then use the simplematrix, no newgenerationengine.",
+      "cheap_next_screen": "Paperlabel a fixed mixed4 existingcases by the two baselines coverage dimensions; identify any genuinelyuncoveredobservableobligation before writinggeneratorcode."
+    },
+    {
+      "id": "T36-CONTEXTUAL-FOLD-REPLAY",
+      "developer_pain": "A diagnostic or rewrite mismatch may arise from expressionsemantics, wrongqueryscope or surroundingrowmultiplicity; a hugefullqueryfailure gives poor localization.",
+      "input": "Onealreadycaptured failing query or diagnosticcandidate, its exactfixture/state and typedexpressionreference. No liveproductionqueries.",
+      "representation_and_selection": "Build a replaypack with targetexpression, columns/outerbindingitdepends on, auxiliaryqueryscope and observedvalue mapping. Select one fold-location/context perturbation that changes the execution boundary while retaining the agreed snapshotcontract. If the oracleeligibility is unknown, refuse the test instead of asserting expected equality.",
+      "borrowed": "CODDdependent-expression contextualauxiliaryquery and CASEmapping; reductionis proposed adaptation, not attributed to paper.",
+      "new_to_project_combination": "Pair each candidate diagnostic explanation with a context-preserving fold control, then reduce only while retaining both symptom and diagnosticpreconditions. This can produce an actionable regression distinguishing scope/context loss from the target scalar operation; no globalfaultattributionguarantee.",
+      "concrete_current_candidate": "ExistingcorrelatedSUMA07 legalcontrol: any auxiliary observation must preserve null-extended/joinedcontext, not replace by independentSUM6. ExistingwindowOuterRef developerfix motivates checking evaluationlevel before any fold. Neithercase currentlyhas an executedfoldpair.",
+      "strongest_cheap_baseline": "Directbefore/aftercomparison plus manuallyextractedsubexpression and standarddelta-debugging preserving a failingpredicate. If contextpreconditions can be encoded in that predicate, genericreduction may already suffice.",
+      "difference_to_fixed_checklist": "Creates a query-specific pairedobservation/control tied to actualbindingcontext, rather than rerunning a universalNULL/duplicate fixturelist. Requires concretefailureandstate, not anothergenericguardframework.",
+      "data_ready": "A07exactDDL/data+sourceexpectedoutputavailable; known015errorcaseavailable; completeactualfoldmappingandeligibilitynotrecorded. Needfutureapprovedisolatedrun, notperformedhere.",
+      "falsifiable_outcome": "Contextualcontrol cannot distinguish anyfailureclass beyond directcomparison/manualsubexpressioncheck, or fold changes errors/multiplicity/types so oracleis invalid. Then abandon foldlocalization rather than add assumptions until itpasses.",
+      "cheap_next_screen": "Paperconstruct auxiliaryscope and dependencycolumns for exactlyoneexistingcapturedcase, compare with handextraction and mark ambiguousfailureclasses; do not execute or claim a newbug."
+    }
+  ],
+  "novelty": "UNKNOWN globally. Both are proposed new-to-project integrations of established mutation/metamorphic/coverage/reduction ideas; neither a newSMTguardframework nor a demonstrated improvement.",
+  "not_repeated": "Beyond030READMEcatalog: records exactdependentfoldJOINrequirement and Algorithm2mutation-retention criterion/Table2classes with explicit limits.",
+  "scope": "No SQL/solver/parser/JVM/Analyzer/DB/container/modelruntime, code, protocol, heldout access or main/state/sourcechanges. Only this evidenceartifact written."
+}

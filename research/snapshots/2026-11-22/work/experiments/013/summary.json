@@ -1,0 +1,3132 @@
+{
+  "experiment": "EXP-013-EXECUTOR-PILOT",
+  "scored_at": "2026-11-21T23:06:29.590831+00:00",
+  "metric": "PG EXPLAIN ANALYZE executor Execution Time ms;not endtoend/model latency",
+  "cases": [
+    {
+      "case": "pk_abs_10000_selective",
+      "family": "pk_abs",
+      "arm": "stock",
+      "size": 10000,
+      "selectivity": "selective",
+      "row_count": 100,
+      "correctness_gate": true,
+      "bag_difference": 0,
+      "full_metadata_equal": true,
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 13.303919
+        },
+        {
+          "kind": "empty",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.833983
+        }
+      ],
+      "changed": true,
+      "original_sql": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_pk_abs_10000_selective.numbers WHERE k>=0 AND k<=100",
+      "emitted_sql": "SELECT ABS(k) AS magnitude\nFROM vkr013_pk_abs_10000_selective.numbers\nWHERE k >= 0\n  AND k <= 100",
+      "variants": {
+        "original": {
+          "executor_ms": {
+            "n": 10,
+            "median": 0.0725,
+            "min": 0.066,
+            "max": 0.129,
+            "q1": 0.07050000000000001,
+            "q3": 0.07925
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.0945,
+            "min": 0.082,
+            "max": 0.106,
+            "q1": 0.086,
+            "q3": 0.0975
+          },
+          "plan_shape": {
+            "Node Type": "Aggregate",
+            "Strategy": "Hashed",
+            "Partial Mode": "Simple",
+            "Group Key": [
+              "abs(k)"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Index Only Scan",
+                "Index Name": "numbers_pkey",
+                "Relation Name": "numbers",
+                "Alias": "numbers",
+                "Index Cond": "((k >= 0) AND (k <= 100))"
+              }
+            ]
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 3,
+              "max": 3
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [
+            {
+              "run": 0,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 1,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 2,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 3,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 4,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 5,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 6,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 7,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 8,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 9,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            }
+          ],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 32
+        },
+        "emitted": {
+          "executor_ms": {
+            "n": 10,
+            "median": 0.0375,
+            "min": 0.035,
+            "max": 0.073,
+            "q1": 0.036,
+            "q3": 0.053000000000000005
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.0775,
+            "min": 0.071,
+            "max": 0.111,
+            "q1": 0.0745,
+            "q3": 0.09125000000000001
+          },
+          "plan_shape": {
+            "Node Type": "Index Only Scan",
+            "Index Name": "numbers_pkey",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Index Cond": "((k >= 0) AND (k <= 100))"
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 3,
+              "max": 3
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [
+            {
+              "run": 0,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 1,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 2,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 3,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 4,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 5,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 6,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 7,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 8,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 9,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            }
+          ],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 0
+        }
+      },
+      "paired": [
+        {
+          "pair": 0,
+          "original_ms": 0.118,
+          "emitted_ms": 0.037,
+          "original_minus_emitted_ms": 0.08099999999999999,
+          "original_over_emitted": 3.189189189189189
+        },
+        {
+          "pair": 1,
+          "original_ms": 0.129,
+          "emitted_ms": 0.058,
+          "original_minus_emitted_ms": 0.07100000000000001,
+          "original_over_emitted": 2.2241379310344827
+        },
+        {
+          "pair": 2,
+          "original_ms": 0.081,
+          "emitted_ms": 0.036,
+          "original_minus_emitted_ms": 0.045000000000000005,
+          "original_over_emitted": 2.2500000000000004
+        },
+        {
+          "pair": 3,
+          "original_ms": 0.069,
+          "emitted_ms": 0.036,
+          "original_minus_emitted_ms": 0.03300000000000001,
+          "original_over_emitted": 1.916666666666667
+        },
+        {
+          "pair": 4,
+          "original_ms": 0.066,
+          "emitted_ms": 0.035,
+          "original_minus_emitted_ms": 0.031,
+          "original_over_emitted": 1.8857142857142857
+        },
+        {
+          "pair": 5,
+          "original_ms": 0.072,
+          "emitted_ms": 0.035,
+          "original_minus_emitted_ms": 0.03699999999999999,
+          "original_over_emitted": 2.057142857142857
+        },
+        {
+          "pair": 6,
+          "original_ms": 0.074,
+          "emitted_ms": 0.038,
+          "original_minus_emitted_ms": 0.036,
+          "original_over_emitted": 1.9473684210526316
+        },
+        {
+          "pair": 7,
+          "original_ms": 0.072,
+          "emitted_ms": 0.073,
+          "original_minus_emitted_ms": -0.0010000000000000009,
+          "original_over_emitted": 0.9863013698630136
+        },
+        {
+          "pair": 8,
+          "original_ms": 0.07,
+          "emitted_ms": 0.071,
+          "original_minus_emitted_ms": -0.000999999999999987,
+          "original_over_emitted": 0.9859154929577466
+        },
+        {
+          "pair": 9,
+          "original_ms": 0.073,
+          "emitted_ms": 0.038,
+          "original_minus_emitted_ms": 0.034999999999999996,
+          "original_over_emitted": 1.9210526315789473
+        }
+      ],
+      "paired_delta_ms": {
+        "n": 10,
+        "median": 0.0355,
+        "min": -0.0010000000000000009,
+        "max": 0.08099999999999999,
+        "q1": 0.0315,
+        "q3": 0.043
+      },
+      "paired_ratio": {
+        "n": 10,
+        "median": 1.9342105263157894,
+        "min": 0.9859154929577466,
+        "max": 3.189189189189189,
+        "q1": 1.8934523809523809,
+        "q3": 2.1823891625615763
+      },
+      "emitted_slower_pairs": 2,
+      "ratio_of_medians": 1.9333333333333333,
+      "same_plan_shape": false
+    },
+    {
+      "case": "pk_abs_10000_broad",
+      "family": "pk_abs",
+      "arm": "stock",
+      "size": 10000,
+      "selectivity": "broad",
+      "row_count": 10000,
+      "correctness_gate": true,
+      "bag_difference": 0,
+      "full_metadata_equal": true,
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 13.024336
+        },
+        {
+          "kind": "empty",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 2.494408
+        }
+      ],
+      "changed": true,
+      "original_sql": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_pk_abs_10000_broad.numbers WHERE k>=0 AND k<=10000",
+      "emitted_sql": "SELECT ABS(k) AS magnitude\nFROM vkr013_pk_abs_10000_broad.numbers\nWHERE k >= 0\n  AND k <= 10000",
+      "variants": {
+        "original": {
+          "executor_ms": {
+            "n": 10,
+            "median": 3.171,
+            "min": 3.055,
+            "max": 3.785,
+            "q1": 3.0735,
+            "q3": 3.3687500000000004
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.0955,
+            "min": 0.091,
+            "max": 0.138,
+            "q1": 0.09325,
+            "q3": 0.1005
+          },
+          "plan_shape": {
+            "Node Type": "Aggregate",
+            "Strategy": "Hashed",
+            "Partial Mode": "Simple",
+            "Group Key": [
+              "abs(k)"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Relation Name": "numbers",
+                "Alias": "numbers",
+                "Filter": "((k >= 0) AND (k <= 10000))"
+              }
+            ]
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 45,
+              "max": 45
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 537
+        },
+        "emitted": {
+          "executor_ms": {
+            "n": 10,
+            "median": 1.036,
+            "min": 0.979,
+            "max": 1.415,
+            "q1": 1.00325,
+            "q3": 1.04475
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.09,
+            "min": 0.083,
+            "max": 0.113,
+            "q1": 0.087,
+            "q3": 0.10300000000000001
+          },
+          "plan_shape": {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Filter": "((k >= 0) AND (k <= 10000))"
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 45,
+              "max": 45
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 0
+        }
+      },
+      "paired": [
+        {
+          "pair": 0,
+          "original_ms": 3.785,
+          "emitted_ms": 1.044,
+          "original_minus_emitted_ms": 2.741,
+          "original_over_emitted": 3.625478927203065
+        },
+        {
+          "pair": 1,
+          "original_ms": 3.055,
+          "emitted_ms": 1.045,
+          "original_minus_emitted_ms": 2.0100000000000002,
+          "original_over_emitted": 2.9234449760765555
+        },
+        {
+          "pair": 2,
+          "original_ms": 3.242,
+          "emitted_ms": 0.998,
+          "original_minus_emitted_ms": 2.2439999999999998,
+          "original_over_emitted": 3.2484969939879758
+        },
+        {
+          "pair": 3,
+          "original_ms": 3.415,
+          "emitted_ms": 0.981,
+          "original_minus_emitted_ms": 2.434,
+          "original_over_emitted": 3.4811416921508664
+        },
+        {
+          "pair": 4,
+          "original_ms": 3.411,
+          "emitted_ms": 1.019,
+          "original_minus_emitted_ms": 2.3920000000000003,
+          "original_over_emitted": 3.347399411187439
+        },
+        {
+          "pair": 5,
+          "original_ms": 3.147,
+          "emitted_ms": 1.033,
+          "original_minus_emitted_ms": 2.114,
+          "original_over_emitted": 3.046466602129719
+        },
+        {
+          "pair": 6,
+          "original_ms": 3.056,
+          "emitted_ms": 1.059,
+          "original_minus_emitted_ms": 1.997,
+          "original_over_emitted": 2.885741265344665
+        },
+        {
+          "pair": 7,
+          "original_ms": 3.065,
+          "emitted_ms": 1.039,
+          "original_minus_emitted_ms": 2.026,
+          "original_over_emitted": 2.94995187680462
+        },
+        {
+          "pair": 8,
+          "original_ms": 3.099,
+          "emitted_ms": 0.979,
+          "original_minus_emitted_ms": 2.12,
+          "original_over_emitted": 3.1654749744637387
+        },
+        {
+          "pair": 9,
+          "original_ms": 3.195,
+          "emitted_ms": 1.415,
+          "original_minus_emitted_ms": 1.7799999999999998,
+          "original_over_emitted": 2.2579505300353353
+        }
+      ],
+      "paired_delta_ms": {
+        "n": 10,
+        "median": 2.117,
+        "min": 1.7799999999999998,
+        "max": 2.741,
+        "q1": 2.0140000000000002,
+        "q3": 2.3550000000000004
+      },
+      "paired_ratio": {
+        "n": 10,
+        "median": 3.105970788296729,
+        "min": 2.2579505300353353,
+        "max": 3.625478927203065,
+        "q1": 2.9300717012585715,
+        "q3": 3.322673806887573
+      },
+      "emitted_slower_pairs": 0,
+      "ratio_of_medians": 3.0608108108108105,
+      "same_plan_shape": false
+    },
+    {
+      "case": "nullable_abs_10000_selective",
+      "family": "nullable_abs",
+      "arm": "conditional012",
+      "size": 10000,
+      "selectivity": "selective",
+      "row_count": 100,
+      "correctness_gate": true,
+      "bag_difference": 0,
+      "full_metadata_equal": true,
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 12.864825
+        },
+        {
+          "kind": "empty",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.781395
+        }
+      ],
+      "changed": true,
+      "original_sql": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_nullable_abs_10000_selective.numbers WHERE k>=0 AND k<=100",
+      "emitted_sql": "SELECT ABS(k) AS magnitude\nFROM vkr013_nullable_abs_10000_selective.numbers\nWHERE k >= 0\n  AND k <= 100",
+      "variants": {
+        "original": {
+          "executor_ms": {
+            "n": 10,
+            "median": 0.0735,
+            "min": 0.07,
+            "max": 0.141,
+            "q1": 0.073,
+            "q3": 0.09450000000000001
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.0965,
+            "min": 0.084,
+            "max": 0.119,
+            "q1": 0.09075,
+            "q3": 0.11175
+          },
+          "plan_shape": {
+            "Node Type": "Aggregate",
+            "Strategy": "Hashed",
+            "Partial Mode": "Simple",
+            "Group Key": [
+              "abs(k)"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Index Only Scan",
+                "Index Name": "numbers_k_key",
+                "Relation Name": "numbers",
+                "Alias": "numbers",
+                "Index Cond": "((k >= 0) AND (k <= 100))"
+              }
+            ]
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 3,
+              "max": 3
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [
+            {
+              "run": 0,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 1,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 2,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 3,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 4,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 5,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 6,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 7,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 8,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 9,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            }
+          ],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 32
+        },
+        "emitted": {
+          "executor_ms": {
+            "n": 10,
+            "median": 0.04,
+            "min": 0.038,
+            "max": 0.074,
+            "q1": 0.03925,
+            "q3": 0.06575
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.081,
+            "min": 0.078,
+            "max": 0.123,
+            "q1": 0.07875,
+            "q3": 0.10675000000000001
+          },
+          "plan_shape": {
+            "Node Type": "Index Only Scan",
+            "Index Name": "numbers_k_key",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Index Cond": "((k >= 0) AND (k <= 100))"
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 3,
+              "max": 3
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [
+            {
+              "run": 0,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 1,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 2,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 3,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 4,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 5,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 6,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 7,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 8,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            },
+            {
+              "run": 9,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 100
+            }
+          ],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 0
+        }
+      },
+      "paired": [
+        {
+          "pair": 0,
+          "original_ms": 0.073,
+          "emitted_ms": 0.067,
+          "original_minus_emitted_ms": 0.0059999999999999915,
+          "original_over_emitted": 1.08955223880597
+        },
+        {
+          "pair": 1,
+          "original_ms": 0.073,
+          "emitted_ms": 0.039,
+          "original_minus_emitted_ms": 0.033999999999999996,
+          "original_over_emitted": 1.8717948717948716
+        },
+        {
+          "pair": 2,
+          "original_ms": 0.074,
+          "emitted_ms": 0.062,
+          "original_minus_emitted_ms": 0.011999999999999997,
+          "original_over_emitted": 1.1935483870967742
+        },
+        {
+          "pair": 3,
+          "original_ms": 0.113,
+          "emitted_ms": 0.071,
+          "original_minus_emitted_ms": 0.04200000000000001,
+          "original_over_emitted": 1.591549295774648
+        },
+        {
+          "pair": 4,
+          "original_ms": 0.07,
+          "emitted_ms": 0.038,
+          "original_minus_emitted_ms": 0.03200000000000001,
+          "original_over_emitted": 1.842105263157895
+        },
+        {
+          "pair": 5,
+          "original_ms": 0.073,
+          "emitted_ms": 0.038,
+          "original_minus_emitted_ms": 0.034999999999999996,
+          "original_over_emitted": 1.9210526315789473
+        },
+        {
+          "pair": 6,
+          "original_ms": 0.075,
+          "emitted_ms": 0.04,
+          "original_minus_emitted_ms": 0.034999999999999996,
+          "original_over_emitted": 1.875
+        },
+        {
+          "pair": 7,
+          "original_ms": 0.141,
+          "emitted_ms": 0.04,
+          "original_minus_emitted_ms": 0.10099999999999998,
+          "original_over_emitted": 3.5249999999999995
+        },
+        {
+          "pair": 8,
+          "original_ms": 0.101,
+          "emitted_ms": 0.074,
+          "original_minus_emitted_ms": 0.02700000000000001,
+          "original_over_emitted": 1.364864864864865
+        },
+        {
+          "pair": 9,
+          "original_ms": 0.072,
+          "emitted_ms": 0.04,
+          "original_minus_emitted_ms": 0.031999999999999994,
+          "original_over_emitted": 1.7999999999999998
+        }
+      ],
+      "paired_delta_ms": {
+        "n": 10,
+        "median": 0.033,
+        "min": 0.0059999999999999915,
+        "max": 0.10099999999999998,
+        "q1": 0.028250000000000004,
+        "q3": 0.034999999999999996
+      },
+      "paired_ratio": {
+        "n": 10,
+        "median": 1.8210526315789473,
+        "min": 1.08955223880597,
+        "max": 3.5249999999999995,
+        "q1": 1.4215359725923107,
+        "q3": 1.8741987179487178
+      },
+      "emitted_slower_pairs": 0,
+      "ratio_of_medians": 1.8375,
+      "same_plan_shape": false,
+      "conditional012_actual_profiles": [
+        "profiles/nullable_abs_10000_selective/actual-request-804221271512808798.json",
+        "profiles/nullable_abs_10000_selective/actual-request-1684556124335487185.json"
+      ]
+    },
+    {
+      "case": "nullable_abs_10000_broad",
+      "family": "nullable_abs",
+      "arm": "conditional012",
+      "size": 10000,
+      "selectivity": "broad",
+      "row_count": 10000,
+      "correctness_gate": true,
+      "bag_difference": 0,
+      "full_metadata_equal": true,
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 12.9983
+        },
+        {
+          "kind": "empty",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.833308
+        }
+      ],
+      "changed": true,
+      "original_sql": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_nullable_abs_10000_broad.numbers WHERE k>=0 AND k<=10000",
+      "emitted_sql": "SELECT ABS(k) AS magnitude\nFROM vkr013_nullable_abs_10000_broad.numbers\nWHERE k >= 0\n  AND k <= 10000",
+      "variants": {
+        "original": {
+          "executor_ms": {
+            "n": 10,
+            "median": 3.4735,
+            "min": 3.281,
+            "max": 4.211,
+            "q1": 3.43975,
+            "q3": 3.50425
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.1025,
+            "min": 0.099,
+            "max": 0.234,
+            "q1": 0.10125,
+            "q3": 0.106
+          },
+          "plan_shape": {
+            "Node Type": "Aggregate",
+            "Strategy": "Hashed",
+            "Partial Mode": "Simple",
+            "Group Key": [
+              "abs(k)"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Relation Name": "numbers",
+                "Alias": "numbers",
+                "Filter": "((k >= 0) AND (k <= 10000))"
+              }
+            ]
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 45,
+              "max": 45
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 537
+        },
+        "emitted": {
+          "executor_ms": {
+            "n": 10,
+            "median": 1.07,
+            "min": 1.042,
+            "max": 1.257,
+            "q1": 1.0565,
+            "q3": 1.09625
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.0925,
+            "min": 0.088,
+            "max": 0.124,
+            "q1": 0.091,
+            "q3": 0.093
+          },
+          "plan_shape": {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Filter": "((k >= 0) AND (k <= 10000))"
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 45,
+              "max": 45
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 0
+        }
+      },
+      "paired": [
+        {
+          "pair": 0,
+          "original_ms": 3.51,
+          "emitted_ms": 1.257,
+          "original_minus_emitted_ms": 2.253,
+          "original_over_emitted": 2.79236276849642
+        },
+        {
+          "pair": 1,
+          "original_ms": 3.812,
+          "emitted_ms": 1.103,
+          "original_minus_emitted_ms": 2.7089999999999996,
+          "original_over_emitted": 3.456029011786038
+        },
+        {
+          "pair": 2,
+          "original_ms": 3.281,
+          "emitted_ms": 1.104,
+          "original_minus_emitted_ms": 2.177,
+          "original_over_emitted": 2.9719202898550723
+        },
+        {
+          "pair": 3,
+          "original_ms": 3.487,
+          "emitted_ms": 1.076,
+          "original_minus_emitted_ms": 2.411,
+          "original_over_emitted": 3.240706319702602
+        },
+        {
+          "pair": 4,
+          "original_ms": 3.465,
+          "emitted_ms": 1.058,
+          "original_minus_emitted_ms": 2.407,
+          "original_over_emitted": 3.275047258979206
+        },
+        {
+          "pair": 5,
+          "original_ms": 3.442,
+          "emitted_ms": 1.042,
+          "original_minus_emitted_ms": 2.4000000000000004,
+          "original_over_emitted": 3.3032629558541267
+        },
+        {
+          "pair": 6,
+          "original_ms": 3.439,
+          "emitted_ms": 1.074,
+          "original_minus_emitted_ms": 2.365,
+          "original_over_emitted": 3.202048417132216
+        },
+        {
+          "pair": 7,
+          "original_ms": 4.211,
+          "emitted_ms": 1.056,
+          "original_minus_emitted_ms": 3.1550000000000002,
+          "original_over_emitted": 3.987689393939394
+        },
+        {
+          "pair": 8,
+          "original_ms": 3.482,
+          "emitted_ms": 1.05,
+          "original_minus_emitted_ms": 2.4320000000000004,
+          "original_over_emitted": 3.316190476190476
+        },
+        {
+          "pair": 9,
+          "original_ms": 3.318,
+          "emitted_ms": 1.066,
+          "original_minus_emitted_ms": 2.252,
+          "original_over_emitted": 3.1125703564727956
+        }
+      ],
+      "paired_delta_ms": {
+        "n": 10,
+        "median": 2.4035,
+        "min": 2.177,
+        "max": 3.1550000000000002,
+        "q1": 2.281,
+        "q3": 2.42675
+      },
+      "paired_ratio": {
+        "n": 10,
+        "median": 3.257876789340904,
+        "min": 2.79236276849642,
+        "max": 3.987689393939394,
+        "q1": 3.1349398716376506,
+        "q3": 3.3129585961063888
+      },
+      "emitted_slower_pairs": 0,
+      "ratio_of_medians": 3.2462616822429906,
+      "same_plan_shape": false,
+      "conditional012_actual_profiles": [
+        "profiles/nullable_abs_10000_broad/actual-request-1773673857062243816.json",
+        "profiles/nullable_abs_10000_broad/actual-request-14001851452280503845.json"
+      ]
+    },
+    {
+      "case": "join_10000",
+      "family": "unused_left_join_control",
+      "arm": "stock",
+      "size": 10000,
+      "selectivity": "unfiltered_control",
+      "row_count": 10000,
+      "correctness_gate": true,
+      "bag_difference": 0,
+      "full_metadata_equal": true,
+      "initial_properties": [
+        {
+          "kind": "join_remove",
+          "nodeId": 9,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 10.973042
+        },
+        {
+          "kind": "outer_inner",
+          "nodeId": 9,
+          "scopeId": 10,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.47136
+        }
+      ],
+      "changed": true,
+      "original_sql": "SELECT l.id AS left_id FROM vkr013_join_10000.left_input l LEFT JOIN vkr013_join_10000.right_input r ON l.id=r.fk",
+      "emitted_sql": "SELECT l.id AS left_id\nFROM vkr013_join_10000.left_input AS l",
+      "variants": {
+        "original": {
+          "executor_ms": {
+            "n": 10,
+            "median": 0.8260000000000001,
+            "min": 0.566,
+            "max": 1.077,
+            "q1": 0.5872499999999999,
+            "q3": 1.00925
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.063,
+            "min": 0.05,
+            "max": 0.071,
+            "q1": 0.054,
+            "q3": 0.06575
+          },
+          "plan_shape": {
+            "Node Type": "Seq Scan",
+            "Relation Name": "left_input",
+            "Alias": "l"
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 45,
+              "max": 45
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 0
+        },
+        "emitted": {
+          "executor_ms": {
+            "n": 10,
+            "median": 0.598,
+            "min": 0.506,
+            "max": 1.078,
+            "q1": 0.56525,
+            "q3": 0.97275
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.0285,
+            "min": 0.026,
+            "max": 0.046,
+            "q1": 0.02725,
+            "q3": 0.036
+          },
+          "plan_shape": {
+            "Node Type": "Seq Scan",
+            "Relation Name": "left_input",
+            "Alias": "l"
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 45,
+              "max": 45
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 0
+        }
+      },
+      "paired": [
+        {
+          "pair": 0,
+          "original_ms": 0.566,
+          "emitted_ms": 0.599,
+          "original_minus_emitted_ms": -0.03300000000000003,
+          "original_over_emitted": 0.9449081803005008
+        },
+        {
+          "pair": 1,
+          "original_ms": 0.969,
+          "emitted_ms": 0.506,
+          "original_minus_emitted_ms": 0.46299999999999997,
+          "original_over_emitted": 1.9150197628458496
+        },
+        {
+          "pair": 2,
+          "original_ms": 1.042,
+          "emitted_ms": 1.017,
+          "original_minus_emitted_ms": 0.025000000000000133,
+          "original_over_emitted": 1.024582104228122
+        },
+        {
+          "pair": 3,
+          "original_ms": 1.016,
+          "emitted_ms": 0.981,
+          "original_minus_emitted_ms": 0.03500000000000003,
+          "original_over_emitted": 1.035677879714577
+        },
+        {
+          "pair": 4,
+          "original_ms": 0.989,
+          "emitted_ms": 0.534,
+          "original_minus_emitted_ms": 0.45499999999999996,
+          "original_over_emitted": 1.852059925093633
+        },
+        {
+          "pair": 5,
+          "original_ms": 0.566,
+          "emitted_ms": 0.948,
+          "original_minus_emitted_ms": -0.382,
+          "original_over_emitted": 0.5970464135021096
+        },
+        {
+          "pair": 6,
+          "original_ms": 0.571,
+          "emitted_ms": 0.562,
+          "original_minus_emitted_ms": 0.008999999999999897,
+          "original_over_emitted": 1.0160142348754446
+        },
+        {
+          "pair": 7,
+          "original_ms": 0.636,
+          "emitted_ms": 0.575,
+          "original_minus_emitted_ms": 0.061000000000000054,
+          "original_over_emitted": 1.1060869565217393
+        },
+        {
+          "pair": 8,
+          "original_ms": 0.683,
+          "emitted_ms": 0.597,
+          "original_minus_emitted_ms": 0.08600000000000008,
+          "original_over_emitted": 1.1440536013400335
+        },
+        {
+          "pair": 9,
+          "original_ms": 1.077,
+          "emitted_ms": 1.078,
+          "original_minus_emitted_ms": -0.001000000000000112,
+          "original_over_emitted": 0.9990723562152133
+        }
+      ],
+      "paired_delta_ms": {
+        "n": 10,
+        "median": 0.030000000000000082,
+        "min": -0.382,
+        "max": 0.46299999999999997,
+        "q1": 0.0014999999999998903,
+        "q3": 0.07975000000000007
+      },
+      "paired_ratio": {
+        "n": 10,
+        "median": 1.0301299919713496,
+        "min": 0.5970464135021096,
+        "max": 1.9150197628458496,
+        "q1": 1.0033078258802712,
+        "q3": 1.13456194013546
+      },
+      "emitted_slower_pairs": 3,
+      "ratio_of_medians": 1.3812709030100336,
+      "same_plan_shape": true
+    },
+    {
+      "case": "pk_abs_50000_selective",
+      "family": "pk_abs",
+      "arm": "stock",
+      "size": 50000,
+      "selectivity": "selective",
+      "row_count": 500,
+      "correctness_gate": true,
+      "bag_difference": 0,
+      "full_metadata_equal": true,
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 13.610985
+        },
+        {
+          "kind": "empty",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.90936
+        }
+      ],
+      "changed": true,
+      "original_sql": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_pk_abs_50000_selective.numbers WHERE k>=0 AND k<=500",
+      "emitted_sql": "SELECT ABS(k) AS magnitude\nFROM vkr013_pk_abs_50000_selective.numbers\nWHERE k >= 0\n  AND k <= 500",
+      "variants": {
+        "original": {
+          "executor_ms": {
+            "n": 10,
+            "median": 0.2515,
+            "min": 0.233,
+            "max": 0.456,
+            "q1": 0.2465,
+            "q3": 0.2815
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.0865,
+            "min": 0.078,
+            "max": 0.126,
+            "q1": 0.0835,
+            "q3": 0.08875
+          },
+          "plan_shape": {
+            "Node Type": "Aggregate",
+            "Strategy": "Hashed",
+            "Partial Mode": "Simple",
+            "Group Key": [
+              "abs(k)"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Index Only Scan",
+                "Index Name": "numbers_pkey",
+                "Relation Name": "numbers",
+                "Alias": "numbers",
+                "Index Cond": "((k >= 0) AND (k <= 500))"
+              }
+            ]
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 6,
+              "max": 6
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [
+            {
+              "run": 0,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 1,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 2,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 3,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 4,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 5,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 6,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 7,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 8,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 9,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            }
+          ],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 57
+        },
+        "emitted": {
+          "executor_ms": {
+            "n": 10,
+            "median": 0.129,
+            "min": 0.121,
+            "max": 0.28,
+            "q1": 0.12425,
+            "q3": 0.17625
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.084,
+            "min": 0.066,
+            "max": 0.108,
+            "q1": 0.0765,
+            "q3": 0.1055
+          },
+          "plan_shape": {
+            "Node Type": "Index Only Scan",
+            "Index Name": "numbers_pkey",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Index Cond": "((k >= 0) AND (k <= 500))"
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 6,
+              "max": 6
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [
+            {
+              "run": 0,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 1,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 2,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 3,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 4,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 5,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 6,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 7,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 8,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 9,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            }
+          ],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 0
+        }
+      },
+      "paired": [
+        {
+          "pair": 0,
+          "original_ms": 0.456,
+          "emitted_ms": 0.187,
+          "original_minus_emitted_ms": 0.269,
+          "original_over_emitted": 2.4385026737967914
+        },
+        {
+          "pair": 1,
+          "original_ms": 0.249,
+          "emitted_ms": 0.124,
+          "original_minus_emitted_ms": 0.125,
+          "original_over_emitted": 2.0080645161290325
+        },
+        {
+          "pair": 2,
+          "original_ms": 0.256,
+          "emitted_ms": 0.225,
+          "original_minus_emitted_ms": 0.031,
+          "original_over_emitted": 1.1377777777777778
+        },
+        {
+          "pair": 3,
+          "original_ms": 0.4,
+          "emitted_ms": 0.123,
+          "original_minus_emitted_ms": 0.277,
+          "original_over_emitted": 3.2520325203252036
+        },
+        {
+          "pair": 4,
+          "original_ms": 0.239,
+          "emitted_ms": 0.129,
+          "original_minus_emitted_ms": 0.10999999999999999,
+          "original_over_emitted": 1.8527131782945736
+        },
+        {
+          "pair": 5,
+          "original_ms": 0.246,
+          "emitted_ms": 0.125,
+          "original_minus_emitted_ms": 0.121,
+          "original_over_emitted": 1.968
+        },
+        {
+          "pair": 6,
+          "original_ms": 0.254,
+          "emitted_ms": 0.121,
+          "original_minus_emitted_ms": 0.133,
+          "original_over_emitted": 2.0991735537190084
+        },
+        {
+          "pair": 7,
+          "original_ms": 0.233,
+          "emitted_ms": 0.144,
+          "original_minus_emitted_ms": 0.08900000000000002,
+          "original_over_emitted": 1.6180555555555558
+        },
+        {
+          "pair": 8,
+          "original_ms": 0.29,
+          "emitted_ms": 0.28,
+          "original_minus_emitted_ms": 0.009999999999999953,
+          "original_over_emitted": 1.0357142857142856
+        },
+        {
+          "pair": 9,
+          "original_ms": 0.248,
+          "emitted_ms": 0.129,
+          "original_minus_emitted_ms": 0.119,
+          "original_over_emitted": 1.9224806201550386
+        }
+      ],
+      "paired_delta_ms": {
+        "n": 10,
+        "median": 0.12,
+        "min": 0.009999999999999953,
+        "max": 0.277,
+        "q1": 0.09425000000000001,
+        "q3": 0.131
+      },
+      "paired_ratio": {
+        "n": 10,
+        "median": 1.9452403100775193,
+        "min": 1.0357142857142856,
+        "max": 3.2520325203252036,
+        "q1": 1.6767199612403103,
+        "q3": 2.076396294321514
+      },
+      "emitted_slower_pairs": 0,
+      "ratio_of_medians": 1.949612403100775,
+      "same_plan_shape": false
+    },
+    {
+      "case": "pk_abs_50000_broad",
+      "family": "pk_abs",
+      "arm": "stock",
+      "size": 50000,
+      "selectivity": "broad",
+      "row_count": 50000,
+      "correctness_gate": true,
+      "bag_difference": 0,
+      "full_metadata_equal": true,
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 14.505333
+        },
+        {
+          "kind": "empty",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 2.058902
+        }
+      ],
+      "changed": true,
+      "original_sql": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_pk_abs_50000_broad.numbers WHERE k>=0 AND k<=50000",
+      "emitted_sql": "SELECT ABS(k) AS magnitude\nFROM vkr013_pk_abs_50000_broad.numbers\nWHERE k >= 0\n  AND k <= 50000",
+      "variants": {
+        "original": {
+          "executor_ms": {
+            "n": 10,
+            "median": 15.587499999999999,
+            "min": 14.695,
+            "max": 28.783,
+            "q1": 15.280750000000001,
+            "q3": 17.04375
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.14250000000000002,
+            "min": 0.104,
+            "max": 0.179,
+            "q1": 0.11725000000000001,
+            "q3": 0.15175
+          },
+          "plan_shape": {
+            "Node Type": "Aggregate",
+            "Strategy": "Hashed",
+            "Partial Mode": "Simple",
+            "Group Key": [
+              "abs(k)"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Relation Name": "numbers",
+                "Alias": "numbers",
+                "Filter": "((k >= 0) AND (k <= 50000))"
+              }
+            ]
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 222,
+              "max": 222
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 2329
+        },
+        "emitted": {
+          "executor_ms": {
+            "n": 10,
+            "median": 4.9395,
+            "min": 4.646,
+            "max": 8.634,
+            "q1": 4.775499999999999,
+            "q3": 5.02675
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.095,
+            "min": 0.087,
+            "max": 0.163,
+            "q1": 0.089,
+            "q3": 0.15225
+          },
+          "plan_shape": {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Filter": "((k >= 0) AND (k <= 50000))"
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 222,
+              "max": 222
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 0
+        }
+      },
+      "paired": [
+        {
+          "pair": 0,
+          "original_ms": 17.067,
+          "emitted_ms": 5.391,
+          "original_minus_emitted_ms": 11.676,
+          "original_over_emitted": 3.1658319421257652
+        },
+        {
+          "pair": 1,
+          "original_ms": 15.12,
+          "emitted_ms": 4.938,
+          "original_minus_emitted_ms": 10.181999999999999,
+          "original_over_emitted": 3.0619684082624543
+        },
+        {
+          "pair": 2,
+          "original_ms": 15.267,
+          "emitted_ms": 4.771,
+          "original_minus_emitted_ms": 10.495999999999999,
+          "original_over_emitted": 3.1999580800670717
+        },
+        {
+          "pair": 3,
+          "original_ms": 15.799,
+          "emitted_ms": 4.671,
+          "original_minus_emitted_ms": 11.128,
+          "original_over_emitted": 3.382359237850567
+        },
+        {
+          "pair": 4,
+          "original_ms": 28.783,
+          "emitted_ms": 8.634,
+          "original_minus_emitted_ms": 20.149,
+          "original_over_emitted": 3.3336807968496642
+        },
+        {
+          "pair": 5,
+          "original_ms": 16.974,
+          "emitted_ms": 4.646,
+          "original_minus_emitted_ms": 12.328,
+          "original_over_emitted": 3.6534653465346536
+        },
+        {
+          "pair": 6,
+          "original_ms": 18.01,
+          "emitted_ms": 4.789,
+          "original_minus_emitted_ms": 13.221000000000002,
+          "original_over_emitted": 3.7607016078513267
+        },
+        {
+          "pair": 7,
+          "original_ms": 15.322,
+          "emitted_ms": 4.948,
+          "original_minus_emitted_ms": 10.373999999999999,
+          "original_over_emitted": 3.096604688763136
+        },
+        {
+          "pair": 8,
+          "original_ms": 14.695,
+          "emitted_ms": 5.053,
+          "original_minus_emitted_ms": 9.642,
+          "original_over_emitted": 2.908173362358995
+        },
+        {
+          "pair": 9,
+          "original_ms": 15.376,
+          "emitted_ms": 4.941,
+          "original_minus_emitted_ms": 10.434999999999999,
+          "original_over_emitted": 3.111920663833232
+        }
+      ],
+      "paired_delta_ms": {
+        "n": 10,
+        "median": 10.812,
+        "min": 9.642,
+        "max": 20.149,
+        "q1": 10.389249999999999,
+        "q3": 12.165
+      },
+      "paired_ratio": {
+        "n": 10,
+        "median": 3.1828950110964183,
+        "min": 2.908173362358995,
+        "max": 3.7607016078513267,
+        "q1": 3.1004336825306598,
+        "q3": 3.3701896276003414
+      },
+      "emitted_slower_pairs": 0,
+      "ratio_of_medians": 3.1556837736613015,
+      "same_plan_shape": false
+    },
+    {
+      "case": "nullable_abs_50000_selective",
+      "family": "nullable_abs",
+      "arm": "conditional012",
+      "size": 50000,
+      "selectivity": "selective",
+      "row_count": 500,
+      "correctness_gate": true,
+      "bag_difference": 0,
+      "full_metadata_equal": true,
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 13.573731
+        },
+        {
+          "kind": "empty",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.7775
+        }
+      ],
+      "changed": true,
+      "original_sql": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_nullable_abs_50000_selective.numbers WHERE k>=0 AND k<=500",
+      "emitted_sql": "SELECT ABS(k) AS magnitude\nFROM vkr013_nullable_abs_50000_selective.numbers\nWHERE k >= 0\n  AND k <= 500",
+      "variants": {
+        "original": {
+          "executor_ms": {
+            "n": 10,
+            "median": 0.265,
+            "min": 0.243,
+            "max": 0.559,
+            "q1": 0.24725,
+            "q3": 0.39225
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.10200000000000001,
+            "min": 0.083,
+            "max": 0.131,
+            "q1": 0.0885,
+            "q3": 0.12075
+          },
+          "plan_shape": {
+            "Node Type": "Aggregate",
+            "Strategy": "Hashed",
+            "Partial Mode": "Simple",
+            "Group Key": [
+              "abs(k)"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Index Only Scan",
+                "Index Name": "numbers_k_key",
+                "Relation Name": "numbers",
+                "Alias": "numbers",
+                "Index Cond": "((k >= 0) AND (k <= 500))"
+              }
+            ]
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 6,
+              "max": 6
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [
+            {
+              "run": 0,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 1,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 2,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 3,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 4,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 5,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 6,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 7,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 8,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 9,
+              "path": "root/0",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            }
+          ],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 57
+        },
+        "emitted": {
+          "executor_ms": {
+            "n": 10,
+            "median": 0.138,
+            "min": 0.127,
+            "max": 0.286,
+            "q1": 0.128,
+            "q3": 0.20800000000000002
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.099,
+            "min": 0.073,
+            "max": 0.135,
+            "q1": 0.08474999999999999,
+            "q3": 0.10675
+          },
+          "plan_shape": {
+            "Node Type": "Index Only Scan",
+            "Index Name": "numbers_k_key",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Index Cond": "((k >= 0) AND (k <= 500))"
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 6,
+              "max": 6
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [
+            {
+              "run": 0,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 1,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 2,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 3,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 4,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 5,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 6,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 7,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 8,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            },
+            {
+              "run": 9,
+              "path": "root",
+              "node": "Index Only Scan",
+              "heap_fetches": 500
+            }
+          ],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 0
+        }
+      },
+      "paired": [
+        {
+          "pair": 0,
+          "original_ms": 0.248,
+          "emitted_ms": 0.128,
+          "original_minus_emitted_ms": 0.12,
+          "original_over_emitted": 1.9375
+        },
+        {
+          "pair": 1,
+          "original_ms": 0.559,
+          "emitted_ms": 0.127,
+          "original_minus_emitted_ms": 0.43200000000000005,
+          "original_over_emitted": 4.4015748031496065
+        },
+        {
+          "pair": 2,
+          "original_ms": 0.504,
+          "emitted_ms": 0.222,
+          "original_minus_emitted_ms": 0.28200000000000003,
+          "original_over_emitted": 2.27027027027027
+        },
+        {
+          "pair": 3,
+          "original_ms": 0.395,
+          "emitted_ms": 0.241,
+          "original_minus_emitted_ms": 0.15400000000000003,
+          "original_over_emitted": 1.6390041493775935
+        },
+        {
+          "pair": 4,
+          "original_ms": 0.384,
+          "emitted_ms": 0.127,
+          "original_minus_emitted_ms": 0.257,
+          "original_over_emitted": 3.0236220472440944
+        },
+        {
+          "pair": 5,
+          "original_ms": 0.247,
+          "emitted_ms": 0.135,
+          "original_minus_emitted_ms": 0.11199999999999999,
+          "original_over_emitted": 1.8296296296296295
+        },
+        {
+          "pair": 6,
+          "original_ms": 0.266,
+          "emitted_ms": 0.128,
+          "original_minus_emitted_ms": 0.138,
+          "original_over_emitted": 2.078125
+        },
+        {
+          "pair": 7,
+          "original_ms": 0.243,
+          "emitted_ms": 0.141,
+          "original_minus_emitted_ms": 0.10200000000000001,
+          "original_over_emitted": 1.723404255319149
+        },
+        {
+          "pair": 8,
+          "original_ms": 0.243,
+          "emitted_ms": 0.166,
+          "original_minus_emitted_ms": 0.07699999999999999,
+          "original_over_emitted": 1.463855421686747
+        },
+        {
+          "pair": 9,
+          "original_ms": 0.264,
+          "emitted_ms": 0.286,
+          "original_minus_emitted_ms": -0.021999999999999964,
+          "original_over_emitted": 0.9230769230769232
+        }
+      ],
+      "paired_delta_ms": {
+        "n": 10,
+        "median": 0.129,
+        "min": -0.021999999999999964,
+        "max": 0.43200000000000005,
+        "q1": 0.10450000000000001,
+        "q3": 0.23125
+      },
+      "paired_ratio": {
+        "n": 10,
+        "median": 1.8835648148148147,
+        "min": 0.9230769230769232,
+        "max": 4.4015748031496065,
+        "q1": 1.6601041758629824,
+        "q3": 2.2222339527027026
+      },
+      "emitted_slower_pairs": 1,
+      "ratio_of_medians": 1.9202898550724636,
+      "same_plan_shape": false,
+      "conditional012_actual_profiles": [
+        "profiles/nullable_abs_50000_selective/actual-request-10516075014211172883.json",
+        "profiles/nullable_abs_50000_selective/actual-request-13059147491265304848.json"
+      ]
+    },
+    {
+      "case": "nullable_abs_50000_broad",
+      "family": "nullable_abs",
+      "arm": "conditional012",
+      "size": 50000,
+      "selectivity": "broad",
+      "row_count": 50000,
+      "correctness_gate": true,
+      "bag_difference": 0,
+      "full_metadata_equal": true,
+      "initial_properties": [
+        {
+          "kind": "distinct",
+          "nodeId": 10,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 13.900429
+        },
+        {
+          "kind": "empty",
+          "nodeId": 8,
+          "scopeId": 8,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.878581
+        }
+      ],
+      "changed": true,
+      "original_sql": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr013_nullable_abs_50000_broad.numbers WHERE k>=0 AND k<=50000",
+      "emitted_sql": "SELECT ABS(k) AS magnitude\nFROM vkr013_nullable_abs_50000_broad.numbers\nWHERE k >= 0\n  AND k <= 50000",
+      "variants": {
+        "original": {
+          "executor_ms": {
+            "n": 10,
+            "median": 16.6955,
+            "min": 14.855,
+            "max": 18.655,
+            "q1": 16.0575,
+            "q3": 17.018250000000002
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.1075,
+            "min": 0.099,
+            "max": 0.122,
+            "q1": 0.107,
+            "q3": 0.11574999999999999
+          },
+          "plan_shape": {
+            "Node Type": "Aggregate",
+            "Strategy": "Hashed",
+            "Partial Mode": "Simple",
+            "Group Key": [
+              "abs(k)"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Relation Name": "numbers",
+                "Alias": "numbers",
+                "Filter": "((k >= 0) AND (k <= 50000))"
+              }
+            ]
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 222,
+              "max": 222
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 2329
+        },
+        "emitted": {
+          "executor_ms": {
+            "n": 10,
+            "median": 4.8345,
+            "min": 4.48,
+            "max": 5.245,
+            "q1": 4.67225,
+            "q3": 5.2305
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.1065,
+            "min": 0.091,
+            "max": 0.151,
+            "q1": 0.094,
+            "q3": 0.13325
+          },
+          "plan_shape": {
+            "Node Type": "Seq Scan",
+            "Relation Name": "numbers",
+            "Alias": "numbers",
+            "Filter": "((k >= 0) AND (k <= 50000))"
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 222,
+              "max": 222
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 0
+        }
+      },
+      "paired": [
+        {
+          "pair": 0,
+          "original_ms": 15.999,
+          "emitted_ms": 4.48,
+          "original_minus_emitted_ms": 11.519,
+          "original_over_emitted": 3.571205357142857
+        },
+        {
+          "pair": 1,
+          "original_ms": 15.234,
+          "emitted_ms": 4.578,
+          "original_minus_emitted_ms": 10.655999999999999,
+          "original_over_emitted": 3.3276539973787678
+        },
+        {
+          "pair": 2,
+          "original_ms": 14.855,
+          "emitted_ms": 4.661,
+          "original_minus_emitted_ms": 10.194,
+          "original_over_emitted": 3.187084316670243
+        },
+        {
+          "pair": 3,
+          "original_ms": 16.593,
+          "emitted_ms": 4.881,
+          "original_minus_emitted_ms": 11.712,
+          "original_over_emitted": 3.3995082974800246
+        },
+        {
+          "pair": 4,
+          "original_ms": 17.05,
+          "emitted_ms": 4.706,
+          "original_minus_emitted_ms": 12.344000000000001,
+          "original_over_emitted": 3.623034424139396
+        },
+        {
+          "pair": 5,
+          "original_ms": 17.804,
+          "emitted_ms": 4.788,
+          "original_minus_emitted_ms": 13.015999999999998,
+          "original_over_emitted": 3.718462823725981
+        },
+        {
+          "pair": 6,
+          "original_ms": 18.655,
+          "emitted_ms": 5.231,
+          "original_minus_emitted_ms": 13.424000000000001,
+          "original_over_emitted": 3.5662397247180273
+        },
+        {
+          "pair": 7,
+          "original_ms": 16.233,
+          "emitted_ms": 5.245,
+          "original_minus_emitted_ms": 10.988,
+          "original_over_emitted": 3.0949475691134416
+        },
+        {
+          "pair": 8,
+          "original_ms": 16.923,
+          "emitted_ms": 5.235,
+          "original_minus_emitted_ms": 11.687999999999999,
+          "original_over_emitted": 3.232664756446991
+        },
+        {
+          "pair": 9,
+          "original_ms": 16.798,
+          "emitted_ms": 5.229,
+          "original_minus_emitted_ms": 11.568999999999999,
+          "original_over_emitted": 3.2124689233122963
+        }
+      ],
+      "paired_delta_ms": {
+        "n": 10,
+        "median": 11.628499999999999,
+        "min": 10.194,
+        "max": 13.424000000000001,
+        "q1": 11.12075,
+        "q3": 12.186
+      },
+      "paired_ratio": {
+        "n": 10,
+        "median": 3.363581147429396,
+        "min": 3.0949475691134416,
+        "max": 3.718462823725981,
+        "q1": 3.2175178815959695,
+        "q3": 3.5699639490366497
+      },
+      "emitted_slower_pairs": 0,
+      "ratio_of_medians": 3.4534077981176954,
+      "same_plan_shape": false,
+      "conditional012_actual_profiles": [
+        "profiles/nullable_abs_50000_broad/actual-request-8818498005578699352.json",
+        "profiles/nullable_abs_50000_broad/actual-request-9842287352649844694.json"
+      ]
+    },
+    {
+      "case": "join_50000",
+      "family": "unused_left_join_control",
+      "arm": "stock",
+      "size": 50000,
+      "selectivity": "unfiltered_control",
+      "row_count": 50000,
+      "correctness_gate": true,
+      "bag_difference": 0,
+      "full_metadata_equal": true,
+      "initial_properties": [
+        {
+          "kind": "join_remove",
+          "nodeId": 9,
+          "scopeId": 10,
+          "status": "PROVED",
+          "reason": "",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 11.476355
+        },
+        {
+          "kind": "outer_inner",
+          "nodeId": 9,
+          "scopeId": 10,
+          "status": "UNKNOWN",
+          "reason": "Collision not excluded by the model",
+          "obligations": 1,
+          "representation": "enumeration",
+          "elapsedMillis": 1.465675
+        }
+      ],
+      "changed": true,
+      "original_sql": "SELECT l.id AS left_id FROM vkr013_join_50000.left_input l LEFT JOIN vkr013_join_50000.right_input r ON l.id=r.fk",
+      "emitted_sql": "SELECT l.id AS left_id\nFROM vkr013_join_50000.left_input AS l",
+      "variants": {
+        "original": {
+          "executor_ms": {
+            "n": 10,
+            "median": 2.6825,
+            "min": 2.604,
+            "max": 2.944,
+            "q1": 2.666,
+            "q3": 2.71525
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.05,
+            "min": 0.047,
+            "max": 0.066,
+            "q1": 0.04825,
+            "q3": 0.05625
+          },
+          "plan_shape": {
+            "Node Type": "Seq Scan",
+            "Relation Name": "left_input",
+            "Alias": "l"
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 221,
+              "max": 221
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 0
+        },
+        "emitted": {
+          "executor_ms": {
+            "n": 10,
+            "median": 2.6395,
+            "min": 2.557,
+            "max": 4.919,
+            "q1": 2.5945,
+            "q3": 2.7582500000000003
+          },
+          "planning_ms": {
+            "n": 10,
+            "median": 0.0315,
+            "min": 0.026,
+            "max": 0.036,
+            "q1": 0.02625,
+            "q3": 0.035
+          },
+          "plan_shape": {
+            "Node Type": "Seq Scan",
+            "Relation Name": "left_input",
+            "Alias": "l"
+          },
+          "root_buffers": {
+            "Shared Hit Blocks": {
+              "min": 221,
+              "max": 221
+            },
+            "Shared Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Dirtied Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Shared Written Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Hit Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Local Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Read Blocks": {
+              "min": 0,
+              "max": 0
+            },
+            "Temp Written Blocks": {
+              "min": 0,
+              "max": 0
+            }
+          },
+          "heap_fetches_per_node": [],
+          "hash_disk_usage_kb_max": 0,
+          "hash_peak_memory_kb_max": 0
+        }
+      },
+      "paired": [
+        {
+          "pair": 0,
+          "original_ms": 2.722,
+          "emitted_ms": 2.726,
+          "original_minus_emitted_ms": -0.0040000000000000036,
+          "original_over_emitted": 0.9985326485693323
+        },
+        {
+          "pair": 1,
+          "original_ms": 2.665,
+          "emitted_ms": 2.602,
+          "original_minus_emitted_ms": 0.06300000000000017,
+          "original_over_emitted": 1.0242121445042276
+        },
+        {
+          "pair": 2,
+          "original_ms": 2.669,
+          "emitted_ms": 4.919,
+          "original_minus_emitted_ms": -2.2499999999999996,
+          "original_over_emitted": 0.5425899573083961
+        },
+        {
+          "pair": 3,
+          "original_ms": 2.604,
+          "emitted_ms": 2.557,
+          "original_minus_emitted_ms": 0.04700000000000015,
+          "original_over_emitted": 1.018380915134924
+        },
+        {
+          "pair": 4,
+          "original_ms": 2.695,
+          "emitted_ms": 2.769,
+          "original_minus_emitted_ms": -0.07400000000000029,
+          "original_over_emitted": 0.9732755507403393
+        },
+        {
+          "pair": 5,
+          "original_ms": 2.683,
+          "emitted_ms": 2.592,
+          "original_minus_emitted_ms": 0.09099999999999975,
+          "original_over_emitted": 1.035108024691358
+        },
+        {
+          "pair": 6,
+          "original_ms": 2.624,
+          "emitted_ms": 2.607,
+          "original_minus_emitted_ms": 0.016999999999999904,
+          "original_over_emitted": 1.0065209052550825
+        },
+        {
+          "pair": 7,
+          "original_ms": 2.872,
+          "emitted_ms": 2.562,
+          "original_minus_emitted_ms": 0.31000000000000005,
+          "original_over_emitted": 1.1209992193598752
+        },
+        {
+          "pair": 8,
+          "original_ms": 2.944,
+          "emitted_ms": 4.227,
+          "original_minus_emitted_ms": -1.2830000000000004,
+          "original_over_emitted": 0.6964750414005204
+        },
+        {
+          "pair": 9,
+          "original_ms": 2.682,
+          "emitted_ms": 2.672,
+          "original_minus_emitted_ms": 0.009999999999999787,
+          "original_over_emitted": 1.0037425149700598
+        }
+      ],
+      "paired_delta_ms": {
+        "n": 10,
+        "median": 0.013499999999999845,
+        "min": -2.2499999999999996,
+        "max": 0.31000000000000005,
+        "q1": -0.05650000000000022,
+        "q3": 0.05900000000000016
+      },
+      "paired_ratio": {
+        "n": 10,
+        "median": 1.0051317101125712,
+        "min": 0.5425899573083961,
+        "max": 1.1209992193598752,
+        "q1": 0.9795898251975876,
+        "q3": 1.0227543371619017
+      },
+      "emitted_slower_pairs": 4,
+      "ratio_of_medians": 1.0162909641977649,
+      "same_plan_shape": true
+    }
+  ],
+  "summary": {
+    "final_fixture_captures_complete": 10,
+    "changed_correct_SQL_pairs": 10,
+    "wrong_result_on_changed": {
+      "numerator": 0,
+      "denominator": 10
+    },
+    "measured_explain_executions": 200,
+    "warmup_explain_executions": 40,
+    "initial_harness_gate_failures_preserved": 2,
+    "setup_failure_before_case_execution": 1,
+    "PG_lifecycles_total": 3,
+    "case_JVMs_total": 12,
+    "ABS_cases": 8,
+    "control_cases": 2,
+    "control_same_plan_shape": true,
+    "all_measured_temp_read_write_blocks_zero": true,
+    "all_measured_shared_reads_zero": true,
+    "all_pairs_emitted_slower_count": 10,
+    "limitations": [
+      "shared workstation;warm cache;10pairs not independent repeated lifecycle/statistical significance",
+      "ascending data/simple predicates/twoNULL only;no skew/nullfraction study",
+      "no VACUUM;index-only Heap Fetches preserved;visibility map may differ production",
+      "PG executor only;no parse/rewrite/planning/outputtransfer/model/UI latency claim",
+      "stock and conditional012 arms separate;not global speedup or representative benchmark"
+    ]
+  }
+}

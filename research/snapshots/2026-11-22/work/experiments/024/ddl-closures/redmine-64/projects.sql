@@ -1,0 +1,20 @@
+CREATE TABLE `projects` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) NOT NULL DEFAULT '',
+  `description` text,
+  `homepage` varchar(255) DEFAULT '',
+  `is_public` tinyint(1) NOT NULL DEFAULT '1',
+  `parent_id` int(11) DEFAULT NULL,
+  `created_on` timestamp NULL DEFAULT NULL,
+  `updated_on` timestamp NULL DEFAULT NULL,
+  `identifier` varchar(255) DEFAULT NULL,
+  `status` int(11) NOT NULL DEFAULT '1',
+  `lft` int(11) DEFAULT NULL,
+  `rgt` int(11) DEFAULT NULL,
+  `inherit_members` tinyint(1) NOT NULL DEFAULT '0',
+  `default_version_id` int(11) DEFAULT NULL,
+  `default_assigned_to_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `index_projects_on_lft` (`lft`),
+  KEY `index_projects_on_rgt` (`rgt`)
+) ENGINE=InnoDB AUTO_INCREMENT=1877 DEFAULT CHARSET=utf8mb4;

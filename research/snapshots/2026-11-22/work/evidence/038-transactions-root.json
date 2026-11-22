@@ -1,0 +1,58 @@
+{
+  "cycle": 38,
+  "track": "transaction-boundary-and-concurrency",
+  "status": "primary-source-reading-only-no-runtime",
+  "sources": [
+    {
+      "url": "https://github.com/jepsen-io/elle",
+      "scope_read": "README demo, checker integration and cautions; main branch unpinned",
+      "mechanism": "Client-observed typed transaction histories constrain a dependency graph; the demo explains a G1c cycle with individual operations. JVM checker can be called without full Jepsen. Read/write data types and inference assumptions matter; maintainers recommend manually checking reported anomalies.",
+      "not_claimed": "Arbitrary SQL trace conversion, predicate completeness, or local checker execution"
+    },
+    {
+      "url": "https://github.com/jepsen-io/sql",
+      "scope_read": "README Internal/Internal Sim/RW/Append/Errors and JDBC integration",
+      "mechanism": "Existing SQL workloads generate transactions and record operations through JDBC. Workload/client/checker are separate. Internal-sim documents a missing upper-bound check. These are generated constrained workloads, not automatic understanding of business invariants."
+    },
+    {
+      "url": "https://github.com/jepsen-io/sql/blob/main/src/jepsen/sql/workload/internal.clj",
+      "scope_read": "mop!, Client.invoke!, Generator.op, internal-anomaly and Checker.check; source visible on GitHub main, unpinned",
+      "mechanism": "Parameterized insert/update/read by key; update count controls whether operation is retained; transaction wrapper records effective micro-operations. Generator adds reads of touched keys. Checker processes successful transactions and stores last known value per key, returning expected/actual on a mismatch. This specific model is not silently generalized to all PostgreSQL READ COMMITTED traces."
+    },
+    {
+      "url": "https://www.postgresql.org/docs/18/mvcc-serialization-failure-handling.html",
+      "scope_read": "PG18 section13.5 full text",
+      "mechanism": "40001 calls for whole-transaction retry including application decisions. 40P01 may also warrant retry; 23505/23P01 need context. Retry does not guarantee progress. Server cannot automatically reconstruct all application logic."
+    }
+  ],
+  "authored_transfer": {
+    "name": "Review an explicit transaction scenario and export a reproducible interleaving test",
+    "developer_action": "Investigate a read-then-write workflow or retry defect across two sessions, rather than optimize a single SELECT.",
+    "idea": "From a user-selected, explicitly delimited transaction script, collect session/transaction boundaries and declared invariant; show a small interleaving witness and offer a regression-test export. Borrow existing schedule/history representation and checker instead of writing a consistency engine.",
+    "concrete_candidate_not_executed": "Two transactions read a shared budget/availability and update different rows; a separately declared business invariant determines whether the outcome is unwanted. A serialization abort is a valid protective outcome, not an engine bug.",
+    "data_required": [
+      "complete transaction boundaries and commit/abort outcomes",
+      "isolation level and engine/version",
+      "bound parameter values or safe fixture equivalents",
+      "initial rows and declared invariant",
+      "application retry scope, external effects and idempotency context when assessing retries"
+    ],
+    "current_project_fit": "SQL parser/rule UI may help mark statements; current isolated-query Analyzer does not supply full histories or application decisions. Requires an optional script/test workflow, not a new equivalence rule.",
+    "strong_baseline": "Manually authored two-session SQL schedule plus assertion of the same invariant, and an existing isolation/history checker where its model applies.",
+    "falsification": "On external application cases with available fixtures, if scenario assembly requires the same manual decisions and takes no less work than baseline, or emitted witnesses are not replayable under the declared context, reject the proposed automation benefit.",
+    "measure_if_later_selected": [
+      "time to produce a replayable regression scenario",
+      "manual annotations and missing-context refusals",
+      "witness validity under independent replay"
+    ],
+    "boundaries": [
+      "No static proof of transaction safety from SQL text alone",
+      "No automatic retry of one failed statement",
+      "No automatic switch to SERIALIZABLE without application-level handling",
+      "A clean sampled history is not proof of absence of anomalies",
+      "Business invariant failure and engine isolation-contract violation are distinct"
+    ],
+    "novelty": "Synthesis hypothesis only; existing history checking, interleaving tests and transaction diagnostics are prior art. No novelty or utility established."
+  },
+  "next": "Keep as a separate breadth alternative; no runtime branch selected."
+}

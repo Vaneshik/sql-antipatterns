@@ -1,0 +1,70 @@
+{
+  "id": "189-WAIT-BUDGET-SOL",
+  "status": "final/frozen",
+  "title": "Два межобластных переноса к исходным целям ожидания и scan-бюджета",
+  "cards": [
+    {
+      "id": "X189-WAIT-SCOPED-RECOVERY",
+      "original_id": "BREADTH-WAIT",
+      "title": "Завершить решение об ожидающем запросе, включая последствия отмены",
+      "whole_job": "Разработчик или DBA выясняет, какая работа ждёт и чего, выбирает ждать, отменить свою работу либо привлечь владельца блокирующей операции, затем подтверждает требуемый результат и пригодность соединения/транзакции для дальнейшей работы. Измерение latency само по себе задачу не завершает.",
+      "donor": {
+        "url": "https://docs.python.org/3/library/asyncio-task.html",
+        "title": "asyncio: Task cancellation, TaskGroup, waiting primitives",
+        "version_scope": "Живая official /3 страница показалаPython3.15.2. Установленная совместимость не проверялась; не опираемся на новые методы конкретного релиза.",
+        "actual_read_scope": "Task cancellation248–253; Task groups254–263; wait_for563–575; wait604–637; Task.cancel964–966.",
+        "mechanism": "Structured task lifetime: владелец группы ожидает завершения связанных задач; cancellation request отличается от завершения, cleanup требует отдельного выполнения. wait_for может ждать фактической отмены дольше timeout; wait timeout сам не отменяет pending.",
+        "attribution_boundary": "Это ready runtime semantics Python, не DB protocol guarantee и не новая теория189. Переносится дисциплина владения/завершения действия, не исполнение asyncio API в JDBC."
+      },
+      "conditional_transfer": {
+        "input": "Связь SQL editor operation с собственными request/session/transaction, доступные native wait/blocker сведения, явная цель операции, права, допустимые действия и состояние driver cancellation.",
+        "changed_actions": "Средство связывает ожидающий запрос с владеющей пользовательской операцией, помогает по native сведениям выбрать действие, а после выбранной отмены не объявляет работу закрытой: проверяет завершение server statement, состояние транзакции/соединения и оставшуюся необходимую работу. При недоступном подтверждении передаёт точный unresolved остаток оператору. Чужая блокирующая сессия не становится дочерней задачей, которую можно автоматически отменить.",
+        "finished_artifact": "Завершённая или явно переданная операционная работа в SQL-клиенте: ожидание разрешилось, необходимая операция закончена/разрешённо прекращена, транзакционный остаток обработан по политике и нет фиктивного сообщения об успехе отмены.",
+        "hypothesis": "Связывание выбора действия с проверкой его завершения сокращает неверные объявления завершённой отмены и потерянную дальнейшую работу относительно полного native+адаптивного DBA процесса. Это engineering/empirical возможность; польза и глобальная новизна неизвестны."
+      },
+      "concrete_authored_contrast": "UNEXECUTED: SELECT ждёт блокировку, пользователь отменяет собственный запрос. Один driver вернул acknowledgement отправки cancel, но серверная операция ещё видна; преждевременное закрытие вкладки скрывает незавершённость. Перенос требует дождаться/проверить фактическое состояние или эскалировать. Напротив, native клиент уже показывает pending cancellation, подтверждает остановку и правильно восстанавливает соединение — дополнительная система не нужна.",
+      "whole_native_equal_adaptive_expert": "Native Lock Manager/pg_stat_activity/blocker diagnostics, штатный JDBC/client cancel, transaction management, logs и DBA runbook. Эксперт получает те же session mappings, права и сигналы, может повторять наблюдения, связываться с владельцем, менять порядок действий, выбирать ждать/отменить/эскалировать и проверять эффект. Baseline не просто stopwatch и не одна таблица wait events.",
+      "failure_nontransfer": "Python TaskGroup не может доказать завершение удалённого DB effect, rollback или очистку пула. Таймаут/обрыв соединения может оставить неопределённый исход; неизвестный blocker context не даёт права завершать чужую транзакцию. Один wait snapshot не root cause.",
+      "independent_outcome_materials": "Независимо заранее задавать требуемую DB работу, права/ownership, состояние блокировок и допустимые действия, затем отдельно проверять выбранное действие, actual server/transaction outcome и возможность продолжить работу. Нужны разнообразные driver/DB wait situations и наблюдаемые события, не только latency. Документация asyncio даёт donor semantics, но не такой DB corpus; controlled authored задачи допустимы. В189 никаких прогонов.",
+      "full_cost_native_enough": "Считать session/request correlation, integration with driver/pool, monitoring overhead, время ожидания/оператора, cleanup и ошибки отмены/утраты работы. Если native клиент+DBA уже закрывают весь путь дешевле, reuse. Повышенная осторожность ценой вечного ожидания также может опровергнуть пользу.",
+      "overlap_distance": "REVISIT179 DBwait и183 incident workflow, соседство184/185effect checking. Разница — жизненный цикл выбранного operational action, не общая incident-платформа. DBeaver/editor — близкий интерфейсный актив, но actual driver/server cancellation integration ещё не проверена.",
+      "original_goal": "Сохранён: DB query wait и выбор operational действия.",
+      "full_ready_baseline": "Native Lock Manager/DB diagnostics+DBA runbook с теми же сессиями/сигналами."
+    },
+    {
+      "id": "X189-SCAN-ALLOWANCE-ADMISSION",
+      "original_id": "BREADTH-BUDGET",
+      "title": "Довести ограниченную аналитическую работу до результата в явно заданной области scan-бюджета",
+      "whole_job": "Аналитик выполняет полезную работу из нескольких облачных запросов, задав scan allowance и область учёта. Он должен выбрать разрешённые запуски и закончить нужный результат, не путая бюджет одного запроса, периода и capacity-расходы.",
+      "donor": {
+        "url": "https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/local_rate_limit_filter",
+        "title": "Envoy HTTP local rate limit",
+        "version_scope": "Страницаlatest показала1.41.0-dev-a8595e, moving development docs; установленный Envoy не проверялся.",
+        "actual_read_scope": "Token bucket/enabled vs enforced15–19; refill/Retry-After20–38; local cluster sharing39–43; selected global filter example44–73.",
+        "mechanism": "Admission расходует tokens; при недостатке enforced request отвергается. Enable/observe и enforcement различаются; bucket scope по умолчанию process-local, возможен per-connection. Refill и burst задают rate contract.",
+        "attribution_boundary": "Token bucket — ready admission core. Это rate/burst control, не rolling spend или billed-byte ledger. Даже показанное local-cluster sharing допускает aggregate burst больше max_tokens; его нельзя прямо объявить денежной гарантией."
+      },
+      "conditional_transfer": {
+        "input": "Явно заданные scan units, total allowance/период, pricing model, независимая цель анализа и обязательные запросы, native estimates/maxBytes, завершённое потребление и находящиеся в работе запуски в объявленной области.",
+        "changed_actions": "Заимствовать pre-admission accounting и явное разделение observation/enforcement для whole analytical session. Перед очередным запуском показывать, какая часть allowance уже потрачена или зарезервирована; для поддержанной области брать консервативный native per-query cap, уменьшать доступную allocation до запуска и сверять actual после завершения. Если scope не охватывает другие submitters или cost upper bound неизвестен, оставаться advisory и выбирать native quota/другое решение, не обещать hard budget.",
+        "finished_artifact": "Поддержанный план и фактический набор запусков, дающий требуемый аналитический результат с применимыми native ограничениями; либо явное решение изменить scope/работу или не запускать. Это не новый rate-limit proxy и не только cost dashboard.",
+        "hypothesis": "Учёт одновременно допущенных запросов вместе с native per-query controls уменьшает ошибочные запуски сверх заявленного session scan allowance и незавершённую полезную работу против полного native+эксперт процесса. Конкретный coordinator/accounting алгоритм не реализован, комбинация не объявляется новой."
+      },
+      "concrete_authored_contrast": "UNEXECUTED: два запроса имеют отдельно заданные консервативные caps, каждый помещается в оставшийся общий allowance, но вместе — нет. Последовательная session admission сначала резервирует один cap и не считает ту же allocation доступной второму. Если job уже единственный и maxBytes полностью соответствует требованию, native setting достаточно. Точные суммы пользователь определяет сам; пример не рекомендация бюджета.",
+      "whole_native_equal_adaptive_expert": "Полный BigQuery/native dry run+maxBytes, project/user quotas, reservations/capacity limits в своей модели, job/billing accounting и эксперт с теми же estimates, scope, окнами и правом настроить shared coordinator/helpers. Он может заранее разделить allowance, ограничить concurrency и выбрать более дешёвый правильный план. Не сравнивать с независимыми maxBytes без знания общего требования.",
+      "failure_nontransfer": "Refilling token bucket может разрешать больше allowance за произвольное rolling window; rate limit не равен сумме bytes. Per-process state не глобальное ограничение. Для authoritative admission всех submitters нужны атомарное резервирование и охват всей области, восстановление после crash/неопределённого job outcome; этого docsEnvoy не предоставляют для DB. Billing lag, bypassing clients и capacity pricing уничтожают обещание полного денежного hard cap. Native per-query cap не отменяет уже понесённые расходы.",
+      "independent_outcome_materials": "Независимо заранее задать нужный аналитический ответ, scan unit/model, allowance/window, полный набор submitters и правила отказа/очереди. Проверять применимость/совокупный расход и завершение полезного результата отдельно; estimate не actual bill. Нужны несколько workload sessions с обязательными/опциональными шагами, concurrent submissions и независимыми answers; controlled authored sessions допустимы. Прочитан Envoy механизм, не получен cloud workload/billing task corpus, runtime отсутствует.",
+      "full_cost_native_enough": "Считать estimates/API calls, coordination/storage, резерв с завышенными caps, rejected/delayed useful work, учёт failures, настройку/сопровождение и экспертный труд. При daily scope native quota может целиком решить задачу; тогда нет необходимости строить новый admission layer. Если общий scope нельзя охватить, допустим advisory/reuse, а не спасение hard guarantee.",
+      "overlap_distance": "REVISIT062/071/179budget и соседний184budgeted investigation; известны rate limiting и quota allocation. Авторская часть — whole-session analytical completion с явной границей accounting/control, не generic optimizer. DBeaver потребует cloud backend/job APIs и total-scope данные, которых single-query RelNode не даёт.",
+      "original_goal": "Сохранён: управлять scan budget облачного запроса.",
+      "full_ready_baseline": "Native maxBytes/quotas/capacity controls+явные цели/окна и same-info эксперт."
+    }
+  ],
+  "actual_read_urls": [
+    "https://docs.python.org/3/library/asyncio-task.html",
+    "https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/local_rate_limit_filter"
+  ],
+  "discovery_only": [],
+  "local_read_scope": "Exact BREADTH-WAIT/BREADTH-BUDGET rows изevidence/186-original-goals-sol.json; выбранные границы179/184/185 известны по прежним чтениям, не полный новый аудит. Local rg token.bucket/TaskGroup/structured concurrency вevidence не дал exact donor hits, но это не доказательство новизны.",
+  "execution": "Только два substantive official primary reads и запись этогоJSON. Все сценарии AUTHORED/UNEXECUTED; no runtime/install/prototype/cloud calls/private/contact/main/shared edits."
+}

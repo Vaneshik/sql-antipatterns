@@ -1,0 +1,180 @@
+{
+  "cycle": 132,
+  "kind": "three_bounded_primary_whole_operation_readings",
+  "cards": [
+    {
+      "id": "S132-ONLINE-LAYOUT-REORGANIZATION",
+      "title": "Решать, когда перестраивать размещение данных под изменяющиеся чтения",
+      "cycle": 132,
+      "read_on": "2026-11-22",
+      "primary": {
+        "title": "Dynamic Data Layout Optimization with Worst-case Guarantees",
+        "authors": [
+          "Kexin Rong",
+          "Paul Liu",
+          "Sarah Ashok Sonje",
+          "Moses Charikar"
+        ],
+        "date": "arXiv v1:8 мая2024; metadata Comments:ICDE2024",
+        "url": "https://cs.stanford.edu/people/paulliu/files/icde-2024.pdf",
+        "metadata_url": "https://arxiv.org/abs/2405.04984",
+        "actual_read_scope": "PDF introduction/Figure1; §III-A–C lines235–382; §IV-A/B lines383–499 и Algorithm4 lines538–555 (proof не аудирован); §V-B lines701–754; §VI-A lines766–865; §VI-B lines934–963. Metadata lines8–28.",
+        "source_summary": "OReO получает статический dataset и поток запросов. Layout manager строит кандидаты по недавним запросам; reorganizer решает, оставаться ли в текущем размещении. Стоимость чтения оценивается долей прочитанных данных; перестройка имеет общий параметр α. Счётчики накапливают стоимость; заполнение приводит к смене состояния/фазы. Новые состояния доступны со следующей фазы. Пример Qd-tree маршрутизирует записи в блоки по предикатам; metadata определяет пропускаемые блоки. Предполагаются фоновая копия/переключение, медленное изменение workload и независимая локальная перестройка. Sharding-key changes вне области. Spark-прототип добавляет BID, переписывает Parquet и добавляет фильтры блоков. Оценка использует TPC-H/TPC-DS и внутреннюю telemetry, сравнивает Static/Greedy/Regret, различает runtime и simulation. Время построения layouts исключено; runtime оценивается по2000 запросам. Выигрыш не универсален: compression может изменить предпочтение layout. Теоретическая гарантия относится к модели затрат и её предпосылкам, не любому storage deployment.",
+        "ready_availability": "Описан исследовательский Python/Spark workflow; репозиторий, лицензия, установка и работоспособность здесь не проверялись."
+      },
+      "dedup": {
+        "checked": "Exact title,2405.04984 и OReO по локальным JSON/MD; релевантного прежнего источника не обнаружено. Общий поиск OReO давал нерелевантные substring hits; это не global novelty proof.",
+        "difference": "Rechunker меняет chunk layout, SIEVE управляет eviction, PageFlex paging, RESULTDB выбирает связанные отношения.131native compaction уменьшает фрагментацию. Здесь отличающийся законченный шаг — выбрать время и вариант дорогой физической перестройки при меняющемся спросе. Framework online planning не наш новый алгоритм.",
+        "fullmap_refs": [
+          "130-original-reconciliation-sol.json",
+          "131-storage-task-sol.json"
+        ]
+      },
+      "changed_user_operation": {
+        "actor": "Сопровождающий аналитический dataset, который читают повторяющимися, но меняющимися запросами.",
+        "input": "Фиксированные логические данные, текущие физические файлы, поток чтений, допустимые варианты размещения и сопоставимая стоимость их получения.",
+        "action": "Не автоматически перестраивать после каждого нового предпочтения: использовать готовое online правило для решения keep/reorganize, затем штатный механизм физической перестройки.",
+        "output": "Реорганизованный dataset и последовательность решений о размещении; данные продолжают обслуживать тот же объявленный logical workload. Это не переписывание смысла пользовательского запроса."
+      },
+      "logical_contract_authored_not_paper_proof": {
+        "status": "Независимое требование будущей интеграции, не утверждение, что paper formal proof проверяет SQL equivalence. UNEXECUTED.",
+        "contract": "До/после каждой завершённой перестройки reader видит тот же bag логических строк и схему. Вспомогательный BID не становится пользовательским полем. Пропуск блоков не должен терять подходящие строки; неизвестный/неподдержанный предикат читает консервативно нужный объём вплоть до полного scan. Удаление/добавление строк и изменение значений не разрешены.",
+        "limits": "Порядок без явного требования не сохраняется; order-sensitive consumer требует собственного контракта. Concurrent writes, атомарное переключение snapshots и recovery надо отдельно обеспечить готовым storage механизмом. OReO не решение131custom commit API и не доказательство такого механизма."
+      },
+      "borrow_or_nontransfer": "ВКР может инженерно применить готовый scheduler либо эмпирически исследовать границы окупаемости физической подготовки разных datasets/workloads. Исследовательский алгоритм уже дан; дополнительного механического delta пока нет. Нельзя перенести гарантию на непрерывный ingestion131, произвольные неодинаковые rewrite costs или деньги без явной новой модели и проверки.",
+      "strong_full_same_info_native_expert": "Полный OReO/native layout generator и штатный writer плюс эксперт с теми же прошлыми запросами, кандидатами, metadata, ресурсами и оценками. Дополнительно сильный обычный процесс: экспертный adaptive tuning/готовые clustering rules с тем же доступом. Нельзя дать нашему инструменту будущий workload, а baseline только прошлый; offline oracle показывается отдельно. Baseline может оставить dataset неизменным и учитывать полную стоимость.",
+      "independent_outcome_and_full_cost": "Для независимо фиксированных задач сначала проверить logical contract и результаты чтений против неизменяемого исходного dataset; ожидаемые ответы не берутся из нового layout. Затем отдельно измерять общий труд/ресурс: metadata collection, sampling, generation кандидатов, planning, чтение/запись/сжатие, временная копия, переключение, retries/recovery, reader runtime и обслуживание. Учитывать стабильные, меняющиеся и короткие workload; не выбирать только удобный drift. Наших измерений нет.",
+      "native_fully_sufficient": "При стабильных чтениях существующий хороший layout и готовый writer достаточны. Если OReO или штатный tuning уже полностью решает задачу, вклад может быть воспроизводимой интеграцией/эмпирикой; нового UI ради названия не требуется.",
+      "falsifier": "Полная стоимость не улучшается относительно полного same-info native процесса либо сложность интеграции перекрывает пользу. Любое нарушение logical contract дисквалифицирует подготовленный dataset независимо от ускорения. Равный/отрицательный результат содержателен; не rescue microfeature.",
+      "distance": "Смежная data/storage-engineering либо standalone systems ВКР. Текущий single-query analyzer не даёт workload controller или file layout engine; Analyzer.Result не результатная таблица. Исходные privacy/meaning/owner/DBwait/scanbudget130 не закрываются.",
+      "actually_opened_new_urls": [
+        "https://cs.stanford.edu/people/paulliu/files/icde-2024.pdf",
+        "https://arxiv.org/abs/2405.04984"
+      ],
+      "discovery_only": "Два web search: data layout2024/2025 и Qd-tree; survey, Redshift MDDL, Qd-tree, PAC-Tree, Relational Fabric увидены в результатах, не открывались и не используются для method claims.",
+      "execution": "Никаких новых datasets, установки, benchmark, model/DB runtime или shared edits. Записан только этот JSON.",
+      "theory_guard": "Дополнительная граница прочитанного §III-A: oblivious adversary задаёт последовательность заранее, имеет те же доступные динамические состояния и не видит random bits. Uniform α>1 — модель, не гарантия реальных неодинаковых rewrite costs. Полное доказательство не проверялось.",
+      "source_card_file": "evidence/132-storage-method-sol.json"
+    },
+    {
+      "id": "132-STREAM-METHOD-SOL",
+      "title": "Перенести состояние работающего оператора, сохранив семантику текущего потока",
+      "date": "2026-11-22",
+      "source": {
+        "title": "Falcon: Live Reconfiguration for Stateful Stream Processing on the Edge",
+        "url": "https://aveith.github.io/files/sec2024.pdf",
+        "kind": "Primary implemented research paper, не firsthand user request.",
+        "publication": "SEC2024, Rome,4–7December2024; DOI10.1109/SEC62691.2024.00026. Metadata подтверждена institutional publication record.",
+        "metadata_url": "https://cris.technion.ac.il/en/publications/falcon-live-reconfiguration-for-stateful-stream-processing-on-the/",
+        "actual_read_scope": "PDF header/introduction;§II logical/physical distinction146–172 и correctness208–220;§III assumptions284–293/350–423;§III-D/E546–660 и738–777;§III-G/H915–951;§IV definitions/setup952–1016 и workloads1132–1152. Не весь paper/proofs/результатные графики, не repo audit.",
+        "metadata_read_scope": "Institutional record7–35: authors, proceedings, DOI,2024status/eventdates."
+      },
+      "source_method_summary": "Вход — valid physical reconfiguration одного logical plan и keyset K. Migrate(K,S,D) переносит ключи между instances. Dual routing сохраняет обработку на S; markers отделяют checkpoint/restore и catch-up на D без emission. После termination markers маршрут S удаляется; D ждёт acknowledgment S перед выдачей новых outputs. Так изменяется размещение, не logical operator. Нужны deterministic operators, valid hierarchical placement, spare catch-up capacity, recoverable failures и broker replay/ack guarantees. При отказах возможна остановка. Source benchmark использует AWS hierarchy, авторский traffic workload и adapted Nexmark/LinearRoad; сравнивает disruption, jitter и duration с Flink/Trisk/Meces/hot-backup variants. Это не наша проверка и не общий latency bound.",
+      "completed_operation": {
+        "input": "Работающий keyed stateful dataflow, согласованные старый/новый physical plans, keyset и transport/state assumptions.",
+        "action": "Исполнить migration protocol с однозначной границей output ownership, включая buffered in-flight tuples и открытое состояние окон.",
+        "output": "Новая физическая раскладка продолжающегося процесса при сохранении заданного logical behavior. Реализованная авторами операция; не authored new migration algorithm."
+      },
+      "dedup_lineage": "Quick rg Megaphone/Falcon/state migration по sources и130 не дал прежнего primary Falcon чтения. Known Flink/streaming macro L108-STREAM-INCREMENTAL сохранён. Отличие от131: physical relocation того же вычисления, не DROP column/изменение значения или sink contract. Не cache freshness/Ply automation/MARTE experiment replay.",
+      "possible_borrowing": {
+        "status": "REUSE / engineering / empirical framing; no new algorithm claim.",
+        "authored_operation": "Подготовить и выполнить допустимый план перемещения работающего stateful процесса, сопоставляя outputs с независимо заданным unchanged logical computation, а не считать отсутствие crash достаточным завершением. Это whole native workflow может уже полностью выполнять.",
+        "authored_unexecuted_example": "Нейтральный счётчик событий по устройству: заранее фиксируется ordered input с event IDs и ожидаемые per-key counts; placement меняется посередине. Проверяется отсутствие пропуска/дублирования и правильный порядок output, не выдумывается фактический Falcon output. Окна/late-data semantics требуют отдельного независимого контракта, если включены.",
+        "nontransfer": "Не переносить механизм на изменение operator logic/state schema, внешние irreversible effects или131 reject/warn policy без отдельного метода/контракта. Один logical plan — существенная граница."
+      },
+      "whole_same_info_native_expert_baseline": "Полный native Falcon migration workflow и эксперт с теми же physical plans/key mapping, stream, state, transport, resources и independently fixed logical oracle; также правильно настроенный native framework migration для соответствующих assumptions. Разрешены checkpoint/stop-and-resume и tuning, если задача допускает их стоимость. Не сравнивать с naive restart, лишённым корректных recovery controls.",
+      "independent_outcome_full_costs": "До outputs зафиксировать reference logical computation, order/window/duplicate contract и допустимую interruption policy. Сравнить фактические outputs/state и полные затраты: installation/integration, plan validation, broker/state-store infrastructure, temporary duplicate routing/buffering/replay CPU/network, recovery и operational review. Совпадение outputs не доказывает optimal placement; paper performance не наша benefit. Если native expert уже полностью завершает переход с приемлемыми затратами, честный результат — reuse/empirical comparison.",
+      "availability_limits": "Paper объявляет author repo github.com/delara/falcon; repo не открывался, current compatibility/setup/license/installed readiness неизвестны. Paper read не готовая локальная система. Никакого runtime/инсталляции/источников проекта не выполнялось.",
+      "new_urls_actually_read": [
+        "https://aveith.github.io/files/sec2024.pdf",
+        "https://cris.technion.ac.il/en/publications/falcon-live-reconfiguration-for-stateful-stream-processing-on-the/"
+      ],
+      "discovery_only": "Один broad web search state migration2024–2026: Spacker/DRRS/Styx/Fugue/Koala и historical Megaphone видны как candidates/snippets, методы не прочитаны и не посчитаны отдельными donors. Выбран один доступный Falcon2024, не объявлен newest.",
+      "project_distance": "Standalone systems/reconfiguration или empirical ВКР; текущий SQL editor/static Analyzer не обретает stream runtime автоматически. Logical plan vocabulary — возможная понятийная связь, не готовая integration.",
+      "stop": "Только этот evidence JSON; no runtime/install/private/shared edits/novelty claim/winner.",
+      "source_card_file": "evidence/132-stream-method-sol.json"
+    },
+    {
+      "id": "M132-PRESCRIPTIVE-ONLINE-CONFORMANCE-TESTING",
+      "title": "Строить и изменять тесты взаимодействия через независимую модель требований",
+      "cycle": 132,
+      "date": "2026-11-22",
+      "status": "Один исторический primary method прочитан; локального исполнения, сетевого трафика и artifact audit не было",
+      "dedup_and_selection": {
+        "local_read_basis": [
+          "thesis-landscape-130.json: whole_map_corrections и index_scope, прочитаны в131",
+          "evidence/131-network-task-sol.json: требование автоматизированной проверки WebSocket API и полный k6 baseline",
+          "sources.json/evidence/reports: rg по TorXakis, GraphWalker, ModelJUnit, Specmatic и выбранным точным title/URL"
+        ],
+        "result": "Выбранного TorXakis title/URL локально не найдено. Search no-hit не доказывает глобальную новизну. GraphWalker оставлен discovery-only; нет второй выбранной семьи.",
+        "overlap": "Большая область testing уже сохранена в107. Формальные state models и counterexamples известны из127Quint; отличие выбранной операции — активная проверка внешней реализации, а не только исследование самой модели. Не повтор113mitmproxy diff,118Velo,129automation или131threshold configuration. Общие модели/ограничения — переиспользуемая основа, не новая алгоритмика."
+      },
+      "primary": {
+        "url": "https://archive.ceciis.foi.hr/public/conferences/2019/Proceedings/QSS/QSS3.pdf",
+        "title": "Model-Based Testing with TorXakis: The Mysteries of Dropbox Revisited",
+        "authors": [
+          "Jan Tretmans",
+          "Piërre van de Laar"
+        ],
+        "publication": "CECIIS, 2–4 October 2019, pp.247–258; conference proceedings, не работа2024–2026",
+        "read_scope": "§§2–4, §5.2–5.5; Figures1,3,7–9 textual definitions/trace; §6. PDF lines61–345,388–575,744–875,993–1047. Остальная библиография только маршруты, не дополнительные readings.",
+        "mechanism": "Предписывающая symbolic transition model задаёт состояния, данные и допустимые реакции. TorXakis выбирает разрешённый input и значения через constraints, исполняет шаг через adapter, проверяет output и уточняет последующие варианты. ioco учитывает nondeterminism и quiescence; отсутствие заданного input означает underspecification, а не запрет.",
+        "example_and_evaluation": "Dropbox: один файл, три Linux VM, Read/Write/Stabilize, shell/socat adapter. Стабилизация предполагается после30секунд. Показан100-шаговый PASS, не сравнительная оценка обнаружения ошибок; ранее найденные surprises не воспроизводились. Следующий шаг мог вычисляться минуту; качество/coverage остаются вопросами.",
+        "assumptions_and_scope": "ioco предполагает input-enabled реализацию. Quiescence наблюдается timeout; business deadline задаётся отдельно. Асинхронность может требовать queues. Native channels — line-based sockets, не WebSocket. Конечный PASS не доказывает отсутствие ошибок. Возможности/установка после2019 неизвестны.",
+        "artifact_visibility": "Paper ссылается на TorXakis/TorXakis и examps; ссылки не открывались, доступность современной сборки неизвестна."
+      },
+      "operation_reframing": {
+        "actor_job": "Разработчик команды API поддерживает проверяемые требования к целым сеансам взаимодействия при изменении приложения.",
+        "old_input_action_output": "В131 задача привязана к CLI pipeline. Уже возможен полный вручную подготовленный k6 сценарий с независимыми assertions и gates. Его не следует ослаблять до одного handshake или логирования полученных ответов.",
+        "borrowed_operation": "Переиспользовать предписывающую модель как источник тестовых последовательностей и разрешённых реакций, связав её с реальным transport adapter. Это известная model-based testing операция, не наш новый метод.",
+        "authored_input": "Версия требований владельца API; явные разрешённые/запрещённые реакции, допустимая недетерминированность и периоды ожидания; доступные команды и их параметры; начальное состояние/reset; наблюдаемые сообщения; adapter к тестовой среде. Текст issue131 этих данных не содержит.",
+        "authored_actions": [
+          "Команда формализует требования и отдельно проверяет, что модель отражает независимую спецификацию, а не копирует фактическое поведение приложения.",
+          "Готовый MBT engine выбирает и проверяет последовательности; adapter сопоставляет их сообщениям выбранного API.",
+          "При изменении требований команда изменяет нормативную модель и привязки, затем повторяет testing workflow. Сохранение старого поведения или намеренное изменение задаёт владелец требований, не тестировщик."
+        ],
+        "authored_output": "Поддерживаемая модель требований и adapter, конкретные трассы обмена и verdicts для проверенной версии реализации. Офлайн export в k6 и автоматический перенос старых scripts выбранным paper не установлены и здесь не обещаются.",
+        "illustrative_unexecuted_scenario": "AUTHORED: у API совместной сессии изменились правила отмены и повторного присоединения. Команда задаёт, какие ответы допустимы после каждой истории, включая неоднозначный порядок независимых сообщений. Получается изменяемая executable test model вместо ручного редактирования множества отдельных conversations. Конкретный такой API, тест и эффективность нами не наблюдались.",
+        "contribution_classification": "Готовое переиспользование либо инженерный adapter/среда подготовки моделей и эмпирическая проверка полного процесса. Алгоритмическая новизна не установлена. Это существенная самостоятельная ВКР в testing/devtools; RelNode-анализатор одного SQL не даёт требуемых session semantics и transport bindings."
+      },
+      "whole_workflow_comparison": {
+        "strongest_same_info": "Native TorXakis/сопоставимый полноценный MBT workflow плюс эксперт: те же нормативные требования, модель, bindings, reset, наблюдаемость, бюджет и среды. Дополнительно уместен полный экспертный k6 regression suite с тем же oracle и временем подготовки. Оба вправе адаптировать тесты после изменения требований.",
+        "native_fully_sufficient": "Если эксперт уже ведёт корректную модель, adapter и полноценный процесс conformance testing, отдельный новый интерфейс может ничего не улучшить. Тогда рекомендуем reuse; не искать микрофичу, отсутствующую в выбранном описании.",
+        "coverage_guard": "Crash, успешный transport и модель, inferred только по наблюдённым traces, не заменяют прикладную спецификацию. Непроверенный участок требований нельзя объявлять покрытым по одному числу шагов; утверждение о результате ограничено выбранным oracle, наблюдаемостью и бюджетом."
+      },
+      "independent_outcome_and_costs": {
+        "valid_evaluation_unit": "Независимо фиксированные controlled API tasks допустимы: ожидаемое поведение и намеренные изменения задаются до сравнения способов подготовки тестов. Нужны как разрешённые истории, так и известные нарушения; корректные альтернативные порядки ответов должны оставаться допустимыми. Это будущий дизайн проверки, не новый выполненный benchmark.",
+        "oracle_separation": "Внешний автор требований определяет прикладную правильность. Эксперты независимо проверяют перевод требований в модель и adapter. Тестовый verdict оценивает конкретное наблюдение; совпадение с реализацией не является подтверждением намерения. Непосредственный generation/checking механизм заимствуется готовым.",
+        "primary_possible_outcome": "Стоимость подготовки и корректного сопровождения полноценного набора проверок при той же заранее заданной способности обнаружить нарушения и принять разрешённые истории.",
+        "full_costs": [
+          "Уточнение требований, формализация и независимая проверка модели.",
+          "Создание и проверка transport adapter, кодирования, наблюдаемости, reset и тестовых данных.",
+          "Время генерации/исполнения, инфраструктура, контроль асинхронности и таймингов.",
+          "Разбор ложных verdicts, поддержка модели и adapter при эволюции API, обучение команды."
+        ],
+        "falsifier": "При одинаковой информации и полном учёте затрат native MBT/expert или полноценно поддерживаемый k6 workflow достигает того же результата, а предложенная среда не уменьшает стоимость/ошибки сопровождения либо добавляет ошибочные verdicts. Это допустимый reuse-only/нулевой результат.",
+        "materials_now": "Прочитаны primary method, конкретные модельные определения/adapter/trace из paper и независимый запрос131. Современный runnable artifact, WebSocket adapter и внешний контракт API не приобретены. Их отсутствие сейчас — граница готовности материала, не доказательство невозможности направления."
+      },
+      "urls_opened_for_substantive_read": [
+        "https://archive.ceciis.foi.hr/public/conferences/2019/Proceedings/QSS/QSS3.pdf"
+      ],
+      "discovery_only": [
+        "https://graphwalker.github.io/graphwalker-rs/",
+        "https://github.com/GraphWalker/graphwalker-rs/blob/main/doc/model-based-testing.md",
+        "https://torxakis.org/",
+        "https://www.cs.ru.nl/masters-theses/2017/T_Schroeter___Improving_the_model_based_testing_process_of_TorXakis_by_developing_a_graphical_user_interface.pdf",
+        "https://www.cs.ru.nl/masters-theses/2019/A_Andrade___Model-based_reliability_testing_in_image-guided_therapy_systems.pdf"
+      ],
+      "stop": "Одна выбранная историческая семья. Никаких переходов к cited algorithms, code/artifact audit, запусков, сетевого трафика, установки, приватных данных или shared edits.",
+      "source_card_file": "evidence/132-network-method-sol.json"
+    }
+  ],
+  "root_review": "evidence/132-operation-review-root.json",
+  "primary_supplement": "evidence/132-primary-reading-root.json",
+  "task_contexts": "task-led-breadth-131.json",
+  "full_landscape": "thesis-landscape-130.json",
+  "selected": false,
+  "ranked": false,
+  "domain_runtime": false,
+  "own_benefit_established": false
+}

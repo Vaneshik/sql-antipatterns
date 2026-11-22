@@ -1,0 +1,71 @@
+{
+  "id": "B163-RUNTIME-AND-RELEASE-DEMAND",
+  "title": "Два разных запроса: цена прерывания приложений и проверка выпуска без сети",
+  "cycle": 163,
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "T163-WORKLOAD-DISRUPTION",
+      "title": "Управлять ценой прерывания работы приложений",
+      "firsthand": {
+        "url": "https://github.com/kubernetes-sigs/karpenter/issues/2756",
+        "created_at": "2026-01-02T21:57:56Z",
+        "updated_at": "2026-09-10T14:37:26Z",
+        "status_at_fetch": "open",
+        "read_scope": "Body и первые3из16комментариев3706296918/3720209029/3729980792. Linkedissues/design/KEPнечитались."
+      },
+      "actual_wanted": "Maintainer централизует реальные обсуждения cost/availability tradeoff: дать application developers больше контроля над disruption cost, сохранив layering node/pod ответственности. Первые комментарии обсуждают init costs, surgebeforeeviction, upstreamPDB и границы ответственности.",
+      "provenance_limit": "Это firsthandmaintainer problemaccount, не один подробныйproductionincident и не доказательство частоты. Пример alphaannotations — proposal, не существующий API. Comments спорят о finalizers/отдельномпроекте; accepteddesign/currentfix не установлен.",
+      "ready": {
+        "url": "https://karpenter.sh/docs/concepts/disruption/",
+        "scope": "Officialmovingdocs41–67 control/drain,108–155consolidation/Balanced. Уже прочитанные160границы обновлены live.",
+        "coverage": "Scheduling simulation/replacement/drain/PDB и disruptionbudgets готовы. Balancedpolicy уже сопоставляет savings/disruption и weights. Это сильное готовое покрытие, не предложение нашего нового costscore."
+      },
+      "finished_operation": "Supplied application availability/init-cost requirements→настроить и эксплуатировать native resource/disruptionworkflow→работающий сервис с допустимыми interruption и обоснованной полной стоимостью.",
+      "whole_same_info": "Полный Karpenter/Kubernetes/PDB и эксперт, одинаково знающий application requirements и constraints; разрешены native weights/budgets/placement и обычные operationalchanges.",
+      "possible_thesis": "Инженерная интеграция application requirements в законченный resourceworkflow либо эмпирика того, насколько реальные native knobs отражают цену disruption разных workloadclasses. Дополнительный механизм может не понадобиться; текущий запрос не доказывает непокрытый runtimegap.",
+      "independent_outcome_cost": "Задать completedwork/availability и допустимыеinterruptions. Считать warmup/lostwork/surgecapacity, price и настройку; Readyнеcompletedjob. Nativeэкспертнехуже→reuse.",
+      "overlap": "REVISIT160/161resources с новым demandanchor. CPUallocation и poddisruption — разные уровни."
+    },
+    {
+      "id": "T163-OFFLINE-RELEASE-VERIFICATION",
+      "title": "Проверить программный выпуск в изолированном окружении",
+      "firsthand": {
+        "url": "https://github.com/sigstore/cosign/issues/5110",
+        "created_at": "2026-09-11T16:22:14Z",
+        "updated_at": "2026-09-13T00:36:17Z",
+        "status_at_fetch": "open",
+        "read_scope": "Body и единственныйcomment5649713032; linkedcode/patches отсутствуютвreadscope."
+      },
+      "actual_wanted": "АвторGitLabCI хочет подписать containerimage, перенести artifact и проверить подпись air-gapped. Сообщает Cosign3.1.3: sign upload=false+bundle, затем save и local-imageverify получает no signatures associated.",
+      "provenance_limit": "Ответ участника объясняет, что signature находится в bundle, а не attachedimage, и предлагает два nativeпути: verifyсbundle либо uploadsignatureдоsave. Это совет вdiscussion, не нами выполненная проверка и не подтверждённыйacceptedfix; openstatusнеозначаетнерешённуювозможность.",
+      "ready": {
+        "url": "https://docs.sigstore.dev/cosign/verifying/verify/",
+        "scope": "Officialmovingdocs377–427 signature/digest/identity/localverification;563–576bundle/offline. Страница содержитlegacy wording comingsoon, текущуюversionmatrixневыводить.",
+        "coverage": "Готовые Cosign verificationпоtrustedkey/identity, localimage и bundle paths. Digestclaim проверяетсяпоумолчанию; безclaimcheck одна подписьнепроверяет payloadclaims. Commentworkflow может полностью решитьзадачу."
+      },
+      "finished_operation": "Releaseartifact+нужныеverificationmaterials+independently suppliedtrustpolicy→собрать переносимыйпакет и штатно проверить вцелевомограниченномокружении→проверенныйпоpolicyвыпуск либо явныйотказ. Не просто красивыйSBOM.",
+      "whole_same_info": "Полный Cosign/Sigstorepackaging/verification и releaseexpert с теми же artifactdigest, ключом/trustroots/identityrequirements и сетевымиограничениями; разрешено правильно выбрать nativebundle/localimageworkflow.",
+      "possible_thesis": "Инженерная система передачи и проверки релизов между разными зонами доступности либо эмпирика operationalошибок и полной стоимости готовых verificationflows. Собственная работа — пригодныйconsumerworkflow, не новыйsignaturealgorithm/ещёUI. Knownwhole может оказатьсядостаточен.",
+      "independent_outcome_cost": "Заранее заданные artifactidentity/digest/trustconditions и allowednetworkdependencies; проверять correctaccept/reject и пригодностьпереноса. Учитывать CIpackaging, доверенныеключи/roots, версии, хранение и человеческийreview. Подпись не безопасностькода/правильностьповедения и не автоматически provenance buildsteps.",
+      "overlap": "REVISITreleaseauthenticity079/113/135/154. Bodyпроситsignatureverification, не provenance всехbuildsteps."
+    }
+  ],
+  "actual_read_urls": [
+    "https://github.com/kubernetes-sigs/karpenter/issues/2756",
+    "https://karpenter.sh/docs/concepts/disruption/",
+    "https://github.com/sigstore/cosign/issues/5110",
+    "https://docs.sigstore.dev/cosign/verifying/verify/"
+  ],
+  "discovery_only": [
+    "Karpenter3141 и Cosign4831 searchhits не выбраны; linkedcontent не читалось."
+  ],
+  "dedup": "SelectedURLrgбезmatches; boundedнеполныйаудит. Спрос≠currentgap≠novelty.",
+  "execution": {
+    "runtime": false,
+    "installation": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "own_benefit_measured": false
+  }
+}

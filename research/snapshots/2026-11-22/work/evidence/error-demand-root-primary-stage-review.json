@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-22T01:17:49.065200+00:00",
+  "purpose": "Fresh primary-documentation check of phase-scoped totality premise, before025protocol",
+  "sources": [
+    {
+      "url": "https://www.postgresql.org/docs/18/sql-select.html",
+      "read_scope": "Description processing steps3\u20136; SELECTList expression-evaluation paragraphs",
+      "paraphrase": "Documented SELECT processing filters rows before computing output expressions for selected rows, then deduplicates. PostgreSQL may delay output expressions past sort/limit when not referenced by DISTINCT, ORDER BY or GROUP BY. Before9.6 timing guarantees differed.",
+      "implication": "For the exact simple shape, postfilter range facts are a plausible supported domain for later projection; retainedDISTINCT can change demand. This documentation is not an arbitrary physical-plan theorem."
+    },
+    {
+      "url": "https://www.postgresql.org/docs/18/sql-expressions.html#SYNTAX-EXPRESS-EVAL",
+      "read_scope": "4.2.14 all evaluation-order paragraphs and CASE caveats",
+      "paraphrase": "Subexpression order is unspecified; Boolean predicates can be reorganized. CASE can establish runtime branch demand, with caveats including early constant evaluation and aggregates before scalarCASE.",
+      "implication": "No sibling AND/OR operand supplies a general safety guard for a partial WHERE occurrence. Keep CASE, planning-time partial constants and aggregates outside the first bounded extension."
+    }
+  ],
+  "local_source_review": {
+    "paths": [
+      "sql-antipatterns-source/demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:74",
+      "sql-antipatterns-source/demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:88",
+      "sql-antipatterns-source/demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:96"
+    ],
+    "finding": "Analyzer parses original, validated and rewritten AST separately. Each rewrite iteration revalidates a fresh parse and rebuildsRel. Original/rewrite AST checks do not alias the validatedAST; typed/source occurrence correlation still requires explicit checks."
+  },
+  "scope": "Read-only primary docs and local pinned source; no SQL/Analyzer/solver/implementation. Not a new-method claim."
+}

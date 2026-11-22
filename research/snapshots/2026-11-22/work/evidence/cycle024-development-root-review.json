@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-22T01:05:36.573084+00:00",
+  "scope": "Static development-only relational reasoning; no SQL/Analyzer/solver execution and no heldout content read.",
+  "case": "solidus:79",
+  "source_sql_sha256": "a4f7a2d063ee5a63cef80f5659f3c4733dfa945e9fc3926261cf35ac9ccd7ef4",
+  "schema_sha256": "3a989e8d9eee8067efcbb49aa8933eca865c5d04cd8a247c30d271f29940c173",
+  "observations": [
+    "Author pair removes INNER JOIN spree_orders o ON op.order_id=o.id while retaining DISTINCT p.*.",
+    "Raw2020DDL spree_orders_promotions order_id is nullable; block624-634 has ordinary indexes and no referencing constraint. Full-file reference search found no later FK declaration for this table."
+  ],
+  "logical_counterinstance_under_raw_declared_constraints": {
+    "spree_promotions": "One valid promotion with id=1 and other fields satisfying declared defaults/nullability.",
+    "spree_orders_promotions": "One valid row id=1,promotion_id=1,order_id=NULL; other fields use defaults/nulls.",
+    "spree_orders": "Empty.",
+    "before_outcome": "No promotion row: removed inner join has no match.",
+    "after_outcome": "One promotion row.",
+    "meaning": "Author before/after is not universally equivalent under this raw schema alone. This is an unexecuted relational counterinstance, not a PostgreSQL runtime witness or project bug."
+  },
+  "possible_missing_context": [
+    "Dynamic author schema patches might add suitable constraints; actual issue context must be audited.",
+    "Historical application invariant can differ from raw2020DDL; no absence or author correctness claim beyond declared raw schema.",
+    "Even validated FK by itself permits NULL; safe inner join removal requires nonnull/existence for contributing rows or a stronger relevant-row invariant."
+  ],
+  "research_effect": "Do not label author after as ground-truth equivalent. Preserve explicit schema assumptions or unjudged context; use this development example to freeze admission labels before heldout."
+}

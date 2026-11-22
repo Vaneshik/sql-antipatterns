@@ -1,0 +1,20 @@
+82:     it "returns a message created at the same time as the target" do
+83:       same_time_message =
+84:         Fabricate(:chat_message, chat_channel: channel, created_at: target_message.created_at)
+85: 
+86:       expect(query[:future_messages]).to eq([same_time_message, message_3])
+87:     end
+88: 
+89:     it "returns a message inserted after the target but dated before it when loading the past" do
+90:       backdated_message = Fabricate(:chat_message, chat_channel: channel, created_at: 1.day.ago)
+91:       options[:direction] = "past"
+92: 
+93:       expect(query[:messages]).to eq([message_1, backdated_message])
+94:     end
+95: 
+96:     it "returns a message inserted before the target but dated after it when loading the future" do
+97:       message_1.update!(created_at: 1.hour.ago)
+98:       options[:direction] = "future"
+99: 
+100:       expect(query[:messages]).to eq([message_1, message_3])
+101:     end

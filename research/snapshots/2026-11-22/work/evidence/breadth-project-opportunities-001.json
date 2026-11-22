@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-11-22T01:22:56.386568+00:00",
+  "status": "project_breadth_map_ready_for_parallel_synthesis",
+  "steering": "Пользователь просит больше вширь, нежели вглубь. ED1/ABS/LIMIT отложен до выбора направления; no025runtime.",
+  "scope": "10 существенно разных research directions; hypotheses for screening, no global novelty claim and no implementation/execution.",
+  "project_context": {
+    "pinned_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+    "thesis_goal": "DBeaver extension analyzing Calcite RelNode, detecting SQL antipatterns and proposing justified fixes, PostgreSQL target.",
+    "current_capabilities": [
+      "SQL parse/validate/RelNode conversion",
+      "named diagnostics incl redundant DISTINCT, DISTINCT JOIN, HAVING/group filter, left-join filter, NULL comparison, false-filter, cartesian product",
+      "property worker for constrained symbolic fragment; iterative SQL rewriting",
+      "actual JDBC PostgreSQL metadata load",
+      "DBeaver recommendations, SQL diff, plan view, apply/Undo"
+    ],
+    "context_warning": "research/README.md dated20Oct and summary.md are stale about no automatic rewrite/DBeaver; current README/code include both. Not every diagnostic has automatic rewrite. Isolated experimental patches are not an integrated product.",
+    "read_scope": [
+      "README.md",
+      "research/README.md",
+      "research/summary.md",
+      "Analyzer.java1-180 and targeted named-rule hits",
+      "AnalysisView.java1-150 and targeted references",
+      "previouscompletedreports008/010/013/018/021/023/024 as preserved evidence, not rerun"
+    ]
+  },
+  "directions": [
+    {
+      "id": "B01",
+      "name": "Корректность детализации JOIN и агрегатов",
+      "developer_problem": "Разработчик получает правдоподобные, но завышенные SUM/COUNT после соединения независимых детализаций.",
+      "project_fit_and_gap": "RelNode, ключи и связи колонок уже доступны; каталог в основном про удаления/замены операций. Нет модели ожидаемой единицы результата и диагностик двойного подсчёта.",
+      "research_question": "Можно ли находить изменение grain при JOIN и показывать, какая мера размножилась, без объявления любого many-to-many ошибкой?",
+      "differentiating_idea_candidate": "Выводить цепочку grain→multiplicity→aggregate и минимальный контрпример; спрашивать ожидаемый grain только при неоднозначности.",
+      "low_cost_first_screen": "6–8 вручную размеченных запросов: две detail-таблицы, легитимный many-to-many, предварительная агрегация; сначала карта доступных ключей/агрегатов, без нового solver.",
+      "potential_practical_value": "Предотвращение ошибок финансовых/аналитических отчётов; полезно даже без автоматического rewrite.",
+      "risks_and_nonclaims": "Необходимость намерения автора; FK/ключи неполны; корректный many-to-many нельзя помечать ошибкой.",
+      "evidence_refs": [
+        "research/README.md:классификация/декартово произведение",
+        "research/books/karwin-2024.md:глава18",
+        "demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:inspectCartesianProduct"
+      ],
+      "novelty_status": "candidateadaptation;closestwork/benefitnotestablished"
+    },
+    {
+      "id": "B02",
+      "name": "NULL и отрицательные условия как ошибки результата",
+      "developer_problem": "NOT IN, внешние JOIN и nullable-предикаты неожиданно исключают строки; пользователь не понимает UNKNOWN.",
+      "project_fit_and_gap": "Есть null-comparison и left-join-filter; NOT IN/трёхзначная логика шире текущих rewrite families.",
+      "research_question": "Как различить доказуемо пустой/неожиданный TRUE-domain, потенциальную NULL-ловушку и сознательную логику отсутствия?",
+      "differentiating_idea_candidate": "Показывать truth-table/строку-свидетель именно для предиката и объяснять изменение множества TRUE, а не механически заменять NOT IN на NOT EXISTS.",
+      "low_cost_first_screen": "Матрица 8 формул с nullable/nonnullable левым и правым входом, пустым подзапросом; сравнить точность сообщений с простым AST-linter на бумаге.",
+      "potential_practical_value": "Доступная разработчику диагностика логических ошибок до production.",
+      "risks_and_nonclaims": "Ожидаемый результат неизвестен; NULL-aware поведение бывает намеренным; предупреждение не равно автоправке.",
+      "evidence_refs": [
+        "research/README.md:NOT IN/NULL",
+        "demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:null-comparison/left-join-filter"
+      ],
+      "novelty_status": "candidateadaptation;closestwork/benefitnotestablished"
+    },
+    {
+      "id": "B03",
+      "name": "Аналитические запросы: окна, группировки, top-N",
+      "developer_problem": "Неправильная единица группировки, COUNT(*) после LEFT JOIN, недетерминированный top-N и неверная рамка окна дают неверный отчёт.",
+      "project_fit_and_gap": "Calcite может представлять Aggregate/Sort/Window; текущие named-path часто отвергают окна/сложные группировки, worker fragment ограничен.",
+      "research_question": "Какие 2–3 аналитические ошибки можно объяснить по плану и типам без попытки универсально переписывать аналитический SQL?",
+      "differentiating_idea_candidate": "Каталог semantic obligations для COUNT, window partition/frame и top-N ties; отдельный уровень advisory без обещания эквивалентной автоправки.",
+      "low_cost_first_screen": "Просеять 12 реальных/документированных примеров по parser/RelNode support и определимости намерения; выбрать не больше двух семейств после сравнения с существующими linters.",
+      "potential_practical_value": "Расширяет полезность для BI/аналитики за пределы DISTINCT.",
+      "risks_and_nonclaims": "Нужны исходный AST/frame/order и task intent; не все признаки дефекты.",
+      "evidence_refs": [
+        "research/README.md:grouping/scalar/CTE boundaries",
+        "demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:distinctJoin guards"
+      ],
+      "novelty_status": "candidateadaptation;closestwork/benefitnotestablished"
+    },
+    {
+      "id": "B04",
+      "name": "Физический контекст и проверка actionable index advice",
+      "developer_problem": "Разработчик видит функцию/CAST в WHERE, но не знает, нужен ли другой SQL, индекс на выражении или ничего.",
+      "project_fit_and_gap": "RelNode видит выражение; PostgresSchema сейчас импортирует типы/strict keys, не полный физический контекст; нет EXPLAIN-backed diagnosis.",
+      "research_question": "Может ли сочетание logical smell+существующий индекс+PG EXPLAIN отсеять ложные советы о несаргируемости?",
+      "differentiating_idea_candidate": "Давать разные действия по причине: эквивалентный диапазон, expression index, неподходящая selectivity или planner already handles; bounded opt-in EXPLAIN.",
+      "low_cost_first_screen": "6 фиксированных shapes × обычный/functional/no index; сначала статический inventory нужных catalog полей и официальных PG случаев, без запуска нагрузки.",
+      "potential_practical_value": "Более практичные performance рекомендации, меньше ложных обещаний ускорения.",
+      "risks_and_nonclaims": "Планы/статистика/параметры меняют результат; generic EXPLAIN cost не runtime; нужен отдельный budget/privacy policy.",
+      "evidence_refs": [
+        "research/README.md:function/CAST andphysicallevels",
+        "reports/013.md",
+        "reports/023.md"
+      ],
+      "novelty_status": "candidateadaptation;closestwork/benefitnotestablished"
+    },
+    {
+      "id": "B05",
+      "name": "Workload и последовательности запросов вместо одного SQL",
+      "developer_problem": "N+1 и повторяющиеся ORM-запросы не видны в одном плане; оптимизация редкого запроса может не окупиться.",
+      "project_fit_and_gap": "Плагин анализирует один выбранный/current SQL; нет workload ingestion/fingerprints/trace grouping.",
+      "research_question": "Можно ли связывать нормализованные семейства запросов и parameter variation с повторяемой работой, сохраняя минимальный объём данных?",
+      "differentiating_idea_candidate": "Локальный workload summary с families/частотой и объяснением sequence-pattern; не собирать реальные значения по умолчанию.",
+      "low_cost_first_screen": "Сравнить минимальные входы: anonymized pg_stat_statements vs application trace vs editor history; 3 синтетических trace-сценария только как формат, не benchmark.",
+      "potential_practical_value": "Приоритизация реальных затрат, обнаружение N+1 и повторной работы.",
+      "risks_and_nonclaims": "Сильно расширяет scope; статистика без sequence не доказывает N+1; пользовательское разрешение на workload отдельно.",
+      "evidence_refs": [
+        "research/README.md:applicationN+1",
+        "demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:analyze(singleSQL)",
+        "dbeaver/src/main/java/io/github/vaneshik/sqlantipatterns/dbeaver/AnalyzeHandler.java"
+      ],
+      "novelty_status": "candidateadaptation;closestwork/benefitnotestablished"
+    },
+    {
+      "id": "B06",
+      "name": "Объяснения, контрпримеры и намерение автора",
+      "developer_problem": "Корректная рекомендация может быть проигнорирована, если неясно, почему она применима и что изменится.",
+      "project_fit_and_gap": "Есть explanation/recommendation, matchedNodeIds, plan graph/diff; нет проверенной модели понятности и counterexample-based feedback.",
+      "research_question": "Какая форма объяснения помогает отличить ошибку результата, избыточную работу и просто другую запись SQL?",
+      "differentiating_idea_candidate": "Контекстная карточка: consequence→premises→малый witness/lineage→альтернатива; разные объяснения для PROVED/UNKNOWN/UNSUPPORTED.",
+      "low_cost_first_screen": "4 существующих findings переработать в две формы; слепая экспертная оценка по одинаковым задачам либо небольшой usability protocol до разработки.",
+      "potential_practical_value": "Снижает false confidence и время понимания/решения, поддерживает обучение SQL.",
+      "risks_and_nonclaims": "Нельзя назвать agent-generated labels пользовательским исследованием; witness должен быть валиден; prior art explainability обширен.",
+      "evidence_refs": [
+        "demo/src/main/java/io/github/vaneshik/sqlantipatterns/Analyzer.java:RuleResult",
+        "dbeaver/src/main/java/io/github/vaneshik/sqlantipatterns/dbeaver/AnalysisView.java",
+        "reports/008.md",
+        "reports/024.md"
+      ],
+      "novelty_status": "candidateadaptation;closestwork/benefitnotestablished"
+    },
+    {
+      "id": "B07",
+      "name": "IDE workflow: локальная правка, review и принятие",
+      "developer_problem": "Большой whole-query diff и потеря комментариев мешают применить совет; разработчик хочет выбрать одну рекомендацию и сохранить стиль.",
+      "project_fit_and_gap": "Есть preview, Undo и apply-all optimized SQL; SqlRewrite форматирует весь AST; нет доказанного task-level UX/выбора отдельных зависимых edits.",
+      "research_question": "Как представить и применить одну полезную recommendation с сохранением unrelated SQL/comments и явными зависимостями между edits?",
+      "differentiating_idea_candidate": "Source-aware edit recipe + per-finding preview, dependency grouping, conflict explanation; correctness и usability проверяются раздельно.",
+      "low_cost_first_screen": "Read-only audit пяти before/after с CTE/comments/aliases и карта AST span→edit feasibility; затем paper task протокол, не новый UI сейчас.",
+      "potential_practical_value": "Практическое доведение DBeaver MVP до использования в ежедневном редакторе.",
+      "risks_and_nonclaims": "AST spans/rewrites могут не сохранять текст; отдельные edits не всегда независимы; UI adoption нельзя выводить из backend tests.",
+      "evidence_refs": [
+        "README.md:MVP",
+        "demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java",
+        "dbeaver/src/main/java/io/github/vaneshik/sqlantipatterns/dbeaver/AnalysisView.java:applyall",
+        "reports/018.md"
+      ],
+      "novelty_status": "candidateadaptation;closestwork/benefitnotestablished"
+    },
+    {
+      "id": "B08",
+      "name": "LLM-guided discovery с проверяемым фильтром кандидатов",
+      "developer_problem": "Фиксированный каталог пропускает новые шаблоны, а свободный LLM rewrite может менять результат или выдавать бесполезный совет.",
+      "project_fit_and_gap": "Есть parser→RelNode→named/property checks и PostgreSQL oracle для экспериментов; нет LLM proposal interface/каталога rejected candidates.",
+      "research_question": "Может ли LLM предлагать новые диагностические hypotheses, а система отделять executable candidate, доказанные предпосылки и измеренную пользу?",
+      "differentiating_idea_candidate": "LLM как generator гипотез/контрпримеров, validator как gate; сначала diagnostic proposal, затем rewrite только в supported fragment; retrieval primary source и provenance.",
+      "low_cost_first_screen": "На 6 уже известных случаях скрыть названия rules, сравнить generator-only с generator+существующие validators: valid shape, unsupported, wrong semantics, useful new family; без API/runtime на этапе screen.",
+      "potential_practical_value": "Более широкий поиск новых идей и меньшая стоимость расширения каталога.",
+      "risks_and_nonclaims": "Новизна и превосходство не следуют из LLM; leakage по нашему корпусу; validators сами имеют gaps; нужен разрешённый runtime/model setup.",
+      "evidence_refs": [
+        "reports/021.md",
+        "reports/024.md",
+        "demo/src/main/resources/analysis/worker.py",
+        "demo/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java"
+      ],
+      "novelty_status": "candidateadaptation;closestwork/benefitnotestablished"
+    },
+    {
+      "id": "B09",
+      "name": "Переносимость SQL и semantic compatibility report",
+      "developer_problem": "Запрос или рекомендация валиден в одной СУБД, но меняет NULL/type/collation/date/parameter/output semantics в другой.",
+      "project_fit_and_gap": "Calcite parser PostgreSQL-target и частичный type importer;024 нашёл dialect/provenance/interface barriers; нет compatibility contract.",
+      "research_question": "Можно ли до rewrite выдавать компактный dialect compatibility report и безопасно ограничивать перенос правил между PostgreSQL/MySQL/другими Calcite backends?",
+      "differentiating_idea_candidate": "Capability matrix привязана к конкретному expression/operator/output contract, а не общему имени диалекта; parser success отдельно от semantic admission.",
+      "low_cost_first_screen": "Из024 выбрать 4 вида препятствий и 2 документированных межСУБД различия; составить mapping/admission report без перевода всего workload/ручных удобных constraints.",
+      "potential_practical_value": "Помогает migration и предотвращает неверный перенос советов конкурентов.",
+      "risks_and_nonclaims": "Поддержка нескольких DBMS может размыть PostgreSQL focus; полезнее сначала read-only compatibility reporting.",
+      "evidence_refs": [
+        "reports/024.md",
+        "experiments/024/case-semantic-assessments.json",
+        "demo/src/main/java/io/github/vaneshik/sqlantipatterns/PostgresSchema.java:types"
+      ],
+      "novelty_status": "candidateadaptation;closestwork/benefitnotestablished"
+    },
+    {
+      "id": "B10",
+      "name": "От workload-кандидата к измеренной полезной рекомендации",
+      "developer_problem": "Переписанный SQL может ничего не ускорить, потому что PostgreSQL уже выполняет упрощение; detectorfound ≠ valuablefinding.",
+      "project_fit_and_gap": "013 executor pilot и023 cheap metadata baseline показывают проблему; полная стоимость анализа/частота реальных находок/UIэффект не измерены.",
+      "research_question": "Какие виды логических рекомендаций дают практический выигрыш сверх штатного PG optimizer на независимо отобранной нагрузке с учётом analysis cost?",
+      "differentiating_idea_candidate": "Triage: result-risk, maintainability, planner-already-fixes, candidate-for-measurement; разные claims и oracle для каждой категории.",
+      "low_cost_first_screen": "Протокол отбора 8–12 application-derived eligible запросов с source provenance и без resampling; определить cheapest baseline/analysis cost boundary до runtime.",
+      "potential_practical_value": "Обоснование ценности ВКР и приоритетов каталога, включая честные null/regression результаты.",
+      "risks_and_nonclaims": "024 показал, что внешний corpus не готов; отсутствие эффекта важно; это evaluation contribution, не новый optimizeralgorithm.",
+      "evidence_refs": [
+        "reports/010.md",
+        "reports/013.md",
+        "reports/023.md",
+        "reports/024.md",
+        "evidence/external-corpus-manifest-001.json"
+      ],
+      "novelty_status": "candidateadaptation;closestwork/benefitnotestablished"
+    },
+    {
+      "id": "B11",
+      "name": "Новые правила из реальных developer SQL fixes",
+      "developer_problem": "Ручной каталог отражает несколько известных idioms и наши тесты; реальные исправления могут показать другие повторяемые проблемы.",
+      "project_fit_and_gap": "Есть каталог и RelNode comparison/rewrite pipeline;024 показал, что before/after без schema/history/patch provenance не становится truth-label. Нет процедуры безопасного извлечения новых семейств.",
+      "research_question": "Какие повторяющиеся изменения SQL в нескольких проектах превращаются в объяснимые диагностические hypotheses с проверяемыми предпосылками?",
+      "differentiating_idea_candidate": "Mine logical edit motifs plus commit intent/evidence; separate author intent, semantic applicability, performance and interface changes. LLM optional as clustering/explanation aid, never equalityoracle.",
+      "low_cost_first_screen": "Метаданные10–15 publicfixes из2–3проектов: SQLbefore/after, commitintent, alignedschema, tests/benchmarks available? Не исполнять/не считатьafterэквивалентным; на отсутствующих данных остановить case.",
+      "potential_practical_value": "Расширение каталога по реальным задачам разработчиков, а не по искусственным successcases; очередь новых идей с опровержимыми labels.",
+      "risks_and_nonclaims": "Rulemining/WeTune/LLMdiscovery уже priorart;024earlyexternalset hadmissingcontext. Нельзя оставлять только удобные fixes или называть agentlabels independenttruth.",
+      "evidence_refs": [
+        "reports/024.md",
+        "evidence/external-corpus-manifest-001.json",
+        "evidence/breadth-root-opportunity-draft-001.json:RULE-MINING"
+      ],
+      "novelty_status": "candidateadaptation;closestwork/benefitnotestablished"
+    }
+  ],
+  "provisional_shortlist": [],
+  "selection_dimensions": [
+    "Different developer problem and input, not variation of one semantic guard",
+    "Value within original thesis goal",
+    "Distinct contribution hypothesis with strongest baseline",
+    "Firstscreen cheap enough to reject direction before implementation",
+    "Access to trustworthy data/evaluation without undocumented assumptions"
+  ],
+  "next_step": "Merge independent breadth scouts, select3-5 genuinelydifferent lines and bounded firstscreens; do not auto-deepen one bug.",
+  "shortlist_policy": "No winning direction beforeparallelinputs;finalreport groupsfive differentproblemclasses withlowcostscreens."
+}

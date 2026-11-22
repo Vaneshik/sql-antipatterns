@@ -1,0 +1,35 @@
+[
+  {
+    "id": "WP31-01",
+    "kind": "EXACT_EXTERNAL_SOURCE",
+    "sql": "WITH t(id, k) AS (\n  VALUES\n    (1, 1),\n    (2, 1)\n)\nSELECT\n  id,\n  SUM(1) OVER (\n    ORDER BY k\n    RANGE BETWEEN CURRENT ROW AND CURRENT ROW\n  ) AS current_row_frame,\n  SUM(1) OVER (\n    ORDER BY k\n    RANGE BETWEEN 0 PRECEDING AND 0 PRECEDING\n  ) AS zero_preceding_frame,\n  SUM(1) OVER (\n    ORDER BY k\n    RANGE BETWEEN 0 FOLLOWING AND 0 FOLLOWING\n  ) AS zero_following_frame\nFROM t\nORDER BY id;",
+    "source": {
+      "capture_name": "duckdb-test_boundary_expr.test",
+      "path": "test/sql/window/test_boundary_expr.test",
+      "repo": "duckdb/duckdb",
+      "commit": "87d96b7773a10356b11cc15c352125acdc58a9ce",
+      "blob_sha1": "ab37a6fb955b6d3cd6e9b498f1fcbc7752061117",
+      "full_file_sha256": "c31d2e9fe1ba1aed935eb7a9c705d0020fe54cb75d7af0de0f31971946f8161d",
+      "bytes_fetched": 6305,
+      "url": "https://github.com/duckdb/duckdb/blob/87d96b7773a10356b11cc15c352125acdc58a9ce/test/sql/window/test_boundary_expr.test",
+      "retention": "Only exact selected excerpts retained; full file removed after bounded reading."
+    },
+    "manual_checklist_oracle": {
+      "current_row_frame": "PEER_GROUP",
+      "zero_preceding_frame": "PEER_GROUP",
+      "zero_following_frame": "PEER_GROUP"
+    },
+    "intent": "UNKNOWN"
+  },
+  {
+    "id": "W35-AUTHORED-LEGAL-CONTROL",
+    "kind": "CLEARLY_AUTHORED_LEGAL_CONTROL",
+    "sql": "WITH t(id,k) AS (VALUES (1,1),(2,1),(3,2))\nSELECT id,\n SUM(1) OVER (ORDER BY k,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_rows,\n SUM(1) OVER (ORDER BY k RANGE BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS whole_partition\nFROM t ORDER BY id;",
+    "manual_checklist_oracle": {
+      "running_rows": "RUNNING_ROWS",
+      "whole_partition": "WHOLE_PARTITION"
+    },
+    "intent": "UNKNOWN",
+    "boundary": "Not external evidence or known bug; one optional legal control to exercise distinct frame categories. No SQL execution."
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "id": "108-DEV-INFRA-SOL",
+  "date": "2026-11-22",
+  "scope": "Три крупные постановки ВКР о разработке и инфраструктуре. По одному сейчас просмотренному primaryoverview; без алгоритмического аудита, исполнения и выбора победителя.",
+  "cards": [
+    {
+      "space": "BUILD-ENVIRONMENT-ONBOARDING",
+      "title": "От чужого репозитория к первой проверенной рабочей задаче",
+      "actor_problem": "Новому разработчику нужно не просто открыть проект, а получить рабочую сборку и выполнить первый осмысленный тест или изменение. Окружение, локальные сервисы, документация и CI нередко задают разные части пути.",
+      "thesis_artifact_or_result": "Переносимый developer-onboarding workflow либо исследование воспроизводимости первого рабочего результата на разных машинах и проектах. Это полноценная инфраструктурная ВКР, не новая кнопка запуска.",
+      "primary_now_read": {
+        "url": "https://containers.dev/overview",
+        "fetched_on": "2026-11-22",
+        "read_scope": "Вся короткая overview0–20; landingpage тоже просмотрена, без перехода в implementation.",
+        "verified_process": "Dev Container metadata дополняет существующие containerformats настройками разработки. ReferenceCLI и devcontainers/ci позволяют использовать окружение локально и в CI. Это готовый путь повторного использования setup, не только описание образа.",
+        "version_limit": "Moving officialoverview; release/image/toolchain не pin и не запускались."
+      },
+      "strong_ready_process": "Dev Containers + repository tasks/buildtests + nativeCI + качественный onboardingguide; разрешены те же сервисы, команды и экспертная помощь. Рабочее готовое окружение с проверенной задачей может быть полностью достаточным.",
+      "authored_combination_hypothesis": "Сделать единицей переноса не окружение само по себе, а законченный first-task route: reusable environment + native projecttasks + проверяемый результат первой задачи. Возможен инженерный adapter или эмпирическое исследование, насколько фактические препятствия лежат вне контейнера. Новый orchestrator не предполагается.",
+      "verification_principle": "Заранее заданные небольшие developerjobs, clean-start условия и независимый expectedresult; полное время/усилия до результата, setup failures и maintenancecost. Nativeworkflow получает те же инструкции и validation; если не хуже — reuseonly.",
+      "sql_distance_overlap": "Самостоятельная devinfraтема; SQLproject может быть одним предметом, не обязательным продуктом.078/093DevContainers и099ReproZip уже знакомы;105science и107repro соседствуют, но reproducibleexecution≠успешный onboarding."
+    },
+    {
+      "space": "LARGE-CODEBASE-API-EVOLUTION",
+      "title": "Управляемое изменение множества потребителей API",
+      "actor_problem": "Команда обновляет библиотеку, framework или внутренний API и должна довести изменения до потребителей, проверить работоспособность и не оставить смешанные версии использования. Одна локальная замена имени не равна завершённой миграции.",
+      "thesis_artifact_or_result": "Набор переиспользуемых migrationrecipes и целый процесс их применения/проверки либо эмпирическое исследование затрат и ошибок автоматизированных миграций. Масштаб задачи — кодовая база или несколько репозиториев.",
+      "primary_now_read": {
+        "url": "https://docs.openrewrite.org/",
+        "fetched_on": "2026-11-22",
+        "read_scope": "Introduction7–15,getstarted26–32,scale36–41. Только overview, без recipe/sourceaudit.",
+        "verified_process": "OpenRewrite применяет recipes к semantic trees и возвращает редактируемый source с сохранением форматирования. Maven/Gradleplugins поддерживают запуск на репозитории; Moderne описан отдельно как commercialmultirepo platform.",
+        "version_limit": "Текущая movingdocumentation, не проверенный installedrelease; рекламные скорости не принимаются за измерения."
+      },
+      "strong_ready_process": "OpenRewrite/подходящий semanticpatch engine + готовые и собственные recipes + code review/buildtests + экспертное разрешение исключений. Для подходящей миграции этот полный процесс уже достаточен.",
+      "authored_combination_hypothesis": "Связать авторство migrationrecipe с проверяемым consumercontract и завершением rollout: output не только patch, но обновлённые потребители с результатами существующих проверок. Это может быть engineeringcomposition или fair empiricalcomparison; весь механизм уже может покрываться nativeworkflow.",
+      "verification_principle": "Независимо заданные migrationtasks и consumerbehavior, identicalrecipes/context/tests для comparator. Проверять завершённость и правильность изменений, manualexceptions и все затраты написания/поддержки recipes; compilepass не универсальная correctnessproof.",
+      "sql_distance_overlap": "Standalone softwareevolution. SQLAPI/схемы возможный домен, не ограничение.100/101Coccinelle wholecontext уже покрывает setup/use/cleanup;104fieldrebinding иной объект.105/107semanticmigration overlap явно сохранён."
+    },
+    {
+      "space": "DEVELOPER-TOOL-ADOPTION-EMPIRICAL-SE",
+      "title": "Когда инструмент действительно помогает команде и остаётся в работе",
+      "actor_problem": "Разработчики и владельцы инструмента решают, какие проверки включать, где показывать результат и как сопровождать правила. Технически верное предупреждение может быть неважным, непонятным или слишком дорогим в исправлении.",
+      "thesis_artifact_or_result": "Эмпирическая ВКР о полезности и принятии developer tools: какие изменения рабочего процесса дают правильные действия с приемлемыми затратами. Результатом может быть исследование и рекомендации, без нового plugin или алгоритма.",
+      "primary_now_read": {
+        "url": "https://abseil.io/resources/swe-book/html/ch20.html",
+        "title": "Software Engineering at Google — Static Analysis",
+        "fetched_on": "2026-11-22",
+        "read_scope": "Overview/scale/usability4–23;lessons24–41;Tricorder42–52. Primary practitioneraccount, не независимый controlledstudy.",
+        "verified_process": "Google описывает проверки в code review, фокус на новых/изменённых строках, обратную связь разработчиков и простое добавление checks. Effectivefalsepositive включает случаи, когда предупреждение не приводит к положительному действию; это не то же, что логическая ложность.",
+        "date_limit": "Book2020/historicalorganizationalaccount; currentpageread не делает практики свежими2026measurements."
+      },
+      "strong_ready_process": "Хорошо настроенный existinganalyzer в обычном review с changed-codefocus, actionablemessages/availablefixes, feedback и владельцем правил. Это baseline целого процесса, не поток всех warnings без triage.",
+      "authored_combination_hypothesis": "Сопоставлять техническую применимость, фактическое действие разработчика и последующие затраты поддержки правил; выяснить, где улучшать правило, объяснение или способ внедрения. Это гипотеза эмпирической постановки, не обещание новой универсальной adoptionmetric.",
+      "verification_principle": "Независимо определять correctness/taskoutcome и отдельно наблюдать action/understanding/time/maintenance. Принятие исправления не доказывает его правильность, отсутствие действия не всегда defect. Учитывать selectioneffects, контекст и полные затраты; readyprocess может давать тот же результат.",
+      "sql_distance_overlap": "Близко как предмет исследования текущего SQLtool, но допускает другие инструменты и standalone empiricalSE.105learning и107interactiveHCI overlap; новая линза — внедрение/сопровождение инструмента в команде, а не ещё интерфейсныйfeature."
+    }
+  ],
+  "claim_limits": "Actualprimaryoverview processes проверены сейчас; ни один инструмент не установлен/запущен. Авторские комбинации не наблюдённый пользовательский спрос, не измеренная польза и не глобальная новизна. Knownfamilies возвращены честно, familycounts не увеличиваются.",
+  "stop": "No detailedalgorithm/evalprotocol/codeaudit/runtime/private/outreach/shared edits/winner/tinygap rescue."
+}

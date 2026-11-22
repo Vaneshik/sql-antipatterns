@@ -1,0 +1,46 @@
+{
+  "id": "083-HUMAN-WAIT-OPPORTUNITY",
+  "date_utc": "2026-11-22T05:48:40.094494+00:00",
+  "basis": [
+    "082-human-ai-needs.json#WAIT-FOR-HUMAN",
+    "082-native-wait-root.json",
+    "082-analytics-needs.json#SUBSCRIPTION-MAINTENANCE"
+  ],
+  "source_attribution": [
+    {
+      "url": "https://github.com/browser-use/browser-use/issues/4798",
+      "scope": "082 full body and bounded selected comments. Reporter using0.12.6 requests active-step timeout to exclude external wait; hook/state mutation workaround reported, not locally reproduced. Open2026-11-22 does not establish current missing capability."
+    },
+    {
+      "url": "https://github.com/langchain-ai/docs/blob/main/src/oss/langgraph/interrupts.mdx",
+      "scope": "Root082 actual main-branch read2026-11-22: introduction/pause/resume/multiple interrupts, tool interrupts, rules, idempotent side effects and revalidation. No immutable pin or installed version. This branch reuses root evidence, does not claim a separate primary reread."
+    }
+  ],
+  "real_job": "Интегратор хочет дождаться ответа человека или внешнего процесса и продолжить текущую agent task, не теряя ответ и не отменяя timeout обычного исполнения. Это runtime collaboration task, не обучение процедуры по демонстрации и не выбор uncertainty threshold.",
+  "semantic_separation": {
+    "reported_browser_use": "По сообщению автора wall-clock step_timeout оборачивает выполнение шага; pause-флаг не останавливает таймер внутри tool. Запрос на активный бюджет и отдельное ожидание не равен требованию durable recovery после process crash.",
+    "ready_langgraph": "Checkpointer+thread_id сохраняют graph state; interrupt приостанавливает workflow, Command(resume) передаёт ответ. Узел запускается заново с начала, произвольный Python stack не продолжается. Interrupt IDs связывают ответы; повторяемые эффекты и актуальность контекста требуют дисциплины приложения.",
+    "not_established": "Не проверено, как именно этот механизм встраивается в browser-use0.12.6 и исключает время ожидания из его wrapper. Нет exactly-once, безопасного внешнего действия или общего recovery guarantee."
+  },
+  "concrete_operation_artifact": {
+    "classification": "READY REUSE + explicit integration contract; no distinct mechanical delta established.",
+    "input": "Текущий task/thread, явно выбранная граница прерывания, pending question, application-specific validity predicate и допустимые resume/cancel/expire outcomes. Не извлекать эти правила автоматически из естественного языка.",
+    "action": "Перенести внешнее ожидание на нативную durable-workflow границу; сохранить pending request и адресуемый response; при resume выполнить предусмотренную приложением проверку актуальности и повторный вход в узел с идемпотентными эффектами. Active operation timeout остаётся обязанностью executor/adapter, а wait deadline задаётся отдельно, если нужен.",
+    "output": "Завершённый/отменённый шаг и небольшой integration contract: что хранится, где происходит повторное выполнение, что считается действительным ответом и какие эффекты могут повториться. Это конкретный reusable artifact, но не новый state machine algorithm.",
+    "authored_useful_condition": "AUTHORED: оператор отвечает через10минут при обычном active-step лимите3минут; durable wait полезен, если приложение должно сохранить pending task, а не держать заблокированный tool. Цифры иллюстративные, не реальные измерения.",
+    "authored_contrast": "Если всё взаимодействие — короткое синхронное подтверждение в одном процессе и существующий callback/timeout уже достаточен, добавление persisted graph усложняет систему без задачи, которую требуется решить."
+  },
+  "changed_operation_assessment": "Предыдущая формулировка active/wait lifecycle уже занята готовым workflow/HITL подходом. Response correlation, revalidation, cancellation и idempotency не выдаются за дополнительную новизну. Возможное инженерное изменение — вынести блокирующий tool wait на явную workflow boundary с корректным adapter, но source evidence не подтверждает отдельный научный метод.",
+  "same_info_strong_baseline": "Native LangGraph interrupt/thread/resume либо другой durable workflow, плюс ручной integration checklist с теми же thread IDs, timeout rules, validity predicates, side effects и recovery needs. Разрешить baseline разработчику правильно использовать native APIs; не сравнивать с заведомо сломанным blocking wait.",
+  "constructive_rq_and_negative": "Если понадобится локальная работа: сколько integration errors устраняет явный boundary contract по сравнению с native docs+same-info checklist при одинаковой task specification? Это вопрос к adapter/test specification, не обещание новой платформы. Если native workflow уже выражает всё без дополнительных ошибок/усилий, рекомендовать прямой reuse. Нужда в данных для оценки не является основанием отвергнуть реальную задачу сейчас.",
+  "scope_distance": "Standalone agent-runtime integration; прямого RelNode/SQL-rule вклада нет. Текущий DBeaver проект даёт лишь optional action UX, а не durable execution substrate. Никаких product changes или реализации в этом цикле.",
+  "old_overlap": "080AUTOMATION/081 касаются authoring reusable procedure; здесь ожидание внутри текущего run. Старые session/context validity и operational observability близки, но не создают нового механизма по смене названия.",
+  "separate_subscription_domain": {
+    "basis": "082-analytics-needs.json#SUBSCRIPTION-MAINTENANCE",
+    "task": "Назначенный functional-area owner меняет получателей recurring reports, не получая global admin.",
+    "domain_boundary": "Здесь различаются право обслуживать delivery и execution identity создателя подписки, определяющая доступный контент. Это role/authorization domain, а не waiting/resume token; одна универсальная ownership framework не предлагается.",
+    "source_limit": "082 relayed customer request плюс direct-user comments; maintainer объясняет privilege risk. Current implementation/permission option не проверены. Existing admin/owner workflow и явная identity policy остаются сильным baseline."
+  },
+  "conclusion": "Реальная задача есть; на текущих данных механического delta сверх готового interrupt/durable-workflow reuse нет. Конструктивный результат — точный integration contract и условие, когда durable boundary нужен. Не превращать это в ещё одну собственную платформу.",
+  "boundary": "No new primary sources, runtime, prototype, backend audit, fixture, participant, winner, global novelty or execution guarantee. Only separate evidence artifact."
+}

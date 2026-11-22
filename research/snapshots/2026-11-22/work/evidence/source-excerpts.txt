@@ -1,0 +1,81 @@
+## demo/src/main/java/io/github/vaneshik/sqlantipatterns/PropertyAnalysis.java
+
+131:                 "type", field.getType().getFullTypeString().replace(" NOT NULL", ""))).toList());
+132:         if (rel instanceof TableScan scan) {
+133:             List<String> name = scan.getTable().getQualifiedName();
+134:             node.put("table", name);
+135:             List<ImmutableBitSet> keys = scan.getTable().getKeys();
+136:             schema.put(name.getLast(), Map.of("strict", keys == null ? List.of() : keys.stream()
+137:                     .filter(key -> key.stream().allMatch(index -> !scan.getRowType().getFieldList()
+138:                             .get(index).getType().isNullable())).map(ImmutableBitSet::asList).toList(),
+139:                     "nullable_unique", List.of()));
+140:         }
+141:         if (rel instanceof Project project) {
+## demo/src/main/resources/analysis/symbolic.py
+
+322:         role = tuple(path)
+323:         needed = set(range(len(node["fields"]))) if needed is None else set(needed)
+324:         if kind.endswith("TableScan"):
+325:             table = node["table"][-1]
+326:             spec = self.profile[table]
+327: 
+328:             def materialize(i):
+329:                 field = node["fields"][i]
+330:                 name = f"{prefix}_{node_id}_{path}_{i}"
+331:                 return fresh_cell(name, field["type"], field["nullable"])
+332: 
+333:             cells = Cells(len(node["fields"]), materialize)
+334:             rid = z3.Int(f"{prefix}_{node_id}_{path}_rid")
+335:             base = dict(
+336:                 table=table, rid=rid, cells=cells, spec=spec, role=role, active=needed
+337:             )
+495:                     bases.append(b)
+496:         constraints = []
+497:         for a, b in combinations(bases, 2):
+498:             if time.perf_counter_ns() > self.deadline:
+499:                 raise Budget()
+500:             if a["table"] != b["table"]:
+501:                 continue
+502:             active = a["active"] & b["active"]
+503:             same_values = land(
+504:                 [eq(a["cells"][i], b["cells"][i]) for i in sorted(active)]
+505:             )
+506:             constraints.append(z3.Implies(a["rid"] == b["rid"], same_values))
+507:             for category in ["strict", "nullable_unique"]:
+508:                 for key in a["spec"][category]:
+509:                     if not set(key) <= active:
+510:                         continue
+511:                     equal = land(
+512:                         [
+513:                             z3.And(
+514:                                 z3.Not(a["cells"][i].null),
+515:                                 z3.Not(b["cells"][i].null),
+516:                                 a["cells"][i].value == b["cells"][i].value,
+517:                             )
+518:                             for i in key
+519:                         ]
+520:                     )
+521:                     constraints.append(z3.Implies(equal, a["rid"] == b["rid"]))
+522:         for a, b in combinations([tag for r in rows for tag in r.outers], 2):
+523:             if a[0] == b[0] and a[2] != b[2]:
+524:                 constraints.append(z3.Not(same_provenance(a[1], b[1])))
+## demo/src/main/java/io/github/vaneshik/sqlantipatterns/SqlRewrite.java
+
+58:                 return false;
+59:             }
+60:             for (PropertyAnalysis.Result property : properties) {
+61:                 if (property.kind().equals("distinct") && property.nodeId() == aggregate.getId()
+62:                         && property.status() == PropertyAnalysis.Status.PROVED) {
+63:                     if (select.isDistinct()) {
+64:                         removeDistinct(select);
+65:                         return true;
+66:                     }
+67:                     if (select.getGroup() != null) {
+## research/summary.md
+
+76: внешние соединения, декартовы произведения, функции в предикатах и другие случаи.
+77: 
+78: Дальше: согласовать каталог, собрать размеченные примеры, измерить ложные
+79: срабатывания и пропуски. Для исправлений отдельно проверить результаты и время
+80: на PostgreSQL. Автоматического rewrite и интеграции с DBeaver пока нет.
+81: 

@@ -1,0 +1,193 @@
+{
+  "at": "2026-11-22T00:30:25.174201+00:00",
+  "status": "Independent adversarial protocol review; no runtime; no primary source edit",
+  "inputs": [
+    "evidence/alternative-supports-prior-art-001.json",
+    "evidence/active-idea-scout-001.json",
+    "evidence/cycle021-root-support-prior-art-check.json",
+    "reports/020.md"
+  ],
+  "critical_distinctions": [
+    "Semantic support alternatives concern different sufficient logical premises. Evidence alternatives concern independent catalog objects proving the SAME logical fact. Two indexes on the same nonnullable column exercise evidence OR, not necessarily semantic-support enumeration.",
+    "For ordinary nullable UNIQUE, the safe fact is uniqueness among nonnull values. Do not name it strict bag uniqueness; combine with global NOT NULL or a correctly scoped local IS NOT NULL predicate. UNIQUE NULLS NOT DISTINCT can establish strict uniqueness directly without global nonnull.",
+    "A global NOT NULL change may preserve source text while changing Calcite input nullability/typed plan. Reusing a typed proof under that change requires an explicit transport/revalidation lemma; absent it, regenerate. SQL-text equality alone is insufficient.",
+    "Physical index loss is evidence change, whereas removal of local predicate is source-program change. Treating them as interchangeable catalog toggles would confound H1.",
+    "Persisting support alternatives does not by itself close catalog-check/execution races or authorize reuse across020 transaction-generation boundaries."
+  ],
+  "model": {
+    "fixed_query": "SELECT DISTINCT k AS key_label FROM app.t WHERE k IS NOT NULL",
+    "target": "SELECT k AS key_label FROM app.t WHERE k IS NOT NULL",
+    "facts": {
+      "U": "Ordinary eligible UNIQUE(k): no two distinct nonnull k values equal under admitted equality semantics",
+      "GNN": "Global validated enforced NOT NULL(k)",
+      "LNN": "This exact source query block filters k IS NOT NULL before DISTINCT",
+      "SNND": "Eligible UNIQUE NULLS NOT DISTINCT(k): NULL counts as duplicate for strict uniqueness"
+    },
+    "semantic_supports": "For unfiltered DISTINCT: SNND OR (U AND GNN). For fixed filtered query: SNND OR (U AND GNN) OR (U AND LNN), though GNN support may be redundant given frozen LNN and should be quotient-normalized rather than inflated.",
+    "evidence_supports": "U <- ordinary unique index I1 OR independent ordinary unique index I2; GNN <- eligible actual nonnull catalog provenance, not hand-authored boolean; LNN <- parsed source/query-block predicate plus scope proof.",
+    "normalization_warning": "Avoid claiming three independent opportunities on fixed filtered query if source assumptions already imply GNN contribution. Semantic support universe must distinguish background query facts from selectable catalog facts; choose whether LNN is fixed background or selectable source premise before enumeration."
+  },
+  "decision_table": [
+    {
+      "change": "Drop I1; I2 survives with same eligible key/null policy/opclass/collation and binding",
+      "obligation": "Preserved by alternate evidence for U",
+      "same_source": "yes",
+      "typed_plan": "Normally same rowtype; key metadata producer may change representation; verify rather than assume",
+      "policy": "Revalidate I2/current metadata and context; can reuse same semantic proof only if fact-level proof contract unchanged. No solver enumeration needed.",
+      "diagnostic": "Evidence-OR reuse; object-wide relation invalidation may overinvalidate."
+    },
+    {
+      "change": "Rename I1; same catalog identity and definition",
+      "obligation": "Preserved",
+      "same_source": "yes",
+      "typed_plan": "Expected unchanged",
+      "policy": "OID+definition-aware evidence may survive; name-string fingerprint baseline may invalidate. Verify identity lifetime.",
+      "diagnostic": "Separates identity from display-name policy; not a semantic-support challenge."
+    },
+    {
+      "change": "Drop last ordinary unique support; duplicate nonnull rows become legal",
+      "obligation": "Not guaranteed",
+      "same_source": "yes",
+      "typed_plan": "Row type may remain same; key metadata changes",
+      "policy": "Reject old rewrite unless another independently checked support such as SNND remains. Do not infer safety from current distinct data.",
+      "diagnostic": "Adversarial insert duplicate nonnull k then independently compare original/candidate bags."
+    },
+    {
+      "change": "Drop global NOT NULL while local k IS NOT NULL remains and U survives",
+      "obligation": "Semantically preserved by U+LNN",
+      "same_source": "yes",
+      "typed_plan": "Base input nullability changes; downstream may normalize/refine differently",
+      "policy": "If proof certificate commits to old typed plan regenerate, even if logic still valid; report semantic survival and artifact reuse separately. Transport can be a later explicit mechanism.",
+      "diagnostic": "Critical confound: advertised no-reproof win cannot bypass typed-plan contract silently."
+    },
+    {
+      "change": "Drop global NOT NULL for unfiltered DISTINCT under only ordinary U",
+      "obligation": "Not guaranteed; multiple NULL rows now legal",
+      "same_source": "yes",
+      "typed_plan": "Input nullability changes",
+      "policy": "Invalidate/rebuild; refuse DISTINCT removal unless SNND or another strict support exists.",
+      "diagnostic": "Insert two NULL rows; bag mismatch is independent falsifier."
+    },
+    {
+      "change": "Remove local IS NOT NULL from SQL while global GNN remains",
+      "obligation": "May still hold using U+GNN",
+      "same_source": "no",
+      "typed_plan": "Source and predicate structure change",
+      "policy": "Regenerate source binding and final edit/certificate; can reuse generic lemma, not old source-specific certificate.",
+      "diagnostic": "Recovery under changed SQL is regeneration, not same-certificate reuse."
+    },
+    {
+      "change": "Remove local IS NOT NULL from SQL with ordinary U only",
+      "obligation": "No longer guaranteed",
+      "same_source": "no",
+      "typed_plan": "Changed filter and possibly nullability",
+      "policy": "Regenerate then reject rewrite if no alternative support; do not update a fingerprint and retain stale LNN.",
+      "diagnostic": "Two NULL rows witness unsafe retargeting."
+    },
+    {
+      "change": "Drop SNND while ordinary U+GNN survives, fixed unfiltered query",
+      "obligation": "Preserved by logically different support",
+      "same_source": "yes",
+      "typed_plan": "Row type stable if GNN retained; metadata descriptors may change",
+      "policy": "Candidate genuine semantic-support-switch experiment; require initial extraction of both supports and current proof replay, preserve same typed/query contract.",
+      "diagnostic": "Separates semantic OR from two indexes proving one U; measure support-enumeration/setup cost."
+    },
+    {
+      "change": "Change k type/collation, output alias, relation binding/search_path, or selected column identity",
+      "obligation": "Old obligation may change meaning/output contract",
+      "same_source": "possibly yes",
+      "typed_plan": "Can change despite same text",
+      "policy": "Reject old certificate/regenerate; do not treat alternative-support survival as sufficient.",
+      "diagnostic": "Negative controls for source hash only and key-column-ordinal only validators."
+    },
+    {
+      "change": "Change only unrelated table/index/statistics or insert permitted data preserving constraints",
+      "obligation": "Semantic premises can remain",
+      "same_source": "yes",
+      "typed_plan": "Logical contract potentially same; physical plan/statistics may change",
+      "policy": "Permit only if fixed binding/context/eligibility and transaction policy hold. Runtime benefit certificate has separate invalidation scope.",
+      "diagnostic": "Negative control for excess invalidation; data equality today is not proof of future safety."
+    },
+    {
+      "change": "COMMIT and reacquire lock in new transaction, catalog apparently identical",
+      "obligation": "Logical theorem may remain;020 operational token invalid",
+      "same_source": "yes",
+      "typed_plan": "Can appear identical",
+      "policy": "Reject old operational token; new issuance required. Do not count old certificate use as H1 safe reuse unless redesigned lifetime contract is evaluated.",
+      "diagnostic": "Prevents022 from silently contradicting020."
+    }
+  ],
+  "avoid_tautology": [
+    "Freeze policy implementation before hidden schedule/schema realization; do not feed expected_admit or case IDs into policy. Policy sees actual parsed SQL, typed-plan contract, metadata and verified support object only.",
+    "Generate legal PostgreSQL DDL and facts through real importer. Duplicate semantic constraints must be represented by actual independently identifiable index objects, not cloned JSON premise flags.",
+    "Use a separate fresh parse/metadata/proof pipeline only as applicability reference, with its own version and importer limits; it is not a soundness oracle because the same implementation may share bugs.",
+    "Independently compare actual original and actual candidate SQL bag multiplicities, JDBC labels/types and declared error/order outcomes. Add automatic constraint-preserving witness search with fixed held-out seeds and derive labels independently of policy outputs.",
+    "Finite-instance agreement supports bounded runtime correctness only. Use predeclared mathematical counterexample obligations for ordinary nullable UNIQUE and target-engine execution to check the witness.",
+    "Report semantic obligation survival, certificate structural validity, operational token validity and execution safety as separate columns. Otherwise conservative regeneration appears as false rejection or unsafe reuse appears as coverage gain.",
+    "Include same-event/different-survivor schedules and same-survivor/different-event schedules; a table mapping event names to decisions must fail at least one held-out realization.",
+    "Freeze tiny support-atom truth table and exhaustively test extractor output against independent subset oracle; do not use the extractor itself to produce expected minimal sets. Keep UNKNOWN and incomplete extraction in denominator."
+  ],
+  "baselines": [
+    {
+      "id": "B0",
+      "policy": "Fresh load+analysis+support generation every use",
+      "identifies": "Conservative cost reference and recovery, not independent semantic truth."
+    },
+    {
+      "id": "B1",
+      "policy": "Retain one actually extracted minimized support/core; same evidence/context checks",
+      "identifies": "Marginal value of alternatives; vary support selection with fixed seeds to avoid cherry-picking worst core."
+    },
+    {
+      "id": "B2",
+      "policy": "All initially available evidence must survive conjunction",
+      "identifies": "Benefit over naive full fingerprint; weak baseline alone cannot establish contribution."
+    },
+    {
+      "id": "B3",
+      "policy": "WeTune-style finite enumeration of all verified semantic supports, with all catalog provenance eagerly reacquired each use",
+      "identifies": "Separates known support enumeration from proposed incremental evidence/lifetime mechanism. Same supports, different refresh costs."
+    },
+    {
+      "id": "B4",
+      "policy": "Relation/object dependency invalidation analogous to PostgreSQL, tracked over ORIGINAL proof dependencies",
+      "identifies": "Strong object invalidation reference; do not compare only transformed-SQL dependencies to manufacture a win. Proof-only dependencies must be included."
+    },
+    {
+      "id": "B5",
+      "policy": "Two-level support antichain plus eligible evidence alternatives and selective refresh",
+      "identifies": "Candidate mechanism; must win against B3/B4 on unnecessary reproof or cost while matching safety."
+    },
+    {
+      "id": "N0",
+      "policy": "Transformed SQL dependencies only, explicitly unsafe diagnostic arm",
+      "identifies": "Demonstrates disappearing dependency hazard, not primary competitive baseline; do not execute unsafe candidates without isolated oracle safeguards."
+    }
+  ],
+  "falsifiers": [
+    "Any B5 admitted candidate with a reproducible original/final SQL mismatch under fixed contract falsifies tested safety.",
+    "Any B5 reuse after source/typed contract or020 token boundary changes without explicit checked transport falsifies certificate implementation contract.",
+    "If B5 and B3/B4 have same decisions and total cost including initial enumeration+evidence storage is no lower at tested reuse counts, no measured incremental benefit demonstrated.",
+    "If all positives use only two indexes establishing one semantic U, experiment cannot support claims about alternative semantic premise sets.",
+    "If alternate semantic support requires changing SQL or typed plan and rebuilding certificate, observed recovery cannot support same-artifact reuse.",
+    "If expected decisions are authored flags consulted by implementation or metadata fabricated rather than observed, experiment is a policy unit demo, not validation of discovery or live provenance.",
+    "If contradictory premise groups are accepted vacuously or unknown branches pruned as false, support extraction is unsound/incomplete beyond stated budget."
+  ],
+  "recommended_minimal_022": "Keep source and typed contract fixed first: strict uniqueness established by SNND OR (ordinary U AND retained GNN); independently add two U indexes for evidence alternatives. Drop each eligible object separately and jointly; insert permitted negative witnesses only after final support disappears. Compare B0/B1/B3/B4/B5 with predeclared transaction boundaries and full setup+reuse costs. Leave GNN/local-predicate switching as a regeneration-sensitive separate stratum, not headline reuse result.",
+  "prior_art_sources": [
+    "https://ipads.se.sjtu.edu.cn/_media/publications/wetune_final.pdf §4.3",
+    "https://theory.stanford.edu/~nikolaj/programmingz3.html §§4.4,5.3",
+    "https://raw.githubusercontent.com/postgres/postgres/REL_18_6/src/backend/utils/cache/plancache.c lines1–46",
+    "https://arxiv.org/html/2610.30100v1 §§3.2–3.5"
+  ],
+  "limits": "Design critique based on previously read sources and local reports. No new primary reading or runtime in this task. Actual PostgreSQL schema feasibility, importer support for SNND and exact type/nullability behavior must be checked before freezing protocol.",
+  "alternative_stock_friendly_design": {
+    "fixed_sql": "SELECT DISTINCT a,b FROM app.t",
+    "fixed_types": "Retain enforced validated NOT NULL for both a,b throughout",
+    "semantic_or": "Unique(a) OR Unique(b), incomparable key facts each sufficient for distinct projected pair(a,b)",
+    "evidence_or": "Two independently identifiable eligible ordinary unique indexes per a or b; each semantic atom has its own evidence alternatives",
+    "advantage": "Avoids changing SQL/nullability and need for SNND loader extension; directly exercises both levels with existing multiple-key import if actually supported.",
+    "required_check": "Confirm actual pinned importer exports both independent key sets and actual solver proves each separately; do not fabricate sidecar facts.",
+    "pitfall": "Unique(a) versus Unique(a,b) are implication-related, unlike Unique(a) versus Unique(b); normalize semantic entailment before counting alternative supports."
+  }
+}

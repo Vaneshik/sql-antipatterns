@@ -1,0 +1,88 @@
+{
+  "id": "B136-SELECTIVE-REPAIR-AND-COMPUTATION-RECOVERY",
+  "title": "Два результата восстановления: убрать последствия действия и продолжить вычисление после отказа",
+  "cycle": 136,
+  "date": "2026-11-22",
+  "status": "Две исторические research families и готовые альтернативы, без исполнения и claims новизны",
+  "local_context": {
+    "basis": "Полная карта130 сохранена как breadth context; её corrections и canonical retention перечитаны в135. Выполнен targeted rg по sources.json, evidence105/107/108/110–129, карте130 и reports: выбранные точные titles/URLs, RETRO/selective re-execution и Ray reconstruction не найдены. Это локальный dedup, не novelty proof.",
+    "scope": "Два способа восстановления, не диагностика причин, chatbot или повтор выбранного136observability направления. Исходная причина/нежелательное действие и нормативный target задаются отдельно.",
+    "dates": "Выбраны содержательные foundations2010/2018. Они не выдаются за recent2025–2026 works; современные docs не обновляют дату paper."
+  },
+  "cards": [
+    {
+      "id": "R136-REPAIR-WITHOUT-LOSING-LEGITIMATE-WORK",
+      "title": "Восстановить состояние сервиса, сохранив полезную работу после инцидента",
+      "user_job": "Администратор уже знает нежелательное прошлое действие и хочет удалить его последствия, сохранив последующие разрешённые изменения. Завершённый результат — восстановленное состояние и работоспособность сервиса, а не найденная причина или сообщение об успешном rollback.",
+      "primary_method": {
+        "url": "https://www.usenix.org/legacy/events/osdi10/tech/full_papers/Kim.pdf",
+        "title": "Intrusion Recovery Using Selective Re-execution",
+        "authors": "Taesoo Kim, Xi Wang, Nickolai Zeldovich, M. Frans Kaashoek",
+        "publication": "OSDI2010, исторический research prototype RETRO",
+        "actual_read_scope": "§3 overview/repair, lines216–321; §4.1–4.2 lines393–461; network compensation921–939; §7.1/7.2 selected999–1069,1154–1180; §7.3/§8 selected1181–1245. Не полный proof, implementation или artifact audit.",
+        "method_and_example": "Записанные действия/checkpoints образуют action history graph. Controller заменяет выбранное нежелательное действие benign action, откатывает затронутые objects и повторяет зависимые действия. Predicates сравнивают inputs, избегая лишнего replay. Пример разделяет изменения passwd атакующим и последующее добавление легитимного пользователя.",
+        "evaluation_scope": "Source prototype исследует honeypot, synthetic и прежние attack scenarios, необходимость user input, predicates и runtime/log costs. Это author experiments, не наше испытание; отдельные внешние зависимости требуют решения человека.",
+        "limits": "Нужны предварительные logs/checkpoints, выбранный intrusion point и доверенный kernel. Прототип одновузловой; внешние последствия требуют compensation, включая manual cases. Current runnable installation неизвестна."
+      },
+      "ready_competitor": {
+        "url": "https://openzfs.github.io/openzfs-docs/man/master/8/zfs-rollback.8.html",
+        "kind_version_scope": "Official moving master manual, прочитаны description17–18 и короткий command synopsis; immutable release не проверен",
+        "documented_operation": "Native rollback возвращает dataset к snapshot и отбрасывает последующие изменения. Для более старой snapshot есть ограничения и destructive options; recursive child datasets не откатываются автоматически одним таким действием. Ничего не выполнялось.",
+        "whole_ready_alternative": "Готовые snapshot/backup tools плюс эксперт, изолированное восстановление, ручное сохранение/повтор разрешённых изменений и полная проверка сервиса. При поддерживаемом стеке также допустим полный native selective-repair workflow; не сравнивать только с бездумным удалением всей последующей работы."
+      },
+      "borrow_and_authored_opportunity": {
+        "borrow": "Разделить rollback baseline и действия, которые нужно сохранить; использовать зависимости и явные application recovery/compensation hooks вместо восстановления файлов по одному их имени.",
+        "possible_thesis": "Инженерная среда восстановления stateful сервиса или эмпирическая ВКР: из snapshot, истории разрешённых операций и выбранного удаляемого действия получить отдельную восстановленную копию с повторно применённой полезной работой и проверкой прикладного outcome. Известный RETRO механизм не объявляется новым.",
+        "input_action_output": "Вход — доверенные recovery materials, независимый target и границы повторяемых/компенсируемых действий. Действие — восстановить copy, переисполнить допустимую работу готовыми средствами и разрешить неавтоматические случаи. Выход — пригодное к переключению проверенное состояние либо конкретный незавершённый recovery, а не certificate по одному log graph.",
+        "authored_unexecuted_contrast": "После неверной административной операции были приняты корректные пользовательские изменения. Требуется сохранить их при восстановлении. Если после последней хорошей snapshot полезной работы не было, обычный restore и service checks полностью достаточны.",
+        "independent_outcome_and_falsifier": "На заранее фиксированных controlled histories проверять независимое целевое состояние, сохранённые полезные эффекты и выполнение service tasks; учитывать capture, storage, downtime, replay, manual conflicts и compensation. Если полный native restore/selective-repair плюс эксперт столь же корректен и дешевле либо replay теряет разрешённую работу/повторяет эффект, предполагаемая польза не подтверждается.",
+        "nontransfer": "История зависимостей не говорит, какое действие недопустимо. Отправленное письмо/платёж нельзя автоматически считать отменённым после восстановления локального состояния. Перенос на arbitrary deployment rollback не установлен."
+      },
+      "overlap_distance": "Возвращает крупное recovery направление107/109/110, но selective preservation отличается от существования восстановленных Kubernetes resources/Velero restore. Граф зависимостей пересекается с084incremental computation, однако здесь target — изменённая нормативная история. Существенная standalone systems/security ВКР; SQL optional, не новое правило RelNode."
+    },
+    {
+      "id": "R136-FINISH-DISTRIBUTED-COMPUTATION-AFTER-FAILURE",
+      "title": "Получить результат распределённой работы после потери узла или промежуточных данных",
+      "user_job": "Разработчик длительного data/AI вычисления хочет завершить работу после отказа worker, сохранив корректный результат и не повторив внешние эффекты. Это continuation/recovery, не поиск причины отказа и не автоматическое восстановление любого сервиса.",
+      "primary_method": {
+        "url": "https://www.usenix.org/system/files/osdi18-moritz.pdf",
+        "title": "Ray: A Distributed Framework for Emerging AI Applications",
+        "publication": "OSDI2018, October8–10; historical implementation",
+        "actual_read_scope": "Task/actor contract271–279, lineage/control-state467–489, object-store discussion565–570; whole task example584–700; §5.1 recovery experiments804–865,898–917 и discussion1258–1272. Не весь scheduler/benchmark/proof.",
+        "method": "Task dependencies и stateful actor edges записываются для восстановления потерянных результатов повторным вычислением; checkpoints сокращают actor replay. Это восстановление той же вычислительной истории, не удаление нежелательного прошлого.",
+        "evaluation_scope": "Прочитаны source recovery experiments с цепочками100ms tasks и удалением nodes, actor recovery/checkpoint comparison. Они показывают результаты авторского стека, не измеряют нашу completion benefit или современные deployment guarantees."
+      },
+      "ready_workflow": {
+        "url": "https://docs.ray.io/en/latest/ray-core/fault_tolerance/objects.html",
+        "version_scope": "Официальная latest page отображает Ray2.60.0; actual contents628–672, без установки или linked actor guide",
+        "operation_and_limits": "При потере value ищется копия, иначе переисполняется породившая task с восстановлением arguments. Документация требует живого owner, deterministic/idempotent tasks и task-generated dependencies; ray.put не восстанавливается этим способом. Retries ограничены; actor results по default не reconstructable. Owner failure отдельно не покрыт.",
+        "whole_same_info_alternative": "Полный native Ray workflow плюс эксперт: те же программы, входы, fault assumptions, checkpoints, retry settings, durable storage и внешние effect contracts. Baseline вправе переписать boundaries и корректно реализовать idempotent publishing. Общая опция «повторить весь job» не является единственным конкурентом."
+      },
+      "borrow_and_authored_opportunity": {
+        "borrow": "Разделить восстановимые промежуточные значения и durable publication результата; выбирать replay/checkpoint boundaries по явно заданным контрактам операций.",
+        "possible_thesis": "Средство подготовки отказоустойчивой вычислительной работы либо эмпирическое исследование recovery design. Авторская комбинация — переустройство существующего pipeline в replayable stages и отдельный контролируемый publication stage с failure validation. Это обычная systems engineering hypothesis, не новый lineage или exactly-once algorithm.",
+        "input_action_output": "Вход — pipeline, исходные данные, явные side-effect/детерминизм contracts и допустимые отказы. Действие — изменить границы задач/checkpoints и публикации, настроить готовый runtime и проверить восстановление. Выход — редактируемая recovery-ready программа и завершённый проверенный data artifact при выбранных отказах.",
+        "authored_unexecuted_contrast": "Параллельное вычисление промежуточных объектов можно повторить, но итоговая запись во внешний сервис требует отдельного ключа/протокола публикации. Для чистого task graph с живым owner и корректными retries native Ray уже полностью достаточен; дополнительный planner не нужен.",
+        "independent_outcome_and_falsifier": "В controlled tasks заранее фиксируются итоговые значения и допустимые внешние эффекты. Сравнивать completion/correctness и полные setup, checkpoints, storage, restart, replay и runtime costs после разных разрешённых failures. Если native Ray плюс эксперт достигает того же дешевле либо новая декомпозиция дублирует эффекты/не завершает работу, claimed utility опровергнута.",
+        "nontransfer": "Lineage не заменяет durable owner/driver, модель сбоя или бизнес-контракт. Нельзя переносить исторические actor guarantees2018 на текущие defaults или обещать exactly-once external actions/полное disaster recovery."
+      },
+      "overlap_distance": "Перекрытие108stream/incremental и084/085/086named reuse явно: сохранение вычисления известно. Отличие — recovery после потери runtime data, а не изменение документа и cache reuse. Не104human wait и не исходный DB lock wait. Самостоятельная distributed/data systems ВКР, SQL привязка необязательна."
+    }
+  ],
+  "actual_read_urls": [
+    "https://www.usenix.org/legacy/events/osdi10/tech/full_papers/Kim.pdf",
+    "https://openzfs.github.io/openzfs-docs/man/master/8/zfs-rollback.8.html",
+    "https://www.usenix.org/system/files/osdi18-moritz.pdf",
+    "https://docs.ray.io/en/latest/ray-core/fault_tolerance/objects.html"
+  ],
+  "url_canonicalization": "Запрошенный www.usenix.org/events/osdi10/tech/full_papers/Kim.pdf перенаправлен на указанный canonical legacy URL; это один paper, не два метода.",
+  "discovery_only": [
+    "https://www.usenix.org/conference/osdi10/intrusion-recovery-using-selective-re-execution",
+    "https://static.usenix.org/events/osdi10/tech/full_papers/osdi10_proceedings.pdf",
+    "https://www.usenix.org/conference/osdi18/presentation/moritz",
+    "https://docs.ray.io/en/master/data/fault-tolerance.html",
+    "Первый широкий search также вернул неотобранные deployment rollback playbooks/marketing: они не являются основаниями карточек."
+  ],
+  "overlap": "Это две разные большие цели, а не два новых бренда replay: изменить контрфактическое состояние с сохранением полезной работы против восстановления результатов неизменённой программы. Готовые whole workflows могут оказаться полностью достаточными. Novelty и преимущество не установлены; не winner/shortlist.",
+  "execution": "Только публичные primary readings и локальный dedup/запись JSON. Нет domain runtime, installs, failure injection, восстановления файлов, сетевого трафика к SUT, private data, external writes, shared-map или main-project edits."
+}

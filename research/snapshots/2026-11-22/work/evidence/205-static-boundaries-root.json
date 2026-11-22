@@ -1,0 +1,41 @@
+{
+  "cycle": 205,
+  "id": "CE205-AGGREGATE-LOST-DIMENSION",
+  "kind": "authored static information-loss counterexample, NOT runtime or new discovered sourcebug",
+  "input": "One customer, oldstate stores only scalar SUM(amount), no currency/event log. Amount treated as declared raw numeric field; no conversion assumed.",
+  "histories": [
+    {
+      "events": [
+        {
+          "customer": "c",
+          "currency": "USD",
+          "amount": 10
+        }
+      ],
+      "old_state": {
+        "c": 10
+      },
+      "required_new_state": {
+        "c/USD": 10
+      }
+    },
+    {
+      "events": [
+        {
+          "customer": "c",
+          "currency": "EUR",
+          "amount": 10
+        }
+      ],
+      "old_state": {
+        "c": 10
+      },
+      "required_new_state": {
+        "c/EUR": 10
+      }
+    }
+  ],
+  "argument": "The same old input state requires two different targetstates. No function of oldstate alone can always produce required percurrency history. Supply additional trustworthy events/detail or reject/qualify migration.",
+  "scope": "Only this deliberately lossy storedstate; not all state migration impossible. No Flink/runtime fixture executed.",
+  "related_card": "205-stream-state"
+}

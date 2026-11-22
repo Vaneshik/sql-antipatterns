@@ -1,0 +1,329 @@
+{
+  "cycle": 199,
+  "kind": "Six conditional concrete operations in differentjobs, four overlapping mechanism families",
+  "cards": [
+    {
+      "id": "H199-INCIDENT-ACTION-REBASE",
+      "area": "Координация при инциденте",
+      "mechanism_family": "План после изменения базы",
+      "conditional_operation": "Пересобрать ещё не выполненное вмешательство после действий другой команды.",
+      "root_boundary": "Создаётся обновлённый patch и проверки; смысловое соответствие ресурсов задаётся явно.",
+      "source_card": {
+        "file": "evidence/199-systems-own-mechanisms-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "H199-INCIDENT-ACTION-REBASE"
+      },
+      "mechanism": {
+        "id": "H199-INCIDENT-ACTION-REBASE",
+        "job_origin": "evidence/197-systems-breadth-sol.json#F197-INCIDENT-TEAM-RECOVERY",
+        "title": "Пересобирать ещё не выполненное исправление после действий другой команды",
+        "trigger": "Два участника инцидента готовят вмешательства, а один из них уже изменил общий сервис/конфигурацию. Второй план может больше не соответствовать текущей системе.",
+        "inputs": "Явные поддержанные операции/patches, наблюдаемая версия затрагиваемых ресурсов, declared preconditions/read-write effects, ownership и разрешения, допустимые проверки и rollback. Неизвестные зависимости нельзя автоматически считать отсутствующими.",
+        "changed_operation": "Вместо одного предупреждения о конфликте средство переносит ещё не выполненный план на новую наблюдаемую базу: пересчитывает поддержанные config/code substitutions и зависимые preflight-проверки, выделяет изменившийся смысл/недоступные предпосылки для инженера и предлагает конкретную новую последовательность. Человек выбирает и исполняет разрешённое вмешательство; неотменяемые действия и неизвестные effects исключаются из автоматического rebase.",
+        "useful_artifact": "Применимый обновлённый remediation patch/набор команд и проверок, который команда действительно может выполнить после параллельного изменения, либо точная остановка на неподдержанном смысловом конфликте. Не просто incident ledger или новый chat.",
+        "donors": [
+          {
+            "ref": "evidence/192-triage-linkrisk-concepts-sol.json#H192-DB-TRIAGE-CONTEXT-CONTRAST",
+            "borrow": "Исполнимый контраст и повторная проверка пригодности контекста; сам git log не причинное доказательство."
+          },
+          {
+            "ref": "evidence/185-analytic-rebuild-sol.json",
+            "borrow": "Native dependency rebuild пересобирает зависимые outputs/checks; пропущенная dependency оставляет stale output."
+          },
+          {
+            "ref": "evidence/198-systems-paper-ideas-sol.json#P198-CONFIGURATION-EVOLUTION-WORKSPACE",
+            "borrow": "Ciri/config tests как уже известная помощь для versioned changes, не oracle безопасности; paper уже обсуждает tools/dependencies/evolution."
+          }
+        ],
+        "nearest_known_full": "Git rebase/merge, Terraform-style refreshed plan/state locking, configuration tests, SRE incident roles и адаптивная равно информированная команда уже дают значительную часть core. Ей разрешены те же resource versions/effect declarations, ручной rebase, native scripts и перестановка действий. Точное feature coverage всех продуктов в199 не аудитировалось.",
+        "exact_conditional_delta": "Гипотеза — поддержанный перенос самого remediation-плана между конкурентными изменениями уменьшает повторную ручную подготовку и устаревшие вмешательства относительно полного native процесса. Отличие от197warning — система создаёт новый исполнимый patch, а не только сообщает конфликт; отличие отобычного source rebase — база включает явно наблюдаемое operational state. Новизна неизвестна, generic refreshed planning уже known core.",
+        "critique_and_revision": "Отброшено: «общая карта блокирует конфликтующие действия» — это обычная координация/locking. Переработано к ограниченному plan transformation. Если сильный Terraform/Git+SRE процесс уже выполняет те же transformations, честный результат — предметная интеграция или эмпирика, не отдельный алгоритм. Не спасаем идею неподдержанным произвольным remediator.",
+        "authored_contrast": "UNEXECUTED: одна команда перенесла нагрузку на другой backend, другая подготовила capacity/config patch для прежнего target. Система может переразрешить поддержанную target binding и пересобрать проверки, но не переносит patch на другой backend без подтверждённого соответствия. Если обе команды работают с независимыми ресурсами, обычная коммуникация и native patches достаточны.",
+        "falsifier": "При тех же полных входах native+expert столь же редко применяет stale plans и дешевле завершает восстановление; либо rebase создаёт смысловые ошибки/задержки, превышающие выигрыш. Успешный patch apply не считается восстановлением.",
+        "independent_outcome_feasibility": "Независимо заданные service behavior, допустимые изменения и конфликтные histories; проверять реально применённое исправление и восстановление, не совпадение с планом инструмента. Одному автору подходит ограниченный класс versioned config операций на готовом planner, а не универсальный production control plane. Нужны app/operations/effect mappings; публичный SRE text не готовый runnable corpus. Считать декларации effects, integration, наблюдения, tests, человеческую проверку, вред/rollback и maintenance."
+      }
+    },
+    {
+      "id": "H199-CORRECTION-AWARE-WORK-RESHAPING",
+      "area": "Обработчики очередей",
+      "mechanism_family": "Форма работы и результата",
+      "conditional_operation": "Получить короткие части задачи, reducer и consumer вместо одного длинного worker.",
+      "root_boundary": "Только при объявленной делимости и допустимых исправлениях результата; необратимые effects не становятся retractable.",
+      "source_card": {
+        "file": "evidence/199-systems-own-mechanisms-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "H199-CORRECTION-AWARE-WORK-RESHAPING"
+      },
+      "mechanism": {
+        "id": "H199-CORRECTION-AWARE-WORK-RESHAPING",
+        "job_origin": "evidence/197-systems-breadth-sol.json#F197-EVENT-WORKER-RESOURCE-OPERATIONS",
+        "title": "Менять форму event-работы вместе с протоколом её результата",
+        "trigger": "Длинные queue jobs плохо сочетаются с масштабированием вниз, но потребителю нужен полезный результат и корректный итог, а не обязательно один монолитный worker.",
+        "inputs": "Declared job algebra/разбиение, identity частей/версий, обязательные effects, consumer capability принимать provisional/replacement/retraction results, сроки/ресурсные ограничения, source replay и поддержанные execution models.",
+        "changed_operation": "Средство предлагает и конструирует один из поддержанных whole-job вариантов: монолитный worker с завершением перед остановкой либо короткие native Jobs по частям с reducer/consumer, применяющим замены/исправления по объявленному правилу. Выбор execution model тем самым меняет и конкретный producer/consumer code/config, а не только replica threshold. Если работу нельзя корректно разложить или effects необратимы, этот вариант не создаётся.",
+        "useful_artifact": "Исполнимая producer–worker–consumer реализация и deployment, которая завершает объявленную работу при изменяющейся нагрузке, с правильными промежуточными/конечными результатами. Разбиение задач не должно молча менять business semantics.",
+        "donors": [
+          {
+            "ref": "evidence/197-systems-breadth-sol.json#F197-EVENT-WORKER-RESOURCE-OPERATIONS",
+            "borrow": "Готовые KEDA/HPA, lifecycle handling и Jobs вместо long-running Deployment; эти alternatives уже native."
+          },
+          {
+            "ref": "wide-paper-ideas-198.json#IDEA198-EVOLVING-EVENTTIME-RESULT",
+            "borrow": "Dataflow triggers/accumulation/retraction и явно согласованный consumer result protocol; watermark не полнота."
+          },
+          {
+            "ref": "evidence/185-workflow-fault-sol.json",
+            "borrow": "Native resume и корректный конечный artifact не исключают duplicate external effect; task attempt/effect различаются."
+          }
+        ],
+        "nearest_known_full": "Полный Beam/Dataflow/Flink-style partition/reduce/trigger/sink workflow либо Kubernetes Jobs/KEDA+durable worker и adaptive stream/platform expert с теми же algebra, consumer requirements, source histories и resources. Ему разрешено разделить job, сделать idempotency/reconciliation, reducer и correction protocol. Поэтому core может уже целиком покрываться готовыми системами.",
+        "exact_conditional_delta": "Гипотеза — совместный выбор формы выполнения и формы потребительского результата позволяет закончить некоторые event jobs с меньшими потерями работы/общей ценой, чем настройка execution model при заранее фиксированном интерфейсе результата. Сильный baseline получает те же права изменить интерфейс; преимущество над ним не установлено. Это не новый checkpoint scheduler или обещание exactly-once.",
+        "critique_and_revision": "Отброшено: «подбирать KEDA threshold по task duration» — generic resource tuning. Переработано к созданию альтернативной целой реализации с reducer/consumer. Но 198Dataflow и ранние progress/recovery идеи уже содержат семантическое ядро; если native pipeline+эксперт строят то же, статус known integration/empirical, не новая теория.",
+        "authored_contrast": "UNEXECUTED: расчёт агрегата по независимым source partitions допускает короткие Jobs и versioned replacement каждого частичного итога; consumer заменяет прежнюю версию части, а не суммирует повторно. Напротив, задача «единожды выполнить внешнюю оплату» не становится делимой/retractable из-за очереди или SQL-агрегации; нужен другой прикладной протокол, перенос неприменим.",
+        "falsifier": "При одинаковых требованиях и tuning rights native workflow+эксперт уже достигает той же полезной работы дешевле; либо reducer/correction overhead, lateness, false completion или effects errors устраняют выгоду. СнижениеCPU/времени worker без правильного результата не успех.",
+        "independent_outcome_feasibility": "Независимо объявленные job semantics, admissible event histories и expected consumer states/effects до генерации вариантов; несколько разных decomposable/nondecomposable jobs и workload classes. Controlled authored задачи допустимы, но197three-hour example не готовый workload,185one-effect test не correctness oracle этой модели. Одному автору подходит ограниченный класс aggregate jobs на готовом engine; arbitrary code splitting слишком широко. Считать specification, producer/reducer/consumer adaptation, duplicates/storage, queue/cluster, review, computation и maintenance."
+      }
+    },
+    {
+      "id": "H199-TAKEOVER-RESIDUAL-PLAN",
+      "area": "Возврат управления агенту",
+      "mechanism_family": "План после изменения базы",
+      "conditional_operation": "Сохранить пригодные шаги и пересчитать затронутый остаток после ручной правки.",
+      "root_boundary": "Dependency bindings должны быть известны; внешние эффекты не повторяются по отсутствующему checkpoint.",
+      "source_card": {
+        "file": "evidence/199-dev-ai-own-mechanisms-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "H199-TAKEOVER-RESIDUAL-PLAN"
+      },
+      "mechanism": {
+        "id": "H199-TAKEOVER-RESIDUAL-PLAN",
+        "job_ref": "evidence/197-dev-ai-breadth-sol.json#F197-DELEGATED-REPOSITORY-WORK",
+        "title": "После ручной правки перестроить остаток работы по фактическим зависимостям",
+        "whole_job": "Человек делегировал repo задачу, вмешался и изменил часть результата; агент должен продолжить до пригодного изменения, не уничтожив правку и не повторив уже совершённый эффект.",
+        "trigger": "Возвращение управления после takeover при отличии рабочего artifact от последнего состояния, на котором построен план.",
+        "inputs": [
+          "Actual human-edited version и предыдущее состояние, task acceptance criteria.",
+          "Оставшиеся шаги с declared read/write artifacts и версиями inputs; часть bindings может быть UNKNOWN.",
+          "Наблюдаемые завершённые эффекты и разрешённая область повторения; completion flag не заменяет durable effect evidence."
+        ],
+        "changed_operation": [
+          "Представить исполнимый остаток плана как recipe с dependency edges и версиями прочитанных inputs. Человеческая правка создаёт новую версию, а не ещё одну строку prompt.",
+          "Разделить оставшиеся шаги: сохранившие inputs, требующие нового pure computation/проверки, и шаги с неизвестной зависимостью или внешним эффектом. Это консервативный выбор по объявленным bindings, не вывод semantic correctness из hash.",
+          "Для затронутой части получить альтернативные локальные продолжения; проверить их против независимо данного task contract на новой версии. Не включать irreversibly effective tools в автоматический exploratory replay.",
+          "Сшить выбранный остаток с уже сохранёнными human edits и завершёнными эффектами; итогом становится применимое продолжение и конечный проверяемый PR/artifact. Если binding/эффект неизвестен, уточнить конкретный шаг, а не молча rerun всего плана."
+        ],
+        "useful_artifact": "Исполнимый version-bound остаток работы и реально завершённое изменение после takeover. Не generic history/ledger: recipe определяет, какие конкретные действия теперь выполняются заново, сохраняются или требуют выбора.",
+        "attributed_cross_domain_borrowing": [
+          {
+            "ref": "evidence/198-human-data-paper-ideas-sol.json#P198-INTERACTION-TO-ANALYSIS",
+            "donor": "B2 shared query representation/reified selection/reactive dependencies.",
+            "mapping": "Human edit→изменение input representation; derived computation→затронутый исполнимый suffix. Нельзя переносить dataframe lineage на произвольные tool effects без adapters."
+          },
+          {
+            "ref": "evidence/198-human-data-paper-ideas-sol.json#P198-INTENDED-BEHAVIOR-TESTS",
+            "donor": "TiCoder candidate×test evaluation/pruning.",
+            "mapping": "Кандидаты относятся к локальному продолжению после новой версии; independently specified tests сокращают выбор. User approval/finite tests не универсальная корректность."
+          },
+          {
+            "ref": "evidence/185-workflow-fault-sol.json",
+            "donor": "Actual native crash/resume external-effect duplication boundary.",
+            "mapping": "Не повторять effect по одному отсутствующему checkpoint; это known atomicity issue, не решённый новым recipe."
+          }
+        ],
+        "nearest_ready_and_delta": {
+          "whole_baseline": "Copilot/MagenticLite native takeover+custominstructions/tools, workflow engine, Git/tests/build recipe и равно информированный адаптивный эксперт. Он может посмотреть diff, пересобрать зависимости, перепланировать и проверить эффект; весь этот труд и setup учитываются.",
+          "closest_retained": "evidence/193-agents-research-ready-sol.json#READY193-CONTROLLED-AGENT-JOB и197delegation уже требуют учитывать фактическую человеческую правку.",
+          "hypothesized_delta": "Превратить общий совет revalidate/replan в executable dependency-bound residualization: сохранить пригодные шаги, пересчитать только затронутую pure часть и выбирать продолжение по внешнему task contract. Сходство с incrementalbuild/workflow replanning существенно; не заявляем глобальную новизну. Если native adapter уже выражает то же, это reuse/engineering comparison."
+        },
+        "authored_unexecuted_contrast": "Агент подготовил модуль и два downstream consumers. Человек заменил публичную функцию и реализовал одинconsumer. Recipe должна сохранить humanconsumer, перепроверить второй по новой signature и не повторять уже созданный release artifact. При одной независимой правке комментария native resume достаточно; неверно объявленный readset может оставить stale шаг. Это мысленный scenario, не fixture/эксперимент.",
+        "why_help_falsifier": "Польза возможна при длинном остатке работы и локальных human edits: меньше разрушенных правок/лишнего повторения при той же task correctness. Опровержение — native+expert достигает того же результата с меньшим полным трудом, dependency adapter дороже rerun, либо unknown/dynamicreads делают residualization ошибочной. Число skippedsteps само по себе не успех.",
+        "one_person_feasibility": "Ограничить локальными repository artifacts и несколькими явно моделируемыми tools; взять готовый агент/workflow, не строить новый. Измерять independently fixed task completion, regressions/repeatedeffects и полный setup/compute/review effort. Actual adapters/model endpoint/tasks ещё не получены; currentCodex не автоматический API.",
+        "status": "Условная механическая инженерная гипотеза; первичный delta specific, но prior-art novelty/benefit не установлены."
+      }
+    },
+    {
+      "id": "H199-DISCRIMINATING-REPO-UNDERSTANDING",
+      "area": "Освоение репозитория",
+      "mechanism_family": "Различающие наблюдения",
+      "conditional_operation": "Выбрать проверку, на которой конкурирующие объяснения поведения дают разные прогнозы.",
+      "root_boundary": "Первую правку делает сам человек; перенос понимания проверяется новой задачей без помощи.",
+      "source_card": {
+        "file": "evidence/199-dev-ai-own-mechanisms-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "H199-DISCRIMINATING-REPO-UNDERSTANDING"
+      },
+      "mechanism": {
+        "id": "H199-DISCRIMINATING-REPO-UNDERSTANDING",
+        "job_ref": "evidence/197-dev-ai-breadth-sol.json#F197-FIRST-INDEPENDENT-REPO-TASK",
+        "title": "Выбирать следующий шаг изучения по различающим проверкам понимания проекта",
+        "whole_job": "Новый участник сам находит место изменения, понимает существенное соглашение проекта и делает первую проверенную задачу, затем выполняет новую задачу без маршрута помощи. Агент, написавший patch вместо человека, этот outcome не закрывает.",
+        "trigger": "У человека есть несколько несовместимых объяснений поведения/маршрута кода либо результат проверки не совпал с его явным прогнозом.",
+        "inputs": [
+          "Maintainer task и независимо заданные expected behavior/acceptance tests.",
+          "Рабочий repo, native search/debugger/tests и доступные безопасные диагностические действия.",
+          "Явные candidate explanations человека, например какая из двух функций определяет normalization; не скрытый inferred confidence score."
+        ],
+        "changed_operation": [
+          "Перевести конкурирующие объяснения в прогнозы наблюдаемого поведения на конкретных inputs/paths; авторитетным остаётся независимый task contract, не majority LLM.",
+          "Построить матрицу candidate explanation×возможное наблюдение для небольших разрешённых probes: запустить существующий тест, проследить callpath, посмотреть intermediate value. Выбрать действие, прогнозы которого реально различаются, с учётом цены/безопасности и Unknown.",
+          "До показа результата человек фиксирует прогноз; после native наблюдения исключаются лишь объяснения, противоречащие наблюдению при заданных предпосылках. Следующий code navigation ведёт к месту расхождения, а не к ещё одному популярному файлу.",
+          "Человек вносит изменение и проверяет maintainer task; помощь снимается на другой задаче, где требуется применить найденное соглашение. Другая задача должна быть независимо задана, а не переименована старая."
+        ],
+        "useful_artifact": "Завершённое собственное repo изменение и воспроизводимый discriminating investigation route для этой задачи; самостоятельность проверяется отдельным новым действием, не красотой сохранённого объяснения.",
+        "attributed_cross_domain_borrowing": [
+          {
+            "ref": "evidence/198-human-data-paper-ideas-sol.json#P198-INTENDED-BEHAVIOR-TESTS",
+            "donor": "TiCoder test×candidate и discriminating user query.",
+            "mapping": "Вместо candidatecode — явно предложенные объяснения repo поведения; вместо проверки пользователя на generatedexpected — independently fixed native observation. Это различение интерпретаций, не синтез правильного намерения."
+          },
+          {
+            "ref": "evidence/184-human-data-transfers-sol.json",
+            "donor": "AIDE feedback-guided exploration, knownroute toward useful next observation.",
+            "mapping": "Следующий information action выбирается по расхождению прогнозов; информационная полезность не выводится только из similarity/file relevance."
+          },
+          {
+            "ref": "evidence/176-learning-analysis-concepts-sol.json#H176-LEARNER-QUERY-RECONSTRUCTION",
+            "donor": "Перенос на новую самостоятельную задачу после снятия помощи.",
+            "mapping": "Отделить успешное действие на текущем repo от будущего unaided task, без source learning effect claims."
+          }
+        ],
+        "nearest_ready_and_delta": {
+          "whole_baseline": "DevContainers+IDE search/debugger/tests/docs и равно информированный опытный mentor, который задаёт predictionquestions, выбирает discriminating tests и адаптирует маршрут. PBE/debugging/hypothesis testing известны; baseline не случайное чтение README.",
+          "closest_retained": "SEED93-DEVELOPMENT-ROUTE,184AIDE transfer и197firstrepo уже предлагают nextusefulaction.",
+          "hypothesized_delta": "Явное prediction-disagreement partitioning определяет следующий native probe и navigationtarget, вместо следующего ресурса по relevance/прохождению шага. Это конкретизация known directed investigation, не утверждение новой learning method. Если adaptive mentor/native tools уже реализуют тот же маршрут, engineering/empirical reuse допустим."
+        },
+        "authored_unexecuted_contrast": "Участник считает, что normalization выполняется при CLI parsing; альтернативное объяснение — при storage boundary. Два existing tests с одинаковым CLIinput, но разным internalentry, дают разные прогнозы. Выбранный native probe направляет изучение; затем человек сам исправляет задачу и без помощи решает другую entrypoint задачу. Если понятие проекта ещё не позволяет сформулировать hypotheses, лучше обзор/mentor, а не искусственный бинарный вопрос. Это не выполненный repo test.",
+        "why_help_falsifier": "Полезность возможна, когда чтение большого repo создаёт несколько проверяемых моделей, а probe дешёвый. Проверять независимо корректную patch и subsequent unaided outcome при полной цене задач, tutor/setup/probes. Гипотеза опровергается отсутствием transfer improvement, опасными/плохими probes, навязанными неверными explanations или меньшей ценой native mentor. Testpass/число исключённых hypotheses не learner benefit.",
+        "one_person_feasibility": "Посилен один toolkit adapter к existing tests/debugger и небольшой repo-task набор с допустимыми interpretations. Не нужен новыйLLM или автоматический fullprogram semanticmodel. Требуются независимые tasks, safe resets и люди для learningclaim;182introexercise не substitutewholeonboarding. До humanstudy можно честно проверить material/mechanism readiness отдельно.",
+        "status": "Условная transfer гипотеза; близость existing debugging/teaching методов признана, novelty и learner effect не установлены."
+      }
+    },
+    {
+      "id": "H199-SERVICE-BOUND-NETWORK-CHANGE",
+      "area": "Сетевые изменения",
+      "mechanism_family": "Перепривязка требования",
+      "conditional_operation": "Скомпилировать одно сервисное требование через старые и новые привязки адресов/ролей.",
+      "root_boundary": "Mappings не выводятся из похожих имён; snapshots не доказывают корректность переходных состояний.",
+      "source_card": {
+        "file": "evidence/199-cross-domain-own-mechanisms-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "H199-SERVICE-BOUND-NETWORK-CHANGE"
+      },
+      "mechanism": {
+        "id": "H199-SERVICE-BOUND-NETWORK-CHANGE",
+        "title": "Подготовка сетевого изменения через раздельные привязки одной сервисной задачи",
+        "whole_job": "Сетевой инженер переносит или перенастраивает сервисы, получая применимую новую конфигурацию, которая выполняет объявленное изменение доступа и сохраняет остальные требуемые связи. Сравнение буквальных IP-адресов не должно подменять сравнение сервисной задачи.",
+        "donors": [
+          {
+            "ref": "evidence/198-human-data-paper-ideas-sol.json#P198-INTERACTION-TO-ANALYSIS",
+            "borrow": "B2 превращает interaction/selection в predicate/code через lineage. Заимствуем явное преобразование одного смыслового scope между представлениями; не считаем network flow тем же типом данных, что row selection."
+          },
+          {
+            "ref": "evidence/193-language-performance-ready-sol.json#READY193-DSL-WORKBENCH",
+            "borrow": "Structured/scoped references и генерация артефактов; связывание reference с declared definition, а не global text substitution."
+          },
+          {
+            "ref": "evidence/197-cross-domain-breadth-sol.json#B197-NETWORK-CHANGE",
+            "borrow": "Полный готовый Batfish snapshot/change/counterexample/recheck процесс; его analysis algorithm не присваивается нашей работе."
+          }
+        ],
+        "draft_critique_revision": {
+          "draft": "Использовать retractions Dataflow для автоматической последовательности сетевого rollout.",
+          "critique": "Retraction результата не отменяет уже прошедшие пакеты или side effects устройства. M142-CONSISTENT-NETWORK-UPDATE уже содержит настоящий versioned transition mechanism; перенос слов из streaming не даёт нового или корректного rollout.",
+          "revision": "Отказаться от этой склейки. Сосредоточить механизм на подготовке нового конфигурационного артефакта: явные старые/новые bindings сервисных требований управляют генерацией и сравнением native проверок при изменении адресов/ролей."
+        },
+        "trigger": "Требуемое сервисное поведение меняется вместе с физическими адресами, устройствами или представлением endpoint, поэтому literal old/new comparison сам по себе не отвечает на вопрос владельца.",
+        "inputs": "Old/new topology/configuration candidates; независимо заданные service requirements и intended delta; подтверждённые old/new endpoint/role/address bindings; native поддерживаемая модель и реальные ограничения изменения. Старое observed behavior не объявляется нормативной истиной.",
+        "mechanism_steps": [
+          "Представить requirement как выражение над service references и потоком, а bindings каждой версии — отдельно. Человек задаёт соответствия и то, какие условия действительно должны сохраниться.",
+          "Скомпилировать это выражение через old bindings и new bindings в разные native packet/header/path predicates. По той же структуре подготовить новую конфигурацию через готовые templates/automation; сами конфигурационные исправления не выводятся из label similarity.",
+          "При witness от native анализа восстановить его service-level binding и проверить объявленное изменение задачи. Если witness относится к новому адресу прежней роли, это не автоматически новая ошибка или допустимое изменение.",
+          "Изменение binding регенерирует затронутые native predicates/configuration references. Выход — редактируемая пригодная new configuration с согласованной подготовкой её проверок; deployment выполняется отдельным native процессом с его собственными гарантиями."
+        ],
+        "exact_hypothesized_delta": "Один сервисный requirement имеет две исполняемые интерпретации для конкретных snapshot bindings. Соответствие изменяет реально проверяемое множество flows и создаваемые references. Это операция semantic retargeting, а не добавление поля в отчёт. Но template/binding adapters — известная техника; её новый network contribution не установлен.",
+        "nearest_whole_and_equal_expert": "Полный Batfish change workflow, network automation/templates, native роли/именованные наборы там, где они доступны, и равноосведомлённый adaptive network expert. Он получает те же declared mappings/requirements и может сам написать обе проверки и корректный config. Для управляемых consistent transitions разрешён retained Reitblatt142/controller; наша операция не заменяет его и не доказывает переход из двух конечных snapshots.",
+        "why_help_and_falsifier": "Гипотеза: при смене физических привязок shared requirement structure уменьшает ошибочное сохранение старого адреса и общий труд доведения задачи до результата. Сравнивать по независимо заданной связности/изоляции сервисов, валидной конфигурации и полной стоимости. Если полный native expert столь же надёжно и дешевле завершает изменения, результат reuse/no benefit. Это не гипотеза о лучшем Batfish solver.",
+        "hard_choice_negative": "Нельзя автоматически считать один endpoint новой версией другого. NAT/proxy, split/merge сервисов или смена значения роли могут менять packet transformation и сам requirement; простого transport bindings недостаточно. В таком случае нужна новая независимо заданная семантика, либо перенос отклоняется. Отсутствие counterexample ограничено native model/scope, не реальным сервисом вообще.",
+        "feasibility_materials_cost": "Одному человеку возможен adapter для одного открытого network ecosystem и нескольких полных change задач.197 прочитал notebook examples/config route, сами snapshots не acquired. Нужны разрешённые snapshots, требования, mappings, operational constraints и отдельные service checks. Считать elicitation, model/parser limits, adapter/config authoring, native analysis, review, deployment verification и maintenance.",
+        "closest_retained_and_overlap": "Ближайший B197-NETWORK-CHANGE/N160-PREDEPLOYMENT-NETWORK-CHANGE; общий mapping core также C192-SELECTION-TO-TARGET-COHORT и retained CONTEXT-TRANSFER. Отличие — transport сервисной задачи между разными физическими сетевыми bindings, не повтор общего network validator. Полный ready core может покрыть и это: honest engineering/empirical refinement. SQL не нужен."
+      }
+    },
+    {
+      "id": "H199-DISCRIMINATING-CROSSBUILD-REPAIR",
+      "area": "Переносимая сборка",
+      "mechanism_family": "Различающие наблюдения",
+      "conditional_operation": "Выбрать следующую проверку для различения реальных вариантов build patch.",
+      "root_boundary": "Итог — функциональный целевой релиз; compile success и skipped tests не заменяют его.",
+      "source_card": {
+        "file": "evidence/199-cross-domain-own-mechanisms-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "H199-DISCRIMINATING-CROSSBUILD-REPAIR"
+      },
+      "mechanism": {
+        "id": "H199-DISCRIMINATING-CROSSBUILD-REPAIR",
+        "title": "Различающие проверки выбирают пригодную cross-build конфигурацию и изменение проекта",
+        "whole_job": "Maintainer переносит существующий проект на другую платформу и получает работающий релиз с нужными функциями и реально выполненными целевыми проверками. Собранный файл или зелёный job со skipped tests не заменяет этот результат.",
+        "donors": [
+          {
+            "ref": "evidence/198-human-data-paper-ideas-sol.json#P198-INTENDED-BEHAVIOR-TESTS",
+            "borrow": "TiCoder: test×candidate executions, различающий feedback и pruning/ranking; CoverUp в retained comparison ищет ещё не представленные пути. Изменяем единицу candidate: это cross file вместе с конкретным build-graph/source patch, а не только функция."
+          },
+          {
+            "ref": "evidence/197-cross-domain-breadth-sol.json#B197-CROSS-PLATFORM-BUILD",
+            "borrow": "Готовые Meson cross files, native build-time generators, exe_wrapper и обычные project tests. Они уже различают build/host; новый механизм не изобретает это различие."
+          },
+          {
+            "ref": "evidence/171-data-dev-concepts-sol.json#T171-PRODUCT-FAMILY-MAINTENANCE",
+            "borrow": "Декларированные constraints допустимых вариантов; FeatureIDE+build/test уже целый готовый процесс, не слабый checklist baseline."
+          }
+        ],
+        "draft_critique_revision": {
+          "draft": "Генерировать cross files из feature constraints и автоматически прогонять CI.",
+          "critique": "Meson и FeatureIDE уже дают значительную часть такого целого процесса. Просто связать генератор и CI — прежний197/171 known integration, без нового действия выбора между неоднозначными причинами.",
+          "revision": "При нескольких допустимых версиях cross-build patch использовать различающие, независимо осмысленные проверки для выбора следующего изменения/испытания, затем удалить опровергнутые варианты и сформировать действительный release path. Переиспользуем известную active diagnosis идею; её полезность на whole cross-build работе — отдельная гипотеза."
+        },
+        "trigger": "После native diagnosis остаются несколько допустимых интерпретаций сбоя/успеха: неверное место исполнения generator, неверная target dependency, отключённая обязательная функция или реальный defect. Не каждый nonzero exit является доказательством одной причины.",
+        "inputs": "Исходный проект и declared target requirements; доступные host/build environments и бюджет; конечные candidate patches/configs; независимо заданные functional expectations; native setup/build/test feedback. Candidate generation может быть ручным или через текущего Sol, не требует отдельного provider API.",
+        "mechanism_steps": [
+          "Сформировать реальные альтернативы cross file/build-graph patch, которые различаются проверяемым следствием. Отделить invalid configuration от неподтверждённого behavior; native error, уже однозначно объясняющий причину, использовать сразу.",
+          "Получить candidate×probe predictions из деклараций и доступных native executions, не из одного LLM voting. Выбрать следующее допустимое испытание, которое различает оставшиеся варианты, учитывая build/execution стоимость и доступность host.",
+          "Сверить actual outcome с independently specified expectation. Если смысл поведения ещё не определён, получить это решение у владельца; не копировать output текущей реализации в oracle. Изменить множество candidates, сохраняя необъяснённые противоречия.",
+          "С surviving patch выполнить native whole build и обязательные functional tasks на целевой среде. Выдать поддерживаемые build definitions/project patch и пригодный release; одних различающих probes для принятия релиза недостаточно."
+        ],
+        "exact_hypothesized_delta": "Проверка становится инструментом изменения пространства реальных build patches и выбора следующего затратного испытания. Это отличает операцию от последовательного запуска заранее фиксированной CI matrix. Общие discrimination/pruning/constraint selection известны; нового active-learning алгоритма не заявлено.",
+        "nearest_whole_and_equal_expert": "Полный Meson/CI/toolchain/wrapper/native generator workflow, FeatureIDE и равноосведомлённый adaptive build expert, который вправе предлагать те же candidates и probes. Разрешены native diagnostics, dependency inspection и tests; baseline не ограничен blind full rebuild. TiCoder/CoverUp-style mechanisms также являются известным core, не собственным изобретением.",
+        "why_help_and_falsifier": "Гипотеза: в неоднозначных дорогих cross-build задачах discrimination с учётом стоимости быстрее доводит до функционального target release без потери обязательных возможностей. Независимый outcome — исполнение объявленных целевых операций, подтверждённый набор функций и полные затраты. Если expert/native diagnostics выбирают то же дешевле, или probes не сокращают дорогую работу, метод не полезен.",
+        "hard_choice_negative": "Wrapper/emulator success не равен функциональной совместимости настоящей host platform; прежняя desktop реализация не oracle для намеренно изменённой target feature. Если native Meson уже точно сообщает единственную причину либо все candidates имеют один behavior, дополнительный selector лишний. Если target execution недоступен, нельзя превратить compile success в accepted release.",
+        "feasibility_materials_cost": "Одному автору реалистичны ограниченная пара платформ, открытые проекты с генераторами/зависимостями и reuse native tools.197 прочитал cross-file examples, но whole task bundles/toolchains не acquired. Нужны доступные host/emulators и независимые требования. Считать candidate/probe authoring, target setup, build/rebuild, execution, owner clarification, integration и maintenance; экономия количества tests не автоматически экономия всего труда.",
+        "closest_retained_and_overlap": "Ближайшие B197-CROSS-PLATFORM-BUILD и T171-PRODUCT-FAMILY-MAINTENANCE; test triage/active query selection уже известны по original THESIS-DB-TEST-TRIAGE и198TiCoder. Отличие — выбор исполнимого cross-build patch для целого release, а не quiz/test-generation как итог. Возможна конкретная engineering/empirical ВКР; generic novelty pending. SQL необязателен."
+      }
+    }
+  ],
+  "mechanism_families": {
+    "План после изменения базы": [
+      "H199-INCIDENT-ACTION-REBASE",
+      "H199-TAKEOVER-RESIDUAL-PLAN"
+    ],
+    "Форма работы и результата": [
+      "H199-CORRECTION-AWARE-WORK-RESHAPING"
+    ],
+    "Различающие наблюдения": [
+      "H199-DISCRIMINATING-REPO-UNDERSTANDING",
+      "H199-DISCRIMINATING-CROSSBUILD-REPAIR"
+    ],
+    "Перепривязка требования": [
+      "H199-SERVICE-BOUND-NETWORK-CHANGE"
+    ]
+  },
+  "selected": false,
+  "ranked": false,
+  "runtime": false,
+  "root_review": "evidence/199-review-root.json",
+  "full_retained_map": "thesis-landscape-191.json"
+}

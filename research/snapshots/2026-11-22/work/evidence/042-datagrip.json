@@ -1,0 +1,134 @@
+{
+  "id": "042-DATAGRIP",
+  "at": "2026-11-22T02:49:23.593028+00:00",
+  "status": "OFFICIAL_DOCUMENTED_BEHAVIOR_READ_NO_IDE_EXECUTION",
+  "scope": "Three materially different SQL inspections, exact examples/options plus documented context-action behavior. No licensed IDE download, runtime, source implementation or UI verification.",
+  "version_boundary": {
+    "selected_rule_pages": "Inspectopedia2026.3; Last modified20November2026, freshly opened2026-11-22",
+    "general_DataGrip_pages": "DataGrip2026.3; code-inspection05October2026, intentions17August2026",
+    "legacy_broad_table": "DataGrip2024.1 official table read as historical comparison only; not current runtime guarantee",
+    "note": "Search snippets/cache initially displayed2026.2; fresh opened rule pages displayed2026.3. Report follows read page version, not an installed product/version claim."
+  },
+  "inspections": [
+    {
+      "id": "DG-AGG",
+      "name": "Aggregate-related problems",
+      "inspection_id": "SqlAggregates",
+      "settings_id": "SqlAggregatesInspection",
+      "source": {
+        "url": "https://www.jetbrains.com/help/inspectopedia/SqlAggregates.html",
+        "version": "2026.3",
+        "read_scope": "Description/examples lines3-27; IDs35-44; modification75"
+      },
+      "documented_trigger": "Flags aggregate/context/grouping problems. Examples cover non-grouped HAVING/ORDER columns, aggregate in WHERE/GROUP BY, nested aggregates and HAVING without aggregate; grouping by PK and analytic-function cases have stated exceptions.",
+      "exact_examples": [
+        "SELECT a, MAX(b) FROM foo GROUP BY a HAVING a > 0;"
+      ],
+      "required_inputs": {
+        "documented": "SQL clause context; supplied foo(id PRIMARY KEY,a,b) example and PK exception. Dialect-specific cases explicitly acknowledged.",
+        "inferred_minimum": "Clause/scope/aggregate classification; PK-aware exception needs correctly bound schema/DDL knowledge. Actual internal metadata source/algorithm not published on this page."
+      },
+      "actions_and_quickfix": "Page advises WHERE instead of nonaggregate HAVING; no rule-specific quick-fix name or exact generated edit documented here. Generic Alt+Enter availability is conditional, so automated move not verified.",
+      "limits": "No source implementation/tests read, proof obligations or volatility/error/pagination guards published. Doc analytic example is source wording, not tested PostgreSQL admission.",
+      "our_overlap": "Existing HAVING-to-WHERE diagnostic is direct conceptual overlap. Aggregate phase and PK-aware checks already exist as IDE features, so those alone are not a new contribution.",
+      "our_unverified_increment": "040/041actual tuple evidence or external metric intent could add a different input; this documentation does not establish presence/absence or utility of either in DataGrip."
+    },
+    {
+      "id": "DG-COALESCE",
+      "name": "Redundant code in COALESCE call",
+      "inspection_id": "SqlRedundantCodeInCoalesce",
+      "settings_id": "SqlRedundantCodeInCoalesceInspection",
+      "source": {
+        "url": "https://www.jetbrains.com/help/inspectopedia/SqlRedundantCodeInCoalesce.html",
+        "version": "2026.3",
+        "read_scope": "Description/MySQL example lines4-10; IDs18-27; modification58"
+      },
+      "documented_trigger": "Identifies arguments other than the first expression that does not evaluate to NULL; example greys arguments around known42.",
+      "exact_example": "SELECT COALESCE(NULL, NULL, NULL, 42, NULL, 'string') as a;",
+      "required_inputs": {
+        "documented": "Literal MySQL scalar example.",
+        "inferred_minimum": "Literal NULL/value facts suffice for displayed case; schema facts are not needed for that example. Nullable-column reasoning, casts, function totality and cross-dialect type behavior are not specified."
+      },
+      "actions_and_quickfix": "Documented behavior is greying redundant code. The page gives no exact removal quick-fix or output SQL; do not manufacture one from generic IDE quick-fix support.",
+      "limits": "The mixed numeric/string example is explicitly MySQL, not evidence that PostgreSQL accepts the same expression. Internal inference and safe edit algorithm unknown; no run or source tests.",
+      "our_overlap": "Scalar NULL/redundancy diagnostics already offered; showing a redundant fragment is not by itself a distinctive idea.",
+      "our_unverified_increment": "Project-specific backend correctness/premise evidence may differ, but comparison has not established a missing DataGrip capability. Does not settle031window/JSON semantics or041provenance."
+    },
+    {
+      "id": "DG-JOIN-COUNT",
+      "name": "Excessive JOIN count",
+      "inspection_id": "SqlJoinCount",
+      "settings_id": "SqlJoinCountInspection",
+      "source": {
+        "url": "https://www.jetbrains.com/help/inspectopedia/SqlJoinCount.html",
+        "version": "2026.3",
+        "read_scope": "Description/query lines4-8; IDs16-25; option26-39; modification70"
+      },
+      "documented_trigger": "JOIN-count threshold inspection; maxJoinCount default3, reports when count exceeds configured threshold.",
+      "exact_example": "SELECT * FROM a inner join b using(id) inner join c using (id) inner join d using (id) inner join e using (id)",
+      "required_inputs": {
+        "documented": "Current query and configured threshold.",
+        "inferred_minimum": "Syntactic join count sufficient for published trigger; actual physical cost, data distribution, keys or plan improvement are not shown as inputs."
+      },
+      "actions_and_quickfix": "Configure threshold or inspection/suppression. No automatic join-removal/rewrite quick-fix documented.",
+      "limits": "Vendor performance rationale is a heuristic warning, not measured regression or proof that any join is removable. Counting method for nested queries/CTEs and metadata dependence unknown.",
+      "our_overlap": "Generic join complexity/performance warning already implemented, so a count warning alone adds little as a new mechanism.",
+      "our_unverified_increment": "Optimizer-aware already-solved/useful distinction from026/033 or actual contribution evidence from041 asks a different question. Whether DataGrip already supplies corresponding plan/data aids needs separate feature comparison; not absent by this page."
+    }
+  ],
+  "crosscutting_actions": {
+    "source": "https://www.jetbrains.com/help/datagrip/intention-actions.html",
+    "version": "DataGrip2026.3,17August2026",
+    "read_scope": "lines3-14,55-82",
+    "facts": "Context actions are invoked with Alt+Enter; preview normally opens, or description if complex preview unavailable. A specific existing intention replaces GROUP BY with DISTINCT when SELECT columns occur in GROUP BY. Documentation distinguishes intentions from inspections.",
+    "boundary": "This generic mechanism and GROUPBY intention do not prove all selected inspections have automatic fixes. Source says condition, not a complete implementation/specification of all semantic guards."
+  },
+  "comparison_031_041": [
+    {
+      "family": "031-035window/frame, JSON/array shape, temporal semantics",
+      "conclusion": "Coverage UNKNOWN from selected pages; aggregate analytic-function exception is not a window-peer intent explanation."
+    },
+    {
+      "family": "031CTE materialization",
+      "conclusion": "Official SqlUnusedCte page also read: unused CTE greying is existing liveness check. It is not evidence of materialization/cost diagnosis or safe deletion of every CTE form. Not selected as fourth main inspection.",
+      "source": "https://www.jetbrains.com/help/inspectopedia/SqlUnusedCte.html"
+    },
+    {
+      "family": "036-039change review/workload/access/transactions",
+      "conclusion": "Not evaluated by these three selected query inspections; cannot infer absence of wider DataGrip features."
+    },
+    {
+      "family": "040-041rows/intent/metric binding",
+      "conclusion": "Selected pages do not establish dynamic row contributors, interactive intent or semantic-layer bindings. Own041authored demonstrations show feasibility only, not competitive superiority."
+    },
+    {
+      "family": "Editor preview/quick-fix as differentiator",
+      "conclusion": "Already documented existing IDE behavior; current project preview/Undo alone cannot justify novelty. Undo handling itself not examined here."
+    }
+  ],
+  "additional_primary_sources_read": [
+    {
+      "url": "https://www.jetbrains.com/help/datagrip/code-inspection.html",
+      "version": "2026.3",
+      "scope": "lines3-7,23-39:profiles/scopes, unused-subquery example, missing-WHERE execution warning"
+    },
+    {
+      "url": "https://www.jetbrains.com/help/inspectopedia/SQL.html",
+      "version": "initialcached2026.2",
+      "scope": "SQL inspection index, all item names; not actual feature absence inventory"
+    },
+    {
+      "url": "https://www.jetbrains.com/help/datagrip/code-inspections-in-sql.html",
+      "version": "2024.1",
+      "scope": "historical rule table:aggregate, NULL,COALESCE, unusedCTE and row-limit entries. Modern semantics not inferred solely from this old page."
+    }
+  ],
+  "available_data": "Official literal examples/options are small comparator inputs; no DataGrip executable outputs, proprietary implementation/tests or independently labeled warning corpus.",
+  "next_question_not_automatic_run": "For any proposed feature compare same SQL/schema/context against the specific documented inspection plus ordinary manual SQL; record unknown coverage rather than claim absence. Do not download/install an IDE in this stage.",
+  "claims_not_made": [
+    "No new method from feature count",
+    "No DataGrip absence claim for unreviewed features",
+    "No runtime detection accuracy/fix correctness/performance/utility",
+    "No global novelty or product superiority"
+  ]
+}

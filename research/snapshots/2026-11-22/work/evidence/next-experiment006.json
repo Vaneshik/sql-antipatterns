@@ -1,0 +1,48 @@
+{
+  "id": "EXP-006-PG18-VALIDITY-ABLATION",
+  "status": "completed_cycle006",
+  "objective": "Test a PG18 validated-NOT-NULL eligibility contract in isolated experimental source copies; preserve original project unchanged",
+  "baseline": "experiments/005/result.json; do not repeat unchanged baseline merely for audit",
+  "version_scope": "PostgreSQL18 ordinary tables in these fixtures; older versions/partitioned inheritance semantics remain separate",
+  "candidate_catalog_mapping": "For a base column use attnotnull plus a matching pg_constraint row on the exact conrelid/attnum (contype n, validated and enforced) as proposed PG18 eligibility; verify conkey mapping before implementation. Use one derived predicate consistently for row type and strict-key import.",
+  "arms": [
+    {
+      "id": "A-rowtype-only",
+      "change": "experimental row-type nullability eligibility corrected, strict-key gate unchanged",
+      "purpose": "detect remaining false strict-key metadata or whether downstream nullable filtering masks it; do not assume bag outcome"
+    },
+    {
+      "id": "B-key-only",
+      "change": "experimental strict-key eligibility corrected, row-type nullability unchanged",
+      "purpose": "bag oracle may pass while loaded invalid NOT NULL assumption remains; require nullable=true for invalid case"
+    },
+    {
+      "id": "C-both-consistent",
+      "change": "shared validated eligibility governs both consumers",
+      "purpose": "restore invalid/nullable refusal while retaining validated positive coverage"
+    }
+  ],
+  "fixtures": "same three shapes as005 in a new isolated cluster; actual JDBC PostgresSchema loader on each source copy",
+  "oracle": [
+    "bidirectional EXCEPT ALL plus independently read returned rows/NULL multiplicities",
+    "labels and JDBC metadata saved",
+    "for invalid and nullable cases require loaded nullable=true and no strict keys",
+    "for validated positive allow DISTINCT removal and require bag equality",
+    "compare initial/final rule/property statuses without pretending a per-step trace exists"
+  ],
+  "falsifiers": [
+    "invalid/nullable bag differs",
+    "invalid metadata still nonnullable or declares strict key",
+    "validated positive loses expected metadata/coverage without justified safety reason"
+  ],
+  "constraints": [
+    "no production edits",
+    "no user database/service",
+    "loopback/private socket only",
+    "record exact patch diff and hashes per arm",
+    "cleanup proof for each isolated run",
+    "no execution in cycle005"
+  ],
+  "completion_report": "reports/006.md",
+  "completion_summary": "experiments/006/summary.json"
+}

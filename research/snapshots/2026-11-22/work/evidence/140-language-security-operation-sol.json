@@ -1,0 +1,156 @@
+{
+  "id": "X140-AUTHOR-BOUNDED-APPLICATION-EXTENSIONS",
+  "title": "От незавершённого предметного расширения к исполняемому модулю с явной границей возможностей",
+  "cycle": 140,
+  "date": "2026-11-22",
+  "operation": {
+    "actor_job": "Разработчик расширяемого приложения и автор его предметных правил хотят создать и подключить работающее расширение: оно выполняет нужное преобразование, а доступ к приложению проходит через заранее заданный интерфейс. Это авторская постановка finished job; публикации и docs не подтверждают спрос на точный предложенный UI.",
+    "finished_artifact": "Проект расширения: редактируемая программа предметного языка, исполняемый guest-модуль, узкий host adapter, native sandbox configuration и независимые функциональные/граничные tests. Завершение означает корректное выполнение заданной работы в выбранной конфигурации, а не готовность абстрактного профиля или наличие списка предупреждений.",
+    "input": [
+      "Явная семантика ограниченного предметного языка и независимо заданная задача расширения.",
+      "Типизированный host API: какие данные передаются по значению, какие операции разрешены и какие ресурсы/эффекты не предоставляются.",
+      "Версия целевого runtime, threat model, допустимые ресурсы и independently fixed positive/negative task specifications."
+    ],
+    "actions": [
+      "Автор поэтапно строит программу. В development-only интерпретаторе незавершённые чистые части имеют holes и partial values; автор выбирает экземпляры выполнения и дописывает нужную функцию.",
+      "Для пробных запусков передавать контролируемые входные значения и чистые snapshots разрешённых данных; незавершённое вычисление не получает реальные внешние effects. Частичный результат маркируется как частичный, не заменяет конечный ответ.",
+      "Завершённую программу компилировать либо интерпретировать внутри ПОДДЕРЖАННОГО native sandbox guest mode. Возможный маршрут — DSL interpreter, написанный на поддерживаемом guest языке; это собственная реализация и проверяемая semantic bridge, не обещание существующего Hazel→JavaScript/Wasm exporter.",
+      "Host adapter проверяет входы/выходы и предоставляет только явные операции. Native runtime применяет выбранные policy и resource limits. Независимые функциональные проверки и проверки запрещённых действий выполняются отдельно; stateful exploration может искать дополнительные сигналы, но не определяет допустимое поведение.",
+      "Подключить завершённое расширение к приложению с выбранным host interface и сохранить исходник/build/config/tests как сопровождаемый исполняемый проект. Незаполненные holes не становятся допустимой production-реализацией автоматически."
+    ],
+    "output": "Работающее предметное расширение с воспроизводимым процессом сборки/вызова и определённой native execution boundary. Здесь это design specification, ничего не построено и не запущено.",
+    "old_vs_new": "Старый recipient workflow — эксперт вручную пишет обычный plugin/script, host wrapper и native policy, тестирует и подключает. Авторская замена — законченный путь через предметное авторство с explicit partial semantics до того же deployable guest artifact. Это меняет authoring operation, не сопровождает syscall profile backend release.",
+    "authored_unexecuted_example": {
+      "possible_use": "Команда разрешает партнёрам описывать многошаговые правила нормализации записей. Автор ещё не дописал одну ветку, но исследует контексты её вызова на предоставленных synthetic records. После завершения подключается модуль, принимающий records по значению и возвращающий новые records; произвольный filesystem/network и привилегированные callbacks не предоставлены.",
+      "native_fully_sufficient": "Если обычный JavaScript/Wasm plugin и предметная библиотека уже удобно выражают правила, экспертный IDE/tests + native GraalVM или Extism runtime полностью решают задачу. Новая среда не требуется; partial execution само по себе не оправдывает дополнительный язык.",
+      "negative": "Если задача требует необратимых внешних действий во время незавершённого вычисления, fill-and-resume из чистого Hazel не обосновывает их безопасный повтор. Если host API открывает произвольную запись файлов, guest sandbox не исправляет эту привилегированную дверь. Нужна другая архитектура/явный отказ, не косметическое объяснение."
+    }
+  },
+  "nearest_comparisons": [
+    {
+      "id": "N140-GRAALVM-SANDBOX-WHOLE",
+      "url": "https://www.graalvm.org/latest/security-guide/sandboxing/",
+      "kind": "Официальный whole embedded-guest execution workflow; moving docs, просмотр2026-11-22. Version selector показывал25.5/25.0, installed version не проверена.",
+      "actual_scope": "Lines45–187: use cases, policies, literal Context examples, host boundary и limits workflow;221–230 CPU enforcement caveats;279–298 heap caveats;390–404 engine sharing и compatibility. Не Javadoc/source/runtime audit.",
+      "source_operation": "Host создаёт Polyglot Context с policy, явными host entry points и лимитами, затем исполняет guest code; конфигурация проверяется. Default TRUSTED не ограничен. UNTRUSTED добавляет isolation/mitigations; host callbacks остаются attack surface и могут обходить ограничения.",
+      "already_covers": "Основной plugin/server-scripting job, native execution boundary, конфигурацию и limits. Полный native workflow+эксперт может быть достаточен без нашего DSL.",
+      "limits": "CE25.1+ поддерживается с соответствующими isolate-community artifacts; Oracle-only вывод устарел бы. Overview упоминает JS/Wasm, а Compatibility отдельно ограничивает доступные guest modes/default ECMAScript и исключает Node.js; arbitrary custom Truffle language support не подтверждён. Soft guest heap и CPU checking не hard wall-clock/end-to-end bound; callbacks требуют собственной проверки.",
+      "source_vs_own": "Это documented capability, не проверенная установка, не security evaluation нашего приложения и не доказательство выгод новой среды."
+    },
+    {
+      "id": "N140-EXTISM-PLUGIN-AND-MANIFEST",
+      "url": "https://extism.org/docs/concepts/manifest/",
+      "kind": "Официальный plugin runtime configuration mechanism; moving docs, версия runtime/pin не получены.",
+      "actual_scope": "Вся короткая Manifest page, lines22–115: module inputs, example plugin creation, memory/HTTP vars bounds, allowed_hosts/allowed_paths/config/schema. Quickstart category navigation lines0–36 прочитана отдельно, не полноценный SDK/build tutorial.",
+      "source_operation": "Manifest задаёт Wasm module и runtime constraints; пример создаёт plugin из manifest. Module может поступать как файл/bytes/URL. HTTP hosts и WASI paths конфигурируются явно, предусмотрены memory-related bounds и JSON schema.",
+      "already_covers": "Готовое представление исполняемого plugin и его capability configuration. Не нужно заново изобретать manifest/runtime boundary или выдавать schema validation за новую авторскую policy.",
+      "limits": "Page различает empty/null для allowed_hosts и allowed_paths; defaults нельзя угадывать. Полный author→compile→SDK embedding workflow этим bounded reading НЕ закрыт; actual SDK compatibility, custom callbacks, reset/isolation, semantic correctness и установка UNKNOWN. Это не доказательство отсутствия готового workflow в Extism.",
+      "strong_comparator": "Полный Extism/PDK/host SDK workflow с native manifest, проверенным wrapper и экспертом на тех же semantics/data/negative tests; специалист может сделать именно предложенный итоговый plugin project."
+    },
+    {
+      "id": "N140-EXISTING-LANGUAGE-AND-SECURITY-WHOLE-COMPONENTS",
+      "local_refs": [
+        "evidence/139-hazel-lab-nearest-root.json",
+        "evidence/139-languages-methods-sol.json",
+        "evidence/139-security-methods-sol.json",
+        "evidence/118-security-methods-sol.json",
+        "evidence/120-devtools-ready-sol.json",
+        "evidence/127-modeling-breadth-sol.json"
+      ],
+      "already_covers": "Current HazelLab уже предоставляет table-oriented authoring/runtime-derived types/probes; generic table transfer139 занят. Truffle DSL уже генерирует специализации runtime. CodeQL custom models/query testpacks и IRIS дают известный путь model-authoring→static security candidates. Quint даёт explicit models/finite checking; это не sandbox. WuppieFuzz даёт stateful exploration; Chestnut — syscall confinement.",
+      "not_interchangeable": "Typed holes и live values не capability/security proof. Taint path не достижимая атака; model checking не code proof. Wuppie coverage reset не SUT reset, last sequence не весь контекст; generated output не independent contract. Chestnut testing-only PoC не production guarantee и не замена language-level host API.",
+      "read_boundary": "Здесь прочитаны локальные139/118/120/root summaries с указанными scopes; их primary URLs не перечитывались и не выдаются за новые140readings. Full138 macro correction использована для сохранения исходных целей, не для доказательства полезности комбинации."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://www.graalvm.org/latest/security-guide/sandboxing/",
+      "role": "Содержательно прочитанный complete native execution workflow и guarantee boundaries."
+    },
+    {
+      "url": "https://extism.org/docs/concepts/manifest/",
+      "role": "Содержательно прочитанный native plugin configuration mechanism; whole build chain не заявлена."
+    },
+    {
+      "url": "https://extism.org/docs/category/quickstart/",
+      "role": "Только navigation landing, полученный по официальной ссылке; не method/build reading и не отдельный nearest system."
+    }
+  ],
+  "readscope": {
+    "local": [
+      "evidence/139-languages-methods-sol.json",
+      "evidence/139-security-methods-sol.json",
+      "evidence/139-hazel-lab-nearest-root.json",
+      "evidence/139-method-review-root.json",
+      "evidence/118-security-methods-sol.json",
+      "evidence/120-devtools-ready-sol.json",
+      "evidence/138-macro-reconciliation-sol.json: language/security/interactive original goals and baseline corrections"
+    ],
+    "failed": [
+      {
+        "url": "https://extism.org/docs/quickstart/",
+        "observation": "Web returned internal/access error. Official link from Manifest resolved to category/quickstart/. Никакой absence/readiness вывод из ошибки не сделан."
+      }
+    ],
+    "discovery_only": [
+      "GraalVM dev sandbox guide и SandboxPolicy Javadoc — search-result snippets, не самостоятельное чтение.",
+      "Extism Host Functions, configuration, CLI и Rust API — search-result snippets, не проверенные current contracts."
+    ],
+    "budget": "Три реально открытых canonical URLs: два содержательных primary documentation readings плюс navigation landing. Новых papers/artifact chains не добавлено."
+  },
+  "contribution": {
+    "disposition": "KNOWN_CORE_REUSE; plausible engineering/empirical thesis. Native plugin/sandbox job уже существенно покрыт. Отдельный новый security/compiler algorithm и global novelty не установлены; дополнительный язык не обязателен.",
+    "borrowed_parts": [
+      "Hazel: typed incomplete expressions, instance closures и bounded pure fill-and-resume; не готовый secure-plugin compiler.",
+      "Truffle: declarative AST specializations как возможная реализация interpreter; не автоматическая совместимость custom language с UNTRUSTED. JIT не требуется для самой идеи.",
+      "GraalVM/Extism: использовать готовую реальную runtime boundary/configuration, не рисовать собственную защиту по syscall traces.",
+      "WuppieFuzz: optional stateful exploratory sequences на разрешённом тестовом host; не oracle и не proof sandbox.",
+      "Chestnut: показывает отдельный OS confinement layer; не обязательный компонент authoring workflow."
+    ],
+    "precise_authored_delta": "Сформулировано совместное authoring/runtime project с двумя явными семантиками: незавершённая чистая development-программа и завершённый restricted guest. Значимый инженерный мост — реализовать и независимо проверить перевод/интерпретацию одного предметного языка и host adapter. Новым методом сама композиция не названа; те же действия доступны эксперту с готовыми инструментами.",
+    "independent_finished_outcome": "По заранее заданным задачам автор должен подключить расширение, которое правильно выполняет требуемые преобразования и не получает явно запрещённых host capabilities. Functional correctness и checks выбранной execution boundary оцениваются раздельно; конечное прохождение finite tests не сертификат отсутствия всех атак.",
+    "strongest_same_info_whole_baseline": "Эксперт с полным native HazelLab/обычным IDE/предметной библиотекой, supported GraalVM или Extism runtime, готовыми configuration templates, host wrapper, CodeQL/custom models при необходимости, build/tests и тем же бюджетом. Он получает ровно те же input types, task semantics, data, threat model, permissions, expected outputs/negative actions и право изменить архитектуру. Не baseline unsandboxed script или один generic warning.",
+    "small_valid_check": "Независимо фиксированные controlled author tasks допустимы. Сравнивать корректное завершение/подключение расширений, ошибки host-interface exposure и полные затраты; отдельно измерить startup/throughput/memory. Expected outputs и forbidden actions задаются до generated program/fuzzer outputs. Нужно несколько реально различающихся задач, а не одна microfixture; source studies не являются нашей оценкой.",
+    "full_costs": [
+      "Определение языка/API/threat model, семантический reference и test oracle.",
+      "Editor/interpreter/compiler/host adapter разработка, dependency/runtime setup и сопровождение.",
+      "Освоение инструмента автором, все edit/build/run/review steps, triage сигналов и negative test construction.",
+      "Sandbox startup/isolation/communication costs, host callback resource use, test resets и сохраняемые sensitive traces."
+    ],
+    "falsifier": "Если native script/plugin+expert с той же информацией завершает задания не хуже и дешевле, вывод reuse-only. Если adapter выдаёт лишние возможности или generated guest расходится с declared language semantics, заявленный artifact не выполняет свой контракт. Отсутствие нового алгоритма не является причиной отказа; отсутствие пользы и нарушение задания — проверяемые отрицательные исходы.",
+    "materials_readiness": "Есть primary method/docs и advertised native routes. Нет собранного проекта, compiler bridge, проверенной установки, доступного конкретного end-to-end author task bundle или измеренной human utility. Controlled independent tasks можно подготовить позднее; naturally occurring production corpus не обязателен. Current Codex/Sol login не считается API access; предложенный core не требует LLM API.",
+    "claims_not_made": [
+      "Никакой новой текущей пользовательской жалобы на exact UI не найдено и не выдумано.",
+      "Не заявлены verified secure implementation, comprehensive attacks, all-language support, current runnable installation или собственное human study.",
+      "Не спасается идея предположительно отсутствующей microfeature. Current native workflow может быть целиком достаточен."
+    ]
+  },
+  "overlap": {
+    "canonical_macro_ids": [
+      "L108-COMPILERS-LANGUAGES-DSL",
+      "S107-DATA-4",
+      "S108-APPLICATION-SECURITY"
+    ],
+    "lineage": [
+      "139 language execution/runtime authoring +139 security exploration/confinement",
+      "Root139 HazelLab correction: generic typed-table adaptation already occupied",
+      "118/120 security model authoring remains known stronger comparator",
+      "132–134 prescriptive testing supplies nearby contract discipline, not new sandbox mechanism"
+    ],
+    "distinction": "Language/extension authoring заканчивается исполняемым предметным модулем и host interface. Не сопровождение seccomp profile backend release, не generic recommendation review/learning, не SQL rewrite, не privacy release или tenant authorization proof.",
+    "project_distance": "Самостоятельная language/security engineering или empirical ВКР. SQL/DBeaver необязателен; текущий RelNode analyzer не предоставляет runtime, compiler bridge или host privilege model. Близость AST/diagnostics — reusable experience, не автоматически готовые модули."
+  },
+  "execution": {
+    "runtime": false,
+    "install": false,
+    "prototype": false,
+    "code_generation": false,
+    "fuzzing_or_attack_traffic": false,
+    "private_data": false,
+    "outreach": false,
+    "shared_maps_state_edits": false,
+    "source_project_edits": false,
+    "external_writes": false,
+    "actual": "Только local evidence reading, bounded public documentation reading и запись/JSON parsing этого файла. Примеры и операция AUTHORED, UNEXECUTED."
+  }
+}

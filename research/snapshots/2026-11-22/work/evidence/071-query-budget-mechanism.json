@@ -1,0 +1,70 @@
+{
+  "cycle": "071",
+  "task": "Choose an appropriate native control before submitting an interactive query under an explicitly supplied organizational policy",
+  "grounding": "062query-budget-task: Metabase83701 relays demand for per-group caps/readable refusal; shared-day impact does not make a per-query cap a daily budget. Current source status is only the062fetch observation, not refreshed here.",
+  "sources_reused": [
+    "https://github.com/metabase/metabase/issues/83701",
+    "https://docs.cloud.google.com/bigquery/docs/best-practices-costs"
+  ],
+  "new_reading": false,
+  "input": [
+    "User/admin-declared objective: per-query billed-byte cap, daily processed-volume cap or capacity/resource control; declared threshold, units and accounting window, never a suggested amount.",
+    "Verified pricing mode and execution project/reservation context; effective native settings and authoritative application group/connection policy with explicit precedence/defaults.",
+    "Query version/parameters and available native estimate or native refusal, including estimate scope and known uncertainty; missing estimate is preserved.",
+    "Permissions to configure controls and workflow stage: proposed, submitted, cancel requested or confirmed completed."
+  ],
+  "decision_mechanism": [
+    {
+      "step": 1,
+      "selection": "Resolve objective units/window and pricing mode before interpreting estimates. If absent/inconsistent, request those specific policy/config facts and do not label the query budget-protected."
+    },
+    {
+      "step": 2,
+      "selection": "For declared on-demand single-query byte policy, select native maximumBytesBilled at the declared effective cap. Show policy origin; preserve the setting even if a preliminary estimate passes. No silent cap increase."
+    },
+    {
+      "step": 3,
+      "selection": "If estimate/refusal exceeds that cap, stop this submission path and offer user actions: inspect scan scope/partition selection, revise query under separately confirmed task semantics, or ask policy owner. A larger limit is a policy decision, not an automatic optimization."
+    },
+    {
+      "step": 4,
+      "selection": "If objective is daily project/user processed-volume control, route to native daily quota configuration/owner instead of asserting repeated single-query caps implement it. An arbitrary rolling monetary budget is not the documented daily-volume quota; request its accounting/enforcement policy."
+    },
+    {
+      "step": 5,
+      "selection": "For capacity pricing/resource objective, route to the reservation/slot capacity owner/settings; do not translate billed-byte estimates into a slot-hour spending guarantee. No slot amount selected here."
+    },
+    {
+      "step": 6,
+      "selection": "When user supplies missing scope/configuration or revises the query, recompute the applicable path using the same policy. For already-running work, distinguish cancellation request from confirmed stop; this read establishes no zero-charge cancellation guarantee."
+    }
+  ],
+  "output": "Concrete selected native-control/action path, exact declared cap/scope and provenance, settings still needing confirmation and next responsible action. This is a pre-submission decision aid, not implementation/enforcement or a promise that all costs are bounded.",
+  "contrasts": [
+    {
+      "id": "A-native-enough",
+      "origin": "AUTHORED untested",
+      "situation": "Known on-demand execution, explicit per-query byte cap and existing correctly applied native setting; native validator/refusal already explains an over-limit query.",
+      "action": "Retain the native cap and follow native error/query review. Additional routing has no established benefit."
+    },
+    {
+      "id": "B-scope-mismatch",
+      "origin": "AUTHORED untested",
+      "situation": "Administrator asks that many self-service queries collectively remain within a stated daily objective, but supplied configuration only caps each individual query.",
+      "action": "Do not claim the daily objective satisfied. Ask whether policy means daily processed volume (native quota path) or monetary/rolling accounting; involve the owner for that exact control. Repeated under-cap queries can exhaust an aggregate budget. No amounts invented."
+    }
+  ],
+  "important_limits": [
+    "Dry run/validator estimate is information; native cap provides its documented per-query enforcement. Clustered estimates can conservatively reject a query whose eventual billed bytes would be lower.",
+    "LIMIT on a nonclustered table is not a scan-cost control; no automatic LIMIT insertion or semantics-changing rewrite is proposed.",
+    "Budget alert is notification, not a submission gate. Daily volume quota, arbitrary rolling budget, per-query bytes and reservation maximum address different scopes.",
+    "Cancel requested is not confirmed stopped or guaranteed uncharged. Native controls here do not purport to bound storage, external-service or every workflow cost."
+  ],
+  "method_delta": "A small explicit policy-to-control dispatch and adaptive missing-fact request. Ordinary rule-based decision support/integration, not a new algorithm, pricing model or optimizer. Benefit beyond native configuration/documentation remains unmeasured.",
+  "strong_same_information_comparator": "Native query settings/validator/error, quotas/reservation screens and published docs plus an expert adaptive checklist receiving identical declared policy, group precedence, pricing/config facts and estimates. Expert can ask the same clarification questions. No comparison to cost-summary-only or disabled enforcement.",
+  "oracle_and_outcomes": "Independent admin policy and expected permitted next actions fixed before outputs, including incompatible scope/missing-mode cases. Controlled authored tasks are valid if oracle independent of proposed output. Primary: correct control/action choice, especially false assurance of aggregate protection. Secondary: clarification count, task time and unnecessary refusals; no spend experiment performed.",
+  "costs": "Count policy authoring/unit/window normalization, group mapping/default maintenance, permissions/config inspection, every estimate/refresh/clarification, native setup and review. Any future estimate API cost or latency belongs in both arms; no free/instant assumption here.",
+  "falsifier": "Native settings plus adaptive expert checklist yield equally correct decisions with no higher total effort, or policy/configuration facts cannot be obtained. Then use native integration/documentation without a distinct research contribution.",
+  "missing_material": "062contains no query/job billing record, actual group policy, pricing mode or independent task outcomes. Need a permitted explicit controlled policy task before evaluating, not private production bills.",
+  "scope": "No billing/API/DB/runtime, paid query, private data, implementation, fixture/corpus, shared maps/report/state edits, user budget recommendation, winner or global novelty claim."
+}

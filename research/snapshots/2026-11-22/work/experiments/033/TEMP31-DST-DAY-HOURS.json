@@ -1,0 +1,29 @@
+{
+  "id": "TEMP31-DST-DAY-HOURS",
+  "broad_family": "temporal",
+  "origin": "EXTERNAL_REGRESSION_SOURCE",
+  "source": {
+    "path": "src/test/regress/sql/horology.sql",
+    "blob": "8978249a5dc1edabee673f23a3bcc349421172da",
+    "url": "https://github.com/postgres/postgres/blob/9b5d4e3331753b3399e84965093109cac8f364bf/src/test/regress/sql/horology.sql",
+    "start_line": 199,
+    "end_line": 204,
+    "exact_sql": "SET TIME ZONE 'CST7CDT,M4.1.0,M10.5.0';\nSELECT timestamp with time zone '2005-04-02 12:00-07' + interval '1 day' as \"Apr 3, 12:00\";\nSELECT timestamp with time zone '2005-04-02 12:00-07' + interval '24 hours' as \"Apr 3, 13:00\";\nSELECT timestamp with time zone '2005-04-03 12:00-06' - interval '1 day' as \"Apr 2, 12:00\";\nSELECT timestamp with time zone '2005-04-03 12:00-06' - interval '24 hours' as \"Apr 2, 11:00\";\nRESET TIME ZONE;\n"
+  },
+  "source_expected": {
+    "add_day": "2005-04-03 12:00 CDT",
+    "add_24hours": "2005-04-03 13:00 CDT",
+    "subtract_day": "2005-04-02 12:00 CST",
+    "subtract_24hours": "2005-04-02 11:00 CST"
+  },
+  "cross_engine_probe": false,
+  "exact_source_sql_file": "experiments/033/sql/TEMP31-DST-DAY-HOURS.sql",
+  "psql_exit_code": 0,
+  "timed_out": false,
+  "sqlstate": "00000",
+  "error_sqlstates": [],
+  "stdout": "SET\n\"Apr 3, 12:00\"\nSun Apr 03 12:00:00 2005 CDT\n\"Apr 3, 13:00\"\nSun Apr 03 13:00:00 2005 CDT\n\"Apr 2, 12:00\"\nSat Apr 02 12:00:00 2005 CST\n\"Apr 2, 11:00\"\nSat Apr 02 11:00:00 2005 CST\nRESET\n__CASE_SQLSTATE__ 00000\n",
+  "stderr": "",
+  "execution_status": "SUCCESS",
+  "scope": "Actual scratch PG18.6 outcome; not Analyzer/ORM/app run or rewrite equivalence proof."
+}

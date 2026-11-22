@@ -1,0 +1,56 @@
+{
+  "cycle": "075",
+  "scope": "Синтез существующих056–074; без новых источников, запуска, реализации и выбора победителя.",
+  "cards": [
+    {
+      "id": "REPRO",
+      "title": "Подготовка воспроизводимого отчёта о SQL или клиентском сбое с сохранением симптома",
+      "task": "Передать maintainer меньший пакет, на котором повторяется заранее определённый сбой: SQL, необходимый setup, версия/параметры и, если нужно, последовательность действий клиента. Не обещать анонимность данных или сохранение всей исходной бизнес-семантики.",
+      "demand_and_provenance": "064QuickFeed подтверждает потребность отказаться от production-derived dev data, но не готовый минимальный сбой.065Observable/Framework1470 даёт более точный public repro: автор не мог делиться исходным Parquet, затем сообщил о том же видимом No results на публичном weather.parquet после навигации. Это reporter-defined expectation; maintainer не воспроизвёл, принятый causal fix не установлен. Публичная замена не доказательство эквивалентности приватному оригиналу.",
+      "evidence": [
+        "045P45-REPRODUCTION",
+        "064-sanitized-repro-task.json",
+        "065-substitution-materials.json",
+        "068-evidence-selection-mechanism.json",
+        "069-sql-reducer-baseline.json"
+      ],
+      "actually_checked": "Прочитаны публичный issue/комментарии, текст двух страниц и package.json reporter repo; Parquet только inventory.069прочитан pinned SQLreduce568c8a9a…: структурные преобразования, сравнение первой строки ошибки либо SQLSTATE, новая PGconnection для кандидата, cache кандидатов. Собственный reduction/client repro runtime по этой ветке НЕ выполнялся.",
+      "ready_mechanism_and_baseline": "SQLreduce уже сокращает PGerror-query; generic ddmin уже выбирает последовательные удаления. Для browser/cache симптома нужен подходящий клиентский evaluator и reset/replay; PGerror predicate не заменяет его. Сильный baseline — готовый reducer с теми же группами/setup/predicate/cache/budget + adaptive manual bisection и обычный repro checklist.",
+      "contribution_types": {
+        "method": "Отдельный новый алгоритм не установлен. Dependency grouping и последовательный выбор уже имеют готовые методы; сравнение должно давать baseline те же зависимости.",
+        "engineering": "Экспорт связанного recipe SQL+setup+action/environment и интеграция готового reducer с конкретным evaluator.",
+        "empirical": "Проверяемый результат — какие части контекста нужны для сохранения указанного симптома и сколько стоит сокращение относительно прямого ready/manual workflow."
+      },
+      "project_fit": "Можно переиспользовать выбранный SQL/source identity и диагностическое представление. Новый слой — приложение, fixture, reset, жизненный цикл клиента и исполнение; это заметно дальше одного RelNode. Минимальный export-only вариант ближе, но не демонстрирует автоматическое сокращение.",
+      "minimal_valid_evaluation": "Один закрытый публичный repro или independently authored controlled task с заранее фиксированным симптомом. Сначала подтвердить initial replay, затем сравнить готовый/manual и proposed workflow на одинаковых данных/действиях. Отдельно измерять final symptom retention, размер, число invalid/different-error tests и полные setup/reset/replay/review затраты. Authored oracle допустим, если независим от output.",
+      "falsifier": "Готовый reducer+тот же evaluator/manual recipe дают такой же полезный пакет не дороже; либо исходный сбой не воспроизводится стабильно. Тогда reuse/no-gap, а не новая reduction theory.",
+      "gaps": "Для065нет independently verified runtime, pinned browser/dependencies/cache lifecycle, regression oracle implementation и проверенной лицензии повторного использования; нет оснований для privacy guarantee."
+    },
+    {
+      "id": "INVESTIGATE",
+      "title": "Расследование состояния БД без незаметной подмены смысла рабочей нагрузки",
+      "task": "При жалобе на ожидание или деградацию выбрать следующее диагностическое наблюдение либо обоснованное изменение окружения, сохранив исходную задачу SQL. Различать наблюдаемый wait, причинное объяснение, действие ремонта и более дешёвый, но другой результат.",
+      "demand_and_provenance": "064DBeaver1525: автор часто анализирует production/dev locks; комментарий просит помощь beyond killing bad actor. Native Lock Manager уже реализован. Это спрос на investigation, но thread не содержит закрытый incident trace/root cause.062 — отдельный query-budget запрос, не wait case и не самостоятельное подтверждение этой задачи.072DiagDBench — исследовательский benchmark, не firsthand продуктовый спрос.",
+      "evidence": [
+        "064-production-wait-task.json",
+        "072-recent-operations-method.json",
+        "073-diagnosis-artifact-readiness.json",
+        "074-operations-transfer-contract.json"
+      ],
+      "actually_checked": "Прочитаны DBeaver demand/current docs; DiagDBench arXiv2611.07339v1 sectionsmechanism/evaluator; pinned repo ea2c0259… docs и один public anomaly-definition/retrieval JSON, не executable sample.074до outputs задал authored paid-sales oracle и DISTINCT-amount отрицательный контроль. Собственный DBdiagnosis/repair/performance runtime в этой ветке НЕ выполнялся. Root completeness note:074 native PostgreSQL18.6 did execute the frozen finite workload witness, capturing original north2/20 versus DISTINCT amount north1/10, unchanged data and stopped/removed cluster. This remains distinct from an unexecuted stateful diagnosis/repair/performance experiment.",
+      "ready_mechanism_and_baseline": "Native Lock Manager/session/history + expert adaptive runbook и обычные workload regression assertions. DiagDBench уже задаёт stateful observations/actions/remediation, но model-judged semantics не definitive equivalence. Comparator получает тот же original workload, contract, plan/state/history, права и возможность запрашивать следующие факты. Не сравнивать только со static linter.",
+      "contribution_types": {
+        "method": "Новый action-selection/causal algorithm пока не установлен. Сохранение original workload и отдельный review proposed changes — обычные методы.",
+        "engineering": "Связать историю наблюдений с неизменяемой исходной нагрузкой и явно разделёнными proposed diagnostic/environment/query actions в SQLeditor.",
+        "empirical": "Проверить, уменьшает ли такой workflow ошибочные смысловые изменения и неподдержанные causal claims относительно same-information native adaptive runbook, с учётом effort."
+      },
+      "project_fit": "SQL/RelNode и existing proof/result information можно использовать для query-change review. Эти проверенные single-query артефакты сами не предоставляют session/transaction history или application incident state; полного absence-аудита проекта не было. Это диагностический workflow extension, не сокращение repro и не flaky-test triage.",
+      "minimal_valid_evaluation": "074finite fixture заранее различает output preservation: COUNT/SUM paid records versus COUNT/SUM DISTINCT amount. Это только conformance witness. Для investigationbenefit нужен отдельно закрытый controlled stateful anomaly с независимым ожидаемым next-action/repair contract и тем же native adaptive baseline. Output correctness, symptom restoration/repair causality и total efficiency оценивать раздельно; одинаковые строки не доказывают причинность.",
+      "falsifier": "Native adaptive runbook+ordinary assertions обнаруживают те же смысловые подмены при не большей полной стоимости, либо нужное состояние/аномалия недоступны. Тогда интеграция или reuse достаточны.",
+      "gaps": "073не получил actual task/workload/setup/oracle из внешних больших архивов; protected injections/private incidents не читались.074не содержит наблюдаемой деградации/плана/latency. Нет причин утверждать исправление, ускорение или преимущество по опубликованным benchmark scores."
+    }
+  ],
+  "cross_card_distinction": "REPRO уменьшает переносимый failure-preserving пакет. INVESTIGATE выбирает наблюдения/действия в изменяющемся состоянии и сохраняет workload contract. Нельзя считать меньший SQL доказанным ремонтом или переносить client failure на PGerror predicate.",
+  "claim_policy": "Авторские controlled tasks легитимны при заранее независимом oracle; естественный production origin не обязателен. Source reports, own captures и expected contracts различаются. Нет global novelty, победителя или преимущества без direct same-information comparison.",
+  "project_reuse_scope_note": "Root static source review: AnalyzeHandler захватывает selected SQL/editor и загружает JDBCschema; Analyzer.Result содержит originalplan/tree/rules/properties и optimizedSQL/tree; AnalysisView DiffNode сравнивает original/candidate, есть apply/Undo. Это конкретные single-query reuse points, не полный аудит отсутствия incident/repro модулей; liveUI не запускался."
+}

@@ -1,0 +1,84 @@
+{
+  "cycle": 211,
+  "cards": [
+    {
+      "id": "211-DATA-ACQUIRE-SUITABLE",
+      "macro_id": "S107-DATA-2",
+      "finished_job_exact": "Найти и подготовить пригодные данные.",
+      "whole_alternative_exact": "Полный DataScout и data expert; интеграционные инструменты. Равно информированный эксперт может адаптировать весь процесс.",
+      "primary": {
+        "title": "NYC TLC Trip Record Data; OpenRefine Starting a project",
+        "url": [
+          "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+          "https://openrefine.org/docs/manual/starting"
+        ],
+        "version": "TLC: January 2024 Yellow candidate; живые страницы прочитаны 2026-11-22, release/hash тел страниц не закреплены. OpenRefine manual без номера версии; совместимость установленной версии не проверялась.",
+        "actual_read_scope": "TLC L17–42,156–162: состав, происхождение, ограничения, monthly Parquet, January links и zone lookup. OpenRefine L23–92: источники, форматы, preview, provenance multiple files, cross(), SQL import."
+      },
+      "ready_core": "TLC публикует поездки помесячно и справочник зон; точность исходных сообщений не гарантирована. OpenRefine уже импортирует файлы/URL, сохраняет исходник отдельно, показывает preview и поддерживает связывание проектов. Parquet отсутствует в прочитанном перечне базовых форматов: конверсию следует отдельно обеспечить и проверить, а не считать встроенной.",
+      "conditional_operation": "Предлагаемая конкретизация whole job: получить пригодную таблицу числа зарегистрированных yellow-поездок по дню посадки и зоне за январь 2024. Сначала согласовать измеряемую величину и календарную границу; найти официальный месячный файл и lookup, получить разрешенные копии, проверить схему/период/ключи; затем конвертировать выбранные столбцы в CSV, связать зоны, оставить неизвестные отдельно, выпустить таблицу и журнал исключений. Условная добавка — единый договор пригодности с явным решением «подходит / нужен другой источник» до преобразований; это инженерная гипотеза, известный expert workflow может выполнить ее полностью.",
+      "inputs": "Реально доступны прочитанные страницы и опубликованные ссылки. Parquet, CSV lookup и словарь полей не скачивались и не анализировались. Proposed corpus: один месяц, lookup, независимые требования потребителя и контрольные подсчеты; семантику времени еще требуется установить по первичному словарю.",
+      "usable_output": "Будущий проверяемый комплект: day×zone CSV, неизменные входы с provenance/hash, рецепт подготовки, баланс входных/исключенных/выходных строк, причины непригодности. Ныне создана лишь карточка; реального набора нет.",
+      "strong_ready_baseline": "Полный DataScout/data expert с теми же фактами, доступами, custom helpers, OpenRefine/ETL, ручными правилами и независимыми сверками вправе переопределить процесс. Это сильный готовый конкурент, не один импорт.",
+      "falsifier": "Если такой эксперт получает принимаемый комплект с той же полной ценой и меньшим либо равным объемом ошибок, добавка не полезна. Если нужен общий спрос на поездки, yellow-only источник отвергается независимо от чистоты CSV.",
+      "data_and_one_person_cost": "Один исследователь может подготовить прототип, но должен оплатить временем поиск/права, загрузки/диск, конверсию, schema review, авторство требований/oracle, ручные исключения, проверку результата и повторное обновление. Проверка пригодности потребителем не заменяется авторской уверенностью.",
+      "limits": "Ни приобретение данных, ни качество, ни экономия времени не измерены. Published links не доказательство доступного локального корпуса; SQL adaptation не acquisition. Reuse-only допустим; новизна из молчания документации не выводится."
+    },
+    {
+      "id": "211-ONBOARD-FIRST-INDEPENDENT",
+      "macro_id": "D108-INFRA-1",
+      "finished_job_exact": "Из чужого репозитория дойти до первой самостоятельной проверенной задачи.",
+      "whole_alternative_exact": "Dev Containers/Codespaces, IDE/code search, native tasks/tests/CI, onboarding guide и наставник. Равно информированный эксперт может адаптировать весь процесс.",
+      "primary": {
+        "title": "Microsoft CodeTour README; pytest Contributing",
+        "url": [
+          "https://github.com/microsoft/codetour/blob/main/README.md",
+          "https://docs.pytest.org/en/stable/contributing.html"
+        ],
+        "version": "CodeTour main README mutable, commit/version не закреплены. pytest stable mutable, patch неизвестен; сверена Contributing 8.3.x, команды не смешиваются. Прочитано 2026-11-22.",
+        "actual_read_scope": "CodeTour L168–239,369–409: steps/git ref/maintenance. pytest stable L86–130,193–232,254–350: contribution/pytester/checks; 8.3.x L193–263: сверка tox."
+      },
+      "ready_core": "CodeTour уже хранит и воспроизводит связанные с файлами шаги, допускает git ref и средства проверки drift. pytest contributing задает полезный результат даже без исправления бага: демонстрационный тест; описывает black-box pytester, outcomes/stdout checks и выбор тематического test module. Это готовое ядро самостоятельного вклада, а не новая механика обучения.",
+      "conditional_operation": "Предлагаемая целая задача новичка: по независимому воспроизводимому отчету о неверном поведении CLI незнакомого pytest checkout самостоятельно добавить корректный regression test в подходящий модуль. Сначала короткий тур показывает устройство запуска и тестовую конвенцию на другом примере; затем тур и содержательные подсказки убираются. Новичок локализует модуль, пишет pytester-сценарий, проверяет ожидаемый диагностический результат и оформляет локальный patch. Условная добавка — подбор второго отчета, различающего понимание маршрута поведения и копирование образца; CodeTour служит носителем, проверяющая рубрика авторская.",
+      "inputs": "Действительно прочитаны методические документы. Checkout pytest, подходящий issue, патч исправления, newcomer и независимый oracle здесь отсутствуют. Proposed corpus требует зафиксированного commit с воспроизводимым дефектом, невыданного человеку исправления и второго задания аналогичной сложности; чужие issue не объявлены подходящими без проверки.",
+      "usable_output": "Будущий whole output: написанный человеком regression-test patch, локальный отчет reviewer о соответствии исходному багу, логи исходной и исправленной ревизий, журнал помощи. Строго ожидаемый fail исходной ревизии и pass исправленной различают тест дефекта от случайного красного теста; готовая среда самостоятельность не доказывает.",
+      "strong_ready_baseline": "Равно информированный адаптивный эксперт получает те же issue, проверки, custom helpers и право создавать туры/runbook, настраивать Dev Containers/IDE и привлекать наставника. Native-enough/reuse остается полноценным результатом; сравнивать надо весь onboarding до независимого вклада.",
+      "falsifier": "Если новичок завершает задачу только с указанием файла/готовым кодом либо тест не отличает дефект от исправления, outcome не достигнут. Если обычный наставник с теми же материалами обеспечивает равный результат дешевле, полезная добавка не подтверждена.",
+      "data_and_one_person_cost": "Учитываются checkout/setup, версии Python/tox, подбор и проверка пары задач, независимое ожидание, создание/обновление тура, время новичка, неудачные попытки, reviewer и повторное сопровождение. Один автор может проверить материалы, но собственное прохождение не измеряет обучение другого человека.",
+      "limits": "Newcomer не участвовал; patch/runtime отсутствуют. Source claim не наш benefit. Задача исправления бага потребует отдельной оценки. Публикаций/сообщений нет."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page",
+      "scope": "L17–42,156–162; official dataset landing and download links, not data bytes",
+      "kind": "primary documentation"
+    },
+    {
+      "url": "https://openrefine.org/docs/manual/importing",
+      "scope": "404; no body read",
+      "kind": "failed access"
+    },
+    {
+      "url": "https://openrefine.org/docs/manual/starting",
+      "scope": "L23–92; import sources, formats, preview and project combining",
+      "kind": "primary documentation"
+    },
+    {
+      "url": "https://github.com/microsoft/codetour/blob/main/README.md",
+      "scope": "L168–239,369–409; tour recording/editing/ref/playback/maintenance",
+      "kind": "primary documentation"
+    },
+    {
+      "url": "https://docs.pytest.org/en/stable/contributing.html",
+      "scope": "L86–130,193–232,254–350; report/test contribution and checks",
+      "kind": "primary documentation"
+    },
+    {
+      "url": "https://docs.pytest.org/en/8.3.x/contributing.html",
+      "scope": "L193–263; same contributing document historical version command check",
+      "kind": "primary documentation version cross-check"
+    }
+  ],
+  "domain_runtime": false
+}

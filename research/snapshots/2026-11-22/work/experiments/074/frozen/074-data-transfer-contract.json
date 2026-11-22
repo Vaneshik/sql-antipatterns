@@ -1,0 +1,230 @@
+{
+  "id": "074-DATA-TRANSFER-CONTRACT",
+  "date_utc": "2026-11-22T05:07:07.726890+00:00",
+  "kind": "Entirely AUTHORED controlled task specification, not external corpus, MOAR output/bug, human study or measured benefit.",
+  "basis": "072whole-pipeline empirical evaluation and073tutorial substringcount proxy. No new sources and no artifact code executed.",
+  "declaration_order": "Sections phase1_task_and_oracle precede phase2_candidate_outputs. Facts/labels are authored independently of any optimizer. Logical ordering and explicit predeclaration are documented; no claim of independent timestamped preregistration or third-party labeling.",
+  "phase1_task_and_oracle": {
+    "task": "For event DEMO-E1, create one row per confirmed attendee and report the number of distinct confirmed attendee identities. Cancelled registrations must not be included.",
+    "identity_contract": "Record identity=(event_id,attendee_id). Repeated mentions or repeated output rows do not create a new attendee. Display name is not the identity key.",
+    "documents": [
+      {
+        "doc_id": "D1",
+        "text": "Event DEMO-E1. Confirmed registration: attendee ID A17; display name Mira. Reminder footer: attendee ID A17.",
+        "facts": [
+          {
+            "event_id": "DEMO-E1",
+            "attendee_id": "A17",
+            "status": "confirmed",
+            "display_name": "Mira"
+          }
+        ]
+      },
+      {
+        "doc_id": "D2",
+        "text": "Event DEMO-E1. Cancelled registration: attendee ID B24; display name Ivo.",
+        "facts": [
+          {
+            "event_id": "DEMO-E1",
+            "attendee_id": "B24",
+            "status": "cancelled",
+            "display_name": "Ivo"
+          }
+        ]
+      },
+      {
+        "doc_id": "D3",
+        "text": "Event DEMO-E1. Confirmed registration: attendee ID C31; display name Neri.",
+        "facts": [
+          {
+            "event_id": "DEMO-E1",
+            "attendee_id": "C31",
+            "status": "confirmed",
+            "display_name": "Neri"
+          }
+        ]
+      }
+    ],
+    "candidate_record_schema": {
+      "required_fields": [
+        "doc_id",
+        "event_id",
+        "attendee_id",
+        "claimed_status"
+      ],
+      "allowed_statuses": [
+        "confirmed",
+        "cancelled"
+      ],
+      "note": "These are authored input/output labels, not authoritative real-world identity metadata."
+    },
+    "reference_confirmed_identities": [
+      [
+        "DEMO-E1",
+        "A17"
+      ],
+      [
+        "DEMO-E1",
+        "C31"
+      ]
+    ],
+    "reference_aggregate": {
+      "distinct_confirmed_attendees": 2
+    },
+    "downstream_operation": "Filter claimed_status=confirmed and event_id=DEMO-E1, then count DISTINCT(event_id,attendee_id). Source labels independently determine which statuses/identities are actually correct.",
+    "task_acceptance": "Exact confirmed identity set equals reference, no unsupported identity/status assertions, and each accepted identity appears once in the final table. Aggregate must equal2. Raw extraction duplicates may be normalized, but omissions/false confirmations remain errors.",
+    "predeclared_measures": {
+      "task_oracle": "Exact final confirmed identity set and status correctness, using authored source facts.",
+      "aggregate_error": "Absolute difference between downstream distinct count and2, also record exactcountmatch separately. Count agreement alone does not certify identity correctness.",
+      "record_checks": "Unique confirmed identity precision/recall against reference; final table duplicate count separately.",
+      "weak_proxy": "For each candidate row, add1 if attendee_id is a nonempty substring of its cited document text. Sum across output rows, with no deduplication or status/omission check. This deliberately models a weak support-count proxy; it is NOT asserted identical to every MOAR evaluator.",
+      "metric_roles": "Substring proxy is only a proxy; authored task oracle defines correctness. A future finite calculation verifies arithmetic/ranking only, not analyst usefulness or optimizer effectiveness."
+    }
+  },
+  "phase2_candidate_outputs": [
+    {
+      "id": "A_DUPLICATE_AND_OMISSION",
+      "origin": "AUTHORED candidate, not model produced",
+      "records": [
+        {
+          "doc_id": "D1",
+          "event_id": "DEMO-E1",
+          "attendee_id": "A17",
+          "claimed_status": "confirmed"
+        },
+        {
+          "doc_id": "D1",
+          "event_id": "DEMO-E1",
+          "attendee_id": "A17",
+          "claimed_status": "confirmed"
+        },
+        {
+          "doc_id": "D1",
+          "event_id": "DEMO-E1",
+          "attendee_id": "A17",
+          "claimed_status": "confirmed"
+        }
+      ],
+      "expected_by_contract": {
+        "weak_proxy": 3,
+        "raw_rows": 3,
+        "downstream_distinct_count": 1,
+        "aggregate_absolute_error": 1,
+        "missing_confirmed": [
+          "C31"
+        ],
+        "false_confirmed": [],
+        "task_acceptance": false
+      },
+      "failure": "Repeating a supported identity can improve support-count score while omitting another confirmed attendee. Deduplication alone cannot recover omission."
+    },
+    {
+      "id": "B_CORRECT",
+      "origin": "AUTHORED candidate",
+      "records": [
+        {
+          "doc_id": "D1",
+          "event_id": "DEMO-E1",
+          "attendee_id": "A17",
+          "claimed_status": "confirmed"
+        },
+        {
+          "doc_id": "D3",
+          "event_id": "DEMO-E1",
+          "attendee_id": "C31",
+          "claimed_status": "confirmed"
+        }
+      ],
+      "expected_by_contract": {
+        "weak_proxy": 2,
+        "raw_rows": 2,
+        "downstream_distinct_count": 2,
+        "aggregate_absolute_error": 0,
+        "missing_confirmed": [],
+        "false_confirmed": [],
+        "task_acceptance": true
+      }
+    },
+    {
+      "id": "C_SUPPORTED_ID_WRONG_STATUS",
+      "origin": "AUTHORED candidate",
+      "records": [
+        {
+          "doc_id": "D1",
+          "event_id": "DEMO-E1",
+          "attendee_id": "A17",
+          "claimed_status": "confirmed"
+        },
+        {
+          "doc_id": "D2",
+          "event_id": "DEMO-E1",
+          "attendee_id": "B24",
+          "claimed_status": "confirmed"
+        },
+        {
+          "doc_id": "D3",
+          "event_id": "DEMO-E1",
+          "attendee_id": "C31",
+          "claimed_status": "confirmed"
+        }
+      ],
+      "expected_by_contract": {
+        "weak_proxy": 3,
+        "raw_rows": 3,
+        "downstream_distinct_count": 3,
+        "aggregate_absolute_error": 1,
+        "missing_confirmed": [],
+        "false_confirmed": [
+          "B24"
+        ],
+        "task_acceptance": false
+      },
+      "failure": "Source-supported identifier does not establish the asserted registration status."
+    },
+    {
+      "id": "D_COUNT_COLLISION",
+      "origin": "AUTHORED negativecontrol",
+      "records": [
+        {
+          "doc_id": "D1",
+          "event_id": "DEMO-E1",
+          "attendee_id": "A17",
+          "claimed_status": "confirmed"
+        },
+        {
+          "doc_id": "D2",
+          "event_id": "DEMO-E1",
+          "attendee_id": "B24",
+          "claimed_status": "confirmed"
+        }
+      ],
+      "expected_by_contract": {
+        "weak_proxy": 2,
+        "raw_rows": 2,
+        "downstream_distinct_count": 2,
+        "aggregate_absolute_error": 0,
+        "missing_confirmed": [
+          "C31"
+        ],
+        "false_confirmed": [
+          "B24"
+        ],
+        "task_acceptance": false
+      },
+      "failure": "Correct scalar count can conceal cancelling identity/status errors; do not certify table correctness from aggregate alone."
+    }
+  ],
+  "contrast_prediction": "Weak proxy ranks A and C above B, although B alone satisfies full task. D matches scalar count but fails identity/status contract. These are author-calculated expected facts, NOT runtime measurements; root may independently compute finite witness.",
+  "strong_same_info_comparator": "Enumerate these fixed candidate outputs, inspect the same3documents and predeclared identity/status rules manually or with a standard set/count checker. All comparators get identical labels, candidates and downstream requirement. No bandit/LLM search needed for this finite set; do not remove labels from baseline.",
+  "cost_contract": {
+    "available": "3tiny documents,4fixed candidate outputs and explicit labels are fully present in this JSON.",
+    "unmeasured": "No model/token/API/latency/annotation costs measured. Candidate repetitions are not real generation-cost observations.",
+    "fair_comparison": "Hold source reading, label availability and candidate set constant. Count any future evaluation calls and setup/label-authoring effort separately; exhaustive4candidate evaluation is the strong cheap baseline."
+  },
+  "falsifier_and_limits": {
+    "finite_claim_falsifier": "If independent finite calculation does not yield declared proxy ranking and exact sets/counts, correct/reject the witness.",
+    "method_benefit_falsifier": "Even if witness holds, a native fixed-output checker/manual inspection already catches it; no method benefit unless a separate same-information task shows gain. This contract alone cannot establish that.",
+    "missing_for_external_transfer": "Actual public document-to-table tasks with source-authored independent labels and downstream requirements, real candidate pipelines, generation/evaluation costs and fair held-out outcomes.",
+    "no_claims": "No actual MOARbug, medical advice, external benchmark, new extraction algorithm, globalnovelty, userutility or runtime result. No shared maps/report/state modified."
+  }
+}

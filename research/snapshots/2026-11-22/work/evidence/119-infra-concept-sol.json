@@ -1,0 +1,76 @@
+{
+  "cycle": 119,
+  "date": "2026-11-22",
+  "status": "one_thesis_scale_concept_existing_material_only",
+  "basis": [
+    "state.json:cycle119_in_progress",
+    "current-question-queue.json:thesis_scale_concepts119_in_progress",
+    "evidence/118-network-infra-sol.json",
+    "evidence/112-original-reconciliation-sol.json",
+    "evidence/113-network-stream-tasks-sol.json",
+    "evidence/110-data-systems-ideas-sol.json"
+  ],
+  "concept": {
+    "id": "C119-NETWORK-CONSTRAINED-PLACEMENT",
+    "title": "Размещение распределённых вычислений с проверкой сетевых ограничений",
+    "actor_and_completed_job": "Инженер платформы размещает stateful pipeline/service на нескольких машинах: использует свободные CPU/память и получает завершённую полезную работу, не выбирая план, который нарушает явно заданные ограничения сети.",
+    "thesis_artifact": "Ограниченный планировщик/инструмент подготовки и применения размещения для выбранного runtime плюс воспроизводимые сравнения. Выход — выбранное размещение и допустимая последовательность перемещений, связанная с executor, либо сохранение текущего плана. Это design concept: инструмент и исполнимый adapter пока не созданы.",
+    "old_operation": "Quicksand предоставляет resource proclets, раздельное размещение state/compute и миграцию. Velo отдельно проверяет loads по заданной routing/traffic/failure модели. Эксперт уже может использовать оба метода и вручную пересматривать решение.",
+    "new_operation": {
+      "input": "Приложение и доступные units, допустимые варианты размещения, CPU/память/ресурсный бюджет, топология и forwarding model, traffic по communication edges и фазам, разрешённые failures/route changes, явные network thresholds и требования результата.",
+      "action": [
+        "Предложить размещения готовыми средствами runtime/поиска. Для каждого получить явно заданную или проверенную traffic model, включая фазу переноса; не выводить её из одного счётчика памяти.",
+        "Применить готовую network-checking операцию к той же модели. План, не проходящий declared constraints, исключить из допустимых, а не просто показать его на отдельной диаграмме.",
+        "Из оставшихся выбрать по заранее объявленной цели и сформировать применимый runtime plan. Если ресурсный или сетевой контракт не подтверждён, оставить текущее размещение либо вернуть конкретно отсутствующий вход.",
+        "После будущего исполнения независимо проверить результат приложения и выбранные ограничения; наблюдения могут уточнить следующую модель, но не превращают модельный bound в безусловную гарантию."
+      ],
+      "output": "Изменённое допустимое размещение и исполненный результат приложения в проверяемом эксперименте; если допустимого улучшения нет — сохранённый корректный baseline. Предлагаемое ограничение feasibility реально меняет выбор действия, а не только UI."
+    },
+    "borrowed_whole_methods": [
+      {
+        "donor": "N118-QUICKSAND",
+        "operation": "Полный port приложения на granular state/compute units, runtime placement/split/merge/migration, а не набор виртуальных requests.",
+        "local_ref": "evidence/118-network-infra-sol.json#N118-QUICKSAND",
+        "source_url": "https://www.usenix.org/system/files/nsdi25-ruan.pdf"
+      },
+      {
+        "donor": "N118-VELO",
+        "operation": "Полный modeling workflow configs/routes/traffic/scenarios→per-link loads/witnesses; используемые пределы строго внутри выбранной модели.",
+        "local_ref": "evidence/118-network-infra-sol.json#N118-VELO",
+        "source_url": "https://www.usenix.org/system/files/nsdi25-schneider.pdf"
+      }
+    ],
+    "exact_authored_delta": "Связать решение о размещении с изменением порождённого им сетевого traffic и включить результат готовой проверки в условия допустимости candidate/migration. Generic constrained placement, использование готовых checkers и ручная экспертная проверка не объявляются новыми. Наличие этой конкретной операции в текущих системах не исследовано; отсутствие не предполагается.",
+    "contribution_classification": {
+      "engineering": "Реализованный корректный bridge приложение→traffic model→network constraints→применимый runtime plan и удобная подготовка такого решения могут быть самостоятельным результатом ВКР.",
+      "empirical": "Сравнение полного процесса с native+expert: полезная работа, ограничения, затраты port/modeling/analysis/migration. Отрицательный результат достаточности ready workflow содержателен.",
+      "method": "Новый algorithm не обязательный gate. Методический вклад/научная новизна на текущем материале не установлены; точное составление constrained decision само по себе их не доказывает."
+    },
+    "authored_contrast_unexecuted": {
+      "potential_value": "В кластере есть CPU-rich и memory-rich машины по разные стороны ограниченного uplink. Ресурсно удобное разнесение создаёт много RPC/передачи данных; network-constrained выбор может оставить часть units рядом или отклонить перенос, даже если resource-only оценка привлекательна. Это авторский сценарий, не наблюдённый результат Quicksand/Velo.",
+      "native_enough": "Сеть имеет достаточный запас либо native runtime с экспертом уже выбирает подходящее размещение по тем же данным. Новый анализ только увеличивает затраты; reuse лучше.",
+      "negative_nontransfer": "Если workload требует аппаратной локальности или нельзя обоснованно моделировать traffic/миграции, обещать такой end-to-end эффект нельзя. Это граница применимости концепции, не повод изобретать маленький missing feature."
+    },
+    "strongest_same_information_whole_baseline": "Полный готовый granular/runtime workflow с port и экспертной настройкой, плюс тот же Velo/подходящий network model checker и экспертная проверка кандидатов. Разрешены обычный constrained optimizer, network-aware placement и ручное исключение недопустимых планов; baseline получает все profiles, thresholds, witnesses и executor controls. Нельзя сравнить с resource-only defaults и выдать доступ к новой traffic информации за эффект интерфейса.",
+    "material_and_oracle": {
+      "actually_available_now": "В118 реально прочитаны два опубликованных NSDI2025 метода, examples и bounded evaluation/limits. Есть full112macro/goal map и113task accounts. Код, hardware compatibility, runtime APIs/artifacts и готовый совместный стенд не проверялись. Никакого нового исполнения119 нет.",
+      "source_task_fit": "Quicksand даёт авторскую постановку resource stranding, Velo — operator worst-load задачу.113mitmproxy flow investigation иPinot late-updates не являются спросом на этот combined placement tool;109VPAfleet соседний allocation job, не доказательство востребованности нового bridge.",
+      "independent_controlled_material": "Допустим заранее фиксированный набор приложений/топологий/traffic phases и целей с отдельно заданными результатами. На малых конечных случаях допустимость размещений можно проверить exhaustive reference; более крупные workloads дают отдельный empirical слой. Это план материала, не созданный корпус.",
+      "functional_oracle": "Независимый expected result/invariant приложения; завершение runtime или высокая utilization его не заменяют.",
+      "network_oracle": "Declared model+independent finite reference/trace validation для выбранного сценария. Per-link maxima могут относиться к разным scenarios. Статический Velo run не доказывает очередь/latency или корректность всех переходных состояний миграции.",
+      "primary_outcome": "При одинаковом полном бюджете — доля завершённых работ, соблюдающих independently fixed functional/resource/network requirements; отдельно время и ресурсы, а не один utilization score.",
+      "full_costs": "Port приложения, traffic instrumentation/спецификация, подготовка network model, checker/search time, связь/serialization, startup, миграция/повторные вычисления, экспертный review и сопровождение учитываются у обеих сторон."
+    },
+    "major_preconditions": [
+      "Выбранный runtime позволяет выразить/применить placement constraints и миграции; actualAPI bridge не проверен. Это инженерная проверка будущего scope, не готовая capability.",
+      "Traffic matrices для steady и migration phases задаются обоснованно. Нельзя без доказанной связи приравнять proclet placement к BGP egress change.",
+      "Модель forwarding соответствует системе. Для внутрикластерного случая может использоваться ограниченный fixed-route режим; перенос всей Internet-routing модели не обязателен.",
+      "Network overhead и высокая пропускная способность важны для granular runtime. Не переносить paper benchmarks на обычный host/сеть или заявлять общий recovery/consistency результат.",
+      "Допустимые сбои, traffic uncertainty и пороги определяет задача. Проверка заданных сценариев не предсказывает все будущие нагрузки."
+    ],
+    "falsifier_and_reuse": "Если native+expert с теми же facts/checkers уже даёт такие же или лучшие допустимые планы и completed outcomes при меньших/равных полных затратах, новый tool не нужен. Если network model систематически не отражает реальные ограничения, заявленное practical преимущество опровергнуто/применимость не подтверждена. Это не отменяет честную инженерную реализацию или эмпирический результат и не требует сужать задачу ради победы.",
+    "full_map_relation": "Прямые origins: S107-PERFORMANCE-RESOURCE-MANAGEMENT и S108-NETWORK;110resource controller известный соседний дизайн. Новое уточнение — влияние placement на network-feasibility; не переименование Quicksand и не UI Velo. Исходные9options/10families из112 остаются: DB-wait, report readiness, legacywhy, learning иprivacy здесь не закрываются. SQL-проект не граница: концепция — существенная самостоятельная distributed-systems ВКР."
+  },
+  "actual_read_scope": "Currentstate/queue and selected118input/action/output/native/limits fields reread.112/113/110 prior local evidence retained; no primary source newly opened in119.",
+  "stop": "No new sources, install, runtime, prototype, corpus creation, shared-state/maps/report edits or winner. All contrasts are authored/unexecuted."
+}

@@ -1,0 +1,132 @@
+{
+  "id": "B190-EXPLORATION-READINESS-MATERIALS",
+  "title": "Доступные материалы для исследования результата и выбора готовых входов отчёта",
+  "date": "2026-11-22",
+  "status": "FINAL_FROZEN",
+  "scope": "Два исходных finished jobs, без исполнения систем или аналитических запросов. Найдены конкретные материалы, но ни один пакет не закрывает независимо проверяемую целую пользовательскую работу без дополнительного task contract. Это результат bounded readiness screen, не новая семья и не benchmark.",
+  "cards": [
+    {
+      "id": "M190-RESULT-EXPLORATION",
+      "canonical_goal_id": "RESULT-EXPLORATION",
+      "original_goal": "Сохранён: исследовать существенные различия/подмножества результата.",
+      "original_baseline": "DBeaver filters/history+UpSet/notebook; Umwelt/table/script где задача соответствует.",
+      "person_finished_job": "Аналитик уже получил таблицу и должен выделить подходящие под вопрос подмножества, сопоставить их с остальными строками и получить обоснованный ответ. Здесь не поиск нового dataset.",
+      "material_provenance": "Официальный авторский worked example Vega-Lite Crossfilter (Highlight), не firsthand запрос аналитика и не наблюдение пользовательской работы.",
+      "material_actually_read": {
+        "example": "https://vega.github.io/vega-lite/examples/interactive_layered_crossfilter.html",
+        "example_scope": "JSON specification страницы, строки13–48: flights-2k.json, parse date, hours(date), повтор distance/delay/time; серый общий histogram и подсвеченный brush-filtered histogram; interval x selection, maxbins20.",
+        "data": "https://raw.githubusercontent.com/vega/vega-datasets/192178cf90a83fedccbab80c1f067c29cac6a697/data/flights-2k.json",
+        "data_revision": "vega/vega-datasets HEAD 192178cf90a83fedccbab80c1f067c29cac6a697, получен git ls-remote.",
+        "data_scope": "Получены все bytes и JSON структурно прочитан: список2000 объектов, первые2 записи; просмотрены поля date, delay, distance, origin, destination. Остальные записи не анализировались для выбора интересных findings.",
+        "literal_examples": [
+          {
+            "date": "2001/01/01 06:55",
+            "delay": -19,
+            "distance": 1797,
+            "origin": "LAX",
+            "destination": "BNA"
+          },
+          {
+            "date": "2001/01/01 08:47",
+            "delay": 0,
+            "distance": 1609,
+            "origin": "SJC",
+            "destination": "IAH"
+          }
+        ]
+      },
+      "ready_whole_workflow": "Готовый Vega-Lite crossfilter: открыть авторский пример, выделять диапазоны и сопоставлять распределение выбранных строк с полным результатом. Для законченного ответа эксперт получает тот же вопрос и данные и может использовать notebook, filters, собственные вычисления и проверки; пример не ограничивает baseline одним screenshot.",
+      "independent_expected_outcome": {
+        "present": "Внешняя спецификация задаёт поля, расчёт времени суток и механизм совместного выделения. Сами публичные записи доступны.",
+        "absent": "Нет заданного аналитического вопроса, эталонного существенного подмножества или independently authored expected finding. Интерфейсный spec не oracle содержательного вывода.",
+        "ready_status": "Данные+представление доступны; готовая публичная задача с независимо заданным целевым ответом не замкнута. Не утверждаем runnable в нашем окружении: ничего не запускалось."
+      },
+      "conditional_idea": "Инженерная или corpus ВКР: преобразовывать уже полученный query result в связанную систему сравнений, сохраняя выбранные строки и знаменатель при переходе от общей картины к подмножествам. Гипотеза ценности возникает только на независимо заданных вопросах, где смена знаменателя мешает закончить анализ; shared brushing уже полностью заимствуется.",
+      "independent_check_and_cost": "Нужны отдельные задачи с допустимыми ответами/обоснованиями и проверяемыми строками, а не ответы нашего интерфейса. Считать правильность завершённого вывода, потерянные строки/знаменатели, время подготовки и проверки, стоимость конфигурации baseline. Если native crossfilter/notebook с равно информированным адаптивным экспертом достаточен, reuse — полноценный отрицательный исход гипотезы.",
+      "overlap": [
+        "evidence/179-scope-exploration-sol.json#RESULT-EXPLORATION",
+        "evidence/179-mosaic-root.json",
+        "evidence/173-original-goals-sol.json#RESULT-EXPLORATION"
+      ],
+      "license": "Лицензия и происхождение исходной выборки рейсов отдельно не читались; прав на дальнейшее распространение не утверждаем. Локальная копия — исследовательский capture, не новый лицензированный benchmark."
+    },
+    {
+      "id": "M190-REPORT-INPUT-READINESS",
+      "canonical_goal_id": "REPORT-INPUT-READINESS",
+      "original_goal": "Сохранён: готовность обработки по явной политике/периоду.",
+      "original_baseline": "Configured Airflow/Dagster+report recipe/template и эксперт с той же политикой, bindings и evidence.",
+      "person_finished_job": "Ответственный за отчёт выбирает входы требуемого периода по явной политике и либо выпускает допустимый результат, либо готовит недостающие входы/откладывает выпуск. Свежий event сам по себе не означает бизнес-полноту.",
+      "material_provenance": "Официальные hand-authored regression tests Dagster и API reference. Это нормативные тесты поведения check, не пользовательский report incident и не наши test outputs.",
+      "material_actually_read": {
+        "test": "https://github.com/dagster-io/dagster/blob/939bd1ea940e326044090aa4f25b79962c9c3fd4/python_modules/dagster/dagster_tests/definitions_tests/freshness_checks_tests/test_time_partition_freshness.py",
+        "revision": "939bd1ea940e326044090aa4f25b79962c9c3fd4",
+        "git_blob_sha": "a9ec7b8d6c8352ade0c62db9e5549672b8665280",
+        "scope": "Через GitHub connector прочитаны строки1–345; сохранён только excerpt205–345. test_params включает blocking default false/explicit true; test_result_cron_param задаёт daily partitions, frozen clock, cron09:00UTC, event histories и ожидаемые boolean results. Тесты не запускались.",
+        "api": "https://dagster.io/docs/api/dagster/asset-checks",
+        "api_scope": "Revisit178: строки48–123, asset_check, blocking, Result/Spec и examples. Страница Latest1.13.31; pinned repository и current API docs могут относиться к разным release snapshots."
+      },
+      "source_fixed_expectations": [
+        "При frozen 2021-01-03 01:00UTC без событий expected false; старый partition2020-12-31 также false.",
+        "Event для2021-01-01 делает check true до09:00UTC2021-01-03 согласно авторскому cron-контракту.",
+        "После продвижения на сутки expected false; event2021-01-03 до cron не заменяет требуемый2021-01-02; добавление последнего даёт true."
+      ],
+      "ready_whole_workflow": "Native configured Dagster assets+partition policy+checks+downstream report recipe, либо Airflow equivalent, и эксперт с теми же policy/bindings/event histories. API документирует блокировку downstream при failed blocking ERROR; WARN/default nonblocking теста сами по себе выпуск не запрещают. Expert вправе добавить domain checks и report recipe, но их разработка и сопровождение учитываются.",
+      "independent_expected_outcome": {
+        "present": "Внешние source-authored assertions независимо от нашей предлагаемой системы задают expected check outcomes для конкретного времени и истории партиций. Это валидный oracle узкой native contract задачи, без нашего runtime подтверждения.",
+        "absent": "В сохранённом scope нет данных отчёта, report SQL/template, бизнес-политики полноты/качества, expected report output или конкретной задачи publish/wait/qualify. Test helper/conftest не захвачен, excerpt не standalone test suite.",
+        "ready_status": "Конкретный воспроизводимый фрагмент readiness policy доступен в upstream test tree; полный reporting material package остаётся PARTIAL. Не объявляем freshness эквивалентом всей исходной цели."
+      },
+      "conditional_idea": "Корпус/инженерная ВКР: на explicit report policies связывать требования периода с подготовкой и выбором входов, затем получать сам отчёт либо исполнимый план ожидания/подготовки. Начать можно с этих независимо заданных partition histories, но для whole job требуется заранее добавить отдельные authored report tasks, а не назвать regression test готовым report benchmark.",
+      "independent_check_and_cost": "Проверять итоговый допустимый отчёт и решение по отдельно зафиксированной policy; отдельно deadline, coverage, quality, required jobs и permissions. Native test assertions покрывают только свой check. Считать настройку policy/bindings, получение фактов, recipe, run/maintenance и экспертный труд. Если configured native workflow целиком достаточен, новой системы не требуется.",
+      "overlap": [
+        "evidence/178-data-readiness-identity-sol.json#P178-REPORT-INPUT-READINESS",
+        "evidence/071-report-readiness-mechanism.json",
+        "evidence/173-original-goals-sol.json#REPORT-INPUT-READINESS"
+      ],
+      "license": "LICENSE не читался; условия redistribution excerpt не утверждаются. Никаких зависимостей не устанавливалось."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://vega.github.io/vega-lite/examples/interactive_layered_crossfilter.html",
+      "scope": "Official example JSON specification13–48."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/vega/vega-datasets/192178cf90a83fedccbab80c1f067c29cac6a697/data/flights-2k.json",
+      "scope": "Actual178495B JSON captured; structural inventory and first2 records, not all-record analytic inspection."
+    },
+    {
+      "url": "https://github.com/dagster-io/dagster/blob/939bd1ea940e326044090aa4f25b79962c9c3fd4/python_modules/dagster/dagster_tests/definitions_tests/freshness_checks_tests/test_time_partition_freshness.py",
+      "scope": "Connector lines1–345; raw retrieval for selected excerpt205–345; remaining file not substantively read."
+    },
+    {
+      "url": "https://dagster.io/docs/api/dagster/asset-checks",
+      "scope": "Official current API48–123; REUSE178 with live re-read."
+    }
+  ],
+  "discovery_only": [
+    "GitHub tree metadata for Dagster test path and commit; git ls-remote Vega HEAD.",
+    "Search queries for Dagster freshness test path; inaccessible initial docs.dagster.io/guides/build/assets/asset-checks/freshness-checks route."
+  ],
+  "execution": {
+    "domain_runtime": "NONE",
+    "performed": "Read-only retrieval, JSON structural inventory, excerpt capture and SHA256. No Vega render, Dagster execution, query/solver/model/API calls, installs or human trial.",
+    "benefit": "Не измерена; source availability не равно установленной системе или готовой независимой оценке."
+  },
+  "capture_manifest": [
+    {
+      "path": "experiments/190/exploration-readiness/flights-2k.json",
+      "source_url": "https://raw.githubusercontent.com/vega/vega-datasets/192178cf90a83fedccbab80c1f067c29cac6a697/data/flights-2k.json",
+      "scope": "Full small data file; only first2 records substantively inspected.",
+      "bytes": 178495,
+      "sha256": "41de5f0e4177ae3a7f41a58e7c69dfa83547a11f83adac0c812ed77a9cfeb5d3"
+    },
+    {
+      "path": "experiments/190/exploration-readiness/dagster-test-time-partition-lines205-345.txt",
+      "source_url": "https://github.com/dagster-io/dagster/blob/939bd1ea940e326044090aa4f25b79962c9c3fd4/python_modules/dagster/dagster_tests/definitions_tests/freshness_checks_tests/test_time_partition_freshness.py",
+      "scope": "Selected lines205–345, incomplete source file.",
+      "bytes": 4902,
+      "sha256": "8340596cd8d24442b86464f29836970f9580965327a0900adc245b034259bce6"
+    }
+  ]
+}

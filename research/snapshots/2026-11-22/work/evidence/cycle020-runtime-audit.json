@@ -1,0 +1,67 @@
+{
+  "at": "2026-11-22T00:18:15.239601+00:00",
+  "source": "independent inspection of raw C01/C02/C03 captures and static code reviewed previously",
+  "attempts": [
+    {
+      "case": "C01",
+      "attempt": "same_transaction",
+      "status": "EXECUTED",
+      "generation": [
+        "1/9",
+        "1/9"
+      ],
+      "reasons": [],
+      "dispatch_delta": 5
+    },
+    {
+      "case": "C02",
+      "attempt": "after_savepoint_rollback",
+      "status": "EXECUTED",
+      "generation": [
+        "3/9",
+        "3/9"
+      ],
+      "reasons": [],
+      "dispatch_delta": 5
+    },
+    {
+      "case": "C03",
+      "attempt": "old_after_COMMIT_reacquire",
+      "status": "REJECTED_NO_DISPATCH",
+      "generation": [
+        "5/9",
+        "5/10"
+      ],
+      "reasons": [
+        "transactionGeneration"
+      ],
+      "dispatch_delta": 0
+    },
+    {
+      "case": "C03",
+      "attempt": "fresh_new_token_recovery",
+      "status": "EXECUTED",
+      "generation": [
+        "5/10",
+        "5/10"
+      ],
+      "reasons": [],
+      "dispatch_delta": 5
+    }
+  ],
+  "admitted_bags_and_recorded_metadata_equal": 3,
+  "phase_recoveries": 15,
+  "input_harness_source_hashes_match": true,
+  "cleanup": {
+    "scratch_absent": true,
+    "port_connect_ex": 111,
+    "container_absent": true,
+    "original_git_clean": true
+  },
+  "raw_sha256": {
+    "C01.json": "6cbd20abf7a457996f6781553adc68ff9a2a533acfba17d29a76a414dc2ace9f",
+    "C02.json": "abfe61e6c7b21d30ec8e968a39b5e5b6ee7e23abe1ae7f55e0fc7a0b1b5f1d80",
+    "C03.json": "752cafc4451a9930febf1500a5d2f6b728250dea883c82cf3ef5a3220973ff1f"
+  },
+  "limits": "Finite serial three-case protocol; no data/key mutation, wrong-result witness, universal API safety, or UI integration claimed."
+}

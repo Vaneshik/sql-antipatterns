@@ -1,0 +1,104 @@
+{
+  "at": "2026-11-22T01:10:32.000527+00:00",
+  "status": "Bounded novelty challenge; broad claim negative; one narrow falsifiable hypothesis remains, not established novel",
+  "scope": "Development Solidus79 context only; no heldout SQL, benchmark/runtime, source/state modifications",
+  "local_basis": [
+    "evidence/cycle024-development-root-review.json",
+    "evidence/cycle024-schema-patch-callsite-review.json",
+    "evidence/cycle024-selected-schema-patch-data.json"
+  ],
+  "established_problem": "Rawbase schema admits missing-match NULL/orphan cases for removed INNER JOIN; author intended schema(base,true) requests semantic DAO patches, whose pinned LFS content could not be fetched. Abducing sufficient assumptions cannot establish they historically held.",
+  "primary_reads": [
+    {
+      "work": "WeTune",
+      "url": "https://ipads.se.sjtu.edu.cn/_media/publications/wetune_final.pdf",
+      "scope": "Previously read§4.2–4.3 Algorithm1; cachedtext338–370 reused; fresh pinned ConstraintEnumerator.java1080–1120,1250–1307",
+      "code_url": "https://github.com/WeTune/WeTune-code/blob/f99ee9ea0a1a4aa37d2a6f29f120fdaa92809bd4/superopt/src/main/java/wtune/superopt/constraint/ConstraintEnumerator.java#L1084",
+      "finding": "Already searches most-relaxed sufficient constraint sets; implementation has generalization EQ/NEQ caches and relaxation with timeout statuses. Generic minimal schema-assumption inference is occupied."
+    },
+    {
+      "work": "EquiTrace",
+      "url": "https://arxiv.org/html/2610.30100v1#S3",
+      "scope": "Previously read§§3.2–3.5 reused, explicit schema-sensitive sidecondition/replay example",
+      "finding": "Derivation carries schema facts, rejects replay after required uniqueness removed. Conditions/provenance/replay are not new by themselves; no historical truth inferred from a proof."
+    },
+    {
+      "work": "SQLWitness",
+      "url": "https://arxiv.org/html/2610.22442v1",
+      "scope": "Previously read§§2–4 plus pinned officialgenerator/heuristics API reused",
+      "finding": "Constraint-aware instance generation and actual DBMS refutation already available. A witness invalidates raw-schema equivalence but cannot uniquely identify the author missing invariant."
+    },
+    {
+      "work": "ConstrOpt",
+      "url": "https://arxiv.org/html/2205.02954v1",
+      "scope": "Fresh§4 opening/type taxonomy,§5.1–5.3,§6.3 Algorithm1/Table4",
+      "finding": "Extracts app-side NN/FK constraints; discusses upgrades, validation bypass/thirdparty assumptions, data checker and enumerate-test-verify. Table4 explicitly uses FK+Presence for join elimination. Official matching implementation repository not located; similarly named search result not assumed official."
+    },
+    {
+      "work": "Syntax-guided abduction",
+      "url": "https://homepage.divms.uiowa.edu/~ajreynol/ijcar20b.pdf",
+      "scope": "Fresh§3 definition1 and§4.1–4.2 physicalpages3–7, procedural candidate/cex/core/consistency mechanisms",
+      "finding": "Already restricts candidate grammar, uses counterexamples and unsat-core learning, checks consistency separately and synthesizes weaker solutions. General CEGIS abductive inference is established; quantified SQL applicability is not guaranteed."
+    },
+    {
+      "work": "cvc5 implementation API",
+      "url": "https://github.com/cvc5/cvc5/blob/cvc5-1.3.0/include/cvc5/cvc5.h",
+      "scope": "Fresh getAbduct/getAbduct(grammar)/getAbductNext API documentation exacttag excerpt saved",
+      "finding": "Provides consistent C entailing requested goal with A; grammar restriction and repeated syntactically different solutions. Does not guarantee minimum cardinality, all logical alternatives or historically true assumptions."
+    },
+    {
+      "work": "GenRewrite",
+      "url": "https://arxiv.org/html/2403.09060v1#S4.SS2",
+      "scope": "Fresh§4.2 semantic/syntax correction and§4.3 tester description",
+      "finding": "Counterexample-guided correction of SQL also prior work; inspectedv1 semantic examples are LLM reasoning and use separate tester. Not a formal assumption synthesizer."
+    }
+  ],
+  "negative_results": [
+    "Finding FK+NN required to remove an INNER JOIN is standard semantic optimization, explicitly ConstrOptTable4; Solidus79 alone does not support algorithmic novelty.",
+    "Enumerating minimal sufficient schema-assumption sets is directly WeTuneSearchRelaxed/MUS-abduction prior art.",
+    "Using counterexamples to prune missing-assumption candidates is general syntax-guided abduction; wrapping cvc5getAbduct is not a novel algorithm.",
+    "Reporting assumed versus enforced versus unknown provenance is valuable evidence hygiene but not established novel method.",
+    "Successful proof under invented FK/NN cannot reproduce unknown author patches or repair source provenance; never promote a hypothetical premise into catalog truth."
+  ],
+  "baseline_required": {
+    "B0": "Ordinary typed matched PK/FK + validated/enforced NN checker for removed inner join; retain DISTINCT and all filters/output contracts. Missing premises => reject/conditional diagnostic.",
+    "B1": "B0 plus known query-filter null-rejection/range reasoning, so localnonnull cases are not manufactured wins.",
+    "B2": "WeTune-style finite declared premise enumeration with independent nonvacuity and whole-pair verifier; this isolates candidate grammar/extraction contribution.",
+    "B3": "Hand-derived semijoin/query-containment obligation plus target-engine anti-join/EXCEPT ALL diagnostic, as cheaper strong reference. A generic full-pair instance check is not universal proof."
+  },
+  "hypotheses": [
+    {
+      "id": "H024-OUTPUT-CLASS-COVERAGE",
+      "status": "Research candidate only; no novelty established; likely overlap with containment/chase/conditional-dependency literature requiring deeper audit",
+      "question": "Can a bounded premise grammar derived from the changed output observation find materially weaker, checkable sufficient conditions than whole-column FK+NN, while avoiding merely restating query equivalence?",
+      "own_adaptation": "For retained DISTINCT output, infer existence of at least one successful removed-join witness per surviving output class, rather than demanding every contributing row has a nonnull FK match. Use counterexamples to select small provenance-bearing participation conditions from a frozen grammar; proof and any runtime-validation scope stay separate.",
+      "concrete_development_distinction": "A promotion with two linking rows, one nullable/orphan and one valid order match, can remain in both DISTINCT outputs. Global FK+NN fails on the bad row, while output-class participation may still suffice. With DISTINCT removed, multiplicity obligation changes and the same inferred condition must be rejected or strengthened.",
+      "formal_candidate": "For each promotion output p produced by kept joins/filters, existence of at least one kept-link witness implies existence of a kept-link witness that also matches removed orders. This is conditional existence over output classes; no assertion it holds on actual schema/data.",
+      "closest_work": "WeTune constraint enumeration; EquiTrace guarded lemmas; ConstrOpt app constraint extraction; standard semijoin containment/chase. Logical existence condition itself is established reasoning, not proposed new identity.",
+      "potential_delta": "SQL edit/observation-specific generation of a restricted, actionable premise vocabulary that reduces overstrong constraint requests and proof cost, with explicit actual/hypothetical provenance. Must demonstrate mechanism beyond existing grammar enumeration and manual containment template.",
+      "grammar_guard": "Forbid candidate G itself, complete query-result equality or opaque fresh predicates from admissible assumptions. Allow only independently checkable small participation/conditional dependency atoms with bounded size. Otherwise inference is tautological.",
+      "falsifiers": [
+        "Any admitted condition has a retained-DISTINCT output counterexample under declared types/NULL semantics.",
+        "Candidate accepts same condition after DISTINCT removal despite duplicate-sensitive mismatch.",
+        "All inferred conditions collapse to ordinaryFK+NN/localnonnull B0/B1 on tested bounded family.",
+        "B2 with same grammar or hand-derived B3 yields same conditions at no greater cost; then no algorithmic gain over known mechanism.",
+        "Evidence is solely one authoredSolidus-like pattern with hand-labeled winningcondition; no independent mechanism/coverage inference supported."
+      ],
+      "killing_check": "Before runtime expansion, write the minimal formal output-class lemma and compare its inference to a direct semijoin-containment template. If the whole mechanism is merely instantiating that template, downgrade to ordinary conditional diagnostic and stop novelty claim.",
+      "next_experiment_proposal_only": "Freeze small development-only matrix crossing DISTINCT on/off, one versus multiple links, NULL versus orphan versus valid orders, per-output valid alternative witness and projection collisions; freeze grammar and enumerate candidate conditions without case labels. Compare B0–B3 by safe accept/refusal, condition strength, candidate count and total analysis cost. Do not use heldout SQL or change schema to force a win.",
+      "remaining_provenance_obligation": "Even logically sufficient condition remains hypothetical until validated by actual catalog/query semantics or separately scoped maintained application invariant; instance checks cannot establish future universal truth."
+    }
+  ],
+  "recommendation": "Keep one narrow output-class-coverage question for a cheap theorem/template challenge. Do not start a broad constraint-inference subsystem or label Solidus79 diagnosis a new method. If strong baseline explains all behavior, record negative novelty result and use FK+NN checker for practical fix.",
+  "source_artifact_hashes": {
+    "evidence/cycle024-assumption-sources/cvc5-1.3.0-abduct-api-excerpt.txt": "72dd6745c099f0bcff51daaeb1a6df10b8c6e7564d58bd7eca5f0b4b8069583e",
+    "evidence/cycle024-assumption-sources/ConstraintEnumerator.java": "4de2acdcb7185065b915d9f86946ce58f71cda45b6b09c042ba2c3f831f808fc"
+  },
+  "limits": "No exhaustive novelty search, independent proof audit or competitor runs. Not finding a SQL-specific abduction tool in this search establishes no absence. GRewriter PDF fetch timed out and is not used for substantive claims.",
+  "strongest_baseline_revision": {
+    "baseline": "Exact NOT EXISTS anti-semijoin emptiness over projected output classes / projected query containment",
+    "consequence": "At the logical-condition level this already captures the proposed output-class coverage. Weaker-than-FK+NN observation is not a new identity or sufficient contribution.",
+    "negative_verdict": "No new algorithmic mechanism established by current scout. H024 is retained only as a cheap comparison question; if no concrete inference/cost/generalization delta against exact anti-semijoin baseline exists, retire it rather than expand scouting.",
+    "distinguishing_bar": "Only a demonstrable bounded improvement in actionable premise synthesis or verification cost over exact baseline plus known abduction would justify further research; no such evidence exists now."
+  }
+}

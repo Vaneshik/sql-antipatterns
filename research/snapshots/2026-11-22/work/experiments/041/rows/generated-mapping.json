@@ -1,0 +1,58 @@
+{
+  "pairs": {
+    "sql": "SELECT p1.city AS group_value, p1.id AS p1_rid, p2.id AS p2_rid FROM personnel AS p1 JOIN personnel AS p2 ON p1.city = p2.city AND p1.id < p2.id WHERE p1.city IS NOT DISTINCT FROM 'Paris' ORDER BY p1_rid, p2_rid",
+    "selected_group": "Paris",
+    "occurrences": [
+      {
+        "alias": "p1",
+        "table": "personnel",
+        "identity": "p1_rid",
+        "base_id": "id"
+      },
+      {
+        "alias": "p2",
+        "table": "personnel",
+        "identity": "p2_rid",
+        "base_id": "id"
+      }
+    ],
+    "group_expression": "p1.city",
+    "measure": "COUNT(*)",
+    "semantics": "one evidence row per joined input tuple; do not DISTINCT tuple identities or support sets",
+    "not_provided": [
+      "why-not",
+      "causal minimality",
+      "general SQL provenance",
+      "warning truth",
+      "business intent"
+    ]
+  },
+  "ordered-control": {
+    "sql": "SELECT p1.city AS group_value, p1.id AS p1_rid, p2.id AS p2_rid FROM personnel AS p1 JOIN personnel AS p2 ON p1.city = p2.city WHERE p1.city IS NOT DISTINCT FROM 'Paris' ORDER BY p1_rid, p2_rid",
+    "selected_group": "Paris",
+    "occurrences": [
+      {
+        "alias": "p1",
+        "table": "personnel",
+        "identity": "p1_rid",
+        "base_id": "id"
+      },
+      {
+        "alias": "p2",
+        "table": "personnel",
+        "identity": "p2_rid",
+        "base_id": "id"
+      }
+    ],
+    "group_expression": "p1.city",
+    "measure": "COUNT(*)",
+    "semantics": "one evidence row per joined input tuple; do not DISTINCT tuple identities or support sets",
+    "not_provided": [
+      "why-not",
+      "causal minimality",
+      "general SQL provenance",
+      "warning truth",
+      "business intent"
+    ]
+  }
+}

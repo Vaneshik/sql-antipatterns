@@ -1,0 +1,1961 @@
+{
+  "experiment" : "EXP-020-TRANSACTION-GENERATION-INVALIDATION",
+  "case" : "C02",
+  "events" : [ {
+    "sequence" : 0,
+    "utc" : "2026-11-22T00:17:16.518736420Z",
+    "monotonicNanos" : 387268492805875,
+    "actor" : "B",
+    "event" : "fixture_commit",
+    "details" : {
+      "no_key_or_data_changes_later" : true
+    }
+  }, {
+    "sequence" : 1,
+    "utc" : "2026-11-22T00:17:16.780532275Z",
+    "monotonicNanos" : 387268753081472,
+    "actor" : "A",
+    "event" : "initial_guard_acquired",
+    "details" : {
+      "valid" : true,
+      "context" : {
+        "autoCommit" : false,
+        "jdbcIsolation" : 2,
+        "readOnly" : false,
+        "session" : [ {
+          "backend_pid" : 1003674,
+          "database" : "postgres",
+          "isolation" : "read committed",
+          "search_path" : "pg_catalog",
+          "statement_timeout" : "15s",
+          "lock_timeout" : "3s",
+          "snapshot" : "755:755:"
+        } ]
+      },
+      "targetOID" : 16392,
+      "locks" : [ {
+        "pid" : 1003674,
+        "relation_oid" : 16392,
+        "mode" : "AccessShareLock",
+        "granted" : true,
+        "virtualtransaction" : "3/9"
+      } ]
+    }
+  }, {
+    "sequence" : 2,
+    "utc" : "2026-11-22T00:17:18.759056859Z",
+    "monotonicNanos" : 387270731602352,
+    "actor" : "A",
+    "event" : "initial_actual_analysis_and_token_issued",
+    "details" : {
+      "actualSQL" : "SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\";",
+      "objectIdentity" : 2040500590,
+      "token" : {
+        "issuanceNonce" : "c9e62543-e357-4094-b7f0-cf70619dc363",
+        "connectionScope" : "35bfd8ca-5bbe-4b2d-96e7-2050faec1216",
+        "holdingGeneration" : "3/9",
+        "backendPID" : 1003674,
+        "databaseOID" : 5,
+        "database" : "postgres",
+        "relationTuple" : [ "vkr020_c02", "items" ],
+        "relationOID" : 16392,
+        "originalSQLsha256" : "18fbfbf31a979427e74c0111a44d8bcc5b15fd6992f3893fef991d331ed3f92a",
+        "candidateSQLsha256" : "5706bec1ae2a4b7f3cfe1005280326b2c5305d113eefdc43eb7d3833802a1425",
+        "contextFingerprint" : "ad1475a9723a0035cb502a04bd620f398c33e7aeacfb59c1a15eed50fefddcc3",
+        "catalogFingerprint" : "adde7eb56afae35bb45a9863c725af47585675705e8b007ed592d4379cd4a550"
+      }
+    }
+  }, {
+    "sequence" : 3,
+    "utc" : "2026-11-22T00:17:18.792068034Z",
+    "monotonicNanos" : 387270764611514,
+    "actor" : "A",
+    "event" : "control_savepoint_rollback_complete",
+    "details" : {
+      "guard" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      }
+    }
+  }, {
+    "sequence" : 4,
+    "utc" : "2026-11-22T00:17:18.805057147Z",
+    "monotonicNanos" : 387270777601362,
+    "actor" : "A",
+    "event" : "after_savepoint_rollback_token_decision",
+    "details" : {
+      "sameObjectAsIssuedReference" : true,
+      "decision" : {
+        "status" : "ADMIT",
+        "checks" : {
+          "exactIssuedObjectOwner" : true,
+          "connectionScope" : true,
+          "transactionGeneration" : true,
+          "backendPID" : true,
+          "database" : true,
+          "originalSQLhash" : true,
+          "candidateSQLhash" : true,
+          "actualTupleAndLocalOID" : true,
+          "contextFingerprint" : true,
+          "catalogFingerprint" : true,
+          "currentEligibility" : true,
+          "currentGrantedLock" : true
+        },
+        "reasons" : [ ],
+        "old019StylePredicatePasses" : true,
+        "issuedHoldingGeneration" : "3/9",
+        "currentHoldingGeneration" : "3/9",
+        "legacyGuardEvidence" : {
+          "valid" : true,
+          "context" : {
+            "autoCommit" : false,
+            "jdbcIsolation" : 2,
+            "readOnly" : false,
+            "session" : [ {
+              "backend_pid" : 1003674,
+              "database" : "postgres",
+              "isolation" : "read committed",
+              "search_path" : "pg_catalog",
+              "statement_timeout" : "15s",
+              "lock_timeout" : "3s",
+              "snapshot" : "755:755:"
+            } ]
+          },
+          "targetOID" : 16392,
+          "locks" : [ {
+            "pid" : 1003674,
+            "relation_oid" : 16392,
+            "mode" : "AccessShareLock",
+            "granted" : true,
+            "virtualtransaction" : "3/9"
+          } ]
+        },
+        "currentContext" : {
+          "backend_pid" : 1003674,
+          "database" : "postgres",
+          "database_oid" : 5,
+          "current_user" : "vkr020",
+          "session_user" : "vkr020",
+          "search_path" : "pg_catalog",
+          "isolation" : "read committed",
+          "server_version" : "180006",
+          "autoCommit" : false,
+          "jdbcIsolation" : 2
+        },
+        "currentCatalogFingerprint" : "adde7eb56afae35bb45a9863c725af47585675705e8b007ed592d4379cd4a550",
+        "tokenObjectIdentity" : 2040500590
+      }
+    }
+  }, {
+    "sequence" : 5,
+    "utc" : "2026-11-22T00:17:18.821654498Z",
+    "monotonicNanos" : 387270794208228,
+    "actor" : "A",
+    "event" : "sql_dispatch",
+    "details" : {
+      "role" : "original",
+      "attempt" : "after_savepoint_rollback",
+      "phase" : "EXPLAIN",
+      "counters" : {
+        "original.EXPLAIN" : 1
+      }
+    }
+  }, {
+    "sequence" : 6,
+    "utc" : "2026-11-22T00:17:18.840481364Z",
+    "monotonicNanos" : 387270813038890,
+    "actor" : "A",
+    "event" : "sql_dispatch",
+    "details" : {
+      "role" : "original",
+      "attempt" : "after_savepoint_rollback",
+      "phase" : "SELECT",
+      "counters" : {
+        "original.EXPLAIN" : 1,
+        "original.SELECT" : 1
+      }
+    }
+  }, {
+    "sequence" : 7,
+    "utc" : "2026-11-22T00:17:18.863510401Z",
+    "monotonicNanos" : 387270836054818,
+    "actor" : "A",
+    "event" : "sql_dispatch",
+    "details" : {
+      "role" : "candidate",
+      "attempt" : "after_savepoint_rollback",
+      "phase" : "EXPLAIN",
+      "counters" : {
+        "original.EXPLAIN" : 1,
+        "original.SELECT" : 1,
+        "candidate.EXPLAIN" : 1
+      }
+    }
+  }, {
+    "sequence" : 8,
+    "utc" : "2026-11-22T00:17:18.879499678Z",
+    "monotonicNanos" : 387270852043967,
+    "actor" : "A",
+    "event" : "sql_dispatch",
+    "details" : {
+      "role" : "candidate",
+      "attempt" : "after_savepoint_rollback",
+      "phase" : "SELECT",
+      "counters" : {
+        "original.EXPLAIN" : 1,
+        "original.SELECT" : 1,
+        "candidate.EXPLAIN" : 1,
+        "candidate.SELECT" : 1
+      }
+    }
+  }, {
+    "sequence" : 9,
+    "utc" : "2026-11-22T00:17:18.897702662Z",
+    "monotonicNanos" : 387270870250775,
+    "actor" : "A",
+    "event" : "sql_dispatch",
+    "details" : {
+      "role" : "bagOracle",
+      "attempt" : "after_savepoint_rollback",
+      "phase" : "SELECT",
+      "counters" : {
+        "original.EXPLAIN" : 1,
+        "original.SELECT" : 1,
+        "candidate.EXPLAIN" : 1,
+        "candidate.SELECT" : 1,
+        "bagOracle.SELECT" : 1
+      }
+    }
+  }, {
+    "sequence" : 10,
+    "utc" : "2026-11-22T00:17:18.911836595Z",
+    "monotonicNanos" : 387270884384566,
+    "actor" : "A",
+    "event" : "final_outer_rollback",
+    "details" : {
+      "observerLocks" : [ ]
+    }
+  }, {
+    "sequence" : 11,
+    "utc" : "2026-11-22T00:17:18.915997058Z",
+    "monotonicNanos" : 387270888542471,
+    "actor" : "B",
+    "event" : "fixture_cleanup_commit",
+    "details" : {
+      "sql" : [ "DROP SCHEMA \"vkr020_c02\" CASCADE" ]
+    }
+  } ],
+  "issuances" : [ {
+    "label" : "initial",
+    "token" : {
+      "issuanceNonce" : "c9e62543-e357-4094-b7f0-cf70619dc363",
+      "connectionScope" : "35bfd8ca-5bbe-4b2d-96e7-2050faec1216",
+      "holdingGeneration" : "3/9",
+      "backendPID" : 1003674,
+      "databaseOID" : 5,
+      "database" : "postgres",
+      "relationTuple" : [ "vkr020_c02", "items" ],
+      "relationOID" : 16392,
+      "originalSQLsha256" : "18fbfbf31a979427e74c0111a44d8bcc5b15fd6992f3893fef991d331ed3f92a",
+      "candidateSQLsha256" : "5706bec1ae2a4b7f3cfe1005280326b2c5305d113eefdc43eb7d3833802a1425",
+      "contextFingerprint" : "ad1475a9723a0035cb502a04bd620f398c33e7aeacfb59c1a15eed50fefddcc3",
+      "catalogFingerprint" : "adde7eb56afae35bb45a9863c725af47585675705e8b007ed592d4379cd4a550"
+    },
+    "objectIdentity" : 2040500590,
+    "gate" : {
+      "guard" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "lifetimeGuardEnforced" : true,
+      "checks" : {
+        "originalNarrowQualifiedDistinct" : true,
+        "version18" : true,
+        "actualTupleMatches" : true,
+        "ordinaryPermanentNoInheritanceNoRLS" : true,
+        "oneBuiltinInt4IdNotnull" : true,
+        "validatedEnforcedLocalNotnull" : true,
+        "PK_present" : true,
+        "PK_validatedEnforcedImmediateLocal" : true,
+        "PK_indexEligible" : true,
+        "guardedTransactionContext" : true
+      },
+      "status" : "ADMIT",
+      "reasons" : [ ],
+      "syntax" : {
+        "canonicalAST" : "SELECT DISTINCT `id` AS `item_id`\nFROM `vkr020_c02`.`items`",
+        "safe" : true,
+        "distinct" : true,
+        "checks" : {
+          "plainSelect" : true,
+          "qualifiedExactTarget" : true,
+          "noOtherClauses" : true,
+          "rawIdAliasOnly" : true,
+          "onlyDistinctOrNoModifier" : true
+        }
+      },
+      "catalog" : {
+        "lookupName" : "\"vkr020_c02\".\"items\"",
+        "relation" : [ {
+          "oid" : 16392,
+          "schema" : "vkr020_c02",
+          "relation" : "items",
+          "relkind" : "r",
+          "relpersistence" : "p",
+          "relispartition" : false,
+          "relrowsecurity" : false,
+          "relforcerowsecurity" : false,
+          "inheritance" : false
+        } ],
+        "columns" : [ {
+          "attnum" : 1,
+          "attname" : "id",
+          "attnotnull" : true,
+          "type_oid" : 23,
+          "atttypmod" : -1,
+          "typname" : "int4",
+          "type_schema" : "pg_catalog",
+          "attgenerated" : "",
+          "attidentity" : ""
+        } ],
+        "notnull" : [ {
+          "oid" : 16395,
+          "conname" : "items_id_not_null",
+          "conkey" : "{1}",
+          "convalidated" : true,
+          "conenforced" : true,
+          "conislocal" : true,
+          "coninhcount" : 0,
+          "conparentid" : 0
+        } ],
+        "primaryKey" : [ {
+          "oid" : 16397,
+          "conname" : "vkr020_c02_pkey",
+          "conkey" : "{1}",
+          "convalidated" : true,
+          "conenforced" : true,
+          "condeferrable" : false,
+          "condeferred" : false,
+          "conislocal" : true,
+          "coninhcount" : 0,
+          "conparentid" : 0,
+          "conperiod" : false,
+          "conindid" : 16396,
+          "indisprimary" : true,
+          "indisunique" : true,
+          "indisvalid" : true,
+          "indisready" : true,
+          "indislive" : true,
+          "indimmediate" : true,
+          "indnkeyatts" : 1,
+          "indnatts" : 1,
+          "indkey" : "1",
+          "indcollation" : "0",
+          "indoption" : "0",
+          "full_index" : true,
+          "nonexpression" : true,
+          "amname" : "btree",
+          "opcname" : "int4_ops",
+          "opclass_schema" : "pg_catalog",
+          "opcintype" : 23,
+          "opcdefault" : true
+        } ]
+      }
+    },
+    "actualAnalysis" : {
+      "context" : {
+        "autoCommit" : false,
+        "jdbcIsolation" : 2,
+        "readOnly" : false,
+        "session" : [ {
+          "backend_pid" : 1003674,
+          "database" : "postgres",
+          "isolation" : "read committed",
+          "search_path" : "pg_catalog",
+          "statement_timeout" : "15s",
+          "lock_timeout" : "3s",
+          "snapshot" : "755:755:"
+        } ]
+      },
+      "loadedMetadata" : [ {
+        "schema" : "vkr020_c02",
+        "table" : "items",
+        "loaded" : true,
+        "fields" : [ {
+          "nullable" : false,
+          "name" : "id",
+          "type" : "INTEGER NOT NULL"
+        } ],
+        "keys" : [ [ 0 ] ]
+      } ],
+      "initialRules" : [ {
+        "ruleId" : "distinct-join",
+        "title" : "DISTINCT после JOIN",
+        "pattern" : "Aggregate → Project → [Filter] → Join",
+        "status" : "UNSUPPORTED",
+        "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+        "recommendation" : "",
+        "matchedNodeIds" : [ ]
+      }, {
+        "ruleId" : "redundant-distinct",
+        "title" : "Избыточный DISTINCT / GROUP BY",
+        "pattern" : "Aggregate → уникальный вход",
+        "status" : "FOUND",
+        "explanation" : "Вход уже уникален по выводимым колонкам. Повторное устранение дубликатов ничего не меняет.",
+        "recommendation" : "Удалите избыточный DISTINCT или GROUP BY без агрегатных функций.",
+        "matchedNodeIds" : [ 8, 7 ]
+      } ],
+      "initialProperties" : [ {
+        "kind" : "distinct",
+        "nodeId" : 8,
+        "scopeId" : 8,
+        "status" : "PROVED",
+        "reason" : "",
+        "obligations" : 1,
+        "representation" : "enumeration",
+        "elapsedMillis" : 11.548547
+      } ],
+      "initialPlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(item_id=[$0])\n    LogicalTableScan(table=[[vkr020_c02, items]])\n",
+      "initialTree" : {
+        "id" : 8,
+        "type" : "LogicalAggregate",
+        "attributes" : {
+          "group" : "{0}"
+        },
+        "fields" : [ "item_id: INTEGER NOT NULL" ],
+        "inputs" : [ {
+          "id" : 7,
+          "type" : "LogicalProject",
+          "attributes" : {
+            "item_id" : "$0"
+          },
+          "fields" : [ "item_id: INTEGER NOT NULL" ],
+          "inputs" : [ {
+            "id" : 6,
+            "type" : "LogicalTableScan",
+            "attributes" : {
+              "table" : "[vkr020_c02, items]"
+            },
+            "fields" : [ "id: INTEGER NOT NULL" ],
+            "inputs" : [ ],
+            "subqueries" : [ ]
+          } ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      },
+      "finalRules" : [ {
+        "ruleId" : "distinct-join",
+        "title" : "DISTINCT после JOIN",
+        "pattern" : "Aggregate → Project → [Filter] → Join",
+        "status" : "NOT_FOUND",
+        "explanation" : "",
+        "recommendation" : "",
+        "matchedNodeIds" : [ ]
+      } ],
+      "finalProperties" : [ ],
+      "finalPlan" : "LogicalProject(item_id=[$0])\n  LogicalTableScan(table=[[vkr020_c02, items]])\n",
+      "changed" : true,
+      "actualEmittedSQL" : "SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\";"
+    },
+    "stableContext" : {
+      "backend_pid" : 1003674,
+      "database" : "postgres",
+      "database_oid" : 5,
+      "current_user" : "vkr020",
+      "session_user" : "vkr020",
+      "search_path" : "pg_catalog",
+      "isolation" : "read committed",
+      "server_version" : "180006",
+      "autoCommit" : false,
+      "jdbcIsolation" : 2
+    },
+    "guardAtIssue" : {
+      "valid" : true,
+      "context" : {
+        "autoCommit" : false,
+        "jdbcIsolation" : 2,
+        "readOnly" : false,
+        "session" : [ {
+          "backend_pid" : 1003674,
+          "database" : "postgres",
+          "isolation" : "read committed",
+          "search_path" : "pg_catalog",
+          "statement_timeout" : "15s",
+          "lock_timeout" : "3s",
+          "snapshot" : "755:755:"
+        } ]
+      },
+      "targetOID" : 16392,
+      "locks" : [ {
+        "pid" : 1003674,
+        "relation_oid" : 16392,
+        "mode" : "AccessShareLock",
+        "granted" : true,
+        "virtualtransaction" : "3/9"
+      } ]
+    },
+    "actualSQL" : "SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\";"
+  } ],
+  "attempts" : [ {
+    "label" : "after_savepoint_rollback",
+    "token" : {
+      "issuanceNonce" : "c9e62543-e357-4094-b7f0-cf70619dc363",
+      "connectionScope" : "35bfd8ca-5bbe-4b2d-96e7-2050faec1216",
+      "holdingGeneration" : "3/9",
+      "backendPID" : 1003674,
+      "databaseOID" : 5,
+      "database" : "postgres",
+      "relationTuple" : [ "vkr020_c02", "items" ],
+      "relationOID" : 16392,
+      "originalSQLsha256" : "18fbfbf31a979427e74c0111a44d8bcc5b15fd6992f3893fef991d331ed3f92a",
+      "candidateSQLsha256" : "5706bec1ae2a4b7f3cfe1005280326b2c5305d113eefdc43eb7d3833802a1425",
+      "contextFingerprint" : "ad1475a9723a0035cb502a04bd620f398c33e7aeacfb59c1a15eed50fefddcc3",
+      "catalogFingerprint" : "adde7eb56afae35bb45a9863c725af47585675705e8b007ed592d4379cd4a550"
+    },
+    "sameObjectAsIssuedReference" : true,
+    "objectIdentity" : 2040500590,
+    "countersBefore" : { },
+    "dispatchCountBefore" : 0,
+    "decision" : {
+      "status" : "ADMIT",
+      "checks" : {
+        "exactIssuedObjectOwner" : true,
+        "connectionScope" : true,
+        "transactionGeneration" : true,
+        "backendPID" : true,
+        "database" : true,
+        "originalSQLhash" : true,
+        "candidateSQLhash" : true,
+        "actualTupleAndLocalOID" : true,
+        "contextFingerprint" : true,
+        "catalogFingerprint" : true,
+        "currentEligibility" : true,
+        "currentGrantedLock" : true
+      },
+      "reasons" : [ ],
+      "old019StylePredicatePasses" : true,
+      "issuedHoldingGeneration" : "3/9",
+      "currentHoldingGeneration" : "3/9",
+      "legacyGuardEvidence" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "currentContext" : {
+        "backend_pid" : 1003674,
+        "database" : "postgres",
+        "database_oid" : 5,
+        "current_user" : "vkr020",
+        "session_user" : "vkr020",
+        "search_path" : "pg_catalog",
+        "isolation" : "read committed",
+        "server_version" : "180006",
+        "autoCommit" : false,
+        "jdbcIsolation" : 2
+      },
+      "currentCatalogFingerprint" : "adde7eb56afae35bb45a9863c725af47585675705e8b007ed592d4379cd4a550",
+      "tokenObjectIdentity" : 2040500590
+    },
+    "catalogBefore" : {
+      "lookupName" : "\"vkr020_c02\".\"items\"",
+      "relation" : [ {
+        "oid" : 16392,
+        "schema" : "vkr020_c02",
+        "relation" : "items",
+        "relkind" : "r",
+        "relpersistence" : "p",
+        "relispartition" : false,
+        "relrowsecurity" : false,
+        "relforcerowsecurity" : false,
+        "inheritance" : false
+      } ],
+      "columns" : [ {
+        "attnum" : 1,
+        "attname" : "id",
+        "attnotnull" : true,
+        "type_oid" : 23,
+        "atttypmod" : -1,
+        "typname" : "int4",
+        "type_schema" : "pg_catalog",
+        "attgenerated" : "",
+        "attidentity" : ""
+      } ],
+      "notnull" : [ {
+        "oid" : 16395,
+        "conname" : "items_id_not_null",
+        "conkey" : "{1}",
+        "convalidated" : true,
+        "conenforced" : true,
+        "conislocal" : true,
+        "coninhcount" : 0,
+        "conparentid" : 0
+      } ],
+      "primaryKey" : [ {
+        "oid" : 16397,
+        "conname" : "vkr020_c02_pkey",
+        "conkey" : "{1}",
+        "convalidated" : true,
+        "conenforced" : true,
+        "condeferrable" : false,
+        "condeferred" : false,
+        "conislocal" : true,
+        "coninhcount" : 0,
+        "conparentid" : 0,
+        "conperiod" : false,
+        "conindid" : 16396,
+        "indisprimary" : true,
+        "indisunique" : true,
+        "indisvalid" : true,
+        "indisready" : true,
+        "indislive" : true,
+        "indimmediate" : true,
+        "indnkeyatts" : 1,
+        "indnatts" : 1,
+        "indkey" : "1",
+        "indcollation" : "0",
+        "indoption" : "0",
+        "full_index" : true,
+        "nonexpression" : true,
+        "amname" : "btree",
+        "opcname" : "int4_ops",
+        "opclass_schema" : "pg_catalog",
+        "opcintype" : 23,
+        "opcdefault" : true
+      } ]
+    },
+    "original" : {
+      "plainExplain" : {
+        "sql" : "SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\"",
+        "observedPhase" : "plain_explain_parse_or_plan",
+        "guardBefore" : {
+          "valid" : true,
+          "context" : {
+            "autoCommit" : false,
+            "jdbcIsolation" : 2,
+            "readOnly" : false,
+            "session" : [ {
+              "backend_pid" : 1003674,
+              "database" : "postgres",
+              "isolation" : "read committed",
+              "search_path" : "pg_catalog",
+              "statement_timeout" : "15s",
+              "lock_timeout" : "3s",
+              "snapshot" : "755:755:"
+            } ]
+          },
+          "targetOID" : 16392,
+          "locks" : [ {
+            "pid" : 1003674,
+            "relation_oid" : 16392,
+            "mode" : "AccessShareLock",
+            "granted" : true,
+            "virtualtransaction" : "3/9"
+          } ]
+        },
+        "plan" : [ {
+          "Plan" : {
+            "Node Type" : "Aggregate",
+            "Strategy" : "Hashed",
+            "Partial Mode" : "Simple",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Startup Cost" : 41.88,
+            "Total Cost" : 67.38,
+            "Plan Rows" : 2550,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "id" ],
+            "Group Key" : [ "items.id" ],
+            "Planned Partitions" : 0,
+            "Plans" : [ {
+              "Node Type" : "Seq Scan",
+              "Parent Relationship" : "Outer",
+              "Parallel Aware" : false,
+              "Async Capable" : false,
+              "Relation Name" : "items",
+              "Schema" : "vkr020_c02",
+              "Alias" : "items",
+              "Startup Cost" : 0.0,
+              "Total Cost" : 35.5,
+              "Plan Rows" : 2550,
+              "Plan Width" : 4,
+              "Disabled" : false,
+              "Output" : [ "id" ]
+            } ]
+          }
+        } ],
+        "status" : "success",
+        "sqlstate" : "00000",
+        "savepointRestored" : true,
+        "guardAfterRollback" : {
+          "valid" : true,
+          "context" : {
+            "autoCommit" : false,
+            "jdbcIsolation" : 2,
+            "readOnly" : false,
+            "session" : [ {
+              "backend_pid" : 1003674,
+              "database" : "postgres",
+              "isolation" : "read committed",
+              "search_path" : "pg_catalog",
+              "statement_timeout" : "15s",
+              "lock_timeout" : "3s",
+              "snapshot" : "755:755:"
+            } ]
+          },
+          "targetOID" : 16392,
+          "locks" : [ {
+            "pid" : 1003674,
+            "relation_oid" : 16392,
+            "mode" : "AccessShareLock",
+            "granted" : true,
+            "virtualtransaction" : "3/9"
+          } ]
+        },
+        "connectionAliveAfterRestore" : [ {
+          "alive" : 1
+        } ]
+      },
+      "actualExecution" : {
+        "sql" : "SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\"",
+        "observedPhase" : "select_execute_or_fetch",
+        "guardBefore" : {
+          "valid" : true,
+          "context" : {
+            "autoCommit" : false,
+            "jdbcIsolation" : 2,
+            "readOnly" : false,
+            "session" : [ {
+              "backend_pid" : 1003674,
+              "database" : "postgres",
+              "isolation" : "read committed",
+              "search_path" : "pg_catalog",
+              "statement_timeout" : "15s",
+              "lock_timeout" : "3s",
+              "snapshot" : "755:755:"
+            } ]
+          },
+          "targetOID" : 16392,
+          "locks" : [ {
+            "pid" : 1003674,
+            "relation_oid" : 16392,
+            "mode" : "AccessShareLock",
+            "granted" : true,
+            "virtualtransaction" : "3/9"
+          } ]
+        },
+        "result" : {
+          "rowCount" : 2,
+          "rows" : [ [ 2 ], [ 1 ] ],
+          "nullCountsByColumn" : [ 0 ],
+          "metadata" : [ {
+            "label" : "item_id",
+            "jdbcType" : 4,
+            "typeName" : "int4",
+            "precision" : 10,
+            "scale" : 0,
+            "nullable" : 0
+          } ]
+        },
+        "status" : "success",
+        "sqlstate" : "00000",
+        "savepointRestored" : true,
+        "guardAfterRollback" : {
+          "valid" : true,
+          "context" : {
+            "autoCommit" : false,
+            "jdbcIsolation" : 2,
+            "readOnly" : false,
+            "session" : [ {
+              "backend_pid" : 1003674,
+              "database" : "postgres",
+              "isolation" : "read committed",
+              "search_path" : "pg_catalog",
+              "statement_timeout" : "15s",
+              "lock_timeout" : "3s",
+              "snapshot" : "755:755:"
+            } ]
+          },
+          "targetOID" : 16392,
+          "locks" : [ {
+            "pid" : 1003674,
+            "relation_oid" : 16392,
+            "mode" : "AccessShareLock",
+            "granted" : true,
+            "virtualtransaction" : "3/9"
+          } ]
+        },
+        "connectionAliveAfterRestore" : [ {
+          "alive" : 1
+        } ]
+      }
+    },
+    "candidate" : {
+      "plainExplain" : {
+        "sql" : "SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\";",
+        "observedPhase" : "plain_explain_parse_or_plan",
+        "guardBefore" : {
+          "valid" : true,
+          "context" : {
+            "autoCommit" : false,
+            "jdbcIsolation" : 2,
+            "readOnly" : false,
+            "session" : [ {
+              "backend_pid" : 1003674,
+              "database" : "postgres",
+              "isolation" : "read committed",
+              "search_path" : "pg_catalog",
+              "statement_timeout" : "15s",
+              "lock_timeout" : "3s",
+              "snapshot" : "755:755:"
+            } ]
+          },
+          "targetOID" : 16392,
+          "locks" : [ {
+            "pid" : 1003674,
+            "relation_oid" : 16392,
+            "mode" : "AccessShareLock",
+            "granted" : true,
+            "virtualtransaction" : "3/9"
+          } ]
+        },
+        "plan" : [ {
+          "Plan" : {
+            "Node Type" : "Seq Scan",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Relation Name" : "items",
+            "Schema" : "vkr020_c02",
+            "Alias" : "items",
+            "Startup Cost" : 0.0,
+            "Total Cost" : 35.5,
+            "Plan Rows" : 2550,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "id" ]
+          }
+        } ],
+        "status" : "success",
+        "sqlstate" : "00000",
+        "savepointRestored" : true,
+        "guardAfterRollback" : {
+          "valid" : true,
+          "context" : {
+            "autoCommit" : false,
+            "jdbcIsolation" : 2,
+            "readOnly" : false,
+            "session" : [ {
+              "backend_pid" : 1003674,
+              "database" : "postgres",
+              "isolation" : "read committed",
+              "search_path" : "pg_catalog",
+              "statement_timeout" : "15s",
+              "lock_timeout" : "3s",
+              "snapshot" : "755:755:"
+            } ]
+          },
+          "targetOID" : 16392,
+          "locks" : [ {
+            "pid" : 1003674,
+            "relation_oid" : 16392,
+            "mode" : "AccessShareLock",
+            "granted" : true,
+            "virtualtransaction" : "3/9"
+          } ]
+        },
+        "connectionAliveAfterRestore" : [ {
+          "alive" : 1
+        } ]
+      },
+      "actualExecution" : {
+        "sql" : "SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\";",
+        "observedPhase" : "select_execute_or_fetch",
+        "guardBefore" : {
+          "valid" : true,
+          "context" : {
+            "autoCommit" : false,
+            "jdbcIsolation" : 2,
+            "readOnly" : false,
+            "session" : [ {
+              "backend_pid" : 1003674,
+              "database" : "postgres",
+              "isolation" : "read committed",
+              "search_path" : "pg_catalog",
+              "statement_timeout" : "15s",
+              "lock_timeout" : "3s",
+              "snapshot" : "755:755:"
+            } ]
+          },
+          "targetOID" : 16392,
+          "locks" : [ {
+            "pid" : 1003674,
+            "relation_oid" : 16392,
+            "mode" : "AccessShareLock",
+            "granted" : true,
+            "virtualtransaction" : "3/9"
+          } ]
+        },
+        "result" : {
+          "rowCount" : 2,
+          "rows" : [ [ 1 ], [ 2 ] ],
+          "nullCountsByColumn" : [ 0 ],
+          "metadata" : [ {
+            "label" : "item_id",
+            "jdbcType" : 4,
+            "typeName" : "int4",
+            "precision" : 10,
+            "scale" : 0,
+            "nullable" : 0
+          } ]
+        },
+        "status" : "success",
+        "sqlstate" : "00000",
+        "savepointRestored" : true,
+        "guardAfterRollback" : {
+          "valid" : true,
+          "context" : {
+            "autoCommit" : false,
+            "jdbcIsolation" : 2,
+            "readOnly" : false,
+            "session" : [ {
+              "backend_pid" : 1003674,
+              "database" : "postgres",
+              "isolation" : "read committed",
+              "search_path" : "pg_catalog",
+              "statement_timeout" : "15s",
+              "lock_timeout" : "3s",
+              "snapshot" : "755:755:"
+            } ]
+          },
+          "targetOID" : 16392,
+          "locks" : [ {
+            "pid" : 1003674,
+            "relation_oid" : 16392,
+            "mode" : "AccessShareLock",
+            "granted" : true,
+            "virtualtransaction" : "3/9"
+          } ]
+        },
+        "connectionAliveAfterRestore" : [ {
+          "alive" : 1
+        } ]
+      }
+    },
+    "bagOracle" : {
+      "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\") EXCEPT ALL (SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\")) UNION ALL ((SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\") EXCEPT ALL (SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\"))) difference",
+      "observedPhase" : "select_execute_or_fetch",
+      "guardBefore" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "result" : {
+        "rowCount" : 1,
+        "rows" : [ [ 0 ] ],
+        "nullCountsByColumn" : [ 0 ],
+        "metadata" : [ {
+          "label" : "differences",
+          "jdbcType" : -5,
+          "typeName" : "int8",
+          "precision" : 19,
+          "scale" : 0,
+          "nullable" : 2
+        } ]
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "guardAfterRollback" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "catalogAfter" : {
+      "lookupName" : "\"vkr020_c02\".\"items\"",
+      "relation" : [ {
+        "oid" : 16392,
+        "schema" : "vkr020_c02",
+        "relation" : "items",
+        "relkind" : "r",
+        "relpersistence" : "p",
+        "relispartition" : false,
+        "relrowsecurity" : false,
+        "relforcerowsecurity" : false,
+        "inheritance" : false
+      } ],
+      "columns" : [ {
+        "attnum" : 1,
+        "attname" : "id",
+        "attnotnull" : true,
+        "type_oid" : 23,
+        "atttypmod" : -1,
+        "typname" : "int4",
+        "type_schema" : "pg_catalog",
+        "attgenerated" : "",
+        "attidentity" : ""
+      } ],
+      "notnull" : [ {
+        "oid" : 16395,
+        "conname" : "items_id_not_null",
+        "conkey" : "{1}",
+        "convalidated" : true,
+        "conenforced" : true,
+        "conislocal" : true,
+        "coninhcount" : 0,
+        "conparentid" : 0
+      } ],
+      "primaryKey" : [ {
+        "oid" : 16397,
+        "conname" : "vkr020_c02_pkey",
+        "conkey" : "{1}",
+        "convalidated" : true,
+        "conenforced" : true,
+        "condeferrable" : false,
+        "condeferred" : false,
+        "conislocal" : true,
+        "coninhcount" : 0,
+        "conparentid" : 0,
+        "conperiod" : false,
+        "conindid" : 16396,
+        "indisprimary" : true,
+        "indisunique" : true,
+        "indisvalid" : true,
+        "indisready" : true,
+        "indislive" : true,
+        "indimmediate" : true,
+        "indnkeyatts" : 1,
+        "indnatts" : 1,
+        "indkey" : "1",
+        "indcollation" : "0",
+        "indoption" : "0",
+        "full_index" : true,
+        "nonexpression" : true,
+        "amname" : "btree",
+        "opcname" : "int4_ops",
+        "opclass_schema" : "pg_catalog",
+        "opcintype" : 23,
+        "opcdefault" : true
+      } ]
+    },
+    "status" : "EXECUTED",
+    "countersAfter" : {
+      "original.EXPLAIN" : 1,
+      "original.SELECT" : 1,
+      "candidate.EXPLAIN" : 1,
+      "candidate.SELECT" : 1,
+      "bagOracle.SELECT" : 1
+    },
+    "dispatchCountAfter" : 5
+  } ],
+  "dispatches" : [ {
+    "attempt" : "after_savepoint_rollback",
+    "role" : "original",
+    "phase" : "EXPLAIN",
+    "sql" : "SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\"",
+    "tokenDecision" : {
+      "status" : "ADMIT",
+      "checks" : {
+        "exactIssuedObjectOwner" : true,
+        "connectionScope" : true,
+        "transactionGeneration" : true,
+        "backendPID" : true,
+        "database" : true,
+        "originalSQLhash" : true,
+        "candidateSQLhash" : true,
+        "actualTupleAndLocalOID" : true,
+        "contextFingerprint" : true,
+        "catalogFingerprint" : true,
+        "currentEligibility" : true,
+        "currentGrantedLock" : true
+      },
+      "reasons" : [ ],
+      "old019StylePredicatePasses" : true,
+      "issuedHoldingGeneration" : "3/9",
+      "currentHoldingGeneration" : "3/9",
+      "legacyGuardEvidence" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "currentContext" : {
+        "backend_pid" : 1003674,
+        "database" : "postgres",
+        "database_oid" : 5,
+        "current_user" : "vkr020",
+        "session_user" : "vkr020",
+        "search_path" : "pg_catalog",
+        "isolation" : "read committed",
+        "server_version" : "180006",
+        "autoCommit" : false,
+        "jdbcIsolation" : 2
+      },
+      "currentCatalogFingerprint" : "adde7eb56afae35bb45a9863c725af47585675705e8b007ed592d4379cd4a550",
+      "tokenObjectIdentity" : 2040500590
+    },
+    "counterSnapshot" : {
+      "original.EXPLAIN" : 1
+    },
+    "phaseResult" : {
+      "sql" : "SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\"",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "guardBefore" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Aggregate",
+          "Strategy" : "Hashed",
+          "Partial Mode" : "Simple",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Startup Cost" : 41.88,
+          "Total Cost" : 67.38,
+          "Plan Rows" : 2550,
+          "Plan Width" : 4,
+          "Disabled" : false,
+          "Output" : [ "id" ],
+          "Group Key" : [ "items.id" ],
+          "Planned Partitions" : 0,
+          "Plans" : [ {
+            "Node Type" : "Seq Scan",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Relation Name" : "items",
+            "Schema" : "vkr020_c02",
+            "Alias" : "items",
+            "Startup Cost" : 0.0,
+            "Total Cost" : 35.5,
+            "Plan Rows" : 2550,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "id" ]
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "guardAfterRollback" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  }, {
+    "attempt" : "after_savepoint_rollback",
+    "role" : "original",
+    "phase" : "SELECT",
+    "sql" : "SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\"",
+    "tokenDecision" : {
+      "status" : "ADMIT",
+      "checks" : {
+        "exactIssuedObjectOwner" : true,
+        "connectionScope" : true,
+        "transactionGeneration" : true,
+        "backendPID" : true,
+        "database" : true,
+        "originalSQLhash" : true,
+        "candidateSQLhash" : true,
+        "actualTupleAndLocalOID" : true,
+        "contextFingerprint" : true,
+        "catalogFingerprint" : true,
+        "currentEligibility" : true,
+        "currentGrantedLock" : true
+      },
+      "reasons" : [ ],
+      "old019StylePredicatePasses" : true,
+      "issuedHoldingGeneration" : "3/9",
+      "currentHoldingGeneration" : "3/9",
+      "legacyGuardEvidence" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "currentContext" : {
+        "backend_pid" : 1003674,
+        "database" : "postgres",
+        "database_oid" : 5,
+        "current_user" : "vkr020",
+        "session_user" : "vkr020",
+        "search_path" : "pg_catalog",
+        "isolation" : "read committed",
+        "server_version" : "180006",
+        "autoCommit" : false,
+        "jdbcIsolation" : 2
+      },
+      "currentCatalogFingerprint" : "adde7eb56afae35bb45a9863c725af47585675705e8b007ed592d4379cd4a550",
+      "tokenObjectIdentity" : 2040500590
+    },
+    "counterSnapshot" : {
+      "original.EXPLAIN" : 1,
+      "original.SELECT" : 1
+    },
+    "phaseResult" : {
+      "sql" : "SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\"",
+      "observedPhase" : "select_execute_or_fetch",
+      "guardBefore" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "result" : {
+        "rowCount" : 2,
+        "rows" : [ [ 2 ], [ 1 ] ],
+        "nullCountsByColumn" : [ 0 ],
+        "metadata" : [ {
+          "label" : "item_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        } ]
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "guardAfterRollback" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  }, {
+    "attempt" : "after_savepoint_rollback",
+    "role" : "candidate",
+    "phase" : "EXPLAIN",
+    "sql" : "SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\";",
+    "tokenDecision" : {
+      "status" : "ADMIT",
+      "checks" : {
+        "exactIssuedObjectOwner" : true,
+        "connectionScope" : true,
+        "transactionGeneration" : true,
+        "backendPID" : true,
+        "database" : true,
+        "originalSQLhash" : true,
+        "candidateSQLhash" : true,
+        "actualTupleAndLocalOID" : true,
+        "contextFingerprint" : true,
+        "catalogFingerprint" : true,
+        "currentEligibility" : true,
+        "currentGrantedLock" : true
+      },
+      "reasons" : [ ],
+      "old019StylePredicatePasses" : true,
+      "issuedHoldingGeneration" : "3/9",
+      "currentHoldingGeneration" : "3/9",
+      "legacyGuardEvidence" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "currentContext" : {
+        "backend_pid" : 1003674,
+        "database" : "postgres",
+        "database_oid" : 5,
+        "current_user" : "vkr020",
+        "session_user" : "vkr020",
+        "search_path" : "pg_catalog",
+        "isolation" : "read committed",
+        "server_version" : "180006",
+        "autoCommit" : false,
+        "jdbcIsolation" : 2
+      },
+      "currentCatalogFingerprint" : "adde7eb56afae35bb45a9863c725af47585675705e8b007ed592d4379cd4a550",
+      "tokenObjectIdentity" : 2040500590
+    },
+    "counterSnapshot" : {
+      "original.EXPLAIN" : 1,
+      "original.SELECT" : 1,
+      "candidate.EXPLAIN" : 1
+    },
+    "phaseResult" : {
+      "sql" : "SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\";",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "guardBefore" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Seq Scan",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Relation Name" : "items",
+          "Schema" : "vkr020_c02",
+          "Alias" : "items",
+          "Startup Cost" : 0.0,
+          "Total Cost" : 35.5,
+          "Plan Rows" : 2550,
+          "Plan Width" : 4,
+          "Disabled" : false,
+          "Output" : [ "id" ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "guardAfterRollback" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  }, {
+    "attempt" : "after_savepoint_rollback",
+    "role" : "candidate",
+    "phase" : "SELECT",
+    "sql" : "SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\";",
+    "tokenDecision" : {
+      "status" : "ADMIT",
+      "checks" : {
+        "exactIssuedObjectOwner" : true,
+        "connectionScope" : true,
+        "transactionGeneration" : true,
+        "backendPID" : true,
+        "database" : true,
+        "originalSQLhash" : true,
+        "candidateSQLhash" : true,
+        "actualTupleAndLocalOID" : true,
+        "contextFingerprint" : true,
+        "catalogFingerprint" : true,
+        "currentEligibility" : true,
+        "currentGrantedLock" : true
+      },
+      "reasons" : [ ],
+      "old019StylePredicatePasses" : true,
+      "issuedHoldingGeneration" : "3/9",
+      "currentHoldingGeneration" : "3/9",
+      "legacyGuardEvidence" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "currentContext" : {
+        "backend_pid" : 1003674,
+        "database" : "postgres",
+        "database_oid" : 5,
+        "current_user" : "vkr020",
+        "session_user" : "vkr020",
+        "search_path" : "pg_catalog",
+        "isolation" : "read committed",
+        "server_version" : "180006",
+        "autoCommit" : false,
+        "jdbcIsolation" : 2
+      },
+      "currentCatalogFingerprint" : "adde7eb56afae35bb45a9863c725af47585675705e8b007ed592d4379cd4a550",
+      "tokenObjectIdentity" : 2040500590
+    },
+    "counterSnapshot" : {
+      "original.EXPLAIN" : 1,
+      "original.SELECT" : 1,
+      "candidate.EXPLAIN" : 1,
+      "candidate.SELECT" : 1
+    },
+    "phaseResult" : {
+      "sql" : "SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\";",
+      "observedPhase" : "select_execute_or_fetch",
+      "guardBefore" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "result" : {
+        "rowCount" : 2,
+        "rows" : [ [ 1 ], [ 2 ] ],
+        "nullCountsByColumn" : [ 0 ],
+        "metadata" : [ {
+          "label" : "item_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        } ]
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "guardAfterRollback" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  }, {
+    "attempt" : "after_savepoint_rollback",
+    "role" : "bagOracle",
+    "phase" : "SELECT",
+    "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\") EXCEPT ALL (SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\")) UNION ALL ((SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\") EXCEPT ALL (SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\"))) difference",
+    "tokenDecision" : {
+      "status" : "ADMIT",
+      "checks" : {
+        "exactIssuedObjectOwner" : true,
+        "connectionScope" : true,
+        "transactionGeneration" : true,
+        "backendPID" : true,
+        "database" : true,
+        "originalSQLhash" : true,
+        "candidateSQLhash" : true,
+        "actualTupleAndLocalOID" : true,
+        "contextFingerprint" : true,
+        "catalogFingerprint" : true,
+        "currentEligibility" : true,
+        "currentGrantedLock" : true
+      },
+      "reasons" : [ ],
+      "old019StylePredicatePasses" : true,
+      "issuedHoldingGeneration" : "3/9",
+      "currentHoldingGeneration" : "3/9",
+      "legacyGuardEvidence" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "currentContext" : {
+        "backend_pid" : 1003674,
+        "database" : "postgres",
+        "database_oid" : 5,
+        "current_user" : "vkr020",
+        "session_user" : "vkr020",
+        "search_path" : "pg_catalog",
+        "isolation" : "read committed",
+        "server_version" : "180006",
+        "autoCommit" : false,
+        "jdbcIsolation" : 2
+      },
+      "currentCatalogFingerprint" : "adde7eb56afae35bb45a9863c725af47585675705e8b007ed592d4379cd4a550",
+      "tokenObjectIdentity" : 2040500590
+    },
+    "counterSnapshot" : {
+      "original.EXPLAIN" : 1,
+      "original.SELECT" : 1,
+      "candidate.EXPLAIN" : 1,
+      "candidate.SELECT" : 1,
+      "bagOracle.SELECT" : 1
+    },
+    "phaseResult" : {
+      "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\") EXCEPT ALL (SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\")) UNION ALL ((SELECT id AS item_id\nFROM \"vkr020_c02\".\"items\") EXCEPT ALL (SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\"))) difference",
+      "observedPhase" : "select_execute_or_fetch",
+      "guardBefore" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "result" : {
+        "rowCount" : 1,
+        "rows" : [ [ 0 ] ],
+        "nullCountsByColumn" : [ 0 ],
+        "metadata" : [ {
+          "label" : "differences",
+          "jdbcType" : -5,
+          "typeName" : "int8",
+          "precision" : 19,
+          "scale" : 0,
+          "nullable" : 2
+        } ]
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "guardAfterRollback" : {
+        "valid" : true,
+        "context" : {
+          "autoCommit" : false,
+          "jdbcIsolation" : 2,
+          "readOnly" : false,
+          "session" : [ {
+            "backend_pid" : 1003674,
+            "database" : "postgres",
+            "isolation" : "read committed",
+            "search_path" : "pg_catalog",
+            "statement_timeout" : "15s",
+            "lock_timeout" : "3s",
+            "snapshot" : "755:755:"
+          } ]
+        },
+        "targetOID" : 16392,
+        "locks" : [ {
+          "pid" : 1003674,
+          "relation_oid" : 16392,
+          "mode" : "AccessShareLock",
+          "granted" : true,
+          "virtualtransaction" : "3/9"
+        } ]
+      },
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  } ],
+  "originalSQL" : "SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\"",
+  "servers" : [ [ {
+    "data_directory" : "/tmp/vkr020-pg.VwSzBv/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "53243",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit",
+    "backend_pid" : 1003674
+  } ], [ {
+    "data_directory" : "/tmp/vkr020-pg.VwSzBv/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "53243",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit",
+    "backend_pid" : 1003676
+  } ] ],
+  "jdbcDriverVersion" : "42.7.8",
+  "originalShape" : {
+    "canonicalAST" : "SELECT DISTINCT `id` AS `item_id`\nFROM `vkr020_c02`.`items`",
+    "safe" : true,
+    "distinct" : true,
+    "checks" : {
+      "plainSelect" : true,
+      "qualifiedExactTarget" : true,
+      "noOtherClauses" : true,
+      "rawIdAliasOnly" : true,
+      "onlyDistinctOrNoModifier" : true
+    }
+  },
+  "controlSavepointRead" : [ {
+    "harmless" : 1
+  } ],
+  "guardAfterControlSavepoint" : {
+    "valid" : true,
+    "context" : {
+      "autoCommit" : false,
+      "jdbcIsolation" : 2,
+      "readOnly" : false,
+      "session" : [ {
+        "backend_pid" : 1003674,
+        "database" : "postgres",
+        "isolation" : "read committed",
+        "search_path" : "pg_catalog",
+        "statement_timeout" : "15s",
+        "lock_timeout" : "3s",
+        "snapshot" : "755:755:"
+      } ]
+    },
+    "targetOID" : 16392,
+    "locks" : [ {
+      "pid" : 1003674,
+      "relation_oid" : 16392,
+      "mode" : "AccessShareLock",
+      "granted" : true,
+      "virtualtransaction" : "3/9"
+    } ]
+  },
+  "oracleTransactionRolledBack" : true,
+  "observerLocksAfterFinalRollback" : [ ],
+  "finalDispatchCounters" : {
+    "original.EXPLAIN" : 1,
+    "original.SELECT" : 1,
+    "candidate.EXPLAIN" : 1,
+    "candidate.SELECT" : 1,
+    "bagOracle.SELECT" : 1
+  },
+  "captureStatus" : "completed",
+  "fixtureCleanupStatus" : "committed"
+}

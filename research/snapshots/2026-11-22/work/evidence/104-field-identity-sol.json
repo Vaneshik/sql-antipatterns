@@ -1,0 +1,61 @@
+{
+  "id": "BQ104-FIELD-IDENTITY",
+  "origin_family": "BREADTH-FIELD-IDENTITY",
+  "date": "2026-11-22",
+  "status": "BOUNDED_PRIMARY_TASK_AND_READY_WORKFLOW_READ_NO_RUNTIME",
+  "dedup": {
+    "read": "Actual current-question-queue.json; thesis-landscape-097.json field-identity retained references;053field-identity and063field-history task excerpts; sources/evidence targeted rg.",
+    "new_case_exact_url_check": "rg35943 and serialization URLs against evidence/sources returned no prior match. New task anchor, not new schema-migration family.",
+    "overlap": [
+      "053/063Iceberg stable-field identity/history",
+      "030/038migration and pgroll rename",
+      "066/088business meaning evolution",
+      "100/101consumer migration"
+    ]
+  },
+  "firsthand_task": {
+    "url": "https://github.com/metabase/metabase/issues/35943",
+    "title": "Bulk rename/migrate fields and field filters",
+    "created_at": "2023-11-20T10:02:33Z",
+    "updated_at": "2026-08-06T01:44:09Z",
+    "state_at_fetch": "open",
+    "fetched_on": "2026-11-22",
+    "read_scope": "Full issue body and both returned comments2773684359,5199441429 via GitHub connector; no commits/patch/source audit. Comment timestamps absent in response; not invented.",
+    "actual_request": "Reporter renamed Redshift DWH schemas; Metabase treats resulting tables/fields as new and saved question field filters lose their references. Wants explicit old-field→destination-field choice applied to questions, avoiding hundreds of manual edits. Reported version0.47.6.",
+    "comments_provenance": "First commenter reports a similar BigQuery warehouse naming change. Second relays a self-hosted Enterprise1.61.7 case with roughly300questions and describes edit-each-question or serialization as workarounds; this is a relayed deployment account, not our observation or independently audited current absence.",
+    "desired_completed_action": "Preserve selected saved questions/filters while explicitly rebinding source references to owner-selected destination fields after a rename/source change. Not merely displaying historical identity.",
+    "limits": "No actual exports, schema histories, mapping list, literal SQL, before/after outputs or independent migration test provided. Old request/open state establishes task, not current unmet gap or prevalence."
+  },
+  "nearest_ready_workflow": {
+    "url": "https://www.metabase.com/docs/latest/installation-and-operation/serialization",
+    "version": "Official page displays v65 at read; no installed version. Pro/Enterprise feature.",
+    "actual_read_scope": "162–220,309–366,634–659: export/import, identifiers and source swap. No linked format repository/code audited.",
+    "mechanism": "Export content to YAML, edit source references, import to update existing items. Item Entity IDs persist; database/table/field references use names. Same-schema source swaps can use a connection change; differing schemas require explicit reference edits. Docs advise nonproduction testing and warn import overwrites. This is already a whole migration route, not just export.",
+    "availability": "Documented CLI/API workflow, no credentials/installation/runtime closure tested. A native bulk old-field-ID remap UI is not established or disproved by this page.",
+    "source_scope_limit": "Documentation supports reference transport, not automatic business-meaning preservation or a proven complete migration for the reported instance."
+  },
+  "identity_boundaries": {
+    "physical": "Iceberg053/063table-scoped field IDs can preserve storage identity under supported rename; IDs from different tables/catalogs are not globally identical.",
+    "application": "Metabase question Entity IDs, internal field IDs mentioned by reporter and serialized source-name paths are different identity layers. Persistent question identity does not establish persistent warehouse-field identity.",
+    "correspondence": "Owner-supplied old→new reference mapping is a migration instruction, not evidence that underlying business construct stayed unchanged.",
+    "meaning": "Equal names/types/values are insufficient for semantic continuity. A source field can retain a physical ID yet change its business calculation; rename may preserve meaning. No name-based intent guessing."
+  },
+  "authored_transfer": {
+    "status": "Engineering/empirical hypothesis, unexecuted; no new mapping inference algorithm.",
+    "input": "Explicit authoritative mapping of fully scoped old source fields to destination fields, selected saved-content exports, current destination catalog, declared reference kinds to rewrite and owner-supplied preservation tests.",
+    "action": "Transform only references resolved to the supplied old identity/path into supplied destination references, retaining saved-question identity and unrelated filters; produce edited importable content plus concrete unresolved references for manual resolution. Distinguish structured references from native SQL text and display labels; unhandled formats are not silently rewritten.",
+    "output": "A scoped migration package the existing native importer can consume, with independent reference/result checks and rollback backup instructions. No package created or imported here.",
+    "example": "AUTHORED: owner declares warehouse.old_sales.amount→warehouse.sales.amount. Rebind only references resolved to old_sales.amount; leave another table amount unchanged. Without authoritative mapping, ask for it rather than infer correspondence from amount.",
+    "delta": "Automating an explicitly selected reference transformation across content rather than presenting a history explanation. Serialization+expert edits already implements the same operation; this may be ordinary adapter reuse, not a distinct research method."
+  },
+  "strong_same_info_baseline": "Native Metabase serialization export/edit/import on nonproduction, expert scripts/manual structured edits, dependency review and identical owner mappings/tests. For all-question same-schema replacement allow native connection swap. Count both native and proposed arms complete backup, mapping, editing, validation, import and review effort; do not compare to300individualclicks alone.",
+  "native_fully_sufficient": "Owner has exact schema correspondence, manageable export and trusted editing/test script; native serialization already yields the required migrated content. No new tool needed. For stable same-schema all-source migration, connection change may suffice.",
+  "evaluation": {
+    "oracle": "Independently fixed reference-mapping tasks plus preservation tests supplied before outputs. Correct reference rewriting and preserved business meaning are separate outcomes; the public issue is an external task specification but contains no executable expected-result fixture.",
+    "metric": "Correctly rebound intended references with zero unintended reference changes; unresolved cases and full-task effort separately. Compare actual result expectations only where independently supplied.",
+    "falsifier": "Same-information native workflow completes equally correctly with equal/lower whole effort, or mapping/specification burden outweighs bulk editing savings. Then ready reuse only.",
+    "missing": "Actual saved-content snapshots/schema mappings/reference oracles and observed task costs. Constructed controlled tasks would be legitimate future material, not executed now."
+  },
+  "distance": "Adjacent/standalone content-migration tool, not current single-query semantic rewrite. Existing SQL selection/catalog/plan assets may help bounded reference resolution, but saved-question graph/serialization formats and authoritative correspondence are additional inputs.",
+  "limits": "No runtime/install/private data/outreach/shared edits/winner/automatic follow-up. No security, equivalence or meaning guarantee; novelty unestablished."
+}

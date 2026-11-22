@@ -1,0 +1,156 @@
+{
+  "id": "R15",
+  "title": "Known identity-collision family, adapted fixture",
+  "partition": "regression",
+  "route_intent": [
+    "RW01",
+    "RW02",
+    "RW03"
+  ],
+  "tables": [
+    {
+      "schema": "vkr007_15a",
+      "name": "items",
+      "ddl_sql": "CREATE TABLE vkr007_15a.items (id integer NOT NULL)",
+      "columns": [
+        "id"
+      ],
+      "rows": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ]
+    },
+    {
+      "schema": "vkr007_15b",
+      "name": "items",
+      "ddl_sql": "CREATE TABLE vkr007_15b.items (id integer PRIMARY KEY)",
+      "columns": [
+        "id"
+      ],
+      "rows": [
+        [
+          1
+        ]
+      ]
+    }
+  ],
+  "setup_sql": [
+    "CREATE SCHEMA vkr007_15a",
+    "CREATE SCHEMA vkr007_15b",
+    "CREATE TABLE vkr007_15a.items (id integer NOT NULL)",
+    "CREATE TABLE vkr007_15b.items (id integer PRIMARY KEY)",
+    "INSERT INTO vkr007_15a.items (id) VALUES (1),(1),(2)",
+    "INSERT INTO vkr007_15b.items (id) VALUES (1)"
+  ],
+  "query": "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l LEFT JOIN vkr007_15b.items r ON l.id=r.id",
+  "expected_original_rows": [
+    [
+      1
+    ],
+    [
+      2
+    ]
+  ],
+  "named_diagnostic_labels": {
+    "redundant-distinct": {
+      "label": "negative",
+      "reason": "Right schema key does not constrain duplicate ids in left table."
+    },
+    "distinct-join": {
+      "label": "NA",
+      "reason": "Semantic target absent or not judged for this rule; not a true negative."
+    },
+    "distinct-join-keep-distinct": {
+      "label": "NA",
+      "reason": "Semantic target absent or not judged for this rule; not a true negative."
+    },
+    "left-join-filter": {
+      "label": "NA",
+      "reason": "Semantic target absent or not judged for this rule; not a true negative."
+    },
+    "group-filter": {
+      "label": "NA",
+      "reason": "Semantic target absent or not judged for this rule; not a true negative."
+    }
+  },
+  "property_semantic_labels": {
+    "distinct": "negative",
+    "join_remove": "positive",
+    "outer_inner": "negative"
+  },
+  "rewrite_applicability": {
+    "label": "positive",
+    "target": "Only listed route/transformation, not every conceivable equivalent SQL",
+    "required_preservations": [
+      "bag",
+      "NULL multiplicity",
+      "column labels",
+      "output value types"
+    ],
+    "universal_argument": "Qualified relations are different objects. Right key permits removal of unused JOIN, but DISTINCT must still collapse two left id1 occurrences."
+  },
+  "semantic_argument": "Qualified relations are different objects. Right key permits removal of unused JOIN, but DISTINCT must still collapse two left id1 occurrences.",
+  "source_refs": [
+    "schemas",
+    "joins",
+    "constraints",
+    "distinct"
+  ],
+  "candidates": [
+    {
+      "id": "remove_join_keep_dedup",
+      "role": "legal_reference",
+      "sql": "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l",
+      "legal_for_all_admissible_states": true,
+      "expected_fixture_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_bag_difference": 0,
+      "argument": "Right fan-out bounded; left duplicates remain deduplicated."
+    },
+    {
+      "id": "remove_join_and_dedup",
+      "role": "prohibited_mutation",
+      "sql": "SELECT l.id AS item_id FROM vkr007_15a.items l",
+      "legal_for_all_admissible_states": false,
+      "expected_fixture_rows": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_bag_difference": 1,
+      "argument": "A foreign schema key cannot authorize left dedup removal."
+    }
+  ],
+  "runtime_oracle": {
+    "original_status": "success",
+    "candidate_status": "success",
+    "bag": "bidirectional EXCEPT ALL",
+    "ordered_sequence": false,
+    "expected_labels": [
+      "item_id"
+    ],
+    "types": "capture column count, labels, JDBC type/typeName/precision/scale; compare value types; nullability reported separately",
+    "errors": "all listed fixtures expected success; general error equivalence unjudged",
+    "volatility": "no volatile functions; call-count equivalence unjudged"
+  },
+  "provenance": "Adapted known cycle001 collision family; prior Analyzer used synthetic metadata and separate PG witness. This JDBC corpus variant has not been analyzed; not a novel holdout."
+}

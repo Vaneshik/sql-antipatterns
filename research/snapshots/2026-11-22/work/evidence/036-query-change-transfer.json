@@ -1,0 +1,63 @@
+{
+  "id": "036-QUERY-CHANGE-TRANSFER",
+  "created_at": "2026-11-22T02:18:13.309284+00:00",
+  "status": "BOUNDED_PRIMARY_MECHANISM_REVIEW_NO_RUNTIME",
+  "problem_class": "User query change review/CI regression, distinct from performance optimization or syntax-only diff.",
+  "sources": [
+    {
+      "id": "QM36-PLANS",
+      "url": "https://sqlmesh.readthedocs.io/en/stable/concepts/plans/",
+      "read_scope": "Plans introduction lines195-210; Change categories217-248, including WHERE/add-column and SELECT* caveat. Current stable documentation opened2026-11-22; no exact repository release pin.",
+      "source_facts": "Categories govern downstream backfill actions. A WHERE change is the breaking example; adding a column is usually non-breaking, with a best-effort SELECT* caveat. The plan also carries affected models and data intervals.",
+      "not_claimed": "Not a general semantic equivalence theorem, exact impact proof, or locally executed plan."
+    },
+    {
+      "id": "QM36-TESTS",
+      "url": "https://sqlmesh.readthedocs.io/en/stable/concepts/tests/",
+      "read_scope": "Testing249-256; full_model COUNT(DISTINCT id) GROUP BY item_id279-335; filtered_orders_cte SQL357-372 and YAML400-423; automatic test generation670-734. Opened2026-11-22.",
+      "source_facts": "Tests provide upstream rows and expected query/CTE outputs. The CTE example expects two item_id1 rows before aggregation and one grouped output with count2. create_test requires populated upstream tables and user-supplied input extraction; macro bounds need explicit deterministic values.",
+      "not_claimed": "No YAML test executed. Captured existing output is not independent ground truth. Remaining test-engine/order implementation was not inspected."
+    },
+    {
+      "id": "QM36-TABLEDIFF",
+      "url": "https://sqlmesh.readthedocs.io/en/stable/guides/tablediff/",
+      "read_scope": "Comparisons170-182; model edit187-236; reported row/schema comparison255-273; grain warning322-334. Opened2026-11-22.",
+      "source_facts": "Schema comparison and data comparison are separate. Row comparison outer-joins existing objects by declared grain or supplied columns, then compares shared typed columns. Null/duplicate grain warns by default; temporary DB objects are used.",
+      "not_claimed": "Not arbitrary bag/order/error equivalence. Documentation display is not a local result. Later sample display and exact statistics were not treated as a validated benchmark."
+    }
+  ],
+  "own_transfer_ideas": [
+    {
+      "id": "QCR36-INTENT-DELTA",
+      "title": "Review пользовательского изменения с раздельными intended и preserved obligations",
+      "own_hypothesis": "Combine before/after typed query changes with a reviewer-declared change purpose and concrete expected examples. Optimization mode asks for preserved behavior; requirement-change mode records the intended difference and checks untouched outputs/intermediate stages, instead of treating every changed result as a failed optimization.",
+      "mechanism": "Input: old/newSQL, engine/schema context, explicit intended change or UNKNOWN, optional CTE/query fixtures. Representation: changed membership/projection/aggregation/scope boundaries plus expected-delta examples and preserved expectations. Decision: select relevant existing tests and flag missing expectation; never infer approval from change category alone. Action: review and save a regression case, not automatically optimize/deploy.",
+      "actual_source_example_changes_mechanism": "SQLMesh WHERE change and CTE filtered_orders test motivate separating changed membership from the later count assertion; added-column/SELECT* example requires output-contract review even when row logic is untouched.",
+      "current_MVP_fit": "Before/afterSQL and CalciteRel types fit selected-query workflow; arbitrary user-edit comparison, fixture storage and explicit change purpose are new project inputs. No model DAG/backfill service implied.",
+      "strong_same_input_baseline": "Plain AST semantic diff plus an intent-aware manual checklist and ordinary before/after unit tests, on the same fixtures/purpose. SQLMesh category/test workflow is an engineering baseline, not a claimed missing competitor feature.",
+      "smallest_falsifiable_evaluation": "A few existing source-authored edits spanning predicate, aggregate and output-schema changes; provide identical declared intent/fixtures to both approaches. Count unintended changes caught, irrelevant checks/questions and missing context explicitly; do not call all result differences bugs.",
+      "data_available": "Docs contain literal CTE/query and YAML expectations. Existing project has before/after rewrite evidence and typed plans. These are source/agent-derived examples, not representative developer regression labels.",
+      "missing": "Independent intended-change labels, real query-change histories with executable schema/data/context, and user burden measurements.",
+      "falsifier": "If ordinary intent-aware AST diff/test checklist selects the same checks with equal or less setup, no extra decision/effort benefit established.",
+      "novelty": "New-to-project hypothesis; global novelty and benefit UNKNOWN."
+    },
+    {
+      "id": "QCR36-REGRESSION-PACKET",
+      "title": "К рекомендации прикладывается воспроизводимый regression packet с честным видом oracle",
+      "own_hypothesis": "Combine the current proof/rewrite evidence with unit-test-style input/context/output packaging and capability-aware result comparison. A reviewer can retain a concrete behavior contract after accepting a change, rather than only an SQL replacement.",
+      "mechanism": "Input: selected old/newquery, explicit fixture/context, intended-preservation dimensions. Packet records engine/context/parameters and whether expectations came from a user assertion, source test, or observed capture. Choose bag comparison when no valid row grain is known; keyed value diff only with an explicit suitable grain; order/error checks stay separate or UNKNOWN. Action: export/replay a test artifact or request missing fixture, not assert global correctness from a table preview.",
+      "actual_source_example_changes_mechanism": "SQLMesh CTE expectations show a small intermediate contract; create_test preconditions expose needed input closure. table_diff grain warning prevents silently treating duplicate-key outer-join statistics as a generic bag-equivalence oracle.",
+      "current_MVP_fit": "Current analysis already has original/candidateSQL and explanations. Durable user fixtures and replay are additional features; model DAG/environments are not required for the narrow single-query export.",
+      "strong_same_input_baseline": "Ordinary unit-test file plus an EXCEPT ALL bag comparison and explicit keyed diff/order/error checks selected by a documented checklist. Reuse SQLMesh-like test formats rather than invent a framework.",
+      "smallest_falsifiable_evaluation": "On a small mixed set with existing fixture closures, compare generated vs manually written test packets for missing setup, reproducibility, oracle misclassification and author effort. Include at least an intentional change and an unknown-grain case; do not run it in036.",
+      "data_available": "Public SQLMesh YAML/query examples and saved local research raw evidence provide starting formats. No customer/production data collected.",
+      "missing": "Automatic fixture closure/extraction, acceptable data handling policy for a product, independent expected results and real developer effort.",
+      "falsifier": "If ordinary saved SQL+unit fixture/checklist is equally complete and easier, only packaging feasibility remains.",
+      "novelty": "Practical project extension, not new test/oracle theory. UNKNOWN broader originality."
+    }
+  ],
+  "source_vs_hypothesis": "source_facts paraphrase actually read primary documents; own_hypothesis/mechanism/evaluation fields are proposed adaptations, not authors claims or reproduced results.",
+  "breadth_boundary": "No deeper window/array/NULL guard grid, no code/DB/solver/model calls/new protocol. Three primary pages of one tool deliberately read at mechanism/example level; not a survey of all query-regression work.",
+  "execution": "Only read/search and JSON artifact writing; no SQLMesh installation or commands/tests, no source/product edits.",
+  "next_action": "Merge with complementary testgeneration/workload scouts into concise036portfolio; keep alternatives and same-input baselines, no winner by default."
+}

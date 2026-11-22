@@ -1,0 +1,81 @@
+{
+  "case_id": "SUPERSET30490",
+  "classification": "Application-authored SQL query-construction visibility defect in chart filter value retrieval. Uses SQLAlchemy Core as implementation, but is not an ORM compiler/engine defect or PostgREST role-cast case.",
+  "report": "https://github.com/apache/superset/pull/30490",
+  "report_title": "fix(Explore): Apply RLS at column values",
+  "accepted_merge": {
+    "commit": "f314685a8e2c45b6bd2c6d1f01653d19133b9a5f",
+    "merged_at": "2024-10-04T15:12:28Z",
+    "url": "https://github.com/apache/superset/commit/f314685a8e2c45b6bd2c6d1f01653d19133b9a5f"
+  },
+  "issue_chain": "The PR body itself is the public developer report and specifies reproduction/expected behavior. No separate linked issue asserted.",
+  "reported_behavior": "Chart filter column values included values not constrained by application RLS filters.",
+  "independently_stated_intent": "PR instructions say apply account RLS, create chart/filter, and only show column values with RLS applied. Accepted tests separately encode visible singleton and empty-result expectations. This is external maintainer/test intent, not inferred from a missing tenant_id column.",
+  "actual_patch": {
+    "file": "https://github.com/apache/superset/blob/f314685a8e2c45b6bd2c6d1f01653d19133b9a5f/superset/models/helpers.py#L1348",
+    "function": "values_for_column",
+    "before": "Constructs DISTINCT column-value SELECT, optional limit and configured fetch_values_predicate, then compiles/executes SQL.",
+    "added_code": [
+      "rls_filters = self.get_sqla_row_level_filters(template_processor=tp)",
+      "qry = qry.where(and_(*rls_filters))"
+    ],
+    "boundary": "Application injects its row-level filters into this auxiliary query path. No database-native CREATE POLICY change or demonstrated PostgreSQL RLS bypass."
+  },
+  "expected_allow_deny_tests": [
+    {
+      "file": "https://github.com/apache/superset/blob/f314685a8e2c45b6bd2c6d1f01653d19133b9a5f/tests/integration_tests/datasource/api_tests.py#L181",
+      "name": "test_get_column_values_with_rls",
+      "context": "Logs in as admin; mocks dataset get_sqla_row_level_filters to col2 = b; invokes column-values endpoint.",
+      "expected": "HTTP200 and result [b].",
+      "interpretation": "Only matching value is visible under the supplied filter, not independently tested tenant authorization."
+    },
+    {
+      "file": "https://github.com/apache/superset/blob/f314685a8e2c45b6bd2c6d1f01653d19133b9a5f/tests/integration_tests/datasource/api_tests.py#L195",
+      "name": "test_get_column_values_with_rls_no_values",
+      "context": "Same endpoint, mocked filter col2 = q.",
+      "expected": "HTTP200 and result [].",
+      "interpretation": "No unmatched values exposed; denial is empty visibility, not HTTP403."
+    },
+    {
+      "file": "https://github.com/apache/superset/blob/f314685a8e2c45b6bd2c6d1f01653d19133b9a5f/tests/integration_tests/sqla_models_tests.py",
+      "names": [
+        "test_values_for_column_on_text_column_with_rls",
+        "test_values_for_column_on_text_column_with_rls_no_values"
+      ],
+      "expected": "Helper under mocked foo=foo returns [foo]; foo=bar returns []."
+    },
+    {
+      "file": "https://github.com/apache/superset/blob/f314685a8e2c45b6bd2c6d1f01653d19133b9a5f/tests/unit_tests/models/helpers_test.py",
+      "names": [
+        "test_values_for_column_with_rls",
+        "test_values_for_column_with_rls_no_values"
+      ],
+      "expected": "Additional helper tests supply a=1 versus a=2 restrictions, expect [1] versus []."
+    }
+  ],
+  "read_scope": "Read official PR body, merge metadata and all four actual changed-file patch hunks. Read pinned merged helper lines1317–1375 and API tests175–207. Public source only; no deployed API or user database accessed.",
+  "availability": {
+    "cached_source": "accepted-pr-source.json contains report metadata/body and actual patch hunks. helpers.py.excerpt and api_tests.py.excerpt record pinned line-numbered source.",
+    "standalone_sql": "UNKNOWN: compiled literal SQL and complete fixture DDL/population not extracted. Actual Python SQL construction and tests are present.",
+    "fixture_dependency": "virtual_dataset/text_column_table fixtures and app test setup are required; not a self-contained SQL-only replay.",
+    "license": "Apache Superset repository; Apache-2.0 project licensing known, license text not reread in this bounded task."
+  },
+  "closure_gaps": [
+    "Tests mock policy-filter retrieval and log in as admin; they do not verify the authorization engine chooses correct filters for arbitrary roles.",
+    "No full permission matrix, production data, observed exploitation or tenant isolation claim.",
+    "No local tests/runtime rerun; expected outcomes are upstream assertions, not local observations.",
+    "The issue demonstrates auxiliary filter-value visibility, not merely correctness of primary chart rows."
+  ],
+  "developer_action": "Apply policy restrictions consistently to the chart filter-value query path; regression-test permitted and empty visible sets. Existing app maintainers already resolved this.",
+  "possible_project_diagnostic": "An isolated SQL statement cannot know which user policy must apply. A useful source-aware diagnostic would require explicit application policy contract plus query-path mapping; absent those, abstain.",
+  "strong_baseline": "Ordinary app code review and existing endpoint/helper regression tests, with the same explicit RLS contract. No new-method or vulnerability-discovery claim.",
+  "bounded_search": "One selected application case after targeted public RLS searches; no need for another case or benchmark.",
+  "cache_hashes": {
+    "query.rb.excerpt": "3d84e60739a791506439a8e1254dd765da977a538581a532f2f51846169c2811",
+    "pagination-case.json": "22bc58f78f0848b9066950af5b8a3fdf5f778bf109c12f2dc88c373683a92592",
+    "accepted-pr-source.json": "f608acb6d3dcea1f6cdd9b7a79eef94877703bcdece2544533438c8b04d44e13",
+    "api_tests.py.excerpt": "31d7ecda854945a30c6b9e2c2ad8a9aafec0d9626413ad20c9503e0c4e5bbbe8",
+    "helpers.py.excerpt": "dc68422db0f6772164af6ea72b7f4812b5bad0edb66647bc4b0156563ba2658a",
+    "spec.rb.excerpt": "252b9293c4a3ed7a83d51e69f6ea1f45c836ed76a0e0160820337252da89cd6a"
+  }
+}

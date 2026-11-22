@@ -1,0 +1,120 @@
+{
+  "id": "EXP-020-TRANSACTION-GENERATION-INVALIDATION",
+  "cases": [
+    {
+      "id": "C01",
+      "schema": "vkr020_c01",
+      "table": "items",
+      "lookup_name": "\"vkr020_c01\".\"items\"",
+      "query": "SELECT DISTINCT id AS item_id FROM \"vkr020_c01\".\"items\"",
+      "tables": [
+        {
+          "schema": "vkr020_c01",
+          "name": "items"
+        }
+      ],
+      "setup_B_sql": [
+        "CREATE SCHEMA \"vkr020_c01\"",
+        "CREATE TABLE \"vkr020_c01\".\"items\" (id integer CONSTRAINT \"vkr020_c01_pkey\" PRIMARY KEY)",
+        "INSERT INTO \"vkr020_c01\".\"items\" VALUES(1),(2)"
+      ],
+      "cleanup_B_sql": [
+        "DROP SCHEMA \"vkr020_c01\" CASCADE"
+      ],
+      "control_boundary": "none",
+      "expected_initial_attempt": "ADMIT",
+      "expected_old019_style_after_boundary": true,
+      "expected_oldtoken_same_object": true,
+      "expected_reject_reason": [],
+      "expected_fresh_recovery": "not_requested",
+      "expected_original_and_admitted_candidate_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_admitted_bag_difference": 0
+    },
+    {
+      "id": "C02",
+      "schema": "vkr020_c02",
+      "table": "items",
+      "lookup_name": "\"vkr020_c02\".\"items\"",
+      "query": "SELECT DISTINCT id AS item_id FROM \"vkr020_c02\".\"items\"",
+      "tables": [
+        {
+          "schema": "vkr020_c02",
+          "name": "items"
+        }
+      ],
+      "setup_B_sql": [
+        "CREATE SCHEMA \"vkr020_c02\"",
+        "CREATE TABLE \"vkr020_c02\".\"items\" (id integer CONSTRAINT \"vkr020_c02_pkey\" PRIMARY KEY)",
+        "INSERT INTO \"vkr020_c02\".\"items\" VALUES(1),(2)"
+      ],
+      "cleanup_B_sql": [
+        "DROP SCHEMA \"vkr020_c02\" CASCADE"
+      ],
+      "control_boundary": "savepoint_rollback",
+      "expected_initial_attempt": "ADMIT",
+      "expected_old019_style_after_boundary": true,
+      "expected_oldtoken_same_object": true,
+      "expected_reject_reason": [],
+      "expected_fresh_recovery": "not_requested",
+      "expected_original_and_admitted_candidate_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_admitted_bag_difference": 0
+    },
+    {
+      "id": "C03",
+      "schema": "vkr020_c03",
+      "table": "items",
+      "lookup_name": "\"vkr020_c03\".\"items\"",
+      "query": "SELECT DISTINCT id AS item_id FROM \"vkr020_c03\".\"items\"",
+      "tables": [
+        {
+          "schema": "vkr020_c03",
+          "name": "items"
+        }
+      ],
+      "setup_B_sql": [
+        "CREATE SCHEMA \"vkr020_c03\"",
+        "CREATE TABLE \"vkr020_c03\".\"items\" (id integer CONSTRAINT \"vkr020_c03_pkey\" PRIMARY KEY)",
+        "INSERT INTO \"vkr020_c03\".\"items\" VALUES(1),(2)"
+      ],
+      "cleanup_B_sql": [
+        "DROP SCHEMA \"vkr020_c03\" CASCADE"
+      ],
+      "control_boundary": "outer_COMMIT_then_reacquire",
+      "expected_initial_attempt": "REJECT",
+      "expected_old019_style_after_boundary": true,
+      "expected_oldtoken_same_object": true,
+      "expected_reject_reason": [
+        "transactionGeneration"
+      ],
+      "expected_fresh_recovery": "ADMIT",
+      "expected_original_and_admitted_candidate_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "expected_admitted_bag_difference": 0
+    }
+  ],
+  "source_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "no_key_or_data_changes": true,
+  "C03_exact_outer_boundary": "COMMIT",
+  "token": "immutable in-memory exactissuedobject;freshrecovery separatelyissued",
+  "label_origin": "3agentauthored protocolpredictions beforebuild/runtime"
+}

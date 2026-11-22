@@ -1,0 +1,99 @@
+{
+  "id": "B162-TWO-SYSTEMS-IDEATION-DRAFTS",
+  "title": "Два варианта: выполнение заданий и замена сервиса",
+  "cycle": 162,
+  "cards": [
+    {
+      "id": "H162-ISOLATED-JOB-SERVICE",
+      "title": "Сервис выполнения пользовательских вычислений с пригодным результатом после сбоя",
+      "job": "Команда принимает пользовательские задания и выдаёт результат, ограничивая воздействие на хост и обрабатывая прерывания. Итог — выполненная работа, не подбор CPU.",
+      "actual_history": [
+        {
+          "step": "draft",
+          "text": "Durableexecution159+sandbox159: задания переживают сбои в изолированной среде."
+        },
+        {
+          "step": "known_whole_check",
+          "text": "Argo уже даёт Kubernetes workflow/artifacts/RBAC, gVisor — sandbox. Containerworkflow+isolation известны; пересечение140/160."
+        },
+        {
+          "step": "one_revision",
+          "text": "Оставить инженерную/эмпирическую ВКР о законченном jobservice, без нового scheduler/retry/isolation."
+        }
+      ],
+      "donor_operations": [
+        {
+          "ref": "evidence/159-systems-landscape-sol.json#SYS159-DISTRIBUTED-WORK",
+          "borrow": "Восстановление оркестрации; не exactly-once effects."
+        },
+        {
+          "ref": "evidence/159-systems-landscape-sol.json#SYS159-ISOLATED-APPLICATION",
+          "borrow": "Application-kernel sandbox с ценой совместимости."
+        }
+      ],
+      "input_changed_action_output": "Задания и supplied effects/resources → готовые orchestration/runtime/storage → работающий сервис, выдающий пригодный результат или явный отказ. Авторский результат — конкретная реализация и оценка услуги.",
+      "strongest_whole_same_info": "Полные Argo/Kubernetes+gVisor/VM+storage/RBAC и эксперт с теми же заданиями, threat model и требованиями. Nativeconfiguration может хватать; exactcompatibility не проверена.",
+      "known_vs_conjecture": "Known cores; гипотеза пригодности полной интеграции. В отличие отH160capacity итог — жизненный цикл задания и выдача результата. Соседство140существенное.",
+      "native_enough_nontransfer": "Для trustedbatchtasks nativeworkflow достаточно. Retry может повторить внешнее действие; readiness не корректность результата, завершение не security proof.",
+      "utility_fullcost": "Независимо задать задания/effects/results; оценить завершение и полные setup/compatibility/storage/restart/support затраты против nativeэксперта. Если тот делает то же проще, reuse."
+    },
+    {
+      "id": "H162-SERVICE-REPLACEMENT-EVIDENCE",
+      "title": "Подготовить обоснованную замену действующего backend-сервиса",
+      "job": "Команда заменяет backend-реализацию, сохраняя объявленные функции и допустимые изменения. Итог — пригодный candidate release, не просто новый код.",
+      "actual_history": [
+        {
+          "step": "draft",
+          "text": "Modernization159+requestmirroring+reasoning161: проверить замену под похожей нагрузкой."
+        },
+        {
+          "step": "known_whole_check",
+          "text": "Istio уже зеркалирует requests; обычные differentialtests/эксперт сравнивают версии. Fire-and-forget responses discarded: shadowing сам не semantic comparison."
+        },
+        {
+          "step": "one_revision",
+          "text": "Оставить engineering/empirical работу о завершённой замене сервиса, не новый causalRCA."
+        }
+      ],
+      "donor_operations": [
+        {
+          "ref": "evidence/159-systems-landscape-sol.json#SYS159-LEGACY-MODERNIZATION",
+          "borrow": "Миграция приложения готовыми transformation tools."
+        },
+        {
+          "ref": "https://istio.io/latest/docs/tasks/traffic-management/mirroring/",
+          "borrow": "Копия requests вне primary critical path."
+        },
+        {
+          "ref": "evidence/161-systems-methods-sol.json#M161-COUNTERFACTUAL-PERFORMANCE-DIAGNOSIS",
+          "borrow": "Отделить модельное объяснение от фактического результата; Sage не oracle equivalence."
+        }
+      ],
+      "input_changed_action_output": "Old/newservices, supplied requirements/deltas и разрешённая нагрузка → закончить migration/deployment и сравнимое выполнение → пригодный candidate release либо обоснованно отклонённая замена. Наблюдения не заменяют artifact.",
+      "strongest_whole_same_info": "Полные Konveyor/OpenRewrite, Istio и differential/acceptance tests плюс команда с одинаковыми требованиями и обеими версиями; ручная проверка разрешена.",
+      "known_vs_conjecture": "Shadow/canary и modernization известны. Возможный вклад — migrationworkflow или эмпирика полной стоимости решений о замене, не новая комбинация по названию.",
+      "native_enough_nontransfer": "Stateless readservice может полностью покрываться готовым процессом. Shadowwrites создают effects; independentstate не возникает автоматически. Oldoutput не oracle intendedchange; finiteagreement не universal equivalence.",
+      "utility_fullcost": "Независимо задать функции/deltas/consumeroutcome. Считать state/privacy preparation, двойное выполнение, comparison/triage, rollback и поддержку. Нет улучшения против nativeэксперта — reuse/отрицательная эмпирика."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://argo-workflows.readthedocs.io/en/latest/walk-through/",
+      "scope": "Officialmovingdocs281–290 overview: CRD/YAML, artifacts/RBAC. Navigationlinks не открывались; не buildaudit."
+    },
+    {
+      "url": "https://istio.io/latest/docs/tasks/traffic-management/mirroring/",
+      "scope": "Official1.32docs426–445/675–708: shadowrequests, Host suffix, responses discarded. Renderingwarning учтён, команды не выполнялись."
+    }
+  ],
+  "known_limits_from_root161": "Autothrottle:6h exploration may violateSLO, constantrequestmix limit. В этих идеях не используется как безопасный optimizer.",
+  "scope": "Actualdraft→knownwholecheck→one revision. Ядра known, engineering/empirical/reuse допустимы. Новизна и спрос на точные интеграции не установлены.",
+  "execution": {
+    "runtime": false,
+    "prototype": false,
+    "fixtures": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "ranked": false
+  }
+}

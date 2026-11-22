@@ -1,0 +1,304 @@
+{
+  "cycle": 192,
+  "kind": "Six concrete conditional contribution designs across different whole jobs",
+  "cards": [
+    {
+      "id": "H192-DB-TRIAGE-CONTEXT-CONTRAST",
+      "source_card": {
+        "file": "evidence/192-triage-linkrisk-concepts-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "H192-DB-TRIAGE-CONTEXT-CONTRAST"
+      },
+      "concept": {
+        "id": "H192-DB-TRIAGE-CONTEXT-CONTRAST",
+        "original_id": "THESIS-DB-TEST-TRIAGE",
+        "title": "Выбрать проверку, которая создаёт пригодную пару контекстов сбоя",
+        "known_borrowed_core": {
+          "url": "https://git-scm.com/docs/git-bisect",
+          "scope": "Официальный manual, показан last update2.56.0; description237–240, log/replay337–349, run394–405, broken-test example441–452.",
+          "mechanism": "Bisect выбирает следующий проверяемый revision между заданными old/new; test script различает свойства, а untestable125 не считается bad. Log можно исправить и replay. Это готовый sequential search по истории, не общий causal diagnosis engine.",
+          "assumptions": "Нужны осмысленные endpoints и устойчиво проверяемое свойство в выбранном revision/context. DB contamination, flaky outcomes, несовместимые schemas и несколько меняющихся факторов могут сделать обычный поиск неоднозначным."
+        },
+        "whole_job": "Разработчик падающего DB integration test должен выбрать полезную следующую проверку и получить пригодный шаг к устранению причины, не просто повторить тест до зелёного результата.",
+        "authored_operation": {
+          "input": "Failing test и independently supplied expected behavior, snapshots/reset procedure, revision/schema/dependency versions, order/parallelism observations, доступные проверки и их затраты.",
+          "action": "Вместо немедленного поиска bad commit сначала выбрать контраст, который сохраняет test contract и меняет одну поддержанную ось: code revision, предшествующий test sequence или DB initialization. Для выбранной оси использовать готовый bisect/order-search; результаты с невалидным reset/schema отмечать untestable, а не regression. Следующий выбор учитывает, остаётся ли наблюдаемый contrast пригодным.",
+          "output": "Воспроизводимая пара test contexts с различающим outcome и конкретным следующим диагностическим действием; при недостаточной устойчивости — обоснованное переключение с version search на isolation/order/reset проверку. Это не автоматически установленная первопричина."
+        },
+        "authored_example": "UNEXECUTED: test падает после suite, проходит в одиночку. Поиск первого bad commit на загрязняющейся DB может выбрать случайный revision. Предлагаемый выбор — сначала сравнить одинаковый revision/reset с одним и тем же seed/order, затем передать order-dependent ветку готовому iDFlakies. Если тест устойчиво меняется между двумя совместимыми revisions при одинаковом чистом reset, обычный git bisect уже достаточен.",
+        "conditional_difference": "Гипотеза — выбор пространства следующей проверки по пригодности контекста уменьшает ложные локализации и полную цену triage относительно полного iDFlakies/CANNIER+адаптивного runbook. Сам bisect, skip и order testing известны; контекстный routing может уже присутствовать в хорошем экспертном процессе. Не заявляем новый algorithm или доказанную потребность в таком продукте.",
+        "strong_whole_equal_expert": "Исходный полный iDFlakies/CANNIER, native git bisect, DB reset/test runner и эксперт с теми же schemas, endpoints, observations и правом адаптивно выбрать version/order/isolation/env проверки. Ему разрешены хорошие scripts/helpers и skip invalid runs. Сравнение не с наивным непрерывным rerun или bisect без reset.",
+        "independent_outcome_materials": "Независимо задать fault context, допустимые различающие проверки и требуемое поведение; оценивать качество следующего действия, ложную локализацию и время/число/стоимость проверок. Законченный contrast может быть полезен без окончательного diagnosis, но прохождение теста не oracle причины. Нужны разные version/order/reset/env задачи, controlled authored случаи валидны; manual содержит реальный native workflow, но DB-specific independently labelled package здесь не получен.",
+        "fullcost_negative": "Включить подготовку snapshots/схем/runner, повторения для flaky evidence, provisioning, expert reasoning и дальнейший ремонт. Если эксперт сразу выбирает правильную ветку теми же средствами и дешевле, native достаточно. При неустранимой недетерминированности или невалидных endpoints bisect transfer неприменим, а «два разных выхода» не causal proof.",
+        "overlap_distance": "REVISIT original DBtriage,054iDFlakies/057CANNIER,183investigation/repro и known git workflows. DBeaver/JDBC UI может помочь собрать DBcontext, но test runner/revision isolation — существенное расширение проекта, не SQL antipattern rule.",
+        "original_goal": "Сохранён: выбор следующей проверки падающего DB integration test.",
+        "full_ready_baseline": "iDFlakies/CANNIER+адаптивный экспертный runbook; готовые generators получают те же контракты и reset."
+      },
+      "reader": {
+        "goal_id": "THESIS-DB-TEST-TRIAGE",
+        "job": "Диагностика падающего DB-теста",
+        "operation": "Выбор пригодного контраста: version, order или reset",
+        "artifact": "Воспроизводимая пара контекстов и полезная следующая проверка.",
+        "boundary": "git bisect/iDFlakies/CANNIER уже умеют поиск и order testing; новое отличие — условный выбор пространства проверки, а не новый bisect."
+      }
+    },
+    {
+      "id": "H192-LINK-DECISION-SENSITIVITY",
+      "source_card": {
+        "file": "evidence/192-triage-linkrisk-concepts-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "H192-LINK-DECISION-SENSITIVITY"
+      },
+      "concept": {
+        "id": "H192-LINK-DECISION-SENSITIVITY",
+        "original_id": "DECISION-LINK-REVIEW",
+        "title": "Выбирать review links по возможности изменить аналитическое решение",
+        "known_borrowed_core": {
+          "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.sobol_indices.html",
+          "scope": "Official SciPy1.18.0 API: callable/precomputed evaluations38–59, independent dists61–66, first/total indices83–99. Статья за методом и весь example не аудитировались.",
+          "mechanism": "Sensitivity analysis разделяет влияние входов на вариативность заданного результата, включая total-order contributions. API принимает model evaluations; требует аккуратно выбранных распределений и независимых входов.",
+          "assumptions": "Entity matches часто зависимы (one-to-one/transitivity). Поэтому нельзя прямо кодировать каждый link независимым Bernoulli и заявлять корректные Sobol/decision-risk оценки. Переносится идея output-specific/interacting influence, не безусловное применение API."
+        },
+        "whole_job": "Аналитик с ограниченным review budget должен выбрать, какие неоднозначные links выяснить у эксперта, чтобы снизить риск неверного аналитического решения. Правильность отдельного accept/reject и число reviewed links не заменяют эту цель.",
+        "authored_operation": {
+          "input": "Полный query/analysis, независимо заданное decision rule/loss, допустимые совместные matching hypotheses с ограничениями, доступные review actions/costs и source records для проверки.",
+          "action": "Рассмотреть только допустимые совместные варианты linkage и пересчитать конечное decision outcome. Сформировать не просто список низких scores, а review bundles из links, чьё совместное уточнение способно изменить решение; показать конкретные допустимые scenarios, между которыми review различает. После ответа обновить hypotheses и выбрать следующую bundle. Probability/value-of-information использовать только при независимо обоснованной модели; без неё выдавать scenario sensitivity, не калиброванный risk.",
+          "output": "Следующая выполнимая review assignment с различающими decision scenarios и обновлённый аналитический результат после уточнения; либо вывод, что оставшаяся неоднозначность не меняет заданное решение в объявленном universe."
+        },
+        "authored_example": "UNEXECUTED: два взаимозависимых cross-system links меняют, считаются ли записи одной организацией и превышает ли агрегат заданный владельцем threshold. Каждый link по отдельности в ограниченном сравнении почти не влияет, но согласованная пара может перевести решение через порог. Выбор review bundle полезен только если её действительно можно выяснить из доступных evidence. Если один очевидный link определяет решение, обычный query-aware priority+эксперт уже достаточен.",
+        "conditional_difference": "Гипотеза — при взаимодействующих linkage constraints bundle selection по изменению конкретного решения уменьшает decision loss на единицу полного review effort против полного Roomba/QDA+эксперта. Это близко к уже query/decision-aware prior art; substantive delta и глобальная новизна неизвестны. Если Roomba/QDA/expert уже выбирают те же совместные review actions, остаётся инженерное применение или эмпирическое сравнение, не новый метод.",
+        "strong_whole_equal_expert": "Roomba/QDA, полный linkage workflow и эксперт с теми же query, uncertainty universe, decision/loss facts, labels и review costs. Ему разрешены совместные matching hypotheses, grouped review, sensitivity calculations и адаптивная последовательность. Не ослаблять baseline до lowest-confidence sorting или independent-link accuracy.",
+        "independent_outcome_materials": "Независимые истинные links и downstream decision/loss задаются до ranking; review feedback не генерируется самим scorer. Проверять фактический риск неправильного решения, выбор/приоритет bundles и full cost; accept/reject accuracy отдельно. Нужны разные анализы и constrained linkage cases, включая случаи неизменного решения.190Theta counts не дают entity truth/decision loss, поэтому не используются как готовый oracle. Controlled authored tasks допустимы; подходящий full package здесь не получен.",
+        "fullcost_negative": "Считать подготовку loss/model/constraints, scenario generation, query recomputation, поиск evidence, expert review и сопровождение. При слишком дорогих совместных вычислениях либо неверном universe ranked bundles могут вредить. Широкая variance не обязательно высокий decision loss, а отсутствие переворота решения в неполном universe не доказательство безопасности. Native adaptive expert может быть дешевле и столь же полезен.",
+        "overlap_distance": "REVISIT original DECISION-LINK-REVIEW; исходный Roomba/QDA baseline сохранён. Соседство178entity lookup и189dependent uses, но объект здесь приоритет вмешательства в links по decision consequence. SQL engine/query execution переиспользуемы частично; entity facts/review/loss не извлекаются из RelNode.",
+        "original_goal": "Сохранён: выбирать неоднозначные links по риску аналитического решения.",
+        "full_ready_baseline": "Roomba/QDA+эксперт с теми же query/uncertainty/decision facts; готовый linkage workflow."
+      },
+      "reader": {
+        "goal_id": "DECISION-LINK-REVIEW",
+        "job": "Review связей по риску решения",
+        "operation": "Совместные matching-сценарии и review групп связей",
+        "artifact": "Назначение выполнимой проверки, различающей конечные decision outcomes.",
+        "boundary": "Sobol предполагает независимые inputs; constrained links не получают готовые risk estimates. Roomba/QDA+эксперт вправе выбирать группы."
+      }
+    },
+    {
+      "id": "C192-REVIEW-REVISION-BY-DISAGREEMENT",
+      "source_card": {
+        "file": "evidence/192-review-accessible-authoring-concepts-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "C192-REVIEW-REVISION-BY-DISAGREEMENT"
+      },
+      "concept": {
+        "id": "C192-REVIEW-REVISION-BY-DISAGREEMENT",
+        "canonical_goal_id": "THESIS-REVIEW-DECISION-ORDER",
+        "original_goal": "Сохранён: обоснованность immediate SQL review, включая порядок advice.",
+        "full_ready_baseline": "Полный advice+diff/explanation/checklist и эксперт; известные human-first treatments, одинаковые сведения.",
+        "title": "Review, в котором проверяется причина изменения решения",
+        "person_finished_job": "Разработчик должен принять пригодное решение о выбранном SQL: оставить, изменить или отложить до получения конкретного факта. Не просто согласиться с сообщением анализатора и не исправить любое отмеченное место.",
+        "borrowed_primary": {
+          "url": "https://kgajos.seas.harvard.edu/papers/bucinca21trust.pdf",
+          "title": "To Trust or to Think: Cognitive Forcing Functions Can Reduce Overreliance on AI in AI-assisted Decision-making",
+          "publication": "CSCW2021, DOI10.1145/3449287; исторический donor, не свежий SQL experiment.",
+          "actual_read_scope": "Header/abstract0–27, selected introduction84–102; §3.2 conditions276–309; task269–274, scoring context330–342, participant exclusions369–373.",
+          "mechanism": "Update требует первоначального решения до показа AI suggestion, затем допускает пересмотр; on-demand открывает recommendation по запросу.",
+          "source_evidence_limits": "Авторский эксперимент199 участников с simulated AI в задаче выбора замены ингредиента; источники сообщают trade-off снижения overreliance и предпочтений. Это не SQL reviewers, не наша оценка и не обещание улучшить все решения. Все условия не были независимо воспроизведены нами."
+        },
+        "authored_operation": {
+          "input": "Выбранный SQL, schema/catalog facts, требование задачи, доступные advice/diff/explanation и evidence с явно указанной областью. Если requirement отсутствует, это отдельная неизвестная, не повод угадать intent.",
+          "action": "Человек сначала предлагает минимальное review-решение и указывает, какой факт мог бы его изменить. После раскрытия полного native advice система сопоставляет расхождение с конкретным основанием: нарушенный контракт, неприменимое предположение либо недостающее требование. Человек выбирает проверку основания и формирует окончательный review; искусственная задержка не нужна.",
+          "output": "Пригодный review: применённое/отклонённое изменение либо конкретно запрошенный факт, с основанием, достаточным следующему разработчику. Запись первого ответа — средство операции, не самостоятельный ledger-продукт.",
+          "meaningful_design_choice": "Порядок строится вокруг потенциально меняющего решение основания, а не confidence/rule severity. Полный совет остаётся доступен; initial judgement можно пропустить при рутинной проверке, но это влияет на интерпретацию сравнения.",
+          "precise_delta": "Заимствуем initial judgement→update целиком. Авторская гипотеза — перевод несовпадения решения и advice в выбор конкретного основания для проверки; это conditional interaction/engineering design, не новый cognitive forcing метод."
+        },
+        "authored_unexecuted_contrast": {
+          "possible_value": "SQL считает число заказов, advice предлагает убрать DISTINCT как дорогой. Разработчик первоначально оставляет запрос, потому что task contract требует уникальные заказы, и выбирает проверку multiplicity после JOIN. Итог может быть отказом от советуемого rewrite, а не автоматической оптимизацией. Это мысленный пример, не найденный внешний bug или доказанный query outcome.",
+          "counterexample": "Если требование неизвестно, первичный ответ и спор с советом не устанавливают нужную метрику. Нужно уточнение owner requirement. Если rule с независимо проверенной precondition однозначен и опытный reviewer уже всё проверил, extra initial judgement только добавляет труд."
+        },
+        "strong_whole_comparator": "Полный native SQL review с теми же SQL/schema/task/evidence: advice, diff, explanation, checklist и равно информированный адаптивный эксперт, который вправе сначала сформировать своё решение, проверить JOIN multiplicity, запросить requirement и использовать существующий human-first treatment. Baseline не ограничен мгновенным нажатием Apply. Если он выполняет ту же операцию, исследовать инженерную реализацию/затраты или reuse, а не объявлять метод новым.",
+        "independent_outcome": "Заранее независимо фиксированные допустимые review-решения и их необходимые условия, включая корректный defer при нехватке facts; проверка сохранения требуемого результата отдельно от согласия с советом. Изменение ответа, число открытых объяснений, уверенность и acceptance rate — proxies, не correctness. Learning transfer здесь не заявлен.",
+        "material_readiness": "Есть прочитанный donor и текущий SQL/plan/advice актив проекта. В этом цикле не получены независимые review tasks/labels и decision traces; прежние authored controlled SQL cases допустимы при отдельном контракте, но их наличие не human-benefit evidence. Нет user trial/runtime.",
+        "contribution_cost_negative": "Возможны интерфейс/интеграция полного review и эмпирическое сравнение order treatments на одинаковых фактах. Считать подготовку requirements/evidence, первоначальное решение, проверки, исправление и сопровождение rule bindings. Гипотеза опровергается отсутствием улучшения правильных конечных решений при большей общей цене либо native expert workflow уже достаточен.",
+        "overlap": [
+          "evidence/191-original-review-root.json#THESIS-REVIEW-DECISION-ORDER",
+          "Известные human-first treatments уже включены в exact baseline; не новая семья.",
+          "evidence/189-learning-handoff-sol.json: индивидуальный ответ известен, но здесь immediate review, не обучение новому SQL."
+        ],
+        "project_distance": "Прямое направление DBeaver/sql-antipatterns; нужны task requirements и валидные review outcomes сверх имеющихся plans/advice."
+      },
+      "reader": {
+        "goal_id": "THESIS-REVIEW-DECISION-ORDER",
+        "job": "Обоснованный SQL-review",
+        "operation": "Собственное решение, затем проверка decision-changing основания",
+        "artifact": "Пригодное решение оставить, изменить или запросить конкретный факт.",
+        "boundary": "Human-first/update уже известны. Число пересмотров или согласие с advice не correctness и не learning transfer."
+      }
+    },
+    {
+      "id": "C192-RELATIONAL-STRUCTURE-AUTHORING",
+      "source_card": {
+        "file": "evidence/192-review-accessible-authoring-concepts-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "C192-RELATIONAL-STRUCTURE-AUTHORING"
+      },
+      "concept": {
+        "id": "C192-RELATIONAL-STRUCTURE-AUTHORING",
+        "canonical_macro_id": "S107-DATA-4",
+        "title": "Создание и перестройка диаграммы через отношения, а не только координаты",
+        "person_finished_job": "Незрячий автор создаёт и изменяет структурный материал — например схему процесса с объектами, направленными связями и группами — и сохраняет редактируемый artifact, пригодный для следующего использования. Это не только preview/чтение диаграммы.",
+        "borrowed_primary": {
+          "url": "https://zhuohaozhang.com/assets/pdf/a11yboard-assets.pdf",
+          "title": "Developing and Deploying a Real-World Solution for Accessible Slide Reading and Authoring for Blind Users",
+          "publication": "ASSETS2023, DOI10.1145/3597638.3608418; REUSE142/181, не новая macrofamily.",
+          "actual_read_scope": "Live selected §3.4 lines419–496: generative unary/binary two-phase commands и keyboard search; §5 lines644–653 field deployment setup. Исторические дополнительные study details только по evidence/142-accessible-authoring-method-sol.json.",
+          "mechanism": "A11yBoard создаёт объекты и изменяет их через двухфазный выбор объекта и назначения; поддерживает alignment и connection, сохраняя native Slides artifact.",
+          "source_evidence_limits": "Два blind participants в field deployments с обучением и самостоятельной работой несколько дней. Это source authoring case studies, не наш trial. Известные ошибки arrowheads/layout не позволяют обещать безошибочный artifact; Arboretum8preview-only не authoring evidence."
+        },
+        "authored_operation": {
+          "input": "Native editable diagram, выбранные автором объекты и самостоятельно заданные отношения: membership, directed connection, relative ordering. Intent не извлекается из geometry или LLM label как ground truth.",
+          "action": "Автор выбирает структурное отношение и область правки, затем выполняет операцию над связанной группой: вставить этап между выбранными узлами, перенести подграф в группу, заменить объект с сохранением выбранных внешних связей. Перед commit можно исследовать, какие объекты/связи изменятся; затем автор применяет и независимо проверяет результат.",
+          "output": "Сохранённая редактируемая структура с нужными объектами и направленными связями, согласованным доступным описанием и возможностью продолжить native editing. Не отдельное аудиорезюме или screenshot.",
+          "meaningful_design_choice": "Структурная операция изменяет явно выбранное отношение и связанные элементы, вместо серии локальных coordinate edits. Сохранение внешних связей — явный выбор автора; неверное отношение нельзя автоматически закреплять как инвариант.",
+          "precise_delta": "A11yBoard two-phase exploration/commit и native create/connect — готовое ядро. Авторское расширение — relation-scoped compound edits с известной областью изменения, пригодные целой задаче перестройки. Новизна такого editing не установлена; baseline вправе иметь group/layout/graph operations."
+        },
+        "authored_unexecuted_contrast": {
+          "possible_value": "В схеме приём→проверка→выпуск автор вставляет согласование после проверки и отдельно сохраняет ветвь отказа. Операция показывает изменяемые направленные связи и оставляет внешнюю ветвь; итог — изменённая native диаграмма. Это authored scenario, не source user request и не выполненная AT-проверка.",
+          "counterexample": "При творческом свободном размещении объектов отношения ещё не выбраны; compound edit навязывает структуру и может мешать. При одной стрелке обычное native/A11yBoard connect уже полностью достаточно. Shared stable IDs или consistency не доказывают правильный смысл связи."
+        },
+        "strong_whole_comparator": "Whole A11yBoard+native Slides editing и experienced blind author/равно информированный адаптивный эксперт; Umwelt для поддержанного программируемого artifact, native templates/groups/layout/graph editor там, где подходят. Обоим доступны одинаковые intended objects/relations, обучение, материалы и разрешённая помощь; эксперт может создать native macro/скрипт и его стоимость учитывается. Не сравнивать с reader-only screen reader или визуальным prompt.",
+        "independent_outcome": "Сначала независимо фиксируются требуемые объекты, directed relations, разрешённая layout свобода и последующая задача; затем проверяется сохранённый editable artifact и возможность следующего изменения. Graph validity/command success не самостоятельность или удобство; эти outcomes требуют реальных людей и учёта помощи.",
+        "material_readiness": "Прочитан source метод; A11yBoard/Umwelt whole core известны. Наличие опубликованной системы не значит, что app/backend/Google API/устройства и AT combination здесь установлены и совместимы. Controlled author-fixed structural tasks допустимы; пользователей, standalone material package и текущую совместимость в192 не получили.",
+        "contribution_cost_negative": "Возможен инженерный structural editor/adapter или сравнительный corpus+эмпирика законченного authoring. Считать устройства, настройку, обучение, создание, обнаружение и исправление ошибок, помощь и дальнейшее редактирование. Если native groups/layout/commands с равными сведениями создают корректную структуру дешевле либо compound edits увеличивают ошибочные связи, достаточно reuse/nontransfer.",
+        "overlap": [
+          "evidence/181-accessibility-onboarding-sol.json: accessible authoring whole goal.",
+          "evidence/165-human-knowledge-hypothesis-sol.json и166Diffscriber: relation/explanation/collaboration близки, но здесь собственное compound structural editing, не anchored remarks.",
+          "evidence/142-accessible-authoring-method-sol.json: two-phase editing уже готовое."
+        ],
+        "project_distance": "Самостоятельная или дальняя ВКР; SQL/RelNode дерево может быть примером структуры, но не навязывается как продуктовая граница. Нужны native editing model, AT-compatible interaction и independent authoring tasks."
+      },
+      "reader": {
+        "goal_id": "S107-DATA-4",
+        "job": "Доступное создание и перестройка структуры",
+        "operation": "Правки связанной группы через выбранные отношения",
+        "artifact": "Сохранённый editable artifact с нужными directed relations и возможностью следующего изменения.",
+        "boundary": "A11yBoard уже create/connect/edit; native macros/groups доступны comparator. Удобство и самостоятельность без людей не установлены."
+      }
+    },
+    {
+      "id": "C192-SELECTION-TO-TARGET-COHORT",
+      "source_card": {
+        "file": "evidence/192-scope-adaptation-concepts-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "C192-SELECTION-TO-TARGET-COHORT"
+      },
+      "concept": {
+        "id": "C192-SELECTION-TO-TARGET-COHORT",
+        "canonical_goal_id": "CONTEXT-TRANSFER",
+        "original_goal": "Сохранён: перенос аналитического scope между представлениями.",
+        "full_ready_baseline": "Tableau/B2/native linked representation+экспертная mapping-настройка; Umwelt в поддержанном домене.",
+        "title": "Превратить выбранную популяцию в пригодный вход другого представления",
+        "whole_job": "Аналитик выделяет интересующий набор в одном представлении и продолжает анализ в другом, сохраняя intended population и grain. Ему нужен правильный целевой ответ, а не одинаковое подсвечивание похожих labels.",
+        "borrowed_primary": {
+          "url": "https://docs.paraview.org/en/latest/UsersGuide/selectingData.html",
+          "kind": "Official scientific-visualization whole workflow; moving docs6.2.0, не установленная версия и не user study.",
+          "actual_read_scope": "§7.1 строки5–25: producer/element association и linked selection;§7.2/7.3 selected31–34,50–62; selected Python extraction144–168;§7.6–7.8 строки199–229: extract/freeze/selection editor.",
+          "mechanism": "Selection относится к output конкретного producer и типу elements. Extract Selection создаёт dataset для дальнейших filters. Query/frustum selection переоценивается; Freeze Selection превращает текущий отбор в IDs. Это готовый переход от interaction к используемому downstream data input.",
+          "critical_scope": "Linked views описаны для того же dataset. Это не механизм произвольного cross-source identity mapping. Локальные/переиспользуемые element indices не становятся stable business IDs, а заморозка IDs не замораживает весь внешний мир."
+        },
+        "concept": {
+          "input": "Source view/query с действующими filters и grain, selection, source snapshot/version, independently chosen transfer meaning, явные source→target keys/relationships, целевая работа и её временная область. Неоднозначный mark требует исходного lineage/отбора или owner-selected membership.",
+          "changed_operation": [
+            "Человек выбирает, что переносит: текущий набор объектов либо правило отбора, которое надо переоценивать на следующем snapshot. Это разные задачи.",
+            "Система/эксперт превращает selection в relation на declared unit, как Extract Selection: например, customer cohort, а не текст segment label. Нужные исходные filters входят в определение.",
+            "Готовый mapping связывает relation с целевыми данными. Target query/view использует её как вход, сохраняя заданные target time/window и multiplicity. Пользователь выполняет требуемое сравнение/анализ в target."
+          ],
+          "finished_artifact": "Исполняемый целевой SQL/view либо native target configuration с cohort relation на нужном grain. Это usable analytic result path; прототип/SQL-файл в192не создавался.",
+          "hard_design_choice": "Snapshot membership против reevaluated predicate: нельзя молча заменить одно другим. Также customer cohort и selected transaction rows — разные populations. Маппинг/lineage и допустимый join задаются, а не выводятся из одинакового имени/типа.",
+          "authored_worked_situation": "UNEXECUTED: в regional dashboard за январь выделена группа клиентов; следующий вопрос — возвраты именно этих клиентов в объявленном target period. Сохраняется customer membership с source filters; target refund rows не сводятся в одну запись на клиента. Этот сценарий придуман здесь, не ParaView use case.",
+          "countercase": "Если вопрос — «клиенты, которые подходят правилу в каждом месяце», замороженный январский cohort ошибочен. Если source содержит только aggregate segment mark без customer membership/lineage, перенос всех клиентов сегмента не обоснован; donor не восстанавливает потерянный scope.",
+          "what_is_authored_vs_known": "Авторская предметная операция соединяет extraction/freeze distinction с SQL target cohort. Tableau/B2 уже имеют mapping, query/lineage-supported selection transfer;060/057grain problem известен. Новый универсальный контекстный solver не заявлен.",
+          "conditional_thesis_question": "Даст ли явное создание используемой cohort relation меньше неверных target populations/ручных восстановлений и меньший полный труд в задачах между разными grains, чем полностью настроенный native linking workflow? Это инженерная/эмпирическая гипотеза, а не вывод из ParaView docs."
+        },
+        "full_whole_same_info_comparator": "Полный Tableau filter/URL actions или B2 с корректной lineage/mapping настройкой, native linked views/SQL/notebook и равно осведомлённый адаптивный эксперт. Он получает те же selection/filter state, keys, query versions, target requirements и может материализовать cohort, написать joins и выбрать snapshot/predicate. Umwelt допустим в поддержанном домене. Не baseline из coarse label-only передачи.",
+        "outcome_materials_fullcost_negative": {
+          "independent_outcome": "Независимо заданные target membership/grain, preserved filters/time bounds и конечный аналитический ответ. Правильное highlight, непустой target и detector pass их не заменяют.",
+          "materials": "Есть concrete ParaView builtin Wavelet/selection/extraction example и API operations в docs, не получен готовый source/target SQL workbook с independent expected scope. Нужны данные, mappings, query lineage и human task; controlled author-fixed tasks допустимы. Runtime/install/лицензии datasets здесь не проверены.",
+          "full_cost": "Настройка источников/mappings/lineage, выбор transfer semantics, source extraction и target execution, snapshots/refresh, review результата, ошибки/переделки и сопровождение. Цена экспертного helper равноправна цене предлагаемой интеграции.",
+          "native_enough": "Если native Tableau/B2+эксперт уже создают нужный target input без лишнего труда и ошибок, используем их. Нельзя спасать новую тему только отсутствующим UI словом «cohort».",
+          "nontransfer_and_distance": "ParaView IDs/point-cell association не business identity/grain proof. Возможна SQL/DBeaver authoring-интеграция или standalone analytic tool; current Calcite/preview assets не дают сами source view selection и cross-source meanings."
+        }
+      },
+      "reader": {
+        "goal_id": "CONTEXT-TRANSFER",
+        "job": "Перенос аналитического контекста",
+        "operation": "Selection становится пригодной cohort relation для target",
+        "artifact": "Целевой SQL/view или native configuration на правильном population/grain.",
+        "boundary": "Snapshot membership и reevaluated predicate различны; ParaView linking одного dataset не даёт cross-source mapping."
+      }
+    },
+    {
+      "id": "C192-SCOPED-PARAMETER-IMPORT",
+      "source_card": {
+        "file": "evidence/192-scope-adaptation-concepts-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "C192-SCOPED-PARAMETER-IMPORT"
+      },
+      "concept": {
+        "id": "C192-SCOPED-PARAMETER-IMPORT",
+        "canonical_goal_id": "QUERY-ADAPTATION",
+        "original_goal": "Сохранён: импорт определения параметра с локальными исключениями.",
+        "full_ready_baseline": "CUE/native templates+экспертные overrides; конкретная serialization/codemod только в своём домене.",
+        "title": "Импортировать определение параметра как одно целевое изменение с локальными исключениями",
+        "whole_job": "Автор новой SQL-question повторно использует существующее определение параметра и получает пригодную target definition: нужные kind/widget/default вместе с её собственным binding и явными локальными исключениями. Это одноразовый импорт в одну question, не API ecosystem upgrade и не global same-name synchronization.",
+        "borrowed_primary": {
+          "url": "https://www.rfc-editor.org/rfc/rfc6902.html",
+          "kind": "IETF JSON Patch, Standards Track RFC6902, April2013. Историческая готовая операция partial document update, не новый research method.",
+          "actual_read_scope": "Header0–43;§3/4 строки132–197 и286–299;§4.5/4.6/5 строки331–418: copy,test,errors,HTTP atomicity example. Linked RFC/errata/implementation не открывались.",
+          "mechanism": "Упорядоченные операции изменяют один target JSON document; test проверяет указанное значение. Неуспех прекращает успешное применение; source §5 для HTTP PATCH прямо описывает atomic no-change при failed test.",
+          "critical_scope": "copy читает from внутри того же target document, не импортирует значение из другого документа. Cross-document import должен сначала сформировать разрешённые значения add/replace. test проверяет JSON equality, не бизнес-смысл. Atomic persisted behavior зависит от compliant API/transactional adapter; произвольный local interpreter не получает rollback автоматически."
+        },
+        "concept": {
+          "input": "Source definition с scoped parameter/snippet IDs/revision, текущая target definition/schema/версия, owner-selected fields to import/preserve, совместимость зависимых kind/widget/binding/default и actual target write contract. Runtime input value не source configuration default.",
+          "changed_operation": [
+            "Человек выбирает образец и локальные исключения. Готовая CUE/template/native logic строит полное допустимое новое определение; сохраняемые target значения остаются concrete constraints. Несовместимая группа требует решения, не скрытого перезаписывания.",
+            "Из нового определения строится один минимальный target patch, который содержит только выбранные изменения и предикаты на target revision/сохраняемые значения. Source values рендерятся в add/replace; внешнее copy не выдумывается.",
+            "Native writer применяет изменение по проверенному contract либо отклоняет устаревшую/несовместимую target state. Пользователь заканчивает настройку и использует параметр в своей question; других questions это не касается."
+          ],
+          "finished_artifact": "Редактируемое целевое определение и пригодный native import/update patch одной question. Предполагаемый adapter/API closure ещё нужен; в192не выполнены generation/apply/use и не создан prototype.",
+          "hard_design_choice": "По требованию пользователя импортировать целиком совместимую definition group либо только заранее разрешённые independent settings. Нельзя выбрать partial subset, который нарушает relation kind/widget/binding. Проверка concurrent target state — технический механизм, не нормативный выбор bindings.",
+          "authored_worked_situation": "UNEXECUTED: source period настроен для orders.created_at; target refunds-question должен сохранить refunds.refunded_at и свой default. Можно импортировать только совместимые явно разрешённые settings. Один scoped patch сохраняет эти local values; изменение target после подготовки требует перечтения, а не потери нового local choice.",
+          "countercase": "Если определения и target binding совпадают, обычная whole-definition copy полностью достаточна. Если owner не указал нужное поле, JSON equality не докажет semantic match. Если API не поддерживает atomic conditional update, нельзя обещать его по RFC: нужен native transactional/file workflow или отказ такого способа применения.",
+          "what_is_authored_vs_known": "Конкретная authoring-интеграция CUE/native defaults/locks с conditional partial write.060/061 уже описывали dependency groups/local preservation, RFC даёт готовые update semantics. Это не новый target-lock/merge algorithm; инженерное исполнение может быть целиком known reuse.",
+          "conditional_thesis_question": "Когда такой законченный scoped import действительно экономит авторский труд и уменьшает неверный binding/default по сравнению с хорошим native template+override helper? Считать саму подготовку rules/adapter; добавление test operations само по себе не научный вклад."
+        },
+        "full_whole_same_info_comparator": "Полный native parameter/snippet/template copy, CUE validation/defaults, expert overrides, доступные conditional writes/transactions и равно осведомлённый адаптивный эксперт. Он получает тот же source, target, preserve policy и schema IDs, может сгенерировать тот же RFC patch/helper и вручную завершить настройку. Не сравнение с повторным вводом с нуля или global overwrite.",
+        "outcome_materials_fullcost_negative": {
+          "independent_outcome": "Заранее заданная usable target configuration и итоговая question behavior; сохранены только требуемые overrides, не изменены другие scopes. Успех PATCH/schema validation не oracle intended binding.",
+          "materials": "RFC содержит actual operation/examples, retained059/060указывают parameter-reuse need, но нет полученных versioned source/target exports, проверенного Metabase API/write contract и independent binding expectations. Такие контролируемые документы/tasks можно задать независимо; source docs не runtime availability.",
+          "full_cost": "Извлечение определений, schema/ID resolution, owner clarification, совместимость групп, adapter/validation, source/target version reads, update/retry, review, use параметра и сопровождение. No speed/utility claims по размеру patch.",
+          "native_enough": "Если configured native copy/template+CUE+эксперт уже надёжно завершает настройку, достаточно reuse или малой предметной интеграции. Обнаруженный конфликт не новый outcome сам по себе; задача заканчивается пригодным параметром либо обоснованной невозможностью импорта.",
+          "nontransfer_and_distance": "JSONPatch не типовой inference engine и не API migration system. Концепция близка SQL authoring, но текущие DBeaver preview/Undo не доказанный parameter-definition writer; standalone integration потребует actual target formats/permissions."
+        }
+      },
+      "reader": {
+        "goal_id": "QUERY-ADAPTATION",
+        "job": "Импорт определения параметра",
+        "operation": "Одно target изменение с сохранёнными локальными исключениями",
+        "artifact": "Пригодное target definition и используемый параметр одной question.",
+        "boundary": "RFC copy работает внутри target document. Equality test не business meaning, arbitrary interpreter не получает HTTP atomicity автоматически."
+      }
+    }
+  ],
+  "root_review": "evidence/192-review-root.json",
+  "full_retained_map": "thesis-landscape-191.json",
+  "ranked": false,
+  "selected": false,
+  "selected_primary_urls": 6,
+  "new_domain_runs": 0
+}

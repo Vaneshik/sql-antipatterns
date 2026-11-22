@@ -1,0 +1,310 @@
+{
+  "cycle": 193,
+  "kind": "Six whole ready workflows and attributed conditional modifications in other macro areas",
+  "cards": [
+    {
+      "id": "READY193-NETWORK-ZEEK",
+      "source_card": {
+        "file": "evidence/193-network-supply-ready-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "READY193-NETWORK-ZEEK"
+      },
+      "ready_solution": {
+        "id": "READY193-NETWORK-ZEEK",
+        "macro_id": "S108-NETWORK",
+        "title": "Готовая среда разбора сетевого обмена на основе Zeek",
+        "whole_user_job": "Инженер исследует запись сетевого взаимодействия, связывает соединения и протокольные события и передаёт обоснованный материал владельцу проблемы. Полученный anomaly label не равен причине сбоя.",
+        "actual_ready_workflow": "Zeek читает PCAP и выдаёт conn/http/weird logs, связываемые через UID. Инженер переходит от соединения к запросу и отмеченному событию, при необходимости задаёт собственный event handler; ZeekControl управляет deployment/logs и масштабированием. Вместе с Wireshark, протокольными требованиями и специалистом это готовый полный путь расследования, а не bare parser.",
+        "primary": {
+          "url": "https://docs.zeek.org/en/current/quickstart.html",
+          "version": "Book of Zeek9.0.1 по заголовку; moving current docs, runtime не проверен.",
+          "scope": "Offline worked example7–70; live capture prerequisites/checksum87–88 только чтение; scripting89–118; ZeekControl119–173; selected cluster explanation174–176,240.",
+          "source_facts": "Показан PCAP с двумя HTTP requests, GET и WEIRD, и связь logs по UID. Native script получает HTTP event; ZeekControl настраивает interface/local scripts и хранит rotated logs. Unix support и бинарный/source installation routes указаны, но нами не проверены. Live capture обычно требует root; checksum offload влияет на видимость пакетов.",
+          "license": "Отдельная лицензия системы/capture не читалась; не предполагается разрешение на произвольное раскрытие трафика."
+        },
+        "borrow_whole_instead_of_invention": "Целиком использовать protocol/event processing, logs, UID correlation, scripting и deployment. Не строить новый packet analyzer, event bus или cluster manager. Ready fixture/examples — основа освоения, не независимый incident oracle.",
+        "conditional_modification": "Условная инженерная возможность — превращать выбранный расследуемый обмен в проверяемое regression задание для владельца протокольного клиента: инженер указывает требуемое поведение и разрешённый traffic subset; готовые Zeek события связываются с исходной записью и поддержанным client test/replay, выход — реально применимый reproduction/test artifact. Генерация произвольного replay из PCAP не обещается; неподдержанный диалог требует ручного adapter. Это REVISIT181/183investigation→repair, не заявленная новая операция глобально.",
+        "strong_whole_equal_expert": "Полный Zeek+Wireshark+native scripts/export, application test tools и равно информированный инженер с тем же capture, требованиями, logs и правом написать adapters. Он вправе выбрать обычный разбор и ручной test вместо предлагаемого продукта. Нельзя ограничить baseline просмотром одного weird.log.",
+        "materials_and_independent_outcome": "Прочитаны actual source commands, event handler и показанные результаты; quickstart.pcap рекламируется ссылкой, но не скачан. Нет приложения, полного defect/replay contract и отдельного expected fix. Требуемый exchange/result задаётся независимо; проверять объяснение и пригодность переданного regression artifact отдельно. Controlled authored задачи допустимы;182фрагментация не wholeincident.",
+        "cost_native_enough_negative": "Считать доступ/разрешение на capture, storage, parsing/scripting, analyst review, replay adapters и работу получателя. Если Zeek+Wireshark+expert уже дают достаточный материал и test дешевле, reuse полностью достаточно. Шифрование/неполный capture и неизвестная спецификация ограничивают вывод, а weird не обязательно ошибка приложения.",
+        "distance_overlap": "Самостоятельный network/devtools проект, существенно дальше DBeaver SQL RelNode. Ранее108/154/181network workflows известны; Zeek не объявляется новой family или доказанной current gap."
+      },
+      "reader": {
+        "macro_id": "S108-NETWORK",
+        "job": "Расследование сетевого обмена",
+        "ready_system": "Zeek + Wireshark и инженер",
+        "borrowed_whole_core": "PCAP→protocol logs→UID correlation, scripting и deployment",
+        "conditional_modification": "Превращать выбранный разрешённый обмен в поддержанное regression/replay задание для владельца клиента.",
+        "boundary": "Investigation-подвид; anomaly не root cause. Capture/replay contract и приложение не получены."
+      }
+    },
+    {
+      "id": "READY193-SUPPLY-DEPENDENCYTRACK",
+      "source_card": {
+        "file": "evidence/193-network-supply-ready-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "READY193-SUPPLY-DEPENDENCYTRACK"
+      },
+      "ready_solution": {
+        "id": "READY193-SUPPLY-DEPENDENCYTRACK",
+        "macro_id": "S108-SUPPLY-CHAIN",
+        "title": "Готовый процесс наблюдения за зависимостями версий продукта через Dependency-Track",
+        "whole_user_job": "Команда backend-релиза знает состав конкретных версий приложения, отслеживает известные уязвимости зависимостей и доводит выбранное обновление до проверенного выпуска. Это конкретный supply-chain подвид; он не равен доказательству происхождения бинарника или безопасности всего кода.",
+        "actual_ready_workflow": "Генератор CycloneDX на CI/final assembly передаёт BOM в versioned project Dependency-Track через Jenkins/GitHub integration или API. Платформа анализирует новые/изменённые компоненты и повторно все компоненты ежедневно. Команда использует результаты вместе с native dependency updater, project tests, review/release и экспертом. Документированные ingestion/monitoring готовы; автоматическое исправление/полный triage по этим страницам не утверждается.",
+        "primaries": [
+          {
+            "url": "https://docs.dependencytrack.org/usage/cicd/",
+            "scope": "v4.14 marker; CI/BOM9–20, PUT/POST upload structure22–37, project name/version/autoCreate47–68. Примерные API-key строки не копировались и не использовались.",
+            "known": "Документированы CycloneDX ingestion и continuous component analysis. Это данные состава для анализа known vulnerabilities, не attestation authenticity или complete reachability proof."
+          },
+          {
+            "url": "https://docs.dependencytrack.org/getting-started/deploy-docker/",
+            "scope": "v4.14; prerequisites/resources10–25; Compose26–35; bundled limitation47–60; production external DB advice59–60. Пример configuration body не аудировался.",
+            "known": "Заданы Docker setup, API/front-end resource requirements; bundled container не поддерживает OIDC, production предпочитает отдельную DB. Latest tag mutable. Deployment не выполнялся, installability неизвестна."
+          }
+        ],
+        "license": "На прочитанных scopes лицензия не установлена; отдельный LICENSE не открывался.",
+        "borrow_whole_instead_of_invention": "Целиком заимствовать versioned BOM ingestion, component inventory, recurring known-vulnerability analysis и штатную project integration. Не изобретать новый SBOM store/scanner под своим названием. Полная release acceptance также использует отдельные тесты, права и provenance verification при требовании задачи.",
+        "conditional_modification": "Возможная ВКР — продуктовая интеграция «из обновлённого состава в пригодный release branch»: пользователь задаёт версии приложения, обязательные consumers и допустимые изменения; native findings связываются с поддержанными dependency-update вариантами, создаётся branch с project checks и явным статусом оставшихся findings. Выход — проверяемое изменение приложения, а не ещё список CVE. Это knowncore соседство140release evolution/183repair; новое преимущество не установлено и готовые updater workflows могут покрыть всё.",
+        "strong_whole_equal_expert": "Dependency-Track/CycloneDX+Dependabot/Renovate или native package manager, CI/tests/review/release и равно информированный security/backend expert. Все имеют одинаковые BOM completeness, advisory versions, application context, requirements, права и возможность писать adapters. Эксперт может отклонить нерелевантный finding по доступным evidence или выбрать штатный upgrade; comparison не с пассивным dashboard.",
+        "materials_and_independent_outcome": "Прочитаны actual upload examples и setup requirements, но BOM, реальные paired app versions, independent consumer expectations и accepted repair bundle не получены. Нужны independently fixed application behavior/release policy и публичные либо authored dependency-change projects. Проверять required behavior и обоснованный handling findings отдельно от SBOM upload success и scanner counts. Build provenance/подлинность — отдельный oracle, эта платформа их не заменяет.",
+        "cost_native_enough_negative": "Считать генерацию/полноту BOM, API/DB hosting, feeds/analysis lag, triage, update/build/test/review, regressions и поддержку integrations. Daily monitoring не мгновенная полнота угроз; отсутствующий known finding не безопасность. Если готовые платформы/updater+эксперт уже выпускают нужное изменение дешевле, reuse — полноценный результат. Не выводить gap из неоткрытой triage страницы.",
+        "distance_overlap": "Самостоятельная backend/security engineering постановка, SQL plugin — необязательный asset. REVISIT108/113/135/140supplychain/release, не новое пространство по названию системы. Authenticity, permission и vulnerability absence явно различаются."
+      },
+      "reader": {
+        "macro_id": "S108-SUPPLY-CHAIN",
+        "job": "Сопровождение зависимостей релиза",
+        "ready_system": "Dependency-Track + native updater, CI и команда",
+        "borrowed_whole_core": "Versioned CycloneDX inventory и recurring known-vulnerability analysis",
+        "conditional_modification": "Связать поддержанное обновление состава с пригодным release branch и project checks.",
+        "boundary": "Сама платформа не заявлена автоматическим repair; vulnerability monitoring не подлинность бинарника и не безопасность всего кода."
+      }
+    },
+    {
+      "id": "READY193-CONTROLLED-AGENT-JOB",
+      "source_card": {
+        "file": "evidence/193-agents-research-ready-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "READY193-CONTROLLED-AGENT-JOB"
+      },
+      "ready_solution": {
+        "id": "READY193-CONTROLLED-AGENT-JOB",
+        "macro_id": "S107-AGENT-ORCHESTRATION",
+        "person_finished_job": "Человек поручает многошаговую работу с браузером и файлами и получает пригодный конечный результат, сохраняя возможность изменить ход действий и самостоятельно закончить шаг. Agent completion не равен успешной работе.",
+        "selected_ready_system": {
+          "name": "MagenticLite, текущий README репозитория microsoft/magentic-ui",
+          "primary_url": "https://github.com/microsoft/magentic-ui",
+          "version_scope": "Live moving main: README называет next generation Magentic-UI и установку magentic_ui>=0.2.0; прежний0.1 вынесен в другую branch. Immutable revision и установленная версия в193 не получены.",
+          "actual_read_scope": "README219–264: browser/local files, control, demos, quick start, model endpoint и license statement; список docs252–261. Linked installation/model hosting/limitations не прочитаны, code/test audit отсутствует.",
+          "known_whole_core": "Готовое приложение для browser/files задач с вмешательством человека и sandbox. README содержит setup и демонстрации законченных операций. Это больше bare checkpointer; рекламируемая безопасность/эффективность не наша проверка.",
+          "prerequisites": "Quick start указан для macOS/WindowsWSL, Python3.12/uv, локальный UI и подключённый model endpoint. Текущая сессия Codex не означает доступ к отдельному endpoint/ресурсам. Поддержка нашего NixOS не проверена.",
+          "license": "README прямо указывает MIT для repository code; полный LICENSE и third-party/model terms не открывались."
+        },
+        "borrow_instead_of_rebuild": "Заимствовать whole application, его human control, browser/files actions и setup path. Не создавать заново browser agent, планировщик и takeover UI ради имени ВКР. Дополнительный LangGraph persistence — известный отдельный компонент: текущие docs83–141 различают thread checkpoints/stores и RAM vs durable saver; это не автоматическая atomicity внешнего эффекта.",
+        "conditional_operation": {
+          "input": "Конкретная пользовательская задача, разрешённая область действий, существующие рабочие файлы и независимо фиксированный требуемый результат.",
+          "action": "Настроенный native агент выполняет работу; после человеческого takeover новая версия результата становится входом дальнейшего плана, а уже сделанные внешние действия сверяются с task/effect contract перед повторением.",
+          "output": "Реально завершённый artifact/операция либо корректно оставшаяся человеку часть, а не только transcript или статусDone.",
+          "contribution_route": "Условная инженерная интеграция либо эмпирическое исследование полного маршрута human↔agent с корректным продолжением. Изменение работы — продолжение после фактической человеческой правки, а не дополнительное approval окно. Текущий README не доказывает отсутствие этой возможности; если native уже делает это достаточно, оставить reuse."
+        },
+        "whole_same_info_comparator": "MagenticLite целиком плюс равно информированный адаптивный эксперт, который использует takeover, правит файлы, корректирует план, проверяет эффекты и при необходимости завершает работу вручную. Допустимы native scripts и проверочные процедуры. Учитывать model/VM/setup, ознакомление с задачей, человеческое вмешательство, проверку, исправления и сопровождение; эксперту не приписывается бесплатная безграничная адаптация.",
+        "independent_outcome_materials": "В README есть task demos, но видео не просмотрены и input/output fixtures с независимым acceptance oracle не получены. Готовая программа рекламируется/документируется, здесь не установлена. Нужны независимо зафиксированные пользовательские outcomes, допустимые действия и actual durable effects; author-fixed controlled tasks валидны. Отдельно качество результата, повторные эффекты и полный труд.",
+        "native_enough_negative": "Простая задача с одним файлом и исправлением человеком полностью завершается native takeover+проверкой; новая интеграция лишняя. Нельзя обещать exactly-once, правильность LLM, безопасность или человеческую пользу из checkpoint/sandbox claims.",
+        "overlap": [
+          "evidence/185-workflow-fault-sol.json: реальный ограниченный LangGraph crash/resume test уже показал duplicate external effect, не тест MagenticLite.",
+          "MagenticUI известен в173/180 whole map; live README drift не новая семья.",
+          "evidence/083-human-wait-opportunity.json: interrupt/resume known core."
+        ],
+        "dbeaver_distance": "Дальний/самостоятельный job orchestration; selectedSQL/schema/plan интерфейс проекта может быть одним tool, но не whole агентная инфраструктура."
+      },
+      "reader": {
+        "macro_id": "S107-AGENT-ORCHESTRATION",
+        "job": "Управляемая многошаговая работа",
+        "ready_system": "MagenticLite + человек",
+        "borrowed_whole_core": "Browser/files, steer/approve/takeover и task completion workflow",
+        "conditional_modification": "Исследовать пригодное продолжение после реального человеческого изменения с учётом уже выполненных effects.",
+        "boundary": "Endpoint нужен отдельно; текущий Codex/Sol не объявлен таким endpoint. Возможность native продолжения не объявлена отсутствующей."
+      }
+    },
+    {
+      "id": "READY193-REUSABLE-COMPUTATIONAL-INVESTIGATION",
+      "source_card": {
+        "file": "evidence/193-agents-research-ready-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "READY193-REUSABLE-COMPUTATIONAL-INVESTIGATION"
+      },
+      "ready_solution": {
+        "id": "READY193-REUSABLE-COMPUTATIONAL-INVESTIGATION",
+        "macro_id": "S107-DATA-3",
+        "person_finished_job": "Исследователь получает вычислительный ответ на явный вопрос, сохраняет метод и данные, затем сам или коллега повторяет/изменяет анализ для следующего вопроса. Целый результат — пригодный вычислительный вывод с проверяемым методом, не только оформленный отчёт.",
+        "selected_ready_system": {
+          "name": "Galaxy с GTN whole analysis→workflow→reuse→share process",
+          "primary_url": "https://training.galaxyproject.org/training-material/topics/introduction/tutorials/galaxy-intro-101/tutorial.html",
+          "version_scope": "Страница опубликована19Dec2016, latest modification2Nov2026, revision label71. Версии server/tools не устанавливались; tutorial отмечает возможные различия результатов.",
+          "actual_read_scope": "26–118 overview/question/support/license/caveats;138–225 setup/history/input URLs;557–609 edit/extract workflow/outputs;610–655 new-data input;698–795 invocation, validation, sharing и conclusion. Полный computational method и source data не получены/не исполнены.",
+          "known_whole_core": "Официальное упражнение задаёт вопрос о genomic features, ведёт через анализ к workflow, его изменению, запуску на другом input и передаче history/workflow. Native история содержит datasets/parameters/steps; это не просто references/report export.",
+          "prerequisites": "Доступ к Galaxy instance/account и нужным tool versions/данным. Tutorial перечисляет known working servers, но мы не проверяли доступность, не регистрировались и ничего не отправляли. Domain expertise нужен для смысла вывода.",
+          "license": "Страница явно заявляет tutorial contentCC-BY4.0, GTN frameworkMIT. Это не автоматическое разрешение на любые linked data/tool outputs."
+        },
+        "borrow_instead_of_rebuild": "Заимствовать весь Galaxy history→workflow→different input→share маршрут и native parameter editing, а не строить новую provenance платформу. Runcrate usage13–104 дополнительно документирует convert/report/run/dry-run для поддержанных RO-Crate/CWLProv маршрутов; это ready packaging/replay comparator, не oracle scientific truth и не универсальный импорт Galaxy.",
+        "conditional_operation": {
+          "input": "Существующий анализ, независимый следующий исследовательский вопрос и заранее определённые допустимые изменения данных/метода.",
+          "action": "Исследователь копирует/imports workflow/history, выбирает осмысленное изменение входа или параметров, выполняет native путь и сопоставляет отвечающие вопросу выходы с исходными. Самостоятельная часть ВКР — domain-specific reusable investigation material либо сравнительное исследование, где различаются computational repeat и допустимость нового вывода.",
+          "output": "Завершённый повтор/вариант исследования с пригодными outputs и ограниченным выводом для следующего вопроса, плюс сохранённый исполнимый метод. Не certificate истинности и не generic evidence ledger.",
+          "contribution_route": "Инженерный domain adapter, corpus независимо заданных задач продолжения либо эмпирический результат о стоимости и ошибках переноса whole investigation. Native Galaxy уже решает главный execution/reuse route; нового алгоритма не требуется, но новое имя не вклад."
+        },
+        "whole_same_info_comparator": "Полный Galaxy с histories/workflows/versions и адаптивный domain expert, который получает те же данные, question, assumptions и ресурсы, может править шаги, использовать notebook/script и независимые проверки. Для поддержанного packaged workflow также полный Runcrate+runner+эксперт. Не сравнивать только с чтением PDF или ручным copy/paste.",
+        "independent_outcome_materials": "Есть авторское учебное задание и workflow/output descriptions; advertised data, workflows и answer histories linked, но содержимое linked файлов и actual answer histories здесь не прочитано. Это author-controlled task, не спонтанный спрос. Нужны независимо фиксированные expected computational results/допустимые interpretations для выбранного вопроса; public links не означают local runnable package. Render/replay agreement не подтверждают исследовательскую гипотезу или причинную интерпретацию.",
+        "native_enough_negative": "Повтор того же анализа на similarly formatted inputs целиком входит в native tutorial; дополнительный продукт не нужен. При другом biological meaning или несовместимых inputs один успешный workflow run недостаточен: нужно пересмотреть метод, а не автоматически переносить вывод.",
+        "full_cost_and_check": "Считать подготовку/версионирование данных и tools, environment/server, domain specification, изменение метода, compute, проверку результата, интерпретацию и поддержку передачи. Проверять независимый конечный task outcome отдельно от machine completion, fidelity повторного запуска и human benefit. Нет выигрыша по correctness/общим усилиям против full native expert — валидный отрицательный результат.",
+        "overlap": [
+          "evidence/178-workflow-provenance-root.json: WorkflowRunRO-Crate/Runcrate already known.",
+          "evidence/123-publication-design-sol.json: computational publication recipe; здесь next investigation не только публикация.",
+          "evidence/125-marte-artifact-sol.json и rootarchive evidence: приобретённый MARTE archive не выполненное воспроизведение Galaxy/истинности."
+        ],
+        "dbeaver_distance": "Самостоятельное научное workflow направление. SQL/plan/diff актив проекта может поддержать один analytic step, но datasets/tool versions/domain criteria нужны дополнительно."
+      },
+      "reader": {
+        "macro_id": "S107-DATA-3",
+        "job": "Повторное использование исследования",
+        "ready_system": "Galaxy + domain expert",
+        "borrowed_whole_core": "History→workflow→изменение входа/метода→запуск→share",
+        "conditional_modification": "Создать предметный комплект задач продолжения исследования или сравнить whole reuse routes.",
+        "boundary": "Linked fixtures/answer histories не получены; успешный повтор не scientific truth."
+      }
+    },
+    {
+      "id": "READY193-DSL-WORKBENCH",
+      "source_card": {
+        "file": "evidence/193-language-performance-ready-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "READY193-DSL-WORKBENCH"
+      },
+      "ready_solution": {
+        "id": "READY193-DSL-WORKBENCH",
+        "canonical_macro_id": "L108-COMPILERS-LANGUAGES-DSL",
+        "title": "Компиляторы, языковые инструменты и предметные языки",
+        "retained_finished_job": "Создать пригодный язык и инструменты для написания, исполнения и сопровождения программ.",
+        "retained_whole_alternative": "Полные MLIR/LLVM/Xtext/Truffle и IDE/LSP с compiler expert, по поддержанному стеку. Равно информированный эксперт может адаптировать весь процесс.",
+        "person_job": "Автор предметного языка должен дать пользователям пригодный способ писать, проверять и исполнять программы и сопровождать их изменения. Полезный результат — язык с семантикой, редактором, runtime/генерацией и проектными проверками, не parser demo.",
+        "primary_system": "Eclipse Xtext с обычным compiler/language expert.",
+        "actual_workflow_read": [
+          {
+            "url": "https://eclipse.dev/Xtext/download.html",
+            "scope": "Полная короткая страница8–29: Eclipse SDK/update-site install path; видимый release-notes link2.44.0. Notes/update artifacts не открывались.",
+            "fact": "Готовый SDK ставится в Eclipse через штатный wizard/update site; не нужно строить собственный framework для интеграции редактора."
+          },
+          {
+            "url": "https://eclipse.dev/Xtext/documentation/102_domainmodelwalkthrough.html",
+            "scope": "Tutorial25–69,72–159,161–288: grammar/cross-references, generate, запуск editor в Eclipse, evolution к packages/imports. REUSE154/174 с новым live чтением193.",
+            "fact": "Задание грамматики порождает language infrastructure/editor; workflow включает reference linking и повторную генерацию после изменения языка."
+          },
+          {
+            "url": "https://eclipse.dev/Xtext/documentation/103_domainmodelnextsteps.html",
+            "scope": "Generator28–180, validation181–215, tests222–347: реальные Xtend/Java examples, helpers и запуск JUnit.",
+            "fact": "Готовые hooks поддерживают generator, semantic validation и testing. Пример генерирует Java Beans и содержит source expectations для parsing/linking/validation/generation."
+          }
+        ],
+        "borrow_whole_instead_of_framework": "Заимствовать Xtext project structure, parser/linker/editor integration, generation hooks и test infrastructure целиком. Domain grammar/semantics/backend остаются нашей предметной работой; известные completion/navigation/refactoring/testing не присваиваются. Полный путь: SDK→grammar→generated IDE→domain generator/validator→tests→проектные программы и release.",
+        "setup_limits_version_license": {
+          "actually_read": "SDK/Eclipse install route и launched second Eclipse workflow описаны. Страница download сейчас показывает2.44.0; это visible docs reference, не установленный/закреплённый distribution.",
+          "not_verified": "Не прочитаны release notes, exact JDK/Eclipse compatibility, dependencies/build files и license file; install/run closure не проверена. Право/текст лицензии не выводится из бренда Eclipse.",
+          "semantic_boundary": "Default syntactic/linking validation не независимая корректность предметного поведения. Extended example оставляет many-feature support упражнением; простой generated Java example не завершённый compiler для любого языка. Xtext не обещан как complete replacement любому runtime/backend."
+        },
+        "conditional_concrete_modification": {
+          "kind": "Предметный language product на готовом workbench, возможен эмпирический вопрос; не новый generic language framework.",
+          "authored_input_action_output": "Команда задаёт требования маршрутизации заявок: условия, приоритеты и разрешённые действия. На Xtext создаёт язык, который позволяет предметному автору изменить правила, получить diagnostics и сгенерировать/исполнить Java routing component в существующем приложении. Выход — работающий versioned язык+редактор+runtime integration и правила, реально дающие нужные маршруты; сценарий в193не реализован.",
+          "hard_design_choice": "Интерпретировать модель прямо в runtime либо генерировать обычный Java component. Выбор влияет на rollout, debugging и feedback владельцу; ни вариант сам по себе не новая методика. Конфликт приоритетов/неполнота правил решаются по отдельно объявленной semantics, не по тому, что grammar успешно разобрана.",
+          "meaningful_hypothesis": "Позволяет ли предметному автору закончить изменение правил с меньшими общими ошибками/усилиями такой language product, чем полноценная configuration/code workflow с теми же требованиями? Проверять finished change и сопровождение, не число generated editor features.",
+          "known_overlap": "Это возврат старого языкового пространства154/174 и соседство183evolution. Не новаяAPIconsumer migration187/188 и не192parameter import. Для простого набора параметров DSL может быть излишним."
+        },
+        "full_native_same_facts_expert": "Xtext+compiler/domain expert полностью вправе сделать ту же grammar/backend/tests/integration. Также допустимы полноценные MPS/Xtext/MLIR/Truffle по target либо обычная JSON/YAML-конфигурация с schema/Java tooling, если она удовлетворяет работе. Обе стороны получают одинаковые semantics/examples/domain access и права адаптации. Не baseline из ручного lexer.",
+        "materials_independent_outcome_cost_negative": {
+          "available": "Прочитаны конкретные grammar/model/generator/test примеры и внешний source expected Java. Они достаточны для понимания native operation, но не acquired runnable package на нашей машине.",
+          "missing_independent": "Нужны независимо заданные domain behaviors и representative законченные программы/изменения; tutorial expectations проверяют свой narrow example. VT-Labs170 README/pyproject можно рассматривать starting material, но193его code не исполнялся и не доказывается готовая implementation.",
+          "outcome": "Автор завершает independently specified rule change; допустимые input→route результаты и ошибки/maintenance отдельно от parse/compile pass. Controlled author-fixed задачи допустимы, production corpus не gate.",
+          "full_cost": "Semantics/design, grammar/runtime/backend, SDK/build setup, generation/tests, editor/runtime integration, migration/docs, author learning и сопровождение; стоимость expert/config alternative учитывается.",
+          "native_enough_or_negative": "Готовый Xtext core повторять не нужно. Если обычная configuration+existing IDE уже достаточно удобны и надёжны, новый DSL не оправдан; если Xtext+эксперт полностью выполняет цель, это reuse/domain engineering, не доказанный новый метод."
+        },
+        "dbeaver_distance": "Существенный языковой поворот либо расширение Eclipse-based tooling. Близость Eclipse не доказывает совместимость generated plugin с DBeaver; Xtext не заменяет Calcite SQL semantics автоматически. Текущий SQL source/runtime заново не аудирован."
+      },
+      "reader": {
+        "macro_id": "L108-COMPILERS-LANGUAGES-DSL",
+        "job": "Предметный язык и инструменты",
+        "ready_system": "Xtext + compiler/domain expert",
+        "borrowed_whole_core": "Grammar/linking/editor, generator/validator и тесты",
+        "conditional_modification": "Предметный language product с runtime integration вместо собственного workbench.",
+        "boundary": "Tutorial не произвольный completed compiler; предметная semantics и independently expected behaviors нужны отдельно."
+      }
+    },
+    {
+      "id": "READY193-APPLICATION-RESOURCE-REPAIR",
+      "source_card": {
+        "file": "evidence/193-language-performance-ready-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "READY193-APPLICATION-RESOURCE-REPAIR"
+      },
+      "ready_solution": {
+        "id": "READY193-APPLICATION-RESOURCE-REPAIR",
+        "canonical_macro_id": "S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+        "title": "Производительность и управление вычислительными ресурсами",
+        "retained_finished_job": "Выполнить нагрузку при заданных SLO, стоимости и ограничениях ресурсов.",
+        "retained_whole_alternative": "Подходящие native Kubernetes/Karpenter/Autothrottle и эксперт; для build workflow — wrapper/Ninja pools/-j и OS controls. Равно информированный эксперт может адаптировать весь процесс.",
+        "person_job": "Разработчик должен исправить задержку/память целого Python приложения под нужной нагрузкой, сохранив функции. Это частный job широкой целиSLO/cost/resources; профиль или hot-line recommendation не finished result.",
+        "primary_system": "Scalene вместе с project workload/tests, native OS/resource tools и adaptive performance expert.",
+        "actual_workflow_read": [
+          {
+            "url": "https://github.com/plasma-umass/scalene",
+            "scope": "README239–354: optional AI/setup/run/view/config;365–397 CPU/memory/async/stacks/features;438–445version example;548–620pytest/platform install;658–673 caveats/paper link. Benchmark table only recognized as author claims, no paper/eval read.",
+            "fact": "Native pipeline: запустить приложение/pytest под profiler, сохранить profile JSON, посмотреть CLI/offline HTML, локализовать работу, изменить приложение и повторно проверить workload. AI region/line suggestions уже source feature, не наша новая интеграция."
+          }
+        ],
+        "borrow_whole_instead_of_framework": "Полностью использовать native sampling/profile storage, Python/native/system/memory distinctions и viewing workflow; дополнить существующими tests/workload runner и expert optimization до исправленного приложения. Свой profiler/dashboard/AI suggestion framework изобретать не требуется. Baseline допускает adaptive runs, targeted profiling и ручные changes.",
+        "setup_limits_version_license": {
+          "actually_read": "README даёт pip/conda routes, Python program/pytest/Jupyter usage и platform notes; GPU scope NVIDIA. Memory/GPU pytest mode может повторно запускать tests, native library должна быть загружена до interpreter.",
+          "version_boundary": "Moving master README без commit pin; help example1.5.51 dated2025-01-29 и отдельная заметка «starting with2.0» — source text, не verified latest/installed version. Старые example команды и новый run/view interface не объявлены одинаково проверенными.",
+          "license_boundary": "GitHub UI помечает Apache-2.0, но сам LICENSE не открывался. Полные terms/compatible artifacts не проверены.",
+          "provider_boundary": "Основное profiling/viewing описано локально/offline. Suggestions используют выбранного provider или local model; отдельные credentials/runtime могут понадобиться. Current Codex/Sol login не такой API доступ; в193его не проверяли/не запрашивали и ничего не вызывали.",
+          "measurement_boundary": "Sampling показывает наблюдаемое потребление, не causal counterfactual improvement. README overhead claims не наш результат. Profiling perturbation, flags/parallel test scope и re-executed side effects надо учитывать; native profile не гарантия SLO/cloud cost.",
+          "compatibility_boundary": "README содержит Mac/PyTorch и reload/greenlet caveats; точные версии/совместимость NixOS/current packages не проверены. Installability не выводится из команды pip."
+        },
+        "conditional_concrete_modification": {
+          "kind": "Предметная application-repair integration или эмпирическое исследование законченных repairs, не новый optimizer.",
+          "authored_input_action_output": "Вход: independently required batch/сервисная работа, ресурсные цели, good/bad revisions и данные. Команда использует Scalene+existing runner, меняет подходящий data path (например, объём одновременной обработки или преобразование на границе Python/native) и выпускает исправление, которое выполняет ту же целую работу в допустимых ресурсах. Артефакт — изменённое приложение и воспроизводимые результаты task correctness/resources; исполнения в193нет.",
+          "hard_design_choice": "Оптимизация CPU может повысить peak memory, а batching/concurrency — latency. Выбирать допустимый whole-workload результат, не строку с максимальным временем. Изменить workload/исключить неудобные случаи нельзя без отдельного разрешённого требования.",
+          "meaningful_hypothesis": "Какие наблюдаемые типы регрессий разрешаются готовым CPU+memory/await profiling workflow с меньшим полным трудом, чем другой полноценный profiling/expert workflow, при одинаковых functional/resource targets? Есть ли случаи, где более подробный профиль добавляет только analysis cost?",
+          "known_overlap": "Honest refinement C176-APPLICATION-DATA-PATH-VARIANTS/183regression repair иknown Coz/profilers. Не новая тема за счёт бренда Scalene; AI suggestions или whole-region buttons уже native. Широкие capacity planning/autoscaling/cloud-budget jobs этим не закрываются."
+        },
+        "full_native_same_facts_expert": "Полный Scalene либо подходящий profiler/causal profiling/OS tooling, existing benchmark/project tests, engineering changes и performance expert; native deployment/resource policies по задаче. Эксперт получает те же revisions, workload, hardware, limits и доступ к source, может адаптировать experiments и выбирать другое исправление. Не compare с одним статическим hot-line list.",
+        "materials_independent_outcome_cost_negative": {
+          "available": "Прочитаны реальный command/config workflow и advertised example/test routes. Paper2023, test/testme.py, benchmark datasets, licenses и builds не открывались/не получались; готовый independent regression package не приобретён.",
+          "missing_independent": "Нужны representative whole applications/tasks с внешней functional specification и SLO/resource requirements. Профили/предложения не становятся expected output; заранее fixed controlled tasks допустимы.",
+          "outcome": "Та же независимо требуемая работа завершена с допустимыми errors/latency/throughput/memory/cost по выбранной задаче; отдельно whole repair effort. Подтверждение на representative нагрузке не следует из одного profiler run.",
+          "full_cost": "Acquisition/env/hardware, workload authoring, instrumented/uninstrumented measurements, analysis, edits/review, functional regression checks, повторные runs и сопровождение. Cached startup и profiler overhead не выдаются за speedup.",
+          "native_enough_or_negative": "Если native Scalene+эксперт дают весь нужный repair, рекомендуем reuse; новый integration layer полезен только при измеримом whole-task результате. Если упирается в внешнюю систему/неподдержанный runtime или цели конфликтуют, Python profiler не решает job автоматически."
+        },
+        "dbeaver_distance": "Python application profiling — самостоятельный/смежный проект; напрямую не profiler Java/JVM DBeaver plugin или PostgreSQL server. Для текущегоSQL проекта нужен подходящий native JVM/DB workload workflow, а не перенос обещаний Scalene."
+      },
+      "reader": {
+        "macro_id": "S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+        "job": "Исправление ресурсов приложения",
+        "ready_system": "Scalene + workload/tests и performance expert",
+        "borrowed_whole_core": "CPU/memory/await profiling, storage/viewing и adaptive repair workflow",
+        "conditional_modification": "Сравнивать законченные application repairs по функции, ресурсам и полному труду.",
+        "boundary": "Python profiling-подвид не whole autoscaling/cloud budget и не Java/DB profiler. AI suggestions уже native; endpoint опционален только для них."
+      }
+    }
+  ],
+  "root_review": "evidence/193-review-root.json",
+  "full_retained_map": "thesis-landscape-191.json",
+  "selected": false,
+  "ranked": false,
+  "selected_primary_routes": 11,
+  "new_domain_runs": 0
+}

@@ -1,0 +1,233 @@
+{
+  "cycle": 198,
+  "kind": "Six task-level possibilities with attributed paper mechanisms and conditional transfers",
+  "cards": [
+    {
+      "id": "P198-APPLICATION-COST-TO-CHANGE",
+      "area": "Оптимизация Python",
+      "donor": "Scalene: разделение Python/native/system time и копирования",
+      "conditional_idea": "Связать профиль конкретной операции с вариантами изменения кода, функциональными проверками и сравнением всей нагрузки.",
+      "root_boundary": "Возможная интеграция уже известных profiler/tests/build приёмов; наша польза не измерена.",
+      "source_card": {
+        "file": "evidence/198-systems-paper-ideas-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "P198-APPLICATION-COST-TO-CHANGE"
+      },
+      "opportunity": {
+        "id": "P198-APPLICATION-COST-TO-CHANGE",
+        "title": "От профиля затрат к проверенному изменению backend-приложения",
+        "target_job": "Разработчик должен понять, где приложение тратит CPU/память и копирует данные, выбрать подходящую переделку и получить работающий более экономный вариант. Горячая строка и меньшая память сами не законченный результат.",
+        "paper": {
+          "title": "Triangulating Python Performance Issues with Scalene",
+          "authors": "Emery D. Berger, Sam Stern, Juan Altmayer Pizzorno",
+          "publication": "OSDI2023,July10–12; историческая peer-reviewed работа, не2026новинка.",
+          "url": "https://www.usenix.org/system/files/osdi23-berger.pdf",
+          "actual_read_scope": "Титул; introduction/CPU profiling156–213; copy volume415–429; selected evaluation setup476–478 и overhead table694–710; case studies711–763. Не весьpaper/артефакт.",
+          "mechanism": "Scalene различает Python/native/system time, memory и copy volume; для Python/native attribution использует задержку доставки sampling signals, для copying — sampling interposed memcpy. Заимствуется готовый profiler, не предлагается повторять его алгоритмы.",
+          "actual_evidence_limits": "Авторы сравнивают overhead/accuracy и сообщают external developer cases. Rich case связывает fine-grained time/copy profile с изменениями и reported45%runtime improvement. Это author/source evidence, не наш speedup, не universal causal proof и не замена independently checked behavior.",
+          "availability": "Open-source route заявлен вpaper; currentrepository/build/license здесь не аудитировались.",
+          "dedup": "REVISIT: Scalene уже вevidence/193-language-performance-ready-sol.json.198читаетpaperbody заново, не новое направление."
+        },
+        "plausible_artifact": "Инженерная среда или исследовательский набор завершённых performance-change задач: исходный workload/profile → поддержанные варианты реализации → проверяемое code change и полное сравнение приложения. Выходом является пригодный branch/release и материал о затратах, а не ещё profiler UI.",
+        "creative_conditional_transfer": "Заимствовать из incremental build/аналитических пакетов184/185явную структуру зависимостей результатов: профиль привязывается к операции/версии, code change запускает затронутые функциональные проверки и whole-workload comparison. Авторская гипотеза — такая связь уменьшает локально привлекательные, но бесполезные для приложения оптимизации. Автоматическое соответствие code→business expectations не предполагается; bindings задаются явно.",
+        "full_ready_equal_expert": "Scalene/py-spy/Memray при пригодности, application profiler/benchmark+tests, IDE/Git и равно информированный performance engineer. Разрешены тот же workload, source, требования, code alternatives, helpers и адаптивное исследование. Эксперт может сам организовать связанные tests/comparisons. Readycore может целиком покрыть workflow.",
+        "known_overlap_and_possible_redundancy": "БлизкоW175wholeworkload,C176data-pathvariants,P194resource-release и193profilingworkflow.198необъявляет новую composition; возможны инженерная интеграция или эмпирика полезности. Если nativeexpert и так доводит изменение до результата дешевле, reuse достаточно.",
+        "data_evaluation_feasibility": "Нужны несколько публичных либо независимо авторских приложений с workload/expectedbehavior и разными затратами, включая Python/native copies, не один hot-loop. Сравнивать фактические полезные операции/ресурсы и весь труд, setup/profiling overhead/review/testing включать. Papercases доступны как описания, полный task/oracle bundle не получен. Для одного человека реалистичны ограниченный runtime и поддержанные варианты изменений; универсальный автоматический optimizer слишком широк. В198нетruntime."
+      }
+    },
+    {
+      "id": "P198-CONFIGURATION-EVOLUTION-WORKSPACE",
+      "area": "Эволюция конфигурации",
+      "donor": "Ciri: LLM как источник гипотез об ошибках config/diff",
+      "conditional_idea": "Выбирать проверку поведения нужной версии по спорной находке вместо автоматического решения голосованием.",
+      "root_boundary": "Ciri уже предлагает tools/tests/dependencies/evolution. Это известное направление, возможен конкретный инженерный или эмпирический вклад.",
+      "source_card": {
+        "file": "evidence/198-systems-paper-ideas-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "P198-CONFIGURATION-EVOLUTION-WORKSPACE"
+      },
+      "opportunity": {
+        "id": "P198-CONFIGURATION-EVOLUTION-WORKSPACE",
+        "title": "Довести изменение конфигурации до проверенного поведения нужной версии сервиса",
+        "target_job": "Backend/platform engineer меняет рабочую конфигурацию или переносит её на другую версию. Нужно получить применимое изменение и требуемое поведение, отделяя явную ошибку значения, version-specific rule и средовую проблему.",
+        "paper": {
+          "title": "Large Language Models as Configuration Validators",
+          "authors": "Xinyu Lian, Yinfang Chen, Runxiang Cheng и соавторы",
+          "publication": "ICSE2025; DOI10.1109/ICSE55347.2025.00017 по титулу. Author-hosted publishedpaperPDF, не новыйpreprint.",
+          "url": "https://samchengcs.github.io/paper/lian2025large.pdf",
+          "actual_read_scope": "Титул/target scope118–161; Ciri method271–288, JSON/retry349–356, voting466–484; dataset construction543–575; selected real-world evaluation654–666,682–705. Не artifact/code audit.",
+          "mechanism": "Ciri строит prompts из config/diff, few-shot valid/invalid examples и extracted code context; повторяет запросы и агрегирует ответы с output checks. Это обучение по примерам во время inference, не fine-tuning и не гарантия политики.",
+          "actual_evidence_limits": "Авторы оценивают8 LLM и10 систем; реальный набор51 случаев не содержит valid negative cases, поэтому сам не даёт F1. Лучший source результат45 detected; environment-specific проблемы и configuration-triggered bugs вне target scope, dependency/version issues остаются трудными. Voting не устанавливает истинность.",
+          "availability": "Repohttps://github.com/xlab-uiuc/ciri заявлен вpaper, здесь не открыт; данные/версия/license/build толькоadvertised, не подтверждённоеreadyenvironment.",
+          "dedup": "Bounded localexacttitle/ctests/Scalene search показал193Scalene; полный registryabsenceaudit Ciri не выполнен, не claimnewlocal/globalnovelty."
+        },
+        "plausible_artifact": "Рабочее пространство эволюции конфигурации: изold/newversionconfig и независимо заданной задачи получить поддержанный configpatch, исполняемые projectchecks и проверенный выпуск либо конкретную unresolvedincompatibility. Не обещание «LLMвалидатор заменит тесты».",
+        "creative_conditional_transfer": "Перенести принцип различающих контрастов из192 DB triage: спорная находка валидатора направляет выбор конкретной native-проверки поведения нужной версии вместо автоматического отказа по voting. Ciri заимствуется как источник гипотез; проектные validators/tests и требования владельца задают проверку. Гипотеза — уменьшить лишние переписывания и ложные блокировки при том же завершённом изменении. Это условная интеграция, не доказанный новый active-learning метод.",
+        "full_ready_equal_expert": "Полный набор project schemas/native validators, version migration docs, configuration tests/staging/canary, Ciri при уместности и равно информированный platform expert. У него те же examples, code, requirements и environment; он вправе выбирать тесты, исправлять config и отклонять неподдержанную смену. Baseline не ограничен syntax checker или одним prompt.",
+        "known_overlap_and_possible_redundancy": "REVISIT099 interface evolution,188 migration и192 contrast selection. Config-diff validation core уже готов; проверка поведения среды сверх Ciri — авторская цель, не установленная missing feature конкурентов. Ctests OSDI2020 body не прочитан из-за доступа. Native pipeline+эксперт может полностью решать задачу.",
+        "data_evaluation_feasibility": "Нужны независимо заданные valid/invalid versioned changes, config/code и ожидаемое поведение, включая корректные нестандартные значения. Раздельно оценивать классификацию и успешный выпуск; ответ LLM не oracle. Controlled authored tasks допустимы;51 paper faults не готовое испытание whole job. Считать examples, model calls, staging/tests, review/deploy/rollback/maintenance. Одному автору разумен один ecosystem и прозрачный pipeline, не универсальная multi-cloud платформа. В198 model calls не выполнялись.",
+        "root_prior_art_correction": "Root отдельно прочитал Ciri VII1094–1152: авторы уже обсуждают dependency analysis, multi-agent+Ctest/Cdep, feedback, environment scripts, static/dynamic slicing и evolution-aware fine-tuning. Поэтому предложенная связь спорной находки с тестами/версиями — известное направление статьи, а не наш доказанный пробел. Вклад честно ограничивается конкретной инженерной интеграцией или сравнительной эмпирикой; source scope root не приписывается чтению этого агента."
+      }
+    },
+    {
+      "id": "P198-INTERACTION-TO-ANALYSIS",
+      "area": "Повторное аналитическое сравнение",
+      "donor": "B2: интерактивное выделение как predicate/code",
+      "conditional_idea": "Переносить comparison recipe с явным выбором scope/denominator/периода.",
+      "root_boundary": "Replay уже native; lineage не устанавливает смысл сравнения. Нужен самостоятельный предметный вклад.",
+      "source_card": {
+        "file": "evidence/198-human-data-paper-ideas-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "P198-INTERACTION-TO-ANALYSIS"
+      },
+      "opportunity": {
+        "id": "P198-INTERACTION-TO-ANALYSIS",
+        "title": "От интерактивного исследования таблицы к пригодному повторному сравнению",
+        "finished_job": "Аналитик находит содержательный ответ в полученной таблице, выбирая подмножества и вычисляя нужные величины, затем переносит найденный способ сравнения на другой допустимый срез. Не просто получить график.",
+        "paper": {
+          "title": "B2: Bridging Code and Interactive Visualization in Computational Notebooks",
+          "date_status": "UIST2020, DOI10.1145/3379337.3415851; known retained baseline REVISIT, не новая семья.",
+          "url": "https://vis.csail.mit.edu/pubs/b2.pdf",
+          "actual_read_scope": "Live author PDF: header0–54; method489–538, reified/reactive cells647–682; first-use setup683–711 и selected results/observations712–802.",
+          "attributed_mechanism": "Dataframe query lineage связывает code и interactive selections; selection превращается в predicate/code, reactive cells пересчитываются. Native copy/replay уже есть.",
+          "source_evidence_limits": "7first-use participants:6students+1industry analyst, tutorial и задачи на calls dataset; наблюдались code↔visual transitions. Это не наше исследование, не общий causal benefit и не доказательство правильности любых аналитических выводов."
+        },
+        "plausible_artifact": "Scoped notebook/SQL result workspace либо corpus аналитических задач с сохраняемыми сравнениями: результат — проверенный ответ и повторно исполнимое сравнение, а не ещё dashboard.",
+        "creative_conditional_combination": "Заимствовать B2representation interaction-as-query и190readiness явный policy/period selection: аналитик может зафиксировать выбранный способ сравнения и явно выбрать, какие scope/denominator должны сохраниться при новом периоде, а какие изменяются. Система выполняет выбранную comparison recipe и оставляет неизвестные mappings уточнением. Это авторская гипотеза, не автоматический вывод semantic intent из lineage.",
+        "whole_existing_alternative": "Полный B2/notebook+Tableau/Mosaic linkedviews в подходящем домене и равно информированный адаптивный аналитик, который копирует predicate, меняет inputs, вычисляет показатели и проверяет знаменатели. Native B2 уже выполняет перенос code на другой dataset; generic selection history не вклад.",
+        "meaningful_choice_and_negative": "Выбор сохраняемого аналитического scope делает перенос явным, но может быть лишним, когда same-schema native predicate уже полностью корректен. При меняющемся определении метрики система не должна выдавать технический replay за сравнимый ответ. Ошибочная уверенность или больший труд — отрицательный исход.",
+        "evaluation_and_obtainable_data": "Доступны публичные tabular datasets;190actual flights2000 уже acquired, но независимого analytic question там нет. Нужны отдельно заданные задачи/допустимые answers и scope constraints, включая случаи native-enough. Проверять законченный ответ и общую цену подготовки/сравнения, не количество brushes. Controlled author-fixed tasks допустимы; human effect требует людей.",
+        "one_person_feasibility": "Реалистичен один класс таблиц/сравнений на готовом notebook/visualization stack, corpus или эмпирика; не универсальная semantic mapping система. Учитывать adapters, definitions, data checks, обучение и сопровождение. Current source/runtime compatibility B2 не проверена.",
+        "overlap": [
+          "CONTEXT-TRANSFER и RESULT-EXPLORATION known179/190/191.",
+          "176reusableanalysis и183preparation соседние; здесь законченная exploration→comparison work, не новый metric compiler.",
+          "193Galaxy whole workflow reuse — сильный смежный ready process, не automatic semantic scope."
+        ]
+      }
+    },
+    {
+      "id": "P198-INTENDED-BEHAVIOR-TESTS",
+      "area": "Тесты предполагаемого поведения",
+      "donor": "TiCoder + CoverUp: различающие вопросы и поиск непокрытых путей",
+      "conditional_idea": "Разделить уточнение expected behavior и поиск inputs для его проверки; не получать expected из ошибочного кода.",
+      "root_boundary": "TiCoder уже уточняет intent, CoverUp уже расширяет coverage. Новизна комбинации не доказана.",
+      "source_card": {
+        "file": "evidence/198-human-data-paper-ideas-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "P198-INTENDED-BEHAVIOR-TESTS"
+      },
+      "opportunity": {
+        "id": "P198-INTENDED-BEHAVIOR-TESTS",
+        "title": "Превратить предполагаемое поведение программы в полезный проверяемый набор тестов",
+        "finished_job": "Разработчик уточняет неоднозначное требование и получает code/test artifact, который проверяет независимо заданное поведение. Это не review warning и не погоня за linecoverage.",
+        "paper": {
+          "title": "LLM-based Test-driven Interactive Code Generation: User Study and Empirical Evaluation",
+          "date_status": "Прочитан arxiv2404.10100v1,15Apr2024; другие версии/численные claims не смешиваются.",
+          "url": "https://arxiv.org/html/2404.10100v1",
+          "actual_read_scope": "Example91–128; IVworkflow156–198; controlled study232–280; selected results348–385; benchmark386–397.",
+          "attributed_mechanism": "TiCoder генерирует code/tests, выполняет test×candidate, спрашивает Pass/Undefined/Fail или output и pruning/ranking согласует кандидаты с ответами; итог — approvedtests+code.",
+          "source_evidence_limits": "15person controlled evaluation с3tasks, ограниченными candidate edits и survey logic; benchmarks используют idealized reference feedback/hidden tests. Approved user response — partial specification, не автоматически правильный oracle. Source outcomes не наша польза."
+        },
+        "secondary_paper": {
+          "title": "CoverUp: Coverage-Guided LLM-Based Test Generation",
+          "url": "https://arxiv.org/html/2403.16218v3",
+          "date_status": "arxiv2403.16218v3,10Feb2025; этот конкретный preprint read, не latest installed artifact.",
+          "read_scope": "Introduction54–58 и relatedwork83–85; method113–177 ASTsegments/coverage-drivenprompt.",
+          "attributed_contrast": "Coverage-guided regression generation использует implementation как предполагаемо правильную основу. Это useful ready donor для покрытия путей, но не независимое установление intended behavior."
+        },
+        "plausible_artifact": "Ограниченная среда/corpus для построения тестов по неоднозначным requirements, либо эмпирическое сравнение intent-driven и regression-driven полных процессов. Готовые generators заимствуются, а не переименовываются.",
+        "creative_conditional_combination": "Соединить TiCoder различающие candidate tests с coverage-guided поиском ещё не представленных путей: разделить два действия — уточнить expected behavior для независимого требования и найти inputs, которые проверяют его на неохваченных путях. При противоречии с текущим code не переписывать expected ради зелёного теста. Возможная ценность — обнаруживать неверные regression assertions, но сочетание само по себе не новая наука.",
+        "whole_existing_alternative": "Полный TiCoder+IDE/test runner и adaptive developer с теми же requirements, документацией и budget; CoverUp/Pynguin/property-based tests/native ручное TDD как уместные полные конкуренты. Эксперт может сам предложить различающие examples и coverage checks. Baseline не один plain prompt.",
+        "meaningful_choice_and_negative": "Expected определяется независимо от implementation outputs; пользователь может оставить Undefined/неизвестное вместо forced answer. Если native TiCoder+обычные coverage tools уже решают это не хуже, достаточно reuse. Если спросить человека о сложном oracle труднее ручного теста, interaction ухудшит работу.",
+        "evaluation_and_obtainable_data": "MBPP/HumanEval с reference/hiddentests описаны источником как доступные benchmark routes, здесь не скачаны; задания singlefunction не wholeapplication. Можно независимо фиксировать controlled tasks с несколькими валидными implementations и неверными candidates. Критерии — обнаруженные реальные requirement violations, false assertions, конечная правильность и полные усилия; passing/generatedcoverage/mutation score не равны intenttruth.",
+        "one_person_feasibility": "Посильны corpus/эмпирическое исследование или scoped integration для Python функций на готовых средствах; не trainingLLM и не universal spec discovery. При runtime реализации нужен отдельный modelendpoint/стоимость или заранее записанные кандидаты; currentCodex не автоматическиAPI. Цена includes oracle preparation, вопросы, execution, repair и поддержка.",
+        "overlap": [
+          "Known PBE/085086constrainedsynthesis и146ExampleMapping, не новая family.",
+          "197review принимаетPR; эта задача создаёт executable behavioral tests/code.",
+          "196sourceSQLtask не используется как следующий fixture/run; этот цикл paper-only."
+        ]
+      }
+    },
+    {
+      "id": "IDEA198-EVOLVING-EVENTTIME-RESULT",
+      "area": "Потоки с поздними событиями",
+      "donor": "Dataflow Model: окна, triggers, accumulation/retraction",
+      "conditional_idea": "Совместно создавать producer и consumer с согласованным применением исправлений.",
+      "root_boundary": "Семантика уже известна; watermark не доказывает полноту, конечное состояние consumer надо проверять отдельно.",
+      "source_card": {
+        "file": "evidence/198-stream-privacy-paper-ideas-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "IDEA198-EVOLVING-EVENTTIME-RESULT"
+      },
+      "opportunity": {
+        "id": "IDEA198-EVOLVING-EVENTTIME-RESULT",
+        "title": "Доставлять корректируемый результат анализа поздних событий до конечного потребителя",
+        "job_and_artifact": "Data engineer создаёт потоковый анализ сессий/использования и пригодный для получателя обновляемый результат. ВКР может дать рабочую producer–consumer интеграцию или эмпирические выводы о том, какие режимы выдачи позволяют завершить реальные задачи при late/corrected data.",
+        "paper": {
+          "title": "The Dataflow Model: A Practical Approach to Balancing Correctness, Latency, and Cost in Massive-Scale, Unbounded, Out-of-Order Data Processing",
+          "authors": "Tyler Akidau et al., Google",
+          "publication": "PVLDB8(12),2015; publisherPDFtitle/copyright/year прочитаны. Это исторический источник.",
+          "url": "https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf",
+          "mechanism": "Event-time windows задают группировку; triggers — выдачу panes; discarding/accumulating/retracting — отношение новых результатов к прежним. Пересчёт может отменить предыдущий вклад, что важно при дальнейших группировках. Watermark не универсальное свидетельство полноты.",
+          "source_evidence": "§3.3 содержит авторские accounts billing/backfill задач Google;§2.4 — разработанные авторами примеры вывода. Это system design/experience evidence, не сравнительный user study нашей интеграции. Заявлены реализации, но их современная доступность не проверялась.",
+          "read_scope": "Title/p0;§2.2.2 selected merging;§2.3pp5–6;§2.4 selected figures7–14 и late datum;§3.1/§3.3 selected billing/backfill accounts. Не весь paper/code/implementation audit.",
+          "notice": "Наp0 виден CC BY-NC-ND3.0 notice статьи; software license из него не выводится."
+        },
+        "attributed_creative_borrowing": "Взять представление связей и генерацию usable artifacts из evidence/193-language-performance-ready-sol.json#READY193-DSL-WORKBENCH: объявленные producer result modes и ожидания consumer становятся связанными элементами authoring, из которых создаются обычный stream job и конкретное обновление consumer. Языковая проверка структуры сама по себе не доказывает семантическую совместимость.",
+        "changed_operation": "Человек задаёт смысл сессии/окна, допустимые задержки и исправления, а также то, что consumer умеет делать с прежним результатом. Система помогает создать actual native pipeline вместе с нужным consumer-side применением replacement/delta/retraction. Конечный артефакт — работающий аналитический поток с правильным потребительским состоянием, а не новая панель параметров.",
+        "consequential_choice": "Получатель поддерживает замену/отмену прежних результатов либо требует зафиксированный итог. При втором варианте надо отдельно выбрать cutoff/late correction process; простое ускорение trigger не делает ответ окончательным. Нельзя молча подавить поздние события ради красивого final flag.",
+        "full_ready_comparator": "Полный native Dataflow/Beam-style workflow с источником, окнами, triggers, sink и реализацией consumer, плюс equally informed adaptive expert. Retained146/147 уже содержат Flink/DBSP/CEP и consumer/session задачи; они разрешены там, где поддерживают нужную операцию. Исторические API и современные engines не объявляются семантически одинаковыми без проверки.",
+        "hypothesis_and_help": "Проверяемая возможность: совместное создание producer и consumer по явным режимам исправления снижает ошибки конечного результата и стоимость изменений относительно полного native процесса. Сам Dataflow уже содержит ключевую семантику — возможен known integration/empirical contribution, а не новый streaming model.",
+        "independent_outcome": "Независимо заданные meanings, event histories и допустимые последовательности результатов/итоговые состояния потребителя; completion, latency и полная стоимость. Не только emitted message count или последний pane. Controlled author-fixed tasks допустимы; external cases нужны для отдельной переносимости.",
+        "materials_feasibility_negative": "Статья публична и содержит примеры; реальные Google inputs/consumer requirements не получены. Одному человеку подходит ограниченный класс целых работ на готовом engine без создания нового движка и без API модели. Считать постановку semantics, sink/consumer разработку, replay/review, инфраструктуру и maintenance. Native expert может полностью решить работу; тогда исследование показывает достаточность reuse. Полный ready runner здесь не устанавливался.",
+        "overlap_and_distance": "REVISIT широкого L108-STREAM-INCREMENTAL; близко T147-FINAL-SESSION-DELIVERY/S146-INCREMENTAL-RELATIONAL-DATA-PRODUCT. Это не новая семья по имени Dataflow, не продолжение197 shared-table concurrency и не SQL/grain196. Самостоятельная systems/data ВКР."
+      }
+    },
+    {
+      "id": "IDEA198-USEFUL-PRIVATE-TABLE-RELEASE",
+      "area": "Защищённые данные для получателя",
+      "donor": "PrivSyn: DP marginals и синтетическая таблица",
+      "conditional_idea": "Оценивать пригодность выпуска по завершению конкретных разрешённых работ получателя.",
+      "root_boundary": "DP не сохраняет точную ошибку/редкий случай; row privacy не автоматически person privacy. Защита и полезность — разные условия.",
+      "source_card": {
+        "file": "evidence/198-stream-privacy-paper-ideas-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "IDEA198-USEFUL-PRIVATE-TABLE-RELEASE"
+      },
+      "opportunity": {
+        "id": "IDEA198-USEFUL-PRIVATE-TABLE-RELEASE",
+        "title": "Выпускать защищённые данные, на которых внешний получатель действительно завершает аналитическую работу",
+        "job_and_artifact": "Data curator готовит синтетическую таблицу для внешнего исследователя/разработчика вместе с обычными программами её использования. ВКР может дать доменную release-интеграцию или эмпирическое сравнение того, какие целые получательские задачи выдерживают выбранную privacy policy.",
+        "paper": {
+          "title": "PrivSyn: Differentially Private Data Synthesis",
+          "authors": "Zhikun Zhang et al.",
+          "publication": "USENIX Security2021, publisher page and PDF coverAugust11–13; не год crawler/download.",
+          "url": "https://www.usenix.org/system/files/sec21-zhang-zhikun.pdf",
+          "mechanism": "Curator задаёт dataset и privacy budget; privately выбираются marginals, добавляется Gaussian noise, согласуются статистики, GUM постепенно изменяет synthetic records. Затем работа только с защищённым выпуском является post-processing.",
+          "source_evidence": "§6:4tabular datasets, marginal/range-query errors и classification; сравниваются готовые методы. Это статистические author experiments, не проверка воспроизводимости ошибок приложений. §8 ограничивает метод tabular data и отмечает потерю части высокоразмерных зависимостей.",
+          "read_scope": "§2neighbor definition;§3four stages;§5.2 actual update example/Fig3;§5.4Algorithm3;§6.1/selected6.2comparisons;§8limits. Proof/code/artifact install не audited.",
+          "assumption": "Neighboring datasets отличаются одной записью. Если один человек даёт много записей, person-level policy нельзя считать полученной автоматически. Paper-wide фразу о любых downstream tasks не трактуем как accuracy guarantee."
+        },
+        "attributed_creative_borrowing": "Из retained094Sickle/evidence/094-demonstration-method-breadth.json взять частичную вычислительную спецификацию нужной пользователю работы, а из187/188 protected-release ветки — целый recipient job. Спецификация помогает определить независимую полезность выпуска и создать actual analysis program; она не заменяет DP механизм и не разрешает раскрывать приватные examples.",
+        "changed_operation": "До выпуска определить несколько разрешённых потребительских операций и нужный уровень точности. Использовать готовый DP synthesizer для получения table; подготовить обычные runnable analyses получателя и выяснить, какие операции завершаются правильно в их допусках. Артефакт — usable protected data release и программы работы с ним, либо отрицательный результат о непригодности этой формы публикации.",
+        "consequential_choice": "Публиковать один reusable synthetic table либо отказаться от этой формы для задачи, зависящей от редкой комбинации/точного случая. Нельзя вернуть редкую исходную запись в bundle только ради воспроизведения бага. Extra selection/validation/repeated releases с обращением к private input требуют соответствующего privacy accounting; post-processing это не прикрывает.",
+        "full_ready_comparator": "Полный PrivSyn/PGM-style synthesis workflow + equally informed privacy/domain expert, те же privacy unit/budget, подготовка domains и native downstream programs. ARX retained188 — разрешённая альтернатива лишь при той же требуемой protection policy, а не автоматически DP-эквивалент. Expert может вручную выбрать workload, проверить utility и отказаться от выпуска.",
+        "hypothesis_and_help": "Возможная empirical ВКР: меняется ли выбор пригодной формы выпуска, если оценивать завершение заранее заданных получательских работ вместо одной средней статистической ошибки? Это условный вопрос, не claim что существующие инструменты не умеют domain utility. Новая synthesis algorithm не требуется.",
+        "independent_outcome": "Protection проверяется относительно явно заданных соседства/unit/budget и механизма; полезность — по независимо объявленным задачам и допускам на допустимых данных. Correlation error не равна successful analysis, а successful analysis не доказывает privacy. Exact bug preservation, исходные значения и arbitrary future tasks не обещаются.",
+        "materials_feasibility_negative": "Публичный paper называет datasets и experimental components, но data/code/licenses/current installation не acquired. Для одного человека реалистичны открытые tabular данные и несколько законченных задач с готовым synthesizer; не полная репликация большого paper hardware. Current Codex/Sol достаточно для authoring/review, отдельный provider не предполагается. Считать data/domain preparation, budget accounting, compute, validation, publication/review и maintenance. Если full native expert уже получает тот же результат, reuse достаточен; если нужная задача теряется, честный итог — unsuitable release.",
+        "overlap_and_distance": "S107-DATA-1/полезный protected release187/188 и private repro092/103 известны. Новый локально прочитанный механизм не делает семью новой. Перенос к reproducible debugging только partial: PrivSyn не поддерживает произвольную последовательную/stream семантику и точный failing trace. Это самостоятельная privacy/data thesis, не supply-chain acceptance182 и не197 threat modeling."
+      }
+    }
+  ],
+  "selected": false,
+  "ranked": false,
+  "runtime": false,
+  "root_review": "evidence/198-review-root.json",
+  "full_retained_map": "thesis-landscape-191.json"
+}

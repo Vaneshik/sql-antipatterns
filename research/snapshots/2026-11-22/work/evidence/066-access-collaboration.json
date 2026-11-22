@@ -1,0 +1,80 @@
+{
+  "cycle": 66,
+  "date": "2026-11-22",
+  "track": "Access-asymmetric analytics collaboration",
+  "status": "bounded demand/mechanism screen; partial direct fit",
+  "distinct_user_action": "Передать результат или дать коллеге возможность продолжить анализ при иных правах, заранее различив разрешённый просмотр, видимость определения/зависимостей и право запуска/редактирования. Это не автоматическое повышение прав.",
+  "dedup": {
+    "prior_artifacts_read": [
+      "038-access.json",
+      "047-result-minimization.json",
+      "063-audit-attribution-task.json",
+      "064-knowledge-handoff-task.json"
+    ],
+    "exact_issue_url_precheck": "rg before fetching selected issue returned no prior match",
+    "distinction": "038 — эффективная идентичность и политики;047 — разрешённый состав выдачи;063 — кто выполнил запрос;064 — доступность смыслового контекста. Здесь — передача/продолжение зависимости-анализа между субъектами с разными правами.",
+    "overlap": "Сильное пересечение047+064. Это cross-cutting variant, не автоматически новое независимое семейство; не считать найденное source claim новым security defect."
+  },
+  "demand": {
+    "url": "https://github.com/metabase/metabase/issues/86327",
+    "title": "Enable content viewing without view access to upstream content collections",
+    "author": "likeshumidity",
+    "created_at": "2026-11-04T22:55:13Z",
+    "updated_at": "2026-11-12T23:24:17Z",
+    "fetched_state": "open",
+    "fetched_comment_count": 3,
+    "provenance": "Public feature request with a direct customer quotation relayed by issue author. Not independently interviewed customer or reproduced deployment.",
+    "read_scope": "Entire issue body; all3 fetched comments: bot linkback6644259433, substantive customer follow-up6670654396, related-issue link6698179664. Linked issues/Linear, code/commits and images not followed.",
+    "direct_task": "Показать tenant-пользователям конечный вопрос на dashboard, скрыв foundational вопросы. Цитируемый заказчик сообщает, что No Access на папку ломает конечную карточку; исходные агрегации приводят разные marts к provider grain.",
+    "follow_up": "Автор уточняет, что заказчик готов хранить foundational зависимости внутри dashboard, если их можно скрыть.",
+    "source_claim_vs_truth": "Текущее обязательное раскрытие всех зависимостей — утверждение issue. Здесь нет локального запуска или проверки каждой версии. Open feature request не доказывает отсутствие альтернативных workflows.",
+    "fit_boundary": "Прямо подтверждается асимметричная доставка результата. Не подтверждены peer SQL review, передача редактирования или утечка данных. Требование скрывать внутренние названия нельзя автоматически приравнять к конфиденциальности всех исходных данных."
+  },
+  "nearest_ready_mechanism": {
+    "url": "https://www.metabase.com/docs/latest/permissions/collections",
+    "title": "Collection permissions",
+    "version_as_displayed": "v65",
+    "retrieved": "2026-11-22",
+    "read_scope": "Collection levels186–197; collection vs data permissions198–202; cross-collection dashboard cards203–208; additive groups211–218; subcollections219–227.",
+    "source_facts": "Есть View/Curate/No access. Изменение или создание вопроса требует прав на данные. View даёт определение сохранённого вопроса, включая SQL, даже без Create queries и даже когда человек не может его выполнить. Blocked data запрещает просмотр основанного на ней вопроса даже при Curate. Dashboard-карточке из другой коллекции нужен доступ и к той коллекции. Права групп складываются в более разрешительный вариант; доступ к дочерней коллекции возможен без доступа ко всем родительским.",
+    "coverage": "Готовая модель уже различает content/data permissions и объясняет часть отказов. Она не даёт оснований обещать скрытие SQL при обычном View или безопасно обходить Blocked через экспорт.",
+    "limit": "Документированный dashboard→card случай не является здесь проверкой произвольной транзитивной цепочки nested questions из issue. Installed product/API behavior and source implementation not executed or audited."
+  },
+  "own_hypothesis": {
+    "origin": "AUTHORED, untested; optional collaboration preview rather than access enforcement",
+    "action": "Перед handoff показать автору раздельный прогноз: что получатель сможет увидеть, какое определение станет доступно и сможет ли он продолжить/изменить анализ. При неизвестной policy не обещать доступ.",
+    "small_input_output": "Вход: конкретный saved artifact/version, recipient/group memberships, content/data permissions, dependency references и явно разрешённая задача. Выход: task-scoped preview/UNKNOWN с разрешёнными объяснениями. Не включать скрытые значения/имена зависимостей в recipient-facing пакет только потому, что автор их видит.",
+    "contrasts": [
+      {
+        "origin": "AUTHORED illustration, not external observed case or test",
+        "situation": "Коллега имеет View на коллекцию, но не может создавать native queries.",
+        "consequence": "Просмотр определения и возможность редактировать/выполнить должны показываться отдельно. Нельзя обещать скрытие SQL или полноценное продолжение анализа лишь по View."
+      },
+      {
+        "origin": "AUTHORED illustration, not external observed case or test",
+        "situation": "У получателя Curate на артефакт, но данные Blocked.",
+        "consequence": "Не считать такой handoff работоспособным и не предлагать автоматически выдать права/копировать результаты. Нужны согласованная policy либо иной разрешённый артефакт; недоступность не равна пустому результату."
+      }
+    ],
+    "residual_or_no_gap": "Новая inference/security модель не установлена. Полностью настроенные native permissions и обычный checklist могут решать задачу. Возможное приращение — task-specific preview и объяснение ограничений до передачи; пока engineering/empirical hypothesis, не доказанная research gap."
+  },
+  "evaluation_if_selected": {
+    "same_information_comparator": "Настроенные native collection/data permission screens, тот же dependency graph/version, роли, memberships и handoff task + ручной checklist. Нельзя сравнивать preview с baseline, которому не дали policy.",
+    "independent_oracle": "Допустима заранее независимо заданная автором/администратором policy и задача получателя, с фиксированными expected allowed/disallowed actions. Это не обязано быть naturally occurring incident. Author rights или удачный source query сами не определяют recipient contract.",
+    "unit": "Один артефакт–получатель–задача при известной конфигурации прав.",
+    "primary_outcome": "Правильно предсказать доступность заявленного действия; отдельно false-allow/избыточное раскрытие, false-block/UNKNOWN, время подготовки и работы получателя.",
+    "negative_controls": [
+      "Получатель с совпадающими разрешениями: отсутствие искусственного препятствия.",
+      "Разрешён просмотр, но не создание/изменение: не объявлять все действия разрешёнными.",
+      "Blocked input: не выдавать перепакованный результат как допустимый обход.",
+      "Неизвестная membership/policy: UNKNOWN вместо гарантии."
+    ],
+    "falsifier": "Native screens+same-info checklist дают те же корректные task decisions при не большей стоимости, либо preview раскрывает больше контекста, чем допускает policy.",
+    "missing_evidence": [
+      "Ни конфигурация клиента, ни полный dependency graph из issue не опубликованы.",
+      "Нет independently evaluated collaboration outcomes, timing или leakage test.",
+      "Текущий MVP не содержит recipient identity, collection permissions или multi-artifact dependency policies."
+    ]
+  },
+  "scope_and_stop": "Расширение DBeaver/RelNode от одного SQL к saved artifacts и двум субъектам доступа. Нельзя обещать security enforcement или произвольную разрешённость derived data из текста SQL. No runtime, private data, source edits, commits/patches, new implementation or automatic deepening."
+}

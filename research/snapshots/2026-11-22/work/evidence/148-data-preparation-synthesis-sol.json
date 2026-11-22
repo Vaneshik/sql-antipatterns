@@ -1,0 +1,76 @@
+{
+  "id": "T148-CONSUMER-READY-PHYSICAL-DATASET",
+  "title": "Подготовка физического набора данных под несколько операций потребителя",
+  "cycle": 148,
+  "date": "2026-11-22",
+  "conclusion": "Возможна инженерная или эмпирическая ВКР о полном процессе подготовки пригодного dataset. Native DuckDB/PyArrow с экспертом уже выполняют основные операции; нового метода выбора формата не установлено. Постановка продолжает134, а не объявляет новую family.",
+  "actor_job": "Инженер данных передаёт аналитической команде совместимый Parquet-набор для повторных фильтраций, агрегаций и соединений. Нужно закончить подготовку данных, сохранив заданные значения и требования потребителя, а не просто минимизировать размер файла.",
+  "source_vs_proposal": "D147-CONSUMABLE-COMPACT-PARQUET — реальный запрос про encoding+Zstd и конфликт сортировок. Расширение до нескольких consumer operations и готового проекта подготовки — авторская постановка, не приписанный пользователю18984 спрос на autotuner.",
+  "operation": {
+    "input": [
+      "Dataset snapshot со schema и independently specified значениями/дубликатами/nulls.",
+      "Реальные для задачи запросы и частота их повторения, reader versions, нужные типы и ограничения по диску/памяти/времени.",
+      "Явное требование порядка, если оно существует: business order должен быть выражен ключом и consumer ORDER BY, а физический writer order сам по себе не обещает SQL result order."
+    ],
+    "old": "Эксперт выбирает native writer settings, выполняет COPY/write_dataset и проверяет результат. Это уже полный применимый workflow.",
+    "changed_actions": [
+      "Создать исполняемый проект подготовки с ограниченным набором допустимых native вариантов, включая вариант оставить данные как есть. Не считать сортировку каждой колонки одновременно допустимой.",
+      "Отсеять варианты, нарушающие schema/value/reader requirements; на разрешённых вариантах выполнить подготовку и consumer operations, учитывая полную стоимость. Если доступен native database load, сохранить его как альтернативу для повторных join-heavy запросов, а не заставлять всех читать Parquet.",
+      "Получить и передать выбранный dataset вместе с рабочим reader/consumer example и воспроизводимым скриптом подготовки. Компромиссы показать пользователю; оптимальный вариант не обещать."
+    ],
+    "finished_artifact": "Полезный физический dataset и исполняемые скрипты подготовки/чтения с проверенными consumer operations. Таблица измерений сопровождает результат, но не заменяет его.",
+    "borrowed": "146ALP даёт принцип exact recovery и учёта encode/decode;134 — полный rewrite+query lifetime cost;147 — реальные ограничения сортировки и сочетания encoding+codec. Это known operations, не новый scheduling algorithm.",
+    "authored_delta": "Инженерный результат — доведение этих операций до конкретного consumer-ready проекта и оценка всего job. Алгоритмический delta не заявлен. Если ближайший готовый процесс уже обеспечивает то же, результат reuse или эмпирическое сравнение."
+  },
+  "nearest_whole_comparison": {
+    "native_expert": "Полный DuckDB COPY/metadata/direct Parquet queries/native DB load плюс PyArrow write_dataset и эксперт с теми же snapshot, workload, reader requirements и бюджетом настройки. Разрешены codecs, row groups, partitioning, допустимая сортировка и ручные проверки. Не сравнивать только default export против собственного tuned варианта.",
+    "ready_coverage": "DuckDB уже документирует выбор Parquet vs native storage, repeated-query/load tradeoff, row groups/files/partition pruning. PyArrow уже задаёт schema, partitioning, file/row-group sizes, writer order и file metadata callback. Само связывание настроек и metadata не новый механизм.",
+    "known_limits": "write_dataset preserve_order относится к writer dataset order; это не автоматический порядок glob scan другого reader. Настройка existing_data_behavior не означает transactionally safe publication. Эта работа рассматривает immutable snapshot и отдельный output directory; live ingestion/atomic replacement требуют другой модели.",
+    "native_fully_sufficient": "Если штатные настройки и эксперт сразу дают совместимый dataset и приемлемую полную стоимость, дополнительное средство не нужно. ALP уже интегрирован в ряд систем по README146; нельзя продавать повторную интеграцию как отсутствующую функцию."
+  },
+  "unexecuted_independent_evaluation": {
+    "task_design": "До запуска независимо создать несколько наборов и consumer tasks: повторяющиеся integers, decimal-origin doubles, high-precision doubles, timestamps и несколько конфликтующих filter keys. Задать ожидаемые schema/bag/null behavior и результаты consumer queries, отдельно reader versions и допустимые изменения физического порядка. Контролируемые авторские задачи допустимы. Это broad task set, не один удобный amount файл.",
+    "outcome": "Получатель выполняет заданные операции на переданном artifact без скрытых преобразований/потерь. Проверять correctness отдельно от подготовки/space/RAM/read latency и трудозатрат. Для floating-point special values отдельно задать bit-pattern или numeric contract; SUM ordering может менять округление даже при exact storage.",
+    "full_cost": "Data/schema clarification, настройка/поиск вариантов, их writeCPU/RAM/temp/storage и чтение, transfer, validation, integration/reader maintenance и число повторных запросов. Считать также отклонённые варианты; выбор по подмножеству не бесплатен. Не использовать paper throughput как наши timings.",
+    "falsifier": "На небольшой совокупности independently fixed tasks native эксперт может дать столь же пригодный результат с меньшими общими усилиями/ресурсами. Это опровергает пользу добавочного слоя. Неподдержанный reader type, потерянный duplicate/null либо недопустимая смена порядка — failure независимо от размера файла.",
+    "material_readiness": "Официальные interfaces доступны; attachment18984 не скачан, никаких собственных измерений нет. Учебные данные и независимые query oracles можно создать отдельно; working environments, версии и external consumer compatibility пока не проверены."
+  },
+  "fit_nontransfer": {
+    "distance": "Data/backend engineering standalone или расширение рядом с SQL. Текущий Analyzer.Result не содержит data tables; подготовка файлов не готовая функция существующего analyzer.",
+    "nontransfer": [
+      "ALP не прямой fix INT64 Parquet18984 и не гарантия доступа из любого reader.",
+      "ACORN и Qdrant147 replica consistency не включаются ради комбинации.",
+      "OREO static layout guarantees не переносятся на произвольный pipeline или continuous ingestion."
+    ],
+    "lineage": [
+      "evidence/134-data-preparation-option-sol.json: REVISIT полного consumer cost, новый anchor147 уточняет ограничения, не новая идея по имени.",
+      "evidence/123-export-design-sol.json: соседство пригодной передачи, но здесь физическая организация и повторные запросы, не только формат выгрузки.",
+      "evidence/145-original-reconciliation-sol.json: исходные privacy/meaning/owner/learning цели не закрыты.",
+      "evidence/146-storage-methods-sol.json",
+      "evidence/147-storage-tasks-sol.json"
+    ]
+  },
+  "actual_read_urls": [
+    {
+      "url": "https://duckdb.org/docs/2.0/guides/performance/file_formats",
+      "read_scope": "Официальные2.0 LTS docs24–75: direct Parquet vs load, declared microbench scope, row groups/files/partitioning. DuckLake95–104 виден, но не используется как новый исследованный workflow.",
+      "source_fact": "Документированы native альтернативы и tradeoffs; benchmark значения авторов не переносятся на нашу систему."
+    },
+    {
+      "url": "https://arrow.apache.org/docs/python/generated/pyarrow.dataset.write_dataset.html",
+      "read_scope": "Официальныеv26.0.1 API990–1081: inputs, schema/partitioning, threading/order, files/groups, visitor и existing-data behavior. Source link не открывался.",
+      "source_fact": "Native writer поддерживает нужные controls; preserve_order может замедлять запись; file visitor предоставляет metadata. Это документация API, не сравнительная оценка нового проекта."
+    }
+  ],
+  "discovery_only": [],
+  "route_notes": "DuckDB stable URL перенаправил к2.0 canonical; два substantive primary documents, без новых source chains.",
+  "execution": {
+    "runtime": false,
+    "installation": false,
+    "dataset_download": false,
+    "private_data": false,
+    "shared_project_changes": false,
+    "own_benefit_measured": false,
+    "new_algorithm_claim": false
+  }
+}

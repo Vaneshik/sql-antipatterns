@@ -1,0 +1,18 @@
+; benchmark generated from python API
+(set-info :status unknown)
+(declare-fun |v_6_(0, 0)_rid| () Int)
+(declare-fun |u_6_(0, 0)_rid| () Int)
+(declare-fun |v_6_(0, 0)_0| () Int)
+(declare-fun |u_6_(0, 0)_0| () Int)
+(declare-fun |v_6_(0, 0)_1| () Int)
+(declare-fun |u_6_(0, 0)_1| () Int)
+(assert
+ (let (($x19 (= |u_6_(0, 0)_rid| |v_6_(0, 0)_rid|)))
+(let (($x53 (and (and (not false) (not false) (= |u_6_(0, 0)_0| |v_6_(0, 0)_0|)))))
+(let (($x54 (=> $x53 $x19)))
+(let (($x11 (= false false)))
+(let (($x18 (and (and $x11 (or false (= |u_6_(0, 0)_0| |v_6_(0, 0)_0|))) (and $x11 (or false (= |u_6_(0, 0)_1| |v_6_(0, 0)_1|))))))
+(let (($x21 (=> $x19 $x18)))
+(let (($x20 (not $x19)))
+(and true true $x18 $x20 $x21 $x54)))))))))
+(check-sat)

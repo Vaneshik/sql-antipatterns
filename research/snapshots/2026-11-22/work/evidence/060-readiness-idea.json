@@ -1,0 +1,64 @@
+{
+  "cycle": "060",
+  "idea": "Explain policy-scoped upstream T-1 processing readiness",
+  "grounding": {
+    "artifact": "evidence/059-data-readiness-demand.json",
+    "actual_need": "A public dbt user wants to retain Airflow source-completeness checks and wait/retry before processing T-1. The case does not establish report-publication demand or an unresolved native-tool limitation.",
+    "sources_reused": [
+      "https://www.reddit.com/r/dataengineering/comments/1igo0bz/dbt_problems/",
+      "https://docs.getdbt.com/reference/resource-configs/freshness"
+    ],
+    "new_sources": false
+  },
+  "bounded_contribution": "A read-only decision explanation attached to an existing upstream check: state whether data is recent, whether a declared completion condition covers the requested processing period, and which required fact is absent. It does not discover completeness, perform retries or replace orchestration.",
+  "minimal_inputs": [
+    "Target source set, T-1 interval with timezone, intended processing invocation.",
+    "Native freshness result with observation time, timestamp semantics and configured threshold.",
+    "Explicit owner-supplied completion policy: source/partition scope, required signals, accepted lateness and validity duration; or an explicit absent-policy value.",
+    "Completion-check result and period covered, observation time and provenance; missing values retained."
+  ],
+  "outputs": {
+    "facts": "Separate recent-data status and declared-completion status, each with period, observation time and source link.",
+    "decision": "PROCEED_UNDER_DECLARED_POLICY only when all policy-required signals satisfy the target scope; WAIT when an explicit required condition fails or is pending; UNKNOWN when policy, evidence or scope correspondence is missing. Conflicting authoritative signals yield UNKNOWN with explanation.",
+    "qualification": "The decision states satisfaction of this supplied policy at this observation, never universal business completeness or permanent safety."
+  },
+  "authored_cases": [
+    {
+      "id": "A",
+      "origin": "AUTHORED contrast, not the public user's observed system",
+      "shared_context": "Process yesterday in UTC; freshness check passes because a row was loaded recently.",
+      "policy": "Every required source must have an accepted completion-check result covering exactly yesterday; retries remain the orchestrator's responsibility.",
+      "evidence": "One required source explicitly reports that yesterday's batch is still pending.",
+      "contrast": "Changing only that source's signal to accepted completion for yesterday would satisfy this particular policy, assuming all other required signals pass; this is a logical counterfactual, not a third measured case.",
+      "author_declared_expected": "WAIT: recent data passes, required period completion does not."
+    },
+    {
+      "id": "B",
+      "origin": "AUTHORED contrast",
+      "shared_context": "Same requested day and passing freshness check.",
+      "policy": null,
+      "evidence": "A source has a recent timestamp but no declared completeness rule or authoritative period-completion evidence.",
+      "author_declared_expected": "UNKNOWN, with request for the missing policy; recent timestamp alone cannot authorize processing."
+    }
+  ],
+  "method_delta": "Candidate delta is policy-scope checking and explanation of mismatched evidence categories. Basic conjunction, three-valued status and provenance presentation are ordinary methods; native loaded_at_query and orchestration already supply the core checking machinery. Until a same-information evaluation shows a useful distinction, this is engineering integration rather than an established research contribution.",
+  "strong_comparator": {
+    "native": "Existing orchestrator readiness checker/custom dbt test plus native freshness and its configured custom loaded_at_query where used.",
+    "manual": "The same policy, period, source mappings, raw statuses and timestamps, presented in the native run/check view with an explicit manual checklist. Do not remove completion evidence or policy from this comparator.",
+    "fairness": "Hold information and definitions constant; account for policy authoring, mappings and explanation setup. No comparison against timestamp-only inspection."
+  },
+  "evaluation_if_pursued": {
+    "oracle": "An operational owner specifies policy and expected proceed/wait/unknown decisions before either interface produces answers; an independent reviewer checks scope and missing-information cases. The two authored cases illustrate the contract only, not benchmark or human ground truth.",
+    "primary_metric": "Decision error rate against that predeclared policy, with false PROCEED reported separately. A deterministic implementation merely matching its own rules is conformance, not evidence of analyst benefit.",
+    "secondary": "Time to correct decision and setup effort under identical information; no measured values claimed.",
+    "falsifier": "Native/manual same-information inspection is equally accurate and efficient after setup, explanations obscure uncertainty, or usable completion policies/signals cannot be obtained. Then reuse native checks without a separate thesis mechanism."
+  },
+  "missing_data": [
+    "Real completion-policy documents and period-scoped check outputs from a permitted pipeline.",
+    "Representative user decisions, independently specified expected outcomes and a realistic same-information task baseline.",
+    "Evidence that scope confusion, rather than absent orchestration or absent policy, causes actual errors."
+  ],
+  "project_distance": "Requires external pipeline facts unavailable to a single-query RelNode Analyzer; at most a diagnostic companion for the SQL processing workflow. Not a new readiness engine, platform, rewrite guard, transaction lock or report-publication feature.",
+  "scope": "Constructive paper synthesis only; no new reading, implementation, fixtures, runtime, selection of a winner or global novelty claim.",
+  "root_clarification": "The expected outcomes in the two authored cases are author declarations, not independently obtained ground truth. Prospective independent owner/reviewer oracles are specified separately."
+}

@@ -1,0 +1,73 @@
+{
+  "id": "188-TESTING-LEGACY-ALTERNATIVES-SOL",
+  "title": "Четыре альтернативы и два уточнения: исправление дефекта и выяснение назначения старого SQL",
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "DESIGN188-REPAIR",
+      "macro_id": "S107-TESTING-FUZZING",
+      "source_context": "evidence/187-testing-legacy-tasks-sol.json#CTX187-FIND-AND-REPAIR; root187context reader:pytest15412. Внешний minimal example/ожидаемыйTrue есть; предложенная validation и обещанный regression test не accepted fix и не наше выполнение.",
+      "finished_job": "Разработчик не только находит расхождение, но исправляет библиотеку, сохраняет нужную совместимость и доводит изменение до проектной проверки/review.",
+      "alternatives": [
+        {
+          "id": "ALT188-REPAIR-WORKSPACE",
+          "draft": "Рабочее место regression repair: связать воспроизводитель, плохую/хорошую версию, точку изменения, regression checks и release-ready patch.",
+          "distinct_artifact": "Работающий инструмент для полного изменения, не просто fault finder.",
+          "mechanism_choice": "Организовать весь процесс вокруг externally specified behavioral difference; код, тест и backward-compatibility последствия рассматриваются вместе."
+        },
+        {
+          "id": "ALT188-REPAIR-CORPUS",
+          "draft": "Корпус законченных repair задач и исследование того, какие проверки действительно различают устранивший причину patch от patch, скрывающего симптом.",
+          "distinct_artifact": "Открытые task packages с независимыми expectations и сравнительные данные о качестве ремонта; новый IDE продукт не обязателен.",
+          "mechanism_choice": "Единица сравнения — исправленное поведение и допустимые соседние случаи, а не наличие нового теста или факт accepted PR."
+        }
+      ],
+      "whole_native_self_critique": "Полный pytest/tox/uv+debugger, project tests, version comparison и maintainer уже умеют проходить весь repair цикл. Native эксперт получает все те же input versions/requirements, может bisect, писать helpers и расширять проверки. Это известные software repair/regression принципы. Corpus без независимо заданного поведения лишь повторит выводы собственного patch; accepted PR — свидетельство принятия, не универсальная correctness truth.",
+      "one_revised_conditional_concept": {
+        "title": "Рабочий комплект ремонта регрессий с несколькими допустимыми исправлениями и независимыми условиями поведения",
+        "input": "Авторский или публичный воспроизводитель, versioned project, независимо заданный behavioral contract и допустимая совместимость.",
+        "changed_actions": "Разработчик сначала различает заявленный symptom и требуемую semantics, затем готовит исправление и проверяет его на исходной задаче и независимо заданных соседних условиях. Набор не навязывает один reference patch; инструмент необязателен, главное — законченные пригодные repair packages.",
+        "finished_artifact": "Проверенное по task contract изменение и воспроизводимый пакет, пригодный для повторного ремонта/сравнения другим разработчиком. Это уже сужение первого draft и усиление второй альтернативы, а не новое имя finder.",
+        "hypothesis": "Сопоставление нескольких допустимых способов ремонта с независимыми behavioral expectations лучше выявляет symptom-only решения, чем оценка по одному regression test. Это проверяемая гипотеза о материалах/процессе, не новый repair algorithm."
+      },
+      "independent_outcomes_materials": "Нужны project revision/setup, исходные expectations и допустимые различия, сформулированные до решений.187issue даёт пример/версии, но не acquired project closure/accepted patch. Задания можно авторски фиксировать; разные valid patches разрешены. Не дописывать oracle после просмотра outputs без раскрытия amendment. Проверять behavior отдельно от test pass и human benefit.",
+      "full_cost_negative_native_enough": "Считать setup/reproduction, формирование expectations, diagnosis, implementation, suite и reviewer время. Если native workflow+хороший regression test уже надёжно закрывает этот класс задач, нового комплекта не нужно. Если критерии переобучены на reference patch, материал не измеряет качество ремонта.",
+      "known_overlap_borrowing": "187pytest contributing workflow/186testing family;176SQL regression и181checked task — известные соседние процессы. Borrow полный test/debug/repair/review, не только тестовый runner. Две альтернативы — engineering versus corpus/исследование, не два новых алгоритма."
+    },
+    {
+      "id": "DESIGN188-LEGACY",
+      "original_goal_id": "BREADTH-LEGACY",
+      "source_context": "evidence/187-testing-legacy-tasks-sol.json#CTX187-LEGACY-OBSERVED-CONSUMERS:REUSE062Metabase72507, только observed usage PARTIAL. Не source demand узнать полное historical purpose/accountable owner.",
+      "finished_job": "Перед изменением старого SQL человек устанавливает, зачем он существует, кто зависит от результата и кто действительно отвечает за смысл; затем может принять обоснованное решение о дальнейшем использовании/изменении.",
+      "alternatives": [
+        {
+          "id": "ALT188-LEGACY-INVESTIGATION",
+          "draft": "Среда реконструкции назначения: объединить SQL, lineage, историю изменений, usage и документы, найти людей для уточнения и завершить расследование конкретной задачи.",
+          "distinct_artifact": "Предметный рабочий инструмент с доказанным назначением/потребителями для конкретного изменения, а не code explanation.",
+          "mechanism_choice": "Сначала различить вопросы о текущем использовании, первоначальной цели и ответственности; для каждого искать собственный источник, а не назначать last editor владельцем."
+        },
+        {
+          "id": "ALT188-LEGACY-CASEBOOK",
+          "draft": "Корпус историй аналитических артефактов и исследование того, какую часть purpose/consumer/owner можно восстановить из разных доступных материалов и какой труд требует уточнение.",
+          "distinct_artifact": "Сравнимые задания с independently fixed историей и исследовательский результат; не обязательно новая catalog платформа.",
+          "mechanism_choice": "Контролировать доступность и устаревание свидетельств: например, реальный consumer не оставил свежих просмотров, а creator больше не отвечает за определение."
+        }
+      ],
+      "whole_native_self_critique": "Полный каталог/lineage/search/history/docs+native Metabase Insights и адаптивный эксперт уже могут провести такое расследование. Им разрешены те же исторические материалы и разговор с ответственным, с учётом времени и permissions. Автоматический summary или evidence table не самостоятельная новая операция. Usage72507 подтверждает только часть работы; намерение автора, нынешняя ответственность и полномочия на изменение не выводятся из событий просмотра.",
+      "one_revised_conditional_concept": {
+        "title": "Исследование восстановления назначения аналитического артефакта при неполной и устаревающей истории",
+        "input": "Датированная история SQL/отчёта, доступные code/docs/lineage/usage, известные ограничения их покрытия и независимо заданные вопросы изменения.",
+        "changed_actions": "Человек расследует конкретный артефакт полным native способом, выбирает, какого факта ещё не хватает для действия, и ищет соответствующий источник/человека. В исследовательском комплекте сравниваются разные режимы доступности материалов; недоказанные purpose/owner остаются неизвестными, а не заполняются правдоподобным текстом.",
+        "finished_artifact": "Завершённое расследование с корректно установленными фактами либо обоснованной невозможностью принять нужное решение, плюс корпус и данные о границах/стоимости native процессов. Это отказ от обязательной новой платформы, а не обещание автоматического угадывания назначения.",
+        "hypothesis": "Разделение трёх типов вопросов и покрытия их источников снижает ошибочное решение о ненужности/владельце по сравнению с неструктурированным расследованием при сопоставимых фактах. Полноценный native эксперт может уже делать то же; эффект и новизна неизвестны."
+      },
+      "independent_outcomes_materials": "Нужны независимо известная dated history/потребители/ответственность и task criteria, допускающие отказ при отсутствии нужных фактов. Авторские controlled histories валидны; не обязательны production/private данные.187не содержит конкретного старогоSQL/usage dataset/authorpurpose; это material gap, не отсутствие задачи. Owner declaration как внешний task source не делает все исторические утверждения истинными.",
+      "full_cost_negative_native_enough": "Считать получение разрешений/истории, чтение, уточнения, настройку каталога и последующее обновление записей. Если есть актуальное описание и доступный ответственный, native lookup достаточен. Если новое структурирование лишь дублирует чеклист хорошего эксперта или порождает ложную уверенность, дополнительная концепция не нужна.",
+      "known_overlap_borrowing": "Точный original173BREADTH-LEGACY;062usage,178legacy purpose иknown catalogs. Основа — полный native investigation+owner clarification; не новая lineage theory. Этот casebook отличается от repair corpus тем, что outcome — обоснованное знание для действия, а не изменённая программа."
+    }
+  ],
+  "actual_read_urls": [],
+  "local_read_scope": "Полные2cards187-testing-legacy-tasks-sol.json;187-context-reader-root.json и187-review-root.json selected testing/legacy rows;186retained macro/original19 baseline. Новогоweb не нужно:188конструктивная локальная работа.",
+  "critique_status": "Четыре drafts/двеwhole-native self-critiques/двеrevisions — авторская работа, не независимые judges, новаясемья или доказанная польза. Оба пути допускают engineering/corpus/empirical/reuse и native-enough отрицательный результат.",
+  "execution": "Нет runtime/prototype/install/shared/main/private/contact. Публичные issue statements/обещания и docs не наши experiments. После finalrawзаморожен."
+}

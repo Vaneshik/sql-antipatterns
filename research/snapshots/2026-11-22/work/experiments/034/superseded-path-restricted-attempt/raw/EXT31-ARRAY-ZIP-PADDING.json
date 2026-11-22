@@ -1,0 +1,60 @@
+{
+  "input" : {
+    "id" : "EXT31-ARRAY-ZIP-PADDING",
+    "kind" : "EXACT_SOURCE_EXAMPLE",
+    "source033" : "experiments/033/sql/EXT31-ARRAY-ZIP-PADDING.sql",
+    "sql" : "select * from unnest(ARRAY[1,2], ARRAY['foo','bar','baz']) as x(a,b)",
+    "source" : {
+      "url" : "https://www.postgresql.org/docs/18/functions-array.html",
+      "version" : "PostgreSQL18",
+      "read_scope" : "9.19 Table9.57 multiargumentunnest, page lines69-75",
+      "repo_commit_or_blob" : "NOT_APPLICABLE_versioneddocumentationpage"
+    }
+  },
+  "java" : "21.0.12.1",
+  "calcite" : "1.42.0",
+  "PATH" : "/opt/java/openjdk/bin",
+  "parser_config" : {
+    "quoting" : "DOUBLE_QUOTE",
+    "caseSensitive" : true,
+    "unquotedCasing" : "TO_LOWER",
+    "quotedCasing" : "UNCHANGED"
+  },
+  "schema" : "stock DemoSchema.create(); no functions or tables added",
+  "worker_policy" : "No solver: JVM PATH restricted to JDK, python3 unavailable. Real stock Analyzer may fail at ProcessBuilder; no stub/modified worker.",
+  "parse_status" : "SUCCESS",
+  "parsed_kind" : "SELECT",
+  "validate_status" : "SUCCESS",
+  "validated_sql" : "SELECT `x`.`a`, `x`.`b`\nFROM UNNEST(ARRAY[1, 2], ARRAY['foo', 'bar', 'baz']) AS `x` (`a`, `b`)",
+  "convert_status" : "SUCCESS",
+  "plan" : "LogicalProject(a=[$0], b=[$1])\n  Uncollect\n    LogicalProject(EXPR$0=[ARRAY(1, 2)], EXPR$1=[ARRAY('foo', 'bar', 'baz')])\n      LogicalValues(tuples=[[{ 0 }]])\n",
+  "row_type" : "RecordType(INTEGER NOT NULL a, CHAR(3) NOT NULL b) NOT NULL",
+  "initial_named_rules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "NOT_FOUND",
+    "explanation" : "",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "named_rules_status" : "SUCCESS",
+  "instrumented_frontend_status" : "COMPLETE_THROUGH_NAMED_RULES",
+  "actual_analyzer_status" : "FAILED",
+  "actual_analyzer_failure" : {
+    "class" : "java.lang.IllegalStateException",
+    "message" : "Cannot run property analysis with python3",
+    "stack" : [ "io.github.vaneshik.sqlantipatterns.PropertyAnalysis.analyze(PropertyAnalysis.java:63)", "io.github.vaneshik.sqlantipatterns.Analyzer.analyze(Analyzer.java:96)", "io.github.vaneshik.sqlantipatterns.Analyzer.analyze(Analyzer.java:61)", "io.github.vaneshik.sqlantipatterns.AdmissionProbe.main(AdmissionProbe.java:50)" ],
+    "cause" : {
+      "class" : "java.io.IOException",
+      "message" : "Cannot run program \"python3\": Exec failed, error: 2 (No such file or directory) ",
+      "stack" : [ "java.base/java.lang.ProcessBuilder.start(ProcessBuilder.java:1170)", "java.base/java.lang.ProcessBuilder.start(ProcessBuilder.java:1089)", "io.github.vaneshik.sqlantipatterns.PropertyAnalysis.analyze(PropertyAnalysis.java:51)", "io.github.vaneshik.sqlantipatterns.Analyzer.analyze(Analyzer.java:96)", "io.github.vaneshik.sqlantipatterns.Analyzer.analyze(Analyzer.java:61)", "io.github.vaneshik.sqlantipatterns.AdmissionProbe.main(AdmissionProbe.java:50)" ],
+      "cause" : {
+        "class" : "java.io.IOException",
+        "message" : "Exec failed, error: 2 (No such file or directory) ",
+        "stack" : [ "java.base/java.lang.ProcessImpl.forkAndExec(Native Method)", "java.base/java.lang.ProcessImpl.<init>(ProcessImpl.java:295)", "java.base/java.lang.ProcessImpl.start(ProcessImpl.java:225)", "java.base/java.lang.ProcessBuilder.start(ProcessBuilder.java:1126)", "java.base/java.lang.ProcessBuilder.start(ProcessBuilder.java:1089)", "io.github.vaneshik.sqlantipatterns.PropertyAnalysis.analyze(PropertyAnalysis.java:51)", "io.github.vaneshik.sqlantipatterns.Analyzer.analyze(Analyzer.java:96)", "io.github.vaneshik.sqlantipatterns.Analyzer.analyze(Analyzer.java:61)", "io.github.vaneshik.sqlantipatterns.AdmissionProbe.main(AdmissionProbe.java:50)" ]
+      }
+    }
+  },
+  "actual_analyzer_stage_attribution" : "Inspect stock stack; independent frontend stage is evidence, no per-step instrumentation added to Analyzer."
+}

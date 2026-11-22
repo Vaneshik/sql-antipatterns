@@ -1,0 +1,55 @@
+{
+  "id": "B136-RESOURCE-TASKS",
+  "title": "Две разные системные задачи: отложенные вычисления и интерактивное обслуживание",
+  "cycle": 136,
+  "date": "2026-11-22",
+  "cards": [
+    {
+      "id": "R136-CARBON-ELASTIC-BATCH",
+      "title": "Завершать пакетные вычисления в допустимый срок, меняя ресурсы под состояние энергосети",
+      "job": "Оператор вычислительного кластера обслуживает много отложенных параллельных заданий. Нужно получить законченные вычисления в рамках явно допустимых задержек, выбирая время и размер выделения ресурсов с учётом энергоснабжения. Это не просто отчёт об углероде.",
+      "primary": {
+        "title_read": "CarbonFlex: Enabling Carbon-aware Provisioning and Scheduling for Cloud Clusters",
+        "method_version": "arXiv2505.18357v1,23 мая2025",
+        "url": "https://arxiv.org/html/2505.18357v1",
+        "read_scope": "Введение/постановка; §4.3 lines248–267; §5 selected300–307; §6.1 lines319–335. Другие результаты по всей статье и код не аудировались.",
+        "version_guard": "Metadata https://arxiv.org/abs/2505.18357 lines8–31: v2 от13 октября2026 переименована Flex: Grid-Responsive Provisioning and Scheduling for Elastic Cloud Clusters; указана SoCC2026. Метод здесь прочитан поv1, не молчаливое чтение нового v2. Новые priceclaims v2 не переносим в карточку."
+      },
+      "source_method_and_eval": "Исторические решения offline oracle образуют базу случаев; runtime выбирает похожие состояния и координирует provisioning и ресурсы jobs. Реализация использует AWS ParallelCluster/Slurm, KNN; изменение масштаба проходит через checkpoint/resubmit. Оценка сочетает cloud prototype и simulation, workload traces Azure/Alibaba/SURF. Отбирались hour+ jobs; elasticity profiles назначались случайно. Поэтому traces не равны полному измеренному исполнению каждой исходной работы. Авторы изучают operational emissions; результаты не наша экономия и не автоматическая life-cycle оценка.",
+      "ready_whole_workflow": "Полный описанный CarbonFlex/Flex стек плюс эксперт по Slurm/cloud capacity, job scaling/checkpointing и энергосигналам. Обычный полный конкурент — настроенный cluster scheduler с теми же delay policies, профилями, прошлой историей и разрешённым shift/scale; не carbon-agnostic fixed allocation как единственный baseline. Текущий runnable artifact и права на облако не проверены.",
+      "borrow_and_possible_thesis": "Заимствовать совместное решение о capacity и выполнении, а не независимо откладывать каждую job. ВКР может быть инженерным процессом запуска групп научных/backend batch jobs либо эмпирикой того, когда checkpoint и неопределённая масштабируемость съедают выигрыш. Авторское пересечение — реальные workflow constraints и полная стоимость адаптации; нового scheduler не требуется, эффект пока гипотеза.",
+      "quick_falsifier_full_cost": "Сравнить законченные jobs/результаты и соблюдение независимо заданных сроков при одинаковых traces/history/policies; считать profiling, checkpoint/restart, idle/reserved capacity, data transfer, ошибки прогноза и труд. Если готовый scheduler+эксперт столь же хорош либо дополнительный расход/нарушения сроков съедают снижение operational emissions, отдельного преимущества нет. Точная ожидаемая экономия не задана.",
+      "native_enough_nontransfer": "Для срочных, неэластичных или дешёвых коротких задач штатное выполнение может быть полностью достаточным; нельзя объявлять перенос применимым ко всем серверам. Carbon estimate не физически измеренный полный footprint и не денежная гарантия.",
+      "overlap_distance": "Другое действие относительно OReO132layout, PageFlex118memory и AFaaS118startup; общий род resources/scheduling известен, не новая семья за счёт бренда. Соседство старого budget130, но не cloud SQL scan cap. Самостоятельная backend/systems тема, substantial reframe."
+    },
+    {
+      "id": "R136-LIVE-LLM-SERVING",
+      "title": "Обслуживать разные интерактивные запросы без перегрузки отдельных LLM-инстансов",
+      "job": "Инженер inference сервиса должен закончить пользовательские генерации с приемлемым временем первого и последующих токенов, когда длины и приоритеты запросов различаются. Результат — работающий serving workflow, не максимальный throughput любой ценой.",
+      "primary": {
+        "title": "Llumnix: Dynamic Scheduling for Large Language Model Serving",
+        "publication": "OSDI2024,10–12 июля",
+        "url": "https://www.usenix.org/system/files/osdi24-sun-biao.pdf",
+        "read_scope": "Intro; §4.2 lines431–457; §4.4.3/§5 lines663–748; §6.1 lines773–789. Не полный proof/evaluation или source audit.",
+        "artifact_url": "https://github.com/alibaba/llm-scheduling-artifact/blob/main/README.md",
+        "artifact_read_scope": "README overview/setup/getting started lines168–212. Moving main, pin/build/license не проверены."
+      },
+      "source_method_and_eval": "Llumnix переносит выполняемые requests между model instances. Append-only KV-cache позволяет копировать старые блоки параллельно decode; метрика freeness использует memory/virtual usage/batch size для dispatch, migration и scaling. Реализация связывает vLLM и Ray. Paper setup:16A10GPU, LLaMA7B/30B; используемый backend ограничен2k context, request traces синтезируются. README документирует четырёхузловой Docker/Ray путь и короткий functional example; ничего не запускалось. Эти источники не устанавливают текущую совместимость всех моделей или измеренный нами latency gain.",
+      "ready_whole_workflow": "Полный Llumnix+поддержанный inference backend и эксперт GPU-serving; также native backend+production routing/autoscaling с теми же запросами, model precision, hardware, priorities и SLO. Не сравнивать только с round robin, если эксперт может настроить более сильную политику и миграцию.",
+      "borrow_and_possible_thesis": "Заимствовать перенос продолжающейся работы вместо закрепления запроса на выбранном сервере. Возможная ВКР — инженерная serving интеграция или сравнительная эмпирика trade-off интерактивности и стоимости при разных request mixes. Авторская комбинация с application priority/пользовательским действием — гипотеза, не новый механизм KV migration; готовый Llumnix может полностью решать задачу.",
+      "quick_falsifier_full_cost": "Независимо задать задачи и SLO; проверить завершение/непотерянность запросов, отдельно first-token, inter-token и full response latency, interference обычных пользователей. Считать model load, GPU memory, network copying, CPU buffers, idle/replica cost, observability и настройку. Если полный native процесс обеспечивает то же дешевле или migration ухудшает tails, преимущество не подтверждено. Совпадение текстов при stochastic decoding не навязывать как universal correctness oracle.",
+      "native_enough_nontransfer": "Один небольшой instance с ровными запросами может не нуждаться в миграции. Доступ к API модели не даёт управление KV state; без backend integration перенос невозможен. Нельзя вывести строгую SLO гарантию из source benchmark.",
+      "overlap_distance": "Не AFaaS118новый sandbox и не PageFlex118OSpaging, хотя state movement и scheduler — известная общая область. Другая задача относительно carbon batch: интерактивный ответ сейчас, а не перенос во времени. Backend/distributed systems тема; SQL plugin необязателен."
+    }
+  ],
+  "actual_read_urls": [
+    "https://arxiv.org/html/2505.18357v1",
+    "https://arxiv.org/abs/2505.18357",
+    "https://www.usenix.org/system/files/osdi24-sun-biao.pdf",
+    "https://github.com/alibaba/llm-scheduling-artifact/blob/main/README.md"
+  ],
+  "discovery_only": "Search также показал CarbonScaler2023, другие Llumnix repositories/slides/video и сторонние summaries. CarbonScaler не выбран вместо свежего CarbonFlex; остальные не использованы как прочитанные sources.",
+  "dedup": "До выбора rg по sources.json, thesis-landscape-130.json,108evidence: CarbonScaler/Llumnix/carbon-aware exactterms без релевантного совпадения. CarbonFlex отдельно новый source к известному resource space; поиск не доказывает отсутствие мирового prior art.",
+  "overlap": "Обе карточки — разные законченные jobs в известном широком resources пространстве, не два новых макросемейства.135reproducible release/dependency evolution не продолжаются. Научная новизна и наше улучшение неизвестны; engineering/reuse/empirical/null outcomes допустимы.",
+  "execution": "Только чтение4primaryURL и локальный dedup. Без runtime/install/benchmark/облака/нагрузочного трафика/private/external writes. Записан только evidence/136-resource-breadth-sol.json."
+}

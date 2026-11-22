@@ -1,0 +1,69 @@
+{
+  "cycle": 98,
+  "date": "2026-11-22",
+  "status": "completed_bounded_primary_task_and_workflow_scout",
+  "question_id": "BQ98-COORDINATION",
+  "title": "Продолжить совместный поиск, понимая траектории коллег, а не только сохранив найденные ссылки",
+  "local_basis": [
+    "current-question-queue.json",
+    "evidence/097-original-options-reconciliation.json",
+    "evidence/097-broader-work-reconciliation.json",
+    "evidence/088-coordinated-work-breadth.json"
+  ],
+  "dedup": {
+    "check": "Точные CoSense / 1518974 / CoSense_CHI2009 / SearchTogether проверены rg в sources.json, evidence и reports перед чтением выбранного paper; substantive hits не найдено.",
+    "known_overlaps": [
+      "064/065 handoff и Callisto",
+      "067 resumption;068/069 branching/replay",
+      "078/088 collaborative research и roles",
+      "089 visual sensemaking"
+    ],
+    "interpretation": "Новый локально прочитанный whole-workflow donor, не новая доказанная family и не современная недостающая функция. IBM collaboration survey root здесь не дублируется."
+  },
+  "primary": {
+    "title": "CoSense: Enhancing Sensemaking for Collaborative Web Search",
+    "authors": "Sharoda A. Paul; Meredith Ringel Morris",
+    "date_status": "CHI 2009, April 4–9, Boston; proceedings pp.1771–1780; DOI10.1145/1518701.1518974. Исторический peer-reviewed paper, не работа2026.",
+    "paper_url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2009/04/CoSense_CHI2009.pdf",
+    "official_metadata_url": "https://www.microsoft.com/en-us/research/publication/cosense-enhancing-sensemaking-for-collaborative-web-search/",
+    "fetched_on": "2026-11-22",
+    "read_scope": "10-page author PDF: formative study pp.3–4 (web lines205–332); CoSense whole workflow pp.4–7, lines333–553; evaluation phase2/findings pp.7–9, lines562–648,693–865. Это выбранные sections, не весь related work и не исходники. Official metadata page подтверждает authors/venue/April2009; это тот же источник, не независимое повторение результата.",
+    "source_facts": {
+      "task_evidence": "В formative study шесть групп по три знакомых участника планировали поездку: двое искали одновременно, третий продолжал позже. При уже доступном SearchTogether участникам недоставало связи между действиями, обсуждением и развивающимся пониманием задачи.",
+      "implemented_workflow": "CoSense объединяет search strategies, timeline, chat-centric и workspace views. История фильтруется по человеку/событию; запрос можно повторить. Выбор сообщения показывает страницу, открытую автором в тот момент. Workspace содержит ссылки, теги, notes, to-do и общие файлы.",
+      "evaluation_and_limit": "Отдельная оценка:18 участников, включая12 продолжавших работу после handoff. Это наблюдательное исследование, не формальный comparative experiment. Участники использовали разные views; часть перегружалась подробностями. Частота посещений не обязательно означала полезность источника. Показана деятельность в авторской travel-planning задаче, не эффективность SQL research teams."
+    },
+    "availability_boundary": "Реализованный prototype и операции описаны paper. Текущая установка CoSense/SearchTogether, поддержка browser/plugin/API и готовность для сегодняшнего deployment не проверялись. Историческое указание free plugin не означает current ready runtime."
+  },
+  "job_and_boundaries": {
+    "user_job": "Присоединившийся коллега должен понять, какие направления уже исследовались, почему появились конкретные источники и чем заняться дальше, не перечитывая весь разрозненный chat или повторяя чужой поиск.",
+    "demonstrated_vs_authored": "Трудности и действия участников наблюдались в controlled author task, а не в естественном поле data-science команды. Сценарий research-team transfer ниже авторский. Он не доказывает prevalence, current product gap или utility.",
+    "ready_whole_workflow": "В поддержанном домене уже готова связка shared search/history/chat + интерактивный просмотр событий + повтор запросов + workspace/to-do/files. Сравнивать с полным этим процессом и экспертной организацией, а не с папкой ссылок или отсутствием истории.",
+    "do_not_infer": [
+      "Посещение страницы не означает согласие или принятую позицию.",
+      "Открытая в момент сообщения страница — наблюдаемый контекст, не доказанный referent сообщения.",
+      "Число запросов/визитов не мера вклада, ответственности или качества исследования.",
+      "Отсутствующий log не означает, что ветка не исследована; внешние действия могут быть невидимы."
+    ]
+  },
+  "one_authored_extension": {
+    "status": "Условная инженерная/эмпирическая адаптация; алгоритмический delta не установлен. Не mandatory acceptance ledger.",
+    "operation": "Возобновлять выбранную исследовательскую ветку как отдельный исполняемый search bundle с явным вопросом, а не автоматически трактовать всю общую историю как единую принятую позицию.",
+    "input": "Разрешённая история запросов/страниц/обсуждений; явный текущий вопрос нового участника; выбранная им траектория; доступные ему исходные материалы и права.",
+    "steps": [
+      "Коллега открывает релевантную trajectory и проверяет контекст сообщений, исправляя предполагаемые связи вручную.",
+      "Выбирает, какие предыдущие запросы и источники принадлежат его текущему вопросу; остальные остаются в исходной истории.",
+      "Из выбранного набора создаёт отдельную ветку: исходные запросы доступны для повторения, новые формулировки и источник задачи сохраняются отдельно.",
+      "Выполняет следующие поисковые действия в этой ветке и возвращает содержательный результат/оставшийся вопрос; общий результат не объявляется согласованным автоматически."
+    ],
+    "artifact": "Отдельная продолжаемая исследовательская ветка: вопрос + выбранные материалы/запросы + новые действия; не очередная запись «принято».",
+    "authored_contrast_unexecuted": "Если группа ищет один и тот же маршрут и оставила ясный to-do, native CoSense workspace/history достаточно. Если одинаковый источник использован одним коллегой для оценки технической выполнимости, другим — прав доступа, новый участник должен выбрать вопрос и продолжать соответствующую ветку; популярность страницы не объединяет смыслы. Это иллюстрации, не наблюдения paper.",
+    "what_is_borrowed": "Просмотр траекторий и повтор запросов — CoSense; разделение веток и сохранение исходной работы — уже известные068/069/088компоненты. Предложение только связывает их с явно выбранным исследовательским вопросом.",
+    "strong_same_information_baseline": "Полный CoSense-style workflow либо shared browser history + workspace/notebook/chat и эксперт, который получает тот же вопрос, историю, доступ, связывание событий и может создать отдельную страницу/ветку с теми же запросами. Не запрещать baseline ручное исправление temporal links или разделение целей.",
+    "evaluation_question": "Помогает ли такой task-scoped continuation bundle быстрее начать содержательно правильную следующую работу без потери различий между вопросами, чем весь native workflow с теми же фактами?",
+    "independent_goal_and_costs": "Author-designed multi-role task может заранее задать разные вопросы, доступные материалы и ожидаемые допустимые продолжения. Считать соответствие результата вопросу, ошибочную атрибуцию чужого вывода и полное время подготовки/просмотра/организации/поиска; чувство удобства отдельно.",
+    "negative_outcome": "Если native notes/history и обычное branching дают такой же корректный результат не дороже, рекомендовать reuse. Если дополнительное разделение заставляет пропускать полезные cross-topic связи либо требует непропорциональной разметки, адаптация вредна. Не сужать после этого задачу до отсутствующей кнопки."
+  },
+  "relation_to_current_thesis": "Существенный HCI/research-workflow reframe. SQL/editor/plan могут быть одним видом исследовательского артефакта, но одиночный RelNode не содержит совместные действия, вопрос и роли. Не обещается direct new SQL antipattern rule; текущий плагин не жёсткая граница темы.",
+  "stop": "Один substantive primary work + его official metadata, без новых source chains, runtime, установки, участника, outreach, private histories, product/shared-state/map/report edits. Победитель не выбран."
+}

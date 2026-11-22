@@ -1,0 +1,139 @@
+{
+  "cycle": 158,
+  "contexts": [
+    {
+      "id": "T158-CROSS-ENVIRONMENT-BUILD-REUSE",
+      "title": "Довести CI-сборку до корректного результата при общем cache разных окружений",
+      "firsthand": {
+        "url": "https://github.com/bazelbuild/bazel/issues/16179",
+        "created_at": "2022-08-29T09:19:12Z",
+        "updated_at": "2026-11-20T01:08:53Z",
+        "state_at_fetch": "open",
+        "read_scope": "Body и оба комментария2709220631/2953376669 (stale/closure bots). Linkedreprorepository/screenshots/patches не открывались.",
+        "actual_wanted": "АвторBazel5.3.0/Linux описываетCI: ошибочная toolchainconfiguration вEnvB якобы публикуетcache перед undeclared-inclusioncheck; корректная конфигурация вEnvA затем использует тот жеactionkey и падает. Хочет корректное cache reuse и успешную правильную сборку, не только fasterbuild.",
+        "observed_vs_inferred": "Описание стадий и causalaccount принадлежат автору. Дваокружения/reprolink указаны, но нами не запускались. Текущийopenstatus и историческийbotclosure сосуществуют; ни один не свидетельствует acceptedfix/нынешнемобщемпробеле."
+      },
+      "ready": {
+        "url": "https://bazel.build/remote/caching",
+        "read_scope": "Официальныеmovingdocs93–119 actions/AC/CAS/setup/reuse; knownissues239–243 environment/concurrentinputs/externaltools.",
+        "whole_workflow": "Полный Bazeltoolchain/dependencyconfiguration, nativecache read/writecontrols и подходящая изоляция окружения+buildexpert с теми жеinputs/toolchains/environment/cachehistory. Отключениеcache может диагностировать, но не равно завершениюjobсовместногоreuse. Docs прямо признают outside-workspacetools hazard; это не наша новая находка."
+      },
+      "method_fit": "157scheduler×rebuilder помогает отделить invalidation/reusegrounds отпорядкавыполнения. Но abstractdeclaredTasks не исправляют автоматически реальные externaltoolchaininputs или момент публикацииcache. Новыйbuildengine необязателен.",
+      "authored_thesis_hypothesis": "Инженерный процесс подготовки cache-compatible CIокружений либо эмпирическое сравнение wholebuildworkflows по завершённым изменениям. Output—согласованная сборка и используемая configuration, не ещё cache-summary. Coreknown, nativeenough/reuse допустим.",
+      "independent_outcome_fullcost": "Независимо задать supportedenvironments/toolchainidentity и expectedartifacts/buildsuccess; проверять isolation/reusecorrectness отдельноотcachehitrate. Считать toolchaindeclaration, environmentsetup, cachemaintenance/rebuild/storage/network и человеческийdebug. Если fullnativeexpert решаетjobбездобавочногослоя—reuse. Currentreproclosure неизвестна.",
+      "overlap": "Прямой контекстD157-CORRECT-INCREMENTAL-BUILD, known135build/supplychain; не новыйспроснаавтоматическоелечение.",
+      "source_card_file": "evidence/158-developer-contexts-sol.json",
+      "record_role": "public_context"
+    },
+    {
+      "id": "T158-MEANINGFUL-SERVER-FUZZING",
+      "title": "Подключить генеративную проверку к серверной логике, которую действительно нужно проверить",
+      "firsthand": {
+        "url": "https://github.com/rohanpadhye/JQF/issues/255",
+        "created_at": "2024-07-11T08:03:51Z",
+        "updated_at": "2024-07-23T13:16:34Z",
+        "state_at_fetch": "closed",
+        "read_scope": "Body и первые3из9комментариев2223484452,2233288531,2233331092; остальнаяdiscussion/linkedtutorials/source не читались.",
+        "actual_wanted": "РазработчикSpringAPI хочет fuzzcreatePerson, пишетgenerator, не понимает низкиеcoverage/отсутствиеbugs и разницу сmock. Нужен работающий meaningfultestдляцелевойserverlogic, а не высокий проценткарты.",
+        "observed_vs_inferred": "Авторские executions/coverage цифры не нашrerun. Maintainer объясняет: percent относится кcoveragemap, не долевсегокода; HTTPcall не даётинструментацииудалённогоendpoint. Советует directhandler/domainobjectcall. Позднее объясняет@From/Generatorдляarguments. Closed≠доказаннаяполезнаяcampaign, finaloutcomeвпрочитанномscope отсутствует."
+      },
+      "ready": {
+        "url": "https://github.com/rohanpadhye/JQF",
+        "read_scope": "README198–250: JUnit/generator/bytecodecoverage/Assume, propertyexample и nativefuzzentry; linkedtutorials не открывались.",
+        "whole_workflow": "Полный JQF/Zest/JUnitQuickCheck+тестировщик с темиже source/access, generators, intendedproperties и budget; разрешены directhandlerharness и обычныеSpringtests. BlackboxHTTPcampaign снедоступнымservercoverage—другаяконфигурация, не equalmeasurement."
+      },
+      "method_fit": "Прямое practicalconstraint157Zest: guidedgeneratorполезенпринаблюдаемомtarget и independentlydefinedvalidity/property. ВнешнийHTTPcall может покрыватьтолькоclientкод. Ни генерацияPerson, ни отсутствиеexception не проверяютправильностьbusinessсоздания.",
+      "authored_thesis_hypothesis": "Инженерная подготовка пригодного service-testingworkspace с правильной границей target/reset и independentlyspecifiedproperties либо эмпирика effort/ошибокподключенияготовыхfuzzers. Это неновыйZest и неповтор156offlineclientreplay: цельпроверитьреальнуюserverlogic иполучитьverifiedregressioninput.",
+      "independent_outcome_fullcost": "Заранее установить intendedcreatebehavior/validation/persistence и statecleanup. Измерять достигнутыйtargetcode и подтверждённые нарушения отдельноотbranchmapcount. Считатьharness/generator/oracle/reset/instrumentation/compute/triage. Если nativeexpert сдокументациейполучаеттотжерабочийtestпроще—reuse; молчаливыйmockнеправильнойлогикинеуспех.",
+      "overlap": "Честныйreframe broadbugdiscovery157→meaningfultestintegration. НеclaimчтообнаружендефектSpringAPI, неверныйbusinessruleилиспроснановыйfuzzer.",
+      "source_card_file": "evidence/158-developer-contexts-sol.json",
+      "record_role": "public_context"
+    },
+    {
+      "id": "X158-RECURSIVE-GRAPHIC-CONSTRUCTION",
+      "title": "Построить изменяемую снежинку Коха через промежуточные графические значения",
+      "primary": {
+        "url": "https://jlubin.net/assets/uist19.pdf",
+        "date": "UIST2019,20–23October2019;DOI10.1145/3332165.3347925",
+        "scope": "Прочитаны976–1019: actual authoring choices и Koch task; Figure15code27–38/1038–1039; ранее в157 прочитаны1945–1964 basecase/termination/output.",
+        "provenance": "Author-worked prototype example, не userrequest и не independent humanstudy."
+      },
+      "concrete_actions": "Авторы строят вспомогательные точки одной трети и равностороннего треугольника, работают с промежуточными значениями, фокусируют тело функции и задают рекурсивные вызовы; затем выбирают fixed-depth termination и соединяют точки в polygon. На части построения finaloutput отсутствует, поэтому важны intermediate widgets.",
+      "finished_result": "Генерирующая параметрический рисунок рекурсивная программа; paper показывает31LOC Koch example. Это результат авторского прототипа, не наше выполнение и не доказательство произвольной рекурсии.",
+      "ready_whole_expert": "Полный Sketch-n-Sketch с expressionfocusing/intermediatewidgets и experiencedauthor; также соответствующий graphics scripting/parametricworkflow с теми же геометрическими условиями и временем. Native уже выполняет именно этот пример.",
+      "method_fit": "Конкретная задача показывает не просто сдвиг готовой фигуры, а создание структуры вычисления до готового результата. Это known2019method из157 и known054family.",
+      "possible_thesis": "Эмпирика/корпус создания параметрических иллюстраций: сравнить целостный native output-directed процесс с полноценным scripting/parametricauthoring по способности потом внести независимо заданное изменение. Не «ещё снежинка» как новый метод.",
+      "utility_cost_nontransfer": "Проверять геометрические свойства/изменения параметров отдельно от aestheticquality, считать постановку зависимостей, обучение и исправления. Если native fullworkflow полностью достаточен, reuse. Fixeddepth termination не универсальная synthesis guarantee; no-codeauthoring не доказанное облегчение для новичка. Sourcecode/figure доступны, workingbrowser/install и участники не проверены.",
+      "source_card_file": "evidence/158-interactive-contexts-sol.json",
+      "record_role": "public_context"
+    },
+    {
+      "id": "X158-FICTIONAL-CREATURE-DETAILING",
+      "title": "Уточнить образ фантастических существ, сохранив авторское решение",
+      "primary": {
+        "url": "https://arxiv.org/html/2211.05030",
+        "date": "arXiv2211.05030v1,9November2022, preprint/whitepaper",
+        "scope": "163–170methodboundary/expectations;182–203concreteworkflows, особенно199;204–208contrast прочитан157.",
+        "provenance": "Commissioned study observation/participant feedback: publishedwriter EugeniaTriantafyllou(ET), не spontaneousissue.13writers/8weeks задавались исследователями; не наш study."
+      },
+      "concrete_actions": "ET использовала чат для уточнения внешности Worm-Mothers, богоподобных существ своего рассказа. Система предложила, например, проглатывание птиц целиком. Авторы paper отмечают полезность деталей даже без дословного включения. Это конкретное worldbuilding действие, не просто «модель написала рассказ».",
+      "finished_result": "Участники должны были сдать1000–1500wordstory; этот фрагмент описывает работу над деталями внутри неё. Точный окончательный текст ET, принятая деталь и её влияние на оценку рассказа здесь не прочитаны; нельзя приписывать детали causal qualitygain.",
+      "ready_whole_expert": "Полный Wordcraftcontrols/chat/favorites+писатель, либо полноценный редактор с brainstormingpartner/betareader и теми же исходным замыслом/временем. Возможен вариант вообще без AI. Native уже поддерживает этот reportedworldbuilding workflow; доступ нынешнего пользователя к прототипу не установлен.",
+      "method_fit": "Выбор и переработка неожиданной детали остаются у автора. Другие участники сознательно строили текст вокруг affordances модели; это может быть удачной импровизацией или уходом от исходного намерения — не автоматическая ошибка.",
+      "possible_thesis": "Standalone empiricalHCI исследование различий между goal-directedworldbuilding и импровизационным coauthoring: результат — описание условий полезного процесса/корпус решений, не обязательный новый editor. Предложенная постановка авторская, participant не просит этот evaluator.",
+      "utility_cost_nontransfer": "Сопоставлять завершение авторской задачи, осознанность изменения замысла и цену отбора/редактуры при полном nativeexpertbaseline. Авторское одобрение и независимая читательская оценка различны; нет единого literaryoracle. Если обычный brainstorming даёт столь же полезный результат дешевле, новая интеграция не нужна. Fiction inventions не переносятся на factual researchtruth; модель не автономный sourceofintent.",
+      "source_card_file": "evidence/158-interactive-contexts-sol.json",
+      "record_role": "public_context"
+    }
+  ],
+  "authored_possibilities": [
+    {
+      "id": "M158-OBSERVATION-INSTRUMENT",
+      "revision": 1,
+      "title": "Построить инструмент сбора нужных наблюдений",
+      "job_artifact": "Исследователь превращает вопрос и operationalization в participant workflow: конфигурацию сбора/разметки, инструкции, pilot cases и export schema; при дальнейшем выполнении получает нужные наблюдения вместо очередного объяснения старых данных.",
+      "changed_operation": "Раньше — выбирать гипотезу по проверкам. После pivot — построить средство наблюдения, пройти неполные/неоднозначные технические сценарии, изменить задания/экспорт и подготовить реальный сбор. В 158 создана идея, не инструмент или dataset.",
+      "donors": [
+        "evidence/111-human-donors-sol.json#D111-DISTRIBUTED-RESEARCH-TASKS: wholeZooniverse",
+        "evidence/089-measurement-breadth.json#M89-CONSTRUCT-OPERATIONALIZATION",
+        "evidence/157-developer-methods-sol.json#D157-STRUCTURED-INPUT-BUG-DISCOVERY: Zest"
+      ],
+      "need_known_conjecture": "Это author-framed задача готовых collection workflows, не новый firsthand запрос. Наша комбинация — instrument authoring+generated pilots; полный native процесс уже может быть достаточен. Ownmethod/новизна/польза не установлены.",
+      "concrete_empirical_rq": "Предотвращает ли такая подготовка обнаруживаемую после сбора потерю нужных наблюдений или двусмысленность инструкции, если считать всю дополнительную работу? Не подменять это branch coverage.",
+      "authored_unexecuted_contrast": "При неоднозначных исторических записях инструмент должен сохранить отсутствие сведений и разные трактовки, а не вынуждать один label. Для устойчивой задачи готовый ProjectBuilder+экспертный pilot уже полностью достаточен.",
+      "whole_same_info": "Полный Zooniverse/LabelStudio+экспертное measurement/instruction design, pilot testing и generators/property tests с теми же subjects, требованиями, ambiguity cases, бюджетом и возможностью менять workflow.",
+      "independent_outcome_cost": "До authoring независимо задать наблюдаемые факты, допустимые ответы и следующий анализ. Проверять пригодность collected material и completion, считая specification, authoring, pilots, generator, collection и review. Controlled author tasks допустимы; consensus не truth.",
+      "nontransfer_falsifier": "Zest syntactic/branch validity не construct validity или качество human measurements; модель не создаёт отсутствующие реальные observations. Если native эксперт получает тот же пригодный материал дешевле, reuse/эмпирический null; не искать микрофункцию.",
+      "overlap_status": "Substantive pivot относительно пяти 156groups; известная 155G15/089/111 линия, а не globallynew family. Самостоятельная data/research engineering или empirical ВКР, без forcedSQL.",
+      "source_card_file": "evidence/158-manual-ideation-sol.json",
+      "record_role": "authored_possibility"
+    },
+    {
+      "id": "M158-DATA-BOUND-FIGURE-AUTHORING",
+      "revision": 1,
+      "title": "Создать научную фигуру через редактирование её представления",
+      "job_artifact": "Автор анализа получает actual figure и редактируемую программу inputs/transforms/encoding для её пересоздания. Итог — собственное authoring, не recipient training или статическая картинка.",
+      "changed_operation": "Раньше — передать editable illustration и оценить адаптацию коллегой. После pivot — автор редактирует результат, выбирает смысл изменения, native backend меняет соответствующий код и пересоздаёт фигуру.",
+      "donors": [
+        "evidence/157-interactive-methods-sol.json#I157-PARAMETRIC-GRAPHIC-AUTHORING: Sketch-n-Sketch",
+        "evidence/115-human-interaction-research-sol.json#H115-COMMAND-TO-CONTROL: DynaVis",
+        "thesis-landscape155: knownDataFormulator/mage/nativeplotting"
+      ],
+      "need_known_conjecture": "Donor workflows и 24source-study participants поддерживают chart editing задачи, не exact спрос на нашу систему и не наш effect. Direct manipulation/provenance/controls известны; возможны engineering/эмпирическая ВКР, без нового inverse algorithm.",
+      "concrete_empirical_rq": "Помогает ли output-directed authoring закончить заданное изменение научной фигуры без случайной смены аналитического значения против полного native процесса? Считать completion и data-vs-encoding ошибки, не widgets/доверие.",
+      "authored_unexecuted_contrast": "Автор должен изменить layout/scale, сохранив наблюдения, затем отдельно выполнить явно заданную агрегацию. Если native plotting editor уже даёт нужные transforms/controls и эксперт ими пользуется, новый editor не требуется.",
+      "whole_same_info": "Полные Sketch-n-Sketch/DynaVis/DataFormulator или plotting editor+scripts и опытный аналитик с теми же rawdata, requirements, transforms, preview и временем. Baseline может менять код и добавлять controls.",
+      "independent_outcome_cost": "Независимо фиксировать rawsource, expected values/aggregates и visual requirements; проверить completion и unintendedsemanticchanges независимым script/reader/rubric. Считать обучение, authoring, review, recompute и поддержку. Aesthetics отдельно от фактов.",
+      "nontransfer_falsifier": "Desired visual output не разрешает менять наблюдения. Отделять rawdata corrections по отдельным фактам/полномочиям, transforms и encoding; это task semantics, не approval gate. SVG provenance не universal data inverse. Если native эксперт не хуже или ошибки смысла растут, reuse/null.",
+      "overlap_status": "Substantive pivot относительно 156handover, но known078/115/157graphic-authoring family. Не source-retraction/researchrevision. Standalone interactive-data/HCI ВКР, SQL необязателен.",
+      "source_card_file": "evidence/158-manual-ideation-sol.json",
+      "record_role": "authored_possibility"
+    }
+  ],
+  "actual_manual_round": "rounds/158/manual-ideation.json",
+  "lineages": "evidence/158-lineage-update-root.json",
+  "root_review": "evidence/158-context-review-root.json",
+  "full_map": "thesis-landscape-155.json",
+  "boundary": "4 contexts and2 authored revisions, not6 new methods. No prototype/runtime/human utility measurement.",
+  "selected": false
+}

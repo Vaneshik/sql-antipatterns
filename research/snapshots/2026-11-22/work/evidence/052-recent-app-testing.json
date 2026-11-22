@@ -1,0 +1,50 @@
+{
+  "id": "052-RECENT-APP-TESTING",
+  "date_utc": "2026-11-22T03:36:30.704723+00:00",
+  "scope": "Recent2025–2026 refresh; two new primary works materially read, same EvoMaster ecosystem, not two independent research communities. No runtime/audit/corpus/framework.",
+  "selection": "Broad database-application/ORM/testing searches initially mostly returned DBMS-engine fuzzing or older DBGriller2023/ORM2021. Exclude these from new-work count; choose application API/database-state work with explicit non-SQL boundaries.",
+  "works": [
+    {
+      "title": "Search-Based Fuzzing For RESTful APIs That Use MongoDB",
+      "primary_url": "https://arxiv.org/html/2507.20848v1",
+      "metadata_url": "https://arxiv.org/abs/2507.20848",
+      "date_status": "Submitted2025-07-28; readv1; no journal/conference publication verified in inspected metadata. Treat as preprint.",
+      "read_scope": "Abstract; motivating Figures1–4; §§5.1–5.3 monitoring/distance/fitness; §7.1–7.3 eval and Data Availability",
+      "mechanism": "Observe MongoCollection.find filters at driver level rather than one ODM API. Empty-result filters yield distance heuristics over documents and become secondary search objectives; direct document insertion participates in test generation.",
+      "concrete_example": "A GET transforms inputs x+42,y+1,z/3; generated test can insert a matching document directly instead of first finding a suitable POST sequence.",
+      "evaluation_oracle": "Six JVM/Mongo APIs; compare coverage and detected faults against base EvoMaster and black-box tools. These are application testing metrics, not SQL-equivalence or intended-result oracles.",
+      "data": "Paper examples and named APIs public; declares replication package https://github.com/anonymousmongodb/fuzzing-nosql and EvoMaster. Initial cached GitHub landing rendered, follow-up URL returned404; package availability unresolved, not claimed downloaded/ready.",
+      "SQL_relevance_limit": "Targets MongoDB applications, not relational SQL or arbitrary ORM failures. Driver boundary cannot observe pre-driver Criteria failures.",
+      "borrowed_piece": "Separate query-input reachability from database-state reachability, instead of concluding empty result means query bug.",
+      "baseline": "Existing EvoMaster SQL/database handling or fixed seeded test DB plus manual input selection, not random query generation alone.",
+      "own_RQ": "For a selected SQL diagnostic, does distinguishing no matching fixture state from malformed query reduce unproductive test attempts beyond a fixed valid seed/checklist? Hypothesis only; native SQL handling is closest competitor."
+    },
+    {
+      "title": "Fuzzing REST APIs in Industry: Necessary Features and Open Problems",
+      "primary_url": "https://arxiv.org/html/2604.01759v1",
+      "metadata_url": "https://arxiv.org/abs/2604.01759",
+      "date_status": "Submitted2026-04-02 v1; metadata says extension of ICST2025 conference paper. This inspected version is a preprint, not a separately verified journal publication.",
+      "read_scope": "Abstract; parameter examples136–140; §4.1 coverage430–435 and Databases436–442; generated contract-test example473–506; cleanup630–632 and discussion733–748",
+      "mechanism": "Seed meaningful existing-data IDs through standard OpenAPI examples and response dictionaries; retain targets for examples/links and optional/enumeration variants both irrespective of status and with2xx success. Generated assertions can expose response/schema mismatches.",
+      "concrete_example": "Ten enum values all yielding400 because another parameter is invalid do not establish successful-path diversity; add separate2xx-qualified targets.",
+      "evaluation_oracle": "Reported industrial use at Volkswagen2023–2026, feedback on4APIs and11testing specialists from4companies. API response-schema/HTTP faults differ from database or business-intent correctness.",
+      "data": "Public illustrative tests/schema links and open-source EvoMaster identified; industrial APIs/test-environment DB content are not established as publicly downloadable fixtures. No production access or artifact audit.",
+      "SQL_relevance_limit": "Application consumers and test-state management are relevant; article does not provide SQL diagnostic ground truth or relational rewrite algorithm.",
+      "borrowed_piece": "Success-qualified coverage and portable example metadata; preserve state-cleanup assumptions rather than treating requests as independent.",
+      "baseline": "Existing OpenAPI examples/links, native EvoMaster support and a manual success/error test matrix using same inputs.",
+      "own_RQ": "Would a SQL diagnostic test inventory separating input admission from successful intended-path exercise reveal a missing test that ordinary status/AST coverage does not? This overlaps036obligationcoverage; do not present as new framework."
+    }
+  ],
+  "date_sanity_check": {
+    "source": "https://link.springer.com/article/10.1007/s10515-024-00478-1",
+    "finding": "EvoMaster tool report is journalvolume2025 but onlinepublished2024-11-29; inspected publication metadata/abstract only. Not counted as a newly2025method, and ASE2025journal-first presentation is not itself publication date proof."
+  },
+  "comparative_result": "New readings broaden to app-input/database-state coupling and success-qualified API contracts, not another engine fuzzer. Both already implemented in EvoMaster lineage; transfer is reuse/testing methodology. No ready relational application oracle dataset established.",
+  "strong_falsifiers": [
+    "If native EvoMaster SQL/state handling already supplies the required reachability distinction on identical inputs, do not build a new generator.",
+    "If success-qualified inventory exposes no additional missing test beyond an optimized manual success/error checklist, use the checklist.",
+    "Unavailable public app/database state is a readiness gap, not licence to fabricate external SQL or expected intent."
+  ],
+  "novelty": "UNKNOWN globally; explicit overlap036testing obligations and050boundary acquisition. No new algorithm, LLM framework or demonstrated diagnostic benefit.",
+  "stop": "Bounded refresh complete; no automatic follow-up or deeper artifact audit."
+}

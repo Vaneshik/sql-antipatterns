@@ -1,0 +1,59 @@
+{
+  "id": "093-CROSS-DOMAIN-OPERATION-SEED",
+  "date_utc": "2026-11-22T06:38:08.971137+00:00",
+  "status": "One authored broad seed; no choice of winner or new algorithm claim",
+  "origin_ids": [
+    "D78-FIRST-WORKING-ENVIRONMENT@078-developer-breadth.json",
+    "SCIENTIFIC-WORKFLOW@078-cross-domain-breadth.json",
+    "D78-REPOSITORY-NAVIGATION@078-developer-breadth.json"
+  ],
+  "source_basis": "087-donor-demand-index.json and existing078primaryreads;091whole-workflow comparison informs strong baseline. No092dependency and no new source.",
+  "title": "От первого успешного запуска к воспроизводимому маршруту разработки конкретной функции",
+  "task": "Новый разработчик получил конкретную задачу в незнакомом репозитории: найти нужную implementation и довести её до проверяемого локального изменения. Outcome — runnable development route от checkout до заданного acceptance target, а не просто настроенныйcontainer или список файлов. Это documented developerjob + authored combinedtask, не новый firsthandrequest.",
+  "known_components": [
+    {
+      "id": "D78-FIRST-WORKING-ENVIRONMENT",
+      "url": "https://code.visualstudio.com/docs/devcontainers/create-dev-container",
+      "ready": "Image/Features/hooks/rebuild/logs уже дают environment setup. Manualinstall не равно persistedsetup."
+    },
+    {
+      "id": "D78-REPOSITORY-NAVIGATION",
+      "url": "https://sourcegraph.com/docs/code-navigation",
+      "ready": "Definitions/references/implementations с search/precise evidence; не автоматический ответ о desired feature."
+    },
+    {
+      "id": "SCIENTIFIC-WORKFLOW",
+      "url": "https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html#data-dependent-conditional-execution",
+      "ready": "Input/output rules и checkpoints/DAG reevaluation уже дают execution dependencies. Это готовый workflowengine, не новыйscheduler."
+    }
+  ],
+  "coherent_authored_link": "Единица маршрута — не произвольный файл и не все командыREADME, а независимо заданная development task. Source navigation находит предполагаемую область изменения; явная target declaration связывает её с необходимым setup/build/test task. Developer выбирает и запускает только явно разрешённый route, а обнаруженный обязательный ручной шаг сохраняет в nativeconfiguration. Автоматическая полнота dependencydiscovery и правильность featurelocation не предполагаются.",
+  "operation_steps": [
+    "Получить явный task outcome и независимо заданный check/command; если его нет, сначала уточнить цель, а не генерировать arbitrarysuccesssignal.",
+    "Через native code navigation исследовать relevant implementation и отметить точность links; выбрать source region человеком.",
+    "Связать выбранную region с известными build/test commands и declared environment dependencies; hidden DB/services/credentials не выдумывать.",
+    "Составить runnable route из native environment config и workflow tasks: create/reopen→prepare→build/test target. Сохранять порядок/необходимость только из явных declarations или подтверждённого опыта.",
+    "При обнаружении ручного обязательного действия перенести его в подходящий native layer (image/postCreate/task), затем предъявить повторяемый route; не выполнять автоматический productiondeploy."
+  ],
+  "new_artifact": "Task-scoped executable development route со source entrypoints, nativeconfiguration и явным acceptance target. Вклад связывания — устранить разрыв «IDEнашёлкод, окружениезапустилось, но taskнельзяпроверить», а не ещё один обзор состояния.",
+  "contrasts": [
+    {
+      "id": "NATIVE-ENOUGH",
+      "origin": "AUTHORED_UNEXECUTED",
+      "facts": "Репозиторий уже имеет рабочий devcontainer, понятную buildtask и точный тест для функции; IDElinks находят реализацию.",
+      "action": "Использовать native reopen+test command. Новыйroutefile добавляет мало и может быть лишним."
+    },
+    {
+      "id": "POSSIBLE-VALUE",
+      "origin": "AUTHORED_UNEXECUTED",
+      "facts": "Общийcontainer работает, но task требует отдельного codegeneration шага и выбранного testtarget; READMEпоказывает только запусквсегоприложения. Обязательные шаги доступны в existingconfig/maintainerknowledge.",
+      "action": "Собрать task-specific native workflow и закрепить preparation step, чтобы следующий разработчик мог повторить проверку. Это возможнаяценность engineering, не измеренныйcase."
+    }
+  ],
+  "strongest_same_info_ready_workflow": "Dev Containers+IDE/Sourcegraph native navigation+existing build system/VSCode tasks/Snakemake+хороший task-specific README/checklist. Те же sourceindex, declarations, maintainer hints, acceptance target и credentials. Baselineразрешено записать нужный script/taskfile; proposedarm не получает скрытые команды. Может полностью покрыть операцию.",
+  "possible_contribution": "Engineeringadapter/process для task-based onboarding и empirical comparison total time/error/rebuildsuccess. Ни новыйcontainer, ни новыйscheduler/featurelocator. Методический delta beyond обычного task runner пока не установлен; разумныйreuse-only итог допустим.",
+  "rq_and_falsifier": "Помогает ли task-scoped route завершить independentlyspecified developmenttask и повторный cleanstart с меньшим fullsetup/navigation effort против этого nativeworkflow? Constructedtasks допустимы. Если обычный script+README уже стольжеэффективен, отдельныйtoolне нужен. Успех запускаcontainer без taskacceptance не считается пользой.",
+  "distance_assets": "Standalone developerexperience направление; currentJava/IDEskills/проектрепозиторий могут дать domainasset, но SQLRelNode не обязателен. Нужны явный tasktarget, config/source relations и разрешённый environment; это futureinputs, не условиеправасформулироватьseed.",
+  "overlap_limits": "078setup/navigation/workflow всеknowncomponents; oldrepro/orchestration overlap explicit. Отличие taskoutcome: первыйпроверяемый developmentchange, не сохранениеfailure/передачаконтекста/адаптациячужогоартефакта/бюджетныйпоиск. Необъявленоновымглобальнымсемейством.",
+  "boundary": "Localcreative synthesis only; no search/runtime/prototype/fixture/audit/study/sharedmaps/state/report edits or winner. Neither contrast executed."
+}

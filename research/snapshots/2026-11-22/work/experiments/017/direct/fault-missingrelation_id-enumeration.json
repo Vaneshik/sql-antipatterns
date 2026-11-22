@@ -1,0 +1,258 @@
+{
+  "kind": "direct_fault_injection_validation_control",
+  "arm": "patched",
+  "case": "R15",
+  "forced_representation": "enumeration",
+  "request_source": "requests/patched/R15/request-000.json",
+  "request_sha256": "7e813bb7803afca97837543c43b010d4a689587ec4ce7db15b181409f320de28",
+  "mutation": "missingrelation_id",
+  "not_actual_analyzer_dispatch": true,
+  "sql_runtime_performed": false,
+  "mutated_request": {
+    "schema": {
+      "relation-0": {
+        "strict": [],
+        "identity": {
+          "relation_id": "relation-0",
+          "binding_scope": "7b4d2164-5c80-43b5-bc5c-0136c98a0fc1",
+          "database": "postgres",
+          "resolved_name": [
+            "vkr007_15a",
+            "items"
+          ],
+          "relation_oid": 16398,
+          "fields": [
+            {
+              "name": "id",
+              "type": "INTEGER",
+              "nullable": false
+            }
+          ],
+          "columns": [
+            {
+              "attributeNumber": 1,
+              "name": "id",
+              "postgresType": "int4",
+              "modifier": -1,
+              "notNull": true
+            }
+          ],
+          "requested_spellings": [
+            [
+              "vkr007_15a",
+              "items"
+            ]
+          ],
+          "server_version": "180006",
+          "backend_pid": 995182,
+          "snapshot": "753:753:"
+        },
+        "nullable_unique": []
+      },
+      "relation-1": {
+        "strict": [
+          [
+            0
+          ]
+        ],
+        "identity": {
+          "relation_id": "relation-1",
+          "binding_scope": "7b4d2164-5c80-43b5-bc5c-0136c98a0fc1",
+          "database": "postgres",
+          "resolved_name": [
+            "vkr007_15b",
+            "items"
+          ],
+          "relation_oid": 16402,
+          "fields": [
+            {
+              "name": "id",
+              "type": "INTEGER",
+              "nullable": false
+            }
+          ],
+          "columns": [
+            {
+              "attributeNumber": 1,
+              "name": "id",
+              "postgresType": "int4",
+              "modifier": -1,
+              "notNull": true
+            }
+          ],
+          "requested_spellings": [
+            [
+              "vkr007_15b",
+              "items"
+            ]
+          ],
+          "server_version": "180006",
+          "backend_pid": 995182,
+          "snapshot": "753:753:"
+        },
+        "nullable_unique": []
+      }
+    },
+    "sql": "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l LEFT JOIN vkr007_15b.items r ON l.id=r.id",
+    "analysis": {
+      "nodes": {
+        "13": {
+          "id": 13,
+          "kind": "LogicalAggregate",
+          "inputs": [
+            12
+          ],
+          "fields": [
+            {
+              "name": "item_id",
+              "type": "INTEGER",
+              "nullable": false
+            }
+          ],
+          "group": [
+            0
+          ],
+          "simple": true,
+          "aggs": []
+        },
+        "12": {
+          "id": 12,
+          "kind": "LogicalProject",
+          "inputs": [
+            11
+          ],
+          "fields": [
+            {
+              "name": "item_id",
+              "type": "INTEGER",
+              "nullable": false
+            }
+          ],
+          "projects": [
+            {
+              "type": "INTEGER",
+              "ref": 0
+            }
+          ]
+        },
+        "11": {
+          "id": 11,
+          "kind": "LogicalJoin",
+          "inputs": [
+            9,
+            10
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "type": "INTEGER",
+              "nullable": false
+            },
+            {
+              "name": "id0",
+              "type": "INTEGER",
+              "nullable": true
+            }
+          ],
+          "condition": {
+            "type": "BOOLEAN",
+            "op": "EQUALS",
+            "name": "=",
+            "args": [
+              {
+                "type": "INTEGER",
+                "ref": 0
+              },
+              {
+                "type": "INTEGER",
+                "ref": 1
+              }
+            ]
+          },
+          "join_type": "LEFT"
+        },
+        "9": {
+          "id": 9,
+          "kind": "LogicalTableScan",
+          "inputs": [],
+          "fields": [
+            {
+              "name": "id",
+              "type": "INTEGER",
+              "nullable": false
+            }
+          ],
+          "table": [
+            "vkr007_15a",
+            "items"
+          ],
+          "resolved_table": [
+            "vkr007_15a",
+            "items"
+          ],
+          "binding_scope": "7b4d2164-5c80-43b5-bc5c-0136c98a0fc1",
+          "relation_oid": 16398,
+          "database": "postgres"
+        },
+        "10": {
+          "id": 10,
+          "kind": "LogicalTableScan",
+          "inputs": [],
+          "fields": [
+            {
+              "name": "id",
+              "type": "INTEGER",
+              "nullable": false
+            }
+          ],
+          "table": [
+            "vkr007_15b",
+            "items"
+          ],
+          "relation_id": "relation-1",
+          "resolved_table": [
+            "vkr007_15b",
+            "items"
+          ],
+          "binding_scope": "7b4d2164-5c80-43b5-bc5c-0136c98a0fc1",
+          "relation_oid": 16402,
+          "database": "postgres"
+        }
+      },
+      "root": 13
+    }
+  },
+  "results": [
+    {
+      "kind": "distinct",
+      "nodeId": 13,
+      "scopeId": 13,
+      "status": "UNSUPPORTED",
+      "reason": "EXP017 identity: missing registered relation_id",
+      "obligations": 0,
+      "representation": "enumeration",
+      "elapsedMillis": 0.084973
+    },
+    {
+      "kind": "join_remove",
+      "nodeId": 11,
+      "scopeId": 13,
+      "status": "UNSUPPORTED",
+      "reason": "EXP017 identity: missing registered relation_id",
+      "obligations": 0,
+      "representation": "enumeration",
+      "elapsedMillis": 0.045707
+    },
+    {
+      "kind": "outer_inner",
+      "nodeId": 11,
+      "scopeId": 13,
+      "status": "UNSUPPORTED",
+      "reason": "EXP017 identity: missing registered relation_id",
+      "obligations": 0,
+      "representation": "enumeration",
+      "elapsedMillis": 0.033598
+    }
+  ],
+  "capture_status": "completed"
+}

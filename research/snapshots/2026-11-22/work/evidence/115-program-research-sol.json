@@ -1,0 +1,45 @@
+{
+  "cycle": "115",
+  "scope": "Две разные исследовательские семьи2024; bounded primary paper sections,2026-11-22. Без алгоритмического/кодового/artifact audit, runtime, новой библиотеки или winner.",
+  "dedup": "Exact titles/URLs и sMerge/SAM operation terms проверены rg по work JSON/Markdown: содержательных прежних чтений не найдено. Совпадение asmerged было нерелевантным. Известные merge067/nbdime105, edit100, extraction103, synthesis111 и construction114 не выдаются за новые семьи. Отсутствие rg-hit не novelty proof.",
+  "cards": [
+    {
+      "id": "P115-CUT-DEBLOATING",
+      "title": "Finding Cuts in Static Analysis Graphs to Debloat Software",
+      "date_status": "ISSTA2024,16–20September2024; DOI10.1145/3650212.3680306. Историческая published research, не2026release.",
+      "primary_url": "https://hpi.uni-potsdam.de/hirschfeld/publications/media/BlumscheinNiephausStancyWimmerLinckeHirschfeld_2024_FindingCutsInStaticAnalysisGraphsToDebloatSoftware_AcmDL.pdf",
+      "read_scope": "Title/intro§1,§5.2CutTool PDFpp6–7(lines648–750),§6.1projectlist/§6.3opening и§10availability. Не полный алгоритм/таблицы/артефакт.",
+      "source_method_example_eval": "Из rule graph статического анализа CutTool показывает эффект исключения методов и пути достижимости. В примере Minecraft Server выбор showGui отделяет desktop-код; исключение реализуют stubs и пересборкой. GUI-запуск после этого падает: автор требует допустимого сценария использования. Evaluation включает Java benchmarks/demo projects и операции пересчёта графа; не human-benefit experiment.",
+      "input_operation_output": {
+        "input": "Поддержанный анализ программы, его rule graph, явный допустимый usage и вспомогательное coverage.",
+        "operation": "Выбрать небольшой cut, пересчитать ставший недостижимым код, проверить предположения и перестроить специализированную сборку.",
+        "output": "Список кандидатов/объяснение и после отдельной модификации/сборки — уменьшенная программа. Preview не готовая безопасная сборка."
+      },
+      "whole_native_expert": "Авторский CutTool/GraalVM workflow + эксперт по usage, ограничениям reflection/config и сборке/тестированию. Сравнивать весь процесс, не только список unused methods.",
+      "different_operation": "Не удаление всего непокрытого тестами: исследуется, какое ограниченное решение разработчика разблокирует транзитивное сокращение. Не114rechunk: меняется поддерживаемое поведение программы, не физическая форма тех же значений.",
+      "possible_authored_transfer": "Самостоятельная ВКР о подготовке компактной предметной сборки и полном труде/риске специализации. Метод графа можно reuse; перенос к SQL не автоматический и не обещает новый graph algorithm.",
+      "native_enough_negative": "Допустимый usage уже явно задан и native tool находит нужные cuts; новая оболочка не помогает. Нужна GUI/динамическая возможность — сокращение может быть недопустимо.",
+      "assumptions_limits": "Недостигнутое в coverage не доказано ненужным. Допустимые ограничения задаёт человек. Размер/attack surface не безопасность или correctness; текущая installability/artifact не проверена."
+    },
+    {
+      "id": "P115-SEMANTIC-MERGE-TESTS",
+      "title": "Detecting semantic conflicts with unit tests",
+      "date_status": "Journal of Systems and Software214(2024)112070; online24April2024; DOI10.1016/j.jss.2024.112070. Ранний preprint2310.02395 —2023, не2025novelty.",
+      "primary_url": "https://research.chalmers.se/publication/541567/file/541567_Fulltext.pdf",
+      "read_scope": "PDFfrontmatter/abstract and§2motivatingexample PDFp4(lines209–288),§2.1opening. Evaluation scope толькоabstract, не прочитанный полный empiricalsection.",
+      "source_method_example_eval": "SAM генерирует unit tests как частичные спецификации веток и сопоставляет их исходы между версиями. Пример inspired by Jsoup: обе ветки по-разному удаляют redundant normalization, merge теряет все вызовы; тест проходит наbase/parents, падает наmerge. Abstract сообщает51merge scenarios и более80pairs changes; это authorstudy, не наша репликация.",
+      "input_operation_output": {
+        "input": "Общий предок, две ветки и объединённая версия с доступной executable unit-test средой.",
+        "operation": "Генерировать тесты, сравнить их прохождение по версиям и выделить наблюдаемое вмешательство изменений.",
+        "output": "Исполняемый свидетель взаимодействия веток и сигнал о возможном semantic conflict, не автоматически правильный resolved patch."
+      },
+      "whole_native_expert": "SAM+readytestgenerators, build/dependencies каждой версии и экспертное review intended changes; обычный Git/structured merge+тот же test tooling — baseline. Полная стоимость setup/generation/execution/triage включается.",
+      "different_operation": "Вместо textual conflict detection сравнивает поведение совмещённых изменений. Не111Rosettecompletion: не синтезирует программу по полной spec. Не110testexport: источник частичного ожидания — отношения нескольких revisions, а не введённый пользователем expectedoutput.",
+      "possible_authored_transfer": "Другая ВКР о CI-проверке совместимости параллельных изменений: получить runnable interference test перед integration. Использовать готовый метод/адаптер и оценить useful triage, без нового merge algorithm. SQLпотребует отдельно определённых snapshots/setup/semantics; не наследуется.",
+      "native_enough_negative": "Полный nativeSAM/testsuite уже обнаруживает взаимодействие и эксперт решает намерение; отдельный помощник не нужен. Изменённое mergeповедение может быть намеренным.",
+      "assumptions_limits": "Paper прямо отличает наблюдаемое interference от истинного конфликта намерений: последнее в общем случае автоматически не устанавливается. Finite generated tests не exhaustive correctness. Исходы генератора не независимый oracle бизнеса; current artifact readiness неизвестна."
+    }
+  ],
+  "access_limits": "Первоначальный sMerge authorPDF404; кандидат не использован. ArxivHTMLSAMv2 тоже404; выбран доступный university fulltext. Conference page использована только для metadata первогоpaper; sourcefacts выше из actualPDF.",
+  "conclusion": "Новые для bounded чтения операции разные: специализировать сборку через cuts и выявить поведенческое взаимодействие веток тестами. Обе могут целиком оказаться ready reuse; научная новизна и пользовательский выигрыш не заявлены."
+}

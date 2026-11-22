@@ -1,0 +1,497 @@
+{
+  "experiment" : "EXP-016-WHOLE-INPUT-TOTALITY-GATE",
+  "case" : "N07",
+  "arm" : "B",
+  "query" : "SELECT DISTINCT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1",
+  "server" : [ {
+    "data_directory" : "/tmp/vkr016-pg.CEBBkB/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "54063",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+  } ],
+  "jdbcDriverVersion" : "42.7.8",
+  "setupStatus" : "success",
+  "original" : {
+    "plainExplain" : {
+      "sql" : "SELECT DISTINCT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Limit",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Startup Cost" : 0.15,
+          "Total Cost" : 0.28,
+          "Plan Rows" : 1,
+          "Plan Width" : 4,
+          "Disabled" : false,
+          "Output" : [ "id" ],
+          "Plans" : [ {
+            "Node Type" : "Unique",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Startup Cost" : 0.15,
+            "Total Cost" : 93.99,
+            "Plan Rows" : 733,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "id" ],
+            "Plans" : [ {
+              "Node Type" : "Index Scan",
+              "Parent Relationship" : "Outer",
+              "Parallel Aware" : false,
+              "Async Capable" : false,
+              "Scan Direction" : "Forward",
+              "Index Name" : "numbers_pkey",
+              "Relation Name" : "numbers",
+              "Schema" : "vkr016_n07",
+              "Alias" : "n",
+              "Startup Cost" : 0.15,
+              "Total Cost" : 92.16,
+              "Plan Rows" : 733,
+              "Plan Width" : 4,
+              "Disabled" : false,
+              "Output" : [ "id" ],
+              "Filter" : "(abs(n.k) >= 0)"
+            } ]
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT DISTINCT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1",
+      "observedPhase" : "select_execute_or_fetch",
+      "result" : {
+        "metadata" : [ {
+          "label" : "item_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        } ],
+        "rowCount" : 1,
+        "rows" : [ [ 1 ] ],
+        "nullCountsByColumn" : [ 0 ]
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "loadedMetadata" : [ {
+    "schema" : "vkr016_n07",
+    "table" : "numbers",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "id",
+      "attnotnull" : true
+    }, {
+      "attnum" : 2,
+      "attname" : "k",
+      "attnotnull" : true
+    }, {
+      "attnum" : 3,
+      "attname" : "enabled",
+      "attnotnull" : true
+    } ],
+    "constraints" : [ {
+      "oid" : 16556,
+      "conname" : "numbers_id_not_null",
+      "contype" : "n",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false
+    }, {
+      "oid" : 16557,
+      "conname" : "numbers_k_not_null",
+      "contype" : "n",
+      "conkey" : "{2}",
+      "convalidated" : true,
+      "condeferrable" : false
+    }, {
+      "oid" : 16558,
+      "conname" : "numbers_enabled_not_null",
+      "contype" : "n",
+      "conkey" : "{3}",
+      "convalidated" : true,
+      "condeferrable" : false
+    }, {
+      "oid" : 16560,
+      "conname" : "numbers_pkey",
+      "contype" : "p",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false
+    } ],
+    "loaded" : true,
+    "fields" : [ {
+      "nullable" : false,
+      "name" : "id",
+      "type" : "INTEGER NOT NULL"
+    }, {
+      "nullable" : false,
+      "name" : "k",
+      "type" : "INTEGER NOT NULL"
+    }, {
+      "nullable" : false,
+      "name" : "enabled",
+      "type" : "BOOLEAN NOT NULL"
+    } ],
+    "keys" : [ [ 0 ] ]
+  } ],
+  "loaderStatus" : "success",
+  "initialRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  }, {
+    "ruleId" : "redundant-distinct",
+    "title" : "Избыточный DISTINCT / GROUP BY",
+    "pattern" : "Aggregate → уникальный вход",
+    "status" : "FOUND",
+    "explanation" : "Вход уже уникален по выводимым колонкам. Повторное устранение дубликатов ничего не меняет.",
+    "recommendation" : "Удалите избыточный DISTINCT или GROUP BY без агрегатных функций.",
+    "matchedNodeIds" : [ 12, 11 ]
+  } ],
+  "initialProperties" : [ {
+    "kind" : "distinct",
+    "nodeId" : 12,
+    "scopeId" : 12,
+    "status" : "PROVED",
+    "reason" : "",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 12.512997
+  }, {
+    "kind" : "empty",
+    "nodeId" : 10,
+    "scopeId" : 10,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 1.394339
+  } ],
+  "initialPlan" : "LogicalSort(sort0=[$0], dir0=[ASC], fetch=[1])\n  LogicalAggregate(group=[{0}])\n    LogicalProject(item_id=[$0])\n      LogicalFilter(condition=[>=(ABS($1), 0)])\n        LogicalTableScan(table=[[vkr016_n07, numbers]])\n",
+  "initialTree" : {
+    "id" : 13,
+    "type" : "LogicalSort",
+    "attributes" : {
+      "sort0" : "$0",
+      "dir0" : "ASC",
+      "fetch" : "1"
+    },
+    "fields" : [ "item_id: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 12,
+      "type" : "LogicalAggregate",
+      "attributes" : {
+        "group" : "{0}"
+      },
+      "fields" : [ "item_id: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 11,
+        "type" : "LogicalProject",
+        "attributes" : {
+          "item_id" : "$0"
+        },
+        "fields" : [ "item_id: INTEGER NOT NULL" ],
+        "inputs" : [ {
+          "id" : 10,
+          "type" : "LogicalFilter",
+          "attributes" : {
+            "condition" : ">=(ABS($1), 0)"
+          },
+          "fields" : [ "id: INTEGER NOT NULL", "k: INTEGER NOT NULL", "enabled: BOOLEAN NOT NULL" ],
+          "inputs" : [ {
+            "id" : 9,
+            "type" : "LogicalTableScan",
+            "attributes" : {
+              "table" : "[vkr016_n07, numbers]"
+            },
+            "fields" : [ "id: INTEGER NOT NULL", "k: INTEGER NOT NULL", "enabled: BOOLEAN NOT NULL" ],
+            "inputs" : [ ],
+            "subqueries" : [ ]
+          } ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "finalRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Для этого правила нужен один INNER JOIN базовых таблиц с условием ON.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  }, {
+    "ruleId" : "redundant-distinct",
+    "title" : "Избыточный DISTINCT / GROUP BY",
+    "pattern" : "Aggregate → уникальный вход",
+    "status" : "FOUND",
+    "explanation" : "Вход уже уникален по выводимым колонкам. Повторное устранение дубликатов ничего не меняет.",
+    "recommendation" : "Удалите избыточный DISTINCT или GROUP BY без агрегатных функций.",
+    "matchedNodeIds" : [ 12, 11 ]
+  } ],
+  "finalProperties" : [ {
+    "kind" : "distinct",
+    "nodeId" : 12,
+    "scopeId" : 12,
+    "status" : "PROVED",
+    "reason" : "",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 12.512997
+  }, {
+    "kind" : "empty",
+    "nodeId" : 10,
+    "scopeId" : 10,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 1.394339
+  } ],
+  "finalPlan" : "LogicalSort(sort0=[$0], dir0=[ASC], fetch=[1])\n  LogicalAggregate(group=[{0}])\n    LogicalProject(item_id=[$0])\n      LogicalFilter(condition=[>=(ABS($1), 0)])\n        LogicalTableScan(table=[[vkr016_n07, numbers]])\n",
+  "finalTree" : {
+    "id" : 13,
+    "type" : "LogicalSort",
+    "attributes" : {
+      "sort0" : "$0",
+      "dir0" : "ASC",
+      "fetch" : "1"
+    },
+    "fields" : [ "item_id: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 12,
+      "type" : "LogicalAggregate",
+      "attributes" : {
+        "group" : "{0}"
+      },
+      "fields" : [ "item_id: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 11,
+        "type" : "LogicalProject",
+        "attributes" : {
+          "item_id" : "$0"
+        },
+        "fields" : [ "item_id: INTEGER NOT NULL" ],
+        "inputs" : [ {
+          "id" : 10,
+          "type" : "LogicalFilter",
+          "attributes" : {
+            "condition" : ">=(ABS($1), 0)"
+          },
+          "fields" : [ "id: INTEGER NOT NULL", "k: INTEGER NOT NULL", "enabled: BOOLEAN NOT NULL" ],
+          "inputs" : [ {
+            "id" : 9,
+            "type" : "LogicalTableScan",
+            "attributes" : {
+              "table" : "[vkr016_n07, numbers]"
+            },
+            "fields" : [ "id: INTEGER NOT NULL", "k: INTEGER NOT NULL", "enabled: BOOLEAN NOT NULL" ],
+            "inputs" : [ ],
+            "subqueries" : [ ]
+          } ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "changed" : false,
+  "emittedSql" : "SELECT DISTINCT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1",
+  "analyzerStatus" : "success",
+  "actualEmitted" : {
+    "plainExplain" : {
+      "sql" : "SELECT DISTINCT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Limit",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Startup Cost" : 0.15,
+          "Total Cost" : 0.28,
+          "Plan Rows" : 1,
+          "Plan Width" : 4,
+          "Disabled" : false,
+          "Output" : [ "id" ],
+          "Plans" : [ {
+            "Node Type" : "Unique",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Startup Cost" : 0.15,
+            "Total Cost" : 93.99,
+            "Plan Rows" : 733,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "id" ],
+            "Plans" : [ {
+              "Node Type" : "Index Scan",
+              "Parent Relationship" : "Outer",
+              "Parallel Aware" : false,
+              "Async Capable" : false,
+              "Scan Direction" : "Forward",
+              "Index Name" : "numbers_pkey",
+              "Relation Name" : "numbers",
+              "Schema" : "vkr016_n07",
+              "Alias" : "n",
+              "Startup Cost" : 0.15,
+              "Total Cost" : 92.16,
+              "Plan Rows" : 733,
+              "Plan Width" : 4,
+              "Disabled" : false,
+              "Output" : [ "id" ],
+              "Filter" : "(abs(n.k) >= 0)"
+            } ]
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT DISTINCT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1",
+      "observedPhase" : "select_execute_or_fetch",
+      "result" : {
+        "metadata" : [ {
+          "label" : "item_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        } ],
+        "rowCount" : 1,
+        "rows" : [ [ 1 ] ],
+        "nullCountsByColumn" : [ 0 ]
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "authoredReferenceSql" : "SELECT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1",
+  "authoredReference" : {
+    "plainExplain" : {
+      "sql" : "SELECT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1",
+      "observedPhase" : "plain_explain_parse_or_plan",
+      "plan" : [ {
+        "Plan" : {
+          "Node Type" : "Limit",
+          "Parallel Aware" : false,
+          "Async Capable" : false,
+          "Startup Cost" : 0.15,
+          "Total Cost" : 0.28,
+          "Plan Rows" : 1,
+          "Plan Width" : 4,
+          "Disabled" : false,
+          "Output" : [ "id" ],
+          "Plans" : [ {
+            "Node Type" : "Index Scan",
+            "Parent Relationship" : "Outer",
+            "Parallel Aware" : false,
+            "Async Capable" : false,
+            "Scan Direction" : "Forward",
+            "Index Name" : "numbers_pkey",
+            "Relation Name" : "numbers",
+            "Schema" : "vkr016_n07",
+            "Alias" : "n",
+            "Startup Cost" : 0.15,
+            "Total Cost" : 92.16,
+            "Plan Rows" : 733,
+            "Plan Width" : 4,
+            "Disabled" : false,
+            "Output" : [ "id" ],
+            "Filter" : "(abs(n.k) >= 0)"
+          } ]
+        }
+      } ],
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    },
+    "actualExecution" : {
+      "sql" : "SELECT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1",
+      "observedPhase" : "select_execute_or_fetch",
+      "result" : {
+        "metadata" : [ {
+          "label" : "item_id",
+          "jdbcType" : 4,
+          "typeName" : "int4",
+          "precision" : 10,
+          "scale" : 0,
+          "nullable" : 0
+        } ],
+        "rowCount" : 1,
+        "rows" : [ [ 1 ] ],
+        "nullCountsByColumn" : [ 0 ]
+      },
+      "status" : "success",
+      "sqlstate" : "00000",
+      "savepointRestored" : true,
+      "connectionAliveAfterRestore" : [ {
+        "alive" : 1
+      } ]
+    }
+  },
+  "bagOracle" : {
+    "sql" : "SELECT count(*) AS differences FROM (((SELECT DISTINCT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1) EXCEPT ALL (SELECT DISTINCT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1)) UNION ALL ((SELECT DISTINCT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1) EXCEPT ALL (SELECT DISTINCT n.id AS item_id FROM vkr016_n07.numbers AS n WHERE ABS(n.k)>=0 ORDER BY item_id LIMIT 1))) difference",
+    "observedPhase" : "select_execute_or_fetch",
+    "result" : {
+      "metadata" : [ {
+        "label" : "differences",
+        "jdbcType" : -5,
+        "typeName" : "int8",
+        "precision" : 19,
+        "scale" : 0,
+        "nullable" : 2
+      } ],
+      "rowCount" : 1,
+      "rows" : [ [ 0 ] ],
+      "nullCountsByColumn" : [ 0 ]
+    },
+    "status" : "success",
+    "sqlstate" : "00000",
+    "savepointRestored" : true,
+    "connectionAliveAfterRestore" : [ {
+      "alive" : 1
+    } ]
+  },
+  "captureStatus" : "completed",
+  "transactionRolledBack" : true
+}

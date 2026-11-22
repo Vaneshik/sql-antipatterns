@@ -1,0 +1,99 @@
+{
+  "status": "three actual019 captures independently audited",
+  "cases": [
+    {
+      "case": "G01",
+      "gate": "ADMIT",
+      "admission": "DISTINCT_REMOVAL_ADMITTED",
+      "first_mutation": "committed",
+      "first_mutation_sqlstate": "00000",
+      "postrelease_retry": "not_requested",
+      "original_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "candidate_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "metadata_equal": true,
+      "bag_difference": 1,
+      "observed_guard_virtualtransactions": [],
+      "target_locks_after_release": []
+    },
+    {
+      "case": "G02",
+      "gate": "ADMIT",
+      "admission": "DISTINCT_REMOVAL_ADMITTED",
+      "first_mutation": "error_rolled_back",
+      "first_mutation_sqlstate": "55P03",
+      "postrelease_retry": "committed",
+      "original_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "candidate_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "metadata_equal": true,
+      "bag_difference": 0,
+      "observed_guard_virtualtransactions": [
+        "3/10"
+      ],
+      "target_locks_after_release": []
+    },
+    {
+      "case": "G03",
+      "gate": "REJECT_REWRITE",
+      "admission": "IDENTITY_SQL_ALLOWED",
+      "first_mutation": "committed",
+      "first_mutation_sqlstate": "00000",
+      "postrelease_retry": "not_requested",
+      "original_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "candidate_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "metadata_equal": true,
+      "bag_difference": 0,
+      "observed_guard_virtualtransactions": [
+        "5/10"
+      ],
+      "target_locks_after_release": []
+    }
+  ],
+  "successful_recovered_phases": 15,
+  "guard_before_after_checks": 20,
+  "scope": "Protection against declared DROP PRIMARY KEY schedule only. Observed one virtualtransaction per guarded case; no reusable certificate API or universal metadata freeze."
+}

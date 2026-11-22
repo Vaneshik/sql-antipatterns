@@ -1,0 +1,241 @@
+{
+  "cycle": 141,
+  "kind": "three_firsthand_task_contexts_and_whole_ready_alternatives",
+  "cards": [
+    {
+      "id": "D141-IDENTIFIER-TO-AUTHORITY-LINK",
+      "title": "Связать строки с внешним справочником по идентификатору, а не по имени",
+      "cycle": 141,
+      "firsthand_task": {
+        "url": "https://github.com/OpenRefine/OpenRefine/issues/6044",
+        "title": "Reconciliation against external identifiers, without names",
+        "created_at": "2023-09-06T11:41:37Z",
+        "updated_at": "2026-10-13T04:11:51Z",
+        "state_at_fetch": "open,2026-11-22",
+        "source_kind": "Публичный developer/user discussion. Body lozanaross формулирует затруднение; первый участник прямо сообщает, что сталкивался с ним; последующий комментарий даёт конкретную желаемую работу. Не наше интервью или наблюдение исполнения.",
+        "actual_read_scope": "Body/metadata; первые4 из13 комментариев:1710260533,1712753602,1715615457,1715827499. Только plain text. Ссылки на forum/старые issues/protocolPR и изображения wireframes не открывались. Остальные9 комментариев не использованы.",
+        "actual_ask": "Имея колонку Geonames IDs без названий, получить Wikidata QIDs сущностей, у которых эти значения находятся в нужном external-ID property. Нужен выбор роли входного поля: label либо заданное свойство.",
+        "source_example": "Комментарий1712753602 задаёт geonames_id1650535/4544379/3469034 и желаемые QIDs, но не перечисляет проверенные соответствия. Это конкретная постановка источника, не наш ожидаемый oracle.",
+        "additional_firsthand_context": "Автор1715615457 пишет, что ему трудно объяснять новым пользователям сопоставление колонок со свойствами на tutorials. Это конкретный педагогический опыт участника, не доказанная распространённость или learning study.",
+        "status_limit": "Исторический запрос и нынешний open status не подтверждают текущую отсутствующую функцию или неисправность. Source proposal не реализованное нами исправление."
+      },
+      "ready_workflow": {
+        "url": "https://openrefine.org/docs/manual/reconciling",
+        "date_scope": "Official current manual, last updated28Jan2026; прочитан22Nov2026. Release/commit не закреплён.",
+        "actual_read_scope": "Overview/getting started/facets/actions lines24–110; unique identifiers111–119; additional columns133–139; entity-ID extraction149–151; expression/copy/export sections188–204.",
+        "whole_native_operation": "OpenRefine позволяет выбрать сервис/тип, итеративно работать с batches/facets, задавать дополнительные свойства, просматривать/принимать candidates и извлекать matched entity IDs в колонку. Можно хранить original values и reconciliation objects вместе. Требуется подходящий service и human review.",
+        "critical_scope": "Use values as identifiers относится к уже известным IDs выбранного сервиса и не выполняет lookup. Geonames ID нельзя автоматически объявить Wikidata QID. Additional-property workflow описан, но точный name-free external-property mapping6044 текущим чтением не установлен.",
+        "coverage_unknown": "Полный экспертный native процесс может решить работу поддержанным service/явным mapping и обычным lookup; конкретная currentUI/API поддержка target property, полнота справочника и actual results не проверены. Unknown не отсутствие."
+      },
+      "operation": {
+        "actor_job": "Куратор/аналитик обогащает dataset ссылками на authority entities, чтобы далее связать данные без ложной подмены namespace.",
+        "input": "Исходная колонка, явно объявленный namespace идентификатора, target authority и property mapping, scope/version справочника и правила для отсутствующих/нескольких совпадений.",
+        "action": "Настроить готовый reconciliation/lookup по правильному property, сохранить исходные значения, рассмотреть unmatched/ambiguous cases, получить новую колонку target IDs. При отсутствии mapping не переходить к name search только из-за внешнего вида строки.",
+        "usable_output": "Таблица с проверенными ссылками на целевые сущности и явно неразрешёнными строками, пригодная для объявленного downstream join/enrichment; не просто confirmed синяя ссылка.",
+        "independent_outcome": "Проверять соответствие target entity нужному namespace/property по независимо заданному authority snapshot/ручной разметке и правилам missing/ambiguous. Generated score/первый candidate не oracle. Не выводить уникальность только из имени external-ID property.",
+        "full_same_info_baseline": "Полный OpenRefine/service + data curator/expert с теми же namespace/property definitions, authority snapshot, исходными rows и правом обычного exact lookup/query/script. Разрешены batches/re-reconciliation/manual review/отказ отmatch. Не сравнивать только с fuzzyname search.",
+        "full_cost": "Уточнение namespace/property, настройка/доступность сервиса, normalisation без потери семантики ID, requests/rate limits, review ambiguous/missing, snapshot freshness и downstream join checks, последующее сопровождение. Никакие запросы authority здесь не отправлялись."
+      },
+      "borrow_hypothesis": {
+        "authored_not_source_ask": "Возможная инженерная/эмпирическая ВКР: подготовка пригодных authority links при смешанных идентификаторах и явно заданных mappings. Это расширение источника, который просит конкретный mapping UI, не универсальный semantic discovery assistant.",
+        "what_to_borrow": "Разделение значения, его роли/namespace, кандидатов и подтверждённого targetlink; полный iterative reconciliation workflow уже готов.",
+        "native_enough_falsifier": "Если штатный service+expert и обычный lookup дают те же корректные target links дешевле, отдельный инструмент не нужен. Если дополнительный слой только хранит mapping/рисует labels, нового механического delta не установлено. Инженерная интеграция, эмпирика или reuse-only допустимы.",
+        "material_readiness": "Есть публичная конкретная колонка и постановка, official workflow docs. Нет независимо проверенных targetQIDs, authority snapshot, готового testproject/workinginstall и измеренного userbenefit. Controlledauthorfixedtasks допустимы, сейчас не созданы/не исполнены."
+      },
+      "overlap": "DIRECT task anchor для original BREADTH-ENTITY; field-role clarification соседствует с BREADTH-FIELD-IDENTITY, но история field meaning/drift/owner не восстановлена. OpenRefine уже известен как fullbaseline130/138 и issue7761 другой прежний anchor;6044 новый source/task constraint, не новая entity-resolution family/алгоритм. Отличается от122exportcomplete,131physical preparation и139–140security. Близко к data/analyst tooling, но single-query RelNode/schema не знает namespace/property authority; возможен самостоятельный data tool без forcedSQL.",
+      "actual_read_urls": [
+        "https://github.com/OpenRefine/OpenRefine/issues/6044",
+        "https://openrefine.org/docs/manual/reconciling"
+      ],
+      "discovery_only": "GitHub search также показал3144preview placement и3139candidate features; они не выбраны/не открыты отдельно. Связанные2083/forum/specsPR/images иsourceauthority API не читались.",
+      "dedup": "Exact6044URL rg по всемуlocalJSON/MD не нашёл; sources.json содержит ранее7761.138canonicalmap сохранена как lineage, не evidence текущего решения6044.",
+      "execution": "Только publictext чтение2primaryURLs иlocalrg. Без установки, lookup/authorityAPItraffic/runtime/private/main/shared/externalwrites. Записан только этот JSON.",
+      "source_card_file": "evidence/141-data-task-sol.json"
+    },
+    {
+      "id": "T141-DNS-ZONE-RESTRUCTURING",
+      "title": "Перенести DNS-записи в дочернюю зону через CI и сохранить нужное обслуживание имён",
+      "cycle": 141,
+      "date_read": "2026-11-22",
+      "firsthand_task": {
+        "url": "https://github.com/octodns/octodns/issues/168",
+        "title": "Cannot handle moving a record from a zone to a subzone",
+        "source_kind": "Публичный firsthand issue автора операции и поздний firsthand комментарий другого пользователя; ответы maintainer отделены от собственных воспроизведений.",
+        "actor": "wrouesnel, пользователь octoDNS; позднее rasturic сообщает о сходном split zone task.",
+        "metadata_fetched": {
+          "created_at": "2018-01-08T23:03:49Z",
+          "updated_at": "2025-06-19T22:44:34Z",
+          "closed_at": "2025-06-19T22:44:34Z",
+          "state": "closed",
+          "state_reason": "completed",
+          "comments": 8
+        },
+        "actual_read_scope": "GitHub connector: полное тело/metadata и все 8 коротких comments:356128628,356451015,356457836,1037772290,2982123564,2982282559,2984904665,2989285922. RFC2181, linked code/PR/patch и дальнейшая история не открывались. Комментарии API имели created_at/updated_at=null; их даты не выдуманы.",
+        "actual_action_wanted": "Автор хочет CI-управляемое перемещение server.something.zone.myorg.com из parent zone в отдельную something.zone.myorg.com. Нужен рабочий переход, а не только финальный YAML или отсутствие validation error.",
+        "observed_vs_claimed": "Body сообщает, что desired migration блокируется SubzoneRecordException при dry-run/load. Автор называет create zone→add record→delete old record безопасной последовательностью; maintainer оспаривает универсальную безопасность из-за возможного раннего начала обслуживания subzone провайдером. Это спор о переходе, не воспроизведённый нами outage.",
+        "bounded_discussion": [
+          "Maintainer сначала описывает прежний опыт, где провайдер предложил сделать split внутренней операцией; после уточнения desired-state check признаёт oversight/bug. Это source statements, не наш аудит реализации.",
+          "Поздний пользователь сообщает workaround: отдельная config для undelegated zones, предварительное заполнение, затем ручной NS cutover и удаление duplicates. Его ссылка на RFC не читалась и не превращена в независимо проверенный протокольный факт.",
+          "Последний maintainer comment 2989285922 описывает собственную проверку с NS1 и сообщает, что zone-level lenient=true уже позволяет sync. Уточняет: нужно на parent zone, чтобы Ns1Provider принимал existing state, не только YamlProvider desired data. На этом основании закрывает issue."
+        ],
+        "status_limit": "Закрытие здесь сопровождается конкретным reported native solution, но не доказывает безостановочный переход для всех providers/versions/delegations. Исторический запрос устанавливает реальную работу пользователя, не сегодняшнюю missing feature. Никакого accepted patch/test audit не было."
+      },
+      "ready_workflow": {
+        "name": "Полный octoDNS configuration→noop→review→deploy→DNS verification workflow",
+        "primary_docs": [
+          {
+            "url": "https://octodns.readthedocs.io/en/latest/getting-started.html",
+            "display_version": "octoDNS 1.22.0; moving latest docs, не installed version или immutable pin",
+            "actual_read_scope": "Lines7–28 workspace/providers/config;64–122 literal record/noop/apply и whole PR/review/verify workflow;124–144 provider-to-provider source/target example. Linked tutorials/code/commands не исполнялись."
+          },
+          {
+            "url": "https://octodns.readthedocs.io/en/latest/configuration.html",
+            "display_version": "octoDNS 1.22.0; moving docs",
+            "actual_read_scope": "Lines12–104 source/target/static zone config/zone lenient и его пределы. Длинная последующая таблица validators не аудитировалась и не используется как дополнительный research result."
+          }
+        ],
+        "input_action_output": "Задать источники/провайдеры и desired zones/records; native noop строит план, --doit применяет его. Документированный GitHub workflow: PR/tests/validation→noop→контекстный teammate и DNS owner review→branch deploy→dig/octodns-report verification→merge либо deploy previous branch state.",
+        "native_coverage": "Работа с несколькими configs, source/target providers, preview/apply, review и проверка результата уже готова. Current config docs также описывают zone-level lenient: validation errors превращаются в warnings, а не в доказанно безопасную migration. Source issue содержит конкретную native NS1-процедуру.",
+        "whole_same_info_expert": "Полный octoDNS + опытный DNS-инженер/провайдер, те же current/desired records, zone/delegation state, provider contracts, TTL/cache assumptions, critical-name requirements и доступные checks. Эксперту разрешены отдельные stage configs, provider-supported migration, reviews, dig/report и безопасный возврат при допустимости. Не baseline ручной текстовый diff без DNS context.",
+        "limits": "Noop/config validation не доказывают непрерывность наблюдаемых ответов или provider atomicity. Возврат старой config не обещает мгновенного восстановления всех caches. Документированная ownership semantics допускает удаление unexpected records; полнота desired inventory важна. Lenient — ослабление validation, не safety certificate. Документация/maintainer reports не равны проверенной современной установке или работе именно этого task у нас.",
+        "ready_disposition": "SUBSTANTIAL_NATIVE_COVERAGE; ready reuse вполне может полностью решить задачу. Точная cross-provider continuity здесь UNKNOWN, не найденная новая microfeature."
+      },
+      "operation": {
+        "user_outcome": "Выполненное изменение структуры DNS-зон с правильными конечными записями/delegation и сохранением явно требуемых name-resolution/service outcomes в оговорённой модели наблюдения.",
+        "input": "Снимок current records/delegation, desired split, provider-specific operation semantics, critical names/expected answers и разрешённые переходы/окна обслуживания.",
+        "action": "Подготовить и проверить этапы на native IaC workflow, выполнить только разрешённый переход, проверить независимо ожидаемые ответы и конечную структуру. В этом цикле никаких действий с сетью не выполнялось.",
+        "output": "Применённая DNS-конфигурация и фактические результаты проверок заданных имён/сервиса; возможен вывод «нужна provider-assisted migration», а не автоматическое применение предположительно универсального порядка.",
+        "task_vs_authored": "Запрос переносить parent records в subzone и reported lenient/workaround — внешние первичные факты. Формулировка общего bounded migration artifact/outcome и следующая идея — наши, не пожелание автора exact product."
+      },
+      "borrow_hypothesis": {
+        "classification": "Переиспользование IaC/plan-apply и возможная инженерная либо эмпирическая ВКР о выполнении сетевых изменений. Новая научная методика не установлена.",
+        "possible_changed_operation": "Авторская идея: из заданного zone split и явных provider assumptions получать не один финальный diff, а исполнимый набор native stage configs и проверки critical-name outcomes для каждого этапа. Это construction/change artifact, не очередная очередь подтверждений. Эксперт уже может построить ровно такой набор вручную; staged deployment и verification давно известны.",
+        "native_fully_sufficient": "Если documented lenient plus provider-supported sequence, обычный PR/noop/review/deploy/dig уже завершает работу с приемлемым трудом, следует использовать его. Не изобретать более узкую feature ради сохранения claim.",
+        "independent_outcome_check": "Заранее заданные controlled tasks допустимы: конечные authoritative records/delegation и expected answers для critical names фиксируются независимо от generated plan/live captured output. Проверять допущенные transitions и ограниченную наблюдаемую доступность; отсутствие отрицательного ответа в конечной выборке не universal no-outage proof. Для реального provider нужны его фактические contracts; из issue они не восстановлены.",
+        "costs": [
+          "Инвентаризация имён/records, provider/delegation semantics и собственных требований сервиса.",
+          "Подготовка stage configs/checks, review, доступ/credentials в будущем разрешённом окружении, rate limits и waiting windows.",
+          "Все dry-runs/applies/verifications, обработка partial failure, возврат/согласование с provider, сопровождение конфигурации."
+        ],
+        "cheap_falsifier": "На одинаковых independently fixed migration tasks и одинаковых provider facts сравнить правильное завершение, unintended answer changes и полный труд с настроенным octoDNS+экспертом. Native workflow не хуже/дешевле — reuse-only или отрицательное эмпирическое сравнение. Неподдержанные допущения о provider order обесценивают предлагаемый plan, а не доказывают новую потребность.",
+        "material_readiness": "Реальный task, literal source zone names/error, reported workaround/native config и полный documented workflow доступны. Нет закрытого standalone task bundle, provider snapshot/actual traffic history/независимого continuity oracle или нашего выполнения. Нужные controlled specifications можно подготовить; естественный production corpus не обязательный gate."
+      },
+      "overlap": {
+        "dedup_scope": "Перед чтением: rg octodns/DNSControl/DNS migration/Tailscale/Cloudflare tunnel и exact issue 168 URL по sources.json, evidence/*.json и reports/*.md; relevant exact source не найден. Registry search coverage локальная, не global novelty proof.",
+        "old_goal_links": [
+          "evidence/138-macro-reconciliation-sol.json: S108-NETWORK и distributed/recovery original goals",
+          "evidence/131-network-task-sol.json: другое действие — automated WebSocket conversation testing",
+          "evidence/113-network-stream-tasks-sol.json: другой исход — capture/difference investigation",
+          "evidence/118-network-infra-sol.json и119/120 placement: другой объект — network-aware routing/placement"
+        ],
+        "distinct_job": "DNS zone/delegation restructuring меняет обслуживающую конфигурацию. Это не packet diagnosis, не stateful test generation, не размещение workloads и не принудительное продолжение language/security139–140.",
+        "project_distance": "Самостоятельная network/IaC engineering или empirical ВКР; SQL/DBeaver необязателен. Аналог plan/preview остаётся общей операцией, не автоматическим переносом текущего RelNode analyzer."
+      },
+      "actual_read_urls": [
+        {
+          "url": "https://github.com/octodns/octodns/issues/168",
+          "scope": "Issue body/metadata + все 8 bounded comments via GitHub connector; одна source chain, не 9 независимых demand accounts."
+        },
+        {
+          "url": "https://octodns.readthedocs.io/en/latest/getting-started.html",
+          "scope": "Содержательно прочитан full documented configuration/deploy/verify workflow."
+        },
+        {
+          "url": "https://octodns.readthedocs.io/en/latest/configuration.html",
+          "scope": "Содержательно прочитаны configuration basics/static zone lenient, не full code/validator audit."
+        }
+      ],
+      "discovery_only": [
+        {
+          "url": "https://github.com/octodns/octodns/issues/1144",
+          "scope": "Search-result body о TTL export, не выбранная задача/не дополнительное source reading."
+        },
+        {
+          "url": "https://docs.dnscontrol.org/commands/preview-push",
+          "scope": "Search snippet, не открывался как competitor docs и его подробные claims не используются."
+        },
+        {
+          "url": "https://datatracker.ietf.org/doc/html/rfc2181",
+          "scope": "Ссылка из comment, не открыта; нормативная DNS-семантика не заявлена как нами verified."
+        },
+        {
+          "scope": "GitHub search repo:StackExchange/dnscontrol вернул422 repository/query validation error. Не вывод о tool availability, не повод повторять auth/добирать другой case."
+        }
+      ],
+      "execution": {
+        "network_traffic_testing": false,
+        "dns_queries": false,
+        "config_changes": false,
+        "runtime": false,
+        "install": false,
+        "prototype": false,
+        "private_data": false,
+        "outreach": false,
+        "source_project_edits": false,
+        "shared_maps_state_edits": false,
+        "external_writes": false,
+        "actual": "Публичные read-only connector/web calls, локальный dedup и запись/JSON validation только этого evidence-файла. Никаких operational DNS команд."
+      },
+      "source_card_file": "evidence/141-network-task-sol.json"
+    },
+    {
+      "id": "141-ACCESSIBLE-NOTEBOOK-AUTHORING",
+      "title": "Самостоятельно менять структуру вычислительного документа с screen reader",
+      "firsthand_task": {
+        "url": "https://github.com/jupyterlab/jupyterlab/issues/15303",
+        "title": "Accessibility - Keyboard Navigation using a Screen Reader",
+        "created_at": "2023-10-25T15:43:32Z",
+        "updated_at": "2023-12-08T03:07:58Z",
+        "status_at_fetch": "open,10comments; fetched2026-11-22",
+        "speaker_provenance": "m158261 описывает собственное тестирование Narrator на demo branches JupyterLab/Lumino. e218736 и tonyfast обсуждают собственные Narrator/Orca действия. Это firsthand developer/tester accounts, не установленная BLV participant study и не заявление blind identity.",
+        "readscope": "Full body/metadata. Comments selected1792688895,1805779141,1838223553,1841900521,1842963497,1843083275 substantive bodies; остальные только inventory. Connector combined output truncated elsewhere; выбранные comment texts были видимы. Linked15347/branches/Guidepup не открывались.",
+        "requested_action_result": "Создавать/переставлять/копировать/удалять code/markdown cells и сохранять notebook с keyboard+screen reader, не только читать уже готовые outputs.",
+        "source_resolution_limit": "Обсуждение связывает часть действий с scan/focus modes; ранний совет Orca modifier позже исправлен самим комментатором. Guidance/workaround обсуждаются, accepted complete fix и current feature gap не установлены. Старый open report не состояние2026версии."
+      },
+      "ready_workflow": {
+        "primary_docs": [
+          {
+            "url": "https://code.visualstudio.com/docs/configure/accessibility/accessibility",
+            "readscope": "266–270 context help;375–388 screen-reader mode/Accessible View;410–430 accessible diff/debug/signals;date457. Moving official page displays2026-11-18.",
+            "mechanism": "Context-sensitive accessibility help и screen-reader mode, keyboard/accessible views; mode/settings остаются частью workflow, не автоматически устранённые требования."
+          },
+          {
+            "url": "https://code.visualstudio.com/docs/datascience/jupyter-notebooks",
+            "readscope": "136–154 run/save;161–233 cell edit/command modes,insert/select/move/delete/undo/type. Остальные displayedsections не code audit.",
+            "mechanism": "Native notebook editor поддерживает создание/редактирование ячеек, keyboard operations, execution и сохранение. Эти docs вместе дают целый authoring route."
+          }
+        ],
+        "coverage": "VS Code notebook authoring + native accessibility/support + screen reader + пользовательская настройка — сильная готовая альтернатива. Проверены docs, не установленная связка AT/OS/kernel и не end-to-end nonvisual task. Нет доказательства, что все notebook commands свободны от AT shortcut conflicts.",
+        "prerequisites_unknowns": "Нужны совместимые editor/Jupyter extension/kernel при исполнении, assistive technology и platform settings. Current local readiness/participant literacy/latency не проверены. Editing без исполнения не требует доказывать корректность вычислений."
+      },
+      "operation": {
+        "input": "Существующий notebook, задание изменить структуру/содержание, screen reader/keyboard и выбранная среда.",
+        "action": "Найти нужную ячейку, различить cell-command и text-edit/AT modes, вставить/переместить/изменить cells, проверить нужную структуру и сохранить документ.",
+        "output": "Самостоятельно изменённый вычислительный документ, а не accessible reading transcript. Это source-grounded общий job; конкретный большой сценарий мы не наблюдали."
+      },
+      "borrow_hypothesis": {
+        "possible_thesis": "Инженерная адаптация или эмпирическое исследование законченного nonvisual notebook authoring workflow: сравнить целые native процессы по самостоятельному изменению документа, восстановлению после ошибочного действия и полным затратам. Не новый screen reader или LLM summary assistant.",
+        "authored_delta": "В центре outcome завершённого authoring, а не доступность отдельного control. Это исследовательская постановка, не доказанный новый механизм; готовая native связка может быть полностью достаточна.",
+        "same_info_whole_baseline": "Опытный AT/native notebook user получает те же notebook/task/instructions/help, настройки и право выбрать подходящий native editor. Не намеренно неисправный UI/необученный пользователь как baseline. Причинный user-study design отдельно контролирует skill/help/order.",
+        "independent_check": "Заранее заданные изменения notebook structure/content проверяются независимо; отдельно самостоятельность, mistakes/recovery и полный preparation/help/editing cost. Source workaround не oracle удобства. Сейчас задач/участников не запускали.",
+        "falsifier_native_enough": "Если native authoring+help/settings дают тот же самостоятельно сохранённый artifact с не большими затратами, дополнительная система не нужна. Missing spoken label/checkbox не выдуманный whole-method gap."
+      },
+      "overlap": "095Jupyter6404 уже known navigation proposal;141не новая macrofamily, но другой конкретный firsthand source с editing/mode conflict и полным authoring outcome. Не старые122Mermaid/Highcharts,Umwelt,TouchScribe,peer/grading.138evidence levels сохранены;139140 ideation не навязывается. Standalone accessibility/HCI/education; SQL необязателен.",
+      "actual_read_urls": [
+        "https://github.com/jupyterlab/jupyterlab/issues/15303",
+        "https://code.visualstudio.com/docs/configure/accessibility/accessibility",
+        "https://code.visualstudio.com/docs/datascience/jupyter-notebooks"
+      ],
+      "discovery_only": "GitHubscreen-reader/edit query top3:4878/6404/15303.6404dedupknown095, selected15303. Legacy docs/editor/accessibility redirects to canonical configure path; не два источника. rg exact15303/canonicaloldaccessibilityURL не дал prior source hits. No PR/source chain.",
+      "execution": "Только этот JSON. No outreach/runtime/install/participants/private/shared/main/externalwrites; no current-unmet-gap/novelty/winner claim.",
+      "source_card_file": "evidence/141-accessible-authoring-task-sol.json"
+    }
+  ],
+  "root_review": "evidence/141-task-fit-root.json",
+  "root_reading": "evidence/141-primary-reading-root.json",
+  "full_landscape": "thesis-landscape-138.json",
+  "selected": false,
+  "ranked": false,
+  "new_domain_runtime": false,
+  "own_benefit_established": false
+}

@@ -1,0 +1,98 @@
+{
+  "versions": {
+    "python": "3.13.15",
+    "duckdb": "1.5.2",
+    "pyarrow": "23.0.0"
+  },
+  "contract_sha256": "c8d8916cb39f7b8aeae6d0336e15e840ea6819385c5c72738c5e96226ac71f4b",
+  "files": [
+    "dataset/region=N/part-0.parquet",
+    "dataset/region=N/part-1.parquet",
+    "dataset/region=S/part-0.parquet",
+    "dataset/region=S/part-1.parquet"
+  ],
+  "restored_schema": "id: int64\nregion: string\nday: string\namount: int64\nvalue: double\ncategory: string",
+  "arrow_bag_equal": true,
+  "observed": {
+    "region_aggregate": [
+      [
+        "N",
+        4,
+        50,
+        3
+      ],
+      [
+        "S",
+        4,
+        30,
+        4
+      ]
+    ],
+    "day_aggregate": [
+      [
+        "2026-01-01",
+        3,
+        40
+      ],
+      [
+        "2026-01-02",
+        3,
+        30
+      ],
+      [
+        "2026-01-03",
+        2,
+        10
+      ]
+    ],
+    "filtered": [
+      [
+        3,
+        "N",
+        30
+      ],
+      [
+        7,
+        "S",
+        15
+      ]
+    ],
+    "joined": [
+      [
+        "N",
+        100
+      ],
+      [
+        "S",
+        120
+      ]
+    ],
+    "null_counts": [
+      [
+        2,
+        1,
+        1
+      ]
+    ],
+    "row_count": 8,
+    "duplicate_id1_count": 2
+  },
+  "checks": {
+    "region_aggregate": false,
+    "day_aggregate": true,
+    "filtered": true,
+    "joined": true,
+    "null_counts": true,
+    "row_count": true,
+    "duplicate_id1_count": true
+  },
+  "queries": {
+    "region_aggregate": "SELECT region,count(*),sum(amount),count(value) FROM facts GROUP BY region ORDER BY region",
+    "day_aggregate": "SELECT day,count(*),sum(amount) FROM facts GROUP BY day ORDER BY day",
+    "filtered": "SELECT id,region,amount FROM facts WHERE day >= '2026-01-02' AND amount >= 15 ORDER BY id",
+    "joined": "SELECT region,sum(amount*rate) FROM facts JOIN rates USING(category) GROUP BY region ORDER BY region",
+    "null_counts": "SELECT count(*) FILTER (WHERE amount IS NULL),count(*) FILTER (WHERE value IS NULL),count(*) FILTER (WHERE category IS NULL) FROM facts"
+  },
+  "all_passed": false,
+  "claim": "Executed authored native dataset preparation and consumer correctness only; no performance comparison."
+}

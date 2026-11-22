@@ -1,0 +1,323 @@
+{
+  "cycle": 154,
+  "cards": [
+    {
+      "id": "N154-ADDRESS-PLAN",
+      "title": "Подготовить адресный план для нескольких изолированных сетей",
+      "problem_actor": "Сетевой инженер распределяет адреса, подсети и VRF и должен передать согласованный план, пригодный для настройки оборудования.",
+      "ready_whole": "NetBox IPAM",
+      "url": "https://netboxlabs.com/docs/netbox/features/ipam/",
+      "actual_read_scope": "Officialoverview47–83: aggregates/prefixes/ranges/addresses, hierarchy/utilization и VRF.",
+      "known_operation_limits": "Готовая иерархия и раздельные overlapping namespaces. Это sourceoftruth, не доказательство фактической конфигурации устройств.",
+      "authored_thesis_hypothesis": "ВКР-инструмент подготовки адресного плана и доведения его до используемой конфигурации с заданными role/VRF constraints; engineeringintegration или эмпирика fulltask.",
+      "same_info_baseline_usefulness_check": "Полный NetBox+сетевой эксперт с теми же topology/requirements и configtools. Проверять independently заданное размещение/допустимые overlaps и успешное применение, не только красивую inventory. Если nativeworkflow достаточно, reuse.",
+      "overlap": "Соседство141DNS/networkconfiguration; иной artifactaddressplan. IPAM hierarchy не новая algorithm, динамическая discoveredtruth не assumed.",
+      "source_card_file": "evidence/154-network-breadth-sol.json"
+    },
+    {
+      "id": "N154-HTTPS-SERVICE",
+      "title": "Выпустить доступный клиентам HTTPS-сервис с обновлением сертификатов",
+      "problem_actor": "Backend/operationsинженеру нужен работающий endpoint с правильным именем и trust, который продолжит работать после certificate renewal.",
+      "ready_whole": "Caddy Automatic HTTPS",
+      "url": "https://caddyserver.com/docs/automatic-https",
+      "actual_read_scope": "Overview72–97 и activation/effects100–126.",
+      "known_operation_limits": "Готовы publicACMEcertificates/renewal и redirects; localCA требует доверия клиентов. DNS/ports/config/persistentwritablestorage — явные предпосылки.",
+      "authored_thesis_hypothesis": "Инженерная ВКР полного deploymentworkflow собственного backend либо эмпирика ошибок подготовки имени/trust/storage и восстановления. Не новыйcertmanager и не обнаружение securitygap из недостаткаdocs.",
+      "same_info_baseline_usefulness_check": "Полный Caddy+эксперт с теми же domain/clienttrust/network/storage facts. Проверять доступ нужных клиентов, имя/trust и continuity при renewal; учитывать setup/ownership/maintenance. Nativeautoconfig может полностью решать задачу.",
+      "overlap": "Adjacent152desktoprelease/135supplychain, но serviceavailability/TLS не artifactsigning и не безопасность приложения. Публичныйdeployment не выполнялся.",
+      "source_card_file": "evidence/154-network-breadth-sol.json"
+    },
+    {
+      "id": "N154-REMOTE-SUBNET-ACCESS",
+      "title": "Дать нужным людям доступ к устройствам без установки клиента на каждое",
+      "problem_actor": "Администратор соединяет удалённую команду с существующей подсетью и должен получить разрешённые связи, сохранив запреты.",
+      "ready_whole": "Tailscale subnet routers",
+      "url": "https://tailscale.com/docs/features/subnet-routers",
+      "actual_read_scope": "Configure416–428; advertise446–454; approve455–464; accessrules465–473.",
+      "known_operation_limits": "Готовы gateway/forwarding, advertisement, routeapproval и accesspolicy. Routeinjection и authorization явно разные механизмы.",
+      "authored_thesis_hypothesis": "ВКР-инструмент доведения supplied connectivitymatrix до работающего подключения с проверкой разрешённых и запрещённых путей; инженерная интеграция/эмпирика, не новыйVPN.",
+      "same_info_baseline_usefulness_check": "Полный Tailscale+администратор с теми же endpoints/topology/policy и доступом к проверкам. Проверять нужные связи и запреты, стоимостьsetup/support; успешныйping не доказательство всего accesspolicy. Если nativeadminworkflow достаточно — reuse.",
+      "overlap": "Adjacent079network/reliability и142consistentupdates, но задача подключить существующих потребителей. ACL не humanidentityforensics, никаких реальных сетевыхизменений.",
+      "source_card_file": "evidence/154-network-breadth-sol.json"
+    },
+    {
+      "id": "N154-HTTP-CONSUMER-REPLAY",
+      "title": "Продолжить разработку клиента при недоступном внешнем сервисе",
+      "problem_actor": "Разработчик хочет воспроизводить нужный HTTPобмен локально и проверять изменение клиента без постоянной зависимости от upstream.",
+      "ready_whole": "mitmproxy replay",
+      "url": "https://docs.mitmproxy.org/stable/overview/features/",
+      "actual_read_scope": "Clientreplay38–41, serverreplay195–202, antcache16–18.",
+      "known_operation_limits": "Готовы replayrequests и replayresponses с configurablematching/refresh. Clientreplay сериализует запросы, serverreplay использует heuristics и обновляет timeheaders; это не полная копия concurrency/состояния сервиса.",
+      "authored_thesis_hypothesis": "Инженерный набор самостоятельных clientdevelopment scenarios с suppliedbehaviors и явно допустимой степенью replay, либо эмпирика пригодности готовыхreplaytools. Не просто ещёHTTPsummary.",
+      "same_info_baseline_usefulness_check": "Полный mitmproxy+эксперт/обычные mocks с теми же flows/expectedclienttasks. Проверять independently заданное поведение клиента и границы состояния/concurrency; учитывать capture/redaction/setup/maintenance. Native replay часто достаточно.",
+      "overlap": "ЯвныйREVISITrepro068–077/151, но конечная работа — продолжить клиентскую разработку. Отдельнаяnewfamily не заявлена; credentials/privateflows не собирались.",
+      "source_card_file": "evidence/154-network-breadth-sol.json"
+    },
+    {
+      "id": "N154-NETWORK-DESIGN-TESTBED",
+      "title": "Проверить проект сети до покупки или изменения оборудования",
+      "problem_actor": "Инженер/исследователь строит topology и controller/routing behavior, получает исполняемый проект и результаты функциональных проверок до физического внедрения.",
+      "ready_whole": "Mininet",
+      "url": "https://mininet.org/overview/",
+      "actual_read_scope": "Overview0–20: virtualhosts/switches/controllers/links, APIs, namespaces и repeatabletests.",
+      "known_operation_limits": "Готовый laptoptestbed запускает реальный Linuxnetworkstack/appcode. Sharedkernel/hostresources ограничивают перенос performance и hardwarefaithfulness.",
+      "authored_thesis_hypothesis": "Самостоятельная systemsВКР: законченная среда создания и проверки определённого класса сетевых сервисов или эмпирика переносимости результатов эмуляции. Новыйnetworkemulator не нужен.",
+      "same_info_baseline_usefulness_check": "Полный Mininet+эксперт с теми же topology, goals и controllercode. Независимые reachability/isolation/pathrequirements и completedconfig; performancevalidity отдельно. Если готовыйPython/CLI уже выполняетjob — reuse.",
+      "overlap": "Adjacent131–134protocoltesting/142networkupdates. Здесь whole networkdesign/testbed, не одинpackettransition. Источникoverview, не нашаvalidationstudy.",
+      "source_card_file": "evidence/154-network-breadth-sol.json"
+    },
+    {
+      "id": "N154-EXTERNAL-REACHABILITY",
+      "title": "Определить, откуда сервис действительно доступен",
+      "problem_actor": "Сетевой оператор сравнивает достижимость/DNS/path с разных сетей и получает scopedрезультаты, пригодные для следующего operationalрешения.",
+      "ready_whole": "RIPE Atlas",
+      "url": "https://atlas.ripe.net/docs/getting-started/user-defined-measurements/",
+      "actual_read_scope": "Probes425–432; selection579–612; schedule624–635; results665–677.",
+      "known_operation_limits": "Готовы выбор probes поASN/geography/IDs, oneoff/periodicmeasurements и результаты ping/traceroute/DNS. Probecoverage и timestamp ограничивают вывод; отсутствиеresponse не установленная rootcause.",
+      "authored_thesis_hypothesis": "Инженерная подготовка законченного externalmeasurementjob или эмпирическая работа о том, какие наборы точек различают реальные operatorquestions. Не новыйdistributedmonitor и не activelearningnoveltyclaim.",
+      "same_info_baseline_usefulness_check": "Полный Atlas+сетевой эксперт с теми же targetpermission, budget и доступными probes/results. Проверять независимо заданные scopedquestions, ошибкиобобщения и стоимостьmeasurements/interpretation. Native выборprobes+таблица может быть полностью достаточен.",
+      "overlap": "Adjacent038/064observability иmeasurement089, но внешнийlocation-dependent результат. Ничего не измерялось/не создавалось; docsнеfirsthandincident.",
+      "source_card_file": "evidence/154-network-breadth-sol.json"
+    },
+    {
+      "id": "S154-RESTRICTED-ANALYSIS",
+      "title": "Получить полезный анализ без выдачи исходных закрытых данных",
+      "problem": "Владелец данных и внешний аналитик хотят выполнить исследование, не передавая raw dataset.",
+      "provenance": "Авторская постановка работы на основе official mechanism, не firsthand complaint или наш наблюдённый incident.",
+      "ready_analogue": "PySyft",
+      "primary": {
+        "url": "https://docs.openmined.org/en/docs-pysyft-0.9/",
+        "actual_read_scope": "4,75–102,187–219:0.9(2024), несмотря на headerRelease2026.09; Datasite/code request/result."
+      },
+      "known_native": "Готовая цепочка: remote assets→code request→approved execution→результат. Demo автоматически принимает все запросы: это НЕ демонстрация confidentiality guarantee.",
+      "authored_hypothesis": "Инженерная/эмпирическая ВКР о законченной совместной аналитической задаче: связать полезность допустимого результата с проверкой владельцем того, что раскрывается. Не новый privacy algorithm.",
+      "utility_check": "Заранее задать разрешённые раскрытия и требуемый ответ на синтетических данных; сравнить полный native PySyft+владельца/аналитика. Если native достаточно, reuse. Проверка finite outputs не reidentification proof.",
+      "overlap_limits": "143DataSHIELD/107privacy известны; другой вариант whole remote execution, не новая family.",
+      "source_card_file": "evidence/154-security-breadth-sol.json"
+    },
+    {
+      "id": "S154-ACCESS-RETIREMENT",
+      "title": "Закончить использование приложения и отозвать оставшийся доступ",
+      "problem": "Пользователь перестал пользоваться интеграцией, но она всё ещё действует от его имени.",
+      "provenance": "Авторская постановка работы на основе official mechanism, не firsthand complaint или наш наблюдённый incident.",
+      "ready_analogue": "GitHub Apps review/revoke",
+      "primary": {
+        "url": "https://docs.github.com/en/apps/using-github-apps/reviewing-and-revoking-authorization-of-github-apps",
+        "actual_read_scope": "19–44: полномочия, review/revoke и отличие userauthorization от orginstallation."
+      },
+      "known_native": "Native позволяет владельцу authorization отозвать его; orgowner может uninstall app в своём аккаунте, но не revoke чужую личную authorization.",
+      "authored_hypothesis": "Standalone инженерная/эмпирическая задача завершения цифровой связи: сопоставить организационное offboarding и личные authorization actions, не угадывать ненужность по редкому использованию.",
+      "utility_check": "Независимо заданные роли/требуемые сохранившиеся связи; проверить завершённое прекращение выбранного доступа и отсутствие ненужных потерь против native admin+user workflow.",
+      "overlap_limits": "038access/082roles/100policyknown; это lifecycle termination, не ещё authorization detector.",
+      "source_card_file": "evidence/154-security-breadth-sol.json"
+    },
+    {
+      "id": "S154-RECOVERY",
+      "title": "Восстановить пригодную рабочую среду после потери файлов",
+      "problem": "Пользователю нужен работающий результат восстановления, а не сообщение «backup создан».",
+      "provenance": "Авторская постановка работы на основе official mechanism, не firsthand complaint или наш наблюдённый incident.",
+      "ready_analogue": "restic restore",
+      "primary": {
+        "url": "https://restic.readthedocs.io/en/stable/050_restore.html",
+        "actual_read_scope": "6–29: snapshot selection, target, host/path filters, include/exclude; docs0.20.0."
+      },
+      "known_native": "Native восстанавливает выбранный snapshot/поднабор в target; pathfilter выбирает snapshot, а не ограничивает файлы. Это восстановление bytes, не доказательство работоспособности приложения.",
+      "authored_hypothesis": "ВКР как инженерный комплект/корпус и эмпирика восстановления законченных рабочих задач после потери: backup+restore+независимая проверка использования.",
+      "utility_check": "На авторских безопасных задачах проверить работоспособный artifact и полную цену backup/ключей/restore/reconfiguration против полного restic+эксперт. Recovery guarantee для всех аварий не следует.",
+      "overlap_limits": "136recovery/MARTEreplayknown; возвращение broad resiliencejob, не новый backup tool.",
+      "source_card_file": "evidence/154-security-breadth-sol.json"
+    },
+    {
+      "id": "S154-RELEASE-AUTHENTICITY",
+      "title": "Принять правильный программный выпуск от ожидаемого издателя",
+      "problem": "Получатель должен отличить нужные bytes/издателя от просто доступного файла.",
+      "provenance": "Авторская постановка работы на основе official mechanism, не firsthand complaint или наш наблюдённый incident.",
+      "ready_analogue": "Sigstore Cosign",
+      "primary": {
+        "url": "https://docs.sigstore.dev/cosign/verifying/verify/",
+        "actual_read_scope": "385–410,418–440: identity/issuer, blob bundle, digestclaims и localverification."
+      },
+      "known_native": "Native проверяет подпись, identity/issuer и по умолчанию containerdigest claim; отключение claims меняет проверяемое утверждение. Подпись не отсутствие уязвимостей или пригодность версии.",
+      "authored_hypothesis": "ВКР-интеграция consumer release workflow: связать выбор ожидаемого издателя/версии с независимой прикладной проверкой полученного выпуска. Не новый signature algorithm.",
+      "utility_check": "Фиксированные expectedpublisher/digest и consumer tasks; сравнить с native Cosign+releaseexpert, считать неправильное принятие/отклонение и setup. Если native полностью покрывает, reuse.",
+      "overlap_limits": "108/135supplychain/144deliveryknown; provenance и semantic correctness раздельны.",
+      "source_card_file": "evidence/154-security-breadth-sol.json"
+    },
+    {
+      "id": "S154-SUBJECT-DATA-ACCESS",
+      "title": "Получить понятную копию сведений о себе у организации",
+      "problem": "Человек хочет узнать, что о нём хранится, и получить нужные сведения, а не только отправить форму.",
+      "provenance": "Авторская постановка работы на основе official mechanism, не firsthand complaint или наш наблюдённый incident.",
+      "ready_analogue": "ICO subject access request process",
+      "primary": {
+        "url": "https://ico.org.uk/for-the-public/getting-copies-of-your-information-subject-access-request/",
+        "actual_read_scope": "17–59: request/response route, requestdetails; updated17April2024; notice guidanceunderreview."
+      },
+      "known_native": "Готовый регуляторный процесс запроса копии, ответа/отказа/жалобы. Это UK-specific guidance с явным pendingchange, не универсальный юридический вывод или installed software.",
+      "authored_hypothesis": "ВКР как интерфейс/эмпирика понятного запроса и пригодного ответа: помочь человеку обозначить нужную информацию и проверить понятность ответа без автоматического legalcompliance verdict.",
+      "utility_check": "Независимые авторские records/identitypermissions и taskquestions; сравнить с полным officialtemplate+qualifiedhumanworkflow. Проверять получение нужных сведений, лишнее раскрытие и стоимость.",
+      "overlap_limits": "143subjectaccessknown, честный revisit; отличается от удаления доступа приложения и от anonymization.",
+      "source_card_file": "evidence/154-security-breadth-sol.json"
+    },
+    {
+      "id": "S154-DESIGN-RISK",
+      "title": "Выбрать меры защиты при проектировании продукта",
+      "problem": "Команда должна выбрать реалистичные меры под конкретные активы/потоки и стоимость, а не собрать список угроз.",
+      "provenance": "Авторская постановка работы на основе official mechanism, не firsthand complaint или наш наблюдённый incident.",
+      "ready_analogue": "OWASP threat modeling process",
+      "primary": {
+        "url": "https://community.owasp.org/Threat_Modeling_Process",
+        "actual_read_scope": "13–18,42–69: historicalcommunitypage, scope→threats→countermeasures→assessment; не currenttoolaudit."
+      },
+      "known_native": "Полный процесс связывает границы доверия/DFD с угрозами и приоритетами мер; приоритет зависит от риска и стоимости. Это expert design method, не автоматическая полнота обнаружения.",
+      "authored_hypothesis": "Самостоятельная ВКР-корпус/эмпирика проектных решений защиты: связать mitigation options с независимо заданной пользовательской работой и проверить, что выбранная защита не уничтожает её выполнимость.",
+      "utility_check": "Сравнить с полным threatmodeling+security/domainexpert, одинаковыми facts/options. Независимо проверить ограничения задачи и пропущенные declaredrisks; acceptanceриска выбирает владелец.",
+      "overlap_limits": "146KAOS/129normative revision/118securityknown; это designchoice, не новый taintscanner или forcedAI.",
+      "source_card_file": "evidence/154-security-breadth-sol.json"
+    },
+    {
+      "id": "L154-DOMAIN-LANGUAGE-AUTHORING",
+      "title": "Создать предметный язык, которым смогут пользоваться другие специалисты",
+      "problem": "Разработчику инструмента нужен не просто parser: специалисты должны писать модели своей области с понятными ссылками, ошибками и редактором.",
+      "provenance": "Авторский учебный workflow Xtext, не наблюдение шести реальных команд и не user study.",
+      "finished_result": "DSL с grammar/linking и редактором, на котором можно создавать и сопровождать предметные модели.",
+      "primary_source": "S154-XTEXT",
+      "known_operation": "Описание grammar → генерация language artifacts → запуск editor plug-in → редактирование моделей. В tutorial есть entity/property model, cross-references и следующая итерация с packages/imports.",
+      "authored_thesis_hypothesis": "Инструмент совместного развития DSL и его предметных примеров: явно заданное изменение языка преобразуется в grammar/validator и обновлённые примеры использования. Пользователь получает работающий язык для своей деятельности; идея комбинации с example-driven specification известна и методическая новизна не установлена.",
+      "strong_native_same_info": "Полный Xtext/IDE, эксперт по языку, те же требования, примеры, validators и tests; разрешены ручная миграция и существующие генераторы.",
+      "native_enough_limits": "Если grammar и стандартного editor достаточно, нужен native reuse. Синтаксическая валидность не доказывает смысл предметной модели; tutorial generation не доказательство исполнимости любого нового DSL.",
+      "cheap_utility_check": "Независимо фиксированные задачи authoring/изменения языка: внешние пользователи создают нужные модели и корректируют ошибочные; считать completion, ошибки и полную стоимость поддержки. Если native эксперт делает то же дешевле, оставить reuse/эмпирический null.",
+      "overlap_distance": "Общая language-tool family уже 108/139; Hazel/Truffle — известные другие способы language construction. Это самостоятельная ВКР о DSL engineering, SQL не требуется.",
+      "source_card_file": "evidence/154-language-breadth-sol.json"
+    },
+    {
+      "id": "L154-UNFAMILIAR-CODE-CHANGE",
+      "title": "Найти и изменить нужное поведение в незнакомом большом проекте",
+      "problem": "Разработчику нужно пройти от задачи к определениям, usages и месту изменения, затем получить корректный patch, а не только список найденных файлов.",
+      "provenance": "Официальный documented clangd workflow. Это задача, сформулированная авторами инструмента, не новая firsthand issue этого цикла.",
+      "finished_result": "Изменённый исходный проект с проверкой требуемого поведения.",
+      "primary_source": "S154-CLANGD",
+      "known_operation": "Project index и semantic references позволяют переходить к definitions/declarations, искать usages и symbols, использовать diagnostics и rename across project. Видимое поведение зависит от редактора.",
+      "authored_thesis_hypothesis": "Соединить task-driven exploration с реальными language-service operations: пользователь выбирает проверяемое изменение поведения, система помогает пройти релевантные symbols и выполнить изменяемый patch вместе с существующими проверками. Исследовать завершение задач, а не количество красивых объяснений; это интеграционная/эмпирическая идея.",
+      "strong_native_same_info": "Полный clangd/IDE, project search/navigation, эксперт, те же source/build context/requirements/tests и доступные refactorings. Не baseline только grep.",
+      "native_enough_limits": "Обычный IDE workflow может полностью закрывать задачу. Страница прямо ограничивает rename для templates/macros, inactive sections и некоторых related symbols; эти ограничения не объявляются новой темой. Find references не устанавливает business intent.",
+      "cheap_utility_check": "Несколько независимо заданных изменений проекта с внешними tests и review: completed correct patches при полной стоимости indexing, чтения и исправлений. Если интеграция не улучшает completion/ошибки, reuse достаточен.",
+      "overlap_distance": "Честный REVISIT078 repository navigation/093 first devroute/135 maintenance, а не новая семья по имени clangd. Результат отличается от DSL authoring и experiment review153.",
+      "source_card_file": "evidence/154-language-breadth-sol.json"
+    },
+    {
+      "id": "L154-CROSS-LANGUAGE-REUSE",
+      "title": "Использовать существующую вычислительную библиотеку из другого языка",
+      "problem": "Учёному или разработчику нужно сохранить C/C++ core и вызывать его из Python/Java/другого языка, не переписывая весь проект.",
+      "provenance": "Авторский motivating workflow и пример SWIG4.3, не измеренный пользовательский спрос.",
+      "finished_result": "Собираемый вызываемый module и клиентский код, решающий исходную задачу через старую библиотеку.",
+      "primary_source": "S154-SWIG",
+      "known_operation": "C/C++ declarations и SWIG directives → wrapper code для выбранного target language → native build/import workflow эксперта. Документация различает supported/experimental/deprecated targets.",
+      "authored_thesis_hypothesis": "ВКР о надёжном межъязыковом переносе исследовательского вычисления: из явно заданных boundary contracts подготовить bindings и независимые cross-language conformance tests. Собственный результат может быть инженерным toolchain или эмпирическим сравнением трудозатрат/ошибок; генерация wrappers сама уже готова.",
+      "strong_native_same_info": "Полный SWIG с target-language customization, native build tools, эксперт и те же API/ownership/error/shape contracts и tests; не сравнение только с ручным boilerplate.",
+      "native_enough_limits": "Для обычных supported interfaces native SWIG достаточен. Поддержка target не гарантирует семантику всякого memory lifetime/error conversion; нужные contracts предоставляются независимо. Без build/import проверки документация не доказывает working installation.",
+      "cheap_utility_check": "Заранее фиксированные client tasks и независимые expected values/lifetimes/error cases: работает ли конечное вычисление на target language, сколько требуется полного setup/review/maintenance. Если native эксперт закрывает всё с той же стоимостью, reuse.",
+      "overlap_distance": "Соседство с API evolution099/135 и language interoperability139/140, но job — реально вызывать core из другого языка, а не переписать usages в том же repo. Самостоятельная ВКР, SQL необязателен.",
+      "source_card_file": "evidence/154-language-breadth-sol.json"
+    },
+    {
+      "id": "L154-REPLAY-FAILURE-INVESTIGATION",
+      "title": "Разобрать редкий сбой, не теряя уже найденные факты о его исполнении",
+      "problem": "Разработчик сталкивается с failure, который трудно снова поймать; обычный rerun меняет порядок событий и адреса интересующих объектов.",
+      "provenance": "REVISIT rr, уже 151. Текущее official описание и walkthrough перечитаны; это не новая донорская семья и не новая собственная проверка.",
+      "finished_result": "Recorded failing execution, локализованное происхождение состояния и независимо проверенное исправление либо обоснованное следующее действие.",
+      "primary_source": "S154-RR",
+      "known_operation": "Record поддержанного процесса → многократный deterministic replay → breakpoints/watchpoints/reverse execution в gdb. Landing example показывает переход назад к записи неверного field.",
+      "authored_thesis_hypothesis": "Эмпирическая ВКР о завершении debugging задач с накоплением исследовательских probes: сравнить полностью готовый rr+gdb и workflow, который переносит выбранные probes между сеансами и связывает их с independently fixed repair tasks. Должен получаться разбор/patch, не ещё одна trace-summary панель; новый replay алгоритм не предлагается.",
+      "strong_native_same_info": "Полный rr+gdb, scripting/IDE where supported, эксперт, тот же trace/source/symbols/inputs/tests и право записывать новые исполнения. Native script/manual notes допустимы.",
+      "native_enough_limits": "Native reverse-debugging может быть всем решением. Ограничения Linux user-space, одного исполняющегося core, внешней shared memory, syscalls/CPU/kernel compatibility сохраняются. Replay не перебор schedules и не causal proof всего приложения.",
+      "cheap_utility_check": "Независимо фиксированные debugging tasks: правильная локализация и исправление при полном времени захвата/анализа/перезаписи и storage overhead. Если probes workflow не помогает сверх native scripting, reuse/null.",
+      "overlap_distance": "Точное local evidence/151-concurrency-methods-sol.json, R151-REVERSE-EXECUTION-INVESTIGATION; старые reproduction/diagnosis families сохранены. Не относится к остановленной CDC ветке.",
+      "source_card_file": "evidence/154-language-breadth-sol.json"
+    },
+    {
+      "id": "L154-LIVE-CREATIVE-PERFORMANCE",
+      "title": "Изменять программу во время публичного музыкального исполнения",
+      "problem": "Автору музыки нужна немедленная работа с running code: менять ритм, слои и эффекты, продолжая исполнение и сохраняя возможность следующего изменения.",
+      "provenance": "Авторский tutorial Sonic Pi и его live-loop examples. Нет собственной записи выступления, наблюдения audience или оценки обучения.",
+      "finished_result": "Реально исполняемая музыкальная программа и законченный performance/recording, а не текстовая подсказка музыканту.",
+      "primary_source": "S154-SONICPI",
+      "known_operation": "Редактировать live_loop, нажимать Run и слышать изменение следующей итерации; комбинировать loops/samples/FX, использовать logs/cues, сохранить код и WAV recording средствами editor.",
+      "authored_thesis_hypothesis": "Исследовать authoring переходов между музыкальными состояниями: из желаемого изменения нескольких слоёв и явных временных ограничений подготовить выполняемую последовательность live edits, которую исполнитель может менять на ходу. Это сочетание live language и planning/interaction, не доказанно новый scheduler или обещание музыкального качества.",
+      "strong_native_same_info": "Полный Sonic Pi с live loops, cues/logs, save/record и опытный live coder, те же samples/code/timing goals и rehearsal time. Не сравнение с offline text editor.",
+      "native_enough_limits": "Для привычного выступления native инструмента достаточно. Художественная удачность и техническое выполнение — разные исходы; отсутствие аудио/installation здесь не доказывает непригодности. Live code не делает произвольные изменения безопасными автоматически.",
+      "cheap_utility_check": "Независимо задать технические performance goals и allowed transitions, затем отдельно оценивать достижение/срывы и субъективную творческую полезность, считая rehearsal/setup/recovery cost. Если native coder справляется не хуже, reuse.",
+      "overlap_distance": "Явно другой input/output, чем Hazel editing incomplete code, DynaVis charts и learning quizzes. Общая live-programming семья известна; standalone creative HCI/language ВКР, без SQL.",
+      "source_card_file": "evidence/154-language-breadth-sol.json"
+    },
+    {
+      "id": "L154-STRUCTURED-BINARY-AUTHORING",
+      "title": "Инспектировать и изменять бинарный формат через его структуру",
+      "problem": "Разработчику формата, toolchain или исследовательских данных нужно создавать и изменять поля/части файла, не пересчитывая вручную каждый байт.",
+      "provenance": "Авторский GNU poke5.0 manual с Describe-Compute и mapped struct example; не external bug corpus.",
+      "finished_result": "Изменённый binary artifact и повторяемый recipe преобразования с independently checked содержимым.",
+      "primary_source": "S154-POKE",
+      "known_operation": "Определить тип структуры → map к IO space → вычислять/изменять named fields, получая соответствующие байты. Manual показывает SBM header mapping/assignment и declarative Packet description.",
+      "authored_thesis_hypothesis": "ВКР об интерактивном создании наборов структурированных бинарных материалов: из format description и независимо заданных desired changes подготовить редактируемый recipe и файлы для потребляющих инструментов. Можно сравнить способы сопровождения форматов/примеров; core typed binary editing уже готов в poke.",
+      "strong_native_same_info": "Полный GNU poke с pickles/scripts и эксперт формата, те же спецификации, inputs и независимый reader/tests. Допустимы готовые binary utilities; baseline не только hex editor.",
+      "native_enough_limits": "Для поддержанного формата native mapped editing может полностью закрывать задачу. Корректность type description и сохранение нужного смысла не выводятся из успешного mapping. Это не AnyBlox decoder distribution и не новый Rechunker layout rewrite.",
+      "cheap_utility_check": "Независимо фиксированные format/change tasks: выполненное преобразование читается другим reader и удовлетворяет явным constraints, при полной стоимости описания/правок/проверки. Если native poke+expert уже всё выполняет, engineering reuse/эмпирический null.",
+      "overlap_distance": "DSL family108/139, structured data authoring и testing107/114 пересекаются; физический binary artifact — отдельный результат, не ещё одна language editor функция. Самостоятельная tools/empirical ВКР.",
+      "source_card_file": "evidence/154-language-breadth-sol.json"
+    }
+  ],
+  "authored_combinations": [
+    {
+      "id": "H154-TASK-RECOVERY",
+      "title": "Восстановление законченной рабочей задачи",
+      "donors": [
+        "S154-RECOVERY",
+        "N154-NETWORK-DESIGN-TESTBED",
+        "D153-SHARED-COMPUTATIONAL-WORKSPACE"
+      ],
+      "operation": "Соединить восстановленный snapshot, требования рабочей задачи и проверяемую среду; получить возможность продолжить работу после потери, включая необходимые настройки и зависимости.",
+      "possible_contribution": "Инженерный комплект или эмпирический корпус восстановления разных рабочих задач.",
+      "whole_comparator": "Полный restic, существующий проектный test/setup workflow и эксперт с теми же материалами.",
+      "independent_outcome": "Получатель завершает заранее заданную задачу после восстановления; считать полный труд подготовки, копирования и восстановления.",
+      "nontransfer": "Восстановленные bytes не воспроизводят внешние сервисы/полномочия или живые эффекты автоматически.",
+      "known_lineage": "Recovery136, reproduction/MARTE125 и taskreadiness известны; сочетание не объявлено новым методом."
+    },
+    {
+      "id": "H154-INFRASTRUCTURE-WORKBENCH",
+      "title": "Предметная рабочая среда для проектирования инфраструктуры",
+      "donors": [
+        "N154-ADDRESS-PLAN",
+        "N154-REMOTE-SUBNET-ACCESS",
+        "N154-NETWORK-DESIGN-TESTBED",
+        "evidence/154-language-breadth-sol.json"
+      ],
+      "operation": "Соединить предметный язык/редактор с адресным планом и исполняемым сетевым проектом; пользователь меняет намерение и проверяет допустимые связи и запреты.",
+      "possible_contribution": "Конкретная инженерная среда либо исследование того, помогает ли она выполнить сетевую задачу.",
+      "whole_comparator": "Полные Xtext/NetBox/Mininet/Tailscale workflows плюс инженер, обычные templates и tests.",
+      "independent_outcome": "Согласованный проект выполняет заданную connectivity matrix; отдельно полная стоимость авторства/поддержки.",
+      "nontransfer": "Route approval не авторизация; намеренная недоступность может сохранять запрет раскрытия. Эмуляция не гарантирует hardware/performance parity.",
+      "known_lineage": "DSL/runtime139 и networkconfiguration/updates141–142 известны; отсутствие близкого готового workbench не доказано."
+    },
+    {
+      "id": "H154-RECIPIENT-RESEARCH",
+      "title": "Совместное исследование при ограничениях на раскрытие данных",
+      "donors": [
+        "S154-RESTRICTED-ANALYSIS",
+        "D153-SHARED-EVIDENCE-CONTINUATION",
+        "D153-SHARED-COMPUTATIONAL-WORKSPACE"
+      ],
+      "operation": "Соединить разрешённое удалённое вычисление с доступным получателю набором источников/объяснений и конкретной задачей продолжения исследования.",
+      "possible_contribution": "Инженерный исследовательский комплект или эмпирика пригодности передачи при явно заданном disclosure budget.",
+      "whole_comparator": "Полные PySyft/DataSHIELD/Zotero/native notebooks плюс владелец данных и аналитик с теми же полномочиями.",
+      "independent_outcome": "Получатель выполняет заданный анализ по допустимым результатам; отдельно проверяются разрешённые раскрытия и все расходы сторон.",
+      "nontransfer": "Полный RTC доступ и demo autoapproval не дают confidentiality guarantee; конечная проверка результатов не универсальное доказательство приватности.",
+      "known_lineage": "143DataSHIELD и144harmonizedcoanalysis уже близко покрывают wholejob; отдельный новый вклад не установлен."
+    }
+  ],
+  "root_review": "evidence/154-synthesis-review-root.json",
+  "full_retained_map": "thesis-landscape-150.json",
+  "selected": false,
+  "ranked": false,
+  "new_domain_runtime": false,
+  "count_boundary": "18taskpossibilities and3hypotheses, not21newalgorithms or unmetgaps."
+}

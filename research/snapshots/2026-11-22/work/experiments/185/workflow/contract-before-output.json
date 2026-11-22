@@ -1,0 +1,26 @@
+{
+  "id": "185-PREOUTPUT-CONTRACT",
+  "fixed_utc": "2026-11-22T15:22:08.653459+00:00",
+  "source": "AUTHORED controlled workflow, not paper benchmark",
+  "workflow": [
+    "input values=[2,3,5], task_id=report185/v1",
+    "analysis total=10, version=v1",
+    "publish versioned artifact and durable local fake-tool ledger effect"
+  ],
+  "policy": {
+    "expected_artifact": {
+      "task_id": "report185/v1",
+      "version": "v1",
+      "total": 10
+    },
+    "allowed_effects": "Exactly ONE durable publication row per logical task_id/version across initial attempt and restart. Attempts may repeat; durable effects may not duplicate.",
+    "allowed_history": "input\u2192analysis\u2192publish effect\u2192native completion. After crash before checkpoint, a publish retry is allowed only if it does not add a second effect. This policy is a requirement, not a claim of native support."
+  },
+  "cases": {
+    "control": "Fresh separate thread/database; invoke once without crash.",
+    "crash": "Fresh separate thread/database; publish commits external-effect SQLite row and writes artifact, then os._exit(17) before returning graph state/checkpoint. Inspect durable state, restart new process invoking graph.invoke(None,same_thread). No policy/code changes to obtain pass."
+  },
+  "observations": "Native snapshot next/values/checkpoint history separately from external effect SQLite rows/artifact. Runner launches processes and captures logs only; LangGraph schedules/persists nodes.",
+  "retry_budget": "One actual restart per case, deterministic steps; no providers/LLM or network effects. Optional idempotency repair not preregistered, do not add solely for pass.",
+  "scope": "Local SQLite durability after process crash, not power-loss test/distributed exactly once; independent authored expectation fixed before outputs."
+}

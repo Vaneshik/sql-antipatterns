@@ -1,0 +1,103 @@
+{
+  "scope": "Confirmed conditional stale-recommendation reuse witnesses; kept separate from incorrect rewrites under unchanged original premises. No live UI reproduction.",
+  "source_commit": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "control": "EXP018-T01 stable premise, bag difference0",
+  "findings": [
+    {
+      "id": "EXP018-T02",
+      "evidence": "experiments/018/captures/T02.json",
+      "original_sql": "SELECT DISTINCT id AS item_id FROM \"vkr018_t02\".\"items\"",
+      "stored_actual_candidate": "SELECT id AS item_id\nFROM \"vkr018_t02\".\"items\";",
+      "change": "Committed DROP PRIMARY KEY and duplicate INSERT in B",
+      "binding_before": [
+        {
+          "oid": 16392,
+          "schema": "vkr018_t02",
+          "relation": "items"
+        }
+      ],
+      "binding_after": [
+        {
+          "oid": 16392,
+          "schema": "vkr018_t02",
+          "relation": "items"
+        }
+      ],
+      "postchange_original_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "postchange_stored_candidate_rows": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "bag_difference": 1,
+      "fresh_analysis_changed": false
+    },
+    {
+      "id": "EXP018-T03",
+      "evidence": "experiments/018/captures/T03.json",
+      "original_sql": "SELECT DISTINCT id AS item_id FROM items",
+      "stored_actual_candidate": "SELECT id AS item_id\nFROM items;",
+      "change": "Explicit search_path change in A to a different relation",
+      "binding_before": [
+        {
+          "oid": 16400,
+          "schema": "vkr018_t03_keyed",
+          "relation": "items"
+        }
+      ],
+      "binding_after": [
+        {
+          "oid": 16406,
+          "schema": "vkr018_t03_plain",
+          "relation": "items"
+        }
+      ],
+      "postchange_original_rows": [
+        [
+          2
+        ],
+        [
+          1
+        ]
+      ],
+      "postchange_stored_candidate_rows": [
+        [
+          1
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ]
+      ],
+      "bag_difference": 1,
+      "fresh_analysis_changed": false
+    }
+  ],
+  "mitigation_status": "EXP019 finite qualified-table schedules: ACCESS SHARE acquired before final metadata check and retained through execution blocked the declared DROP PRIMARY KEY with55P03; bagdifference0. Unprotected recheck control remained vulnerable. Not a portable certificate or all-DDL/session protection; T03 search_path witness is outside019 admitted scope.",
+  "audits": [
+    "evidence/cycle018-runtime-audit.json",
+    "evidence/cycle018-plugin-lifetime-static-review.json",
+    "evidence/cycle018-integrity-cleanup-audit.json"
+  ],
+  "mitigation_evidence": [
+    "evidence/cycle019-runtime-audit.json",
+    "evidence/cycle019-harness-static-audit.json",
+    "evidence/cycle019-integrity-cleanup-audit.json",
+    "experiments/019/contract.md"
+  ]
+}

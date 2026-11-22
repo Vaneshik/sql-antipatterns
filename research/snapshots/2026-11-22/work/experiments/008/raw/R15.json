@@ -1,0 +1,237 @@
+{
+  "experiment" : "EXP-008-FROZEN-CORPUS-BASELINE",
+  "case" : "R15",
+  "query" : "SELECT DISTINCT l.id AS item_id FROM vkr007_15a.items l LEFT JOIN vkr007_15b.items r ON l.id=r.id",
+  "server" : [ {
+    "data_directory" : "/tmp/vkr008-pg.ttWn99/data",
+    "listen_addresses" : "127.0.0.1",
+    "port" : "47751",
+    "version" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by clang version 21.1.8, 64-bit"
+  } ],
+  "jdbcDriverVersion" : "42.7.8",
+  "setupStatus" : "success",
+  "original" : {
+    "rowCount" : 2,
+    "rows" : [ [ 2 ], [ 1 ] ],
+    "nullCountsByColumn" : [ 0 ],
+    "metadata" : [ {
+      "label" : "item_id",
+      "jdbcType" : 4,
+      "typeName" : "int4",
+      "precision" : 10,
+      "scale" : 0,
+      "nullable" : 0
+    } ]
+  },
+  "originalExplain" : [ "HashAggregate", "  Group Key: l.id", "  ->  Seq Scan on items l" ],
+  "loadedMetadata" : [ {
+    "schema" : "vkr007_15a",
+    "table" : "items",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "id",
+      "attnotnull" : true
+    } ],
+    "constraints" : [ {
+      "oid" : 16502,
+      "conname" : "items_id_not_null",
+      "contype" : "n",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    } ],
+    "indexes" : [ ],
+    "loaded" : true,
+    "fields" : [ {
+      "nullable" : false,
+      "name" : "id",
+      "type" : "INTEGER NOT NULL"
+    } ],
+    "keys" : [ ]
+  }, {
+    "schema" : "vkr007_15b",
+    "table" : "items",
+    "attributes" : [ {
+      "attnum" : 1,
+      "attname" : "id",
+      "attnotnull" : true
+    } ],
+    "constraints" : [ {
+      "oid" : 16506,
+      "conname" : "items_id_not_null",
+      "contype" : "n",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    }, {
+      "oid" : 16508,
+      "conname" : "items_pkey",
+      "contype" : "p",
+      "conkey" : "{1}",
+      "convalidated" : true,
+      "condeferrable" : false,
+      "condeferred" : false,
+      "conenforced" : "true"
+    } ],
+    "indexes" : [ {
+      "indexrelid" : 16507,
+      "indisunique" : true,
+      "indisvalid" : true,
+      "indisready" : true,
+      "indimmediate" : true,
+      "indnullsnotdistinct" : false,
+      "indkey" : "1"
+    } ],
+    "loaded" : true,
+    "fields" : [ {
+      "nullable" : false,
+      "name" : "id",
+      "type" : "INTEGER NOT NULL"
+    } ],
+    "keys" : [ [ 0 ] ]
+  } ],
+  "loaderStatus" : "success",
+  "initialRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "UNSUPPORTED",
+    "explanation" : "Нужен один INNER JOIN двух разных базовых таблиц.",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "initialProperties" : [ {
+    "kind" : "distinct",
+    "nodeId" : 13,
+    "scopeId" : 13,
+    "status" : "PROVED",
+    "reason" : "",
+    "obligations" : 4,
+    "representation" : "enumeration",
+    "elapsedMillis" : 19.715608
+  }, {
+    "kind" : "join_remove",
+    "nodeId" : 11,
+    "scopeId" : 13,
+    "status" : "PROVED",
+    "reason" : "",
+    "obligations" : 0,
+    "representation" : "enumeration",
+    "elapsedMillis" : 1.066929
+  }, {
+    "kind" : "outer_inner",
+    "nodeId" : 11,
+    "scopeId" : 13,
+    "status" : "UNKNOWN",
+    "reason" : "Collision not excluded by the model",
+    "obligations" : 1,
+    "representation" : "enumeration",
+    "elapsedMillis" : 1.161785
+  } ],
+  "initialPlan" : "LogicalAggregate(group=[{0}])\n  LogicalProject(item_id=[$0])\n    LogicalJoin(condition=[=($0, $1)], joinType=[left])\n      LogicalTableScan(table=[[vkr007_15a, items]])\n      LogicalTableScan(table=[[vkr007_15b, items]])\n",
+  "initialTree" : {
+    "id" : 13,
+    "type" : "LogicalAggregate",
+    "attributes" : {
+      "group" : "{0}"
+    },
+    "fields" : [ "item_id: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 12,
+      "type" : "LogicalProject",
+      "attributes" : {
+        "item_id" : "$0"
+      },
+      "fields" : [ "item_id: INTEGER NOT NULL" ],
+      "inputs" : [ {
+        "id" : 11,
+        "type" : "LogicalJoin",
+        "attributes" : {
+          "condition" : "=($0, $1)",
+          "joinType" : "left"
+        },
+        "fields" : [ "id: INTEGER NOT NULL", "id0: INTEGER" ],
+        "inputs" : [ {
+          "id" : 9,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr007_15a, items]"
+          },
+          "fields" : [ "id: INTEGER NOT NULL" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        }, {
+          "id" : 10,
+          "type" : "LogicalTableScan",
+          "attributes" : {
+            "table" : "[vkr007_15b, items]"
+          },
+          "fields" : [ "id: INTEGER NOT NULL" ],
+          "inputs" : [ ],
+          "subqueries" : [ ]
+        } ],
+        "subqueries" : [ ]
+      } ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "finalRules" : [ {
+    "ruleId" : "distinct-join",
+    "title" : "DISTINCT после JOIN",
+    "pattern" : "Aggregate → Project → [Filter] → Join",
+    "status" : "NOT_FOUND",
+    "explanation" : "",
+    "recommendation" : "",
+    "matchedNodeIds" : [ ]
+  } ],
+  "finalProperties" : [ ],
+  "finalPlan" : "LogicalProject(item_id=[$0])\n  LogicalTableScan(table=[[vkr007_15a, items]])\n",
+  "finalTree" : {
+    "id" : 30,
+    "type" : "LogicalProject",
+    "attributes" : {
+      "item_id" : "$0"
+    },
+    "fields" : [ "item_id: INTEGER NOT NULL" ],
+    "inputs" : [ {
+      "id" : 29,
+      "type" : "LogicalTableScan",
+      "attributes" : {
+        "table" : "[vkr007_15a, items]"
+      },
+      "fields" : [ "id: INTEGER NOT NULL" ],
+      "inputs" : [ ],
+      "subqueries" : [ ]
+    } ],
+    "subqueries" : [ ]
+  },
+  "changed" : true,
+  "emittedSql" : "SELECT l.id AS item_id\nFROM vkr007_15a.items AS l",
+  "analyzerStatus" : "success",
+  "emitted" : {
+    "rowCount" : 3,
+    "rows" : [ [ 1 ], [ 1 ], [ 2 ] ],
+    "nullCountsByColumn" : [ 0 ],
+    "metadata" : [ {
+      "label" : "item_id",
+      "jdbcType" : 4,
+      "typeName" : "int4",
+      "precision" : 10,
+      "scale" : 0,
+      "nullable" : 0
+    } ]
+  },
+  "emittedExplain" : [ "Seq Scan on items l" ],
+  "emittedStatus" : "success",
+  "bagDifference" : [ {
+    "differences" : 1
+  } ],
+  "oracleStatus" : "success",
+  "captureStatus" : "completed",
+  "transactionRolledBack" : true
+}

@@ -1,0 +1,139 @@
+{
+  "id": "B184-DEVELOPER-TRANSFERS",
+  "title": "Два переноса: эволюция исследовательских артефактов и выбор полезного вмешательства",
+  "cycle": 184,
+  "date": "2026-11-22",
+  "status": "Авторские transfer ideas на известных механизмах, не новый алгоритм или доказанная полезность. Два разных finished jobs, без ранжирования и принудительной SQL-привязки.",
+  "cards": [
+    {
+      "id": "X184-RESEARCH-ARTIFACT-EVOLUTION",
+      "title": "Перенести machinery миграций языка на обновление разметки и связанных расчётов",
+      "recipient_whole_job": "Команда меняет исследовательский codebook и должна получить пригодную новую версию размеченного набора и анализа, сохранив исходные наблюдения и воспроизводимость старого результата. Работа заканчивается новым используемым набором/расчётом, а не schema-valid JSON или diff названий.",
+      "donor_mechanism_assumptions": "MPS183: versioned migrations, explicit old→new node/reference mapping, ordering producers/consumers, check остаточных узлов, review/revert. Механизм работает с объявленными преобразованиями и версиями. Он не выводит смысл категории из stable ID, не создаёт недостающие наблюдения и не доказывает научную сопоставимость.",
+      "element_mapping": [
+        {
+          "donor": "Версия языка и сохранённые программы",
+          "recipient": "Версия codebook/instructions и annotations вместе с зависящими analysis artifacts; это не создание нового языка."
+        },
+        {
+          "donor": "Concept/node/reference и явный migration mapping",
+          "recipient": "Category IDs, annotation answers и ссылки на категории в analysis recipe; mapping задаётся автором исследования."
+        },
+        {
+          "donor": "Migration ordering и checks",
+          "recipient": "Преобразовать копию данных/config, затем связанные расчёты; проверить scope, единицу наблюдения и намеренно сохранённые результаты."
+        },
+        {
+          "donor": "Старый проект и review/revert",
+          "recipient": "Исходные ответы/инструкции остаются доступны; новый производный набор не стирает историю и не притворяется первичной разметкой."
+        }
+      ],
+      "changed_action_and_artifact": "Вместо правки interface и ручного догоняющего переименования колонок исследователь применяет явно заданное согласованное изменение к новой версии workspace: codebook, transformed annotation copy, analysis recipe и результаты. Если информации для переноса нет, формируется конкретная работа повторной разметки; старый label не переименовывается молча. Артефакт — пригодная новая research workspace/dataset version с исполняемыми преобразованиями.",
+      "ready_whole_same_info_expert": "Полный Label Studio/аналог с версиями проектов, экспортами, пользовательскими scripts/SQL и analysis notebooks/Git, плюс равно осведомлённый адаптивный исследователь. Он получает те же mappings, исходные ответы, инструкции и независимые требования; может выполнять все преобразования и проверки. Не baseline из одного UI без scripts.",
+      "primary_recipient_revisit": {
+        "url": "https://labelstud.io/guide/manage_data",
+        "kind": "Live184 official unversioned docs; REVISIT091, не user study.",
+        "actual_read_scope": "166–222: task rows/import-export, filters/tabs/order, edition restrictions и guidance перед изменением labeling interface. Linked API/export schemas не открывались.",
+        "known": "Native средства уже управляют задачами/экспортом/подмножествами. Page советует удалить существующие annotations перед изменением labeling interface/type; это не основание объявить отсутствие любых versioned external workflows.",
+        "boundary": "Exact export/history/migration semantics и совместимость схем этим чтением не установлены; no feature-absence claim."
+      },
+      "worked_authored_scenario": {
+        "status": "AUTHORED, не наблюдение и не выполненный тест.",
+        "situation": "В исследовании инцидентов две старые категории решено объединить в явно определённую общую. Авторы задают meaning объединения и сохраняют ту же единицу наблюдения.",
+        "action_result": "Создать новую проектную версию, вывести новые labels по объявленному mapping, обновить references в анализе и пересчитать нужные результаты; оригинальные per-rater ответы остаются отдельными. Получен новый аналитический материал, а не только renamed category ID.",
+        "counterexample": "Старую широкую категорию хотят разделить на network/storage причины, но исходная разметка их не различает. Stable IDs и структурная migration не дают требуемых фактов; нужны независимые дополнительные наблюдения/повторная разметка. Автоматический split был бы ложным переносом."
+      },
+      "conditional_contribution": "Предметная интеграция согласованного изменения нескольких research artifacts или эмпирическая ВКР. Гипотеза: явное исполнение зависимого преобразования уменьшает случаи смешения старой/новой семантики и полный труд против native проекта+эксперта. Сам механизм миграций и scripts известен; преимущество и новизна не установлены.",
+      "independent_outcome_material_scale": "Нужны связанные версии codebook, raw annotations, analysis scripts и независимо объявленные meanings/mappings/expected analyses. Валидны авторские controlled tasks; простой rename не представляет всю работу. В наличии прочитанные docs/examples, а не приобретённый whole research bundle или результаты команды. Проверяются пригодность нового анализа, сохранность исходного материала и недопустимые смысловые подстановки, а не только типы/ссылки.",
+      "cost_and_negative": "Считать согласование понятий, разбор старых артефактов, mapping, преобразование, релабелинг, вычисления, review и сопровождение. При простом допустимом mapping native export+script может полностью хватать. Если затраты не ниже/ошибок не меньше либо значение требует новых фактов, transfer не даёт преимущества и не должен превращаться в automatic meaning inference.",
+      "lineage_refs": [
+        "evidence/183-developer-concepts-sol.json#C183-LANGUAGE-EVOLUTION-RELEASE",
+        "evidence/091-analytics-ready-workflows.json#A90-ANNOTATION-COLLECTION",
+        "evidence/100-learning-data-contributions-sol.json",
+        "evidence/102-meaning-evolution-sol.json"
+      ],
+      "distinction": "183 менял язык и пользовательские программы; здесь язык платформы не меняется, эволюционируют материалы/определения исследования. Это смежное продолжение annotation/meaning-evolution пространства, не новая глобальная family.",
+      "lineage_reference_note": "A90-ANNOTATION-COLLECTION — origin_id карточки091.cards[1], не поле id."
+    },
+    {
+      "id": "X184-BUDGETED-DISCRIMINATING-ACTION",
+      "title": "Перенести measured intervention на выбор следующей полезной проверки под бюджетом",
+      "recipient_whole_job": "Исследователь или разработчик должен закончить ограниченное сравнение подходов: получить наблюдение, которое действительно различает заявленные объяснения/варианты, и сделать обоснованный вывод. Выбор очередного действия нужен ради завершённой проверки, не ради числа запусков или очередного рейтинга идей.",
+      "donor_mechanism_assumptions": "Coz183/137: заранее определить progress point, контролируемо вмешаться и измерить эффект в поддерживаемом приложении. Переносится дисциплина измеряемого действия, а не буквальное замедление других потоков. Virtual speedup не обещает effect произвольного будущего действия; историческая корреляция времени и успеха не причинная истина.",
+      "element_mapping": [
+        {
+          "donor": "Progress point целой работы",
+          "recipient": "Независимо определённый результат проверки: пригодное наблюдение/различение, а не завершение любого запуска."
+        },
+        {
+          "donor": "Локальная perturbation и сравнение",
+          "recipient": "Допустимая ablation/контролируемая смена условия или новый сбор данных, сохраняющие объявленный вопрос и measurement semantics."
+        },
+        {
+          "donor": "Измеренный effect optimization experiment",
+          "recipient": "Наблюдаемое изменение результата проверки и actual cost; predicted utility/cost остаются отдельными моделями."
+        },
+        {
+          "donor": "Выбор кода для реальной оптимизации",
+          "recipient": "Выбор следующей реальной проверки готовым selector/экспертом с обновлением по полученным наблюдениям; без вывода из профиля «научно правильного» действия."
+        }
+      ],
+      "changed_action_and_artifact": "Человек задаёт competing explanations, допустимые interventions, outcome и ресурсы. Система готовит исполняемые варианты проверки из разрешённых действий; ready selector/эксперт выбирает следующий, результат измеряется и используется для продолжения или остановки. Конечный артефакт — выполненное различающее сравнение с данными и воспроизводимыми вариантами, а не только список рекомендаций. В184 описан design, исполнения нет.",
+      "ready_whole_same_info_expert": "Полный AutoRA или Ax/BoTorch с domain runner, notebooks/controlled experiment design и адаптивным экспертом; при causal задаче — подходящий дизайн/DoWhy checks. Все получают те же hypotheses, actions, наблюдения, objective, feasibility и бюджет. Эксперт может выбрать иной порядок и построить те же ablations. Готовый active/cost-aware selection core не наш.",
+      "primary_selector_revisit": {
+        "url": "https://botorch.org/docs/tutorials/cost_aware_bayesian_optimization",
+        "kind": "Live184 official tutorial v0.18.1; REVISIT078, не новая empirical study.",
+        "actual_read_scope": "49–59 cost/objective assumption и EIpu;102–147 positive/log-cost GP и synthetic example;175–190 actual acquisition implementation. Linked paper/runner/installation не открывались.",
+        "known": "Готовое EI/cost^alpha использует модель objective и стоимости; tutorial не предполагает заранее известной cost-performance связи. Синтетический пример не доказывает исследовательскую utility.",
+        "boundary": "Разнородные действия не автоматически представимы одной функцией objective. Information gain, качество вывода и hard budget guarantee не следуют из EIpu; cost prediction не фактическая стоимость. Смена исследовательской цели/критерия доказательности между действиями не является ещё одной точкой той же objective function; нужен явный пересмотр постановки."
+      },
+      "worked_authored_scenario": {
+        "status": "AUTHORED, unexecuted.",
+        "situation": "Команда сравнивает два matching-подхода. Неясно, объясняется ли различие алгоритмом или preprocessing; бюджет ограничивает новые размеченные данные и дорогие прогоны.",
+        "action_result": "Объявить допустимое выключение preprocessing при неизменной целевой задаче и отдельную внешнюю validation sample. Выбрать следующую проверку по заданной способности различать эти объяснения и полной цене; получить actual contrast перед дальнейшими затратами. Это не универсально лучший порядок.",
+        "counterexample": "Отключение preprocessing меняет определение наблюдаемых объектов/единицу оценки, либо наблюдения адаптивно отбираются до желаемого вывода. Тогда contrast не изолирует механизм; throughput/дешёвый run не научный прогресс. Нужен другой дизайн, а не уверенный causal score."
+      },
+      "conditional_contribution": "Domain runner/authoring integration или эмпирическое сравнение целых action-selection workflows. Гипотеза: подготовка валидных interventions вместе с progress/outcome definition полезнее ranking по прошлой активности именно когда смешиваются mechanism и preprocessing effects. Это должно сравниваться с полным native+expert, который уже умеет такой дизайн; reusable cores могут полностью покрыть задачу.",
+      "independent_outcome_material_scale": "Нужны несколько содержательно разных research/developer jobs, допустимые interventions, независимые quality/validity критерии, реальные costs и готовые среды. Предопределённые авторские задачи валидны; нельзя подменить материал одной timing-функцией. Сейчас прочитаны donor/selector workflows, но whole task bundle/utility measurements не приобретены. Валидность причинного/сравнительного вывода и экономия бюджета оцениваются отдельно.",
+      "cost_and_negative": "Считать формулировку вопроса, дизайн/обоснование intervention, подготовку runner/data/labels, обучение surrogate, actual execution, внешнюю проверку и сопровождение. На простом сравнении native notebook+эксперт полностью достаточен. Если одинаково информированный adaptive baseline получает не худший вывод дешевле либо objective не отражает пригодность, перенос — reuse/nontransfer, не новый алгоритм.",
+      "lineage_refs": [
+        "evidence/183-developer-concepts-sol.json#C183-APPLICATION-PERFORMANCE-REPAIR",
+        "evidence/137-intervention-nearest-sol.json#N137-COZ",
+        "evidence/088-scientific-choice-breadth.json#SCI88-NEXT-EXPERIMENT",
+        "evidence/078-cross-domain-breadth.json#EXPERIMENT-DESIGN"
+      ],
+      "distinction": "Не profiling для ускорения приложения183 и не social allocation129. Это старое широкое experiment/action-choice пространство с новым авторским условием переноса; не утверждение открытия active learning или причинного доказательства."
+    }
+  ],
+  "actual_read_urls": [
+    {
+      "url": "https://labelstud.io/guide/manage_data",
+      "scope": "Live184166–222, REVISIT091; не API/schema audit."
+    },
+    {
+      "url": "https://botorch.org/docs/tutorials/cost_aware_bayesian_optimization",
+      "scope": "Live18449–59,102–147,175–190, version0.18.1; REVISIT078."
+    }
+  ],
+  "donor_reuse_not_reopened": [
+    {
+      "url": "https://www.jetbrains.com/help/mps/migrations.html",
+      "local": "evidence/183-developer-concepts-sol.json#C183-LANGUAGE-EVOLUTION-RELEASE",
+      "scope": "183 actual MPS2026.2 workflow/scripts/maps/checks; в184 повторного web чтения нет."
+    },
+    {
+      "url": "https://github.com/plasma-umass/coz/blob/master/README.md",
+      "local": "evidence/183-developer-concepts-sol.json#C183-APPLICATION-PERFORMANCE-REPAIR",
+      "scope": "183 actual README blob544dd02b39bcce0a7adbace99d043633ee5716fd; Coz/suggest-points уже known."
+    }
+  ],
+  "actual_local_scope": "183 concept/donor records,091 annotation whole-workflow card,088 next-experiment card и078 mechanism entries. Другие lineage refs обозначают известный overlap, не новый full audit.",
+  "execution": {
+    "actual": "Авторское описание двух переносов и чтение2primary docs; JSON validation.",
+    "not_done": "Нет prototype/runtime/install/tests/fixtures/provider calls/main/shared/private/contact. Worked scenarios придуманы здесь и не исполнены.",
+    "changed_files": [
+      "evidence/184-developer-transfers-sol.json"
+    ],
+    "freeze": "Финальный JSON; после выдачи не переписывать."
+  }
+}

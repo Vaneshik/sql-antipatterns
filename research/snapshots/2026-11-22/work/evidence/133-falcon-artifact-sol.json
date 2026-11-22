@@ -1,0 +1,51 @@
+{
+  "id": "133-FALCON-ARTIFACT-SOL",
+  "title": "Falcon: доступен pinned исходный artifact, локальная готовность migration не установлена",
+  "date": "2026-11-22",
+  "association": "Paper132 явно указывает github.com/delara/falcon. Root Readme.md имеет то же название и описание; backlink на paper ещё Link coming soon. Это достаточная advertised association, но exact paper-evaluation revision не установлен.",
+  "repository_pin": "a193001e1e087ac26c560544420d19871e824b4d",
+  "pin_source": "GitHub public REST commits/HEAD metadata; tree inventory по этому SHA. HEAD не объявлен study commit.",
+  "actual_readings": [
+    {
+      "url": "https://github.com/delara/falcon/blob/a193001e1e087ac26c560544420d19871e824b4d/Readme.md",
+      "blob_sha": "487af46b54dc35911837fe257100a1c10c4fb045",
+      "scope": "Полный root README, sections1–6.",
+      "observed": "Документированы network/client/workers/database/application/producer setup. Требуются Java11,Maven(test3.8.5),Docker,Artemis и Pathstore; текущий пример двухуровневый с cloud/two edges/ClusterManager, плюс рекомендованная management machine.",
+      "input_output": "VehicleStats: stateful running-average operator и CSV writer; producer jar принимает broker/application/rate arguments. CSV предназначен для performance plots, не независимый expected-result oracle."
+    },
+    {
+      "url": "https://github.com/delara/falcon/blob/a193001e1e087ac26c560544420d19871e824b4d/Client/src/main/java/com/edgestream/client/EdgeStreamApplicationConfig.java",
+      "blob_sha": "0df5331304459e761cb60fdb12004f31b3de36bf",
+      "scope": "Один выбранный небольшой Java config-class целиком; constructor и getters, не исполнение.",
+      "observed": "Конфигурация несёт input/output broker/queue/address, topology/task manager IDs, predecessor/successor transport, reconfigurationPlanID, management/metrics queues, buffering/batching и warmup flags.",
+      "boundary": "Это реальная схема входной конфигурации, а не populated migration example. Она не показывает keyset→Migrate command или завершённый expected output. Другие client/worker classes не прослеживались."
+    },
+    {
+      "url": "https://github.com/delara/falcon/blob/a193001e1e087ac26c560544420d19871e824b4d/LICENSE",
+      "blob_sha": "f49a4e16e68b128803cc2dcea614603632b04eac",
+      "scope": "Полный root LICENSE: Apache2.0. Только root terms; third-party/dependency license audit не выполнен."
+    }
+  ],
+  "interface_readiness": {
+    "deployment": "README говорит запускать FalconClientManager для deployment; public runnable path указан, build/entrypoint compatibility нами не проверены.",
+    "migration": "В paper132 Migrate(K,S,D) определён; в данном bounded artifact read лишь reconfigurationPlanID. Actual callable migration command, key encoding и plan example остаются UNKNOWN. Не утверждается их отсутствие в repo.",
+    "transport_state": "README задаёт Artemis routing и Pathstore state deployment с той же hierarchy; config показывает broker/queue и predecessor/successor fields. Paper132 описывал SessionStore implementation. Связь Pathstore/SessionStore/current tree не исследована и автоматически не отождествляется.",
+    "semantics": "Строгие key/state/order semantics в этом config не реализованы/не проверены чтением getters. Сохраняются source132 assumptions: deterministic operators, recoverable failures, broker replay/ack guarantees и destination catch-up capacity.",
+    "output_oracle": "CSV metrics доступны как documented output route, но ни actual output file, ни hand-authored correctness reference в выбранном scope не прочитаны. Не expected capture за oracle.",
+    "status": "SOURCE_AND_SETUP_ROUTE_AVAILABLE; CURRENT_BUILD/MIGRATION_EXECUTION/EXPECTED_OUTPUT_CLOSURE_UNKNOWN"
+  },
+  "whole_same_info_native_expert_baseline": "Нативный Falcon и эксперт с тем же pinned tree, paper, полной топологией, key mapping, state/transport requirements, ресурсами и независимо заданным unchanged logical computation. Ему разрешено читать нужный native migration example, настраивать build и использовать обычные regression checks. Этот screen не даёт нашей альтернативе преимуществ по информации.",
+  "costs_limits": "Нужно учитывать несколько машин/containers, state-store и broker setup, address/path customization, сборку приложения/worker/producer, миграционные ресурсы и независимую validation. Public source не installed system; доступный Codex не заменяет infrastructure. Same-plan physical migration не131schema change/reject-warning policy и не universal exactly-once для внешних действий.",
+  "read_route_failures": "Connector README.md дал404; tree установил case-sensitive Readme.md. Это naming failure, не отсутствие документации. Inventory использован только для выбора одного config class; другие code contents не читались.",
+  "new_urls_actually_read": [
+    "https://github.com/delara/falcon/blob/a193001e1e087ac26c560544420d19871e824b4d/Readme.md",
+    "https://github.com/delara/falcon/blob/a193001e1e087ac26c560544420d19871e824b4d/Client/src/main/java/com/edgestream/client/EdgeStreamApplicationConfig.java",
+    "https://github.com/delara/falcon/blob/a193001e1e087ac26c560544420d19871e824b4d/LICENSE"
+  ],
+  "metadata_only": [
+    "https://api.github.com/repos/delara/falcon/commits/HEAD",
+    "https://api.github.com/repos/delara/falcon/git/trees/a193001e1e087ac26c560544420d19871e824b4d?recursive=1"
+  ],
+  "not_followed": "Pathstore/Artemis links, source network-class guide, vehicle producer/operators, scripts, POM/dependencies и plot README не открывались. Не делать вывод feature absence из этих unknowns.",
+  "execution": "No installs/build/runtime/traffic/private access/source audit/shared edits; только этот JSON."
+}

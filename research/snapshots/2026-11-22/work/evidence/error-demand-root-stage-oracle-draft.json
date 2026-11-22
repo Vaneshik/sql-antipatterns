@@ -1,0 +1,42 @@
+{
+  "id": "ED1-ROOT-STAGE-ORACLE-DRAFT",
+  "at": "2026-11-22T01:16:03.392469+00:00",
+  "scope": "On-paper conservative single-table builtin int4/bool baseline, not a new algorithm or runtime proof. No CHECK importer or solver implemented.",
+  "stages": [
+    {
+      "stage": "input",
+      "facts": "Only actual eligible schema facts, exact bound column identities/types and int4 range. Do not infer excluding minint from finite sample values. Nullable domain includes NULL.",
+      "obligation": "All WHERE scalar occurrences must be total over this domain independently of AND/OR evaluation order."
+    },
+    {
+      "stage": "filter",
+      "facts": "Once the whole supported WHERE expression is independently total, its TRUE-set may refine the domain of later projection expressions. A conservative typed interval abstraction can derive k>=0 without a solver.",
+      "obligation": "Filter acceptance may not discharge safety of any occurrence inside that filter, including identical-looking ABS(k) calls. Unknown conversions or effects refuse."
+    },
+    {
+      "stage": "projection_and_order",
+      "facts": "Use input facts plus supported postfilter domain only after an explicit semantic-stage admissibility argument for the exact query shape.",
+      "obligation": "ABS(int4) defined for NULL or any integer except -2147483648. All affected scalar occurrences from original, validated and typed representations must remain accounted for. Preserve existing uniqueness and pagination/order contracts."
+    }
+  ],
+  "discriminating_reasoning_examples": [
+    {
+      "shape": "projection ABS(k), total WHERE k>=0",
+      "expected": "May admit under validated exact int4 binding and a justified filter-before-projection contract; postfilter domain excludes minint."
+    },
+    {
+      "shape": "WHERE k>=0 AND ABS(k)>=0, with projection id",
+      "expected": "Reject absent independent input-domain exclusion of minint; both conjunct orders must have same gate result. A sibling comparison is not an evaluation-order guarantee."
+    },
+    {
+      "shape": "sample contains no minint, original DDL permits it",
+      "expected": "Reject partial ABS projection without another sound range premise; sample safety does not establish totality."
+    },
+    {
+      "shape": "independently eligible schema fact k>minint, WHERE ABS(k)>=0",
+      "expected": "Potentially admit because the input domain already excludes overflow; this requires a separate real trusted fact importer, not assumed CHECK text or NOT VALID status."
+    }
+  ],
+  "baseline": "Standard phase-aware typed interval analysis supplied with identical expressions, scopes and facts. A proposed occurrence certificate with the same decisions establishes integration/trace value only, not a new inference mechanism.",
+  "experimental_boundary": "No code, DBMS or solver runs here. Root must review a fixed protocol before any025runtime. The draft does not claim plan-independent physical PostgreSQL evaluation equivalence for arbitrary SQL."
+}

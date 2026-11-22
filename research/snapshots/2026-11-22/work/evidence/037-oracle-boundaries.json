@@ -1,0 +1,87 @@
+{
+  "id": "037-ORACLE-BOUNDARIES",
+  "at": "2026-11-22T02:22:38.583246+00:00",
+  "status": "STATIC_CLAIM_REVIEW_FOR_TWO_AUTHORIZED_TRACKS",
+  "source_scope": [
+    "Existingevidence/036-query-change-transfer.json(SQLMeshplans/tests/tablediffreadscopes)",
+    "Existingevidence/036-test-generation-transfer.json(CODD§3/Listing4; no newpaperread)"
+  ],
+  "tracks": [
+    "Mainbefore/afterreviewpacket",
+    "Parallelcontext-preservingfoldprobe"
+  ],
+  "checks": [
+    {
+      "check": "Declaredpreservationversusintendeddelta",
+      "practical_rule": "Beforeinterpretinganydifference, recordmodePRESERVE,INTENDED_CHANGEorUNKNOWNperdimension (membership,values/multiplicity,order,schema/types,errors). InUNKNOWNmodeproducediffandmissingexpectation, notbug/passlabel.",
+      "concrete_gotcha": "SQLMeshWHEREchangeisdocumentedbreakingforbackfillplanning; filtered_orders CTEsourceexpects2item1rowsbeforecount2. Ifnewrequirementchangesmembership, countdifferencecanbeintended; onlyunchangeddeclaredoutputs/intermediatesarepreservationobligations. Breaking/nonbreakingcategorydoesnotsettlebusinesscorrectness.",
+      "main_packet": "Recordrequestedchangeandpreservedpartsseparately; do nottreatnewSQLasoracle.",
+      "context_probe": "FoldcontrolusesPRESERVEmodeonlyforitsfixedsnapshot/context, notgeneralrequirementchangemode."
+    },
+    {
+      "check": "Expectationprovenance",
+      "practical_rule": "Distinguishsource_expected_assertion,reviewer_independent_assertion,observed_old_capture,observed_new_capture,computed_from_claimed_relation,andUNKNOWN. Acomparisoncanbeconsistentwithoutindependentgroundtruth.",
+      "concrete_gotcha": "SQLMeshcreate_test capturescurrentupstreamoutputafteruserextraction; savingthatoutputcanstabilizebehaviorbutcannotproveitwasintended. filtered_orders YAMLexpectationsaresourceassertions; theyarenotourlocallyexecutedresults.",
+      "main_packet": "Showwho/whatsuppliedexpectedrowsandwhichsnapshot; usingoldcaptureasregressionbaselineisvalidonlyunderdeclaredpreservation.",
+      "context_probe": "Observedauxiliarymappingisthemetamorphicconstructioninput, notanindependentsemanticimplementationorbusinesslabel."
+    },
+    {
+      "check": "Bagversuskeyedrowcomparison",
+      "practical_rule": "UseEXCEPTALL/tupleCounterstylebagcomparisonwhennosuitableuniquegrainisdeclared. Keyedoutercomparisonrequireskeymeaningnonnull/uniqueinbothobjectsandmatchingtypes; compareonlyafterkeyvaliditycheckedorclearlymarkunsupported.",
+      "concrete_gotcha": "SQLMeshfiltered_orders intentionallyhas2rowswithsameitem_id beforeaggregation. JoiningthatCTEbyitem_idasifuniquecanmultiplymatchesandproduceambiguousattribution. item_idmaybesuitableafterGROUPBY, butnotautomaticallybeforeit.",
+      "main_packet": "Reportbagmultiplicityorgrainvalidationoutcomeseparatelyfromvalue-diff; noexactbagclaimfromtable_diffpercentages.",
+      "context_probe": "Dependentfoldmustpreserveoccurrencecontext; replacingamappingbyaone-row-per-keylookuprequiresactualfunctionalconsistency, notdedupbyconvenience."
+    },
+    {
+      "check": "Contextandsnapshot-localfold",
+      "practical_rule": "Bindquery,auxiliaryobservationandfoldedcontroltosamefixeddata/context; preserveouterbindingsandnull-extension. Statement-snapshotortransactiondetailsmustbeexplicit. Thisisanoraclewithinthatcontext, notpermissiontorewritefuturequeries.",
+      "concrete_gotcha": "CODDListing4t0=0,t1=1equalityLEFTcontextmakesrightcolumnNULL. TestingrightcolumnISNULLfromstandalonerighttableobservesFALSEwhilejoinedrowrequiresTRUE; wrongauxiliaryscopebreakstheoraclewithoutdemonstratingDBMSbug.",
+      "main_packet": "Recordstate/contextidentityforsavedcapture; donotcompareunrelatedsnapshotsasregression.",
+      "context_probe": "Keepouterjoincontextforauxiliaryunlessdocumentedtargetisjoinpredicateitself; markunimplementedbindingunsupportedratherthancreatefictionalmap."
+    },
+    {
+      "check": "Resultrowsversusorder/selection",
+      "practical_rule": "Separatebagfromsequenceandpaginationselection. Withoutcompleteordering, differentdisplayorderisnotbagbug. Withties, distinguishvalidalternativeorderingfromdeclaredstable-selectioncontract.",
+      "concrete_gotcha": "SQLMeshkeyeddiffcancomparevaluesindependentofroworder; thatdoesnotverifyORDERBYorLIMITselection. AddingacompleteORDERBYjustfororaclewouldalterthetestedquerycontract.",
+      "main_packet": "HaveexplicitorderCHECKED/NOT_REQUIRED/UNKNOWNstatusandoriginalorderingconditions.",
+      "context_probe": "Foldcannotusesorteddisplayrowsasoccurrenceidentityunlessorder/keycontractsupports it."
+    },
+    {
+      "check": "Types/NULL/schemaareseparateobservables",
+      "practical_rule": "RecordtypedNULLversusJSONNULL/textanddeclaredoutputcolumncontract; valuesidenticalinprintarenotenoughforlabel/type/nullabilitycompatibility. Intentionaloutput-schemaadditionbelongsintendeddelta, notfailedrowequivalence.",
+      "concrete_gotcha": "SQLMeshaddedcolumnisusuallynonbreakingbutSELECT*downstreamcaveatremains. Sourcecategorydoesnotproveunchangedclientresultshape. CODDtypedreplacementmustnotturnNULLintounknowntypedliteralwithdifferentcoercion.",
+      "main_packet": "Separatecolumns/types/labelsfromrowsanddeclarepreserveddimensions.",
+      "context_probe": "Recordtargettype,foldedliteral/CASEtypeandcoercioneligibility; unsupportedtypesstayUNKNOWN."
+    },
+    {
+      "check": "Erroranddemandcontracts",
+      "practical_rule": "Success-versuserror,SQLSTATEandwhetherexpressionisactuallydemandedaredifferentfrombagcomparison. Noerroroutcomedata=>UNKNOWN. MatchingSQLSTATEaloneisnotexacttiming/sideeffectequivalence.",
+      "concrete_gotcha": "Anauxiliaryquerycanforceevaluationofatargetnotdemandedinoriginalquery; itsfailuretheninvalidatesthatfoldprobe, notautomaticallyanoriginal/foldedDBMSmismatch. Arewritemayrepositionorduplicateworkevenwhenallobservedsuccessrowsmatch.",
+      "main_packet": "Recordseparateexecutionoutcomeanddemandassumptions; notbagpassonemptyerrorrows.",
+      "context_probe": "Refuseifauxiliarydemandsvolatile/partial/unmappedtargetoutsideagreedcontext; noautomaticassumptionthatfixeddataimpliestotality."
+    },
+    {
+      "check": "Localizationversusattribution",
+      "practical_rule": "Acontext-controlpaircanlocalizeadependencyonjoin/scope/rowshape; itdoesnotuniquelyidentifyafaultylayerwithoutindependentchecks. Reusingthesameextractorinbothsidescanpreserveacommonbug.",
+      "concrete_gotcha": "IfCODDnull-extensioncontrolchangesoutputafterremovingcontext, thatisexpectedoracledependence. Itdoesnotprovequeryauthorantipatternorwhichevercomponentwewantedtoblame.",
+      "main_packet": "Labelobserveddifferenceanddeclaredcontractfirst; diagnosislayercanremainUNKNOWN.",
+      "context_probe": "Preservesymptomandeligibilitywhenreducing; recordeligibilityfailurewithoutforcingdesiredresult."
+    }
+  ],
+  "strong_same_input_manual_baselines": {
+    "review_packet": "Ordinarybefore/afterunit-testfixtureplusintent-awareASTdiff/checklist, bagcounterwhenneededandseparateschema/order/errorassertions. SameSQL/context/purpose/expectedrowsasproposedpacket; nofullmodelDAGrequirement.",
+    "context_probe": "Manuallyconstructcorrectauxiliaryqueryinoriginalcontext, directpairedcomparisonandstandarddelta-debuggingwithcontexteligibilityinthefailingpredicate. Samefixeddata/typedtarget; nocomparisonagainstnaivestandaloneexpressiononly."
+  },
+  "what037can_measure_if_executed_by_owners": [
+    "Packetcompleteness/replayabilityandexplicitUNKNOWNs; whichassertionsareindependentlysuppliedversuscaptured.",
+    "Actualfixedfixturebag/order/type/errorresultswithseparatedenominators.",
+    "Whethercorrectcontextanddeliberatelywrongcontextproduceexpecteddifferentauxiliaryobservations; thisiscontext-oraclemechanics, notnewbugdiscoveryorpermanentoptimization.",
+    "Setup/manualauthoringeffortonlyifactuallyrecorded; noinferredlatency/accuracy/userbenefitfromnumberoffields/tests."
+  ],
+  "what_this_review_measures": "Nothingexecuted; staticchecklist/claimmappingonly. Existing036sourceclaimsreused, no newpapers/runtime/code. Doesnotaddapprovalrequirementsorbarriers toalreadyauthorizedisolatedresearch.",
+  "limits": [
+    "No independentgroundtruthoruniversalSQLsemanticsclaimed.",
+    "No newmicrocasegrid,PG/JVM/ORM/Analyzer/solver/modelrun.",
+    "Onlyevidence/037-oracle-boundaries.jsoncreated; main/state/source/reportunchanged."
+  ]
+}

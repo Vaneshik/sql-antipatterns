@@ -1,0 +1,122 @@
+{
+  "id": "038-ACCESS",
+  "date": "2026-11-22",
+  "status": "Primary mechanism/code/test reading; one transfer hypothesis; no execution",
+  "developer_problem": "A query works in privileged DBeaver but behaves differently for the application tenant/user. Developer needs to distinguish grants, RLS policy and effective identity before changing SQL or policy. This is access-behavior diagnosis, not query equivalence or performance.",
+  "sources": [
+    {
+      "id": "PG18-RLS",
+      "url": "https://www.postgresql.org/docs/18/ddl-rowsecurity.html",
+      "read_scope": "5.9 introduction/policycomposition andaccounts/passwd role-switch examples, web20-57 and60-155",
+      "sourced_mechanism": "Grants and per-command/role policies restrict rows; enabledRLS withoutpolicy defaultsdeny; owners normally bypass, superusers/BYPASSRLS bypass; FORCE subjectsowner. USING and WITHCHECK differ; permissivepoliciesOR/restrictiveAND. Source roleexample distinguishespermissionerror, empty/one-rowmodification andWITHCHECKerror.",
+      "not_claimed": "A table withRLSenabled is not therefore tenantsecure."
+    },
+    {
+      "id": "SUPABASE-RLS-TEST",
+      "url": "https://supabase.com/docs/guides/database/postgres/row-level-security",
+      "read_scope": "Grants/policies/roles overview andtestinghelper links; updatedNov19,2026 page. Generalcontext only; noAPIuse.",
+      "sourced_mechanism": "Applicationrequest identity includesdatabase role plusJWTclaims, not rolealone. Officialguidance links pgTAP/contexthelpers forpolicytests; service_role bypass differsfromauthenticated.",
+      "not_claimed": "Supabase assumptions are not genericPostgreSQL sessionfacts."
+    },
+    {
+      "id": "BASEJUMP-IMPLEMENTATION",
+      "repo": "usebasejump/supabase-test-helpers",
+      "pin": "d90a51f197d49f0a2af155462669cf1dc0218534",
+      "files": [
+        {
+          "path": "supabase/tests/99-blog-example.sql",
+          "sha256": "8328e71eb2d04ee0eaa6183dcc3a18e95b475c39f9e6472e85d60638f070c926",
+          "lines": 162,
+          "markers": {
+            "CREATE OR REPLACE FUNCTION tests.authenticate_as (": [],
+            "CREATE OR REPLACE FUNCTION tests.rls_enabled (": [],
+            "create policy": [
+              24,
+              31,
+              38,
+              45
+            ],
+            "post_viewer": [
+              56,
+              88,
+              90
+            ],
+            "request.jwt.claims": []
+          },
+          "url": "https://github.com/usebasejump/supabase-test-helpers/blob/d90a51f197d49f0a2af155462669cf1dc0218534/supabase/tests/99-blog-example.sql"
+        },
+        {
+          "path": "supabase/tests/03-authenticate-as.sql",
+          "sha256": "f88da462349a98facea575daa69c16d753fb51ce5884d19b8255a71ededcbdff",
+          "lines": 30,
+          "markers": {
+            "CREATE OR REPLACE FUNCTION tests.authenticate_as (": [],
+            "CREATE OR REPLACE FUNCTION tests.rls_enabled (": [],
+            "create policy": [],
+            "post_viewer": [],
+            "request.jwt.claims": [
+              15,
+              24
+            ]
+          },
+          "url": "https://github.com/usebasejump/supabase-test-helpers/blob/d90a51f197d49f0a2af155462669cf1dc0218534/supabase/tests/03-authenticate-as.sql"
+        },
+        {
+          "path": "supabase_test_helpers--0.0.6.sql",
+          "sha256": "abbf1e29994e03d15c7e8c4b0ac7aa33833931e320dbf4f06cab8e842bfe737f",
+          "lines": 385,
+          "markers": {
+            "CREATE OR REPLACE FUNCTION tests.authenticate_as (": [
+              157
+            ],
+            "CREATE OR REPLACE FUNCTION tests.rls_enabled (": [
+              251,
+              282
+            ],
+            "create policy": [],
+            "post_viewer": [],
+            "request.jwt.claims": [
+              164,
+              165,
+              174,
+              186,
+              208,
+              231
+            ]
+          },
+          "url": "https://github.com/usebasejump/supabase-test-helpers/blob/d90a51f197d49f0a2af155462669cf1dc0218534/supabase_test_helpers--0.0.6.sql"
+        }
+      ],
+      "read_scope": "Whole small99-blog-example and03-authenticate-as testfiles; 0.0.6SQL authenticate_as/clear_authentication/rls_enabled implementations; unrelatedtimehelper notused.",
+      "sourced_mechanism": "authenticate_as sets transactionlocal role and request.jwt.claims; tests assertrole/uid/claimstate. rls_enabled reads catalogflag only. Blogtest createsposts, changes owner/viewer/anon, asserts per-operation results/errors thenrollsback.",
+      "important_actual_test_interpretation": "SELECT policy is USING(true) forauthenticated: viewer is deliberately allowedread, while update/delete restrictedowner; anon denied. Policytitle saysownposts but actualexpression/test permitviewerread. Do not relabel this as cross-tenantleak or inferintentionfrompolicyname.",
+      "fixture_readiness": "LiteralDDL/policies/testassertionsavailable, but authschema/roles/helperextension/UUIDfunction/grants depend onSupabasetestenvironment; standaloneclosureNOTverified.",
+      "license": "No codecopied; repositorylicense/dependency audit notperformed."
+    }
+  ],
+  "one_transfer": {
+    "name": "Query access-context explanation + role/identity test recipe",
+    "origin": "AUTHORED new-to-project composition from sourced mechanisms, globalnoveltyUNKNOWN",
+    "input": "SelectedSQL + resolvedrelationidentity + catalogRLSflags/policies/grants + effectivecurrent/sessionrole/bypass/owner facts + explicitlydeclaredapplicationrole/claimshape and expectedallow/denyexamples. MissingfactsremainUNKNOWN. Do not collectJWTsecrets oractualtenantdata.",
+    "decision": "Separate potentialgrantblock, RLSbypasscontext, policyrowfilter and absentapplicationidentity. Generate a testrecipe for owner/member/outsider oranon onlywhen roles/identities/intendedpermissions are supplied. A privilegededitor result is never silentlytreatedas appaccessoracle.",
+    "developer_action": "Explain why theeditorcontext cannotvalidatetheappquery; offer an inspectable pgTAP/contextswitch recipe or pointtoexistingpolicytest. Do not autoenableRLS/changegrants/policies or runasotheruser.",
+    "concrete_sourced_anchor": "Basejumpviewer canreadposts butcannotupdate/delete; a generictenantpredicatewarning wouldcalllegitimatereadsharingwrong. Role/command-specific testmatrix capturesactualcontract.",
+    "strongest_simple_baseline": "Manual current_user/session_user/bypass/owner/cataloginspection plus existing pgTAP role/JWT testmatrix, usingidenticalfacts. Plain “RLSenabled?” flagcheck is weaker but mustnotbetheonlybaseline.",
+    "delta_to_test": "Can link one selectedSQL/table/command to the missingcontext/testdimension and avoidirrelevantpolicychanges comparedwith thatmanualmatrix. This is proposedworkflowintegration, not a securityanalysisalgorithm.",
+    "necessary_data": [
+      "Trustedcatalogreadaccess for exactrelations/policies/grants",
+      "Applicationrole andidentitycontract; user-supplied expectedpermissions",
+      "Completeisolatedfixture/roleclosure before any futuretest execution",
+      "Awarenessofviews, securitydefinerfunctions andmembership; unsupportedindirectionsUNKNOWN"
+    ],
+    "limitations": [
+      "RLSdoesnotcoverTRUNCATE/REFERENCES; policytests do notestablishprivacyagainstsidechannels/inference",
+      "Arbitraryfunctionpolicies,views,roleinheritance anddynamicclaims can exceedstaticinspection",
+      "Visible/emptyrows do notproveaccessintent; missinggrant canpreemptpolicy",
+      "No tenant-id-namedcolumnheuristic orsuperuser result asgroundtruth"
+    ],
+    "falsifier": "On a frozen handfulofrealpolicydebuggingcases, ordinarymanualcontext+pgTAPmatrix identifiesexactlysamemissingdimension/actionwithsameeffort; orrecipe misrepresentsrole/claim/bypass context. Then adoptbaselinechecklist ratherthanbuildnewaccessanalyzer.",
+    "cheap_next_screen": "Staticpaperwalk of the existingBasejump owner/viewer/anon×SELECT/UPDATE/DELETE assertions plusprivilegededitorcontext. Comparegeneratedexplanation/testslotswithmanualmatrix; retainreadinessgaps. No database/runtimeauthorizedhere."
+  },
+  "scope": "NoSQL/parser/JVM/solver/container/runtime, noauthrolechanges/APIrequests/userdata, no product/source/main/state changes. Only evidence038written. Not securityguarantee, vulnerabilityclaim, measuredprivacybenefit or noveltyproof."
+}

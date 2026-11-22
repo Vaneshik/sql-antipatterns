@@ -1,0 +1,69 @@
+{
+  "id": "199-SYSTEMS-OWN-MECHANISMS-SOL",
+  "status": "final/frozen",
+  "title": "Две условные операции: пересборка вмешательства и изменение формы event-работы",
+  "cards": [
+    {
+      "id": "H199-INCIDENT-ACTION-REBASE",
+      "job_origin": "evidence/197-systems-breadth-sol.json#F197-INCIDENT-TEAM-RECOVERY",
+      "title": "Пересобирать ещё не выполненное исправление после действий другой команды",
+      "trigger": "Два участника инцидента готовят вмешательства, а один из них уже изменил общий сервис/конфигурацию. Второй план может больше не соответствовать текущей системе.",
+      "inputs": "Явные поддержанные операции/patches, наблюдаемая версия затрагиваемых ресурсов, declared preconditions/read-write effects, ownership и разрешения, допустимые проверки и rollback. Неизвестные зависимости нельзя автоматически считать отсутствующими.",
+      "changed_operation": "Вместо одного предупреждения о конфликте средство переносит ещё не выполненный план на новую наблюдаемую базу: пересчитывает поддержанные config/code substitutions и зависимые preflight-проверки, выделяет изменившийся смысл/недоступные предпосылки для инженера и предлагает конкретную новую последовательность. Человек выбирает и исполняет разрешённое вмешательство; неотменяемые действия и неизвестные effects исключаются из автоматического rebase.",
+      "useful_artifact": "Применимый обновлённый remediation patch/набор команд и проверок, который команда действительно может выполнить после параллельного изменения, либо точная остановка на неподдержанном смысловом конфликте. Не просто incident ledger или новый chat.",
+      "donors": [
+        {
+          "ref": "evidence/192-triage-linkrisk-concepts-sol.json#H192-DB-TRIAGE-CONTEXT-CONTRAST",
+          "borrow": "Исполнимый контраст и повторная проверка пригодности контекста; сам git log не причинное доказательство."
+        },
+        {
+          "ref": "evidence/185-analytic-rebuild-sol.json",
+          "borrow": "Native dependency rebuild пересобирает зависимые outputs/checks; пропущенная dependency оставляет stale output."
+        },
+        {
+          "ref": "evidence/198-systems-paper-ideas-sol.json#P198-CONFIGURATION-EVOLUTION-WORKSPACE",
+          "borrow": "Ciri/config tests как уже известная помощь для versioned changes, не oracle безопасности; paper уже обсуждает tools/dependencies/evolution."
+        }
+      ],
+      "nearest_known_full": "Git rebase/merge, Terraform-style refreshed plan/state locking, configuration tests, SRE incident roles и адаптивная равно информированная команда уже дают значительную часть core. Ей разрешены те же resource versions/effect declarations, ручной rebase, native scripts и перестановка действий. Точное feature coverage всех продуктов в199 не аудитировалось.",
+      "exact_conditional_delta": "Гипотеза — поддержанный перенос самого remediation-плана между конкурентными изменениями уменьшает повторную ручную подготовку и устаревшие вмешательства относительно полного native процесса. Отличие от197warning — система создаёт новый исполнимый patch, а не только сообщает конфликт; отличие отобычного source rebase — база включает явно наблюдаемое operational state. Новизна неизвестна, generic refreshed planning уже known core.",
+      "critique_and_revision": "Отброшено: «общая карта блокирует конфликтующие действия» — это обычная координация/locking. Переработано к ограниченному plan transformation. Если сильный Terraform/Git+SRE процесс уже выполняет те же transformations, честный результат — предметная интеграция или эмпирика, не отдельный алгоритм. Не спасаем идею неподдержанным произвольным remediator.",
+      "authored_contrast": "UNEXECUTED: одна команда перенесла нагрузку на другой backend, другая подготовила capacity/config patch для прежнего target. Система может переразрешить поддержанную target binding и пересобрать проверки, но не переносит patch на другой backend без подтверждённого соответствия. Если обе команды работают с независимыми ресурсами, обычная коммуникация и native patches достаточны.",
+      "falsifier": "При тех же полных входах native+expert столь же редко применяет stale plans и дешевле завершает восстановление; либо rebase создаёт смысловые ошибки/задержки, превышающие выигрыш. Успешный patch apply не считается восстановлением.",
+      "independent_outcome_feasibility": "Независимо заданные service behavior, допустимые изменения и конфликтные histories; проверять реально применённое исправление и восстановление, не совпадение с планом инструмента. Одному автору подходит ограниченный класс versioned config операций на готовом planner, а не универсальный production control plane. Нужны app/operations/effect mappings; публичный SRE text не готовый runnable corpus. Считать декларации effects, integration, наблюдения, tests, человеческую проверку, вред/rollback и maintenance."
+    },
+    {
+      "id": "H199-CORRECTION-AWARE-WORK-RESHAPING",
+      "job_origin": "evidence/197-systems-breadth-sol.json#F197-EVENT-WORKER-RESOURCE-OPERATIONS",
+      "title": "Менять форму event-работы вместе с протоколом её результата",
+      "trigger": "Длинные queue jobs плохо сочетаются с масштабированием вниз, но потребителю нужен полезный результат и корректный итог, а не обязательно один монолитный worker.",
+      "inputs": "Declared job algebra/разбиение, identity частей/версий, обязательные effects, consumer capability принимать provisional/replacement/retraction results, сроки/ресурсные ограничения, source replay и поддержанные execution models.",
+      "changed_operation": "Средство предлагает и конструирует один из поддержанных whole-job вариантов: монолитный worker с завершением перед остановкой либо короткие native Jobs по частям с reducer/consumer, применяющим замены/исправления по объявленному правилу. Выбор execution model тем самым меняет и конкретный producer/consumer code/config, а не только replica threshold. Если работу нельзя корректно разложить или effects необратимы, этот вариант не создаётся.",
+      "useful_artifact": "Исполнимая producer–worker–consumer реализация и deployment, которая завершает объявленную работу при изменяющейся нагрузке, с правильными промежуточными/конечными результатами. Разбиение задач не должно молча менять business semantics.",
+      "donors": [
+        {
+          "ref": "evidence/197-systems-breadth-sol.json#F197-EVENT-WORKER-RESOURCE-OPERATIONS",
+          "borrow": "Готовые KEDA/HPA, lifecycle handling и Jobs вместо long-running Deployment; эти alternatives уже native."
+        },
+        {
+          "ref": "wide-paper-ideas-198.json#IDEA198-EVOLVING-EVENTTIME-RESULT",
+          "borrow": "Dataflow triggers/accumulation/retraction и явно согласованный consumer result protocol; watermark не полнота."
+        },
+        {
+          "ref": "evidence/185-workflow-fault-sol.json",
+          "borrow": "Native resume и корректный конечный artifact не исключают duplicate external effect; task attempt/effect различаются."
+        }
+      ],
+      "nearest_known_full": "Полный Beam/Dataflow/Flink-style partition/reduce/trigger/sink workflow либо Kubernetes Jobs/KEDA+durable worker и adaptive stream/platform expert с теми же algebra, consumer requirements, source histories и resources. Ему разрешено разделить job, сделать idempotency/reconciliation, reducer и correction protocol. Поэтому core может уже целиком покрываться готовыми системами.",
+      "exact_conditional_delta": "Гипотеза — совместный выбор формы выполнения и формы потребительского результата позволяет закончить некоторые event jobs с меньшими потерями работы/общей ценой, чем настройка execution model при заранее фиксированном интерфейсе результата. Сильный baseline получает те же права изменить интерфейс; преимущество над ним не установлено. Это не новый checkpoint scheduler или обещание exactly-once.",
+      "critique_and_revision": "Отброшено: «подбирать KEDA threshold по task duration» — generic resource tuning. Переработано к созданию альтернативной целой реализации с reducer/consumer. Но 198Dataflow и ранние progress/recovery идеи уже содержат семантическое ядро; если native pipeline+эксперт строят то же, статус known integration/empirical, не новая теория.",
+      "authored_contrast": "UNEXECUTED: расчёт агрегата по независимым source partitions допускает короткие Jobs и versioned replacement каждого частичного итога; consumer заменяет прежнюю версию части, а не суммирует повторно. Напротив, задача «единожды выполнить внешнюю оплату» не становится делимой/retractable из-за очереди или SQL-агрегации; нужен другой прикладной протокол, перенос неприменим.",
+      "falsifier": "При одинаковых требованиях и tuning rights native workflow+эксперт уже достигает той же полезной работы дешевле; либо reducer/correction overhead, lateness, false completion или effects errors устраняют выгоду. СнижениеCPU/времени worker без правильного результата не успех.",
+      "independent_outcome_feasibility": "Независимо объявленные job semantics, admissible event histories и expected consumer states/effects до генерации вариантов; несколько разных decomposable/nondecomposable jobs и workload classes. Controlled authored задачи допустимы, но197three-hour example не готовый workload,185one-effect test не correctness oracle этой модели. Одному автору подходит ограниченный класс aggregate jobs на готовом engine; arbitrary code splitting слишком широко. Считать specification, producer/reducer/consumer adaptation, duplicates/storage, queue/cluster, review, computation и maintenance."
+    }
+  ],
+  "actual_read_urls": [],
+  "local_read_scope": "Relevant197incident/eventworker cards и все6карточек wide-paper-ideas-198 на уровнеmechanism/boundary; выбранные raw donor поля184/185/192/198 из ранее прочитанных материалов. Нового primary chain нет; nearest tools названы как известные retained alternatives, не новый полный feature audit.",
+  "contribution_boundary": "Операции авторские и UNEXECUTED. Новизна и utility не установлены; known cores явно сохранены. Две разные цели, не дваresourcecontrollers. Интеграция/эмпирика — честный fallback, не замена сформулированных механических гипотез.",
+  "execution": "No prototype/runtime/install/fixtures/contact/private/main/shared edits; only this JSON."
+}

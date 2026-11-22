@@ -1,0 +1,146 @@
+{
+  "cycle": 163,
+  "cards": [
+    {
+      "id": "T163-WORKLOAD-DISRUPTION",
+      "title": "Управлять ценой прерывания работы приложений",
+      "firsthand": {
+        "url": "https://github.com/kubernetes-sigs/karpenter/issues/2756",
+        "created_at": "2026-01-02T21:57:56Z",
+        "updated_at": "2026-09-10T14:37:26Z",
+        "status_at_fetch": "open",
+        "read_scope": "Body и первые3из16комментариев3706296918/3720209029/3729980792. Linkedissues/design/KEPнечитались."
+      },
+      "actual_wanted": "Maintainer централизует реальные обсуждения cost/availability tradeoff: дать application developers больше контроля над disruption cost, сохранив layering node/pod ответственности. Первые комментарии обсуждают init costs, surgebeforeeviction, upstreamPDB и границы ответственности.",
+      "provenance_limit": "Это firsthandmaintainer problemaccount, не один подробныйproductionincident и не доказательство частоты. Пример alphaannotations — proposal, не существующий API. Comments спорят о finalizers/отдельномпроекте; accepteddesign/currentfix не установлен.",
+      "ready": {
+        "url": "https://karpenter.sh/docs/concepts/disruption/",
+        "scope": "Officialmovingdocs41–67 control/drain,108–155consolidation/Balanced. Уже прочитанные160границы обновлены live.",
+        "coverage": "Scheduling simulation/replacement/drain/PDB и disruptionbudgets готовы. Balancedpolicy уже сопоставляет savings/disruption и weights. Это сильное готовое покрытие, не предложение нашего нового costscore."
+      },
+      "finished_operation": "Supplied application availability/init-cost requirements→настроить и эксплуатировать native resource/disruptionworkflow→работающий сервис с допустимыми interruption и обоснованной полной стоимостью.",
+      "whole_same_info": "Полный Karpenter/Kubernetes/PDB и эксперт, одинаково знающий application requirements и constraints; разрешены native weights/budgets/placement и обычные operationalchanges.",
+      "possible_thesis": "Инженерная интеграция application requirements в законченный resourceworkflow либо эмпирика того, насколько реальные native knobs отражают цену disruption разных workloadclasses. Дополнительный механизм может не понадобиться; текущий запрос не доказывает непокрытый runtimegap.",
+      "independent_outcome_cost": "Задать completedwork/availability и допустимыеinterruptions. Считать warmup/lostwork/surgecapacity, price и настройку; Readyнеcompletedjob. Nativeэкспертнехуже→reuse.",
+      "overlap": "REVISIT160/161resources с новым demandanchor. CPUallocation и poddisruption — разные уровни.",
+      "source_card_file": "evidence/163-systems-demand-sol.json",
+      "record_role": "public_task_context_with_authored_question"
+    },
+    {
+      "id": "T163-OFFLINE-RELEASE-VERIFICATION",
+      "title": "Проверить программный выпуск в изолированном окружении",
+      "firsthand": {
+        "url": "https://github.com/sigstore/cosign/issues/5110",
+        "created_at": "2026-09-11T16:22:14Z",
+        "updated_at": "2026-09-13T00:36:17Z",
+        "status_at_fetch": "open",
+        "read_scope": "Body и единственныйcomment5649713032; linkedcode/patches отсутствуютвreadscope."
+      },
+      "actual_wanted": "АвторGitLabCI хочет подписать containerimage, перенести artifact и проверить подпись air-gapped. Сообщает Cosign3.1.3: sign upload=false+bundle, затем save и local-imageverify получает no signatures associated.",
+      "provenance_limit": "Ответ участника объясняет, что signature находится в bundle, а не attachedimage, и предлагает два nativeпути: verifyсbundle либо uploadsignatureдоsave. Это совет вdiscussion, не нами выполненная проверка и не подтверждённыйacceptedfix; openstatusнеозначаетнерешённуювозможность.",
+      "ready": {
+        "url": "https://docs.sigstore.dev/cosign/verifying/verify/",
+        "scope": "Officialmovingdocs377–427 signature/digest/identity/localverification;563–576bundle/offline. Страница содержитlegacy wording comingsoon, текущуюversionmatrixневыводить.",
+        "coverage": "Готовые Cosign verificationпоtrustedkey/identity, localimage и bundle paths. Digestclaim проверяетсяпоумолчанию; безclaimcheck одна подписьнепроверяет payloadclaims. Commentworkflow может полностью решитьзадачу."
+      },
+      "finished_operation": "Releaseartifact+нужныеverificationmaterials+independently suppliedtrustpolicy→собрать переносимыйпакет и штатно проверить вцелевомограниченномокружении→проверенныйпоpolicyвыпуск либо явныйотказ. Не просто красивыйSBOM.",
+      "whole_same_info": "Полный Cosign/Sigstorepackaging/verification и releaseexpert с теми же artifactdigest, ключом/trustroots/identityrequirements и сетевымиограничениями; разрешено правильно выбрать nativebundle/localimageworkflow.",
+      "possible_thesis": "Инженерная система передачи и проверки релизов между разными зонами доступности либо эмпирика operationalошибок и полной стоимости готовых verificationflows. Собственная работа — пригодныйconsumerworkflow, не новыйsignaturealgorithm/ещёUI. Knownwhole может оказатьсядостаточен.",
+      "independent_outcome_cost": "Заранее заданные artifactidentity/digest/trustconditions и allowednetworkdependencies; проверять correctaccept/reject и пригодностьпереноса. Учитывать CIpackaging, доверенныеключи/roots, версии, хранение и человеческийreview. Подпись не безопасностькода/правильностьповедения и не автоматически provenance buildsteps.",
+      "overlap": "REVISITreleaseauthenticity079/113/135/154. Bodyпроситsignatureverification, не provenance всехbuildsteps.",
+      "source_card_file": "evidence/163-systems-demand-sol.json",
+      "record_role": "public_task_context_with_authored_question"
+    },
+    {
+      "id": "D163-RECONCILIATION-WORK",
+      "url": "https://github.com/OpenRefine/OpenRefine/issues/2083",
+      "created": "2019-07-11T10:09:40Z",
+      "updated": "2021-02-20T09:20:30Z",
+      "status_at_read": "open; 8 comments",
+      "provenance_scope": "Firsthand memo susannaanas о своём project, OpenRefine 3.2-SNAPSHOT. Полное тело и все 8 comments; dataset/ссылки не открывались.",
+      "actual_job": "Получить согласованные связи своих записей с внешними сущностями и подготовить корректное дополнение Wikidata. Автору трудно различать точный external-ID match и догадку, управлять многострочными records и продолжать работу после частичной загрузки.",
+      "actual_response": "Maintainer предлагает повторить reconciliation с той же конфигурацией и numeric facet; просит отдельные issues. Принятая полная правка не установлена.",
+      "whole_ready": "Полный OpenRefine + эксперт: services, итерации подгрупп, свойства, ручные решения, IDs, extension/export. Current manual: ID-import, single/mass match. Use values as identifiers не проверяет существование ID: confirmed не истина.",
+      "authored_hypothesis": "Подготовка согласованного набора: задать единицу записи/основания идентичности → отделить entity-ID связи от сохраняемых occurrences → reconciliation/нормализация → данные для следующей работы. Меняется структура результата, не добавляется ещё score/ledger.",
+      "known_unknown": "Авторский перенос из части memo, не диагноз всех жалоб. Row/record/entity/event различаются; одинаковый ID не задаёт бизнес-смысл. Современный upload workflow не проверен.",
+      "baseline_outcome": "Полный native OpenRefine + проверки и эксперт с теми же данными, authority, grain и требованиями. Независимые связи/сохранение occurrences и пригодность результата; считать решения/исправления. Native достаточно — reuse.",
+      "overlap": "053/057 linkage, 100/101 entity/event, 159 качество. Новый anchor, не matcher/PBE.",
+      "source_card_file": "evidence/163-data-demand-sol.json",
+      "record_role": "public_task_context_with_authored_question"
+    },
+    {
+      "id": "D163-EXPLORATION-CONTINUATION",
+      "url": "https://github.com/Kanaries/pygwalker/issues/508",
+      "created": "2024-03-30T16:20:19Z",
+      "updated": "2024-04-02T09:25:31Z",
+      "status_at_read": "open; 6 comments",
+      "provenance_scope": "Firsthand wzherwa: широкие таблицы и Streamlit/AutoGen с функциями. Полное тело и все 6 comments; attachments/код не изучались.",
+      "actual_job": "После интерактивного исследования вернуть данные/результат как ответ функции и продолжить общую цепочку анализа. Пользователь уточняет, что знает CSV-export и просит именно возврат в программу, а не снимок графика.",
+      "actual_response": "Maintainer предлагает dataframe preprocessing/field_specs, утверждает dataframe/SQL/view-state export и Python dataframe API. Автор просит указать API. Отсутствие API не установлено.",
+      "whole_ready": "Полный PyGWalker + Python/Streamlit/pandas и эксперт. Current README: table/filter, сохранение spec, Walker, to_code, Streamlit. Return в приложении автора не запускался.",
+      "authored_hypothesis": "Визуальное исследование → редактируемая операция с явным результатом (строки, преобразованная таблица или агрегат) → следующая стадия программы. ВКР сравнивает завершение human+program анализа с полным native способом, а не изобретает callback wrapper.",
+      "known_unknown": "Спрос на продолжение программы есть, на нашу архитектуру — нет. Фильтр не доказывает правильность анализа. Формы результата различаются; точный рабочий API/version автора неизвестны.",
+      "baseline_outcome": "Полные native API/export/to_code + эксперт с теми же данными и целевой следующей операцией. Проверять независимый итог следующей стадии; считать настройку, перенос, исправления. Native не хуже — reuse; старый open не current gap.",
+      "overlap": "096 B2, 098 mage, 123/126 export, 159 exploration. Новый demand anchor, не interaction algorithm/162 branch.",
+      "source_card_file": "evidence/163-data-demand-sol.json",
+      "record_role": "public_task_context_with_authored_question"
+    },
+    {
+      "id": "D163-RESEARCH-REPORT-SOURCE-USE",
+      "title": "Использовать источники агентного обзора, а не только видеть номера ссылок",
+      "firsthand": {
+        "url": "https://github.com/stanford-oval/storm/issues/168",
+        "speaker": "carmenlam09, firsthand bugreport о generatedoutputs; роль научного исследователя не установлена.",
+        "created": "2024-09-12T09:15:11Z",
+        "updated": "2026-07-23T12:58:55Z",
+        "status": "open,2comments приfetch2026-11-22",
+        "read_scope": "Полноеbody/metadata и обаcomments2571754569/4993343008. AttachmentZIP/screenshots не открывались.",
+        "actual_need": "Автор получает маркировку цитат без соответствующих references и часть invalidlinks. Хочет пригодные ссылки в generatedreport. Это конкретный researchtool use, не требование агента-изобретателя/научного доказательства.",
+        "responses": "Первыйcomment содержит общие гипотетические советы, не verifiedcause. Второй сообщает о PR для off-by-one/replace handling; самPR/merge не проверялся. Open не currentunfixedproof."
+      },
+      "ready": {
+        "url": "https://github.com/stanford-oval/storm",
+        "scope": "README197–239,258–267,369–401:whole pipeline/research→outline→article,modularretrievers/LMs,exampleCLI/APIprereqs. Movingmain, pinнеполучен.",
+        "whole": "STORM/Co-STORM уже готовят статьи с references и поддерживают usersteering; сами авторы предупреждают, что output не publicationready. Полный native+редактор может завершить задачу. API/model/searchaccess отдельно, текущийCodexlogin не заменяет их."
+      },
+      "authored_hypothesis": "Standaloneengineering/empirical тема о доведении agent-generated обзора до usableevidence: редактор не только чинит URL, но находит источник и проверяет, можно ли на него опереться при последующей собственной работе. Это работа с результатом, не genericchatwrapper; semanticsvalidation известна, noveltyнеустановлена.",
+      "whole_same_info": "Полный STORM/Co-STORM+поиск/референсменеджер/экспертное чтение, одинаковые topic/materials/modelbudget и время. Native исправление или manualreview могут быть полностью достаточны.",
+      "utility_limits": "Независимо проверять разрешимость referenceidentity и поддержку конкретного утверждения раздельно; correctURL не entailment. Считать retrieval, чтение, редактирование и ложные предупреждения. No actualoutputs/independentclaimlabels получено здесь; issueZIP лишь advertised.",
+      "overlap": "159researchagents/162researchproject и152citationmaintenance известны. Наличие sourceproblem не спрос на универсальную систему и не доказанный нынешнийgap.",
+      "source_card_file": "evidence/163-knowledge-demand-sol.json",
+      "record_role": "public_task_context_with_authored_question"
+    },
+    {
+      "id": "D163-MENTOR-REPRODUCE-LEARNER-TASK",
+      "title": "Наставник сам выполняет упражнение и проверяет совет ученику",
+      "firsthand": {
+        "url": "https://github.com/exercism/exercism/issues/5888",
+        "speaker": "joshgoebel self-describedmentor; knusbaum и другие описывают свои mentorworkflow.",
+        "created": "2021-09-14T12:27:10Z",
+        "updated": "2025-11-19T03:36:27Z",
+        "status": "closed/completed2025-11-19;16comments получены/прочитаны2026-11-22",
+        "read_scope": "Полноеbody/metadata и все16comments; screenshots не читались. Ключевые919275798/919527034/919753336/922086383.",
+        "actual_need": "Mentor хочет запустить то же упражнение, проверить предлагаемый код и видеть стартовые условия ученика, не поддерживая вручную несколько trackrepos/environments. Часть обсуждения касается совмещения learner иmentorroles.",
+        "responses": "Автор в919527034 обнаружил доступ ко всем упражнениям черезoverview/practicemode и сообщил, что исходная проблема для него решена. Другие участники обсуждают отдельныйmentorcontext; CLI позволяет broken-code submission по922086383. Это исторические participantreports, не аудитcurrentUI. Closed не доказательство конкретногоpatch."
+      },
+      "ready": {
+        "url": "https://exercism.org/docs/mentoring",
+        "scope": "50–77:officialwhole mentoringroute/guides,practice+mentoring. Pageлишьguidehub, linkedsubguides нечитались.",
+        "whole": "NativeExercismweb/CLI+mentor, возможность выполнить упражнение и обсудить решение; historicaloverviewroute уже решал исходныйjob. Trackrepo/localenvironment остаются известным более затратным fallback. ТочнаяcurrentroleUXнепроверена."
+      },
+      "authored_hypothesis": "Эмпирическая/инженерная ВКР о пригодности передачи учебной задачи наставнику: соединить learnercontext и самостоятельную проверку предлагаемого изменения так, чтобы результатом был корректный объяснимый совет, а не только mentorchat. Это может дать корпус/сравнение полных способов подготовки feedback, без нового tutor.",
+      "whole_same_info": "Полный nativeExercism+experiencedmentor, web/CLI/repos и те же startercode/tests/concepts/time. Не скрывать solvednative route и не требовать новой платформы.",
+      "utility_limits": "Независимая проверка предлагаемого кода и соответствия уже изученным понятиям; влияние на дальнейшую самостоятельность ученика отдельно и не следует из тестов. Считать environment/setup/contextreading/execution/feedback. Если nativeworkflow достаточен, reuse/null. Нельзя превращать выполнение упражнения в обязательный permissiongate.",
+      "overlap": "159engineeringlearning/153Ankischedule — разные jobs. Это actualmentoraccount, не наш learnerstudy. Currentunmetneed/prevalence/новизна не заявлены.",
+      "source_card_file": "evidence/163-knowledge-demand-sol.json",
+      "record_role": "public_task_context_with_authored_question"
+    }
+  ],
+  "root_review": "evidence/163-public-needs-review-root.json",
+  "full_map": "thesis-landscape-155.json",
+  "current_breadth": "breadth-and-transfers-160.json",
+  "count_boundary": "Sixdifferentpubliccontexts withknownreadyworkflows. Not sixcurrentunmetgaps orsixnewideas. Authorframedhypotheses insidethecards notextra independentdemandrecords.",
+  "selected": false,
+  "ranked": false,
+  "own_runtime": false
+}

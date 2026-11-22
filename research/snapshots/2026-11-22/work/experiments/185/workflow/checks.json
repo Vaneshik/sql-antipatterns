@@ -1,0 +1,33 @@
+{
+  "contract": "contract-before-output.json",
+  "checks": [
+    {
+      "observation": "control-start",
+      "native_complete": true,
+      "durable_effect_count": 1,
+      "one_effect_policy_satisfied": true,
+      "artifact_matches_fixed_contract": true,
+      "effect_payloads_match_fixed_contract": true,
+      "history_checkpoints": 5
+    },
+    {
+      "observation": "crash-inspect",
+      "native_complete": false,
+      "durable_effect_count": 1,
+      "one_effect_policy_satisfied": true,
+      "artifact_matches_fixed_contract": true,
+      "effect_payloads_match_fixed_contract": true,
+      "history_checkpoints": 4
+    },
+    {
+      "observation": "crash-resume",
+      "native_complete": true,
+      "durable_effect_count": 2,
+      "one_effect_policy_satisfied": false,
+      "artifact_matches_fixed_contract": true,
+      "effect_payloads_match_fixed_contract": true,
+      "history_checkpoints": 5
+    }
+  ],
+  "final_verdict": "control satisfies policy; resumed crash completes natively but violates one-effect policy"
+}

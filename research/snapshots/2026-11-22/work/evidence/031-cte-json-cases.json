@@ -1,0 +1,123 @@
+{
+  "id": "031-CTE-JSON-CASES",
+  "at": "2026-11-22T01:52:07.133889+00:00",
+  "status": "EXACTLY_THREE_EXTERNAL_DOCUMENTED_CASES_NO_RUNTIME",
+  "source_policy": "OfficialPostgreSQL18versioned documentation only; repository/GitHub pluginnotneededforthesedocumentationsources. No large sourcecopy,parser/model/SQLexecution orinventedbefore-afterequivalence.",
+  "cases": [
+    {
+      "id": "EXT31-CTE-MULTIREF",
+      "family": "CTE materialization and predicate pushdown",
+      "classification": "Documentedlegaloptimizertradeoff, notlabeledbug",
+      "source": {
+        "url": "https://www.postgresql.org/docs/18/queries-with.html",
+        "version": "PostgreSQL18",
+        "read_scope": "7.8.3, lines233-271 inreadpage: multi-reference big_table example and expensivefunction countercase",
+        "repo_commit_or_blob": "NOT_APPLICABLE_versioneddocumentationpage; no repositoryfilecopied"
+      },
+      "exact_source_described_contrast": {
+        "common_query_structure": {
+          "cte_name": "w",
+          "cte_body": "All columns from big_table",
+          "references": [
+            "w AS w1",
+            "w AS w2"
+          ],
+          "join_condition": "w1.key = w2.ref",
+          "restriction": "w2.key = 123"
+        },
+        "default": "The multiply-referencedCTE ismaterialized; source describes a temporarycopyjoinedtoitself withoutthebasetableindexbenefit.",
+        "alternative": "The sameexampledeclareswNOTMATERIALIZED, enablingparentrestrictionstoinformscansofbig_table.",
+        "negative_scope_control": "The same subsection warnsthatduplicatinganexpensivecomputedfunctionacrosstwoCTEreferencesmaymakeNOTMATERIALIZEDundesirable. No blanketalways-inlineadvice."
+      },
+      "setup_or_result_closure": "Plancontrast isexplicitlysource-described; noDDL,rowcount,indexDDL,data,actualEXPLAINJSONorlatencygivenforbig_table. Thereforethisisnotaself-containedexecutablebenchmarkorameasuredprojectresult.",
+      "practical_question": "Shoulddeveloperinline/materializetheCTE,leaveautomaticchoice,orfirstinspectrepeatedcomputation/selectivity? Materializationisnotintrinsicallyanantipattern.",
+      "project_relevance": "AddsCTEreuse/evaluationcostfamilybeyondjoins/ABS; requiresreferencecount,volatility/costandbackendphysicalevidence. Syntaxalonecannotchoose.",
+      "strong_baseline": "PostgreSQLnativeCTEfolding/materializationpolicyandplainEXPLAIN, withtheofficialexpensivefunctiontradeoffexplained.",
+      "not_claimed": "Noexactoutputequivalenceorperformancebenefitverifiedhere. MissingDDL/data/functioncostmustnotbefilledwithfavorableinventedfixtures."
+    },
+    {
+      "id": "EXT31-JSON-TOPLEVEL-EXPANSION",
+      "family": "JSON array-to-row shape",
+      "classification": "Documentedlegalset-returningbehavior; intent-sensitiveshapetrap, notactualbug",
+      "source": {
+        "url": "https://www.postgresql.org/docs/18/functions-json.html",
+        "version": "PostgreSQL18",
+        "read_scope": "9.16.1 Table9.51 json_array_elements example, page lines143-149",
+        "repo_commit_or_blob": "NOT_APPLICABLE_versioneddocumentationpage"
+      },
+      "literal_sql": "select * from json_array_elements('[1,true, [2,false]]')",
+      "external_expected_result": {
+        "column": "value",
+        "rows_as_json_values": [
+          1,
+          true,
+          [
+            2,
+            false
+          ]
+        ],
+        "interpretation": "Threejsonvalues; nestedarrayremainsonevalue. Thisisnottwolevelrecursiveflattening.",
+        "order_contract": "Documentationdisplayorderrecorded; noadditionalSQLORDERBYcontractasserted."
+      },
+      "setup_or_result_closure": "Self-containedliteralinputqueryandexpectedoutputinprimarysource; noexternalDDL/datarequiredforstatedcase. NoPGexecutiondone. Generalnullable/nonarray/error/correlationbehaviornotcoveredbythisoneexample.",
+      "practical_question": "Doesdeveloperwanttop-levelJSONelementsorascalarmember/recursiveflattening? Arrayexpansionchangesrowgrain; annotatethedeclaredshapeinsteadofcallingitinefficientorwrong.",
+      "project_relevance": "PotentialdiagnosticforunintendedrowexpansionorwrongassumedJSONshape, butbusinessintentunknown; needsfunction/returntypeandscopebeyondcurrentrelationalrules.",
+      "strong_baseline": "OfficialfunctionsignatureandonecanonicalJSONshapeexample; no newrewritemethodneeded.",
+      "not_claimed": "NoproposedreplacementSQLorequivalence; noruntimebug/performanceclaim. Wouldneedexternalappquery/intentbeforelabelingexpansionanantipattern."
+    },
+    {
+      "id": "EXT31-ARRAY-ZIP-PADDING",
+      "family": "Multiple-array expansion, zip semantics and NULL padding",
+      "classification": "Documentedlegalbehavior; potentialintenttrap, notlabeledbug",
+      "source": {
+        "url": "https://www.postgresql.org/docs/18/functions-array.html",
+        "version": "PostgreSQL18",
+        "read_scope": "9.19 Table9.57 multiargumentunnest, page lines69-75",
+        "repo_commit_or_blob": "NOT_APPLICABLE_versioneddocumentationpage"
+      },
+      "literal_sql": "select * from unnest(ARRAY[1,2], ARRAY['foo','bar','baz']) as x(a,b)",
+      "external_expected_result": {
+        "columns": [
+          "a",
+          "b"
+        ],
+        "rows": [
+          [
+            1,
+            "foo"
+          ],
+          [
+            2,
+            "bar"
+          ],
+          [
+            null,
+            "baz"
+          ]
+        ],
+        "null_meaning": "LastafieldisSQLNULLfromshorterarraypadding.",
+        "order_contract": "Sourceoutputdisplayrecorded; noextraORDERBYpromiseinvented."
+      },
+      "setup_or_result_closure": "Self-containedarraysandprimaryexpectedoutput; noDDL/datahistoryneeded. Generalempty/NULLarrays,ordinality,multidimensionalorcorrelatedcontextsnotestablishedbythisexample.",
+      "practical_question": "Arearrayspositionallypaired,orareindependentcombinationsintended? Multiargumentunnestiszip-likeandpads; replacingitwithindependentexpansionisnotasafeautomaticcleanupwithoutintent.",
+      "project_relevance": "Distinctrow-multiplicity/shapeandpaddingfamilyforadvisoryeducationorrobustnessscreen; notanotherconstraintguardmicrocase.",
+      "strong_baseline": "Nativeunnestcontract+simplelength/shapecheck, withintentunknown.",
+      "not_claimed": "Noalternativequeryexecutedandnobefore-afterequivalenceasserted. Unequallengthaloneisnotbug; paddingmaybedesired."
+    }
+  ],
+  "closure_summary": {
+    "external_cases": 3,
+    "families": [
+      "CTE evaluation/materialization",
+      "JSONtop-levelset-returningshape",
+      "arrayzip/padding"
+    ],
+    "literal_input_and_expected_result_cases": 2,
+    "source_described_plancontrast_cases": 1,
+    "actual_labeled_bug_cases": 0,
+    "actual_local_executions": 0,
+    "historical_reconstruction_needed": "NoneforthetwoliteraIcases; CTEperformancereproductionmissingconcretedata/setup,explicitlynotattempted."
+  },
+  "selection_boundary": "Concretebreadthinventoryonly, noonebranchwinner. Existingtool/docsbehavioristhebaseline. Externaldocumentationexamplesarenotnaturalantipatternprevalenceorevidenceofnovelprojectmethod.",
+  "changed_file": "Onlyevidence/031-cte-json-cases.json; no main/state/corpus/report/sourcechanges."
+}

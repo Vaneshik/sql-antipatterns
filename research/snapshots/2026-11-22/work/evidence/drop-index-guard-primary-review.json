@@ -1,0 +1,95 @@
+{
+  "at": "2026-11-22T00:48:40.882372+00:00",
+  "status": "Exact tag primary source read only; no SQL/containers; check-use-gap input, not authorization",
+  "tag": "REL_18_6",
+  "conclusion": "An already held ACCESS SHARE lock on the correct parent table conflicts with ordinary nonconcurrent DROP INDEX AccessExclusiveLock and prevents that operation passing parent-lock acquisition during the held epoch. It does not freeze index eligibility against DROP INDEX CONCURRENTLY, whose initial parent lock is compatible and whose indisvalid change commits before waiting out older users.",
+  "sources": [
+    {
+      "url": "https://github.com/postgres/postgres/blob/REL_18_6/src/backend/commands/tablecmds.c#L1547",
+      "function": "RemoveRelations",
+      "read_lines": [
+        "1540–1580",
+        "1630–1670"
+      ],
+      "finding": "DROP INDEX implemented here; ordinary lockmode AccessExclusiveLock. state.heap_lockmode1639–1640 selects ShareUpdateExclusiveLock only for drop->concurrent."
+    },
+    {
+      "url": "https://github.com/postgres/postgres/blob/REL_18_6/src/backend/commands/tablecmds.c#L1711",
+      "function": "RangeVarCallbackForDropRelation",
+      "read_lines": [
+        "1710–1745",
+        "1810–1850"
+      ],
+      "finding": "Reads chosen heap_lockmode;1825–1839 resolves parent via IndexGetRelation and LockRelationOid before index lock, avoiding inverse lock-order deadlock."
+    },
+    {
+      "url": "https://github.com/postgres/postgres/blob/REL_18_6/src/backend/catalog/dependency.c#L1351",
+      "function": "doDeletion",
+      "read_lines": [
+        "1350–1375"
+      ],
+      "finding": "Passes PERFORM_DELETION_CONCURRENTLY and CONCURRENT_LOCK flag booleans to index_drop."
+    },
+    {
+      "url": "https://github.com/postgres/postgres/blob/REL_18_6/src/backend/catalog/index.c#L2139",
+      "function": "index_drop",
+      "read_lines": [
+        "2125–2200",
+        "2220–2340"
+      ],
+      "finding": "2180 selects ShareUpdateExclusiveLock if either concurrent flag else AccessExclusiveLock;2181 parent table_open then2182 index_open. Concurrent branch2244 clearsvalid,2251relcacheinvalidate,2276commit;2297WaitForLockers occurs later;2330/2331 reopen parent weaker and indexAccessExclusive."
+    },
+    {
+      "url": "https://github.com/postgres/postgres/blob/REL_18_6/src/backend/commands/indexcmds.c#L4395",
+      "function": "ReindexRelationConcurrently cleanup",
+      "read_lines": [
+        "4385–4408"
+      ],
+      "finding": "PERFORM_DELETION_CONCURRENT_LOCK is special internal REINDEX CONCURRENTLY cleanup; not ordinary DROP INDEX guarantee."
+    },
+    {
+      "url": "https://github.com/postgres/postgres/blob/REL_18_6/src/backend/storage/lmgr/lock.c#L65",
+      "function": "LockConflicts",
+      "read_lines": [
+        "60–107"
+      ],
+      "finding": "AccessShare conflicts only AccessExclusive; ShareUpdateExclusive mask does not include AccessShare."
+    }
+  ],
+  "case_table": [
+    {
+      "operation": "Ordinary DROP INDEX standalone nonpartial/nonpartitioned fixture",
+      "parent_mode": "AccessExclusiveLock",
+      "conflicts_with_access_share": true,
+      "consequence": "Cannot remove index while foreign-session parent ACCESS SHARE is retained."
+    },
+    {
+      "operation": "DROP INDEX CONCURRENTLY",
+      "parent_mode": "ShareUpdateExclusiveLock initially",
+      "conflicts_with_access_share": false,
+      "consequence": "May mark index indisvalid=false and commit before later old-user wait. Guard does not keep all eligibility flags stable."
+    },
+    {
+      "operation": "Internal concurrent_lock_mode cleanup",
+      "parent_mode": "ShareUpdateExclusiveLock",
+      "conflicts_with_access_share": false,
+      "consequence": "Excluded from proposed ordinary-drop scope."
+    }
+  ],
+  "limits": [
+    "Same database and actual parent relation binding required; name-only evidence insufficient.",
+    "Guard must be acquired before premise capture and retained throughout use; acquiring after a concurrent invalidation cannot repair stale capture.",
+    "This source read does not prove runtime scheduler outcome, expected SQLSTATE55P03, lock_timeout duration or catalog snapshot atomicity.",
+    "ACCESS SHARE allows writes; validity rests on surviving eligible uniqueness enforcement and fixed semantic frame, not frozen data.",
+    "Ordinary-drop-only experiment must explicitly exclude CONCURRENTLY, REINDEX CONCURRENTLY and arbitrary metadata-changing operations; source evidence does not authorize universal certificate.",
+    "Retain020 transaction-generation invalidation; commit releases transaction guard.",
+    "No stronger-lock recommendation or next experiment authorization inferred here."
+  ],
+  "files": {
+    "evidence/drop-index-primary/index.c": "98a4156a5c21ae856a3b583b633cdeb578a5b69910386c9f166d69fcb04ba2d0",
+    "evidence/drop-index-primary/dependency.c": "1878f848dae03e08424a47a09508f3443227ad67c4bc5e0aba3ec9655d015b74",
+    "evidence/drop-index-primary/lock.c": "e7f43560bf6a8417ff46991238084b6edeb44a995b87670ed1f7fa6f1515276b",
+    "evidence/drop-index-primary/indexcmds.c": "0bdae365f207ab82865806c5983cac94c5c062e7a61ab7c883ccb7e2015fad36",
+    "evidence/drop-index-primary/tablecmds.c": "422dc8e833df4940755973c757e338295822ba3e4c7266c40669f49f96eb15a9"
+  }
+}

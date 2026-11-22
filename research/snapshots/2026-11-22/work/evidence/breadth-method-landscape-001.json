@@ -1,0 +1,242 @@
+{
+  "artifact": "breadth-method-landscape-001",
+  "date": "2026-11-22",
+  "status": "bounded breadth scout; eight families; no runtime",
+  "scope": {
+    "max_sources_per_family": 2,
+    "excluded": "No heldout SQL inspected, no datasets downloaded, no solver/SQL/analyzer/container/LLM API runs; no main source/state changes.",
+    "source_depth": "Pinned official repository READMEs for five repos; author abstracts/documentation/extracted passages as identified. This is an opportunity map, not a full literature or implementation review.",
+    "license": "Repository license fields are GitHub metadata, not a full license/dependency audit; inspect pinned LICENSE before copying code. No external code copied."
+  },
+  "families": [
+    {
+      "id": "B01",
+      "family": "Static semantic linting and contextual warning suppression",
+      "primary_sources": [
+        {
+          "repo": "sqlfluff/sqlfluff",
+          "sha": "fb39ff3704cbdb10e61faf88575a386501cf037e",
+          "read_scope": "README only; no implementation audit",
+          "url": "https://github.com/sqlfluff/sqlfluff/blob/fb39ff3704cbdb10e61faf88575a386501cf037e/README.md",
+          "sha256": "35551d15fddd38f5128d0133812e6d6e416e0d44f33e3abc1aeff59f9e9b3825",
+          "license_metadata": "MIT"
+        },
+        {
+          "repo": "jarulraj/sqlcheck",
+          "sha": "cb672ff4c9a1120e259ec358674ab843876521a1",
+          "read_scope": "README only; no implementation audit",
+          "url": "https://github.com/jarulraj/sqlcheck/blob/cb672ff4c9a1120e259ec358674ab843876521a1/README.md",
+          "sha256": "4562c5d0b2a483a4e1bd90ca38d08d505cd5da31e5ded50d86439e2899ee1c90",
+          "license_metadata": "Apache-2.0"
+        }
+      ],
+      "working_mechanism": "SQLFluff supplies dialect/template-aware lint and fixes; SQLCheck organizes query/schema antipattern diagnostics. These are author-described capabilities, not verified behavior here.",
+      "adapt_to_project": "Separate suspicious syntax from schema-supported diagnosis, with locations and explicit unknown context.",
+      "synthesized_combination": "A warning card offers a smallest missing-context question before offering a rewrite: e.g. ask about uniqueness instead of categorically flagging DISTINCT.",
+      "data_available": [
+        "Pinned authored cases and existing rule/context evidence",
+        "README rule categories; SQLFluff dialect/template inventory"
+      ],
+      "cheap_first_screen": "Manually map 10 existing diagnostics to syntax-only / context-needed / sufficient-context. Count actionable distinctions against the current message, before implementing a new rule.",
+      "strong_baseline": "Existing project rule messages plus SQLCheck category text.",
+      "limits": "Generic lint wrappers are established; project current message capabilities need inventory. SQLCheck speedup language is not evidence that every flagged occurrence is slow. SQLCheck README schema-design categories are categorized smells; actual catalog/schema inspection was not audited in this pass.",
+      "novelty_status": "Proposed combination / new-to-project opportunity only; global novelty not established."
+    },
+    {
+      "id": "B02",
+      "family": "LLM proposal generation with constrained rule retrieval",
+      "primary_sources": [
+        {
+          "url": "https://arxiv.org/abs/2403.09060",
+          "read_scope": "Author abstract only; GenRewrite NLR2 knowledge transfer and counterexample correction",
+          "snapshot": "web read 2026-11-22; no implementation audit"
+        },
+        {
+          "repo": "curtis-sun/LLM4Rewrite",
+          "sha": "c9c90e5d7867888c3aaba86e4fc9e6d48f53b375",
+          "read_scope": "README only; no implementation audit",
+          "url": "https://github.com/curtis-sun/LLM4Rewrite/blob/c9c90e5d7867888c3aaba86e4fc9e6d48f53b375/README.md",
+          "sha256": "b813816430720b7c91ab0358951690c0a701aed1855a1a367fd636375d2d9984",
+          "license_metadata": "Apache-2.0"
+        }
+      ],
+      "working_mechanism": "GenRewrite describes reusable natural-language rewrite hints and correction. R-Bot retrieves document/code evidence and asks an LLM to select/order existing Calcite rules.",
+      "adapt_to_project": "Use LLM for selecting a small rule portfolio or explaining a candidate; keep project admission checks independent.",
+      "synthesized_combination": "Retrieve a rule together with its known refusal/counterexample contract, then require the model to state a missing premise rather than silently invent it.",
+      "data_available": [
+        "R-Bot README points to structured rule summaries, matching functions, Calcite/TPC-H/DSB folders",
+        "Existing project admitted/refused cases"
+      ],
+      "cheap_first_screen": "Before an API call, manually rank five rule summaries for three development queries and compare with keyword/AST-feature retrieval. Later proposal evaluation must distinguish valid from merely executable.",
+      "strong_baseline": "Deterministic AST-feature rule selection; same verifier without LLM.",
+      "limits": "R-Bot README equivalence is an author claim about rule-based rewrites; not a PG error/demand oracle. GenRewrite unofficial repo was excluded. No LLM calls or dataset reads performed.",
+      "novelty_status": "Proposed combination / new-to-project opportunity only; global novelty not established."
+    },
+    {
+      "id": "B03",
+      "family": "Workload-aware diagnostic prioritization",
+      "primary_sources": [
+        {
+          "url": "https://www.postgresql.org/docs/16/pgstatstatements.html",
+          "read_scope": "View definitions: queryid, calls, execution/planning time; normalization and permissions",
+          "snapshot": "web read 2026-11-22; no implementation audit"
+        },
+        {
+          "url": "https://arxiv.org/abs/2108.03906",
+          "read_scope": "Author abstract only; subgroup discovery, company workload, artifact availability claim",
+          "snapshot": "web read 2026-11-22; no implementation audit"
+        }
+      ],
+      "working_mechanism": "Aggregate normalized execution statistics identify frequently costly statements; subgroup discovery relates combinations of SQL/environment attributes to workload metrics.",
+      "adapt_to_project": "Rank warnings by observable workload burden and cluster correlated conditions without claiming causal speedup.",
+      "synthesized_combination": "Attach two independent ranks: semantic confidence and workload exposure; low confidence/high burden becomes an investigation task rather than an autofix.",
+      "data_available": [
+        "No local production workload authorized or collected",
+        "PG documented export fields; paper claims public workload/code, not downloaded or license-checked"
+      ],
+      "cheap_first_screen": "Design an offline CSV contract and hand-populated 12-row example; check rank changes for high-frequency cheap vs rare expensive statements. This only checks usability/accounting.",
+      "strong_baseline": "calls times mean execution time ranking.",
+      "limits": "queryid is not semantic equivalence; aggregated statistics hide parameter sensitivity and correlations do not establish causes. No local timing evidence is asserted.",
+      "novelty_status": "Proposed combination / new-to-project opportunity only; global novelty not established."
+    },
+    {
+      "id": "B04",
+      "family": "Explainability and educational feedback",
+      "primary_sources": [
+        {
+          "repo": "dalibo/pev2",
+          "sha": "75fce9510dcd3646d0d68f2320f3f49ccc6efb9b",
+          "read_scope": "README only; no implementation audit",
+          "url": "https://github.com/dalibo/pev2/blob/75fce9510dcd3646d0d68f2320f3f49ccc6efb9b/README.md",
+          "sha256": "3339691efa6b76d7a8526c4925cf18f44c281af470840e68b60247073a28e729",
+          "license_metadata": "PostgreSQL"
+        },
+        {
+          "url": "https://arxiv.org/abs/2102.05729",
+          "read_scope": "Author abstract only; repair understandability and student-query benchmark",
+          "snapshot": "web read 2026-11-22; no implementation audit"
+        }
+      ],
+      "working_mechanism": "PEV2 renders PostgreSQL plans locally or embedded. SQLRepair studies learner mistakes and reports understandability evaluation of repairs.",
+      "adapt_to_project": "Explain why a warning is conditional and show a small counterexample alongside a relevant plan node when available.",
+      "synthesized_combination": "A three-view diagnostic links SQL span, semantic counterexample, and optional estimated plan symptom; learner must predict which row changes before seeing a fix.",
+      "data_available": [
+        "Existing small authored counterexamples",
+        "PEV2 component interface and README example; SQLRepair benchmark claimed, not retrieved"
+      ],
+      "cheap_first_screen": "Produce three static diagnostic mockups and compare information supplied with existing text; a future blinded comprehension task is needed for an educational outcome.",
+      "strong_baseline": "Plain warning plus before/after SQL; PEV2 alone.",
+      "limits": "Plan visualization and IDE integration are existing capabilities. No comprehension improvement or user-study result for our combination is established.",
+      "novelty_status": "Proposed combination / new-to-project opportunity only; global novelty not established."
+    },
+    {
+      "id": "B05",
+      "family": "Query intent and semantic repair",
+      "primary_sources": [
+        {
+          "url": "https://www.ricardobrancas.com/files/sqlrepair23.pdf",
+          "read_scope": "Search-extracted author paper passage only: complementary input-output example used for repair; full method not read",
+          "snapshot": "web read 2026-11-22; no implementation audit"
+        },
+        {
+          "url": "https://arxiv.org/abs/2102.05729",
+          "read_scope": "Author abstract only; automated student-query repair",
+          "snapshot": "web read 2026-11-22; no implementation audit"
+        }
+      ],
+      "working_mechanism": "Repair may use user-provided examples to constrain intended output, rather than preserving the original query unconditionally.",
+      "adapt_to_project": "Create an explicit repair mode separate from equivalence-preserving optimization, retaining intent examples as requirements.",
+      "synthesized_combination": "When an antipattern likely reflects a logic error, ask a discriminating example question (NULL, duplicate, unmatched row) that chooses between intended behaviors.",
+      "data_available": [
+        "Authored NULL/duplicate/orphan examples can be repurposed as development prompts",
+        "External student-query benchmark availability is author-stated only"
+      ],
+      "cheap_first_screen": "For three ambiguous development cases write two plausible intents and the smallest example separating them. Reject questions whose answers do not change the repair choice.",
+      "strong_baseline": "Fixed checklist for NULL/duplicate behavior; manually chosen example.",
+      "limits": "An example does not specify all intended behavior; do not report equivalent rewrite when intentionally changing results. This direction needs actual user intent, not retrospective labels.",
+      "novelty_status": "Proposed combination / new-to-project opportunity only; global novelty not established."
+    },
+    {
+      "id": "B06",
+      "family": "Dialect portability diagnostics",
+      "primary_sources": [
+        {
+          "repo": "tobymao/sqlglot",
+          "sha": "089891f2521780e2c5b243005017af9db62f25a6",
+          "read_scope": "README only; no implementation audit",
+          "url": "https://github.com/tobymao/sqlglot/blob/089891f2521780e2c5b243005017af9db62f25a6/README.md",
+          "sha256": "6a2bdcdb9e8188e712b37183f53179cc83aa04ddfb89225318a8f0b7d2e4b10a",
+          "license_metadata": "MIT"
+        }
+      ],
+      "working_mechanism": "SQLGlot exposes AST transpilation, dialect-specific generation and incompatibility reporting; README explicitly says lenient parsing is not validation.",
+      "adapt_to_project": "Add a portability-risk report for dialect-sensitive expressions, types and NULL/error behavior without assuming round-trip correctness.",
+      "synthesized_combination": "Combine a dialect AST diff with a semantic-contract checklist to produce a migration test obligation, not an automatic portability guarantee.",
+      "data_available": [
+        "Existing PG/Calcite semantic mismatch evidence",
+        "SQLGlot README examples and AST-diff/unsupported-error interfaces, implementation not audited"
+      ],
+      "cheap_first_screen": "Manually classify five already inspected expressions as syntax / type / NULL / error / order migration risks; compare to a syntax-only transpilation checklist.",
+      "strong_baseline": "Target engine validation plus established migration checklist.",
+      "limits": "Supporting many dialects does not prove cross-engine equivalence. Actual target runtimes and a versioned contract inventory would be future work.",
+      "novelty_status": "Proposed combination / new-to-project opportunity only; global novelty not established."
+    },
+    {
+      "id": "B07",
+      "family": "Multiquery patterns and recurring root causes",
+      "primary_sources": [
+        {
+          "url": "https://research.ibm.com/publications/queryscope-visualizing-queries-for-repeatable-database-tuning",
+          "read_scope": "IBM author publication abstract; query graphs, similarity and drill-down",
+          "snapshot": "web read 2026-11-22; no implementation audit"
+        },
+        {
+          "url": "https://www.vldb.org/pvldb/vol1/1454209.pdf",
+          "read_scope": "Search-extracted primary paper conclusion only; common-pattern mining and similarity search, no algorithm audit",
+          "snapshot": "web read 2026-11-22; no implementation audit"
+        }
+      ],
+      "working_mechanism": "QueryScope groups structurally related queries and supports exploration of repeated tuning opportunities through graph representations.",
+      "adapt_to_project": "Group repeated warnings by SQL structure and source application so one root-cause repair can address an ORM or query-template generator.",
+      "synthesized_combination": "Cluster by semantic obligation signature as well as syntax: multiple different SQL forms needing the same missing uniqueness/FK premise become one evidence-acquisition task.",
+      "data_available": [
+        "Existing reports and non-heldout authored queries",
+        "Future workload export; prior corpus was not used or reopened for this breadth pass; some heldout cases were already opened after the cycle024 freeze"
+      ],
+      "cheap_first_screen": "On development-only metadata/diagnostics, compare exact normalized-query grouping against obligation-signature grouping; inspect whether merged groups truly share one actionable root cause.",
+      "strong_baseline": "Normalized SQL fingerprints and common AST subtrees.",
+      "limits": "Obligation signatures may merely rename existing features; false merging of different predicates/context is the main failure. No claim that QueryScope lacks semantic grouping beyond the read scope.",
+      "novelty_status": "Proposed combination / new-to-project opportunity only; global novelty not established."
+    },
+    {
+      "id": "B08",
+      "family": "Data-dependent optimization and diagnostic confidence",
+      "primary_sources": [
+        {
+          "url": "https://duckdb.org/2024/11/14/optimizers",
+          "read_scope": "Official author engineering article: statistics propagation, min/max join-filter pushdown and optimizer summary",
+          "snapshot": "web read 2026-11-22; no implementation audit"
+        }
+      ],
+      "working_mechanism": "DuckDB describes deriving scan filters from column statistics and runtime build-side key ranges; optimizer effects vary with data.",
+      "adapt_to_project": "Distinguish catalog guarantees, current-snapshot facts and sampled statistics when explaining suspected redundant work.",
+      "synthesized_combination": "A diagnostic shows a validity tier: always justified by constraints, snapshot-only candidate, or heuristic. Offer an exact violating-row query when a snapshot assumption matters.",
+      "data_available": [
+        "Existing schema/counterexample cases",
+        "No new table data read; official article examples only"
+      ],
+      "cheap_first_screen": "Create a paper decision table for one redundant join and one range filter, with stale/sample/exact facts. Verify that only declared guarantees admit permanent fixes.",
+      "strong_baseline": "Existing engine statistics propagation; exact NOT EXISTS violating-row check for snapshot facts.",
+      "limits": "This is primarily evidence-tier engineering. Statistics are not logical constraints, and snapshot checks need a validity model. Existing DuckDB optimizations are not automatically PG gains.",
+      "novelty_status": "Proposed combination / new-to-project opportunity only; global novelty not established."
+    }
+  ],
+  "suggested_parallel_first_screens": [
+    "B01: context-question diagnostic cards",
+    "B03: workload-exposure versus confidence ranking",
+    "B05: discriminating intent-example questions",
+    "B07: obligation-based recurring root-cause grouping"
+  ],
+  "selection_rationale": "These screens explore different product/research value dimensions with current development evidence; none requires deeper ABS guarding or access to heldout SQL. Avoid selecting by one success story; score coverage, user actionability, unavailable data, baseline separation and implementation cost separately.",
+  "global_novelty": "Not claimed for any family or synthesized combination. Prior art establishes broad mechanisms; narrower novelty checks only after a useful first screen."
+}

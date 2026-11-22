@@ -1,0 +1,48 @@
+{
+  "case_id": "PG-BUG-17540",
+  "classification": "Actual application-reported performance problem; reporter-confirmed workaround and source-accepted narrow planner change. Not a synthetic benchmark or a demonstrated universal fix.",
+  "sources": {
+    "report": "https://www.postgresql.org/message-id/17540-7aa1855ad5ec18b4@postgresql.org",
+    "thread": "https://www.postgresql.org/message-id/flat/17540-7aa1855ad5ec18b4@postgresql.org",
+    "patch": "https://www.postgresql.org/message-id/attachment/154646/v11-0001-Reduce-NullTest-quals-to-constant-TRUE-or-FALSE.patch",
+    "pushed_confirmation": "https://www.postgresql.org/message-id/CAApHDvqB4-oYBc_r_2Z_-ODYu+bQK5d16RUmUpeqOKC219g5gA@mail.gmail.com"
+  },
+  "source_facts": {
+    "report_context": "PostgreSQL 14.4, application using Go pgx; timestamp-indexed table and prepared MIN/MAX query.",
+    "literal_sql": "SELECT MIN(id), MAX(id) from relation_tuple_transaction WHERE timestamp >= $1;",
+    "reported_bad_behavior": "After five executions, generic planning replaced the fast custom plan; reporter states over 6500x slowdown. A different timestamp parameter also produced a slow custom plan.",
+    "accepted_user_action": "Reporter explicitly says database-wide force_custom_plan solved the immediate problem, calling it a workaround.",
+    "discussion_not_unanimous": "Johnston questioned bug classification; Freund identified problematic costing. Rowley connected the case to redundant NOT NULL tests in MIN/MAX planning.",
+    "source_resolution": "The thread evolved into reducing redundant NullTest restrictions; Rowley said it was pushed on 2024-01-23, followed by contributor thanks.",
+    "timing_status": "Author-reported, not rerun. Neither original application measurements nor modern-version speedup independently verified."
+  },
+  "patch_inspection": {
+    "local_path": "corpus/039/pg17540-v11.patch",
+    "bytes": 38868,
+    "sha256": "2ff7fa176a489c5bef3637ba500ec53d5adcfd25d2ba9cccbc15fd06eaef4402",
+    "identity_limit": "Patch mail header 095744f5583ab5446c1cdb75bfd3b40c7ab493d8 is not asserted to be the upstream accepted commit; final commit hash remains UNKNOWN.",
+    "actual_code": "initsplan.c adds restriction truth/falsity checks using NOT NULL column metadata; plancat.c and pathnodes.h carry notnullattnums. This is a narrow predicate simplification, not runtime-adaptive parameter-plan selection.",
+    "actual_tests": "Adds src/test/regress/sql/predicate.sql and expected/predicate.out. Cases contrast nullable/nonnullable columns, IS NULL/IS NOT NULL, OR and outer-join nullability.",
+    "test_closure": "No PREPARE or MIN/MAX occurrence in inspected v11 patch; these tests do not independently certify the original prepared-statement performance trajectory."
+  },
+  "closure_gaps": [
+    "Original linked dbfiddle was not inspected; full original DDL, population and exact fast-case parameter remain unavailable in this local artifact.",
+    "No accepted commit diff was pinned; acceptance is established by explicit official mailing-list pushed confirmation, with pre-push v11 code inspected.",
+    "No proof that database-wide custom planning is the best workload-wide action; additional planning costs and other statements matter.",
+    "Do not repeat the report’s driver/protocol explanation as independently verified pgx behavior.",
+    "No current PostgreSQL reproduction or app-level workload capture."
+  ],
+  "what_existing_manual_work_resolved": "The developer already isolated a prepared-vs-direct execution discrepancy and confirmed an operational workaround. Community analysis already identified a narrow planner issue and supplied regression-tested code. A DBeaver feature must not claim either discovery as new.",
+  "incremental_editor_hypothesis": {
+    "action": "Present the observed execution context alongside a parameter case: prepared/direct mode, execution sequence and plan association. Help the developer reproduce the application path rather than run a misleading direct-literal EXPLAIN and recommend a SQL rewrite.",
+    "required_inputs": [
+      "Reliable association among application SQL, parameter, prepared statement identity/lifetime and observed plan.",
+      "Server and driver versions, planning settings and repeated-execution context.",
+      "Explicit UNKNOWN where the editor cannot observe driver/session behavior."
+    ],
+    "strong_baseline": "Ordinary manual PREPARE/EXECUTE investigation and side-by-side plan inspection, with the same captured values/context and native planning controls.",
+    "observable_falsifier": "If the same-input manual workflow identifies the context mismatch just as reliably with comparable effort, or the plugin lacks execution-context association, the incremental presentation claim fails.",
+    "boundary": "A useful context-display product feature is plausible; research contribution and novelty remain UNKNOWN. No automatic database-wide setting change is justified."
+  },
+  "read_scope": "Report and official replies/thread, then complete 38,868-byte v11 patch obtained and selected code/test sections inspected. No SQL, application, parser, benchmark or server executed."
+}

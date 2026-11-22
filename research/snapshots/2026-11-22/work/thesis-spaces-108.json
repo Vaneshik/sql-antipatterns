@@ -1,0 +1,603 @@
+{
+  "cycle": 108,
+  "title": "Широкая карта вариантов ВКР107–108",
+  "kind": "Exploratory overlapping problem spaces, no selected thesis or automatic topic change",
+  "selected": false,
+  "ranked": false,
+  "cards": [
+    {
+      "id": "S107-INCIDENT-RELIABILITY",
+      "group": "systems",
+      "title": "Диагностика инцидентов и эксплуатационная надёжность",
+      "evidence": "evidence/107-systems-landscape-sol.json",
+      "card": {
+        "id": "S107-INCIDENT-RELIABILITY",
+        "family": "Диагностика инцидентов и эксплуатационная надёжность",
+        "big_problem": "Дежурной команде нужно восстановить сервис по неполным сигналам, согласовать параллельную работу и не ухудшить ситуацию вмешательством.",
+        "primary_anchor": {
+          "url": "https://sre.google/workbook/incident-response/",
+          "read_scope": "Overview/basic principles, строки37–53: восстановление, координация и роли. Практическое руководство; не method/evaluation audit.",
+          "version_boundary": "Официальная страница доступна 2026-11-22; не новый сравнительный эксперимент."
+        },
+        "thesis_possible": "Среда выбора и исполнения диагностических действий: результатом становится безопасный путь восстановления, а не только объяснение инцидента.",
+        "strong_ready_alternative": "Полный SRE workflow: подготовленные runbooks, on-call специалисты, распределённые роли и штатные логи/метрики/трейсы. Baseline получает те же сигналы, доступы, допустимые действия и бюджет.",
+        "authored_idea": "Комбинировать различающую силу проверки с обратимостью вмешательства: выбирать действия, разделяющие объяснения и сохраняющие пути восстановления; перестраивать план по новым сигналам. Это гипотеза комбинации известных приёмов.",
+        "principle_of_evaluation": "Независимо заданные сценарии отказов: время до восстановления, вредные вмешательства, полный труд участников. Успешный restart не доказывает причину. Если готовый workflow не хуже — reuse.",
+        "distance": "Самостоятельная systems/devtools ВКР; текущий RelNode/preview не предоставляет наблюдаемость сервиса.",
+        "known_overlap105": [
+          "THESIS-DB-TEST-TRIAGE и stateful investigation: известная соседняя диагностика; здесь эксплуатационное восстановление."
+        ]
+      },
+      "introduced_in_overview_cycle": 107
+    },
+    {
+      "id": "S107-DISTRIBUTED-CONSISTENCY-RECOVERY",
+      "group": "systems",
+      "title": "Распределённые системы: согласованность, сбои и восстановление",
+      "evidence": "evidence/107-systems-landscape-sol.json",
+      "card": {
+        "id": "S107-DISTRIBUTED-CONSISTENCY-RECOVERY",
+        "family": "Распределённые системы: согласованность, сбои и восстановление",
+        "big_problem": "Разработчику нужно выбрать гарантии нескольких реплик и понять допустимые последствия отказов сети/узлов и последующего восстановления.",
+        "primary_anchor": {
+          "url": "https://jepsen.io/",
+          "read_scope": "Overview, строки4–9: safety testing и проверка заявленных гарантий; без отдельных reports/checker internals.",
+          "version_boundary": "Официальная overview доступна 2026-11-22; library release/runtime не проверялись."
+        },
+        "thesis_possible": "Из прикладных инвариантов получить сценарии отказов и сравнить конфигурации: итог — проверяемый выбор гарантий и набор recovery tests.",
+        "strong_ready_alternative": "Готовые Jepsen workloads/checkers и специалист с теми же инвариантами, условиями и бюджетом. Поддержка любого recovery oracle в обзорной странице не установлена.",
+        "authored_idea": "Один прикладной сценарий порождает как историю операций, так и проверки восстановленного состояния; связывать выбор гарантий с сохранением именно этих инвариантов. Генерация/checkers могут оставаться готовыми.",
+        "principle_of_evaluation": "Независимые инварианты и допустимые отказы: нарушения, ошибочно отвергнутые легальные истории, доступность/потеря данных, полная стоимость. Конечные тесты не доказывают все истории. Если готовый workload достаточен — reuse.",
+        "distance": "Существенная смена темы на distributed systems: SQL-анализатор не моделирует реплики, сеть или recovery.",
+        "known_overlap105": [
+          "HISTORY-CONTRACT и прежние distributed guarantees: возвращение крупного направления, не открытие новой consistency method."
+        ]
+      },
+      "introduced_in_overview_cycle": 107
+    },
+    {
+      "id": "S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+      "group": "systems",
+      "title": "Производительность и управление вычислительными ресурсами",
+      "evidence": "evidence/107-systems-landscape-sol.json",
+      "card": {
+        "id": "S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+        "family": "Производительность и управление вычислительными ресурсами",
+        "big_problem": "Платформенной команде нужно делить ограниченные CPU/память между нагрузками, удерживая задержку и стоимость в заданных границах.",
+        "primary_anchor": {
+          "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+          "read_scope": "Requests/limits, строки934–945 и1082–1092: размещение, throttling/OOM. Без autoscaler audit.",
+          "version_boundary": "Прочитано 2026-11-22, сайт отображал v1.37; beta Pod-level детали не используются, runtime не проверялся."
+        },
+        "thesis_possible": "Контроллер/советник распределения ресурсов: применимые профили выделения под меняющуюся нагрузку и исследование компромисса стоимость—SLO—устойчивость.",
+        "strong_ready_alternative": "Настроенные Kubernetes requests/limits/scheduler, телеметрия и эксперт. Полные autoscaler workflows нужно включить при будущем сравнении; здесь их возможности не аудировались.",
+        "authored_idea": "Сочетать профиль фаз workload с приоритетами и допустимой деградацией: менять распределение ресурсов между стадиями, возвращая проверяемую конфигурацию. Сравнивать с готовым адаптивным управлением, не плохим статическим лимитом.",
+        "principle_of_evaluation": "Новые профили нагрузки: latency/throughput, нарушения SLO, OOM/отказы и стоимость, включая профилирование/перенастройку. Экономия за счёт нарушения SLO не успех; native равен/лучше — reuse.",
+        "distance": "Самостоятельная performance/systems ВКР; БД возможна как workload, менять SQL необязательно.",
+        "known_overlap105": [
+          "BREADTH-BUDGET и FLAML известны; здесь фактическое распределение ресурсов, не объяснение cap/refusal."
+        ]
+      },
+      "introduced_in_overview_cycle": 107
+    },
+    {
+      "id": "S107-TESTING-FUZZING",
+      "group": "systems",
+      "title": "Автоматизированное тестирование и поиск программных дефектов",
+      "evidence": "evidence/107-systems-landscape-sol.json",
+      "card": {
+        "id": "S107-TESTING-FUZZING",
+        "family": "Автоматизированное тестирование и поиск программных дефектов",
+        "big_problem": "Разработчикам нужно находить редкие ошибки взаимодействия компонентов/конкурентных событий и получать повторяемый failing test до выпуска.",
+        "primary_anchor": {
+          "url": "https://www.microsoft.com/en-us/research/project/coyote/",
+          "read_scope": "Project overview, строки1–8: systematic testing/replay async .NET bugs. Без алгоритма/benchmark audit.",
+          "version_boundary": "Официальная страница доступна 2026-11-22; release и эксплуатационные заявления независимо не проверялись."
+        },
+        "thesis_possible": "Stateful/concurrency testing или fuzzing-среда: от операций и инвариантов к обнаруженным дефектам, сокращённым failing sequences и regression tests.",
+        "strong_ready_alternative": "Coyote с полными tests/invariants в поддержанном .NET домене; подходящий stateful fuzzer в другом стеке. Те же seeds, контракты, reset, бюджет и экспертная настройка обязательны.",
+        "authored_idea": "Совместить корректные последовательности протокола с варьированием конкурентных расписаний и сокращением найденного провала. Возможен адаптер/новый класс систем или эмпирическое сравнение, без объявления нового search algorithm.",
+        "principle_of_evaluation": "Независимые дефекты и легальные контроли: подтверждённые ошибки, затраты до обнаружения, ложные сигналы, воспроизводимость, размер провала. Учитывать setup/reset/reduction; coverage не correctness. Готовый метод достаточен — reuse.",
+        "distance": "Самостоятельная testing ВКР либо тестовый слой плагина; не ограничена SQL-семантикой.",
+        "known_overlap105": [
+          "THESIS-DB-TEST-TRIAGE: поиск дефекта отличается от диагностики падающего теста; SANITIZED-REPRO: replay/reduction общие, приватность здесь не цель."
+        ]
+      },
+      "introduced_in_overview_cycle": 107
+    },
+    {
+      "id": "S107-AI-REVIEW",
+      "group": "AI-human",
+      "title": "AI-assisted code review / verification",
+      "evidence": "evidence/107-ai-human-landscape-sol.json",
+      "card": {
+        "id": "S107-AI-REVIEW",
+        "space": "AI-assisted code review / verification",
+        "actor_problem": "Разработчик и reviewer должны найти существенные ошибки изменения и довести patch до проверяемого решения, не принять правдоподобный AI-комментарий за доказательство.",
+        "potential_thesis_result": "Помощник review, который превращает конкретную претензию к diff в проверяемый тест/контрпример и возвращает исправленный patch с результатами проверок. Это вариант полноценной software-engineering ВКР.",
+        "primary": {
+          "url": "https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-code-review",
+          "date": "Moving official docs read2026-11-22; release not pinned.",
+          "read_scope": "Introduction/Using review/re-review/custom instructions, lines83–164.",
+          "actual_ready": "Copilot reviews PRs, proposes applicable changes, supports re-review and repository instructions; cloud agent can implement feedback. Documentation, not independent efficacy study."
+        },
+        "strongest_whole_workflow": "Copilot review + configured repository instructions + cloud agent/human patch + existing CI/tests and expert review, with identical context/tools.",
+        "authored_combination": "Связать review finding с воспроизводимой проверкой и её областью действия; использовать готовый агент и CI. Не новый verifier; native workflow может уже полностью покрывать.",
+        "evaluation_principle": "На независимо заданных review-задачах сравнить корректно найденные/исправленные дефекты, ложные претензии и полный труд/стоимость; tests passing ≠ вся семантика верна.",
+        "overlap105": "Consumer migration/Coccinelle and source review adjacent; changes task from migrating API to assessing arbitrary proposed change.",
+        "sql_distance": "Можно начать с SQL review, но общий репозиторный reviewer — substantial reframe."
+      },
+      "introduced_in_overview_cycle": 107
+    },
+    {
+      "id": "S107-AGENT-ORCHESTRATION",
+      "group": "AI-human",
+      "title": "Autonomous agents / research and tool orchestration",
+      "evidence": "evidence/107-ai-human-landscape-sol.json",
+      "card": {
+        "id": "S107-AGENT-ORCHESTRATION",
+        "space": "Autonomous agents / research and tool orchestration",
+        "actor_problem": "Исследователь или инженер поручает многошаговую работу с инструментами; после сбоя или запроса человеку нужно получить завершённый проверяемый результат, а не только сообщение done.",
+        "potential_thesis_result": "Исполняемый research/engineering assistant для ограниченного класса задач: получение источников/расчётов, возврат воспроизводимого результата, восстановление прерванной работы.",
+        "primary": {
+          "url": "https://docs.langchain.com/oss/python/langgraph/overview",
+          "date": "Moving official docs read2026-11-22.",
+          "read_scope": "Overview/capabilities/integrations, lines75–149.",
+          "actual_ready": "LangGraph combines deterministic/model-driven steps with shared state, persistence, interrupts and resume; LangSmith provides tracing/evaluation. Framework does not prescribe prompts or architecture."
+        },
+        "strongest_whole_workflow": "Native LangGraph + appropriate agent harness, checkpointing, tool integrations, tracing, task-specific checks and expert configuration. Framework alone is not a finished domain assistant.",
+        "authored_combination": "Собрать целевой assistant, который при прерывании восстанавливает нужные вычисления и выдаёт рабочий результат; авторский вклад может быть инженерным и эмпирическим, без заявления новой orchestration architecture.",
+        "evaluation_principle": "Независимые bounded tasks с известным требуемым артефактом; успешное завершение, ошибки инструментов/результата и все вызовы/настройка/вмешательства. Сравнить тот же native stack с экспертным workflow.",
+        "overlap105": "Прямой REVISIT responsibility transfer и human wait; более широкая постановка, не новый механизм resume.",
+        "sql_distance": "Standalone agent system; SQL plugin optional tool, substantial reframe."
+      },
+      "introduced_in_overview_cycle": 107
+    },
+    {
+      "id": "S107-LEARNING",
+      "group": "AI-human",
+      "title": "Learning / developer understanding",
+      "evidence": "evidence/107-ai-human-landscape-sol.json",
+      "card": {
+        "id": "S107-LEARNING",
+        "space": "Learning / developer understanding",
+        "actor_problem": "Новичок должен научиться предсказывать выполнение и самостоятельно исправлять программу, а не просто получить готовый ответ или красивую трассу.",
+        "potential_thesis_result": "Учебный интерактивный тренажёр: прогноз состояния → выполнение/разбор → самостоятельная правка → перенос навыка на другую задачу.",
+        "primary": {
+          "url": "https://pythontutor.com/",
+          "date": "Current official homepage read2026-11-22; tool since2010, not a new2026 method.",
+          "read_scope": "Learn Programming Visually/Students/Teachers/Programmers, lines25–69.",
+          "actual_ready": "Python Tutor supports writing code and stepping through variables, objects and stack frames; official teaching suggestions include asking students to predict each step. Homepage usage/testimonials are not causal learning evidence."
+        },
+        "strongest_whole_workflow": "Python Tutor + teacher-designed prediction exercises, feedback and new transfer tasks; same examples, hints and teaching time.",
+        "authored_combination": "Добавить adaptive exercise sequencing и объяснение типичных mental-model ошибок как проверяемую комбинацию; не claim нового visualizer или сам факт predict-then-see.",
+        "evaluation_principle": "Предварительно заданные conceptual/transfer questions, самостоятельное исправление и отсроченное удержание навыка; correctness during tool use отдельно от понимания без подсказки.",
+        "overlap105": "Accessible understanding/legacy comprehension adjacent, но outcome здесь обучение и transfer;106Projection Boxes development assistance не доказательство learning gain.",
+        "sql_distance": "SQL learning возможен, но поддержка SQL Python Tutor не установлена; general programming education — substantial reframe."
+      },
+      "introduced_in_overview_cycle": 107
+    },
+    {
+      "id": "S107-COLLABORATION",
+      "group": "AI-human",
+      "title": "Collaborative software / knowledge work",
+      "evidence": "evidence/107-ai-human-landscape-sol.json",
+      "card": {
+        "id": "S107-COLLABORATION",
+        "space": "Collaborative software / knowledge work",
+        "actor_problem": "Два аналитика должны совместно изменить исследовательский notebook и получить согласованный воспроизводимый результат, сохранив вклад и не смешав исполненные/неисполненные изменения.",
+        "potential_thesis_result": "Рабочее пространство совместного аналитического authoring и review с поддержкой завершённого изменения notebook и независимой проверкой вывода.",
+        "primary": {
+          "url": "https://jupyterlab-realtime-collaboration.readthedocs.io/en/latest/",
+          "date": "Moving official docs read2026-11-22; page identifies documentation0.3.0 and JupyterLab v4 capability.",
+          "read_scope": "Whole short page, lines3–43.",
+          "actual_ready": "jupyter_collaboration uses Yjs for shared document editing; users share an environment and can execute cells; autosave and explicit handling of outside changes. Different editor models need not synchronize. Shared access is not role separation."
+        },
+        "strongest_whole_workflow": "JupyterLab RTC + native execution/save + Git/nbdime review + same task assumptions and expert coordination; all setup/review costs included.",
+        "authored_combination": "Собрать совместную работу и substantive analytical review вокруг готового notebook; возможен empirical вклад о завершении совместной задачи. Не новый merge, provenance graph или generic handoff ledger.",
+        "evaluation_principle": "Две стороны выполняют независимо сформулированное изменение и объясняют полученный вывод; оценивать корректность артефакта, потерянные/несогласованные правки и весь труд. Synchronized source ≠ correct executed result ≠ agreement in meaning.",
+        "overlap105": "Прямой REVISIT C88-COLLABORATIVE-NOTEBOOK-CHANGE и research continuation; native coverage усиливает reuse option.",
+        "sql_distance": "Collaborative analytics standalone/research workflow; существующий single-query diff — небольшой reusable asset, не готовая платформа."
+      },
+      "introduced_in_overview_cycle": 107
+    },
+    {
+      "id": "S107-DATA-1",
+      "group": "data-science",
+      "title": "PRIVACY-SECURITY-DATA-RELEASE",
+      "evidence": "evidence/107-data-science-landscape-sol.json",
+      "card": {
+        "space": "PRIVACY-SECURITY-DATA-RELEASE",
+        "title": "Управляемая передача данных и сохранение полезности",
+        "actor_problem": "Разработчик/владелец данных должен передать другому человеку пригодный материал для разработки, проверки или исследования, соблюдая ограничения раскрытия. Privacy, разрешение передачи и полезность для задачи — разные требования.",
+        "thesis_artifact_or_study": "Рабочий процесс подготовки разрешённого набора данных и независимой проверки, какие заявленные задачи на нём ещё выполняются; либо эмпирическое исследование компромиссов разных способов подготовки. Это самостоятельная data-release задача, не SQLsmell.",
+        "one_primary_anchor": {
+          "url": "https://postgresql-anonymizer.readthedocs.io/en/stable/anonymous_dumps/",
+          "already_read": "064lines8–49,52–103,104–136; reused moving official docs, no fresh version/install claim.",
+          "verified_process": "Правила маскирования и выделенная роль применяются к экспортируемому dump; документированы ограничения и отличие pseudonymization от anonymization."
+        },
+        "strong_ready_competitor": "Native PostgreSQLAnonymizer/export или project-owned synthetic seeds плюс ordinary regression/analysis tests и ответственный dataowner. Та же policy и taskoracle, не слабый unmasked dump.",
+        "authored_combination_hypothesis": "Связать существующую подготовку данных с явно заданным набором допустимых потребительских задач: выпускать не универсально safe/usefuldata, а результат проверки конкретной заявленной пригодности. Может оказаться обычной integration/reuse.",
+        "verification_principle": "Раздельно оценивать выполнение утверждённой releasepolicy и сохранение заранее заданных задач; считать всю подготовку/проверку. Если nativeworkflow с теми же tests не хуже, отдельный механизм не нужен. Privacyproof не следует из taskagreement.",
+        "sql_connection_overlap105": "Adjacent/standalone: SQL может выражать задачи потребителя, но releasepolicy и data transformations выходят за текущий plugin. Известные053/064/065/103private-repro возвращены на карту;105policychecking — соседний, но иной результат."
+      },
+      "introduced_in_overview_cycle": 107
+    },
+    {
+      "id": "S107-DATA-2",
+      "group": "data-science",
+      "title": "DATA-DISCOVERY-INTEGRATION-QUALITY",
+      "evidence": "evidence/107-data-science-landscape-sol.json",
+      "card": {
+        "space": "DATA-DISCOVERY-INTEGRATION-QUALITY",
+        "title": "От поиска подходящих данных к пригодному набору для анализа",
+        "actor_problem": "Аналитику нужно найти релевантные источники и решить, как собрать из них данные для вопроса; похожие названия, релевантность и физическая совместимость не гарантируют общий смысл и правильную единицу анализа.",
+        "thesis_artifact_or_study": "Интерактивная среда формирования аналитического dataset: поиск→явное сопоставление полей/единиц→редактируемая preparationrecipe; либо сравнительное исследование этих целых workflows. Это dataauthoring, не только предупреждения в запросе.",
+        "one_primary_anchor": {
+          "url": "https://www.openproceedings.org/2025/conf/edbt/paper-108.pdf",
+          "already_read": "094Thetis §5.1/5.2/Algorithm1/5.3/§6/7.1; EDBT2025, historical read retained.",
+          "verified_process": "По entitytuples и KG/embedding representation система ранжирует таблицы с явным соответствием примеров разным колонкам. Это реальный retrieval, не доказанный join/meaning matcher."
+        },
+        "strong_ready_competitor": "Native Thetis/tablecatalogsearch плюс expert data preparation в SQL/ETL и те же mappings/tests; не один keywordsearch без данных.",
+        "authored_combination_hypothesis": "Сделать выбранное соответствие при поиске редактируемым входом в preparationrecipe, сохраняя различие entity и event. Возможный вклад — связная authoringoperation/эмпирика ошибок и затрат; retrieval и constrained synthesis уже известны.",
+        "verification_principle": "Независимо заданные find-and-build задачи с ожидаемыми источниками/relations/аналитическими outcomes. Проверять завершённый dataset и полный effort, а не только rankingproxy. Nativeworkflow может целиком покрыть.",
+        "sql_connection_overlap105": "Средняя–большая дистанция: SQL/schema/plans помогают, но данные/KG/correspondence/units нужны дополнительно.105Thetis,entity-event,fieldidentity и semanticmigration пересекаются; это известное широкое пространство, не новые семьи."
+      },
+      "introduced_in_overview_cycle": 107
+    },
+    {
+      "id": "S107-DATA-3",
+      "group": "data-science",
+      "title": "SCIENTIFIC-EVIDENCE-SYNTHESIS-REPRODUCIBILITY",
+      "evidence": "evidence/107-data-science-landscape-sol.json",
+      "card": {
+        "space": "SCIENTIFIC-EVIDENCE-SYNTHESIS-REPRODUCIBILITY",
+        "title": "Подготовка проверяемого исследовательского вывода",
+        "actor_problem": "Исследователь должен собрать подходящую литературу, отделить поддержку утверждения от простого цитирования и дать другому человеку возможность проверить использованные материалы/вычисления. Это несколько связанных задач, не автоматически единый truthscore.",
+        "thesis_artifact_or_study": "Инструмент формирования ограниченного evidence-backed researchresult либо исследование качества исследовательских workflows: inclusiondecisions, точные claimpassages и воспроизводимый вычислительный результат хранят разные основания. Не обещать автоматическую истинность науки.",
+        "one_primary_anchor": {
+          "url": "https://asreview.readthedocs.io/en/stable/lab/about.html",
+          "already_read": "079SCREEN41–89,114–149; prior page version ambiguity3.0.8/banner2.0 retained, no installed claim.",
+          "verified_process": "ASReviewLAB ранжирует records по humanlabels, повторяет review/train цикл и сохраняет/exportproject; есть validation/simulation workflows."
+        },
+        "strong_ready_competitor": "ASReview с полноценным screeningprotocol плюс исследовательская worksheet и обычные reproducibility tools. Одинаковые texts/criteria/labels/computeoutputs; готовые инструменты могут быть достаточны.",
+        "authored_combination_hypothesis": "При изменении исследовательского вопроса пересобрать конкретный researchdeliverable: какие inclusiondecisions и выводы нужно заново проверить, а какие computations можно переиспользовать. Это authored operation, не established sourcefeaturegap или новый activelearner.",
+        "verification_principle": "Заранее заданные изменения scope и independent inclusion/claim judgments; отдельно воспроизводимость execution и обоснованность вывода. Измерять правильность completedrevision и полный труд, не число найденных papers.",
+        "sql_connection_overlap105": "Standalone researchtool; SQL необязателен, полезны дисциплина sourceanchors/diff/evidence.079tools — прежде всего reuse текущего researchprocess;098Boba/099ReproZip/105science соседствуют, не объявлены новыми только по бренду."
+      },
+      "introduced_in_overview_cycle": 107
+    },
+    {
+      "id": "S107-DATA-4",
+      "group": "data-science",
+      "title": "INTERACTIVE-PROGRAMMING-ACCESSIBILITY",
+      "evidence": "evidence/107-data-science-landscape-sol.json",
+      "card": {
+        "space": "INTERACTIVE-PROGRAMMING-ACCESSIBILITY",
+        "title": "Самостоятельное создание вычислительных представлений без требования заранее написать программу",
+        "actor_problem": "Человек хочет выразить нужное преобразование/представление и менять его по результатам; иногда стандартный визуальный интерфейс недоступен. Демонстрация, явные требования и доступный способ взаимодействия — разные входы.",
+        "thesis_artifact_or_study": "Редактируемый authoringworkbench для подготовки/представления данных либо HCIисследование самостоятельного завершения задач. Возможны standalone PBEилиaccessibility ВКР, а не обязательная SQLassistantпанель.",
+        "one_primary_anchor": {
+          "url": "https://vis.csail.mit.edu/pubs/umwelt.pdf",
+          "already_read": "102Umwelt CHI2024 DOI10.1145/3613904.3641996;§3,5.3.2,6,7,8 actual scopedread.",
+          "verified_process": "Accessible structurededitor создаёт coequaltext/audio/visual representations поверх общей data representation и связывает selection sharedpredicate. Paper содержит наблюдавшееся exploratoryauthoring, не universal accessibility guarantee."
+        },
+        "strong_ready_competitor": "Native Umwelt/accessibletable/script; для examplepreparation — существующий constrainedPBE с теми же examples/specs. Не сравнивать с недоступной картинкой или лишённым ограничений synthesizer.",
+        "authored_combination_hypothesis": "Дать пользователю законченный цикл: показать пример или явно задать требование→получить редактируемую specification/recipe→самому исследовать и изменить результат доступным способом. Constrained synthesis и multimodal interaction известны; полезность связки и подходящие задачи требуют исследования.",
+        "verification_principle": "Независимо заданные transformation/exploration задачи, correctness и самостоятельное завершение без помощи, плюс fullsetup/training/editcost. Согласие с примером не универсальный intentproof; satisfaction не taskaccuracy. Native fully sufficient на supporteddata/spec — законный отрицательный результат.",
+        "sql_connection_overlap105": "Большая/standalone дистанция; existingSQL/plans optionalassets, resultdata/explicitrequirements/AT/preferences дополнительно.084Foofah/086Morpheus/095navigation/102Umwelt/105learningaccessibility — явные overlaps, не четыре заново открытых метода."
+      },
+      "introduced_in_overview_cycle": 107
+    },
+    {
+      "id": "L108-COMPILERS-LANGUAGES-DSL",
+      "group": "language-storage",
+      "title": "Компиляторы, языковые инструменты и предметные языки",
+      "evidence": "evidence/108-language-storage-sol.json",
+      "card": {
+        "id": "L108-COMPILERS-LANGUAGES-DSL",
+        "family": "Компиляторы, языковые инструменты и предметные языки",
+        "large_problem": "Разработчикам предметной области трудно поддерживать один смысл вычисления в нескольких ручных реализациях и на разных целевых платформах.",
+        "primary_anchor": {
+          "url": "https://mlir.llvm.org/",
+          "read_scope": "Overview, строки18–20,37–53: расширяемая compiler infrastructure, DSL, несколько уровней представления, lowering и инфраструктура проверок. Только обзор.",
+          "source_boundary": "Официальная страница просмотрена 2026-11-22; release/runtime не проверялись. Source описывает framework, а не готовый язык для любой области."
+        },
+        "possible_thesis": "Спроектировать небольшой DSL и работающий компилятор/языковой инструмент для выбранной области: например, описания конвейеров обработки сигналов с несколькими backend. Результат — язык, диагностика и исполняемый код; возможна эмпирическая оценка удобства сопровождения.",
+        "strong_ready_workflow": "MLIR как готовая основа плюс полноценный frontend/backend и tests; для пользовательской задачи — существующий библиотечный API или ручная реализация специалистом. Сравнение получает одинаковые операции, семантику, targets и бюджет разработки.",
+        "authored_combination": "Из одного явного описания предметных операторов получать и lowering, и семантические regression tests для backend. Проверяемая гипотеза — меньше рассогласований при добавлении оператора/target, а не новый принцип построения компиляторов.",
+        "principle_of_evaluation": "Независимые спецификации программ и изменений: корректность сгенерированных результатов, поддержанные операции, труд добавления конструкции/backend и стоимость сопровождения. Скорость кода оценивать отдельно от качества диагностики. Если готовый API/MLIR workflow решает всё не хуже — reuse или обычная инженерная ВКР.",
+        "sql_distance_and_overlap": "Может быть самостоятельной ВКР. SQL/Calcite дают знакомые AST/IR/passes, но текущий анализатор не является готовым frontend для другого DSL.105 testing/consumer contracts и107 testing пересекаются по проверкам; языковой артефакт — иной результат, не новый SQL rule."
+      },
+      "introduced_in_overview_cycle": 108
+    },
+    {
+      "id": "L108-STORAGE-INDEX-LAYOUT",
+      "group": "language-storage",
+      "title": "Хранение данных, индексы и физическая организация",
+      "evidence": "evidence/108-language-storage-sol.json",
+      "card": {
+        "id": "L108-STORAGE-INDEX-LAYOUT",
+        "family": "Хранение данных, индексы и физическая организация",
+        "large_problem": "Разработчику хранилища нужно обслуживать чтения и обновления при ограниченной памяти/диске, выбирая компромисс между задержкой, объёмом данных и фоновым обслуживанием.",
+        "primary_anchor": {
+          "url": "https://rocksdb.org/",
+          "read_scope": "Overview/features, строки18–48: встраиваемое persistent key-value storage, log-structured engine, разные workloads, базовые операции и compaction filters. Без внутреннего алгоритма/benchmark.",
+          "source_boundary": "Официальная страница просмотрена 2026-11-22; copyright2022 не трактуется как версия релиза. Версия движка и полнота конкретных index/layout возможностей не проверялись."
+        },
+        "possible_thesis": "Построить и сравнить слой физической организации данных: представление ключей/записей, дополнительные access paths либо политику размещения горячих и холодных данных. Результат — работающий storage component и измеренный компромисс на разных нагрузках.",
+        "strong_ready_workflow": "Полный RocksDB с доступными штатными настройками, средствами измерения и экспертным подбором организации данных. Не сравнивать только с произвольными default settings; иной готовый storage engine также допустим, если покрывает ту же задачу.",
+        "authored_combination": "Совместно выбирать разбиение данных по классам доступа и физическую организацию под явный бюджет памяти/диска; проверять стоимость перехода при смене нагрузки. Это возможная адаптация известных подходов, не утверждение нового index или compaction algorithm.",
+        "principle_of_evaluation": "На независимо заданных access traces и новых фазах нагрузки сравнить throughput, tail latency, занятый объём и стоимость записей/обслуживания; учесть построение индексов и миграцию. Проверка сохранности данных отдельна от performance. Если экспертно настроенный движок даёт тот же компромисс — reuse/эмпирическое сравнение.",
+        "sql_distance_and_overlap": "Standalone storage/systems ВКР; можно работать вообще без SQL. Текущий RelNode не содержит фактической физической нагрузки/стоимости.107 resource management пересекается по бюджету, но здесь меняется организация данных, а не только доля CPU/памяти;105 field identity/meaning — другой вопрос."
+      },
+      "introduced_in_overview_cycle": 108
+    },
+    {
+      "id": "L108-STREAM-INCREMENTAL",
+      "group": "language-storage",
+      "title": "Потоковая обработка и инкрементальные вычисления",
+      "evidence": "evidence/108-language-storage-sol.json",
+      "card": {
+        "id": "L108-STREAM-INCREMENTAL",
+        "family": "Потоковая обработка и инкрементальные вычисления",
+        "large_problem": "Команде продукта нужно непрерывно обновлять полезный результат по событиям, которые приходят с задержкой, исправляются или требуют состояния; полный пересчёт бывает слишком дорогим.",
+        "primary_anchor": {
+          "url": "https://flink.apache.org/what-is-flink/flink-applications/",
+          "read_scope": "Applications overview, строки42–70: bounded/unbounded streams, state primitives/backends, recovery, event-time versus processing-time. Только базовая постановка.",
+          "source_boundary": "Официальная страница просмотрена 2026-11-22; меню показывало Flink2.3 stable, но release-specific API/runtime не исследовались. Заявление о consistency application state не переносится автоматически на произвольные внешние effects/sinks."
+        },
+        "possible_thesis": "Построить stateful потоковое приложение либо механизм инкрементального обновления результатов: например, поддерживать пересчитываемые показатели при опоздавших событиях. Итог — исполняемый pipeline с ясным поведением обновлений и измеренными затратами.",
+        "strong_ready_workflow": "Полный Flink pipeline со штатными state/time/recovery средствами, корректными источниками/выходами и экспертной настройкой. В сравнение включить пересчёт и готовые incremental operators с теми же входами, политикой времени и требованиями результата.",
+        "authored_combination": "Связать инкрементальное поддержание результата с явной политикой пересмотра: какие поздние события обновляют опубликованный результат, когда нужен backfill и как получить его автоматически. Результат — реально обновлённый pipeline/output, а не только объяснение watermark. Механизм может целиком оказаться готовым.",
+        "principle_of_evaluation": "На фиксированных потоках с независимой спецификацией времени/исправлений сопоставить результат с эталонным конечным пересчётом; отдельно измерить свежесть, state size, цену обновлений/backfill и поведение после отказа. Совпадение результата не доказывает лучшую задержку. Native workflow достаточен — reuse.",
+        "sql_distance_and_overlap": "Самостоятельная streaming ВКР или соседнее SQL-направление при реальном backend. Текущий single-query analyzer не исполняет поток и не знает политику публикации.105 REPORT-INPUT-READINESS/partial results — известные соседние задачи; здесь исход — работающий обновляемый результат.107 recovery общий технический слой, не новая family по одному checkpoint."
+      },
+      "introduced_in_overview_cycle": 108
+    },
+    {
+      "id": "S108-NETWORK",
+      "group": "network-security",
+      "title": "Разбор сетевого взаимодействия и ошибок протокола",
+      "evidence": "evidence/108-network-security-sol.json",
+      "card": {
+        "id": "S108-NETWORK",
+        "title": "Разбор сетевого взаимодействия и ошибок протокола",
+        "user_problem": "Разработчик сетевого приложения или администратор должен понять, где нарушился обмен, и подготовить проверяемое объяснение с нужным фрагментом сетевой записи.",
+        "thesis_result": "Самостоятельный инструмент разбора сетевых сеансов: из записи пакетов получить последовательность взаимодействия, выделить подозрительный участок и подготовить материал для исправления или проверки реализации протокола.",
+        "primary": {
+          "url": "https://www.wireshark.org/docs/wsug_html_chunked/ChapterIntroduction.html",
+          "read_scope": "Introduction sections1.1–1.1.8, lines46–105; moving documentation, release not pinned.",
+          "ready_process": "Wireshark открывает/сохраняет записи, разбирает протоколы, фильтрует и ищет пакеты, строит статистику. Официальные задачи включают troubleshooting, QA и отладку протоколов. Это анализатор, не система обнаружения вторжений."
+        },
+        "strongest_ready_whole_workflow": "Wireshark + опытный специалист + та же запись, описание топологии и известные требования протокола; фильтры, статистика, экспорт выбранных пакетов и ручной отчёт.",
+        "authored_combination_hypothesis": "Соединить разбор сеанса и подготовку объяснения для конкретного класса прикладных протоколов. Проверить, помогает ли такой рабочий процесс быстрее подготовить обоснованный отчёт. Не заявлять новый packet analyzer или автоматическое установление причины.",
+        "verification_principle": "Независимо подготовленные сетевые задачи с известными событиями: точность объяснения, достаточность выбранного фрагмента и весь труд. Наблюдаемая задержка или повтор пакета сами по себе не доказывают причину сбоя.",
+        "native_fully_sufficient": "Специалист уже находит нужный обмен стандартными средствами Wireshark и готовит понятный отчёт; тогда итог — интеграция или reuse, не новый метод.",
+        "distance_overlap": "Большой переход от SQL к сетевым инструментам. Пересечение105 с расследованием/ожиданием только на уровне работы специалиста; результат здесь — сетевой сеанс и протокольное объяснение, не DB-wait.107AI не обязателен."
+      },
+      "introduced_in_overview_cycle": 108
+    },
+    {
+      "id": "S108-APPLICATION-SECURITY",
+      "group": "network-security",
+      "title": "Проверка и исправление уязвимостей веб-приложения",
+      "evidence": "evidence/108-network-security-sol.json",
+      "card": {
+        "id": "S108-APPLICATION-SECURITY",
+        "title": "Проверка и исправление уязвимостей веб-приложения",
+        "user_problem": "Разработчику или тестировщику нужно отличить потенциальное предупреждение от воспроизводимой проблемы приложения, исправить её и повторно проверить результат.",
+        "thesis_result": "Рабочее место проверки безопасности приложения: воспроизводимый запрос/ответ, связь с исправлением и повторная проверка, а не только список предупреждений.",
+        "primary": {
+          "url": "https://www.zaproxy.org/getting-started/",
+          "read_scope": "Overview/process/introduction and interpreting/manual exploration, lines4–48,90–135; moving official guide.",
+          "ready_process": "ZAP предоставляет прокси, ручное исследование, обход приложения, пассивные/активные проверки и просмотр предупреждений с запросами/ответами. Руководство отдельно отмечает ограничения автоматического обхода и необходимость настройки аутентификации. Полный процесс включает исследование, проверку и отчёт."
+        },
+        "strongest_ready_whole_workflow": "ZAP + специалист + разрешённое тестовое приложение, учётные записи и требования доступа; ручная проверка предупреждений, обычная разработка исправления, регрессионные тесты и повторное тестирование. Сканер сам по себе не весь workflow исправления.",
+        "authored_combination_hypothesis": "Объединить существующий анализ запросов с подготовкой воспроизводимого теста для разработчика и проверкой исправления. Возможный вклад инженерный/эмпирический; не заявлять новый поиск уязвимостей или автоматически безопасный patch.",
+        "verification_principle": "Контролируемые учебные приложения с независимо заданными дефектами и допустимым поведением: подтверждённые проблемы, ложные выводы, корректность исправления и полный труд эксперта. Проверки только на разрешённых стендах; этот обзор ничего не атакует.",
+        "native_fully_sufficient": "ZAP и обычные тесты уже дают понятное воспроизведение и подтверждают исправление; дополнительная оболочка может не помогать.",
+        "distance_overlap": "Substantial reframe в application security. Частичное пересечение107AIreview, но исходный материал здесь — поведение веб-приложения и запросы/ответы, а не только diff.105аудит атрибуции — другая задача; identity не выводится из ответа приложения."
+      },
+      "introduced_in_overview_cycle": 108
+    },
+    {
+      "id": "S108-SUPPLY-CHAIN",
+      "group": "network-security",
+      "title": "Проверка происхождения сборки и её компонентов",
+      "evidence": "evidence/108-network-security-sol.json",
+      "card": {
+        "id": "S108-SUPPLY-CHAIN",
+        "title": "Проверка происхождения сборки и её компонентов",
+        "user_problem": "Сопровождающий релиза или потребитель пакета должен связать полученный файл с ожидаемым исходником и процессом сборки и понять, каких сведений о компонентах не хватает.",
+        "thesis_result": "Инструмент проверки поставляемого артефакта: получить и проверить сведения о сборке/компонентах и сформировать понятный результат проверки конкретного релиза.",
+        "primary": {
+          "url": "https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations",
+          "read_scope": "Generating build/SBOM attestations and CLI verification, lines44–120,154–209; moving official docs.",
+          "ready_process": "GitHub Actions формирует attestations для бинарных файлов/образов и подписанные SBOM attestations; GitHub CLI проверяет их для выбранного репозитория. SBOM требуется создать отдельно. Доступность приватных репозиториев зависит от плана."
+        },
+        "supporting_overview": {
+          "url": "https://slsa.dev/spec/v1.2/about",
+          "read_scope": "Approvedv1.2 overview, lines53–95.",
+          "boundary": "SLSA не доказывает качество/безопасность исходного кода или добросовестность производителя. Уровень артефакта не является единым уровнем всех транзитивных зависимостей."
+        },
+        "strongest_ready_whole_workflow": "Настроенные GitHub Actions attestations, генератор SBOM, gh attestation verify и экспертная проверка ожидаемого репозитория/сборщика/зависимостей с теми же данными. SLSA — рамка, а не отдельный готовый сканер.",
+        "authored_combination_hypothesis": "Собрать проверку происхождения и компонентов в рабочий процесс приёмки релиза с объяснением найденных несоответствий. Возможный вклад — интеграция разных форматов и эмпирическая полезность; не новый механизм подписи или гарантия отсутствия вредоносного кода.",
+        "verification_principle": "Независимо заданные пакеты и ожидаемые источники/сборщики: корректность связи артефакта с процессом, обнаружение несовпадений и полный труд. Подлинная подпись, полнота списка зависимостей и безопасность программы оцениваются раздельно.",
+        "native_fully_sufficient": "Один стандартный pipeline уже выпускает нужные сведения, CLI проверяет их, а специалист принимает решение без дополнительного инструмента.",
+        "distance_overlap": "Standalone supply-chain/dev-infrastructure ВКР. Cosign079 — известная опора, не новая семья по названию;105различал доверие артефакту и атрибуцию человека.107review проверяет изменение кода, здесь — путь к поставляемому бинарному файлу."
+      },
+      "introduced_in_overview_cycle": 108
+    },
+    {
+      "id": "D108-INFRA-1",
+      "group": "dev-infrastructure",
+      "title": "От чужого репозитория к первой проверенной рабочей задаче",
+      "evidence": "evidence/108-dev-infra-sol.json",
+      "card": {
+        "space": "BUILD-ENVIRONMENT-ONBOARDING",
+        "title": "От чужого репозитория к первой проверенной рабочей задаче",
+        "actor_problem": "Новому разработчику нужно не просто открыть проект, а получить рабочую сборку и выполнить первый осмысленный тест или изменение. Окружение, локальные сервисы, документация и CI нередко задают разные части пути.",
+        "thesis_artifact_or_result": "Переносимый developer-onboarding workflow либо исследование воспроизводимости первого рабочего результата на разных машинах и проектах. Это полноценная инфраструктурная ВКР, не новая кнопка запуска.",
+        "primary_now_read": {
+          "url": "https://containers.dev/overview",
+          "fetched_on": "2026-11-22",
+          "read_scope": "Вся короткая overview0–20; landingpage тоже просмотрена, без перехода в implementation.",
+          "verified_process": "Dev Container metadata дополняет существующие containerformats настройками разработки. ReferenceCLI и devcontainers/ci позволяют использовать окружение локально и в CI. Это готовый путь повторного использования setup, не только описание образа.",
+          "version_limit": "Moving officialoverview; release/image/toolchain не pin и не запускались."
+        },
+        "strong_ready_process": "Dev Containers + repository tasks/buildtests + nativeCI + качественный onboardingguide; разрешены те же сервисы, команды и экспертная помощь. Рабочее готовое окружение с проверенной задачей может быть полностью достаточным.",
+        "authored_combination_hypothesis": "Сделать единицей переноса не окружение само по себе, а законченный first-task route: reusable environment + native projecttasks + проверяемый результат первой задачи. Возможен инженерный adapter или эмпирическое исследование, насколько фактические препятствия лежат вне контейнера. Новый orchestrator не предполагается.",
+        "verification_principle": "Заранее заданные небольшие developerjobs, clean-start условия и независимый expectedresult; полное время/усилия до результата, setup failures и maintenancecost. Nativeworkflow получает те же инструкции и validation; если не хуже — reuseonly.",
+        "sql_distance_overlap": "Самостоятельная devinfraтема; SQLproject может быть одним предметом, не обязательным продуктом.078/093DevContainers и099ReproZip уже знакомы;105science и107repro соседствуют, но reproducibleexecution≠успешный onboarding."
+      },
+      "introduced_in_overview_cycle": 108
+    },
+    {
+      "id": "D108-INFRA-2",
+      "group": "dev-infrastructure",
+      "title": "Управляемое изменение множества потребителей API",
+      "evidence": "evidence/108-dev-infra-sol.json",
+      "card": {
+        "space": "LARGE-CODEBASE-API-EVOLUTION",
+        "title": "Управляемое изменение множества потребителей API",
+        "actor_problem": "Команда обновляет библиотеку, framework или внутренний API и должна довести изменения до потребителей, проверить работоспособность и не оставить смешанные версии использования. Одна локальная замена имени не равна завершённой миграции.",
+        "thesis_artifact_or_result": "Набор переиспользуемых migrationrecipes и целый процесс их применения/проверки либо эмпирическое исследование затрат и ошибок автоматизированных миграций. Масштаб задачи — кодовая база или несколько репозиториев.",
+        "primary_now_read": {
+          "url": "https://docs.openrewrite.org/",
+          "fetched_on": "2026-11-22",
+          "read_scope": "Introduction7–15,getstarted26–32,scale36–41. Только overview, без recipe/sourceaudit.",
+          "verified_process": "OpenRewrite применяет recipes к semantic trees и возвращает редактируемый source с сохранением форматирования. Maven/Gradleplugins поддерживают запуск на репозитории; Moderne описан отдельно как commercialmultirepo platform.",
+          "version_limit": "Текущая movingdocumentation, не проверенный installedrelease; рекламные скорости не принимаются за измерения."
+        },
+        "strong_ready_process": "OpenRewrite/подходящий semanticpatch engine + готовые и собственные recipes + code review/buildtests + экспертное разрешение исключений. Для подходящей миграции этот полный процесс уже достаточен.",
+        "authored_combination_hypothesis": "Связать авторство migrationrecipe с проверяемым consumercontract и завершением rollout: output не только patch, но обновлённые потребители с результатами существующих проверок. Это может быть engineeringcomposition или fair empiricalcomparison; весь механизм уже может покрываться nativeworkflow.",
+        "verification_principle": "Независимо заданные migrationtasks и consumerbehavior, identicalrecipes/context/tests для comparator. Проверять завершённость и правильность изменений, manualexceptions и все затраты написания/поддержки recipes; compilepass не универсальная correctnessproof.",
+        "sql_distance_overlap": "Standalone softwareevolution. SQLAPI/схемы возможный домен, не ограничение.100/101Coccinelle wholecontext уже покрывает setup/use/cleanup;104fieldrebinding иной объект.105/107semanticmigration overlap явно сохранён."
+      },
+      "introduced_in_overview_cycle": 108
+    },
+    {
+      "id": "D108-INFRA-3",
+      "group": "dev-infrastructure",
+      "title": "Когда инструмент действительно помогает команде и остаётся в работе",
+      "evidence": "evidence/108-dev-infra-sol.json",
+      "card": {
+        "space": "DEVELOPER-TOOL-ADOPTION-EMPIRICAL-SE",
+        "title": "Когда инструмент действительно помогает команде и остаётся в работе",
+        "actor_problem": "Разработчики и владельцы инструмента решают, какие проверки включать, где показывать результат и как сопровождать правила. Технически верное предупреждение может быть неважным, непонятным или слишком дорогим в исправлении.",
+        "thesis_artifact_or_result": "Эмпирическая ВКР о полезности и принятии developer tools: какие изменения рабочего процесса дают правильные действия с приемлемыми затратами. Результатом может быть исследование и рекомендации, без нового plugin или алгоритма.",
+        "primary_now_read": {
+          "url": "https://abseil.io/resources/swe-book/html/ch20.html",
+          "title": "Software Engineering at Google — Static Analysis",
+          "fetched_on": "2026-11-22",
+          "read_scope": "Overview/scale/usability4–23;lessons24–41;Tricorder42–52. Primary practitioneraccount, не независимый controlledstudy.",
+          "verified_process": "Google описывает проверки в code review, фокус на новых/изменённых строках, обратную связь разработчиков и простое добавление checks. Effectivefalsepositive включает случаи, когда предупреждение не приводит к положительному действию; это не то же, что логическая ложность.",
+          "date_limit": "Book2020/historicalorganizationalaccount; currentpageread не делает практики свежими2026measurements."
+        },
+        "strong_ready_process": "Хорошо настроенный existinganalyzer в обычном review с changed-codefocus, actionablemessages/availablefixes, feedback и владельцем правил. Это baseline целого процесса, не поток всех warnings без triage.",
+        "authored_combination_hypothesis": "Сопоставлять техническую применимость, фактическое действие разработчика и последующие затраты поддержки правил; выяснить, где улучшать правило, объяснение или способ внедрения. Это гипотеза эмпирической постановки, не обещание новой универсальной adoptionmetric.",
+        "verification_principle": "Независимо определять correctness/taskoutcome и отдельно наблюдать action/understanding/time/maintenance. Принятие исправления не доказывает его правильность, отсутствие действия не всегда defect. Учитывать selectioneffects, контекст и полные затраты; readyprocess может давать тот же результат.",
+        "sql_distance_overlap": "Близко как предмет исследования текущего SQLtool, но допускает другие инструменты и standalone empiricalSE.105learning и107interactiveHCI overlap; новая линза — внедрение/сопровождение инструмента в команде, а не ещё интерфейсныйfeature."
+      },
+      "introduced_in_overview_cycle": 108
+    }
+  ],
+  "new_reading_cards": [
+    "L108-COMPILERS-LANGUAGES-DSL",
+    "L108-STORAGE-INDEX-LAYOUT",
+    "L108-STREAM-INCREMENTAL",
+    "S108-NETWORK",
+    "S108-APPLICATION-SECURITY",
+    "S108-SUPPLY-CHAIN",
+    "D108-INFRA-1",
+    "D108-INFRA-2",
+    "D108-INFRA-3"
+  ],
+  "retained_reading_cards": [
+    "S107-INCIDENT-RELIABILITY",
+    "S107-DISTRIBUTED-CONSISTENCY-RECOVERY",
+    "S107-PERFORMANCE-RESOURCE-MANAGEMENT",
+    "S107-TESTING-FUZZING",
+    "S107-AI-REVIEW",
+    "S107-AGENT-ORCHESTRATION",
+    "S107-LEARNING",
+    "S107-COLLABORATION",
+    "S107-DATA-1",
+    "S107-DATA-2",
+    "S107-DATA-3",
+    "S107-DATA-4"
+  ],
+  "authored_combinations": [
+    {
+      "name": "Проверяющий агент + автоматическое тестирование",
+      "idea": "По замечанию к изменению агент получает воспроизводимую проверку, затем предлагает исправление и повторяет ту же проверку. Текущий SQL-анализатор может быть одним из источников замечаний.",
+      "ready_start": "Готовые агенты, CI и генераторы тестов; собственная работа — предметная интеграция и сравнение качества исправлений.",
+      "evidence": [
+        "S107-AI-REVIEW",
+        "S107-TESTING-FUZZING"
+      ],
+      "status": "Authored unexecuted combination, not established novelty."
+    },
+    {
+      "name": "Исследовательский агент + пересмотр научных оснований",
+      "idea": "При изменении вопроса или появлении противоречащего материала пересобрать конкретный обзор: заново проверить нужные статьи и утверждения, повторить затронутые расчёты.",
+      "ready_start": "Screening-инструменты, агентный framework и средства воспроизведения; исследовать корректность обновлённого результата.",
+      "evidence": [
+        "S107-AGENT-ORCHESTRATION",
+        "S107-DATA-3"
+      ],
+      "status": "Authored unexecuted combination, not established novelty."
+    },
+    {
+      "name": "Диагностика инцидентов + управление ресурсами",
+      "idea": "От симптома высокой задержки перейти к различающим проверки действиям, затем получить проверяемую конфигурацию ресурсов и проверить восстановление сервиса.",
+      "ready_start": "SRE-процессы, телеметрия и готовое управление ресурсами; сравнивать весь путь восстановления.",
+      "evidence": [
+        "S107-INCIDENT-RELIABILITY",
+        "S107-PERFORMANCE-RESOURCE-MANAGEMENT"
+      ],
+      "status": "Authored unexecuted combination, not established novelty."
+    },
+    {
+      "name": "Программирование по примерам + доступное создание анализа",
+      "idea": "Человек задаёт преобразование примерами и уточнениями, получает редактируемый рецепт и самостоятельно меняет и исследует результат удобным способом.",
+      "ready_start": "Готовый синтез по примерам и доступные представления; проверять законченную задачу на новых данных.",
+      "evidence": [
+        "S107-DATA-2",
+        "S107-DATA-4"
+      ],
+      "status": "Authored unexecuted combination, not established novelty."
+    }
+  ],
+  "contribution_types": "evidence/108-contribution-types-root.json",
+  "breadth_policy": "evidence/107-breadth-steering-root.json",
+  "full_provenance_landscape": "thesis-landscape-105.json",
+  "original_option_ids": [
+    "THESIS-DB-TEST-TRIAGE",
+    "THESIS-REVIEW-DECISION-ORDER",
+    "CONTEXT-TRANSFER",
+    "DECISION-LINK-REVIEW",
+    "SANITIZED-REPRO",
+    "RESULT-EXPLORATION",
+    "QUERY-ADAPTATION",
+    "PARTIAL-RESULT-SUFFICIENCY",
+    "REPORT-INPUT-READINESS"
+  ],
+  "original_family_ids": [
+    "BREADTH-ENTITY",
+    "BREADTH-DRIFT",
+    "BREADTH-FIELD-IDENTITY",
+    "BREADTH-AUDIT",
+    "BREADTH-SANITIZE",
+    "BREADTH-WAIT",
+    "BREADTH-BUDGET",
+    "BREADTH-LEARNING",
+    "BREADTH-HANDOFF",
+    "BREADTH-LEGACY"
+  ],
+  "count_note": "21 overlapping macro cards (12 retained +9 added to this overview). Not21unique/new scientific topics; prior historical overlaps retained within each card.",
+  "source_scope": "Ten primary overview/documentation readings for nine cards including SLSA supporting trust boundary. No deep method audit, installation, runtime or measured benefit.",
+  "source_project": "README scope rechecked locally: DBeaver/Calcite RelNode/PostgreSQL preview/Undo. No product changes.",
+  "next_policy": "Broader need comparison across different users and outcome types; no automatic latest-card deepening."
+}

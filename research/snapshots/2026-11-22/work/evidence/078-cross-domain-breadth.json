@@ -1,0 +1,73 @@
+{
+  "cycle": "078",
+  "purpose": "Четыре разные задачи/механизма/артефакта для расширения пространства ВКР; не выбор победителя и не продолжение077.",
+  "dedup": "Кратко просмотрены breadth-register.json/thesis-options.json и exactname rg по evidence. Snakemake/BoTorch/DoWhy/Alloy не найдены в двух реестрах; evidence-name search нашёл058-query-reuse.json, поэтому workflow reuse помечен возможным пересечением. Это bounded dedup, не доказательство глобальной новизны/отсутствия.",
+  "directions": [
+    {
+      "id": "SCIENTIFIC-WORKFLOW",
+      "title": "Пересобирать только затронутые части вычислительного анализа",
+      "source": {
+        "url": "https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html#data-dependent-conditional-execution",
+        "tool": "Snakemake9.27.2 current docs displayed",
+        "read_scope": "Rule input/output overview and Data-dependent conditional execution2103–2122/example opening.",
+        "actual_mechanism": "Workflow defines input/output rules; checkpoint output can trigger DAG reevaluation and choose downstream dependencies from computed content. This is implemented scientific workflow machinery, not a new scheduling invention."
+      },
+      "donor_job": "Исследователь меняет этап анализа и хочет получить актуальные зависимые результаты без ручного перезапуска всего исследования.",
+      "transfer": "Превратить набор SQLэкспортов/ноутбуков/постобработок в небольшой воспроизводимый workflow: результат запроса — вход последующего шага; после изменения пересчитать нужную ветвь. DBeaver может экспортировать шаг, но возможна самостоятельная утилита для аналитических pipeline.",
+      "artifact": "Исполняемый граф анализа с входами/выходами и параметрами, а не карточка одного SQL.",
+      "distinctness": "Не диагностика сбоя, сокращение repro, обучение SQL, передача описания, cohortcomparison или result exploration. Есть пересечение058reuse/provenance; core execution platform следует брать готовой.",
+      "research_question": "Какая минимальная декларация зависимостей позволяет пользователю надёжно обновлять смешанный SQL/file анализ относительно обычного Snakemake workflow и ручного dependencycheck?",
+      "baseline_and_limit": "Готовый Snakemake+явные SQLsteps; пересчёт не доказывает business completeness, скрытые DBdependencies требуют декларации. Вклад может оказаться только удобным адаптером."
+    },
+    {
+      "id": "EXPERIMENT-DESIGN",
+      "title": "Распределять ограниченный бюджет между дорогими вариантами настройки",
+      "source": {
+        "url": "https://botorch.org/docs/tutorials/cost_aware_bayesian_optimization",
+        "tool": "BoTorchv0.18.1 tutorial displayed",
+        "read_scope": "Problem definition49–54 and EIpu implementation176–190.",
+        "actual_mechanism": "Learns objective/cost models and selects expected improvement divided by predicted cost to an exponent. Cost-aware selection handles heterogeneous evaluation expense; standard Bayesian optimization already supplies the method."
+      },
+      "donor_job": "Инженер экспериментирует с параметрами дорогой системы и должен выбрать следующий опыт, не перебирая все варианты.",
+      "transfer": "Новая постановка — помощник планирования разрешённых экспериментов с query/configuration candidates, где пользователь задаёт objective и бюджет, а система предлагает следующий измеряемый вариант. Это не dollar-cap advisor и не автоматическая productionнастройка.",
+      "artifact": "План последовательных экспериментов и журнал objective/cost observations, а не список antipatterns.",
+      "distinctness": "Отличается от budget071 (enforcement policy), diagnosis (rootcause) и reducer (failurepreservation): цель найти хороший вариант при дорогих наблюдениях. Пересечение старого optimization есть, метод не объявляется новым.",
+      "research_question": "Даёт ли готовая cost-aware acquisition полезное распределение проб для пользовательских SQLtuning задач по сравнению с random/grid/expert policies на тех же допустимых кандидатах и затратах?",
+      "baseline_and_limit": "BoTorchdirect, обычный optimizer/advisor и expert adaptive experimentation. Если измерения дешёвые/кандидатов мало/шум высок, overhead съест смысл; нужен отдельный objective, не предполагать monotonicity."
+    },
+    {
+      "id": "CAUSAL-ANALYSIS",
+      "title": "Проверять устойчивость причинного вывода из аналитической таблицы",
+      "source": {
+        "url": "https://www.pywhy.org/dowhy/v0.14/example_notebooks/dowhy_simple_example.html",
+        "tool": "DoWhyv0.14 official example",
+        "read_scope": "Refutation API335–375 and unobserved-confounder sensitivity438–475.",
+        "actual_mechanism": "Given an estimand/estimate, refute_estimate applies random-common-cause, placebo-treatment and data-subset checks; sensitivity varies hypothesized unobserved confounding. Such checks examine assumptions/robustness, not certify causality."
+      },
+      "donor_job": "Аналитик хочет оценить эффект изменения, а не спутать корреляцию с причинным влиянием.",
+      "transfer": "От SQLcohort/aggregation result перейти к явно заданным treatment/outcome/confounders и causalgraph, затем предлагать готовые refutation/sensitivity views. Это может быть самостоятельная причинно-аналитическая утилита; SQLplugin лишь готовит dataset.",
+      "artifact": "Оценка эффекта с явными допущениями и sensitivity/refutation results вместо исправленного запроса.",
+      "distinctness": "Не operational rootcause diagnosis и не просто объяснение разницы периодов: объект — estimand и идентифицируемость причинного эффекта. Пользовательская causalmodel не выводится из SQL.",
+      "research_question": "Помогает ли связывание SQLpopulation construction с явными causal assumptions обнаруживать неподдержанные выводы по сравнению с обычным DoWhy notebook на тех же сведениях?",
+      "baseline_and_limit": "Готовый DoWhy+manual domainreview. Нужны causal assumptions/domainexpert; successful refutation tests не proof. Большая самостоятельная перепостановка допустима, но не локальное SQLrewrite правило."
+    },
+    {
+      "id": "MODEL-EXPLORATION",
+      "title": "Находить противоречивые или слишком слабые требования к модели данных",
+      "source": {
+        "url": "https://alloytools.org/tutorials/online/maintext-FS-1.html",
+        "tool": "Alloy official online tutorial; historical tutorial, currently accessible, no versionclaim",
+        "read_scope": "Facts/overconstraint explanation and assert/check finite-scope example63–64,106–124.",
+        "actual_mechanism": "Facts constrain allowed relational instances; assertions are checked by counterexample search within explicit finite scope. No counterexample in scope is not an unbounded proof; inconsistent facts can eliminate all examples."
+      },
+      "donor_job": "Проектировщик уточняет требования к системе через допустимые экземпляры и контрпримеры, прежде чем писать реализацию.",
+      "transfer": "Помощник проектирования DB/domainconstraints: показать небольшой допустимый или нарушающий заявленное требование экземпляр, уточнить cardinality/exclusivity/reachability assumptions. Существующий solver experience полезен, но цель — разработка спецификации, а не доказательство эквивалентности SQL.",
+      "artifact": "Редактируемая relational specification плюс примеры/контрпримеры и явный scope, возможно отдельный инструмент.",
+      "distinctness": "Не syntaxlint, workloaddiagnosis, repro reduction или queryintent selection: пользователь меняет саму допустимую модель данных. Пересечение прошлых solver/proofsupports сильное на технике, но другой job/artifact; не выдавать SATcore за новый метод.",
+      "research_question": "Можно ли снизить ошибки при переводе словесных DBинвариантов в проверяемую relationalspec по сравнению с готовым Alloy и ручной схемой, сохранив видимую границу finite scope?",
+      "baseline_and_limit": "Alloydirect+domainexpert и обычные constraint tests. Ограниченные экземпляры не дают глобальной гарантии; требования должны исходить от пользователя. Integration/empirical outcome могут быть достаточны без нового формализма."
+    }
+  ],
+  "synthesis": "Четыре донора меняют разные элементы: исполнение зависимого анализа, выбор дорогого опыта, проверку causal assumptions, исследование relationalrequirements. Ни один не выбран; новый-to-project не означает globalnovelty. Ближайший готовый инструмент в каждом направлении — обязательная точка сравнения, а не только существующий плагин.",
+  "scope": "Только bounded primary reading и карточки; без runtime/эксперимента/моделей, скачивания dataset, implementation, deepPG и shared maps/report/state edits."
+}

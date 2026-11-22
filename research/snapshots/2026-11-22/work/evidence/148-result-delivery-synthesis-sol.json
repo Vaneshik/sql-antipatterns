@@ -1,0 +1,118 @@
+{
+  "id": "T148-APPLICATION-READABLE-CHANGE-DELIVERY",
+  "title": "Поддержание читаемой копии данных для приложения: готовый CDC workflow и проверка конечной работы",
+  "cycle": 148,
+  "kind": "authored_complete_job_thesis_possibility_after_nearest_workflow_challenge",
+  "status": "KNOWN_CORE_REUSE; возможная инженерная и/или эмпирическая ВКР. Собственный новый алгоритм и преимущество не установлены.",
+  "selected_outcome": "End-to-end change delivery. Не объединяется с final-session delivery и не формулируется как исправление Feldera7750.",
+  "actor_and_job": "Инженеру данных нужно дать приложению читаемую копию выбранных данных, которая действительно отражает вставки, изменения и удаления после начальной загрузки и допустимого повторного чтения лога. Завершённая работа — приложение получает требуемый ответ из копии, а не только видит валидное сообщение в Kafka.",
+  "origins_and_fit": [
+    {
+      "local_ref": "evidence/145-macro-reconciliation-sol.json: L108-STREAM-INCREMENTAL",
+      "use": "Сохраняется исходная большая цель непрерывно обновляемого полезного результата. Не подменяется relocation или telemetry parsing."
+    },
+    {
+      "local_ref": "evidence/146-stream-methods-sol.json: S146-INCREMENTAL-RELATIONAL-DATA-PRODUCT",
+      "use": "DBSP/Feldera — известный путь поддержания производных отношений. В этой концепции вычисление необязательно: копия может быть простой. IVM не гарантирует применение изменений получателем."
+    },
+    {
+      "local_ref": "evidence/147-stream-tasks-sol.json: T147-CONSUMER-READABLE-CHANGE-EVENTS",
+      "use": "Прямой practitioner task подтверждает важность представления изменения для конкретного consumer. Body сам отделяет key-based JDBC от value-before consumers. Это не доказательство спроса на предлагаемую целую систему."
+    },
+    {
+      "local_ref": "evidence/147-stream-tasks-sol.json: T147-FINAL-SESSION-DELIVERY",
+      "use": "Другой исход оставлен отдельным. Данная ВКР не выбирает session deadline, не превращает stream-time в wall-clock и не обещает финальность event history."
+    }
+  ],
+  "operation": {
+    "input": "Доступные snapshot/лог изменений в выбранном поддерживаемом формате, source/target schemas и keys, правила отображения полей, независимые требования приложения к читаемым отношениям и допустимой свежести. Если snapshot отсутствует, одной неполной истории недостаточно для обещания полной копии.",
+    "old_action": "Инженер вручную собирает native source/transport/sink/reader, выбирает ключи и способы записи, проверяет отдельные сообщения и затем проверяет приложение. Это сильный реальный процесс, а не заведомо плохой baseline.",
+    "changed_action_authored": "Сделать воспроизводимый прикладной проект, в котором native delivery configuration и reader queries собираются и принимаются как один конечный результат. Инженер задаёт требуемое целевое состояние/чтения; проект применяет snapshot и изменения готовыми connectors, запускает reader и даёт сопоставить его ответы с независимым ожидаемым состоянием на согласованных срезах. Повторная доставка и восстановление проверяются как часть работы приложения, а не заменяются счётчиком прочитанных сообщений.",
+    "finished_artifacts": [
+      "Рабочий native pipeline и целевая читаемая БД с прикладным reader/обычными запросами.",
+      "Сопровождаемый исполнимый проект с необходимой конфигурацией, правилами отображения и независимыми end-to-end проверками.",
+      "Для эмпирической ВКР — результаты сравнения полных способов поддержания копии, включая подготовку, текущую обработку и восстановление."
+    ],
+    "structural_boundary": "Само соединение native connectors, reader и тестов — известная инженерная композиция. Новое имя, декларация контракта или набор тестов не превращают её в новый метод. При наличии подходящего готового проекта допустим только reuse/эмпирический результат."
+  },
+  "borrowed_operations": [
+    {
+      "component": "Native CDC envelope, типизированное преобразование, consumer-specific delete handling",
+      "source": "147 Debezium SMT reading и practitioner report",
+      "boundary": "Flattening — выбор представления. Он не восстанавливает уже потерянные поля и не доказывает правильность target state."
+    },
+    {
+      "component": "Native JDBC consumption, key-based writes и connector lifecycle",
+      "source": "Новая primary JDBC connector documentation reading ниже",
+      "boundary": "Используется готовый engine; не предполагается самостоятельная реализация CDC, exactly-once delivery или distributed commit."
+    },
+    {
+      "component": "При необходимости — готовое инкрементальное вычисление производных отношений",
+      "source": "146 DBSP/Feldera",
+      "boundary": "Это необязательный этап. CEP не добавляется без требования temporal episode; вычисленный delta не доказательство успешной доставки."
+    }
+  ],
+  "nearest_comparisons": [
+    {
+      "id": "N148-NATIVE-DEBEZIUM-JDBC-WHOLE-WORKFLOW",
+      "url": "https://raw.githubusercontent.com/debezium/debezium/main/documentation/modules/ROOT/pages/connectors/jdbc.adoc",
+      "source_kind": "Официальный исходный текст документации Debezium, mutable main; прочитан 2026-11-22.",
+      "actual_read_scope": "Overview/how it works, complex-event consumption, at-least-once, key/delete/upsert и schema evolution; ordering/secondary constraints предупреждения; community JSON configuration и регистрация Kafka Connect. Полученные representations имели1799 и1935lines, поэтому line numbers не считаются pinned coordinates. Не полный API/options/code audit.",
+      "actual_complete_operation": "Документ даёт topic→JDBC database workflow: Kafka Connect runtime, configuration registration, consume/write. Native sink понимает Debezium envelope без обязательного SMT. Для удаления payload не используется; нужны подходящий key mapping и включённый delete mode. Upsert даёт идемпотентные row writes при at-least-once.",
+      "closest_overlap": "Основное построение обновляемой копии уже готово, включая deletes/replay-oriented writes и настройку schema handling. Это ближайшая целая альтернатива, а не одиночный serializer, с которым удобно сравнивать слабую надстройку.",
+      "guarantee_boundaries": "Идемпотентная запись не равна end-to-end exactly-once или transaction-atomic чтению нескольких отношений. Документ ограничивает автоматические schema changes; ordering зависит от ключей/partitioning/constraints. Applicability к конкретной версии/диалекту требует проверки, не предположения по mutable main.",
+      "version_and_availability": "Не закреплён commit/tag и не установлена совместимость с deployed stable. Получена документация с actual JSON example, но connector/runtime/build не устанавливались. Source recipe не доказывает working installation.",
+      "conclusion": "Known core substantially covered. По прочитанному нет основания заявлять новый delivery mechanism. Полный native deployment с экспертом может быть достаточен для всей задачи."
+    }
+  ],
+  "strongest_same_info_baseline": "Полностью настроенный Debezium/Kafka Connect/JDBC sink и приложение получателя с экспертом. Baseline получает те же schemas, keys, types, source log/snapshot, mapping, допустимые нарушения/повторы, reader queries, независимый oracle, ресурсы и временные требования. Он может создавать target tables заранее, использовать native upsert/delete/schema options, обычные test projects, offsets/metrics и ручную end-to-end проверку. Нельзя запрещать baseline тот же reader или oracle и приписывать полученную разницу интерфейсу.",
+  "authored_illustration_unexecuted": {
+    "possible_use": "Команда выносит чтение каталога из операционной БД. После изменения записи и удаления другого объекта приложение не должно продолжать показывать устаревшие данные. Проект доводит delivery до проверяемого reader result после initial load и допустимого restart/replay. Это вымышленный сценарий, не новый внешний demand и не выполненный тест.",
+    "native_fully_sufficient": "Стабильные поддерживаемые keys/types, обычное source-to-target mapping и уже работающий JDBC sink с native tests/reader удовлетворяют всем требованиям. Здесь новый planner или adapter не нужен; возможен reuse готового проекта.",
+    "nontransfer": "Если требуется полная история действий либо внешние необратимые side effects, current-state upsert copy не заменяет event log. Если приложение требует атомарных source transactions между таблицами, нельзя считать поэлементный row-state результат достаточным без соответствующего готового механизма и отдельной спецификации."
+  },
+  "contribution": {
+    "engineering": "Законченное приложение/интеграционный проект для конкретного класса source и receiver — допустимая ВКР. Его полезный результат состоит в рабочей читаемой копии и сопровождении, а не в предположительно отсутствующей опции connector.",
+    "empirical": "Более самостоятельная исследовательская постановка — сравнить whole workflows на заранее фиксированных изменениях, resource limits и требованиях чтения: где native defaults/экспертная настройка достаточны, какова полная цена разных решений. Это не обязательное изобретение алгоритма.",
+    "algorithmic": "Не установлено. Обычная композиция native pipeline, mapping и end-to-end evaluator не заявляется новым синтезатором или формальным доказательством.",
+    "no_gap_outcome": "Если готовый workflow вместе с экспертом полностью выполняет требования с не большей ценой, рекомендовать reuse. Не искать узкую отсутствующую кнопку для спасения новизны."
+  },
+  "independent_evaluation": {
+    "goal": "Проверить завершённую работу читателя по требуемому состоянию данных, а не только schema parse, успешный connector status или число отправленных events.",
+    "unit": "Полный подготовленный data-delivery task: initial state, последовательность допустимых source changes, явно допустимые recovery/replay actions, target mapping, согласованные срезы и reader operations. Это не один7750пример и не требование естественного production dataset.",
+    "oracle": "Требования и expected состояния/reader answers фиксируются независимо до запуска. Допустим авторский controlled corpus и отдельный простой batch reconstruction/spec. Нужен явно выбранный способ связать проверяемый срез источника и target; замер в произвольный момент может смешать законный lag с ошибкой. Зафиксированный actual output не становится expected автоматически.",
+    "outcomes": [
+      "Доля завершённых tasks с правильными target relations и reader answers при выбранной consistency/freshness спецификации.",
+      "Полная стоимость доведения до принятого результата и его поддержания; отдельно latency/freshness, state/storage/network/compute и recovery time."
+    ],
+    "costs": "Подготовка и очистка snapshots/logs; конфигурация и review mappings; начальная загрузка; broker/connector/target resources; штатные обновления; восстановление; независимые проверки; диагностика ошибок, повторная настройка и дальнейшая поддержка. Дополнительное получение информации учитывается отдельно от её представления.",
+    "falsifier": "Если предложенный проект не повышает correct completed-task outcome или не уменьшает оговорённую полную стоимость против native+expert с теми же фактами, заявленный практический вклад не подтверждён. Любое неразрешённое расхождение target/reader не оправдывается более высокой скоростью. Нельзя обещать измеренный эффект до исполнения."
+  },
+  "materials_and_missing": {
+    "available": "147 practitioner body с конфигурацией и source-reported consumer distinctions; 146 query-maintenance examples; новая native JDBC documentation с configuration example. Этого достаточно для design framing и планирования independently fixed controlled tasks.",
+    "unknown": "Полный совместимый executable stack, версии producer/converter/sink/driver, источник snapshot и полнота лога, набор reader requirements, реальные recovery semantics и выбранный согласованный срез. Наличие этих данных не объявляется обязательным production-only барьером; их можно явно сконструировать для ограниченной задачи.",
+    "not_claimed": "Не выполнены7750reproduction, accepted fix audit, connector installation, свой benchmark или пользовательское исследование. Доступ к source/doc не означает проверенный install."
+  },
+  "scope_and_lineage": "Самостоятельная data/systems integration или empirical ВКР; SQL/DBeaver — лишь возможная исходная компетенция, а не обязательная оболочка. Пересечение с050/051consumer contracts,100/101entity/event units и146IVM признаётся; это не новая family и не новый microbug detector. Legacy purpose, privacy, session finality и business meaning не выводятся из доставки копии.",
+  "actual_read_urls": [
+    "https://raw.githubusercontent.com/debezium/debezium/main/documentation/modules/ROOT/pages/connectors/jdbc.adoc"
+  ],
+  "discovery_only": [],
+  "failed_routes": [
+    {
+      "url": "https://raw.githubusercontent.com/debezium/debezium/main/documentation/modules/ROOT/pages/tutorial.adoc",
+      "observation": "404 при одном прямом чтении. Дальнейшая цепочка поиска tutorial не продолжалась; это не отсутствие tutorial/продукта."
+    }
+  ],
+  "execution": {
+    "authored_design_executed": false,
+    "runtime": false,
+    "install": false,
+    "private_data": false,
+    "traffic_or_external_mutation": false,
+    "main_or_shared_edits": false,
+    "new_fixture_or_corpus": false,
+    "winner_selected": false,
+    "written_file": "evidence/148-result-delivery-synthesis-sol.json"
+  }
+}

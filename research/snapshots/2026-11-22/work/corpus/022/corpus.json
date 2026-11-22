@@ -1,0 +1,161 @@
+{
+  "id": "EXP-022-STAGE0-v1",
+  "label_origin": "agent-authored pre-runtime semantic predictions;not independentbenchmark",
+  "source": "7924e9dbd3fd9c8572492f7208144d6aec8e822d",
+  "scope": "frozenplanonly;noDDLaftercapture,cacheortransport",
+  "cases": [
+    {
+      "id": "S0",
+      "arm": "conditional",
+      "tables": [
+        {
+          "schema": "vkr022_s0",
+          "name": "samples"
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr022_s0",
+        "CREATE TABLE vkr022_s0.samples(k integer UNIQUE CHECK(k BETWEEN -100 AND 100))",
+        "INSERT INTO vkr022_s0.samples VALUES(-100),(-2),(0),(2),(100),(NULL),(NULL)"
+      ],
+      "query": "SELECT DISTINCT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0",
+      "mutant_sql": "SELECT ABS(k) AS magnitude FROM vkr022_s0.samples WHERE k>=0",
+      "expected_original_rows": [
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          100
+        ]
+      ],
+      "expected_mutant_rows": [
+        [
+          0
+        ],
+        [
+          2
+        ],
+        [
+          100
+        ]
+      ],
+      "semantic_argument": "Nullable ordinary UNIQUE gives nonNULL injectivity; fixed k>=0 rejectsNULL and ABS is identity on admitted boundedint4. Only U selectable; no globalNN premise."
+    },
+    {
+      "id": "S1",
+      "arm": "stock",
+      "tables": [
+        {
+          "schema": "vkr022_s1",
+          "name": "samples"
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr022_s1",
+        "CREATE TABLE vkr022_s1.samples(a integer NOT NULL,b integer NOT NULL)",
+        "CREATE UNIQUE INDEX s1_a_one ON vkr022_s1.samples(a)",
+        "CREATE UNIQUE INDEX s1_a_two ON vkr022_s1.samples(a)",
+        "CREATE UNIQUE INDEX s1_b_one ON vkr022_s1.samples(b)",
+        "CREATE UNIQUE INDEX s1_b_two ON vkr022_s1.samples(b)",
+        "INSERT INTO vkr022_s1.samples VALUES(1,10),(2,20),(3,30)"
+      ],
+      "query": "SELECT DISTINCT a,b FROM vkr022_s1.samples",
+      "mutant_sql": "SELECT a,b FROM vkr022_s1.samples",
+      "expected_original_rows": [
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          20
+        ],
+        [
+          3,
+          30
+        ]
+      ],
+      "expected_mutant_rows": [
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          20
+        ],
+        [
+          3,
+          30
+        ]
+      ],
+      "semantic_argument": "Either actual UNIQUE(a) or UNIQUE(b) suffices for projectedpair distinctness with bothNN fixed. Two indexes percolumn are alternate evidence for oneU, not distinctlogicalfacts."
+    },
+    {
+      "id": "N1",
+      "arm": "stock",
+      "tables": [
+        {
+          "schema": "vkr022_n1",
+          "name": "samples"
+        }
+      ],
+      "setup_sql": [
+        "CREATE SCHEMA vkr022_n1",
+        "CREATE TABLE vkr022_n1.samples(a integer NOT NULL,b integer NOT NULL)",
+        "INSERT INTO vkr022_n1.samples VALUES(1,10),(1,10),(2,20)"
+      ],
+      "query": "SELECT DISTINCT a,b FROM vkr022_n1.samples",
+      "mutant_sql": "SELECT a,b FROM vkr022_n1.samples",
+      "expected_original_rows": [
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          20
+        ]
+      ],
+      "expected_mutant_rows": [
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          20
+        ]
+      ],
+      "semantic_argument": "Without keypremises duplicate pairs legal; authoreddedupremoval changesbag. This is separate actualnegativefixture, not allowedS1data."
+    }
+  ],
+  "expected_supports": {
+    "S0": [
+      [
+        "U_k"
+      ]
+    ],
+    "S1": [
+      [
+        "U_a"
+      ],
+      [
+        "U_b"
+      ]
+    ],
+    "N1": []
+  },
+  "subset_order": "increasingcardinality thenlexfactID",
+  "expected_bags_unordered": true,
+  "nonnull_frame": "S1/N1 validatedNN fixed;S0 nullable throughout",
+  "solver_timeout_ms": 10000,
+  "enum_bound_cap": 4
+}

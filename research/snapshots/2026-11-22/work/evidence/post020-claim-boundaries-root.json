@@ -1,0 +1,60 @@
+{
+  "at": "2026-11-22T00:15:49.958067+00:00",
+  "purpose": "Root synthesis input from completed local reports; no new literature search or runtime. Sol owns subsequent synthesis proposal.",
+  "reviewed_report_hashes": {
+    "reports/002.md": "756983d2b5a5ba819c0842ec110b4901ac6b1240613c9114521e430fd923d9ca",
+    "reports/010.md": "2d7ef7cc13ddc005947c7de18febbcb1b64234b209c51b7e0b57fae38490c4ab",
+    "reports/012.md": "f05e15efb4e370f3740ad4829f56c622f64d3f40120bc4a23bcc4810707cd1c6",
+    "reports/013.md": "5d42660d1025d63830794949569a925f1f093c3eb7b4ea19e6da989800f69c81"
+  },
+  "claims": [
+    {
+      "id": "baseline_overlap",
+      "supported": "Selected Calcite1.42 programs remove keyed aggregate and turn O13 into one scan.",
+      "evidence": [
+        "reports/010.md",
+        "experiments/010/summary.json"
+      ],
+      "unsupported_extension": "All Calcite capability, PostgreSQL output correctness, or novelty of those rewrites."
+    },
+    {
+      "id": "bounded_additional_opportunity",
+      "supported": "O03 unchanged in selected Calcite programs; metadata sidecar012 raises authored ABS family coverage3/5 to5/5 with actual final SQL bag checks.",
+      "evidence": [
+        "reports/010.md",
+        "reports/012.md",
+        "experiments/012/summary.json"
+      ],
+      "unsupported_extension": "General superiority or independent benchmark accuracy;010 and012 are different experiments, not matched end-to-end baseline arms."
+    },
+    {
+      "id": "measured_executor_benefit",
+      "supported": "013 reports paired warm-cache executor improvements for ABS fixtures; JOIN control has identical scan plans and small paired deltas.",
+      "evidence": [
+        "reports/013.md",
+        "experiments/013/summary.json"
+      ],
+      "unsupported_extension": "Client latency, analysis amortization, user benefit, representative data, or statistical significance."
+    },
+    {
+      "id": "literature_position",
+      "supported": "002 establishes overlap with reviewed SQLCheck/WeTune descriptions; explicit assumptions and end-to-end applicability remain contribution candidates.",
+      "evidence": [
+        "reports/002.md"
+      ],
+      "unsupported_extension": "Global novelty or quantitative superiority; primary-source descriptions were not reproduction runs."
+    }
+  ],
+  "next_gap_candidate": {
+    "question": "What analysis cost must be amortized before repeated execution gains outweigh it?",
+    "motivation": "Current executor-only evidence cannot answer practical utility even on these fixtures.",
+    "proposal_constraints": [
+      "Separate metadata loading, Analyzer/worker wall time, SQL execution/fetch timing.",
+      "Specify one-shot vs repeated-use assumptions and invalidation boundaries before computing break-even.",
+      "Keep source arms separate; isolated patches are not a combined evaluated product.",
+      "Use explicit cold/warm analyzer lifecycle definitions; retain timeouts and failed analysis.",
+      "Do not derive end-to-end speedup by adding unrelated medians from013."
+    ],
+    "status": "Candidate for Sol synthesis prioritization, not authorized new runtime protocol or settled highest-priority choice."
+  }
+}

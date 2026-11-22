@@ -1,0 +1,315 @@
+{
+  "cycle": 188,
+  "kind": "Six jobs with twelve different draft contribution alternatives and six conditional revisions",
+  "cards": [
+    {
+      "id": "DESIGN188-STORAGE-MAINTENANCE",
+      "source_card": {
+        "file": "evidence/188-storage-stream-alternatives-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "DESIGN188-STORAGE-MAINTENANCE"
+      },
+      "design": {
+        "id": "DESIGN188-STORAGE-MAINTENANCE",
+        "origin": "evidence/187-storage-stream-tasks-sol.json#TASK187-SPACE-RELEASING-INDEX-MAINTENANCE",
+        "macro_id": "L108-STORAGE-INDEX-LAYOUT",
+        "job": "Оператор завершает изменение физического индекса и освобождает требуемое место, сохраняя данные и допустимую доступность в рамках реальных прав и ресурсов.",
+        "alternatives": [
+          {
+            "id": "A188-STORAGE-EXECUTABLE-MAINTENANCE",
+            "type": "Инженерный инструмент",
+            "proposal": "Из состояния parts, очереди mutations, версии, storage policy, прав и доступной ёмкости подготовить поддержанную последовательность обслуживания, выполнить разрешённые шаги человеком и проверить конечный результат. Выход — применённое изменение с проверенными данными/местом или явная невозможность при текущих ограничениях.",
+            "changed_operation": "Связывает фактическое ограничение с применимой операцией и последующей проверкой, а не просто показывает SQL-команду."
+          },
+          {
+            "id": "B188-STORAGE-DECISION-CORPUS",
+            "type": "Корпус и сравнительное исследование",
+            "proposal": "Подготовить независимые задачи обслуживания с разными part shapes, ёмкостью, правами и workload; сравнить полные native-процессы по завершению, пиковому месту и вмешательству в обслуживание. Выход — повторяемый материал и эмпирические границы пригодности процедур, включая задачи без допустимого решения.",
+            "changed_operation": "Меняет выбор процедуры на основании проверяемых эксплуатационных границ; не создаёт ещё один исполнитель."
+          }
+        ],
+        "critique": "Оба варианта легко переоценивают новизну. DBA с system tables и штатными ALTER уже диагностирует и выбирает действия; ему надо разрешить те же helpers и адаптивные проверки. В187 автор запрещает предположить дополнительный диск или grants. Shape-dependent reservation fix уже предложен чужим участником; присваивать его нельзя. Корпус без независимых требований или с искусственно ослабленным DBA докажет лишь качество постановки, а не преимущество инструмента.",
+        "revised_concept": {
+          "choice": "Условно выбрать сравнительный maintenance workbench с главным самостоятельным результатом — эксплуатационным материалом и проверяемым выбором процедуры. Автоматическое исполнение не обязательно. Это переработка исходного обещания помощника, а не требование нового алгоритма.",
+          "input": "Данные и workload с независимо заданными потребительскими результатами; версия/part shapes, доступная и пиковая ёмкость, права, разрешённые maintenance alternatives и ограничения доступности.",
+          "actions": "Инженер воспроизводит допустимые полные native-процедуры на изолированной копии или авторском workload, фиксирует изменение ресурсов и потребительских результатов, отбрасывает неприменимые варианты, затем выдаёт применимый путь для заданных условий либо показывает, какое условие требуется изменить. Запрещённое действие не превращается в рекомендацию ради completion.",
+          "finished_artifact": "Версионированный набор задач и измеренных границ процедур плюс пригодный выбор для конкретной задачи; при infeasible — обоснованное отсутствие допустимого пути, а не фиктивно выполненная операция.",
+          "conditional_hypothesis": "Явное сравнение полного maintenance path с пиковыми ресурсами и полномочиями уменьшает неверные выборы и повторные попытки относительно полного native+DBA процесса. Польза и оригинальность не установлены; empirical/reuse результат допустим."
+        },
+        "difficult_choice": "Сравнивать процедуры на уровне физического выполнения и потребительских результатов либо только по command kind? Выбирается первое; part shape и совмещённые pending mutations могут менять стоимость. Однако отсутствующее native решение нельзя компенсировать интерфейсом.",
+        "strong_whole_baseline": "Поддержанная версия ClickHouse, system.mutations/parts/disks, storage policy, ALTER tools, backup/verification и равно информированный DBA. Эксперт может написать тестовый runner, измерять временную ёмкость, менять порядок проверок и отказываться от неподдержанного пути. Если условия позволяют, native MOVE/maintenance/upgrade входят в comparator; при no-extra-resources/grants они не считаются бесплатным выходом.",
+        "independent_outcome_and_materials": "Сохранность логических данных и требуемых ответов, завершение операции, реально освобождённое и пиковое место, доступность задаются/проверяются отдельно. Нужны несколько разных таблиц/workloads и ограничений, не один reproducer.187 даёт публичную просьбу, outline и reported observations, но не полный dataset, ready accepted patch или наши измерения. Авторские controlled workloads допустимы; oracle не берётся из actual output процедуры.",
+        "full_cost_negative": "Считать подготовку копий/backup, ёмкость, I/O, время, concurrency impact, права, DBA-труд, ошибочные попытки и поддержку версий. Если хороший native runbook+эксперт столь же надёжен и дешевле, дополнительный продукт не нужен; остаётся полезный сравнительный материал. Если все варианты нарушают ограничения, результат infeasible корректен, но не называется освобождением места.",
+        "known_overlap": "REVISIT storage/layout; рядом131–134data preparation и187. OREO layout scheduling не даёт эту procedure feasibility автоматически. Новая форма результата — сравнимые whole-maintenance границы, но глобальная новизна не установлена.",
+        "source_boundary": "evidence/187-source-check-root.json подтверждает no extra disk/grants и чужой reservation proposal. PR, code и actual version fix в188 не проверялись."
+      },
+      "reader": {
+        "job": "Обслуживание физического хранения",
+        "alternative_a": "Исполнитель применимой процедуры",
+        "alternative_b": "Корпус целых задач обслуживания",
+        "revision": "Сравнить процедуры по пиковому месту, правам и сохранённым результатам; допустимо установить отсутствие решения.",
+        "project_distance": "Существенная смена проекта"
+      }
+    },
+    {
+      "id": "DESIGN188-STATEFUL-STREAM-CHANGE",
+      "source_card": {
+        "file": "evidence/188-storage-stream-alternatives-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "DESIGN188-STATEFUL-STREAM-CHANGE"
+      },
+      "design": {
+        "id": "DESIGN188-STATEFUL-STREAM-CHANGE",
+        "origin": "evidence/187-storage-stream-tasks-sol.json#TASK187-STATEFUL-STREAM-UPGRADE",
+        "macro_id": "L108-STREAM-INCREMENTAL",
+        "job": "Инженер выпускает изменённую потоковую обработку, переносит поддержанное накопленное состояние и получает требуемые downstream effects после продолжения.",
+        "alternatives": [
+          {
+            "id": "A188-STREAM-TRANSITION-CONSTRUCTOR",
+            "type": "Инженерный механизм подготовки выпуска",
+            "proposal": "Для поддержанного класса old/new jobs сформировать staged state transition: explicit UID/state mappings, savepoint/restore steps, необходимый migration code и проверки sink/source результата. Выход — применяемый deployment bundle и проверенная реализация перехода, а не отчёт совместимости.",
+            "changed_operation": "Конструирует конкретные переходные артефакты и связывает их с поведением приложения."
+          },
+          {
+            "id": "B188-STREAM-UPGRADE-OUTCOME-STUDY",
+            "type": "Корпус и эмпирическое сравнение",
+            "proposal": "Сопоставить полные native in-place/shadow upgrade workflows на independently specified stateful tasks с разными изменениями и sinks. Выход — задачи, histories/outputs и границы того, когда успешный restore достаточно отражает результат приложения.",
+            "changed_operation": "Проверяет качество целого выпуска, а не предлагает ещё один serializer adapter."
+          }
+        ],
+        "critique": "Конструктор может оказаться обычной настройкой уже полного Flink workflow: native savepoints, UID, serializer compatibility и migration code давно существуют. Исторический187ticket Closed/Fixed и не требует нашего продукта. Arbitrary state meaning/type transformation нельзя выводить из serializer evolution. Корпус рискует смешать намеренное изменение смысла с ошибкой и принять совпадение final state за правильность effects. Нужны одинаковые требования и полный native+stream expert, умеющий делать те же custom migrations/tests.",
+        "revised_concept": {
+          "choice": "Условно выбрать инженерный выпускной bundle для явно поддержанного класса stateful changes с независимым приложенческим испытанием. Его эмпирическая оценка использует сравнительные задачи второго варианта; создание ещё одного общего migration framework не обещается.",
+          "input": "Old/new application graph/code, UID/state schemas, независимо supplied transformation и ожидаемое изменение обработки, source positions/replay policy, sink behavior, downtime/resources и разрешённый native upgrade route.",
+          "actions": "Инженер выбирает поддержанный переход, получает конкретные staged configuration/code changes, запускает native savepoint/restore и отдельную проверку продолжения на фиксированных входах/effects. Неполученный state meaning запрашивается у владельца; система не выводит его из имени serializer. При unsupported transformation предлагает переработать переход, а не silently discard state.",
+          "finished_artifact": "Версионированные migration/deployment artifacts, выбранная реализация изменения и regression material, подтверждающий требуемое продолжение в испытанных условиях. Успешный restart — промежуточный факт.",
+          "conditional_hypothesis": "Связанные transition artifacts и независимо заданные проверки продолжения уменьшают ошибки выпуска и общий труд относительно полноценного native Flink+эксперт процесса. Если штатные инструменты уже делают то же, это reuse/integration, не новый алгоритм."
+        },
+        "difficult_choice": "Обновлять compatible state in-place или делать shadow transition с дополнительными ресурсами/reconciliation? Решение зависит от допустимой потери/повтора обработки и требований приложения. Serializer compatibility и бизнес-смысл state проверяются раздельно; sink effects не считаются откатившимися вместе с savepoint.",
+        "strong_whole_baseline": "Полный Flink workflow с savepoints, explicit operator UIDs, native compatibility, поддержанным migration code, in-place/shadow deployment, replay/integration tests и stream expert. Одинаковые mappings/requirements, данные, вычислительные ресурсы и право писать helpers; comparator не ограничен CLI restore. LangGraph185 не доказывает поведение Flink sinks.",
+        "independent_outcome_and_materials": "До вывода bundle фиксируются state transformation, сохранённые/намеренно изменённые свойства, ожидаемые outputs и допустимые effects/повторы. Проверять state, историю обработки и sink effects отдельно, включая завершение полезной работы. Материалы187 — developer task и upgrade docs; paired apps/state snapshots/input traces и полный test package не получены. Их можно независимо авторски подготовить для нескольких классов изменений, не production-only gate.",
+        "full_cost_negative": "Считать спецификацию смыслов, адаптацию кода, snapshot/storage, двойную инфраструктуру, downtime/replay/reconciliation, тесты, анализ и сопровождение версий. Если native procedure+эксперт уже выпускают изменение надёжнее и дешевле, новый constructor не нужен. Если требуемое преобразование не определено или unsupported, корректный результат — незавершённый transition, не автоматически правильная миграция.",
+        "known_overlap": "Существенный REVISIT consumer-transition176 и stateful evolution187; отличается объектом stateful stream и внешними effects, но не новая family по имени.184/185history-checking может быть компонентом проверки доставки, не oracle бизнес-смысла.",
+        "source_boundary": "Исторический FLINK-9376 ограничен serializer evolution; current187docsv2.3.0 дают whole upgrade alternatives и предупреждение о sink writes. Никакого нового проверки кода/версий в188."
+      },
+      "reader": {
+        "job": "Изменение потоковой обработки",
+        "alternative_a": "Конструктор переходных артефактов",
+        "alternative_b": "Исследование исходов native upgrades",
+        "revision": "Ограниченный выпускной комплект с заданным преобразованием state и отдельной проверкой продолжения/effects.",
+        "project_distance": "Существенная смена проекта"
+      }
+    },
+    {
+      "id": "DESIGN188-API-CONSUMER-TRANSITION",
+      "source_card": {
+        "file": "evidence/188-api-privacy-alternatives-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "DESIGN188-API-CONSUMER-TRANSITION"
+      },
+      "design": {
+        "id": "DESIGN188-API-CONSUMER-TRANSITION",
+        "canonical_macro_id": "D108-INFRA-2",
+        "source_context": "evidence/187-api-privacy-tasks-sol.json#CTX187-API-CONSUMER-TRANSITION",
+        "whole_job": "Довести приложение/набор его потребителей до новой платформы, сохранив независимо требуемые операции и пригодную API-документацию. Исходный Springfox3462 — historical пользовательский сбой и migration advice; сообщение о переходе20+сервисов — личный отчёт участника, не наш измеренный материал.",
+        "alternatives": [
+          {
+            "id": "A188-API-MIGRATION-PRODUCT",
+            "draft": "Сделать проектную мастерскую согласованной миграции нескольких сервисов: применить готовые recipes к source/configuration, пересобрать API descriptions и clients, довести ручные случаи до работающего release. Продукт выдаёт изменённые consumers и их проектные проверки, а не отчёт о заменённых annotations.",
+            "input_action_output": "Вход: совместимые target versions, consumers и их требования. Команда выбирает один общий переход либо разрешённые этапы; готовые engines меняют исходники/конфигурацию, человек завершает exceptions и проверяет выпуск. Выход: сопровождаемый migration branch/release с нужным поведением.",
+            "critique": "Это большой known core135/171/176: Springdoc guide уже меняет dependencies, annotations и группы; full IDE/codemod/build/test/review плюс эксперт могут выполнить весь переход. Неизвестная готовность конкретного проекта не missing feature. Согласовать несколько запусков в UI само по себе не новый метод. Возможный инженерный вклад требует конкретной среды и экономии всего труда, которые187не предоставил."
+          },
+          {
+            "id": "A188-API-MIGRATION-EVIDENCE",
+            "draft": "Создать сравнительный материал о законченных миграциях, где отдельно проверяются сборка, состав опубликованной документации и разрешённое runtime-поведение потребителей. Результат ВКР — разобранные переходы с исправленными consumers и данными о том, какие условия/усилия понадобились для завершения, а не ещё один универсальный migrator.",
+            "input_action_output": "Вход: versioned проекты и независимые обязательства пользователей. Полный native workflow и эксперт выполняют переход; исследователь сопоставляет стадии результата и причины требовавшейся ручной работы. Выход: пригодные migration examples и эмпирический ответ о границах автоматизации.",
+            "critique": "Известно, что compile не равен behavior; само разделение метрик не открытие. Нельзя умышленно ослабить baseline до compile-only, выдать generated description за runtime oracle или взять текущую guide3.2.1 как совместимую с историческим Boot2.4. Корпус имеет смысл только если содержит законченные разные работы и независимые contracts;20+чужих сервисов в прочитанном не доступны."
+          }
+        ],
+        "revised_concept": {
+          "id": "C188-CONSUMER-MIGRATION-OUTCOMES",
+          "revision_from": "A188-API-MIGRATION-EVIDENCE; инженерный release из первого draft становится материалом исследования, а не заявленным новым generic pipeline.",
+          "pitch": "Эмпирическая ВКР о переходах API/platform consumers: когда готовая структурная миграция достаточно точно переносит требуемый результат и где завершение работы определяется конфигурацией/интеграцией, которую приходится восстанавливать вручную.",
+          "concrete_research_question": "При каких видах использования платформы полностью настроенный native переход сохраняет нужный набор описанных операций, но всё ещё требует дополнительной работы для runtime-задачи потребителя, и наоборот? Какую долю общей цены составляют эти случаи по сравнению с самими source replacements? Не предполагается, что такое расхождение обязательно часто.",
+          "changed_actions_finished_artifact": "Вместо учёта числа автоматически заменённых sites выполнить полные переходы и разобрать только после завершения, какие source/config/dependency decisions обеспечили конечные операции. Артефакт — versioned комплект завершённых migration patches, независимых требований к docs и runtime, результатов и наблюдаемого труда. Это отдельный исследовательский результат, а не checklist как продукт.",
+          "hard_design_choice": "Требования к документации и runtime задаются раздельно. Скрытая из публичной документации операция может законно оставаться доступной администратору; наличие/отсутствие описания не устанавливает authorization. Исследование не требует буквального равенства старого/нового description, если изменённое содержание заранее разрешено.",
+          "attributed_known_core": "Полностью заимствуются Springdoc migration/configuration и целый native IDE/recipe/test/review workflow. В188 нет нового migration алгоритма или известного отсутствующего native guard.",
+          "contribution_type": "Условный corpus/эмпирический вклад; конкретный поддерживаемый consumer patch может быть инженерным результатом. Novelty и utility не установлены."
+        },
+        "strong_whole_same_info_baseline": "Springdoc/подходящий codemod + совместимые dependencies, полноценная IDE, build/integration/API checks и равно осведомлённый adaptive expert. Эксперт получает тот же inventory, policies, contracts и доступ к проекту, может координировать services, писать scripts/tests и менять порядок действий. Компиляция-only не baseline.",
+        "independent_outcome_materials_cost_negative": {
+          "outcome": "Потребитель завершает заранее требуемые операции на target platform; отдельно соблюдены требования к docs и runtime, только явно допустимые breaking changes. Время и ошибки всего перехода, а не количество edits, — независимый практический outcome.",
+          "scale_materials": "Нужны несколько целых applications/consumer contexts с разными configuration/integration obligations. Можно author-fixed controlled проекты; публичный issue/guide — motivation/recipe, не готовый независимый multi-service benchmark. В188 никакой корпус/исполнение не создавались.",
+          "full_cost": "Получение исходников и требований, compatibility/version choice, setup, recipe/scripts, ручные changes, tests/review, rollout/rollback и сопровождение. Отдельно стоимость подготовки исследовательских материалов.",
+          "native_enough_negative": "Если full native workflow даёт законченные переходы без существенных дополнительных случаев, это положительный вывод о готовом процессе; новый migrator не нужен. Если весь вывод сводится к уже известному compile≠behavior без нового наблюдаемого условия, эмпирический вклад слаб.",
+          "lineage": "Refinement135/171/176/187 whole API migration, не новая семья и не QUERY-ADAPTATION local parameter exceptions. SQL-проект может быть consumer, но не обязателен."
+        }
+      },
+      "reader": {
+        "job": "Переход потребителей API",
+        "alternative_a": "Продукт для согласованной миграции",
+        "alternative_b": "Корпус законченных переходов",
+        "revision": "Эмпирическое исследование docs/runtime obligations и всего труда миграции.",
+        "project_distance": "Соседний жизненный цикл инструмента"
+      }
+    },
+    {
+      "id": "DESIGN188-USEFUL-PROTECTED-RELEASE",
+      "source_card": {
+        "file": "evidence/188-api-privacy-alternatives-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "DESIGN188-USEFUL-PROTECTED-RELEASE"
+      },
+      "design": {
+        "id": "DESIGN188-USEFUL-PROTECTED-RELEASE",
+        "canonical_macro_id": "S107-DATA-1",
+        "source_context": "evidence/187-api-privacy-tasks-sol.json#CTX187-USEFUL-PROTECTED-DATA-RELEASE",
+        "whole_job": "Выпустить допустимый информационный продукт, с которым получатель выполняет заявленную аналитическую работу при выбранной модели раскрытия. DESTATIS2022 сообщает выполненную challenge-оценку synthetic versions и конфликт отдельных метрик; это не unsolicited product request, privacy-approved production release или наше исследование.",
+        "alternatives": [
+          {
+            "id": "A188-DOMAIN-RELEASE-PRODUCT",
+            "draft": "Сделать отраслевой процесс подготовки release candidates: несколько разрешённых transformations/generators строят версии данных, исследователь выбирает пригодную для своего анализа и выпускает набор с воспроизводимой подготовкой. Конечный продукт — используемая получателем версия, а не общий privacy score.",
+            "input_action_output": "Вход: разрешённые исходные данные, privacy assumptions и recipient tasks. Готовые engines создают candidates; команда выполняет native risk/utility analysis, меняет параметры и выбирает release или отказывает.",
+            "critique": "ARX уже даёт configuration, exploration, application-specific utility, risk analysis и export; опытный эксперт может добавлять generators и task checks. Сама связка privacy+utility или конфликт global metrics давно известны, включая source DESTATIS. Новый экран/weighted score без обоснования задачи не содержательный метод; несколько releases требуют учёта совместного раскрытия."
+          },
+          {
+            "id": "A188-RELEASE-FORM-COMPARISON",
+            "draft": "Исследовать выбор формы выдаваемого результата под одну конечную работу: пригодна ли защищённая копия микроданных или достаточно ограниченного набора вычисленных результатов. Итог — сравнительное знание об условиях пригодности разных release forms, а не соревнование одних synthetic generators по average similarity.",
+            "input_action_output": "Вход: работа получателя, допустимые сведения и disclosure model. Используются полные native процессы для разных разрешённых форм; получатель выполняет одну и ту же допустимую работу, исследователь учитывает точность/возможности/усилия и выпуск.",
+            "critique": "OpenDP/controlled output и DataSHIELD/доступ к удалённому анализу — известные retained approaches186, не наши inventions и не обязательно эквивалентная выдача. Если работа требует дальнейших произвольных row-level операций, агрегаты её не заменяют. Нельзя сравнить несопоставимые privacy models как один числовой риск или считать failure известных атак доказательством formal privacy."
+          }
+        ],
+        "revised_concept": {
+          "id": "C188-RECIPIENT-WORK-AND-RELEASE-FORM",
+          "revision_from": "A188-RELEASE-FORM-COMPARISON: убрана автоматическая взаимозаменяемость microdata/aggregate/controlled access; forms допускаются только когда удовлетворяют независимо заданной работе и политике.",
+          "pitch": "Эмпирическая ВКР о том, когда получателю действительно нужна самостоятельная защищённая копия данных, а когда иная разрешённая форма результата позволяет закончить ту же работу с меньшими полными затратами.",
+          "concrete_research_question": "Как меняется пригодный выбор release form при переходе от заранее известного анализа к интерактивному исследованию, если disclosure requirements остаются явными? Может ли full native domain-utility/risk process столь же хорошо выбрать форму без нового специализированного слоя? Ответ может подтвердить достаточность existing tools.",
+          "changed_actions_finished_artifact": "Не ранжировать synthetic tables только внутри одного вида выдачи. Сначала определить требуемую свободу дальнейших действий получателя, затем выполнить только допустимые whole workflows и сопоставить законченные результаты. Артефакт — материалы завершённых recipient jobs и эмпирические границы выбора формы выпуска; при необходимости конкретная native release integration.",
+          "hard_design_choice": "Сохранить workload capability: готовый aggregate не substitute для обучения модели или незапланированного поиска подгрупп. Если ни одна форма не удовлетворяет одновременно работе и политике, итог — обоснованный отказ/изменение задачи, а не ложный safe dataset. Смена access regime должна быть явно разрешена, а не скрыта как privacy optimization.",
+          "attributed_known_core": "ARX/generators и whole risk/utility assessment заимствуются целиком. OpenDP/DataSHIELD известны по retained186 как альтернативы для иных formal/access settings; в188 их текущие реализации/API не проверялись. Дополнительной privacy guarantee не вводится.",
+          "contribution_type": "Условный эмпирический/корпусный результат о recipient work; domain integration возможна, универсальный новый release-selector не заявлен."
+        },
+        "strong_whole_same_info_baseline": "Полный ARX/synthetic generator/privacy framework, где подходит, плюс privacy/domain expert и recipient, с теми же требованиями и правом выбрать другой разрешённый output/access regime. Эксперт видит те же raw facts, models, task descriptions и resources; native application-specific analyses и ручной recipient trial ему разрешены. Не baseline из одного histogram или автоматического предложения.",
+        "independent_outcome_materials_cost_negative": {
+          "outcome": "Выполнена независимо заданная аналитическая работа с допустимой ошибкой и возможностями; отдельно выполнен выбранный disclosure criterion под явными assumptions. Полезность не privacy, подпись/format pass не privacy, synthetic label не privacy. Formal guarantees и empirical risk observations не сводятся в безусловно общий балл.",
+          "scale_materials": "Нужны разные законченные recipient jobs и versioned candidate outputs, независимые expected analyses/utility requirements и отдельно privacy specification. README DESTATIS рекламирует data/reports, но в187/188 они не получены/не валидированы; licence и release authority не предполагаются. Контролируемые author-fixed материалы допустимы, без утверждения реального privacy-approved выпуска.",
+          "full_cost": "Data/metadata preparation, privacy/recipient requirements, generation/transformation and accounting, domain/risk review, repeated release composition, recipient effort, compute/access infrastructure, support and updates. Также стоимость корпуса и экспертной оценки.",
+          "native_enough_negative": "Если full native process уже правильно выбирает пригодную форму с сопоставимым трудом, новый продукт не нужен; результат может быть empirical confirmation. Если forms дают разные возможности или несопоставимую privacy policy, нельзя сообщать победителя по одной utility metric.",
+          "lineage": "Refinement107/159/186/187 protected useful release. Не SANITIZED-REPRO и не переименование DESTATIS metric conflict в новую scientific finding. SQL — один возможный consumer analysis, не граница ВКР."
+        }
+      },
+      "reader": {
+        "job": "Полезный защищённый выпуск",
+        "alternative_a": "Процесс подготовки отраслевого выпуска",
+        "alternative_b": "Сравнение разрешённых форм выдачи",
+        "revision": "Исследовать, какая форма позволяет получателю закончить работу при явной модели раскрытия.",
+        "project_distance": "Соседняя аналитическая задача или отдельный проект"
+      }
+    },
+    {
+      "id": "DESIGN188-REPAIR",
+      "source_card": {
+        "file": "evidence/188-testing-legacy-alternatives-sol.json",
+        "field": "cards",
+        "position": 0,
+        "id": "DESIGN188-REPAIR"
+      },
+      "design": {
+        "id": "DESIGN188-REPAIR",
+        "macro_id": "S107-TESTING-FUZZING",
+        "source_context": "evidence/187-testing-legacy-tasks-sol.json#CTX187-FIND-AND-REPAIR; root187context reader:pytest15412. Внешний minimal example/ожидаемыйTrue есть; предложенная validation и обещанный regression test не accepted fix и не наше выполнение.",
+        "finished_job": "Разработчик не только находит расхождение, но исправляет библиотеку, сохраняет нужную совместимость и доводит изменение до проектной проверки/review.",
+        "alternatives": [
+          {
+            "id": "ALT188-REPAIR-WORKSPACE",
+            "draft": "Рабочее место regression repair: связать воспроизводитель, плохую/хорошую версию, точку изменения, regression checks и release-ready patch.",
+            "distinct_artifact": "Работающий инструмент для полного изменения, не просто fault finder.",
+            "mechanism_choice": "Организовать весь процесс вокруг externally specified behavioral difference; код, тест и backward-compatibility последствия рассматриваются вместе."
+          },
+          {
+            "id": "ALT188-REPAIR-CORPUS",
+            "draft": "Корпус законченных repair задач и исследование того, какие проверки действительно различают устранивший причину patch от patch, скрывающего симптом.",
+            "distinct_artifact": "Открытые task packages с независимыми expectations и сравнительные данные о качестве ремонта; новый IDE продукт не обязателен.",
+            "mechanism_choice": "Единица сравнения — исправленное поведение и допустимые соседние случаи, а не наличие нового теста или факт accepted PR."
+          }
+        ],
+        "whole_native_self_critique": "Полный pytest/tox/uv+debugger, project tests, version comparison и maintainer уже умеют проходить весь repair цикл. Native эксперт получает все те же input versions/requirements, может bisect, писать helpers и расширять проверки. Это известные software repair/regression принципы. Corpus без независимо заданного поведения лишь повторит выводы собственного patch; accepted PR — свидетельство принятия, не универсальная correctness truth.",
+        "one_revised_conditional_concept": {
+          "title": "Рабочий комплект ремонта регрессий с несколькими допустимыми исправлениями и независимыми условиями поведения",
+          "input": "Авторский или публичный воспроизводитель, versioned project, независимо заданный behavioral contract и допустимая совместимость.",
+          "changed_actions": "Разработчик сначала различает заявленный symptom и требуемую semantics, затем готовит исправление и проверяет его на исходной задаче и независимо заданных соседних условиях. Набор не навязывает один reference patch; инструмент необязателен, главное — законченные пригодные repair packages.",
+          "finished_artifact": "Проверенное по task contract изменение и воспроизводимый пакет, пригодный для повторного ремонта/сравнения другим разработчиком. Это уже сужение первого draft и усиление второй альтернативы, а не новое имя finder.",
+          "hypothesis": "Сопоставление нескольких допустимых способов ремонта с независимыми behavioral expectations лучше выявляет symptom-only решения, чем оценка по одному regression test. Это проверяемая гипотеза о материалах/процессе, не новый repair algorithm."
+        },
+        "independent_outcomes_materials": "Нужны project revision/setup, исходные expectations и допустимые различия, сформулированные до решений.187issue даёт пример/версии, но не acquired project closure/accepted patch. Задания можно авторски фиксировать; разные valid patches разрешены. Не дописывать oracle после просмотра outputs без раскрытия amendment. Проверять behavior отдельно от test pass и human benefit.",
+        "full_cost_negative_native_enough": "Считать setup/reproduction, формирование expectations, diagnosis, implementation, suite и reviewer время. Если native workflow+хороший regression test уже надёжно закрывает этот класс задач, нового комплекта не нужно. Если критерии переобучены на reference patch, материал не измеряет качество ремонта.",
+        "known_overlap_borrowing": "187pytest contributing workflow/186testing family;176SQL regression и181checked task — известные соседние процессы. Borrow полный test/debug/repair/review, не только тестовый runner. Две альтернативы — engineering versus corpus/исследование, не два новых алгоритма."
+      },
+      "reader": {
+        "job": "Ремонт регрессий",
+        "alternative_a": "Рабочее место полного ремонта",
+        "alternative_b": "Корпус задач с независимым поведением",
+        "revision": "Задачи ремонта с несколькими допустимыми исправлениями и независимыми условиями поведения.",
+        "project_distance": "Близко к разработке текущего анализатора"
+      }
+    },
+    {
+      "id": "DESIGN188-LEGACY",
+      "source_card": {
+        "file": "evidence/188-testing-legacy-alternatives-sol.json",
+        "field": "cards",
+        "position": 1,
+        "id": "DESIGN188-LEGACY"
+      },
+      "design": {
+        "id": "DESIGN188-LEGACY",
+        "original_goal_id": "BREADTH-LEGACY",
+        "source_context": "evidence/187-testing-legacy-tasks-sol.json#CTX187-LEGACY-OBSERVED-CONSUMERS:REUSE062Metabase72507, только observed usage PARTIAL. Не source demand узнать полное historical purpose/accountable owner.",
+        "finished_job": "Перед изменением старого SQL человек устанавливает, зачем он существует, кто зависит от результата и кто действительно отвечает за смысл; затем может принять обоснованное решение о дальнейшем использовании/изменении.",
+        "alternatives": [
+          {
+            "id": "ALT188-LEGACY-INVESTIGATION",
+            "draft": "Среда реконструкции назначения: объединить SQL, lineage, историю изменений, usage и документы, найти людей для уточнения и завершить расследование конкретной задачи.",
+            "distinct_artifact": "Предметный рабочий инструмент с доказанным назначением/потребителями для конкретного изменения, а не code explanation.",
+            "mechanism_choice": "Сначала различить вопросы о текущем использовании, первоначальной цели и ответственности; для каждого искать собственный источник, а не назначать last editor владельцем."
+          },
+          {
+            "id": "ALT188-LEGACY-CASEBOOK",
+            "draft": "Корпус историй аналитических артефактов и исследование того, какую часть purpose/consumer/owner можно восстановить из разных доступных материалов и какой труд требует уточнение.",
+            "distinct_artifact": "Сравнимые задания с independently fixed историей и исследовательский результат; не обязательно новая catalog платформа.",
+            "mechanism_choice": "Контролировать доступность и устаревание свидетельств: например, реальный consumer не оставил свежих просмотров, а creator больше не отвечает за определение."
+          }
+        ],
+        "whole_native_self_critique": "Полный каталог/lineage/search/history/docs+native Metabase Insights и адаптивный эксперт уже могут провести такое расследование. Им разрешены те же исторические материалы и разговор с ответственным, с учётом времени и permissions. Автоматический summary или evidence table не самостоятельная новая операция. Usage72507 подтверждает только часть работы; намерение автора, нынешняя ответственность и полномочия на изменение не выводятся из событий просмотра.",
+        "one_revised_conditional_concept": {
+          "title": "Исследование восстановления назначения аналитического артефакта при неполной и устаревающей истории",
+          "input": "Датированная история SQL/отчёта, доступные code/docs/lineage/usage, известные ограничения их покрытия и независимо заданные вопросы изменения.",
+          "changed_actions": "Человек расследует конкретный артефакт полным native способом, выбирает, какого факта ещё не хватает для действия, и ищет соответствующий источник/человека. В исследовательском комплекте сравниваются разные режимы доступности материалов; недоказанные purpose/owner остаются неизвестными, а не заполняются правдоподобным текстом.",
+          "finished_artifact": "Завершённое расследование с корректно установленными фактами либо обоснованной невозможностью принять нужное решение, плюс корпус и данные о границах/стоимости native процессов. Это отказ от обязательной новой платформы, а не обещание автоматического угадывания назначения.",
+          "hypothesis": "Разделение трёх типов вопросов и покрытия их источников снижает ошибочное решение о ненужности/владельце по сравнению с неструктурированным расследованием при сопоставимых фактах. Полноценный native эксперт может уже делать то же; эффект и новизна неизвестны."
+        },
+        "independent_outcomes_materials": "Нужны независимо известная dated history/потребители/ответственность и task criteria, допускающие отказ при отсутствии нужных фактов. Авторские controlled histories валидны; не обязательны production/private данные.187не содержит конкретного старогоSQL/usage dataset/authorpurpose; это material gap, не отсутствие задачи. Owner declaration как внешний task source не делает все исторические утверждения истинными.",
+        "full_cost_negative_native_enough": "Считать получение разрешений/истории, чтение, уточнения, настройку каталога и последующее обновление записей. Если есть актуальное описание и доступный ответственный, native lookup достаточен. Если новое структурирование лишь дублирует чеклист хорошего эксперта или порождает ложную уверенность, дополнительная концепция не нужна.",
+        "known_overlap_borrowing": "Точный original173BREADTH-LEGACY;062usage,178legacy purpose иknown catalogs. Основа — полный native investigation+owner clarification; не новая lineage theory. Этот casebook отличается от repair corpus тем, что outcome — обоснованное знание для действия, а не изменённая программа."
+      },
+      "reader": {
+        "job": "Назначение старого SQL",
+        "alternative_a": "Инструмент расследования назначения",
+        "alternative_b": "Корпус историй артефактов",
+        "revision": "Исследование восстановления назначения, потребителей и ответственности при неполной/устаревшей истории.",
+        "project_distance": "Близко к предметной области; нужны новые свидетельства"
+      }
+    }
+  ],
+  "root_review": "evidence/188-review-root.json",
+  "project_fit": "evidence/188-project-fit-root.json",
+  "full_retained_map": "thesis-landscape-186.json",
+  "ranked": false,
+  "selected": false,
+  "new_domain_runs": 0,
+  "new_live_sources": 0
+}

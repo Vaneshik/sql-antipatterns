@@ -1,0 +1,81 @@
+{
+  "cycle": "107",
+  "purpose": "Четыре разных больших problem spaces для выбора ВКР; не shortlist, ranking или уточнение предыдущего метода.",
+  "scope": "Четыре primary anchors, bounded documentation reading 2026-11-22; no runtime/install/code audit/study. Documented capability is not measured benefit.",
+  "local_overlap_input": "105-broader-work-reconciliation-sol.json; exact-name rg found LangGraph prior083/104/105, retained explicitly as known ready baseline.",
+  "cards": [
+    {
+      "id": "S107-AI-REVIEW",
+      "space": "AI-assisted code review / verification",
+      "actor_problem": "Разработчик и reviewer должны найти существенные ошибки изменения и довести patch до проверяемого решения, не принять правдоподобный AI-комментарий за доказательство.",
+      "potential_thesis_result": "Помощник review, который превращает конкретную претензию к diff в проверяемый тест/контрпример и возвращает исправленный patch с результатами проверок. Это вариант полноценной software-engineering ВКР.",
+      "primary": {
+        "url": "https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-code-review",
+        "date": "Moving official docs read2026-11-22; release not pinned.",
+        "read_scope": "Introduction/Using review/re-review/custom instructions, lines83–164.",
+        "actual_ready": "Copilot reviews PRs, proposes applicable changes, supports re-review and repository instructions; cloud agent can implement feedback. Documentation, not independent efficacy study."
+      },
+      "strongest_whole_workflow": "Copilot review + configured repository instructions + cloud agent/human patch + existing CI/tests and expert review, with identical context/tools.",
+      "authored_combination": "Связать review finding с воспроизводимой проверкой и её областью действия; использовать готовый агент и CI. Не новый verifier; native workflow может уже полностью покрывать.",
+      "evaluation_principle": "На независимо заданных review-задачах сравнить корректно найденные/исправленные дефекты, ложные претензии и полный труд/стоимость; tests passing ≠ вся семантика верна.",
+      "overlap105": "Consumer migration/Coccinelle and source review adjacent; changes task from migrating API to assessing arbitrary proposed change.",
+      "sql_distance": "Можно начать с SQL review, но общий репозиторный reviewer — substantial reframe."
+    },
+    {
+      "id": "S107-AGENT-ORCHESTRATION",
+      "space": "Autonomous agents / research and tool orchestration",
+      "actor_problem": "Исследователь или инженер поручает многошаговую работу с инструментами; после сбоя или запроса человеку нужно получить завершённый проверяемый результат, а не только сообщение done.",
+      "potential_thesis_result": "Исполняемый research/engineering assistant для ограниченного класса задач: получение источников/расчётов, возврат воспроизводимого результата, восстановление прерванной работы.",
+      "primary": {
+        "url": "https://docs.langchain.com/oss/python/langgraph/overview",
+        "date": "Moving official docs read2026-11-22.",
+        "read_scope": "Overview/capabilities/integrations, lines75–149.",
+        "actual_ready": "LangGraph combines deterministic/model-driven steps with shared state, persistence, interrupts and resume; LangSmith provides tracing/evaluation. Framework does not prescribe prompts or architecture."
+      },
+      "strongest_whole_workflow": "Native LangGraph + appropriate agent harness, checkpointing, tool integrations, tracing, task-specific checks and expert configuration. Framework alone is not a finished domain assistant.",
+      "authored_combination": "Собрать целевой assistant, который при прерывании восстанавливает нужные вычисления и выдаёт рабочий результат; авторский вклад может быть инженерным и эмпирическим, без заявления новой orchestration architecture.",
+      "evaluation_principle": "Независимые bounded tasks с известным требуемым артефактом; успешное завершение, ошибки инструментов/результата и все вызовы/настройка/вмешательства. Сравнить тот же native stack с экспертным workflow.",
+      "overlap105": "Прямой REVISIT responsibility transfer и human wait; более широкая постановка, не новый механизм resume.",
+      "sql_distance": "Standalone agent system; SQL plugin optional tool, substantial reframe."
+    },
+    {
+      "id": "S107-LEARNING",
+      "space": "Learning / developer understanding",
+      "actor_problem": "Новичок должен научиться предсказывать выполнение и самостоятельно исправлять программу, а не просто получить готовый ответ или красивую трассу.",
+      "potential_thesis_result": "Учебный интерактивный тренажёр: прогноз состояния → выполнение/разбор → самостоятельная правка → перенос навыка на другую задачу.",
+      "primary": {
+        "url": "https://pythontutor.com/",
+        "date": "Current official homepage read2026-11-22; tool since2010, not a new2026 method.",
+        "read_scope": "Learn Programming Visually/Students/Teachers/Programmers, lines25–69.",
+        "actual_ready": "Python Tutor supports writing code and stepping through variables, objects and stack frames; official teaching suggestions include asking students to predict each step. Homepage usage/testimonials are not causal learning evidence."
+      },
+      "strongest_whole_workflow": "Python Tutor + teacher-designed prediction exercises, feedback and new transfer tasks; same examples, hints and teaching time.",
+      "authored_combination": "Добавить adaptive exercise sequencing и объяснение типичных mental-model ошибок как проверяемую комбинацию; не claim нового visualizer или сам факт predict-then-see.",
+      "evaluation_principle": "Предварительно заданные conceptual/transfer questions, самостоятельное исправление и отсроченное удержание навыка; correctness during tool use отдельно от понимания без подсказки.",
+      "overlap105": "Accessible understanding/legacy comprehension adjacent, но outcome здесь обучение и transfer;106Projection Boxes development assistance не доказательство learning gain.",
+      "sql_distance": "SQL learning возможен, но поддержка SQL Python Tutor не установлена; general programming education — substantial reframe."
+    },
+    {
+      "id": "S107-COLLABORATION",
+      "space": "Collaborative software / knowledge work",
+      "actor_problem": "Два аналитика должны совместно изменить исследовательский notebook и получить согласованный воспроизводимый результат, сохранив вклад и не смешав исполненные/неисполненные изменения.",
+      "potential_thesis_result": "Рабочее пространство совместного аналитического authoring и review с поддержкой завершённого изменения notebook и независимой проверкой вывода.",
+      "primary": {
+        "url": "https://jupyterlab-realtime-collaboration.readthedocs.io/en/latest/",
+        "date": "Moving official docs read2026-11-22; page identifies documentation0.3.0 and JupyterLab v4 capability.",
+        "read_scope": "Whole short page, lines3–43.",
+        "actual_ready": "jupyter_collaboration uses Yjs for shared document editing; users share an environment and can execute cells; autosave and explicit handling of outside changes. Different editor models need not synchronize. Shared access is not role separation."
+      },
+      "strongest_whole_workflow": "JupyterLab RTC + native execution/save + Git/nbdime review + same task assumptions and expert coordination; all setup/review costs included.",
+      "authored_combination": "Собрать совместную работу и substantive analytical review вокруг готового notebook; возможен empirical вклад о завершении совместной задачи. Не новый merge, provenance graph или generic handoff ledger.",
+      "evaluation_principle": "Две стороны выполняют независимо сформулированное изменение и объясняют полученный вывод; оценивать корректность артефакта, потерянные/несогласованные правки и весь труд. Synchronized source ≠ correct executed result ≠ agreement in meaning.",
+      "overlap105": "Прямой REVISIT C88-COLLABORATIVE-NOTEBOOK-CHANGE и research continuation; native coverage усиливает reuse option.",
+      "sql_distance": "Collaborative analytics standalone/research workflow; существующий single-query diff — небольшой reusable asset, не готовая платформа."
+    }
+  ],
+  "limits": [
+    "Две попытки получить Overleaf track-changes docs вернули web access errors; источник не использован и способность не приписана. Выбран доступный Jupyter primary anchor.",
+    "No novelty claim, current installation verification, user-benefit measurement or winner. Sources establish ready mechanisms, not an unmet market gap.",
+    "Контролируемые авторские задачи допустимы, если oracle задан независимо от вывода предлагаемой системы. Reuse-only/engineering result legitimate for each card."
+  ]
+}

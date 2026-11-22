@@ -1,0 +1,45 @@
+{
+ "id": "B166-H165-NEAREST-SCHEDULING-METHODS",
+ "title": "Совместное управление работой, сохранением и переносом уже имеет сильные основы",
+ "cycle": 166,
+ "target": "165-systems-hypothesis-sol.json#H165-PROGRESS-BEFORE-RELOCATION",
+ "methods": [
+  {
+   "id": "M166-DAG-ORDER-AND-CHECKPOINT",
+   "title": "Checkpointing Strategies for Scheduling Computational Workflows",
+   "authors": "Guillaume Aupy, Anne Benoit, Henri Casanova, Yves Robert",
+   "date_status": "IJNC 6(1), 2016, pp.2–26; DOI 10.15803/ijnc.6.1_2. Не свежая работа, но близкий методический предшественник.",
+   "url": "https://www.jstage.jst.go.jp/article/ijnc/6/1/6_2/_pdf/-char/en",
+   "read_scope": "PDF §3, §6, §7.1/начало7.2 и заключение; abstract для формальных результатов. Web timeout; тот же PDF временно извлечён urllib/pdftotext и удалён. Доказательства не проверены.",
+   "input_operation_output": "DAG и затраты → сочетать DF/BF/RF порядок с выбором checkpoint по весу/цене/потомкам или периодически; перебрать число сохранений, оценить ожидаемый makespan → расписание. Это не только fixed-order checkpoint.",
+   "joint_coverage": "Порядок полезной работы и сохранения выбирается совместно. Это прямо перекрывает идею H165, что выбранный этап меняет будущую цену потери прогресса. Границы заданы завершениями задач; не синтезируются внутри задачи.",
+   "limits": "Все задачи последовательно используют все p процессоров; независимые экспоненциальные отказы. Управляемое освобождение разных узлов, цены spot и сроки здесь не установлены.",
+   "author_evidence": "§7: четыре семейства Pegasus-generated scientific DAGs, 50–700 задач; ожидаемое время вычисляет модель, не измеренный production runtime. В основном checkpoint=recovery, нулевой downtime. Результаты зависят от структуры DAG; общий победитель не гарантирован."
+  },
+  {
+   "id": "M166-UNIFORM-PROGRESS",
+   "title": "Can’t Be Late: Optimizing Spot Instance Savings under Deadlines",
+   "date_status": "NSDI 2024, 16–18 апреля 2024.",
+   "url": "https://www.usenix.org/system/files/nsdi24-wu-zhanghao.pdf",
+   "read_scope": "§3.1–3.3 модель (231–335), §5.2 (673–799), §7.1–7.2 (1300–1353), приложение A.6 (1954–1979). Не полный аудит теорем/реализации.",
+   "input_operation_output": "Оставшаяся работа, deadline, доступность spot и цена переключения → распределять прогресс, выбирать idle/spot/on-demand с hysteresis → выполнить работу с меньшими расходами.",
+   "joint_coverage": "Прогресс уже управляет моментом смены ресурса: перед уходом с on-demand выполняется достаточно работы для компенсации переключений. В прочитанной модели нет выбора порядка DAG-этапов; checkpoint loss входит в changeover delay.",
+   "limits": "В базовой модели известны длительность и срок, одинаковое оборудование и доступный on-demand. Не переносить deadline-утверждения на произвольные ошибки прогнозов и отсутствие мощности.",
+   "author_evidence": "Trace evaluation и SkyPilot prototype на ML, bioinformatics и analytics. Авторы сообщают экономию 27–84% против on-demand; это не наш результат. В приложении потери bioinformatics/SQL task учитываются средним временем повторения, не совместным выбором границы."
+  }
+ ],
+ "correction_to_H165": "Взаимодействие «работа → цена восстановления/переноса» само по себе известно. Первый метод покрывает порядок плюс checkpoint; второй — продвижение плюс переключение ресурсов. Точное покрытие всей многозадачной H165 остаётся неизвестным.",
+ "what_delta_remains_unestablished": "Не установлен свой алгоритм или преимущество joint выбора DAG-порядка, checkpoint и консолидации нескольких узлов при сроках. Соединение моделей — постановка, не автоматически вклад. Вопрос: даёт ли связанность решений пользу сверх композиции известных методов с теми же фактами?",
+ "two_different_comparisons": {
+  "method_level": "Joint policy против раздельных адаптивных решений, включающих известный DAG/checkpoint метод и progress-aware placement. Одинаковые сведения, допустимые действия и учёт затрат. Превосходство над статическим default не отвечает вопросу.",
+  "whole_user_job": "Полный native resource manager + application checkpoint/restart + workflow и эксперт, которому разрешено переставлять этапы и задерживать перенос. Проверять получение независимо заданных результатов в срок и полные расходы, включая настройку/моделирование/повторения/хранение. Методический выигрыш сам по себе не доказывает выигрыш оператора.",
+  "falsifier": "Если композиция готовых методов или адаптивный эксперт получает те же результаты не дороже после всех затрат, заявленная полезность нового joint механизма не подтверждается. Несовпадение моделей не доказательство преимущества."
+ },
+ "actual_read_urls": [
+  "https://www.jstage.jst.go.jp/article/ijnc/6/1/6_2/_pdf/-char/en",
+  "https://www.usenix.org/system/files/nsdi24-wu-zhanghao.pdf"
+ ],
+ "route_metadata_url": "https://www.jstage.jst.go.jp/article/ijnc/6/1/6_2/_article/-char/en — прочитаны библиография/abstract и ссылка PDF; это дополнительная страница того же primary исследования, не третья работа.",
+ "discovery_only": "Остальные поисковые результаты не прочитаны и не evidence. Не полный prior-art search.",
+ "execution": "Нет artifact audit, установки, workload runtime, fixtures или протокола. Только этот JSON; 165 и shared files не менялись."
+}

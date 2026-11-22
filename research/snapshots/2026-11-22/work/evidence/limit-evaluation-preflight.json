@@ -1,0 +1,15 @@
+{
+  "status": "primary-source hypothesis support; no015runtime",
+  "source": "https://www.postgresql.org/docs/18/sql-select.html#SQL-SELECT-LIST",
+  "facts": [
+    "PostgreSQL evaluates output expressions after sorting and limiting when they are not referenced in DISTINCT, ORDER BY or GROUP BY.",
+    "Expressions referenced in DISTINCT must supply values for deduplication; removing DISTINCT can alter the evaluation placement."
+  ],
+  "hypothesis": "Removing redundant DISTINCT with a retained primary key and total ORDER BY on that key may defer a separate partial output expression until after LIMIT. Test actual emitted SQL, plans and SQLSTATE.",
+  "scope_notes": [
+    "Use id as key/order and separate risky integer value; total ORDER BY removes arbitrary first-row ambiguity.",
+    "Retain unordered LIMIT as an explicitly ambiguous control, not decisive row-equivalence evidence.",
+    "No forced planner knobs or indexes selected after observing results; freeze fixtures first.",
+    "Equal full-result bags on successful inputs do not cover changed partial-expression evaluation under LIMIT."
+  ]
+}

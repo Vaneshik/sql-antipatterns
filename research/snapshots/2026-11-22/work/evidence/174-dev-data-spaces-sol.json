@@ -1,0 +1,80 @@
+{
+  "id": "W174-DEVELOPER-DATA-SPACES",
+  "title": "Три направления: сопровождение языка, непрерывное тестирование и исполнение запроса на данные",
+  "cycle": 174,
+  "date": "2026-11-22",
+  "purpose": "Сравнение разных законченных работ и возможных результатов ВКР. Не три новых алгоритма, не shortlist и не продолжение nearest-paper172.",
+  "local_scope": "Выборочно прочитаны173:532origin/17groups/21macros, next_action и breadth paths;170-user-assets-root,154Xtext и143Fides source/card scopes. Старые исследования не переоткрывались под видом новых.",
+  "cards": [
+    {
+      "id": "SPACE174-LANGUAGE-MAINTENANCE",
+      "title": "Создать и сопровождать небольшой язык вместе с пригодными инструментами",
+      "person_finished_job": "Разработчик языка даёт специалистам способ создавать и менять предметные модели: с понятными ссылками, ошибками, редактором и исполняемой либо проверяемой интерпретацией.",
+      "possible_thesis_result": "Законченный language toolchain для выбранной предметной деятельности либо исследование того, как языковые представления/диагностика влияют на самостоятельное создание и сопровождение моделей. Parser сам по себе не весь результат.",
+      "primary_basis": {
+        "url": "https://eclipse.dev/Xtext/documentation/102_domainmodelwalkthrough.html",
+        "reading": "REUSE154, S154-XTEXT: строки25–164, grammar/crossrefs→generation→Eclipse editor; начало packages/imports. В174 перечитана локальная карточка, не первоисточник. Тогда точная версия не установлена.",
+        "kind": "Официальный авторский tutorial, не observed demand или сравнительная study."
+      },
+      "whole_ready_alternative": "Полный Xtext/Eclipse, эксперт по языку и те же требования, предметные примеры, проверки и время на расширения. Hazel/Truffle/MLIR — известные иные основы, но не автоматически взаимозаменяемые реализации этой задачи.",
+      "existing_core_and_borrowing": "Grammar→language artifacts→editor и поддержка ссылок уже известны. Заимствуем инфраструктуру Xtext, обычные tests/build и опыт компиляторной разработки, а не называем новую grammar новым методом.",
+      "authored_contribution_hypothesis": "Содержательный результат — согласованное развитие предметной семантики, пользовательских примеров и диагностики при изменении языка. Гипотеза: такой язык помогает закончить нужную предметную работу с меньшими ошибками/затратами, чем равно информированная команда с готовым Xtext или обычным host-language инструментом. Это предметная инженерия/эмпирика; generic pipeline уже ready.",
+      "public_materials_readiness": "VT-Labs170, pin990075d85cc5cbd954c4ad4bc4a931a6a6972fe0: сохранены compilerREADME иpyproject. Документированы lexer/parser/AST/type checks/interpreter/generator/tests; реализации и их исполнения мы не проверяли. Это возможная стартовая база, не готовый language-workbench или независимый oracle.",
+      "costs_negative": "Считать язык/редактор/семантику, миграцию примеров, обучение пользователей и поддержку. Если native Xtext с экспертом либо библиотека на обычном языке завершает ту же работу проще, отдельный язык или новый инструмент избыточен.",
+      "overlap_project_fit": "Возврат108/139/154language engineering и168-10. Не повтор Argus172 inference debugging, не product-family171. Возможен самостоятельный языковой проект на базе личных материалов; интеграция в SQL-плагин необязательна."
+    },
+    {
+      "id": "SPACE174-CONTINUOUS-TESTING",
+      "title": "Сопровождать библиотеку так, чтобы изменения не оставляли опасные ошибки и регрессии",
+      "person_finished_job": "Maintainer выпускает изменённую библиотеку, разбирает найденные сбои, исправляет их и сохраняет полезные проверки для следующих версий. Результат — сопровождаемый проверяемый выпуск, не просто набор случайных входов.",
+      "possible_thesis_result": "Интеграция полного непрерывного тестирования для выбранного класса библиотек или эмпирические данные о качестве находок и полной цене сопровождения при изменениях API/реализации.",
+      "primary_basis": {
+        "url": "https://google.github.io/oss-fuzz/getting-started/new-project-guide/",
+        "reading": "LIVE174: prerequisites/config76–107, sanitizer157–171, build232–265, local validation322–350, seeds356–378 и results406–428. Остальные navigation links не открывались.",
+        "kind": "Официальный документированный процесс, не собственный эксперимент или новые participant data."
+      },
+      "whole_ready_alternative": "Полный OSS-Fuzz/ClusterFuzz с подходящими fuzz targets, instrumented build, seeds, assertions, maintainer review и regression tests; равно информированный эксперт может менять harness. Для другой среды — соответствующий полный fuzzer+CI workflow. Слабый random-input baseline недостаточен.",
+      "existing_core_and_borrowing": "Документ уже соединяет targets, container build, sanitizers, локальные проверки, coverage/corpus и просмотр результатов. Заимствуем весь процесс. Crash/coverage не автоматически требуемое поведение и не доказательство отсутствия уязвимостей.",
+      "authored_contribution_hypothesis": "Исследовать поддержку тестирования при развитии реальных способов использования библиотеки, а не только рост покрытия строк. Гипотеза: поддерживаемые consumer-level сценарии и независимые ожидания дадут больше полезных регрессионных находок на единицу полного труда, чем штатный процесс с теми же сведениями. Такой harness может уже полностью реализовать native эксперт; novelty не установлена.",
+      "public_materials_readiness": "Общедоступен guide с примером integration files и командами; поддерживаемая сборка, доступ к сервису и выбранный проект не проверены. Ничего не устанавливалось/не отправлялось. VT-Labs tests/generator — пока только документированный смежный материал, не подтверждённые fuzz targets.",
+      "costs_negative": "Учитывать harness/oracle, инструментирование зависимостей, допустимые seeds/licenses, compute, triage ложных/повторных находок, исправление и поддержку. Если native эксперт столь же успешно защищает выпуск дешевле или новые сценарии лишь усложняют обслуживание, дополнительный слой не нужен.",
+      "overlap_project_fit": "Известные testing/fuzzing107/108/139/151 и168-11; это breadth revisit. Не углубление Argus или Omniglot. Возможно расширение проверок существующего SQL-инструмента, но библиотечный standalone проект также допустим."
+    },
+    {
+      "id": "SPACE174-SUBJECT-DATA-FULFILLMENT",
+      "title": "Собрать и выдать человеку согласованный пакет его данных из нескольких систем",
+      "person_finished_job": "Оператор запроса и инженер backend-систем находят относящиеся к человеку записи, применяют заданные правила проверки/исключений и передают пригодный пакет. Данные другого человека или молчаливые пропуски означают неверный результат.",
+      "possible_thesis_result": "Рабочий multi-system privacy-request сервис/интеграция или эмпирическое исследование полноты, ошибок и труда при подключении и изменении источников. Это выпуск конкретного пакета, не статистическая анонимизация.",
+      "primary_basis": {
+        "url": "https://github.com/ethyca/fides/blob/main/README.md",
+        "reading": "REUSE143,D143-SUBJECT-ACCESS-FULFILLMENT: README1–155, blob6811bfeedf6ae9bf2e14960d26a06211e4e50aa3. Сейчас прочитаны локальные source/card scopes; current repo не проверялся.",
+        "kind": "Официальный whole tutorial на вымышленном e-commerce примере, не самостоятельный пользовательский запрос или эффективность в production."
+      },
+      "whole_ready_alternative": "Полный Fides/эквивалентный privacy-request продукт + инженер интеграций и оператор с теми же системами, mappings, правилами и данными. Разрешены обычные ручные retrieval/review/checks; не сравнивать с хаотичным поиском по email.",
+      "existing_core_and_borrowing": "Прочитанный README описывает Privacy Center, рассмотрение access request администратором и формирование пакета. Заимствуем готовый intake/processing/result workflow и межсистемные связи; не изобретаем общий orchestration engine или юридические правила.",
+      "authored_contribution_hypothesis": "ВКР может довести конкретный класс backend-систем до сопровождаемого результата при добавлении/изменении источников. Гипотеза: явные независимо проверяемые связи записей и границы выдачи уменьшают пропуски/чужие включения и ручную работу по сравнению с полным native процессом с теми же фактами. Это прикладная инженерия либо эмпирика, не доказанный новый механизм Fides.",
+      "public_materials_readiness": "Исторически прочитан публичный sample workflow с Docker/Python/uv; working install и коннекторы не проверены. Можно использовать независимо заданные учебные данные/правила без доступа к частным системам. Tutorial не задаёт все identity/policy/oracle для нашей темы.",
+      "costs_negative": "Считать setup/connectors/mappings, проверку идентичности и правил, ручные исключения, retries, review и передачу. Если native процесс уже полон и дешевле, достаточно reuse. Пакет и статус заявки не доказательство правомерности/compliance; определения выдачи задаются независимо.",
+      "overlap_project_fit": "Явный возврат143/144privacy иdata integration, смежно122/123export и169lifecycle, но не TTL/erase. Отличается от172dataset discovery: исполняется персональный запрос, а не выбираются аналитические источники. Самостоятельная backend/data ВКР; SQL Analyzer не даёт этот процесс автоматически."
+    }
+  ],
+  "project_asset_boundary": "Root174 сообщает расхождение README и research summary о DBeaver integration. Не выводим отсутствие реализации из summary или рабочий runtime из README/tree. Здесь текущий SQL-проект — одна возможная база, не жёсткая граница выбора.",
+  "actual_read_urls": [
+    "https://google.github.io/oss-fuzz/getting-started/new-project-guide/"
+  ],
+  "prior_read_primary_urls": [
+    "https://eclipse.dev/Xtext/documentation/102_domainmodelwalkthrough.html",
+    "https://github.com/ethyca/fides/blob/main/README.md"
+  ],
+  "failed_routes": [
+    {
+      "url": "https://eclipse.dev/Xtext/documentation/101_five_minutes.html",
+      "result": "Redirect to404; не содержательное чтение Xtext."
+    },
+    {
+      "url": "https://docs.smartnoise.org/sql/quickstart.html",
+      "result": "Internal Error; не доказательство отсутствия проекта/функций, направление не строится на этом тексте."
+    }
+  ],
+  "common_boundary": "Три различных результата: язык/toolchain, сопровождаемый выпуск, пакет данных человеку. Нового алгоритма/пользы/потребности именно в нашем UI не заявлено. Нет source/code audit, установки, runtime, прототипа, private data, участников, shared edits или выбора победителя. После final этот файл не меняется."
+}
