@@ -198,23 +198,8 @@ class SymbolicMux(Symbolic):
                     land([eq(a["cells"][i], b["cells"][i]) for i in sorted(active)]),
                 )
             )
-            for category in ["strict", "nullable_unique"]:
-                for key in a["spec"][category]:
-                    if not set(key) <= active:
-                        continue
-                    equal = land(
-                        [
-                            z3.And(
-                                z3.Not(a["cells"][i].null),
-                                z3.Not(b["cells"][i].null),
-                                a["cells"][i].value == b["cells"][i].value,
-                            )
-                            for i in key
-                        ]
-                    )
-                    constraints.append(
-                        z3.Implies(z3.And(both, equal), a["rid"] == b["rid"])
-                    )
+            for equal in self.matching_keys(a, b, active):
+                constraints.append(z3.Implies(z3.And(both, equal), a["rid"] == b["rid"]))
         tags = [t for row in rows for t in row.outers]
         for a, b in combinations(tags, 2):
             if a[0] != b[0]:

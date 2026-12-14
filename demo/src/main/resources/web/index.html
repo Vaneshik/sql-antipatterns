@@ -18,7 +18,16 @@
       <section class="editor" aria-labelledby="editor-title">
           <h2 id="editor-title">SQL-запрос</h2>
           <select id="example" aria-label="Пример SQL">
+            <optgroup label="Кратность и стоимость">
+              <option value="join-fanout">Две детализации перед COUNT</option>
+              <option value="scalar-lookup">Два поиска по одному ключу</option>
+              <option value="overlapping-buckets">Двойной подсчёт на границе месяцев</option>
+              <option value="shared-count-scan">Два подсчёта по одной таблице</option>
+              <option value="calendar-range">Фильтр по календарному дню</option>
+              <option value="missing-group-key">Потерянный ключ группы при MAX</option>
+            </optgroup>
             <optgroup label="Проверка свойств">
+              <option value="membership-union">IN и три лишние дедупликации</option>
               <option value="conditional-distinct">Уникальность ABS(id) при id &gt; 0</option>
               <option value="contradictory-filter">Противоречие в WHERE</option>
               <option value="unused-left-join">Неиспользуемая сторона LEFT JOIN</option>
@@ -40,6 +49,7 @@
               <option value="cartesian-product">Декартово произведение</option>
             </optgroup>
             <optgroup label="Контрпримеры">
+              <option value="membership-limit">IN с LIMIT требует DISTINCT</option>
               <option value="overlapping-union">UNION с пересекающимися ветвями</option>
               <option value="fanout-left-join">LEFT JOIN размножает строки</option>
               <option value="exists">EXISTS вместо JOIN</option>
@@ -52,7 +62,14 @@
           <form id="sql-form">
             <label class="sr-only" for="sql">SQL-запрос</label>
             <textarea id="sql" name="sql" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="SELECT id, name FROM customer"></textarea>
-            <div class="run-row"><button id="analyze" type="submit" title="Ctrl / ⌘ + Enter">Проверить запрос</button></div>
+            <div class="run-row"><button id="analyze" type="submit" title="Ctrl / ⌘ + Enter">Построить план PostgreSQL</button></div>
+            <details id="dialect-inspector">
+              <summary>Проверить синтаксис без схемы</summary>
+              <p>Проверка одного запроса без подключения и автоисправлений. Для PostgreSQL используется грамматика версии 17, для остальных профилей — SQLGlot.</p>
+              <label>Диалект <select id="dialect"><option>postgres</option></select></label>
+              <button id="inspect-syntax" type="button">Проверить синтаксис</button>
+              <div id="syntax-report" role="status"></div>
+            </details>
           </form>
           <p class="error" id="error" role="alert" hidden></p>
           <details class="schema">
@@ -65,6 +82,10 @@
   id INTEGER PRIMARY KEY
   customer_id INTEGER
   status VARCHAR(20)</pre>
+              <pre>payment
+  id INTEGER PRIMARY KEY
+  customer_id INTEGER
+  paid_at TIMESTAMP NOT NULL</pre>
             </div>
           </details>
       </section>
@@ -72,6 +93,7 @@
         <div class="section-heading"><h2 id="tree-title">Дерево RelNode</h2><span id="node-count"></span></div>
         <div class="plan-tabs" aria-label="Версия плана">
           <button id="before" type="button" aria-pressed="false" disabled>До</button>
+          <button id="first-step" type="button" aria-pressed="false" hidden>Первый шаг</button>
           <button id="after" type="button" aria-pressed="false" disabled>После</button>
           <span id="optimization-state"></span>
         </div>

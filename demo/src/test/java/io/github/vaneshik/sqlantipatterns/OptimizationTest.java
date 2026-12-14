@@ -2,6 +2,7 @@ package io.github.vaneshik.sqlantipatterns;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -172,9 +173,33 @@ class OptimizationTest {
     }
 
     @Test
+    void offersTheVerifiedFirstStepBeforeChangingASecondOperator() throws Exception {
+        String sql = "SELECT /* note */ DISTINCT o.id, c.name FROM orders o "
+                + "LEFT JOIN customer c ON o.customer_id = c.id WHERE c.id > 0;";
+        var result = analyzer.analyze(sql);
+        assertEquals(sql.replace("DISTINCT ", ""), result.firstStep().sql());
+        var next = analyzer.analyze(result.firstStep().sql());
+        assertEquals(next.plan(), result.firstStep().plan());
+        assertEquals(next.optimized().sql(), result.optimized().sql());
+        assertFalse(result.optimized().sql().contains("LEFT JOIN"), result.optimized().sql());
+        assertNull(next.firstStep());
+    }
+
+    @Test
     void preservesWhitespaceAndCommentsWhenThereIsNoRewrite() throws Exception {
         String sql = "  -- Keep this note\nSELECT id, name FROM customer WHERE name IS NULL;\n";
         assertEquals(sql, analyzer.analyze(sql).optimized().sql());
+    }
+
+    @Test
+    void withholdsAnEditThatOnlyCalciteAccepts() throws Exception {
+        String sql = "SELECT DISTINCT id FROM customer WHERE id = ?";
+        Analyzer.Result result = analyzer.analyze(sql);
+        assertFalse(result.optimized().changed(), result.optimized().sql());
+        assertEquals(sql, result.optimized().sql());
+        assertEquals(result.plan(), result.optimized().plan());
+        assertTrue(result.rules().stream().anyMatch(rule -> rule.ruleId().equals("rewrite-validation")
+                && rule.status() == Analyzer.Status.UNSUPPORTED && rule.explanation().contains("PostgreSQL")));
     }
 
     @ParameterizedTest
@@ -298,6 +323,133 @@ class OptimizationTest {
         assertTrue(safe.optimized().tree().attributes().get("all").equals("true"));
         var overlap = analyzer.analyze(Files.readString(Path.of("examples/overlapping-union.sql")));
         assertFalse(overlap.optimized().changed());
+    }
+
+    @Test
+    void editsOnlyTheModifierWhenTheRootProjectionIsAlreadyUnique() throws Exception {
+        String sql = "select /* keep this */ distinct id from customer\n"
+                + "where (name is not distinct from 'DISTINCT') is not true;";
+        assertEquals(sql.replace("distinct id", "id"), analyzer.analyze(sql).optimized().sql());
+    }
+
+    @Test
+    void preservesCommentsAndParenthesesAroundNestedDistinct() throws Exception {
+        String sql = "SELECT id FROM customer WHERE id IN (\n"
+                + "  SELECT /* DISTINCT belongs to the comment */ DISTINCT customer_id\n"
+                + "  FROM orders WHERE status = 'DISTINCT'\n);";
+        assertEquals(sql.replace("DISTINCT customer_id", "customer_id"), analyzer.analyze(sql).optimized().sql());
+    }
+
+    @Test
+    void provesTheRootEditSeparatelyAndRecomputesPositionsForNestedMembership() throws Exception {
+        String sql = "SELECT DISTINCT id, name FROM customer WHERE id IN (SELECT /* keep */ DISTINCT customer_id "
+                + "FROM orders) AND id NOT IN (SELECT DISTINCT id FROM orders WHERE status IS NULL) ORDER BY id;";
+        var result = analyzer.analyze(sql);
+        assertEquals(sql.replace("DISTINCT id, name", "id, name"), result.firstStep().sql());
+        assertEquals(sql.replace("DISTINCT ", ""), result.optimized().sql());
+        var continued = analyzer.analyze(result.firstStep().sql());
+        assertEquals(continued.optimized().sql(), result.optimized().sql());
+        assertTrue(result.firstStep().rules().stream().anyMatch(rule -> rule.ruleId().equals("context-dedup")));
+    }
+
+    @Test
+    void distinguishesAKeyConjunctFromAnAlternativeMatch() throws Exception {
+        String base = "SELECT DISTINCT c.id FROM customer c JOIN orders o ON o.customer_id = c.id WHERE ";
+        var constrained = analyzer.analyze(base + "o.id = c.id").optimized();
+        assertTrue(constrained.changed());
+        assertFalse(constrained.sql().contains("DISTINCT"), constrained.sql());
+        assertFalse(constrained.sql().contains("EXISTS"), constrained.sql());
+        assertTrue(constrained.sql().contains("JOIN"), constrained.sql());
+        var alternative = analyzer.analyze(base + "o.id = c.id OR o.status IS NULL").optimized();
+        assertTrue(alternative.sql().contains("EXISTS"), alternative.sql());
+    }
+
+    @Test
+    void doesNotAskToKeepDistinctWhenTheSameJoinIsProvedUnique() throws Exception {
+        String base = "SELECT DISTINCT o.customer_id FROM orders o "
+                + "JOIN customer c ON c.id = COALESCE(o.customer_id, 0)";
+        String constrained = base + " WHERE o.id = o.customer_id;";
+        var result = analyzer.analyze(constrained);
+        assertTrue(result.properties().stream().anyMatch(property -> property.kind().equals("distinct")
+                && property.status() == PropertyAnalysis.Status.PROVED));
+        assertFalse(result.rules().stream().anyMatch(rule -> rule.ruleId().equals("distinct-join-keep-distinct")));
+        assertEquals(constrained.replace("DISTINCT ", ""), result.optimized().sql());
+
+        var repeating = analyzer.analyze(base);
+        assertEquals("distinct-join-keep-distinct", repeating.rules().getFirst().ruleId());
+        assertTrue(repeating.optimized().sql().contains("SELECT DISTINCT o.customer_id"));
+    }
+
+    @Test
+    void removesThreeDeduplicationsInsideMembershipAndKeepsTheConsumer() throws Exception {
+        var result = analyzer.analyze(Files.readString(Path.of("examples/membership-union.sql")));
+        var membership = result.tree().inputs().getFirst().subqueries().getFirst();
+        assertEquals("IN", membership.operator());
+        var union = membership.plan();
+        var edits = result.rules().stream().filter(rule -> rule.ruleId().startsWith("context-")).toList();
+        assertEquals(List.of(union.inputs().getFirst().id(), union.inputs().getLast().id(), union.id()),
+                edits.stream().map(rule -> rule.matchedNodeIds().getFirst()).toList());
+        String rewritten = result.optimized().sql();
+        assertTrue(rewritten.contains(" IN ("), rewritten);
+        assertTrue(rewritten.contains("OR status IS NULL"), rewritten);
+        assertFalse(rewritten.contains("UNION"), rewritten);
+        assertEquals(1, rewritten.split("FROM orders").length - 1);
+        assertFalse(rewritten.contains("DISTINCT"), rewritten);
+        assertFalse(analyzer.analyze(rewritten).optimized().changed());
+    }
+
+    @Test
+    void mergesIdenticalConditionsWithoutChangingAnExistingUnionAll() throws Exception {
+        String sql = """
+                SELECT c.id FROM customer c
+                WHERE c.id IN (
+                  SELECT DISTINCT customer_id FROM orders WHERE id > 0
+                  UNION
+                  SELECT DISTINCT customer_id FROM orders WHERE id > 0
+                )
+                AND EXISTS (
+                  SELECT 1 FROM (
+                    SELECT id FROM orders WHERE id = 1
+                    UNION ALL
+                    SELECT id FROM orders WHERE id = 2
+                  ) q
+                )
+                """;
+        var result = analyzer.analyze(sql);
+        assertTrue(result.rules().stream().anyMatch(rule -> rule.ruleId().equals("context-merge")));
+        String rewritten = result.optimized().sql();
+        assertFalse(rewritten.contains("DISTINCT"), rewritten);
+        assertEquals(1, rewritten.split("UNION ALL").length - 1, rewritten);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "SELECT DISTINCT customer_id FROM orders UNION ALL SELECT id FROM customer",
+            "SELECT id FROM customer WHERE id IN (SELECT DISTINCT customer_id FROM orders EXCEPT ALL SELECT id FROM customer)",
+            "SELECT id FROM customer WHERE id IN (SELECT DISTINCT customer_id FROM orders ORDER BY customer_id LIMIT 2)",
+            "SELECT id FROM customer WHERE EXISTS (SELECT DISTINCT customer_id FROM orders OFFSET 1 ROWS)",
+            "SELECT id FROM customer WHERE EXISTS (SELECT DISTINCT customer_id FROM orders ORDER BY customer_id LIMIT 1 OFFSET 2)",
+            "SELECT id FROM customer WHERE EXISTS (SELECT 1 FROM (SELECT DISTINCT customer_id FROM orders "
+                    + "ORDER BY customer_id LIMIT 2) d WHERE d.customer_id=3)",
+            "SELECT DISTINCT CASE WHEN customer_id > 0 THEN id ELSE NULL END AS k FROM orders",
+            "SELECT DISTINCT CASE WHEN id < 0 THEN 0 ELSE id END AS nonnegative_id FROM customer",
+            "SELECT DISTINCT c.id FROM customer c FULL JOIN orders o ON o.customer_id=c.id",
+            "SELECT DISTINCT ROW_NUMBER() OVER (PARTITION BY status ORDER BY id) AS pos FROM orders",
+            "SELECT DISTINCT customer_id, status FROM orders GROUP BY ROLLUP(customer_id, status)",
+            "SELECT DISTINCT GROUPING(status) AS g, status FROM orders GROUP BY GROUPING SETS ((status), (status))",
+            "SELECT (SELECT DISTINCT customer_id FROM orders) AS scalar_value FROM customer",
+            "SELECT MIN(x.customer_id), COUNT(*) FROM (SELECT DISTINCT customer_id FROM orders) x",
+            "SELECT id FROM customer WHERE id IN (SELECT DISTINCT customer_id FROM orders WHERE RAND() > 0.1)",
+            "SELECT id FROM customer WHERE id IN (SELECT rn FROM (SELECT ROW_NUMBER() OVER (ORDER BY customer_id) AS rn "
+                    + "FROM (SELECT DISTINCT customer_id FROM orders) x) y)",
+            "SELECT name FROM customer WHERE name IN (SELECT DISTINCT status FROM orders)",
+            "SELECT COUNT(*) FROM (SELECT DISTINCT name FROM customer EXCEPT ALL SELECT name FROM customer) d",
+            "SELECT COUNT(*) FROM (SELECT DISTINCT status FROM orders INTERSECT SELECT name FROM customer) d"
+    })
+    void keepsObservableMultiplicitiesAndUnsupportedExpressions(String sql) throws Exception {
+        var result = analyzer.analyze(sql);
+        assertEquals(sql, result.optimized().sql());
+        assertTrue(result.rules().stream().noneMatch(rule -> rule.ruleId().equals("context-dedup")));
     }
 
     @Test

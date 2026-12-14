@@ -20,6 +20,14 @@ public final class Main {
             Map.entry("/style.css", "text/css; charset=utf-8"),
             Map.entry("/plan-tree.js", "text/javascript; charset=utf-8"),
             Map.entry("/plan-tree.css", "text/css; charset=utf-8"),
+            Map.entry("/examples/join-fanout.sql", "text/plain; charset=utf-8"),
+            Map.entry("/examples/scalar-lookup.sql", "text/plain; charset=utf-8"),
+            Map.entry("/examples/overlapping-buckets.sql", "text/plain; charset=utf-8"),
+            Map.entry("/examples/shared-count-scan.sql", "text/plain; charset=utf-8"),
+            Map.entry("/examples/calendar-range.sql", "text/plain; charset=utf-8"),
+            Map.entry("/examples/missing-group-key.sql", "text/plain; charset=utf-8"),
+            Map.entry("/examples/membership-union.sql", "text/plain; charset=utf-8"),
+            Map.entry("/examples/membership-limit.sql", "text/plain; charset=utf-8"),
             Map.entry("/examples/conditional-distinct.sql", "text/plain; charset=utf-8"),
             Map.entry("/examples/contradictory-filter.sql", "text/plain; charset=utf-8"),
             Map.entry("/examples/unused-left-join.sql", "text/plain; charset=utf-8"),
@@ -67,17 +75,19 @@ public final class Main {
         try (exchange) {
             String path = exchange.getRequestURI().getPath();
             boolean analyze = path.equals("/api/analyze");
-            if (!analyze && !ASSETS.containsKey(path)) {
+            boolean inspect = path.startsWith("/api/inspect/");
+            boolean dialects = path.equals("/api/dialects");
+            if (!analyze && !inspect && !dialects && !ASSETS.containsKey(path)) {
                 sendJson(exchange, 404, Map.of("error", "Страница не найдена."));
                 return;
             }
-            String method = analyze ? "POST" : "GET";
+            String method = analyze || inspect ? "POST" : "GET";
             if (!exchange.getRequestMethod().equals(method)) {
                 exchange.getResponseHeaders().set("Allow", method);
                 sendJson(exchange, 405, Map.of("error", "Для этого адреса нужен " + method + "."));
                 return;
             }
-            if (!analyze) {
+            if (!analyze && !inspect && !dialects) {
                 String resource = path.startsWith("/examples/") ? path
                         : path.equals("/") ? "/web/index.html" : "/web" + path;
                 try (var stream = Main.class.getResourceAsStream(resource)) {
@@ -86,6 +96,10 @@ public final class Main {
                     }
                     send(exchange, 200, ASSETS.get(path), stream.readAllBytes());
                 }
+                return;
+            }
+            if (dialects) {
+                sendJson(exchange, 200, DialectAnalysis.dialects());
                 return;
             }
             byte[] body = exchange.getRequestBody().readNBytes(MAX_SQL_BYTES + 1);
@@ -99,7 +113,12 @@ public final class Main {
                 return;
             }
             try {
-                sendJson(exchange, 200, new Analyzer().analyze(sql));
+                if (inspect) {
+                    var report = DialectAnalysis.inspect(sql, path.substring("/api/inspect/".length()));
+                    sendJson(exchange, report.error().isEmpty() ? 200 : 422, report);
+                } else {
+                    sendJson(exchange, 200, new Analyzer().analyze(sql));
+                }
             } catch (SqlParseException | ValidationException | RelConversionException e) {
                 sendJson(exchange, 422, Map.of("error", e.getMessage()));
             } catch (RuntimeException e) {

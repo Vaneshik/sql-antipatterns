@@ -38,7 +38,11 @@ import org.jkiss.dbeaver.ui.editors.sql.SQLEditor;
 public final class WorkbenchSmoke implements IStartup {
     private static final String SQL = "SELECT DISTINCT c.id, c.name\nFROM smoke_customer c\n"
             + "JOIN smoke_orders o ON c.id = o.customer_id\nWHERE o.status = 'paid'";
+    private static final String DIALECT_SQL = "SELECT DISTINCT ON (id) id, now()::timestamptz FROM events ORDER BY id";
+    private static final String TWO_EDITS = "SELECT DISTINCT o.id, c.name\nFROM smoke_orders o\n"
+            + "LEFT JOIN smoke_customer c\n  ON o.customer_id = c.id\nWHERE c.id > 0";
     private SQLEditor editor;
+    private SQLEditor syntaxEditor;
     private String script;
     private long deadline;
     private int phase;
@@ -78,6 +82,8 @@ public final class WorkbenchSmoke implements IStartup {
             statement.execute("""
                     CREATE TABLE IF NOT EXISTS smoke_customer (id integer PRIMARY KEY, name varchar(100));
                     CREATE TABLE IF NOT EXISTS smoke_orders (id integer PRIMARY KEY, customer_id integer, status varchar(20));
+                    CREATE TABLE IF NOT EXISTS smoke_payment (id integer PRIMARY KEY, customer_id integer, paid_at timestamp);
+                    CREATE TABLE IF NOT EXISTS smoke_lookup (tenant integer NOT NULL, code integer, UNIQUE(tenant, code));
                     """);
         }
         var page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
@@ -102,8 +108,12 @@ public final class WorkbenchSmoke implements IStartup {
             var view = (AnalysisView) page.findView(AnalysisView.ID);
             require(view != null, "Command did not open the analysis view");
             var tabs = controls(view.getSite().getShell()).stream().filter(control -> control instanceof TabFolder folder
-                    && folder.getItemCount() == 3 && folder.getItem(0).getText().startsWith("Рекомендации"))
+                    && folder.getItemCount() == 4 && folder.getItem(0).getText().startsWith("Рекомендации"))
                     .map(TabFolder.class::cast).findFirst().orElseThrow();
+            if (phase >= 8 && phase <= 10) {
+                checkSyntax(tabs);
+                return;
+            }
             var controls = controls(tabs.getParent());
             var apply = button(controls, "Заменить запрос");
             var cancel = button(controls, "Отменить");
@@ -122,6 +132,119 @@ public final class WorkbenchSmoke implements IStartup {
                 require(findings.getItemCount() == 0, "Non-findings appear in the recommendations list");
                 require(!preview.isEnabled() && !apply.isEnabled(), "No-change query still offers an edit");
                 require(details.getText().contains("не обнаружены"), "Missing empty state");
+                reanalyze("SELECT /* DISTINCT */ DISTINCT code FROM smoke_lookup\nWHERE tenant=1 AND code IS NOT NULL", 11);
+                return;
+            }
+            if (phase == 11) {
+                require(findings.getItemCount() == 1 && findings.getItem(0).getText().contains("DISTINCT"),
+                        "A symbolic-only repair was missing or duplicated");
+                require(preview.isEnabled() && apply.isEnabled(), "Confirmed conditional key has no preview");
+                require(details.getText().contains("UNIQUE") && details.getText().contains("tenant")
+                                && details.getText().contains("code") && details.getText().contains("NULL"),
+                        "Missing key explanation: " + details.getText());
+                screenshot(view, "conditional-key");
+                var location = controls.stream().filter(Link.class::isInstance).map(Link.class::cast)
+                        .filter(link -> link.getText().contains("DISTINCT · стр.")).findFirst().orElseThrow();
+                location.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+                var selection = (org.eclipse.jface.text.ITextSelection) editor.getSelectionProvider().getSelection();
+                require(selection.getOffset() == editor.getDocument().get().lastIndexOf("DISTINCT")
+                        && selection.getLength() == "DISTINCT".length(), "Source link selected the comment");
+                reanalyze("SELECT DISTINCT code FROM smoke_lookup WHERE tenant=1", 12);
+                return;
+            }
+            if (phase == 12) {
+                require(findings.getItemCount() == 0 && !apply.isEnabled() && !preview.isEnabled(),
+                        "Nullable key used as unconditional proof");
+                reanalyze(TWO_EDITS, 13);
+                return;
+            }
+            if (phase == 13) {
+                preview.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+                var first = button(controls, "Только первый шаг");
+                require(first.isVisible() && !first.getSelection(), "Missing choice of verified edits");
+                var texts = controls((Composite) tabs.getItem(1).getControl()).stream()
+                        .filter(StyledText.class::isInstance).map(StyledText.class::cast).filter(Control::isVisible).toList();
+                require(texts.stream().anyMatch(t -> t.getText().contains("INNER JOIN")
+                        && !t.getText().contains("DISTINCT")), "Full edit did not change both operators");
+                first.setSelection(true);
+                first.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+                String exact = TWO_EDITS.replace("DISTINCT ", "");
+                require(texts.stream().anyMatch(t -> t.getText().equals(exact)), "First edit was not previewed");
+                screenshot(view, "first-step");
+                apply.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+                require(editor.getDocument().get().equals(exact), "Applying the first edit also changed JOIN");
+                editor.getTextViewer().getUndoManager().undo();
+                require(editor.getDocument().get().equals(TWO_EDITS), "Undo of the first edit failed");
+                reanalyze("SELECT DISTINCT id FROM smoke_customer WHERE id = ?", 14);
+                return;
+            }
+            if (phase == 14) {
+                require(!apply.isEnabled() && !preview.isEnabled(), "Invalid PostgreSQL edit was offered");
+                var scope = resultControls.stream().filter(Link.class::isInstance).map(Link.class::cast).findFirst().orElseThrow();
+                scope.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+                require(details.getText().contains("Правка отклонена при проверке PostgreSQL"),
+                        "Missing reason for rejecting SQL: " + details.getText());
+                reanalyze("SELECT DISTINCT id FROM smoke_orders\nWHERE 12 / customer_id > 0 LIMIT 1", 15);
+                return;
+            }
+            if (phase == 15) {
+                require(!apply.isEnabled() && !preview.isEnabled() && findings.getItemCount() == 0,
+                        "A failing filter was allowed to move past LIMIT");
+                require(details.getText().contains("LIMIT") && details.getText().contains("ошибку"),
+                        "The evaluation risk is hidden: " + details.getText());
+                screenshot(view, "unsafe-limit");
+                reanalyze("WITH totals AS MATERIALIZED (SELECT count(*) AS n FROM smoke_orders) "
+                        + "SELECT c.* FROM smoke_customer c CROSS JOIN totals t WHERE t.n >= 0", 16);
+                return;
+            }
+            if (phase == 16) {
+                require(preview.isEnabled() && apply.isEnabled()
+                        && findings.getItemCount() == 1 && findings.getItem(0).getText().contains("CROSS JOIN"),
+                        "Missing scalar aggregate diagnosis: " + details.getText());
+                apply.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+                require(editor.getDocument().get().equals("SELECT c.* FROM smoke_customer c"),
+                        "Unexpected source edit: " + editor.getDocument().get());
+                editor.getTextViewer().getUndoManager().undo();
+                require(editor.getDocument().get().contains("AS MATERIALIZED"), "Undo lost CTE materialization");
+                reanalyze("SELECT COUNT(DISTINCT id) AS n FROM smoke_customer", 17);
+                return;
+            }
+            if (phase == 17) {
+                require(preview.isEnabled() && apply.isEnabled() && findings.getItemCount() == 1
+                        && findings.getItem(0).getText().contains("внутри COUNT"), "Missing aggregate diagnosis");
+                apply.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+                require(editor.getDocument().get().equals("SELECT COUNT(*) AS n FROM smoke_customer"),
+                        "Unexpected aggregate edit: " + editor.getDocument().get());
+                editor.getTextViewer().getUndoManager().undo();
+                require(editor.getDocument().get().contains("COUNT(DISTINCT id)"), "Undo lost aggregate modifier");
+                reanalyze("SELECT c.id,COUNT(o.id),COUNT(p.id) FROM smoke_customer c "
+                        + "LEFT JOIN smoke_orders o ON o.customer_id=c.id "
+                        + "LEFT JOIN smoke_payment p ON p.customer_id=c.id GROUP BY c.id", 18);
+                return;
+            }
+            if (phase == 18) {
+                require(!apply.isEnabled() && !preview.isEnabled() && findings.getItemCount() == 1
+                        && findings.getItem(0).getText().startsWith("Риск") && details.getText().contains("2 × 3"),
+                        "Fanout warning or edit boundary missing: " + details.getText());
+                screenshot(view, "fanout");
+                reanalyze("SELECT id FROM smoke_payment WHERE date_trunc('day', paid_at)='2024-02-29'", 19);
+                return;
+            }
+            if (phase == 19) {
+                require(!apply.isEnabled() && !preview.isEnabled() && findings.getItemCount() == 1
+                        && findings.getItem(0).getText().startsWith("Стоимость")
+                        && details.getText().contains("2024-03-01"), "Calendar advice missing: " + details.getText());
+                reanalyze("SELECT o.id, (SELECT c.name FROM smoke_customer c WHERE c.id=o.customer_id) AS buyer, "
+                        + "(SELECT c.id FROM smoke_customer c WHERE c.id=o.customer_id) AS buyer_id FROM smoke_orders o", 20);
+                return;
+            }
+            if (phase == 20) {
+                require(apply.isEnabled() && preview.isEnabled() && findings.getItemCount() == 1
+                        && findings.getItem(0).getText().startsWith("Правка"), "Missing scalar lookup rewrite");
+                apply.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+                require(editor.getDocument().get().contains("LEFT JOIN"), "Lookup not replaced");
+                editor.getTextViewer().getUndoManager().undo();
+                require(editor.getDocument().get().contains("SELECT c.name"), "Undo lost scalar subquery");
                 reanalyze("SELECT id FROM smoke_customer UNION SELECT id FROM smoke_orders", 2);
                 return;
             }
@@ -138,6 +261,11 @@ public final class WorkbenchSmoke implements IStartup {
                         && label.getText().equals("Не удалось проверить запрос.")), "Missing error state");
                 require(details.getText().contains("missing_column"), "SQL error did not reach the user");
                 require(!apply.isEnabled(), "Error state permits applying a previous result");
+                var syntaxLink = resultControls.stream().filter(Link.class::isInstance).map(Link.class::cast).findFirst().orElseThrow();
+                require(syntaxLink.getText().contains("проверку синтаксиса"), "Calcite error did not offer syntax inspection");
+                syntaxLink.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+                require(tabs.getSelectionIndex() == 3 && tabs.getItem(3).getText().equals("Синтаксис"),
+                        "Syntax link did not open the syntax tab");
                 reanalyze(SQL, 4);
                 cancel.notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
                 return;
@@ -152,7 +280,22 @@ public final class WorkbenchSmoke implements IStartup {
             require(apply.isEnabled(), "Analysis did not produce the expected correction");
             require(findings.getItemCount() == 1 && findings.getItem(0).getText().contains("DISTINCT"), "Missing finding");
             if (phase == 5) {
-                finish(null);
+                syntaxEditor = (SQLEditor) page.openEditor(new StringEditorInput("Dialect smoke.sql", "", false, "UTF-8"),
+                        "org.jkiss.dbeaver.ui.editors.sql.SQLEditor");
+                syntaxEditor.setDataSourceContainer(null);
+                require(syntaxEditor.getExecutionContext() == null || !syntaxEditor.getExecutionContext().isConnected(),
+                        "Syntax smoke requires an editor without a live connection");
+                syntaxEditor.getDocument().set("SELECT * FROM;\n" + DIALECT_SQL + ";\nSELECT * FROM;");
+                syntaxEditor.getSelectionProvider().setSelection(new TextSelection(15, DIALECT_SQL.length()));
+                page.activate(syntaxEditor);
+                PlatformUI.getWorkbench().getService(IHandlerService.class)
+                        .executeCommand("io.github.vaneshik.sqlantipatterns.analyze", null);
+                var syntaxControls = controls((Composite) tabs.getItem(3).getControl());
+                var dialect = syntaxControls.stream().filter(Combo.class::isInstance).map(Combo.class::cast).findFirst().orElseThrow();
+                require(dialect.getText().equals("postgres"), "PostgreSQL is not the default syntax dialect");
+                phase = 8;
+                deadline = System.nanoTime() + 60_000_000_000L;
+                Display.getDefault().timerExec(100, this::check);
                 return;
             }
             var browser = controls.stream().filter(Browser.class::isInstance).map(Browser.class::cast).findFirst().orElseThrow();
@@ -249,6 +392,49 @@ public final class WorkbenchSmoke implements IStartup {
         }
     }
 
+    private void checkSyntax(TabFolder tabs) {
+        var controls = controls((Composite) tabs.getItem(3).getControl());
+        var output = controls.stream().filter(StyledText.class::isInstance).map(StyledText.class::cast).findFirst().orElseThrow();
+        if (button(controls, "Отменить проверку").getEnabled()) {
+            require(System.nanoTime() < deadline, "Timed out waiting for syntax inspection");
+            Display.getDefault().timerExec(100, this::check);
+            return;
+        }
+        require(tabs.getSelectionIndex() == 3, "Syntax inspection moved away from its tab");
+        require(!output.getEditable(), "Syntax report should be read-only");
+        if (phase == 8) {
+            require(!button(controls(tabs.getParent()), "Анализировать").isVisible(),
+                    "A different editor's analysis header is visible in the syntax tab");
+            require(output.getText().contains("Синтаксис разобран.") && output.getText().contains("TIMESTAMPTZ"),
+                    "PostgreSQL syntax report did not recognize the selected extension: " + output.getText());
+            require(syntaxEditor.getDocument().get().equals("SELECT * FROM;\n" + DIALECT_SQL + ";\nSELECT * FROM;"),
+                    "Syntax inspection changed the editor");
+            screenshot((AnalysisView) PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage()
+                    .findView(AnalysisView.ID), "syntax");
+            runSyntax(tabs, "SELECT * FROM", 0, "SELECT * FROM".length(), 9);
+            return;
+        }
+        if (phase == 9) {
+            require(output.getText().startsWith("Ошибка разбора SQL."), "Syntax error did not reach the tab: " + output.getText());
+            runSyntax(tabs, DIALECT_SQL, 0, DIALECT_SQL.length(), 10);
+            syntaxEditor.getDocument().set("SELECT 1");
+            return;
+        }
+        require(output.getText().contains("изменил") && !output.getText().contains("TIMESTAMPTZ"),
+                "Outdated syntax inspection was displayed: " + output.getText());
+        finish(null);
+    }
+
+    private void runSyntax(TabFolder tabs, String sql, int offset, int length, int nextPhase) {
+        phase = nextPhase;
+        syntaxEditor.getDocument().set(sql);
+        syntaxEditor.getSelectionProvider().setSelection(new TextSelection(offset, length));
+        button(controls((Composite) tabs.getItem(3).getControl()), "Проверить синтаксис")
+                .notifyListeners(SWT.Selection, new org.eclipse.swt.widgets.Event());
+        deadline = System.nanoTime() + 60_000_000_000L;
+        Display.getDefault().timerExec(100, this::check);
+    }
+
     private void reanalyze(String sql, int nextPhase) throws Exception {
         phase = nextPhase;
         editor.getDocument().set(sql);
@@ -307,7 +493,9 @@ public final class WorkbenchSmoke implements IStartup {
         try {
             String result = "PASS — command, PostgreSQL metadata, recommendations, native SQL diff, graph nodes and edges, subtree highlighting, "
                     + "node selection, zoom, expand, SQL text escaping, before/after graph with EXISTS, caret, selection, preview/apply equality, Undo, stale edit, panel reanalysis, "
-                    + "empty/scope/error states, cancellation and recovery\n";
+                    + "conditional UNIQUE, AST source selection, first-step preview and apply, MATERIALIZED count removal, COUNT(DISTINCT key), PostgreSQL edit rejection, "
+                    + "fanout warning, calendar cost advice, scalar lookup apply/undo, "
+                    + "empty/scope/error states, cancellation and recovery, PostgreSQL syntax in a disconnected editor, syntax error and stale check\n";
             if (failure != null) {
                 var writer = new java.io.StringWriter();
                 failure.printStackTrace(new java.io.PrintWriter(writer));
@@ -317,8 +505,12 @@ public final class WorkbenchSmoke implements IStartup {
         } catch (Exception exception) {
             exception.printStackTrace();
         }
+        var page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
+        if (syntaxEditor != null) {
+            page.closeEditor(syntaxEditor, false);
+        }
         if (editor != null) {
-            PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage().closeEditor(editor, false);
+            page.closeEditor(editor, false);
         }
         DBWorkbench.getPlatform().getPreferenceStore().setValue("org.jkiss.dbeaver.core.confirm.exit", "never");
         PlatformUI.getWorkbench().close();

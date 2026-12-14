@@ -25,14 +25,24 @@ final class DemoSchema {
                 .add("customer_id", SqlTypeName.INTEGER).nullable(true)
                 .add("status", SqlTypeName.VARCHAR, 20).nullable(true)
                 .build()));
+        schema.add("payment", new DemoTable(factory -> factory.builder()
+                .add("id", SqlTypeName.INTEGER).nullable(false)
+                .add("customer_id", SqlTypeName.INTEGER).nullable(true)
+                .add("paid_at", SqlTypeName.TIMESTAMP, 6).nullable(false)
+                .build()));
         return schema;
     }
 
-    private static final class DemoTable extends AbstractTable {
+    private static final class DemoTable extends AbstractTable implements PostgresSchema.AggregateSource, PostgresSchema.TextSemantics {
         private final RelProtoDataType rowType;
 
         private DemoTable(RelProtoDataType rowType) {
             this.rowType = rowType;
+        }
+
+        @Override
+        public boolean hasUnsupportedCollation() {
+            return false;
         }
 
         @Override

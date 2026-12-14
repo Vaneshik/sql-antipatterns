@@ -28,12 +28,17 @@ public final class AnalyzeHandler extends AbstractHandler {
             return;
         }
         if (!(window.getActivePage().getActiveEditor() instanceof SQLEditor editor)) {
-            MessageDialog.openInformation(window.getShell(), "SQL-антипаттерны", "Откройте SQL-редактор с подключением PostgreSQL.");
+            MessageDialog.openInformation(window.getShell(), "SQL-антипаттерны", "Откройте SQL-редактор.");
             return;
         }
         try {
-            var source = EditorSnapshot.capture(editor);
             var view = (AnalysisView) window.getActivePage().showView(AnalysisView.ID);
+            var context = editor.getExecutionContext();
+            if (context == null || !context.isConnected()) {
+                view.inspectSyntax();
+                return;
+            }
+            var source = EditorSnapshot.capture(editor);
             long request = view.beginAnalysis(source);
             var display = window.getShell().getDisplay();
             Job job = new Job("Анализ SQL-антипаттернов") {

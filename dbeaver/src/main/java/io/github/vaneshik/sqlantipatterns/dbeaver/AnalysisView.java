@@ -37,14 +37,18 @@ public final class AnalysisView extends ViewPart {
     public static final String ID = "io.github.vaneshik.sqlantipatterns.view";
     private Label status;
     private Label sourceLabel;
+    private Link sourceLink;
     private Label changeSummary;
     private Button analyze;
     private Button cancel;
     private Button preview;
     private Button showInPlan;
     private Button apply;
+    private Button firstStep;
     private TabFolder tabs;
     private TabItem recommendationsTab;
+    private TabItem syntaxTab;
+    private SyntaxPane syntax;
     private SashForm results;
     private Table findings;
     private StyledText details;
@@ -61,6 +65,7 @@ public final class AnalysisView extends ViewPart {
         public void documentChanged(DocumentEvent event) {
             if (!status.isDisposed()) {
                 apply.setEnabled(false);
+                sourceLink.setEnabled(false);
                 setStatus("Запрос изменён. Повторите анализ.");
             }
         }
@@ -89,9 +94,24 @@ public final class AnalysisView extends ViewPart {
         status = new Label(toolbar, SWT.WRAP);
         status.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
         status.setText("Подключите SQL-редактор к PostgreSQL.");
-        sourceLabel = new Label(parent, SWT.WRAP);
+        var sourceRow = new Composite(parent, SWT.NONE);
+        var sourceLayout = new GridLayout(2, false);
+        sourceLayout.marginHeight = sourceLayout.marginWidth = 0;
+        sourceRow.setLayout(sourceLayout);
+        sourceRow.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
+        sourceLabel = new Label(sourceRow, SWT.WRAP);
         sourceLabel.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
         sourceLabel.setText("Выделите один запрос или поставьте в него курсор.");
+        sourceLink = new Link(sourceRow, SWT.NONE);
+        sourceLink.addListener(SWT.Selection, event -> {
+            if (advice == null || advice.sourceMatch() == null || !source.isCurrent()) {
+                sourceLink.setEnabled(false);
+                setStatus("Запрос или подключение изменились. Повторите анализ.");
+                return;
+            }
+            source.editor().selectAndReveal(source.offset() + advice.sourceMatch().offset(), "DISTINCT".length());
+            source.editor().setFocus();
+        });
         tabs = new TabFolder(parent, SWT.NONE);
         tabs.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
 
@@ -127,6 +147,10 @@ public final class AnalysisView extends ViewPart {
         scope = new Link(actions, SWT.NONE);
         scope.setLayoutData(new GridData(SWT.END, SWT.CENTER, true, false));
         scope.addListener(SWT.Selection, event -> {
+            if (advice == null) {
+                inspectSyntax();
+                return;
+            }
             findings.deselectAll();
             showInPlan.setEnabled(false);
             details.setText(advice.rules().stream().filter(rule -> rule.status() == Analyzer.Status.UNSUPPORTED)
@@ -140,20 +164,29 @@ public final class AnalysisView extends ViewPart {
         sql.setLayout(new GridLayout(1, false));
         var sqlActions = new Composite(sql, SWT.NONE);
         sqlActions.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-        sqlActions.setLayout(new GridLayout(2, false));
+        sqlActions.setLayout(new GridLayout(3, false));
         apply = new Button(sqlActions, SWT.PUSH);
         apply.setText("Заменить запрос");
-        apply.setToolTipText("Применить все предложенные исправления к исходному запросу. Отмена доступна в SQL-редакторе.");
+        apply.setToolTipText("Вставить показанную версию SQL. Отмена доступна в редакторе.");
         apply.setEnabled(false);
         apply.addListener(SWT.Selection, event -> {
             try {
-                source.apply(advice.optimized().sql());
+                source.apply(selectedEdit().sql());
                 apply.setEnabled(false);
                 setStatus("Исправление применено. Undo доступен в SQL-редакторе.");
             } catch (Exception exception) {
                 MessageDialog.openError(getSite().getShell(), "SQL-антипаттерны", exception.getMessage());
             }
         });
+        firstStep = new Button(sqlActions, SWT.CHECK);
+        firstStep.setText("Только первый шаг");
+        firstStep.setToolTipText("Сравнить и применить первую проверенную версию SQL без последующих изменений.");
+        firstStep.setLayoutData(new GridData());
+        firstStep.addListener(SWT.Selection, event -> {
+            renderComparison();
+            renderPlan();
+        });
+        showFirstStep(false);
         changeSummary = new Label(sqlActions, SWT.WRAP);
         changeSummary.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
         changeSummary.setText("Сначала выполните анализ запроса.");
@@ -189,6 +222,31 @@ public final class AnalysisView extends ViewPart {
         var planTab = new TabItem(tabs, SWT.NONE);
         planTab.setText("Логический план");
         planTab.setControl(plan);
+
+        syntax = new SyntaxPane(tabs, getSite().getPage());
+        syntaxTab = new TabItem(tabs, SWT.NONE);
+        syntaxTab.setText("Синтаксис");
+        syntaxTab.setControl(syntax);
+        tabs.addListener(SWT.Selection, event -> {
+            showAnalysisHeader(event.item != syntaxTab);
+            if (event.item == syntaxTab) {
+                syntax.loadDialects();
+            }
+        });
+    }
+
+    void inspectSyntax() {
+        tabs.setSelection(syntaxTab);
+        showAnalysisHeader(false);
+        syntax.inspect();
+    }
+
+    private void showAnalysisHeader(boolean visible) {
+        for (var control : List.of(analyze.getParent(), sourceLabel.getParent())) {
+            ((GridData) control.getLayoutData()).exclude = !visible;
+            control.setVisible(visible);
+        }
+        tabs.getParent().layout(true, true);
     }
 
     long beginAnalysis(EditorSnapshot snapshot) {
@@ -200,6 +258,8 @@ public final class AnalysisView extends ViewPart {
         }
         source = snapshot;
         source.document().addDocumentListener(edits);
+        sourceLink.setText("");
+        sourceLink.setEnabled(false);
         sourceLabel.setText(snapshot.editor().getEditorInput().getName() + " · "
                 + snapshot.context().getDataSource().getContainer().getName());
         advice = null;
@@ -209,9 +269,11 @@ public final class AnalysisView extends ViewPart {
         details.setText("Читаем метаданные PostgreSQL и строим логический план…");
         scope.setText("");
         comparison.setInput(null);
+        showFirstStep(false);
         changeSummary.setText("Выполняется анализ…");
         recommendationsTab.setText("Рекомендации");
         tabs.setSelection(0);
+        showAnalysisHeader(true);
         planVersion.select(0);
         planVersion.setEnabled(false);
         preview.setEnabled(false);
@@ -232,16 +294,31 @@ public final class AnalysisView extends ViewPart {
             return;
         }
         advice = result;
-        comparison.setInput(new DiffNode(new SqlText("Исходный SQL", source.sql()),
-                new SqlText("Исправленный SQL", result.optimized().changed()
-                        ? source.replacement(result.optimized().sql()) : source.sql())));
-        changeSummary.setText(result.optimized().changed() ? "Все исправления выбранного запроса."
-                : "Автоматическое исправление отсутствует.");
+        var match = result.sourceMatch();
+        if (match != null) {
+            sourceLink.setText("<a>DISTINCT · стр. " + match.line() + ", ст. " + match.column() + "</a>");
+            sourceLink.setToolTipText("Показать в редакторе. " + switch (match.context()) {
+                case "membership" -> "Вложенный запрос IN или NOT IN.";
+                case "quantified" -> "Сравнение с ANY или ALL.";
+                case "exists" -> "Вложенный запрос EXISTS.";
+                case "group" -> "В результате есть все поля группировки.";
+                case "set" -> "Ветвь операции над множествами.";
+                default -> "Проекция запроса.";
+            } + " Узел плана №" + match.nodeId() + ".");
+            sourceLink.setEnabled(source.isCurrent());
+            sourceLink.getParent().layout(true, true);
+        }
+        showFirstStep(result.firstStep() != null);
+        renderComparison();
         for (Analyzer.RuleResult rule : result.rules()) {
             if (rule.status() == Analyzer.Status.FOUND) {
-                var item = new TableItem(findings, SWT.NONE);
-                item.setText(rule.title());
-                item.setData(rule);
+                addFinding(rule);
+            }
+        }
+        for (var property : result.properties()) {
+            if (property.status() == PropertyAnalysis.Status.PROVED
+                    && result.rules().stream().noneMatch(rule -> alreadyShown(rule, property))) {
+                addFinding(propertyFinding(property));
             }
         }
         int count = findings.getItemCount();
@@ -253,8 +330,10 @@ public final class AnalysisView extends ViewPart {
             findings.setSelection(0);
             showFinding();
         } else {
-            details.setText("В поддержанных конструкциях антипаттерны не обнаружены."
-                    + (unsupported > 0 ? "\n\nЧасть правил неприменима к этому запросу. Откройте ограничения проверки." : ""));
+            details.setText(result.rules().stream().filter(rule -> rule.ruleId().equals("partial-predicate"))
+                    .map(Analyzer.RuleResult::explanation).findFirst().orElse(
+                            "В поддержанных конструкциях антипаттерны не обнаружены."
+                            + (unsupported > 0 ? "\n\nЧасть правил неприменима к этому запросу. Откройте ограничения проверки." : "")));
             renderPlan();
         }
         setStatus(source.isCurrent() ? (count > 0 ? "Найдено рекомендаций — " + count : "Проверка завершена")
@@ -266,6 +345,86 @@ public final class AnalysisView extends ViewPart {
         planVersion.setEnabled(result.optimized().changed());
     }
 
+    private void showFirstStep(boolean available) {
+        firstStep.setSelection(false);
+        firstStep.setVisible(available);
+        ((GridData) firstStep.getLayoutData()).exclude = !available;
+        firstStep.getParent().layout(true, true);
+    }
+
+    private Analyzer.Optimization selectedEdit() {
+        return firstStep.getSelection() ? advice.firstStep() : advice.optimized();
+    }
+
+    private void renderComparison() {
+        var edit = selectedEdit();
+        comparison.setInput(new DiffNode(new SqlText("Исходный SQL", source.sql()),
+                new SqlText("Исправленный SQL", edit.changed() ? source.replacement(edit.sql()) : source.sql())));
+        changeSummary.setText(!edit.changed() ? "Автоматическое исправление отсутствует."
+                : advice.firstStep() == null ? "Все исправления." : "");
+    }
+
+    private void addFinding(Analyzer.RuleResult rule) {
+        var item = new TableItem(findings, SWT.NONE);
+        String prefix = switch (rule.category()) {
+            case RISK -> "Риск · ";
+            case COST -> "Стоимость · ";
+            case EDIT -> "Правка · ";
+            case FINDING -> "";
+        };
+        item.setText(prefix + rule.title());
+        item.setData(rule);
+    }
+
+    private static boolean alreadyShown(Analyzer.RuleResult rule, PropertyAnalysis.Result property) {
+        if (rule.status() != Analyzer.Status.FOUND || !rule.matchedNodeIds().contains(property.nodeId())) {
+            return false;
+        }
+        return switch (property.kind()) {
+            case "distinct" -> List.of("redundant-distinct", "key-dedup", "context-dedup").contains(rule.ruleId());
+            case "empty" -> rule.ruleId().equals("false-filter");
+            case "outer_inner" -> rule.ruleId().equals("left-join-filter");
+            case "union" -> rule.ruleId().equals("context-merge") || rule.ruleId().equals("context-dedup");
+            default -> false;
+        };
+    }
+
+    private static Analyzer.RuleResult propertyFinding(PropertyAnalysis.Result property) {
+        String title;
+        String reason;
+        String suggestion;
+        switch (property.kind()) {
+            case "distinct" -> {
+                title = "DISTINCT / GROUP BY";
+                reason = "Входные строки уже уникальны по этим полям.";
+                suggestion = "Можно убрать устранение повторов.";
+            }
+            case "empty" -> {
+                title = "Пустой результат фильтра";
+                reason = "Ни одна допустимая входная строка не удовлетворяет условию.";
+                suggestion = "Проверьте, должно ли условие отбрасывать все строки.";
+            }
+            case "join_remove" -> {
+                title = "Лишнее внешнее соединение";
+                reason = "В данном контексте удаление неиспользуемой стороны сохраняет значения и число повторов.";
+                suggestion = "Можно оставить только используемую сторону соединения.";
+            }
+            case "outer_inner" -> {
+                title = "Внешний JOIN можно заменить на INNER";
+                reason = "Строки без совпадения отбрасываются последующими операциями.";
+                suggestion = "Используйте INNER JOIN, сохранив условия отбора.";
+            }
+            case "union" -> {
+                title = "UNION можно заменить на UNION ALL";
+                reason = "Внутри ветвей нет повторов, а их результаты не пересекаются.";
+                suggestion = "Используйте UNION ALL.";
+            }
+            default -> throw new IllegalArgumentException("Неизвестный вид проверки " + property.kind());
+        }
+        return new Analyzer.RuleResult("property-" + property.kind(), title, "", Analyzer.Status.FOUND,
+                reason, suggestion, List.of(property.nodeId()));
+    }
+
     void failed(long request, Exception exception) {
         if (status.isDisposed() || request != generation) {
             return;
@@ -274,7 +433,9 @@ public final class AnalysisView extends ViewPart {
         cancel.setEnabled(false);
         setStatus("Не удалось проверить запрос.");
         details.setText(exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage());
+        scope.setText("<a>Открыть проверку синтаксиса</a>");
         tabs.setSelection(0);
+        showAnalysisHeader(true);
         apply.setEnabled(false);
         changeSummary.setText("Исправление недоступно. Проверьте сообщение на вкладке рекомендаций.");
     }
@@ -300,14 +461,15 @@ public final class AnalysisView extends ViewPart {
             return;
         }
         List<Integer> matches = List.of();
+        var edit = selectedEdit();
         if (planVersion.getSelectionIndex() == 1) {
-            matches = advice.optimized().rules().stream().filter(rule -> rule.status() == Analyzer.Status.FOUND)
+            matches = edit.rules().stream().filter(rule -> rule.status() == Analyzer.Status.FOUND)
                     .flatMap(rule -> rule.matchedNodeIds().stream()).toList();
         } else if (findings.getSelectionCount() > 0) {
             matches = ((Analyzer.RuleResult) findings.getSelection()[0].getData()).matchedNodeIds();
         }
-        var properties = planVersion.getSelectionIndex() == 1 ? advice.optimized().properties() : advice.properties();
-        graph.show(planVersion.getSelectionIndex() == 1 ? advice.optimized().tree() : advice.tree(), matches,
+        var properties = planVersion.getSelectionIndex() == 1 ? edit.properties() : advice.properties();
+        graph.show(planVersion.getSelectionIndex() == 1 ? edit.tree() : advice.tree(), matches,
                 properties.stream().filter(property -> property.status() == PropertyAnalysis.Status.PROVED)
                         .map(PropertyAnalysis.Result::nodeId).toList());
     }
@@ -317,7 +479,12 @@ public final class AnalysisView extends ViewPart {
             return;
         }
         var rule = (Analyzer.RuleResult) findings.getSelection()[0].getData();
-        details.setText(rule.recommendation() + "\n\n" + rule.explanation());
+        String evidence = advice.properties().stream()
+                .filter(p -> p.status() == PropertyAnalysis.Status.PROVED && rule.matchedNodeIds().contains(p.nodeId()))
+                .map(PropertyAnalysis.Result::reason).filter(text -> !text.isBlank()).distinct().collect(Collectors.joining("\n"));
+        details.setText(rule.recommendation() + "\n\n" + rule.explanation()
+                + (evidence.isEmpty() ? "" : "\n\n" + evidence)
+                + (rule.alternativeSql() == null ? "" : "\n\nДля сравнения планов вручную\n" + rule.alternativeSql()));
         showInPlan.setEnabled(true);
         renderPlan();
     }
@@ -332,7 +499,11 @@ public final class AnalysisView extends ViewPart {
 
     @Override
     public void setFocus() {
-        analyze.setFocus();
+        if (tabs.getSelectionIndex() == tabs.indexOf(syntaxTab)) {
+            syntax.setFocus();
+        } else {
+            analyze.setFocus();
+        }
     }
 
     @Override

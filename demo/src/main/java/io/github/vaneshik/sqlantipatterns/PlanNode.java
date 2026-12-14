@@ -17,6 +17,22 @@ public record PlanNode(int id, String type, Map<String, String> attributes,
                        List<String> fields, List<PlanNode> inputs, List<Subquery> subqueries) {
     public record Subquery(String operator, PlanNode plan) {}
 
+    boolean hasScalarSubquery() {
+        return subqueries.stream().anyMatch(q -> q.operator().equals("SCALAR_QUERY"))
+                || inputs.stream().anyMatch(PlanNode::hasScalarSubquery);
+    }
+
+    boolean containsOperator(String name) {
+        return type.endsWith(name) || inputs.stream().anyMatch(input -> input.containsOperator(name))
+                || subqueries.stream().anyMatch(q -> q.plan().containsOperator(name));
+    }
+
+    int tableReads() {
+        return (type.endsWith("TableScan") ? 1 : 0)
+                + inputs.stream().mapToInt(PlanNode::tableReads).sum()
+                + subqueries.stream().mapToInt(q -> q.plan().tableReads()).sum();
+    }
+
     static PlanNode from(RelNode rel) {
         Map<String, String> attributes = new LinkedHashMap<>();
         rel.explain(new RelWriterImpl(new PrintWriter(Writer.nullWriter())) {
