@@ -7,6 +7,7 @@ from pathlib import Path
 import tempfile
 import zipfile
 from build import configuration, run
+from run import workbench
 
 
 def main():
@@ -45,8 +46,6 @@ def main():
         f"io.github.vaneshik.sqlantipatterns.dbeaver,{version},{plugin.as_uri()},4,false",
         f"io.github.vaneshik.sqlantipatterns.smoke,0.1.0,{fragment.as_uri()},4,false",
     ])
-    home = target / "home"
-    home.mkdir()
     result = target / "result.txt"
     preferences = target / "workspace/.metadata/.plugins/org.eclipse.core.runtime/.settings"
     preferences.mkdir(parents=True)
@@ -55,17 +54,12 @@ def main():
     (preferences / "org.jkiss.dbeaver.core.prefs").write_text(
         "eclipse.preferences.version=1\nsample.database.canceled=true\n"
         "org.jkiss.dbeaver.core.confirm.exit=never\n")
-    launcher = next((platform / "plugins").glob("org.eclipse.equinox.launcher_*.jar"))
+    command = workbench(platform, target, "-Ddbeaver.debug.skip-version-check=true",
+                        f"-Dvkr.smoke.driver={args.driver.resolve()}", f"-Dvkr.smoke.port={args.port}",
+                        f"-Dvkr.smoke.user={args.user}", f"-Dvkr.smoke.result={result}",
+                        f"-Dvkr.smoke.url=jdbc:postgresql://127.0.0.1:{args.port}/postgres")
     with (target / "workbench.log").open("w") as log:
-        run(java_home / "bin/java", "-XstartOnFirstThread", f"-Duser.home={home}",
-            "-Ddbeaver.debug.skip-version-check=true",
-            f"-Dvkr.smoke.driver={args.driver.resolve()}", f"-Dvkr.smoke.port={args.port}",
-            f"-Dvkr.smoke.user={args.user}", f"-Dvkr.smoke.result={result}",
-            f"-Dvkr.smoke.url=jdbc:postgresql://127.0.0.1:{args.port}/postgres",
-            "-jar", launcher, "-configuration", config, "-data", target / "workspace",
-            "-application", "org.jkiss.dbeaver.ui.app.standalone.standalone",
-            "-product", "org.jkiss.dbeaver.ui.app.standalone.product", "-nosplash", "-consoleLog",
-            stdout=log, stderr=log, timeout=150)
+        run(*command, stdout=log, stderr=log, timeout=150)
     print(result.read_text())
     print(target)
     if not result.read_text().startswith("PASS"):

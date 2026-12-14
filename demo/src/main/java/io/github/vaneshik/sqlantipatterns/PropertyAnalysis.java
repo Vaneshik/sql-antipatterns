@@ -1,14 +1,14 @@
 package io.github.vaneshik.sqlantipatterns;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
+import org.apache.calcite.plan.RelOptUtil;
 import org.apache.calcite.rel.RelNode;
 import org.apache.calcite.rel.core.Aggregate;
 import org.apache.calcite.rel.core.Filter;
@@ -18,10 +18,13 @@ import org.apache.calcite.rel.core.SetOp;
 import org.apache.calcite.rel.core.TableScan;
 import org.apache.calcite.rel.core.Values;
 import org.apache.calcite.rex.RexCall;
+import org.apache.calcite.rex.RexCorrelVariable;
+import org.apache.calcite.rex.RexFieldAccess;
 import org.apache.calcite.rex.RexInputRef;
 import org.apache.calcite.rex.RexLiteral;
 import org.apache.calcite.rex.RexNode;
 import org.apache.calcite.rex.RexSubQuery;
+import org.apache.calcite.rex.RexVisitorImpl;
 import org.apache.calcite.util.ImmutableBitSet;
 import org.apache.calcite.util.NlsString;
 
@@ -31,58 +34,60 @@ public final class PropertyAnalysis {
     public record Result(String kind, int nodeId, int scopeId, Status status, String reason,
                          int obligations, String representation, double elapsedMillis) {}
 
-    private static final ObjectMapper JSON = new ObjectMapper();
-    private static final Path WORKER = extractWorker();
+    record Site(int offset, int line, int column, String context, String edited) {}
 
-    static List<Result> analyze(String sql, RelNode plan) {
+    record SourceEdit(String sql, String kind, List<String> tables, String proof) {}
+
+    static SourceEdit simplifySources(String sql) {
+        return simplifySources(sql, null);
+    }
+
+    static SourceEdit simplifySources(String sql, RelNode plan) {
+        return runWorker(Map.of("action", "simplify-sources", "sql", sql,
+                "nodes", plan == null ? Map.of() : nodes(plan)), new TypeReference<>() {});
+    }
+
+    record Notice(String ruleId, Analyzer.Category category, String title, String explanation,
+                  String recommendation, String alternativeSql, int nodeId) {}
+
+    record Report(List<Result> properties, String syntaxError, Site site, SourceEdit suggestion,
+                  List<Notice> notices) {}
+
+    private static final PythonWorkers WORKERS = new PythonWorkers(extractWorker());
+
+    static Report analyze(String sql, RelNode plan, boolean rewrite) {
+        return analyze(sql, plan, rewrite, false);
+    }
+
+    static List<Notice> reviewOnly(String sql, RelNode plan) {
+        return analyze(sql, plan, false, true).notices();
+    }
+
+    private static Map<String, Object> nodes(RelNode plan) {
         Map<String, Object> nodes = new LinkedHashMap<>();
-        Map<String, Object> schema = new LinkedHashMap<>();
-        export(plan, nodes, schema);
-        Map<String, Object> request = Map.of("sql", sql, "schema", schema,
-                "analysis", Map.of("root", plan.getId(), "nodes", nodes));
-        Process process = null;
-        Path output = null;
-        try {
-            output = Files.createTempFile("sql-properties-", ".json");
-            process = new ProcessBuilder("python3", "-I", "-B", "-c",
-                    "import runpy,sys; sys.path.insert(0,sys.argv[1]); "
-                            + "runpy.run_path(sys.argv[1]+'/worker.py',run_name='__main__')",
-                    WORKER.toString())
-                    .redirectOutput(output.toFile()).redirectError(ProcessBuilder.Redirect.INHERIT).start();
-            try (var input = process.getOutputStream()) {
-                JSON.writeValue(input, request);
-            }
-            if (!process.waitFor(10, TimeUnit.SECONDS)) {
-                throw new IllegalStateException("Property analysis process exceeded 10 seconds");
-            }
-            if (process.exitValue() != 0) {
-                throw new IllegalStateException("Property analysis failed. Install demo/requirements.txt for python3.");
-            }
-            return JSON.readValue(output.toFile(), new TypeReference<List<Result>>() {});
-        } catch (IOException failure) {
-            throw new IllegalStateException("Cannot run property analysis with python3", failure);
-        } catch (InterruptedException failure) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Property analysis interrupted", failure);
-        } finally {
-            if (process != null && process.isAlive()) {
-                process.destroyForcibly();
-            }
-            if (output != null) {
-                try {
-                    Files.deleteIfExists(output);
-                } catch (IOException failure) {
-                    output.toFile().deleteOnExit();
-                }
-            }
-        }
+        export(plan, nodes);
+        return nodes;
+    }
+
+    private static Report analyze(String sql, RelNode plan, boolean rewrite, boolean reviewOnly) {
+        Map<String, Object> request = Map.of("sql", sql, "rewrite", rewrite, "reviewOnly", reviewOnly,
+                "analysis", Map.of("root", plan.getId(), "nodes", nodes(plan)));
+        return runWorker(request, new TypeReference<>() {});
+    }
+
+    static <T> T runWorker(Map<String, Object> request, TypeReference<T> type) {
+        return WORKERS.call(request, type);
     }
 
     private static Path extractWorker() {
         try {
             Path directory = Files.createTempDirectory("sql-properties-");
             directory.toFile().deleteOnExit();
-            for (String file : List.of("worker.py", "symbolic.py", "symbolic_mux.py", "bridge.py")) {
+            for (String file : List.of("worker.py", "symbolic.py", "symbolic_mux.py", "bridge.py",
+                    "dialects.py", "offline.py", "postgres_ast.py", "sources.py", "aggregates.py", "dependencies.py",
+                    "review.py", "ranges.py", "set_ops.py", "correlated.py", "projections.py", "materialized.py",
+                    "distinct_on.py", "before_join.py", "expressions.py", "join_graph.py", "predicates.py",
+                    "grouped_sets.py", "shared_scans.py")) {
                 Path destination = directory.resolve(file);
                 try (var source = PropertyAnalysis.class.getResourceAsStream("/analysis/" + file)) {
                     if (source == null) {
@@ -103,6 +108,9 @@ public final class PropertyAnalysis {
         result.put("type", expression.getType().getFullTypeString().replace(" NOT NULL", ""));
         if (expression instanceof RexInputRef ref) {
             result.put("ref", ref.getIndex());
+        } else if (expression instanceof RexFieldAccess field && field.getReferenceExpr() instanceof RexCorrelVariable row) {
+            result.put("outer", field.getField().getName());
+            result.put("correlation", row.id.getId());
         } else if (expression instanceof RexLiteral literal) {
             Object value = literal.isNull() ? null : literal.getValue2();
             result.put("lit", value instanceof NlsString string ? string.getValue() : value);
@@ -117,7 +125,28 @@ public final class PropertyAnalysis {
         return result;
     }
 
-    private static void export(RelNode rel, Map<String, Object> nodes, Map<String, Object> schema) {
+    // A join can rename the second id to id0 or id1. Follow the actual
+    // correlation slots through Calcite instead of guessing a suffix.
+    private static List<List<Object>> correlationKeys(Filter filter, RexSubQuery scalar) {
+        var input = filter.getInput();
+        var origins = new ArrayList<List<Object>>();
+        for (var variable : filter.getVariablesSet()) {
+            for (int slot : RelOptUtil.correlationColumns(variable, scalar.rel)) {
+                var column = input.getCluster().getMetadataQuery().getColumnOrigin(input, slot);
+                if (column == null || column.isDerived()) {
+                    return List.of();
+                }
+                var table = column.getOriginTable().unwrap(PostgresSchema.KeyMetadata.class);
+                if (table == null) {
+                    return List.of();
+                }
+                origins.add(List.of(table.relationId(), table.columns().get(column.getOriginColumnOrdinal()).name()));
+            }
+        }
+        return origins;
+    }
+
+    private static void export(RelNode rel, Map<String, Object> nodes) {
         String id = Integer.toString(rel.getId());
         if (nodes.containsKey(id)) {
             return;
@@ -132,17 +161,89 @@ public final class PropertyAnalysis {
         if (rel instanceof TableScan scan) {
             List<String> name = scan.getTable().getQualifiedName();
             node.put("table", name);
+            var semantics = scan.getTable().unwrap(PostgresSchema.TextSemantics.class);
+            if (semantics != null && semantics.hasUnsupportedCollation()) {
+                node.put("unsupported_collation", true);
+            }
             List<ImmutableBitSet> keys = scan.getTable().getKeys();
-            schema.put(name.getLast(), Map.of("strict", keys == null ? List.of() : keys.stream()
-                    .filter(key -> key.stream().allMatch(index -> !scan.getRowType().getFieldList()
-                            .get(index).getType().isNullable())).map(ImmutableBitSet::asList).toList(),
-                    "nullable_unique", List.of()));
+            List<List<Integer>> strict = new ArrayList<>();
+            if (keys != null) {
+                keys.stream().filter(key -> key.stream().noneMatch(index ->
+                        scan.getRowType().getFieldList().get(index).getType().isNullable()))
+                        .map(ImmutableBitSet::asList).forEach(strict::add);
+            }
+            List<List<Integer>> conditional = new ArrayList<>();
+            var metadata = scan.getTable().unwrap(PostgresSchema.KeyMetadata.class);
+            node.put("builtin_aggregates", scan.getTable().unwrap(PostgresSchema.AggregateSource.class) != null);
+            if (metadata != null) {
+                node.put("relation_id", metadata.relationId());
+                node.put("foreign_keys", metadata.foreignKeys());
+                node.put("primary", metadata.primaryKey());
+                // Calcite represents both text and unbounded varchar as VARCHAR.
+                node.put("pg_types", metadata.columns().stream().collect(java.util.stream.Collectors.toMap(
+                        PostgresSchema.Column::name, c -> List.of(c.postgresType(), c.modifier()))));
+                node.put("nondefault_collations", metadata.columns().stream()
+                        .filter(c -> c.collatable() && !c.defaultCollation()).map(PostgresSchema.Column::name).toList());
+                node.put("btree", metadata.btreeHeads());
+                node.put("builtin_text_equality", metadata.builtinTextEquality());
+                node.put("builtin_predicates", metadata.builtinPredicates());
+                node.put("builtin_division", !metadata.overloads().contains("/"));
+                if (!metadata.numericChecks().isEmpty()) {
+                    node.put("numeric_checks", metadata.numericChecks());
+                }
+                node.put("hash_pressure", metadata.hashPressure());
+                if (metadata.estimatedRows() >= 0) {
+                    node.put("estimated_rows", metadata.estimatedRows());
+                }
+                if (!metadata.estimates().isEmpty()) {
+                    node.put("distinct_estimates", metadata.estimates().stream().collect(java.util.stream.Collectors.toMap(
+                            PostgresCatalog.Estimate::field, PostgresCatalog.Estimate::distinctValues)));
+                    node.put("sparse_tail", metadata.estimates().stream()
+                            .filter(e -> e.hasSparseTail(metadata.estimatedRows()))
+                            .map(PostgresCatalog.Estimate::field).toList());
+                    node.put("sampled_zero", metadata.estimates().stream().filter(PostgresCatalog.Estimate::sampledZero)
+                            .map(PostgresCatalog.Estimate::field).toList());
+                }
+                for (var key : metadata.nullableKeys()) {
+                    (key.nullsNotDistinct() ? strict : conditional).add(key.columns().asList());
+                }
+            }
+            node.put("keys", Map.of("strict", strict, "nullable_unique", conditional));
         }
         if (rel instanceof Project project) {
             node.put("projects", project.getProjects().stream().map(PropertyAnalysis::expression).toList());
         }
         if (rel instanceof Filter filter) {
             node.put("condition", expression(filter.getCondition()));
+        }
+        // A scalar lookup, IN or EXISTS test is a Rex edge. Keep its scans available without treating
+        // them as additional inputs to the outer projection or filter.
+        if (rel instanceof Filter || rel instanceof Project) {
+            var scalars = new ArrayList<Integer>();
+            var visitor = new RexVisitorImpl<Void>(true) {
+                @Override
+                public Void visitSubQuery(RexSubQuery query) {
+                    if (query.getKind() == org.apache.calcite.sql.SqlKind.SCALAR_QUERY) {
+                        scalars.add(query.rel.getId());
+                        if (rel instanceof Filter filter && !filter.getVariablesSet().isEmpty()) {
+                            node.put("correlation_keys", correlationKeys(filter, query));
+                        }
+                        export(query.rel, nodes);
+                    } else if (query.getKind() == org.apache.calcite.sql.SqlKind.IN
+                            || query.getKind() == org.apache.calcite.sql.SqlKind.EXISTS) {
+                        export(query.rel, nodes);
+                    }
+                    return null;
+                }
+            };
+            if (rel instanceof Project project) {
+                project.getProjects().forEach(expr -> expr.accept(visitor));
+            } else {
+                ((Filter) rel).getCondition().accept(visitor);
+            }
+            if (!scalars.isEmpty()) {
+                node.put("scalars", scalars);
+            }
         }
         if (rel instanceof Join join) {
             node.put("condition", expression(join.getCondition()));
@@ -161,6 +262,6 @@ public final class PropertyAnalysis {
             node.put("all", set.all);
         }
         nodes.put(id, node);
-        rel.getInputs().forEach(input -> export(input, nodes, schema));
+        rel.getInputs().forEach(input -> export(input, nodes));
     }
 }

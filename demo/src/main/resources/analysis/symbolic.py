@@ -112,10 +112,32 @@ def fresh_cell(name, typ, nullable):
     return Cell(value, z3.Bool(name + "_null") if nullable else z3.BoolVal(False))
 
 
-def validate_fragment(nodes, root):
+INTEGER_BITS = {"SMALLINT": 16, "INTEGER": 32, "BIGINT": 64}
+
+
+def checked_integer_projection(expression):
+    args = expression.get("args", [])
+    op = expression.get("op")
+    if expression.get("type") not in INTEGER_BITS or not all(
+        a["type"] in INTEGER_BITS and ("ref" in a or "lit" in a) for a in args
+    ):
+        return False
+    if expression.get("name") == "ABS":
+        return len(args) == 1
+    return len(args) == 2 and (op in ("PLUS", "MINUS") or (op == "TIMES" and any("lit" in a for a in args)))
+
+
+def validate_fragment(nodes, root, projection):
 
     def scalar(expression):
         if "ref" in expression or "lit" in expression:
+            return
+        if expression.get("op") == "CASE":
+            # Calcite also lowers COALESCE in conditions to a searched CASE.
+            if expression.get("type") not in INTEGER_BITS and expression.get("type") != "BOOLEAN":
+                raise Unsupported("CASE result outside the integer and boolean fragment")
+            for arg in expression["args"]:
+                scalar(arg)
             return
         allowed = [
             "AND",
@@ -136,10 +158,7 @@ def validate_fragment(nodes, root):
             "IS_NOT_DISTINCT_FROM",
             "IS_DISTINCT_FROM",
         ]
-        if expression.get("op") not in allowed and expression.get("name") not in [
-            "ABS",
-            "UPPER",
-        ]:
+        if expression.get("op") not in allowed and expression.get("name") != "UPPER":
             identity = expression.get("op") == "CAST" and expression.get(
                 "type", ""
             ).replace(" NOT NULL", "") == expression["args"][0].get("type", "").replace(
@@ -160,6 +179,10 @@ def validate_fragment(nodes, root):
         seen.add(node_id)
         node = nodes[str(node_id)]
         kind = node["kind"]
+        if node.get("unsupported_collation"):
+            raise Unsupported("text comparison semantics outside the binary string model")
+        if kind.endswith("RepeatUnion"):
+            raise Unsupported("recursive union")
         if not kind.endswith(
             ("TableScan", "Project", "Filter", "Aggregate", "Join", "Union", "Values")
         ):
@@ -169,6 +192,9 @@ def validate_fragment(nodes, root):
         ):
             raise Unsupported("aggregate fragment")
         for expression in node.get("projects", []):
+            # Only the final duplicate-elimination projection gets an overflow proof.
+            if node_id == projection and checked_integer_projection(expression):
+                continue
             scalar(expression)
         if "condition" in node:
             scalar(node["condition"])
@@ -204,6 +230,29 @@ def eval_expr(expression, cells):
         return Cell(v, z3.BoolVal(False))
     op = expression.get("op")
     args = [eval_expr(x, cells) for x in expression.get("args", [])]
+    if op == "CASE":
+        # Calcite lowers searched CASE to WHEN/result pairs followed by ELSE.
+        # Only TRUE selects a branch. UNKNOWN continues just like FALSE.
+        result = args[-1]
+        for i in range(len(args) - 3, -1, -2):
+            condition, branch = args[i], args[i + 1]
+            take = z3.And(z3.Not(condition.null), condition.value)
+            if branch.value.sort() != result.value.sort():
+                raise Unsupported("CASE result sort mismatch")
+            result = Cell(z3.If(take, branch.value, result.value), z3.If(take, branch.null, result.null))
+        return result
+    if checked_integer_projection(expression):
+        if expression.get("name") == "ABS":
+            a = args[0]
+            return Cell(z3.If(a.value >= 0, a.value, -a.value), a.null)
+        a, b = args
+        if op == "PLUS":
+            value = a.value + b.value
+        elif op == "MINUS":
+            value = a.value - b.value
+        else:
+            value = a.value * b.value
+        return Cell(value, z3.Or(a.null, b.null))
     if op in ["AND", "OR"]:
         tr = [z3.And(z3.Not(c.null), c.value) for c in args]
         fa = [z3.And(z3.Not(c.null), z3.Not(c.value)) for c in args]
@@ -255,9 +304,6 @@ def eval_expr(expression, cells):
             "GREATER_THAN_OR_EQUAL": lambda: a.value >= b.value,
         }[op]()
         return Cell(v, z3.Or(a.null, b.null))
-    if expression.get("name") == "ABS":
-        a = args[0]
-        return Cell(z3.If(a.value >= 0, a.value, -a.value), a.null)
     if expression.get("name") == "UPPER":
         a = args[0]
         return Cell(
@@ -306,13 +352,29 @@ def same_provenance(a, b):
 
 
 class Symbolic:
-    def __init__(self, analysis, profile, deadline):
+    def __init__(self, analysis, deadline):
         self.nodes = analysis["nodes"]
         self.root = analysis["root"]
-        self.profile = profile
         self.deadline = deadline
         self.max_variants = 256
-        validate_fragment(self.nodes, self.root)
+        self.key_guards = {}
+
+    def matching_keys(self, a, b, active):
+        """A plain UNIQUE can identify rows only where every component is non-null."""
+        for kind, keys in a["spec"].items():
+            for key in keys:
+                if not active.issuperset(key):
+                    continue
+                tests = [eq(a["cells"][i], b["cells"][i]) for i in key]
+                if kind == "nullable_unique":
+                    tests.extend(z3.Not(a["cells"][i].null) for i in key)
+                if any(a["fields"][i]["nullable"] for i in key):
+                    # Keep the qualified names for display, never as SMT identifiers.
+                    name = a["table"], tuple(a["fields"][i]["name"] for i in key), kind
+                    if name not in self.key_guards:
+                        self.key_guards[name] = z3.Bool(f"key_guard_{len(self.key_guards)}")
+                    tests.append(self.key_guards[name])
+                yield land(tests)
 
     def build(self, node_id, prefix="q", path=(), needed=None):
         if time.perf_counter_ns() > self.deadline:
@@ -322,8 +384,8 @@ class Symbolic:
         role = tuple(path)
         needed = set(range(len(node["fields"]))) if needed is None else set(needed)
         if kind.endswith("TableScan"):
-            table = node["table"][-1]
-            spec = self.profile[table]
+            # Same-named relations in different schemas need independent occurrence IDs and keys.
+            table = tuple(node["table"])
 
             def materialize(i):
                 field = node["fields"][i]
@@ -333,9 +395,15 @@ class Symbolic:
             cells = Cells(len(node["fields"]), materialize)
             rid = z3.Int(f"{prefix}_{node_id}_{path}_rid")
             base = dict(
-                table=table, rid=rid, cells=cells, spec=spec, role=role, active=needed
+                table=table, rid=rid, cells=cells, spec=node["keys"], fields=node["fields"], role=role, active=needed
             )
-            return [Row(cells, z3.BoolVal(True), ("scan", role, rid), [base], [])]
+            bounds = []
+            for i in sorted(needed):
+                bits = INTEGER_BITS.get(node["fields"][i]["type"])
+                if bits:
+                    limit = 1 << (bits - 1)
+                    bounds.append(z3.And(cells[i].value >= -limit, cells[i].value < limit))
+            return [Row(cells, land(bounds), ("scan", role, rid), [base], [])]
         demands = [
             set(range(len(self.nodes[str(i)]["fields"]))) for i in node["inputs"]
         ]
@@ -504,21 +572,8 @@ class Symbolic:
                 [eq(a["cells"][i], b["cells"][i]) for i in sorted(active)]
             )
             constraints.append(z3.Implies(a["rid"] == b["rid"], same_values))
-            for category in ["strict", "nullable_unique"]:
-                for key in a["spec"][category]:
-                    if not set(key) <= active:
-                        continue
-                    equal = land(
-                        [
-                            z3.And(
-                                z3.Not(a["cells"][i].null),
-                                z3.Not(b["cells"][i].null),
-                                a["cells"][i].value == b["cells"][i].value,
-                            )
-                            for i in key
-                        ]
-                    )
-                    constraints.append(z3.Implies(equal, a["rid"] == b["rid"]))
+            for equal in self.matching_keys(a, b, active):
+                constraints.append(z3.Implies(equal, a["rid"] == b["rid"]))
         for a, b in combinations([tag for r in rows for tag in r.outers], 2):
             if a[0] == b[0] and a[2] != b[2]:
                 constraints.append(z3.Not(same_provenance(a[1], b[1])))
@@ -553,17 +608,19 @@ def alternative_bound(nodes, root, cap=257):
     return count(root)
 
 
-def obligations(target, analysis, profile, deadline):
+def obligations(target, analysis, deadline):
+    kind = target["kind"]
+    node_id = target["node"]
+    node = analysis["nodes"][str(node_id)]
+    projection = node["inputs"][0] if kind == "distinct" else None
+    validate_fragment(analysis["nodes"], analysis["root"], projection)
     if alternative_bound(analysis["nodes"], analysis["root"]) > 4:
         from symbolic_mux import SymbolicMux
 
-        engine = SymbolicMux(analysis, profile, deadline)
+        engine = SymbolicMux(analysis, deadline)
     else:
-        engine = Symbolic(analysis, profile, deadline)
-    node_id = target["node"]
+        engine = Symbolic(analysis, deadline)
     path = tuple(target["relative_path"])
-    node = engine.nodes[str(node_id)]
-    kind = target["kind"]
     formulas = []
     if kind == "empty":
         for r in engine.build(node_id, "e", path):
@@ -580,6 +637,15 @@ def obligations(target, analysis, profile, deadline):
                 node.pop("all", None)
             else:
                 node["all"] = original_all
+        if kind == "distinct":
+            for i, expr in enumerate(engine.nodes[str(target)].get("projects", [])):
+                if not checked_integer_projection(expr):
+                    continue
+                limit = 1 << (INTEGER_BITS[expr["type"]] - 1)
+                for row in one:
+                    cell = row.cells[i]
+                    overflow = z3.Or(cell.value < -limit, cell.value >= limit)
+                    formulas.append((z3.And(row.valid, z3.Not(cell.null), overflow), row.bases))
         for a, b in product(one, two):
             observed_a = (
                 [a.cells[i] for i in node["group"]] if kind == "distinct" else a.cells
@@ -682,7 +748,7 @@ def obligations(target, analysis, profile, deadline):
             raise Unsupported("removed-side values/group keys observed")
         if insensitive:
             engine.build(engine.root, "purity_check")
-            return []
+            return [], {}
         ls = engine.build(node["inputs"][side], "l", path + (side,))
         rs0 = engine.build(node["inputs"][1 - side], "r0", path + (1 - side,))
         rs1 = engine.build(node["inputs"][1 - side], "r1", path + (1 - side,))
@@ -700,4 +766,4 @@ def obligations(target, analysis, profile, deadline):
                 *engine.consistency([l, r, s]),
             )
             formulas.append((f, l.bases + r.bases + s.bases))
-    return formulas
+    return formulas, engine.key_guards

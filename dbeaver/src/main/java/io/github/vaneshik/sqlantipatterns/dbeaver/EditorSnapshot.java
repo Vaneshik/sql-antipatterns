@@ -12,6 +12,17 @@ record EditorSnapshot(SQLEditor editor, IDocument document, String fullText,
                       int offset, int length, String sql, DBCExecutionContext context,
                       DBSObject catalog, DBSObject schema) {
     static EditorSnapshot capture(SQLEditor editor) throws BadLocationException {
+        var text = captureText(editor);
+        var context = editor.getExecutionContext();
+        if (context == null || !context.isConnected()) {
+            throw new IllegalArgumentException("Подключите SQL-редактор к PostgreSQL.");
+        }
+        return new EditorSnapshot(editor, text.document(), text.fullText(), text.offset(), text.length(),
+                text.sql(), context, context.getContextDefaults().getDefaultCatalog(),
+                context.getContextDefaults().getDefaultSchema());
+    }
+
+    static Text captureText(SQLEditor editor) throws BadLocationException {
         IDocument document = editor.getDocument();
         var selection = editor.getSelectionProvider().getSelection();
         int offset;
@@ -23,20 +34,24 @@ record EditorSnapshot(SQLEditor editor, IDocument document, String fullText,
             offset = query.getOffset();
             length = query.getLength();
         } else {
-            throw new IllegalArgumentException("Поставьте курсор в SELECT или выделите один запрос.");
+            throw new IllegalArgumentException("Поставьте курсор в SQL-запрос или выделите текст запроса.");
         }
-        var context = editor.getExecutionContext();
-        if (context == null || !context.isConnected()) {
-            throw new IllegalArgumentException("Подключите SQL-редактор к PostgreSQL.");
+        return new Text(editor, document, document.get(), offset, length, document.get(offset, length));
+    }
+
+    record Text(SQLEditor editor, IDocument document, String fullText, int offset, int length, String sql) {
+        boolean isCurrent() {
+            return textIsCurrent(editor, document, fullText);
         }
-        return new EditorSnapshot(editor, document, document.get(), offset, length,
-                document.get(offset, length), context,
-                context.getContextDefaults().getDefaultCatalog(), context.getContextDefaults().getDefaultSchema());
+    }
+
+    private static boolean textIsCurrent(SQLEditor editor, IDocument document, String fullText) {
+        return !editor.isDisposed() && editor.getDocument() == document && fullText.equals(document.get());
     }
 
     boolean isCurrent() {
-        return !editor.isDisposed() && editor.getDocument() == document
-                && fullText.equals(document.get()) && editor.getExecutionContext() == context
+        return textIsCurrent(editor, document, fullText) && editor.getSite().getPage().getActiveEditor() == editor
+                && editor.getExecutionContext() == context
                 && context.isConnected() && context.getContextDefaults().getDefaultCatalog() == catalog
                 && context.getContextDefaults().getDefaultSchema() == schema;
     }

@@ -6,7 +6,12 @@ const error = document.querySelector("#error");
 const finding = document.querySelector("#finding");
 const state = document.querySelector("#state");
 const example = document.querySelector("#example");
+const dialect = document.querySelector("#dialect");
+const syntaxReport = document.querySelector("#syntax-report");
+const syntaxButton = document.querySelector("#inspect-syntax");
+let syntaxRequest;
 const before = document.querySelector("#before");
+const firstStep = document.querySelector("#first-step");
 const after = document.querySelector("#after");
 const planGraph = new PlanTree(document.querySelector("#plan-graph"), inspect);
 let pending;
@@ -33,11 +38,13 @@ function element(tag, text, className) {
 }
 
 function clearResult(message) {
+  clearSyntax();
   pending?.abort();
   pending = null;
   submit.disabled = false;
   result.hidden = true;
   before.disabled = true;
+  firstStep.hidden = true;
   after.disabled = true;
   before.setAttribute("aria-pressed", "false");
   after.setAttribute("aria-pressed", "false");
@@ -72,13 +79,16 @@ function render(data, submittedSql) {
   analysis = { ...data, sql: submittedSql };
   document.querySelector("#optimization-state").textContent = data.optimized.changed ? "SQL и дерево пересчитаны." : "Нет применимого SQL-преобразования.";
   before.disabled = false;
+  firstStep.hidden = !data.firstStep;
   after.disabled = false;
   showPlan(analysis);
 }
 
 function showPlan(data) {
+  clearSyntax();
   sql.value = data.sql;
   before.setAttribute("aria-pressed", String(data === analysis));
+  firstStep.setAttribute("aria-pressed", String(data === analysis.firstStep));
   after.setAttribute("aria-pressed", String(data === analysis.optimized));
   const matches = data.rules.filter(rule => rule.status === "FOUND");
   const matched = new Set(matches.flatMap(rule => rule.matchedNodeIds));
@@ -88,6 +98,18 @@ function showPlan(data) {
   document.querySelector("#plan").textContent = data.plan;
   finding.replaceChildren();
   const unresolved = element("details", undefined, "unresolved");
+  if (data.sourceMatch) {
+    const site = data.sourceMatch;
+    const link = element("button", `DISTINCT · стр. ${site.line}, ст. ${site.column} → узел #${site.nodeId}`, "property-link");
+    link.type = "button";
+    link.addEventListener("click", () => {
+      if (sql.value !== data.sql) return;
+      sql.focus();
+      sql.setSelectionRange(site.offset, site.offset + "DISTINCT".length);
+      planGraph.select(site.nodeId);
+    });
+    finding.append(link);
+  }
   const pendingProperties = data.properties.filter(property => property.status !== "PROVED");
   unresolved.append(element("summary", `Без доказательства · ${pendingProperties.length}`));
   for (const property of data.properties) {
@@ -103,6 +125,7 @@ function showPlan(data) {
     item.firstChild.append(link);
     if (property.status === "PROVED") {
       item.append(element("p", explanation), element("p", recommendation));
+      if (property.reason) item.append(element("p", property.reason));
     } else {
       item.append(element("p", property.status === "UNKNOWN"
         ? "Модель допускает нарушение свойства. Для вывода требуется дополнительное основание."
@@ -115,14 +138,21 @@ function showPlan(data) {
     (property.status === "PROVED" ? finding : unresolved).append(item);
   }
   if (pendingProperties.length) finding.append(unresolved);
+  const categories = { RISK: "Риск · ", COST: "Стоимость · ", EDIT: "Правка · " };
   for (const match of matches) {
     const item = element("article", undefined, "found");
-    item.append(element("h3", match.title), element("code", match.pattern, "pattern"),
-      element("p", match.explanation), element("p", match.recommendation));
+    item.dataset.category = match.category;
+    item.append(element("h3", (categories[match.category] || "") + match.title));
+    if (match.pattern) item.append(element("code", match.pattern, "pattern"));
+    item.append(element("p", match.explanation), element("p", match.recommendation));
+    if (match.alternativeSql) {
+      item.append(element("p", "Для сравнения планов вручную"), element("pre", match.alternativeSql));
+    }
     finding.append(item);
   }
   if (!matches.length && !proved.size) {
-    finding.append(element("p", "Подтверждённых рекомендаций нет."));
+    const risk = data.rules.find(rule => rule.ruleId === "partial-predicate");
+    finding.append(element("p", risk?.explanation || "Подтверждённых рекомендаций нет."));
     for (const rule of data.rules) {
       if (rule.status === "NOT_FOUND" && rule.explanation) {
         finding.append(element("p", rule.explanation));
@@ -190,9 +220,54 @@ async function loadExample(name) {
   }
 }
 
+function clearSyntax() {
+  syntaxRequest?.abort();
+  syntaxRequest = null;
+  syntaxReport.replaceChildren();
+  syntaxButton.disabled = false;
+}
+
+document.querySelector("#dialect-inspector").addEventListener("toggle", async event => {
+  if (!event.target.open || dialect.options.length > 1) return;
+  try {
+    const response = await fetch("/api/dialects");
+    if (!response.ok) throw new Error();
+    const names = await response.json();
+    const selected = dialect.value;
+    dialect.replaceChildren(...names.map(name => new Option(name, name)));
+    dialect.value = selected;
+  } catch {
+    syntaxReport.textContent = "Не удалось загрузить список диалектов.";
+  }
+});
+dialect.addEventListener("change", clearSyntax);
+syntaxButton.addEventListener("click", async () => {
+  clearSyntax();
+  const request = new AbortController();
+  syntaxRequest = request;
+  syntaxButton.disabled = true;
+  syntaxReport.textContent = "Разбираем запрос…";
+  try {
+    const response = await fetch("/api/inspect/" + dialect.value, {
+      method: "POST", body: sql.value, signal: request.signal
+    });
+    const report = await response.json();
+    if (request !== syntaxRequest) return;
+    if (!response.ok) throw new Error(report.error);
+    syntaxReport.replaceChildren(element("p", "Синтаксис разобран."),
+      ...report.findings.map(item => element("p", item)), element("code", report.keywords.join(" · ")));
+  } catch (failure) {
+    if (request === syntaxRequest) syntaxReport.textContent = failure.message;
+  } finally {
+    if (request === syntaxRequest) syntaxButton.disabled = false;
+  }
+});
 example.addEventListener("change", () => loadExample(example.value));
 before.addEventListener("click", () => {
   if (analysis) showPlan(analysis);
+});
+firstStep.addEventListener("click", () => {
+  if (analysis?.firstStep) showPlan(analysis.firstStep);
 });
 after.addEventListener("click", () => {
   if (analysis) showPlan(analysis.optimized);

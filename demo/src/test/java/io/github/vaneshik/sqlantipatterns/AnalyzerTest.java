@@ -158,12 +158,34 @@ class AnalyzerTest {
         assertThrows(SqlParseException.class, () -> analyzer.analyze(sql));
     }
 
+    @Test
+    void doesNotSplitAPostgresOperatorIntoAnOperatorAndASign() throws Exception {
+        String from = "SELECT DISTINCT id FROM customer WHERE ";
+        for (String op : List.of("%-", "%+", "!=-")) {
+            var failure = assertThrows(SqlParseException.class, () -> analyzer.analyze(from + "id" + op + "2 = 0"));
+            assertTrue(failure.getMessage().contains(op));
+        }
+        assertFalse(analyzer.analyze(from + "id % -2 = 0").plan().isBlank());
+        assertFalse(analyzer.analyze(from + "id*-2 < 0 AND name <> '%-'").plan().isBlank());
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
             "SELECT missing FROM customer",
             "SELECT id FROM unknown_table"
     })
     void requiresKnownTablesAndColumns(String sql) {
+        assertThrows(ValidationException.class, () -> analyzer.analyze(sql));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "SELECT customer_id, status, count(*) FROM orders GROUP BY 1",
+            "SELECT customer_id, count(*) FROM orders GROUP BY 2",
+            "SELECT customer_id, count(*) FROM orders GROUP BY 3",
+            "SELECT customer_id, count(*) AS n FROM orders GROUP BY 1 HAVING n > 1"
+    })
+    void keepsGroupingStrictWhenResolvingPostgresOrdinals(String sql) {
         assertThrows(ValidationException.class, () -> analyzer.analyze(sql));
     }
 
@@ -215,6 +237,31 @@ class AnalyzerTest {
                 result.plan());
     }
 
+    @Test
+    void followsAllInnerJoinLinksThroughProjectionGroupingAndFilters() throws Exception {
+        String from = " FROM customer c JOIN orders o ON o.customer_id=c.id JOIN payment p ON o.id=o.id";
+        for (String select : new String[] {"SELECT DISTINCT c.name", "SELECT count(*)", "SELECT c.id, p.id"}) {
+            var result = analyzer.analyze(select + from);
+            assertTrue(result.rules().stream().anyMatch(r -> r.ruleId().equals("cartesian-product") && r.status() == FOUND));
+            respectsEachRulesSemanticBoundary("cartesian-product", select + from + " WHERE p.customer_id=c.id");
+            respectsEachRulesSemanticBoundary("cartesian-product", select + from.replace("o.id=o.id", "p.customer_id=o.id"));
+        }
+        respectsEachRulesSemanticBoundary("cartesian-product",
+                "SELECT c.id FROM customer c CROSS JOIN orders o JOIN payment p ON p.customer_id=o.id AND p.customer_id=c.id");
+        respectsEachRulesSemanticBoundary("cartesian-product",
+                "SELECT c.id FROM customer c CROSS JOIN orders o WHERE EXISTS "
+                        + "(SELECT 1 FROM payment p WHERE p.id=c.id AND p.customer_id=o.customer_id)");
+    }
+
+    @Test
+    void flagsOneSidedJoinConditionsUnlessWhereConnectsTheInputs() throws Exception {
+        String sql = "SELECT c.name FROM customer c JOIN orders o ON o.customer_id = o.id WHERE c.id > 60";
+        var result = analyzer.analyze(sql);
+        assertTrue(result.rules().stream().anyMatch(r -> r.ruleId().equals("cartesian-product") && r.status() == FOUND));
+        respectsEachRulesSemanticBoundary("cartesian-product", sql + " AND c.id = o.customer_id");
+        respectsEachRulesSemanticBoundary("cartesian-product", sql.replace("o.customer_id = o.id", "c.id < o.id"));
+    }
+
     static Stream<Arguments> ruleCounterexamples() {
         return Stream.of(
                 Arguments.of("redundant-distinct", "SELECT DISTINCT name FROM customer"),
@@ -239,6 +286,32 @@ class AnalyzerTest {
                 Arguments.of("cartesian-product",
                         "SELECT x.id FROM (SELECT c.id, o.customer_id FROM customer c, orders o) x "
                                 + "WHERE x.id = x.customer_id"));
+    }
+
+    @Test
+    void retainsNullComparisonDiagnosticsAfterCalciteFoldsThePredicate() throws Exception {
+        for (String sql : new String[] {
+                "SELECT id FROM orders WHERE customer_id=NULL",
+                "SELECT id FROM orders WHERE NULL<>customer_id",
+                "SELECT id FROM orders WHERE id=CAST(NULL AS integer)"
+        }) {
+            var report = analyzer.analyze(sql);
+            var matches = report.rules().stream().filter(r -> r.status() == FOUND).toList();
+            assertEquals(List.of("false-filter"), matches.stream().map(Analyzer.RuleResult::ruleId).toList(), sql);
+            assertTrue(matches.getFirst().explanation().contains("NULL"));
+            assertTrue(matches.getFirst().explanation().contains("UNKNOWN"));
+            assertEquals(sql, report.optimized().sql());
+        }
+        for (String sql : new String[] {
+                "SELECT c.id FROM customer c JOIN orders o ON c.id=o.customer_id AND o.id<>NULL",
+                "SELECT id FROM orders WHERE customer_id=1 OR customer_id=NULL"
+        }) {
+            var report = analyzer.analyze(sql);
+            assertEquals(1, report.rules().stream().filter(r -> r.ruleId().equals("null-comparison")
+                    && r.status() == FOUND).count(), sql);
+            assertEquals(sql, report.optimized().sql());
+        }
+        respectsEachRulesSemanticBoundary("null-comparison", "SELECT id FROM orders WHERE customer_id IS DISTINCT FROM NULL");
     }
 
     @Test
@@ -289,6 +362,9 @@ class AnalyzerTest {
     @ValueSource(strings = {
             "SELECT DISTINCT name FROM customer",
             "SELECT DISTINCT ABS(id) FROM customer",
+            "SELECT DISTINCT id + 1 AS x FROM customer",
+            "SELECT DISTINCT 0 * id AS x FROM customer WHERE id BETWEEN 0 AND 12",
+            "SELECT DISTINCT customer_id - 1 AS x FROM orders WHERE customer_id BETWEEN 0 AND 5 OR customer_id IS NULL",
             "SELECT DISTINCT customer_id FROM orders",
             "SELECT id FROM customer WHERE id > 0",
             "SELECT c.id FROM customer c LEFT JOIN orders o ON o.customer_id=c.id WHERE o.id IS NULL",
@@ -332,6 +408,25 @@ class AnalyzerTest {
                 + "(CAST(NULL AS INTEGER))) AS t(k)");
         assertTrue(nulls.properties().stream().filter(item -> item.kind().equals("distinct"))
                 .noneMatch(item -> item.status() == PropertyAnalysis.Status.PROVED), nulls.properties().toString());
+    }
+
+    @Test
+    void recognizesRepeatUnionAsASeparateOperator() throws Exception {
+        String sql = "WITH RECURSIVE d(k, depth) AS (SELECT DISTINCT customer_id, 0 FROM orders "
+                + "UNION ALL SELECT k, depth + 1 FROM d WHERE depth < 2) SELECT k, depth FROM d";
+        var result = analyzer.analyze(sql);
+        assertTrue(result.plan().contains("RepeatUnion"), result.plan());
+        assertFalse(result.optimized().changed());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ABS(id)", "CASE WHEN customer_id > 0 THEN id ELSE ABS(id) END"})
+    void doesNotHideIntegerMinimumOverflowBehindLimit(String expression) throws Exception {
+        String sql = "SELECT * FROM (SELECT DISTINCT " + expression + " AS k FROM orders WHERE id<0) d LIMIT 1";
+        var result = analyzer.analyze(sql);
+        assertFalse(result.optimized().changed(), result.optimized().sql());
+        assertTrue(result.properties().stream().noneMatch(r -> r.kind().equals("distinct")
+                && r.status() == PropertyAnalysis.Status.PROVED));
     }
 
     private static Stream<PlanNode> nodes(PlanNode node) {
